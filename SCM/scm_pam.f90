@@ -1,0 +1,7797 @@
+      MODULE RUNINFO
+!-----------------------------------------------------------------------
+!     PURPOSE:
+!     --------
+!     BASIC INFORMATION ABOUT EXPERIMENT AND AIR PROPERIES.
+!
+!     HISTORY:
+!     --------
+!     * SEP 19/2008 - K.VONSALZEN   ADD MUTLI LEVEL INFO
+!     * AUG 11/2006 - K.VONSALZEN   NEW.
+!
+!-----------------------------------------------------------------------
+!
+      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+!
+!-----------------------------------------------------------------------
+!     * GENERAL MODEL INFORMATION (NAME, LEVELS, TIME STEP).
+!
+      INTEGER, PARAMETER :: IMAXL=50
+      TYPE MPRP
+        CHARACTER(LEN=IMAXL) :: RUNNAME
+        REAL :: NUGALT, NUGVD, TAUX, TAUT, TAUQ, TAUM
+        REAL :: CDN, CDNN, ZREF
+        INTEGER :: PLTFQ, TRAX, TRAT, TRAQ, TRUP, CASE
+      END TYPE MPRP
+      TYPE(MPRP) :: MODL
+      NAMELIST /MODNML/ MODL
+!
+      END MODULE RUNINFO
+      MODULE PSIZES
+!-----------------------------------------------------------------------
+!     PURPOSE:
+!     --------
+!     BASIC ARRAY DIMENSIONS.
+!
+!     HISTORY:
+!     --------
+!     * FEB 10/2010 - K.VONSALZEN   NEW.
+!
+!-----------------------------------------------------------------------
+!
+      USE RUNINFO
+!
+      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+!
+!-----------------------------------------------------------------------
+!     * Number of grid points in horizontal direction
+      INTEGER :: ILG
+!     * Vertical levels in driving atmospheric model.
+      INTEGER :: ILEV
+      INTEGER :: ILEVP1
+      INTEGER :: LEVS
+!     * Array dimensions for PLA aerosol calculations
+      INTEGER :: MSGT
+      INTEGER :: MSGP1
+      INTEGER :: MSGP2
+!     * Tracers
+      INTEGER :: NTRAC
+!     * Number of distinct canopy types in class
+      INTEGER, PARAMETER :: ICAN = 4
+!
+      END MODULE PSIZES
+      MODULE SDPHYS
+!-----------------------------------------------------------------------
+!     PURPOSE:
+!     --------
+!     BASIC PHYISCAL CONSTANTS.
+!
+!     HISTORY:
+!     --------
+!     * AUG 10/2006 - K.VONSALZEN   NEW.
+!
+!-----------------------------------------------------------------------
+!
+      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+!
+!     * BASIC PHYSICAL CONSTANTS.
+!
+      REAL, PARAMETER :: RHOH2O = 1.E+03         ! DENSITY OF WATER (KG/M3)
+      REAL, PARAMETER :: WH2O   = 18.015E-03     ! MOLECULAR WEIGHT OF H2O (KG/MOL)
+      REAL, PARAMETER :: WA     = 28.97E-03      ! MOLECULAR WEIGHT OF AIR (KG/MOL)
+      REAL, PARAMETER :: RGASM  = 8.31441        ! MOLAR GAS CONSTANT (J/MOL/K)
+      REAL, PARAMETER :: RGAS   = 287.04         ! GAS CONSTANT OF DRY AIR (J/KG/K)
+      REAL, PARAMETER :: RGOCP  = 2./7.
+      REAL, PARAMETER :: CPRES  = RGAS/RGOCP     ! HEAT CAPACITY AT CONSTANT PRESSURE
+                                                 ! FOR DRY AIR (J/KG/K)
+      REAL, PARAMETER :: EPS1   = 0.622          ! RATIO OF GAS CONSTANT FOR DRY
+                                                 ! AIR OVER GAS CONSTANT FOR VAPOUR
+      REAL, PARAMETER :: GRAV   = 9.80616        ! GRAVITATIONAL CONTSTANT (M/S2)
+      REAL, PARAMETER :: RL     = 2.501E+06      ! LATENT HEAT OF VAPOURIZATION (J/KG)
+!
+!     * FITTING PARAMETERS FOR CALCULATION OF WATER VAPOUR SATURATION
+!     * MIXING RATIO.
+!
+      REAL, PARAMETER :: RW1    = 53.67957
+      REAL, PARAMETER :: RW2    = -6743.769
+      REAL, PARAMETER :: RW3    = -4.8451
+      REAL, PARAMETER :: RI1    = 23.33086
+      REAL, PARAMETER :: RI2    = -6111.72784
+      REAL, PARAMETER :: RI3    = 0.15215
+!
+      REAL, PARAMETER :: PPA    = 21.656
+      REAL, PARAMETER :: PPB    = 5418.
+!
+      END MODULE SDPHYS
+      MODULE IODAT
+!
+      USE FPDEF
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      INTEGER, PARAMETER :: IMAXL=100  ! MAXIMUM LENGTH OF VARIABLE LONG NAMES
+      INTEGER, PARAMETER :: ITOT=1000  ! MAXIMUM NUMBER OF FIELDS PER FILE
+      INTEGER, PARAMETER :: ISMX=20    ! MAXIMUM NUMBER OF DIMENSIONS FOR IO FIELDS
+!
+      INTEGER, PARAMETER :: INAX=-9
+      REAL(R4), PARAMETER :: YNAX=-9999., YSMALLX=1.E-20
+      INTEGER, DIMENSION(ISMX) :: IDIMA
+      CHARACTER(LEN=IMAXL) :: CNA, CTMP
+      TYPE MODPRPV
+        REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: FLD4D
+        REAL, ALLOCATABLE, DIMENSION(:,:,:) :: FLD3D
+        REAL, ALLOCATABLE, DIMENSION(:,:) :: FLD2D
+        REAL, ALLOCATABLE, DIMENSION(:) :: FLD1D
+        REAL :: FLD0D
+      END TYPE MODPRPV
+      TYPE(MODPRPV), DIMENSION(ITOT) :: IVARV,OVARV,RVARV
+      TYPE MODPRP
+        CHARACTER(LEN=IMAXL) :: NAME,LNAME,UNITS
+        CHARACTER(LEN=IMAXL), DIMENSION(ISMX) :: DIM
+      END TYPE MODPRP
+      TYPE(MODPRP), DIMENSION(ITOT) :: IVAR,OVAR,RVAR
+      NAMELIST /IVARNML/ IVAR
+      NAMELIST /OVARNML/ OVAR
+      NAMELIST /RVARNML/ RVAR
+!
+      INTEGER :: NDIM
+      TYPE DIMPRP
+        CHARACTER(LEN=IMAXL) :: NAME,LNAME,UNITS
+        INTEGER :: SIZE,FLGI,FLGO,FLGRS,FLGX
+        REAL, ALLOCATABLE, DIMENSION(:) :: VAL
+      END TYPE DIMPRP
+      TYPE(DIMPRP), ALLOCATABLE, DIMENSION(:) :: DIM,DIMT
+!
+      END MODULE IODAT
+      MODULE IODATIF
+!
+      INTERFACE
+        SUBROUTINE W1DDIM(CNAME,AVAR,IDIM1,J1,J2)
+        CHARACTER(LEN=*), INTENT(IN) :: CNAME
+        REAL, INTENT(OUT), DIMENSION(IDIM1) :: AVAR
+        INTEGER, INTENT(IN) :: IDIM1
+        INTEGER, OPTIONAL :: J1,J2
+        END SUBROUTINE W1DDIM
+!
+        SUBROUTINE W1DFLD(CNAME,AVAR,IDIM1,J1,J2)
+        CHARACTER(LEN=*), INTENT(IN) :: CNAME
+        REAL, INTENT(IN), DIMENSION(IDIM1) :: AVAR
+        INTEGER, INTENT(IN) :: IDIM1
+        INTEGER, OPTIONAL :: J1,J2
+        END SUBROUTINE W1DFLD
+!
+        SUBROUTINE W2DFLD(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
+        CHARACTER(LEN=*), INTENT(IN) :: CNAME
+        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2) :: AVAR
+        INTEGER, INTENT(IN) :: IDIM1,IDIM2
+        INTEGER, OPTIONAL :: J1,J2,K1,K2
+        END SUBROUTINE W2DFLD
+!
+        SUBROUTINE W3DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
+                          J1,J2,K1,K2,L1,L2)
+        CHARACTER(LEN=*), INTENT(IN) :: CNAME
+        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
+        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
+        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
+        END SUBROUTINE W3DFLD
+!
+        SUBROUTINE W4DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
+                          J1,J2,K1,K2,L1,L2,M1,M2)
+        CHARACTER(LEN=*), INTENT(IN) :: CNAME
+        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
+        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
+        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
+        END SUBROUTINE W4DFLD
+!
+        SUBROUTINE W1DFLDRS(CNAME,AVAR,IDIM1,J1,J2)
+        CHARACTER(LEN=*), INTENT(IN) :: CNAME
+        REAL, INTENT(IN), DIMENSION(IDIM1) :: AVAR
+        INTEGER, INTENT(IN) :: IDIM1
+        INTEGER, OPTIONAL :: J1,J2
+        END SUBROUTINE W1DFLDRS
+!
+        SUBROUTINE W2DFLDRS(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
+        CHARACTER(LEN=*), INTENT(IN) :: CNAME
+        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2) :: AVAR
+        INTEGER, INTENT(IN) :: IDIM1,IDIM2
+        INTEGER, OPTIONAL :: J1,J2,K1,K2
+        END SUBROUTINE W2DFLDRS
+!
+        SUBROUTINE W3DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
+                            J1,J2,K1,K2,L1,L2)
+        CHARACTER(LEN=*), INTENT(IN) :: CNAME
+        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
+        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
+        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
+        END SUBROUTINE W3DFLDRS
+!
+        SUBROUTINE W4DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
+                            J1,J2,K1,K2,L1,L2,M1,M2)
+        CHARACTER(LEN=*), INTENT(IN) :: CNAME
+        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
+        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
+        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
+        END SUBROUTINE W4DFLDRS
+!
+        SUBROUTINE R1DFLD(CNAME,AVAR,IDIM1,J1,J2)
+        CHARACTER(LEN=*), INTENT(IN) :: CNAME
+        REAL, INTENT(IN), DIMENSION(IDIM1) :: AVAR
+        INTEGER, INTENT(IN) :: IDIM1
+        INTEGER, OPTIONAL :: J1,J2
+        END SUBROUTINE R1DFLD
+!
+        SUBROUTINE R2DFLD(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
+        CHARACTER(LEN=*), INTENT(IN) :: CNAME
+        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2) :: AVAR
+        INTEGER, INTENT(IN) :: IDIM1,IDIM2
+        INTEGER, OPTIONAL :: J1,J2,K1,K2
+        END SUBROUTINE R2DFLD
+!
+        SUBROUTINE R3DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
+                          J1,J2,K1,K2,L1,L2)
+        CHARACTER(LEN=*), INTENT(IN) :: CNAME
+        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
+        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
+        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
+        END SUBROUTINE R3DFLD
+!
+        SUBROUTINE R4DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
+                          J1,J2,K1,K2,L1,L2,M1,M2)
+        CHARACTER(LEN=*), INTENT(IN) :: CNAME
+        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
+        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
+        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
+        END SUBROUTINE R4DFLD
+!
+        SUBROUTINE R1DFLDRS(CNAME,AVAR,IDIM1,J1,J2)
+        CHARACTER(LEN=*), INTENT(IN) :: CNAME
+        REAL, INTENT(IN), DIMENSION(IDIM1) :: AVAR
+        INTEGER, INTENT(IN) :: IDIM1
+        INTEGER, OPTIONAL :: J1,J2
+        END SUBROUTINE R1DFLDRS
+!
+        SUBROUTINE R2DFLDRS(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
+        CHARACTER(LEN=*), INTENT(IN) :: CNAME
+        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2) :: AVAR
+        INTEGER, INTENT(IN) :: IDIM1,IDIM2
+        INTEGER, OPTIONAL :: J1,J2,K1,K2
+        END SUBROUTINE R2DFLDRS
+!
+        SUBROUTINE R3DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
+                            J1,J2,K1,K2,L1,L2)
+        CHARACTER(LEN=*), INTENT(IN) :: CNAME
+        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
+        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
+        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
+        END SUBROUTINE R3DFLDRS
+!
+        SUBROUTINE R4DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
+                            J1,J2,K1,K2,L1,L2,M1,M2)
+        CHARACTER(LEN=*), INTENT(IN) :: CNAME
+        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
+        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
+        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
+        END SUBROUTINE R4DFLDRS
+      END INTERFACE
+!
+      END MODULE IODATIF
+      PROGRAM DRIVER_PAM
+!-----------------------------------------------------------------------
+!     PURPOSE:
+!     --------
+!     SIMPLE SINGLE COLUMN MODELLING FRAMEWORK BASED ON IDEALIZED
+!     ATMOSPHERIC CONDITIONS FOR DRIVING PAM.
+!
+!     HISTORY:
+!     --------
+!     * SEP 26/2017 - K.VONSALZEN   ADDITION OF AEROSOL CODE
+!     * JUL 19/2017 - K.VONSALZEN   COMPLETELY REWRITTEN. AEROSOL CODE WAS
+!     *                             REMOVED AND THE CODE RECONFIGURED TO
+!     *                             BETTER SUPPORT USE OF AIRCRAFT DATA
+!     * MAY 7/2013  - K.VONSALZEN   UPDATED FOR I/O FROM NETCDF AND CODE
+!     *                             UPDATES FROM CANAM4.3
+!     * FEB 10/2010 - K.VONSALZEN   UPDATED FOR GCM15H; INCLUDED
+!     *                             REMAINING PARAMETERIZATIONS.
+!     * JAN 15/2009 - K.VONSALZEN   UPDATED FOR GCM15G AND NEW WET
+!     *                             DEPOSITION PARAMETERIZATION.
+!     * NOV 27/2007 - K.VONSALZEN   NEW, BASED ON ADIABATIC PARCEL MODEL.
+!
+!-----------------------------------------------------------------------
+!
+      USE FPDEF            ! FLOATING POINT PRECISION INFORMATION
+      USE RUNINFO          ! ATMOSPHERIC PROPERTIES AND OTHER INFORMATION
+                           ! FOR GENERAL SETUP OF SCM SIMULATION
+      USE PSIZES           ! CONTAINS DIMENSIONAL PARAMETERS FOR
+                           ! DRIVING ATMOSPHERIC MODEL
+      USE IODAT            ! FOR INPUT/OUTPUT OF MODEL DATA
+      USE IODATIF          ! CONTAINS I/O SUBROUTINE INTERFACE DEFITIONS
+      USE SDPHYS           ! PHYSICAL CONSTANTS
+!
+!>>>> * AEROSOL * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+      USE COMPAR
+      USE SDPARM
+      USE RDMOD
+!<<<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+!     * PHYSICAL AND CHEMICAL FIELDS FOR DRIVING ATMOSPHERIC MODEL.
+!
+      REAL, ALLOCATABLE, DIMENSION(:,:)   :: DP,ZMRATEP,ZMLWC,ZFSNOW, &
+                                             ZFRAIN,ZCLF,CLRFR,CLRFS, &
+                                             ZFEVAP,ZFSUBL,ZH,ZF,PH,PF, &
+                                             THROW,QROW,QTN,HMN,RHC,WG, &
+                                             WSUB,RHOC,TFROW,SHTJ,SHJ, &
+                                             DSHJ,BGHPO,TAUS,TAUOP, &
+                                             XBURD,TMPSCL,DPRAD,TAUT, &
+                                             TAUQ,THROWR,QROWR,RH,QLWC, &
+                                             QLWCR,ALMX,ALMC,DTDT,DQDT, &
+                                             DQLDT,DUDT,UROW,VROW, &
+                                             UROWR,TAUM,RKM,RKH,RI, &
+                                             DQNDG,DTNDG,DQVDF,DTVDF, &
+                                             DQADV,DTADV,PERTA,PERRV, &
+                                             TVP,BETA,RADEQV,TAUTR, &
+                                             TAUQR,TAUMR,QCWA,RADEQVA, &
+                                             ZCDNROW,CDNROW,RHOA,DQPHS, &
+                                             DTPHS,ZCDNPAM
+      REAL, ALLOCATABLE, DIMENSION(:)   :: FT,FT1
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: FLVT,FLVT1,FLVT2,FLV1T,FLV1T1
+      REAL, ALLOCATABLE, DIMENSION(:,:,:)   :: FLVTN,FLVT1N,FLVT1S
+      REAL, ALLOCATABLE, DIMENSION(:) :: PCP,CDM,USTAR,TG,THLIQG,ZO, &
+                                         ZSPDA,QSENS,QLAT
+      REAL, ALLOCATABLE, DIMENSION(:) :: ZSPD,PBLTROW,PFT,GTROW, &
+                                         PRESSG,ATIME,WGT
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: XROW,DXDT,TAUX,TAUXR
+!
+!     * OTHER STUFF.
+!
+      INTEGER*4 :: LENG
+      LOGICAL :: KMETOUT,KTIME1
+      CHARACTER(LEN=50) :: CFILE,CFILB,CFILR
+      INTEGER, PARAMETER :: YSPDAY=24*60*60
+      INTEGER, PARAMETER :: YSPHR=60*60
+      INTEGER, PARAMETER :: YSPMIN=60
+      REAL, PARAMETER :: ZCTHR=.99
+      REAL, PARAMETER :: SPV=99999.
+!
+!     * INPUT/OUTPUT FILE UNIT NUMBERS.
+!
+      DATA NUPAR /5 /
+!
+!>>>> * AEROSOL * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+!
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) ::SFRCROL,XAROW,XCROW,DXADT, &
+                                            DXCDT,XROWR,SFRCR
+      REAL, ALLOCATABLE, DIMENSION(:) :: DMSO,DDMSDT,CSZROW,DOX4ROW, &
+                                         DOXDROW,NOXDROW,DD4ROW,SNOROW, &
+                                         HMFNROW,ZFOR
+      REAL, ALLOCATABLE, DIMENSION(:,:)   :: SGPP,OGPP,DOCEM1,DOCEM2, &
+                                             DOCEM3,DOCEM4,DBCEM1, &
+                                             DBCEM2,DBCEM3,DBCEM4, &
+                                             DSUEM1,DSUEM2,DSUEM3, &
+                                             DSUEM4,SO2EM,ORGEM
+      REAL, ALLOCATABLE, DIMENSION(:,:)   :: O3ROW,HNO3ROW,NH3ROW, &
+                                             NH4ROW,NO3ROW,OHROW
+      REAL, ALLOCATABLE, DIMENSION(:,:)   :: SSLDROW,RESSROW, &
+                                             VESSROW,DSLDROW,VEDSROW, &
+                                             REDSROW,BCLDROW,VEBCROW, &
+                                             REBCROW,OCLDROW,VEOCROW, &
+                                             REOCROW,AMLDROW,VEAMROW, &
+                                             REAMROW,FR1ROW,FR2ROW
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: &
+                                       CORNROW,CORMROW,RSN1ROW,RSM1ROW, &
+                                       RSN2ROW,RSM2ROW,RSN3ROW,RSM3ROW
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: &
+                                      SO4LOAD,BCYLOAD,OCYLOAD,BCOLOAD, &
+                                      OCOLOAD,RESO4,REBCY,REOCY,VESO4, &
+                                      VEBCY,VEOCY, &
+                                      AODS,AOD86,MASS,ABSS,EXTS,ANGSTR
+      REAL, ALLOCATABLE, DIMENSION(:) :: &
+                              VRN1ROW,VRM1ROW,VRN2ROW,VRM2ROW,VRN3ROW, &
+                              VRM3ROW
+      REAL, ALLOCATABLE, DIMENSION(:) :: VNCNROW,VASNROW,VSCDROW,VGSPROW
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: DEFXROW,DEFNROW,SDVLROW
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: SNCNROW,SSUNROW,SCNDROW, &
+                                           SGSPROW,CCNROW ,CCNEROW, &
+                                           CC02ROW,CC04ROW,CC08ROW, &
+                                           CC16ROW,RCRIROW,SUPSROW, &
+                                           HENRROW,O3FRROW,WPARROW, &
+                                           NTROW,N20ROW,N50ROW,N100ROW, &
+                                           N200ROW,WTROW,W20ROW,W50ROW, &
+                                           W100ROW,W200ROW,ACASROW, &
+                                           ACOAROW,ACBCROW,ACSSROW, &
+                                           ACMDROW
+      REAL, ALLOCATABLE, DIMENSION(:,:)   :: FCANROW
+      REAL, ALLOCATABLE, DIMENSION(:) :: SMFRAC,FCS,FGS,FC,FG, &
+                                         ZSPDSO,ZSPDSBS,CDML,CDMNL, &
+                                         FLND,FOCN,SICN,FCANT, &
+                                         BSFRAC,PDSFROW,ATAU,USTARBS
+      REAL, ALLOCATABLE, DIMENSION(:) :: FNROL,ZFSH
+      REAL, ALLOCATABLE, DIMENSION(:) :: &
+                                       SUZ0ROW,SPOTROW,ST02ROW, &
+                                       ST03ROW,ST04ROW,ST06ROW,ST13ROW, &
+                                       ST14ROW,ST15ROW,ST16ROW,ST17ROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
+                                       SDNUROW,SDMAROW,SDACROW,SDCOROW, &
+                                       SSSNROW,SMDNROW,SIANROW,SSSMROW, &
+                                       SMDMROW,SEWMROW,SSUMROW,SOCMROW, &
+                                       SBCMROW,SIWMROW
+      REAL, ALLOCATABLE, DIMENSION(:) :: &
+                                       TNSSROW,TNMDROW,TNIAROW,TMSSROW, &
+                                       TMMDROW,TMOCROW,TMBCROW,TMSPROW
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: &
+                                       SNSSROW,SNMDROW,SNIAROW,SMSSROW, &
+                                       SMMDROW,SMOCROW,SMBCROW,SMSPROW, &
+                                       SIWHROW,SEWHROW
+      REAL, ALLOCATABLE, DIMENSION(:) :: &
+                                       VOAEROW,VBCEROW,VASEROW,VMDEROW, &
+                                       VSSEROW,VOAWROW,VBCWROW,VASWROW, &
+                                       VMDWROW,VSSWROW,VOADROW,VBCDROW, &
+                                       VASDROW,VMDDROW,VSSDROW,VOAGROW, &
+                                       VBCGROW,VASGROW,VMDGROW,VSSGROW, &
+                                       VASIROW,VAS1ROW,VAS2ROW,VAS3ROW, &
+                                       VCCNROW,VCNEROW
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: &
+                                       DMACROW,DMCOROW,DNACROW,DNCOROW
+      REAL, ALLOCATABLE, DIMENSION(:) :: &
+                                       DUWDROW,DUSTROW,DUTHROW,FALLROW, &
+                                       FA10ROW,FA2ROW ,FA1ROW ,USMKROW, &
+                                       DEFAROW,DEFCROW
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: BCICROW
+      REAL, ALLOCATABLE, DIMENSION(:) :: DEPBROL
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: &
+                                       SULIFRC,RSUIFRC,VSUIFRC, &
+                                       F1SUFRC,F2SUFRC,BCLIFRC, &
+                                       RBCIFRC,VBCIFRC,F1BCFRC, &
+                                       F2BCFRC,OCLIFRC,ROCIFRC, &
+                                       VOCIFRC,F1OCFRC,F2OCFRC
+      REAL, ALLOCATABLE, DIMENSION(:) :: VOABRD,VBCBRD,VASBRD,VMDBRD, &
+                                         VSSBRD,VMDN,VSSN,VINN
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: COACNC,CBCCNC,CASCNC,CMDCNC, &
+                                           CSSCNC,CMDN,CSSN,CINN
+      REAL, ALLOCATABLE, DIMENSION(:) :: TMIN
+!
+!     * FIELDS USED FOR I/O FOR PLA.
+!
+      REAL, DIMENSION(ISDNUM) :: RADC
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: OEDNROW,OERCROW
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: OIDNROW,OIRCROW,SVVBROW, &
+                                           PSVVROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: SVMBROW,SVCBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PNVBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: PNMBROW,PNCBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: PSVBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:,:,:) :: PSMBROW,PSCBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: QNVBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: QNMBROW,QNCBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: QSVBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:,:,:) :: QSMBROW,QSCBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: QGVBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: QGMBROW,QGCBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: QDVBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: QDMBROW,QDCBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: ONVBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: ONMBROW,ONCBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: OSVBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:,:,:) :: OSMBROW,OSCBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: OGVBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: OGMBROW,OGCBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: DEVBROW,PDEVROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: DEMBROW,DECBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: DIVBROW,PDIVROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: DIMBROW,DICBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: REVBROW,PREVROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: REMBROW,RECBROW
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: RIVBROW,PRIVROW
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: RIMBROW,RICBROW
+!
+!     * RADIATION-RELATED FIELDS.
+!
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: EXTA,EXOMA,EXOMGA,FA, &
+                                             ABSA,TAUA055,TAUA086, &
+                                             ABSA055
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: AEXT055,AEXT086, &
+                                           SEXT055,SEXT086,SSSA055, &
+                                           DEXT055,DEXT086,DSSA055
+!
+!     * PARAMETERS.
+!
+      LOGICAL :: KCOAGD,KACTD,KRAD
+      LOGICAL, PARAMETER :: KCDNC = .TRUE.
+      INTEGER :: NTRACP
+      INTEGER, ALLOCATABLE, DIMENSION(:) :: IAINDT, ITRWET
+      INTEGER, ALLOCATABLE, DIMENSION(:) :: IAIND
+!
+!     * COMMON BLOCK HOLDING TRACER INDICES.
+!
+      COMMON /ITRIND/ IA01,IA02,IA03,IA04,IA05
+      COMMON /ITRIND/ IA06,IA07,IA08,IA09,IA10
+      COMMON /ITRIND/ IA11,IA12,IA13,IA14,IA15
+      COMMON /ITRIND/ IA16,IA17,IA18,IA19,IA20
+      COMMON /ITRIND/ IA21,IA22,IA23,IA24,IA25
+      COMMON /ITRIND/ IA26,IA27,IA28,IA29,IA30
+      COMMON /ITRIND/ IA31,IA32,IA33,IA34,IA35
+      COMMON /ITRIND/ IA36,IA37,IA38,IA39,IA40
+      COMMON /ITRIND/ IA41,IA42,IA43,IA44,IA45
+      COMMON /ITRIND/ IA46,IA47,IA48,IA49,IA50
+      COMMON /ITRIND/ IA51,IA52,IA53,IA54,IA55
+      COMMON /ITRIND/ IA56,IA57,IA58,IA59,IA60
+      COMMON /ITRIND/ IA61,IA62,IA63,IA64,IA65
+      COMMON /ITRIND/ IA66,IA67,IA68,IA69,IA70
+      COMMON /ITRIND/ IA71,IA72,IA73,IA74,IA75
+      COMMON /ITRIND/ IA76,IA77,IA78,IA79,IA80
+      COMMON /ITRIND/ IA81,IA82,IA83,IA84,IA85
+      COMMON /ITRIND/ IA86,IA87,IA88,IA89,IA90
+      COMMON /ITRIND/ IA91,IA92,IA93,IA94,IA95
+      COMMON /ITRIND/ IA96,IA97,IA98,IA99
+      COMMON /ITRIND/ ISO2,IHPO,IGS6,IGSP,IDMS
+!
+!     * INPUT/OUTPUT FILE UNIT NUMBERS.
+!
+      DATA NUCOA /77/
+      DATA NUACT /78/
+      DATA NURAD /79/
+!
+!<<<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+!-----------------------------------------------------------------------
+!     * OPEN FILE THAT CONTAINS BASIC INFORMATION ABOUT
+!     * AIR PROPERTIES.
+!
+      OPEN(NUPAR,FILE='PARAM')
+!
+!-----------------------------------------------------------------------
+!     * READ IN BASIC INFORMATION ABOUT SIMULATION.
+!
+      MODL%PLTFQ=1
+      MODL%TAUX=0.
+      MODL%TAUQ=0.
+      MODL%TAUT=0.
+      MODL%TAUM=0.
+      MODL%TRAX=0
+      MODL%TRAQ=0
+      MODL%TRAT=0
+      MODL%TRUP=0
+      MODL%NUGVD=SPV
+      MODL%CDN=-SPV
+      MODL%CDNN=-SPV
+      MODL%ZREF=-SPV
+      MODL%CASE=2   ! DEFAULT AUTOCONVERSION PARAMETERIZATION IS WOOD
+      READ(NUPAR,NML=MODNML)
+      REWIND(NUPAR)
+!
+!-----------------------------------------------------------------------
+!     * READ FILES AND FIELD DIMENSIONS FOR BOUNDARY CONDITIONS AND
+!     * RESTART FIELDS, INCLUDING METEOROLOGY, EMISSIONS AND INITIAL
+!     * TRACER MIXING RATIOS.
+!
+      CFILE=TRIM(MODL%RUNNAME)
+      CFILB=TRIM(TRIM(CFILE)//'_bnd')
+      CFILR=TRIM(TRIM(CFILE)//'_tini')
+!
+!     * READ AND SET FIELD DIMENSIONS.
+!
+      IF ( MODL%PLTFQ /= 1 ) THEN
+        KTIME1=.TRUE.
+      ELSE
+        KTIME1=.FALSE.
+      ENDIF
+      NTRAC=1
+!
+!>>>> * AEROSOL * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+!
+      CALL RDNCDIMA(CFILB,CFILR,NLVL,NLVL1,NSTP,ISDIAGI,NTR, &
+                    KEXTTI,KINTTI,ISAINTTI,NRMFLDI,ISDUSTI, &
+                    KTIME1)
+      NTRAC=NTR
+!
+!<<<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+!
+      NSTPO=0
+      DO IT=1,NSTP
+        IF ( MOD(IT+MODL%PLTFQ-1,MODL%PLTFQ) == 0 ) NSTPO=NSTPO+1
+      ENDDO
+      IF ( KTIME1 ) THEN
+        ALLOCATE(ATIME(NSTPO))
+        CALL SETNCDIM(NSTPO,NDIM)
+      ENDIF
+!
+!     * CHECK DIMENSIONS.
+!
+      IF ( NSTP <= 2 ) CALL XIT('MAIN',-1)
+      IF ( MODL%PLTFQ < 1 .OR. MODL%PLTFQ > NSTP ) CALL WRN('MAIN',-2)
+!
+!     * INITIALIZE NETCDF I/O FIELDS TO SAVE THE MODEL DATA.
+!
+      CALL INITIO(KTIME1)
+!
+!     * READ BOUNDARY CONDITIONS AND RESTART DATA FROM THE FILES
+!     * AND SAVE IN NETCDF I/O FIELDS AS SPECIFIED IN THE IO LISTS.
+!
+      CALL RDNCDAT(CFILB)
+      CALL RDNCDATRS(CFILR)
+!
+!-----------------------------------------------------------------------
+!     * GRID DIMENSIONS AND OTHER MODEL PARAMETERS.
+!
+      ILEV=NLVL        ! NUMBER OF VERTICAL GRID CELLS FOR ATMOSPHERE
+      ILG=1            ! NUMBER OF HORIZONTAL GRID CELLS FOR ATMOSPHERE
+!
+      ILEV1=NLVL1
+      ILEVP1=ILEV
+      LEVS=ILEV
+      MSGT=ILEV-LEVS
+      MSGP1=MSGT+1
+      MSGP2=MSGP1
+      IL1=1
+      IL2=1
+!
+!-----------------------------------------------------------------------
+!     * GET SCALAR INPUT FIELDS SUPPLIED IN FILE WITH BOUNDARY CONDITIONS.
+!
+      CALL R0DFLD('delt',DT)
+      IF ( NINT(DT-YNA) == 0 ) CALL XIT('MAIN',-3)
+!
+!     * SWITCHES FOR DIAGNOSTIC OUTPUT.
+!
+      KMETOUT=.TRUE.
+!
+!-----------------------------------------------------------------------
+!     * ALLOCATE MEMORY.
+!
+      ALLOCATE(ZH     (ILG,ILEV))
+      ALLOCATE(ZF     (ILG,ILEV))
+      ALLOCATE(RHC    (ILG,ILEV))
+      ALLOCATE(RH     (ILG,ILEV))
+      ALLOCATE(RHOC   (ILG,ILEV))
+      ALLOCATE(WSUB   (ILG,ILEV))
+      ALLOCATE(WG     (ILG,ILEV))
+      ALLOCATE(PH     (ILG,ILEV))
+      ALLOCATE(PF     (ILG,ILEV))
+      ALLOCATE(DP     (ILG,ILEV))
+      ALLOCATE(DPRAD  (ILG,ILEV))
+      ALLOCATE(THROW  (ILG,ILEVP1))
+      ALLOCATE(THROWR (ILG,ILEVP1))
+      ALLOCATE(UROW   (ILG,ILEV))
+      ALLOCATE(VROW   (ILG,ILEV))
+      ALLOCATE(UROWR  (ILG,ILEV))
+      ALLOCATE(TFROW  (ILG,ILEV))
+      ALLOCATE(QROW   (ILG,ILEVP1))
+      ALLOCATE(QROWR  (ILG,ILEVP1))
+      ALLOCATE(QLWC   (ILG,ILEV))
+      ALLOCATE(QLWCR  (ILG,ILEV))
+      ALLOCATE(QTN    (ILG,ILEV))
+      ALLOCATE(HMN    (ILG,ILEV))
+      ALLOCATE(ZMRATEP(ILG,ILEV))
+      ALLOCATE(ZMLWC  (ILG,ILEV))
+      ALLOCATE(ZFSNOW (ILG,ILEV))
+      ALLOCATE(ZFRAIN (ILG,ILEV))
+      ALLOCATE(ZCLF   (ILG,ILEV))
+      ALLOCATE(BETA   (ILG,ILEV))
+      ALLOCATE(RADEQV (ILG,ILEV))
+      ALLOCATE(RADEQVA(ILG,ILEV))
+      ALLOCATE(CLRFR  (ILG,ILEV))
+      ALLOCATE(CLRFS  (ILG,ILEV))
+      ALLOCATE(ZFEVAP (ILG,ILEV))
+      ALLOCATE(ZFSUBL (ILG,ILEV))
+      ALLOCATE(SHTJ   (ILG,ILEVP1))
+      ALLOCATE(SHJ    (ILG,ILEV))
+      ALLOCATE(DSHJ   (ILG,ILEV))
+      ALLOCATE(TAUT   (ILG,ILEVP1))
+      ALLOCATE(TAUQ   (ILG,ILEVP1))
+      ALLOCATE(TAUM   (ILG,ILEV))
+      ALLOCATE(TAUTR  (ILG,ILEVP1))
+      ALLOCATE(TAUQR  (ILG,ILEVP1))
+      ALLOCATE(TAUMR  (ILG,ILEV))
+      ALLOCATE(ALMX   (ILG,ILEV))
+      ALLOCATE(ALMC   (ILG,ILEV))
+      ALLOCATE(TVP    (ILG,ILEV))
+      ALLOCATE(DTDT   (ILG,ILEVP1))
+      ALLOCATE(DQDT   (ILG,ILEVP1))
+      ALLOCATE(DQLDT  (ILG,ILEV))
+      ALLOCATE(DUDT   (ILG,ILEVP1))
+      ALLOCATE(RKH    (ILG,ILEV))
+      ALLOCATE(RKM    (ILG,ILEV))
+      ALLOCATE(RI     (ILG,ILEV))
+      ALLOCATE(DQNDG  (ILG,ILEV))
+      ALLOCATE(DTNDG  (ILG,ILEV))
+      ALLOCATE(DQVDF  (ILG,ILEV))
+      ALLOCATE(DTVDF  (ILG,ILEV))
+      ALLOCATE(DQADV  (ILG,ILEV))
+      ALLOCATE(DTADV  (ILG,ILEV))
+      ALLOCATE(DQPHS  (ILG,ILEV))
+      ALLOCATE(DTPHS  (ILG,ILEV))
+      ALLOCATE(PCP    (ILG))
+      ALLOCATE(CDM    (ILG))
+      ALLOCATE(USTAR  (ILG))
+      ALLOCATE(TG     (ILG))
+      ALLOCATE(THLIQG (ILG))
+      ALLOCATE(ZO     (ILG))
+      ALLOCATE(QSENS  (ILG))
+      ALLOCATE(QLAT   (ILG))
+      ALLOCATE(PERTA  (ILG,ILEV))
+      ALLOCATE(PERRV  (ILG,ILEV))
+      ALLOCATE(WGT    (ILG))
+!
+      ALLOCATE(ZCDNROW(ILG,ILEV))
+      ALLOCATE(CDNROW(ILG,ILEV))
+      ALLOCATE(RHOA(ILG,ILEV))
+      ALLOCATE(QCWA(ILG,ILEV))
+!
+      ALLOCATE(FT(NSTP))
+      ALLOCATE(FT1(NSTPO))
+      ALLOCATE(FLV1T(ILEV1,NSTP))
+      ALLOCATE(FLV1T1(ILEV1,NSTPO))
+      ALLOCATE(FLVT(ILEV,NSTP))
+      ALLOCATE(FLVT1(ILEV,NSTPO))
+      ALLOCATE(FLVT2(ILEV+1,NSTPO))
+      ALLOCATE(FLVTN(ILEV,NSTP,NTRAC))
+      ALLOCATE(FLVT1N(ILEV,NSTPO,NTRAC))
+!
+      ALLOCATE(ZSPDA  (ILG))
+      ALLOCATE(ZSPD   (ILG))
+      ALLOCATE(PBLTROW(ILG))
+      ALLOCATE(PFT    (ILG))
+!
+      ALLOCATE(GTROW  (ILG))
+      ALLOCATE(PRESSG (ILG))
+!
+!     * TRACERS.
+!
+      ALLOCATE(XROW   (ILG,ILEVP1,NTRAC))
+      ALLOCATE(DXDT   (ILG,ILEVP1,NTRAC))
+!
+!-----------------------------------------------------------------------
+!     * HEIGHT OF VERTICAL LEVELS, GRID CELL INTERFACES, AND SURFACE
+!     * FROM INPUT DATA (ASSUMED TO BE TIME-INVARIANT HERE).
+!
+      ICHK=0
+      DO ND=1,NDIM
+        IF ( DIM(ND)%NAME(1:6)=='level ' ) THEN
+          ICHK=ICHK+1
+          DO IZ=1,ILEV
+            ZH(:,IZ)=DIM(ND)%VAL(IZ)
+          ENDDO
+        ELSE IF ( DIM(ND)%NAME(1:7)=='level1 ' ) THEN
+          ICHK=ICHK+1
+          DO IZ=1,ILEV
+            ZF(:,IZ)=DIM(ND)%VAL(IZ+1)
+          ENDDO
+        ENDIF
+      ENDDO
+      IF ( ICHK /= 2 ) CALL XIT('MAIN',-4)
+!
+!-----------------------------------------------------------------------
+!     * READ INITIAL PROGNOSTIC FIELDS FROM RESTART FILE.
+!
+      CALL R0DFLDRS('tstep',AITS)
+      INITS=AITS
+      CALL R0DFLDRS('ustar',USTAR(1))
+      CALL R1DFLDRS('ua',UROW(1,:),ILEV)
+      CALL R1DFLDRS('ta',THROW(1,:),ILEV)
+      CALL R1DFLDRS('rv',QROW(1,:),ILEV)
+      CALL R1DFLDRS('rl',QLWC(1,:),ILEV)
+      CALL R1DFLDRS('clf',ZCLF(1,:),ILEV)
+      CALL R1DFLDRS('cldnc',ZCDNROW(1,:),ILEV)
+      CALL R1DFLDRS('ri',RI(1,:),ILEV)
+      CALL R0DFLDRS('indpbl',PBLTROW(1))
+!
+!-----------------------------------------------------------------------
+!     * LOWER BOUND ON CLOUD DROPLET NUMBER CONCENTRATION.
+!
+      ZCDNROW=MAX(ZCDNROW,1.E+06)
+!
+!     * NUDGING TIME SCALES FOR TRACERS, TEMPERATURE, AND MOISTURE.
+!
+      ALLOCATE(TAUX (ILG,ILEVP1,NTRAC))
+      ALLOCATE(TAUXR(ILG,ILEVP1,NTRAC))
+      TAUR=60.*60.*24.
+      TAUXR=0.
+      TAUTR=0.
+      TAUQR=0.
+      TAUMR=0.
+!
+      ZREF=MODL%NUGALT
+!      DO IZ=1,ILEV
+!        IF ( ZH(1,IZ) <= ZREF ) THEN
+!          FACT=TAUR*ERF((ZREF-ZH(1,IZ))/MODL%NUGVD)
+!!!!
+!          TAUXR(:,IZ,:)=MODL%TAUX*FACT
+!          TAUTR(:,IZ)=MODL%TAUT*FACT
+!          TAUQR(:,IZ)=MODL%TAUQ*FACT
+!          TAUMR(:,IZ)=MODL%TAUM*FACT
+!        ENDIF
+!      ENDDO
+      DO IZ=1,ILEV
+        IF ( ZH(1,IZ) <= MODL%NUGALT &
+            .AND. ZH(1,IZ) > MODL%NUGALT-MODL%NUGVD ) THEN
+          TAUXR(:,IZ,:)=MODL%TAUX
+          TAUTR(:,IZ)=MODL%TAUT
+          TAUQR(:,IZ)=MODL%TAUQ
+          TAUMR(:,IZ)=MODL%TAUM
+        ENDIF
+      ENDDO
+!
+!     * PROGNOSTIC RESULTS BELOW LOWEST LEVEL OF AIRCRAFT FLIGHT PROFILE.
+!
+      IF ( ABS(MODL%ZREF + SPV) > 0.001 ) THEN
+        ZREF=MODL%ZREF
+      ELSE
+        ZREF=0.
+      ENDIF
+      TAUL=1.E+20
+      DO IZ=1,ILEV
+        IF ( ZH(1,IZ) < ZREF ) THEN
+          TAUXR(:,IZ,:)=TAUL
+          TAUTR(:,IZ)=TAUL
+          TAUQR(:,IZ)=TAUL
+          TAUMR(:,IZ)=TAUL
+        ENDIF
+      ENDDO
+!
+!>>>> * AEROSOL * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+!     * CHECK DIMENSIONS.
+!
+      IF ( KEXTT   /= KEXTTI ) CALL XIT('MAIN',-5)
+      IF ( KINTT   /= KINTTI ) CALL XIT('MAIN',-6)
+      IF ( NRMFLD  /= NRMFLDI ) CALL XIT('MAIN',-7)
+      IF ( ISAINTT /= ISAINTTI ) CALL XIT('MAIN',-8)
+      IF ( ISDIAG  /= ISDIAGI ) CALL XIT('MAIN',-9)
+      IF ( ISDUST  /= ISDUSTI ) CALL XIT('MAIN',-10)
+!
+!     * NUMERICAL AND OTHER CONSTANTS IN AEROSOL PARAMETERIZATIONS.
+!
+      ISVDUST=0                   ! FLAG FOR TURNING ON/OFF EXTRA DIAGNOSTIC FIELDS FOR DUST
+      IRFRC=0                     ! FLAG FOR CALCULATION OF RADIATIVE FORCINGS
+      SAVERAD=1./REAL(MODL%PLTFQ) ! SAVING INTERVAL FOR ACCUMULATED OUTPUT VARIABLES
+!
+!     * DEFINE CRITICAL THRESHOLD OF SEA-ICE CONCENTRATION ABOVE WHICH
+!     * GRID POINT IS CONSIDERED TO BE SEA-ICE.
+!
+      SICN_CRT=0.15
+!
+!     * DUST TUNING FACTOR.
+!
+      CUSCPLA=0.9
+!
+!     * LOWER BOUND ON TRACER MIXING RATIOS.
+!
+      ALLOCATE(TMIN(NTRAC))
+      TMIN=0.
+!
+!     * GET SCALAR INPUT FIELDS SUPPLIED IN FILE WITH BOUNDARY CONDITIONS.
+!
+      CALL R0DFLD('rvco2',CO2_PPM)
+      IF ( NINT(CO2_PPM-YNA) == 0 ) CALL XIT('MAIN',-11)
+!
+!-----------------------------------------------------------------------
+!     * TRACER INFORMATION FOR DRIVING MODEL.
+!
+      ALLOCATE(IAINDT(NTRAC))
+      ALLOCATE(ITRWET(NTRAC))
+      CALL TRINFO(NTRACP,IAINDT,ITRWET,NTRAC)
+!
+!     * ALLOCATE AND INITIALIZE ARRAY FOR AEROSOL TRACER INDICES.
+!
+      IF ( .NOT.ALLOCATED(IAIND) ) ALLOCATE(IAIND(NTRACP))
+      DO N=1,NTRACP
+        IAIND(N)=IAINDT(N)
+      ENDDO
+!
+!     * CHECK IF THE NUMBER OF FIELDS FOR AVERAGING OF CLOUD
+!     * DROPLET RESULTS IS SUFFICIENT (INCREASE NRMFLD, IF NECESSARY).
+!
+      IF ( CEILING(REAL(IAVGPRD)/REAL(IUPDATP)) > NRMFLD ) THEN
+        CALL XIT('MAIN',-12)
+      ENDIF
+!
+!     * INITIALIZE BASIC AEROSOL PROPERTIES AND SET UP PLA CALCULATIONS.
+!
+      INQUIRE(FILE="COAGDAT",EXIST=KCOAGD)
+      IF ( .NOT.KCOAGD ) THEN
+        CALL XIT('MAIN',-13)
+      ENDIF
+      OPEN(NUCOA,FILE='COAGDAT')
+      INQUIRE(FILE="ACTDAT1",EXIST=KACTD)
+      IF ( .NOT.KACTD ) THEN
+        CALL XIT('MAIN',-14)
+      ENDIF
+      OPEN(NUACT,FILE='ACTDAT1',RECL=4000)
+      WRITE(6,'(A41)') 'INITIALIZATION OF BASIC PLA PARAMETERS...'
+      CALL SDCONF(NUCOA)
+      CALL SDPEMI
+      WRITE(6,'(A39)') 'INITIALIZATION OF CLOUD MICROPHYSICS...'
+      CALL SCCONF
+      CALL CNCONF(NUACT)
+      WRITE(6,'(A30)') 'INITIALIZATION OF RADIATION...'
+      INQUIRE(FILE="SSDAT",EXIST=KRAD)
+      IF ( .NOT.KRAD ) THEN
+        CALL XIT('MAIN',-16)
+      ENDIF
+      OPEN(NURAD,FILE='SSDAT')
+      CALL RDCONF(NURAD)
+      CALL AEROMX3DATA
+!
+!     * CHECK IF THE NUMBER OF FIELDS TO SAVE RESULTS FOR EXTERNALLY
+!     * MIXED TYPES OF AEROSOL ARE SUFFICIENT.
+!
+      IF ( KEXTT < KEXT .OR. KINTT < KINT .OR. ISAINTT < ISAINT ) THEN
+        CALL XIT('MAIN',-17)
+      ENDIF
+!
+!     * SWITCHES FOR DIAGNOSTIC OUTPUT.
+!
+      KXTRA1=.TRUE.
+      KXTRA2=.TRUE.
+!
+!-----------------------------------------------------------------------
+!     * DIMENSIONS AND ARRAYS FOR OUTPUT OF AEROSOL SIZE DISTRIBUTIONS.
+!
+      IF ( KXTRA2 ) THEN
+        NSIZ=ISDNUM
+        CALL DIAGSDW(FPHIS,FDPHI0S)
+        DO IS=1,ISDNUM
+          RADC(IS)=FPHIS+FDPHI0S*(.5+REAL(IS-1))
+        ENDDO
+        CALL W1DDIM('raddry',RADC,ISDNUM)
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!     * ALLOCATE MEMORY.
+!
+      ALLOCATE(XROWR  (ILG,ILEVP1,NTRAC))
+      ALLOCATE(FLVT1S (ILEV,NSTPO,ISDNUM))
+      ALLOCATE(XAROW  (ILG,ILEVP1,NTRAC))
+      ALLOCATE(XCROW  (ILG,ILEVP1,NTRAC))
+      ALLOCATE(DXADT  (ILG,ILEVP1,NTRAC))
+      ALLOCATE(DXCDT  (ILG,ILEVP1,NTRAC))
+      ALLOCATE(SFRCROL(ILG,ILEV,NTRAC))
+      ALLOCATE(SFRCR  (ILG,ILEV,NTRAC))
+      ALLOCATE(ZCDNPAM(ILG,ILEV))
+      ALLOCATE(TMPSCL (ILG,ILEV))
+      ALLOCATE(SGPP   (ILG,ILEV))
+      ALLOCATE(OGPP   (ILG,ILEV))
+      ALLOCATE(DOCEM1 (ILG,ILEV))
+      ALLOCATE(DOCEM2 (ILG,ILEV))
+      ALLOCATE(DOCEM3 (ILG,ILEV))
+      ALLOCATE(DOCEM4 (ILG,ILEV))
+      ALLOCATE(DBCEM1 (ILG,ILEV))
+      ALLOCATE(DBCEM2 (ILG,ILEV))
+      ALLOCATE(DBCEM3 (ILG,ILEV))
+      ALLOCATE(DBCEM4 (ILG,ILEV))
+      ALLOCATE(DSUEM1 (ILG,ILEV))
+      ALLOCATE(DSUEM2 (ILG,ILEV))
+      ALLOCATE(DSUEM3 (ILG,ILEV))
+      ALLOCATE(DSUEM4 (ILG,ILEV))
+      ALLOCATE(SO2EM  (ILG,ILEV))
+      ALLOCATE(ORGEM  (ILG,ILEV))
+      ALLOCATE(O3ROW  (ILG,ILEV))
+      ALLOCATE(OHROW  (ILG,ILEV))
+      ALLOCATE(NO3ROW (ILG,ILEV))
+      ALLOCATE(HNO3ROW(ILG,ILEV))
+      ALLOCATE(NH3ROW (ILG,ILEV))
+      ALLOCATE(NH4ROW (ILG,ILEV))
+      ALLOCATE(BGHPO  (ILG,ILEV))
+      ALLOCATE(SSLDROW(ILG,ILEV))
+      ALLOCATE(RESSROW(ILG,ILEV))
+      ALLOCATE(VESSROW(ILG,ILEV))
+      ALLOCATE(DSLDROW(ILG,ILEV))
+      ALLOCATE(REDSROW(ILG,ILEV))
+      ALLOCATE(VEDSROW(ILG,ILEV))
+      ALLOCATE(BCLDROW(ILG,ILEV))
+      ALLOCATE(REBCROW(ILG,ILEV))
+      ALLOCATE(VEBCROW(ILG,ILEV))
+      ALLOCATE(OCLDROW(ILG,ILEV))
+      ALLOCATE(REOCROW(ILG,ILEV))
+      ALLOCATE(VEOCROW(ILG,ILEV))
+      ALLOCATE(AMLDROW(ILG,ILEV))
+      ALLOCATE(REAMROW(ILG,ILEV))
+      ALLOCATE(VEAMROW(ILG,ILEV))
+      ALLOCATE(FR1ROW (ILG,ILEV))
+      ALLOCATE(FR2ROW (ILG,ILEV))
+      ALLOCATE(SULIFRC(ILG,ILEV))
+      ALLOCATE(RSUIFRC(ILG,ILEV))
+      ALLOCATE(VSUIFRC(ILG,ILEV))
+      ALLOCATE(F1SUFRC(ILG,ILEV))
+      ALLOCATE(F2SUFRC(ILG,ILEV))
+      ALLOCATE(BCLIFRC(ILG,ILEV))
+      ALLOCATE(RBCIFRC(ILG,ILEV))
+      ALLOCATE(VBCIFRC(ILG,ILEV))
+      ALLOCATE(F1BCFRC(ILG,ILEV))
+      ALLOCATE(F2BCFRC(ILG,ILEV))
+      ALLOCATE(OCLIFRC(ILG,ILEV))
+      ALLOCATE(ROCIFRC(ILG,ILEV))
+      ALLOCATE(VOCIFRC(ILG,ILEV))
+      ALLOCATE(F1OCFRC(ILG,ILEV))
+      ALLOCATE(F2OCFRC(ILG,ILEV))
+      ALLOCATE(BCICROW(ILG,ILEV))
+      ALLOCATE(CBCCNC (ILG,ILEV))
+      ALLOCATE(COACNC (ILG,ILEV))
+      ALLOCATE(CASCNC (ILG,ILEV))
+      ALLOCATE(CSSCNC (ILG,ILEV))
+      ALLOCATE(CMDCNC (ILG,ILEV))
+      ALLOCATE(CMDN   (ILG,ILEV))
+      ALLOCATE(CSSN   (ILG,ILEV))
+      ALLOCATE(CINN   (ILG,ILEV))
+      ALLOCATE(XBURD  (ILG,NTRAC))
+      ALLOCATE(MASS   (ILG,6))
+      ALLOCATE(ABSS   (ILG,6))
+      ALLOCATE(EXTS   (ILG,6))
+      ALLOCATE(ANGSTR (ILG,6))
+      ALLOCATE(DMSO   (ILG))
+      ALLOCATE(DDMSDT (ILG))
+      ALLOCATE(CSZROW (ILG))
+      ALLOCATE(DD4ROW (ILG))
+      ALLOCATE(DOX4ROW(ILG))
+      ALLOCATE(DOXDROW(ILG))
+      ALLOCATE(NOXDROW(ILG))
+      ALLOCATE(SNOROW (ILG))
+      ALLOCATE(HMFNROW(ILG))
+      ALLOCATE(ZFOR   (ILG))
+      ALLOCATE(DEPBROL(ILG))
+      ALLOCATE(VBCBRD (ILG))
+      ALLOCATE(VOABRD (ILG))
+      ALLOCATE(VASBRD (ILG))
+      ALLOCATE(VSSBRD (ILG))
+      ALLOCATE(VMDBRD (ILG))
+      ALLOCATE(VMDN   (ILG))
+      ALLOCATE(VSSN   (ILG))
+      ALLOCATE(VINN   (ILG))
+!
+      IF ( KXTRA1 ) THEN
+        ALLOCATE(SNCNROW(ILG,ILEV))
+        ALLOCATE(SSUNROW(ILG,ILEV))
+        ALLOCATE(SCNDROW(ILG,ILEV))
+        ALLOCATE(SGSPROW(ILG,ILEV))
+        ALLOCATE(ACASROW(ILG,ILEV))
+        ALLOCATE(ACOAROW(ILG,ILEV))
+        ALLOCATE(ACBCROW(ILG,ILEV))
+        ALLOCATE(ACSSROW(ILG,ILEV))
+        ALLOCATE(ACMDROW(ILG,ILEV))
+        ALLOCATE(NTROW  (ILG,ILEV))
+        ALLOCATE(N20ROW (ILG,ILEV))
+        ALLOCATE(N50ROW (ILG,ILEV))
+        ALLOCATE(N100ROW(ILG,ILEV))
+        ALLOCATE(N200ROW(ILG,ILEV))
+        ALLOCATE(WTROW  (ILG,ILEV))
+        ALLOCATE(W20ROW (ILG,ILEV))
+        ALLOCATE(W50ROW (ILG,ILEV))
+        ALLOCATE(W100ROW(ILG,ILEV))
+        ALLOCATE(W200ROW(ILG,ILEV))
+        ALLOCATE(CCNROW (ILG,ILEV))
+        ALLOCATE(CC02ROW(ILG,ILEV))
+        ALLOCATE(CC04ROW(ILG,ILEV))
+        ALLOCATE(CC08ROW(ILG,ILEV))
+        ALLOCATE(CC16ROW(ILG,ILEV))
+        ALLOCATE(CCNEROW(ILG,ILEV))
+        ALLOCATE(RCRIROW(ILG,ILEV))
+        ALLOCATE(SUPSROW(ILG,ILEV))
+        ALLOCATE(HENRROW(ILG,ILEV))
+        ALLOCATE(O3FRROW(ILG,ILEV))
+        ALLOCATE(WPARROW(ILG,ILEV))
+        ALLOCATE(VNCNROW(ILG))
+        ALLOCATE(VASNROW(ILG))
+        ALLOCATE(VSCDROW(ILG))
+        ALLOCATE(VGSPROW(ILG))
+        ALLOCATE(VOAEROW(ILG))
+        ALLOCATE(VBCEROW(ILG))
+        ALLOCATE(VASEROW(ILG))
+        ALLOCATE(VMDEROW(ILG))
+        ALLOCATE(VSSEROW(ILG))
+        ALLOCATE(VOAWROW(ILG))
+        ALLOCATE(VBCWROW(ILG))
+        ALLOCATE(VASWROW(ILG))
+        ALLOCATE(VMDWROW(ILG))
+        ALLOCATE(VSSWROW(ILG))
+        ALLOCATE(VOADROW(ILG))
+        ALLOCATE(VBCDROW(ILG))
+        ALLOCATE(VASDROW(ILG))
+        ALLOCATE(VMDDROW(ILG))
+        ALLOCATE(VSSDROW(ILG))
+        ALLOCATE(VOAGROW(ILG))
+        ALLOCATE(VBCGROW(ILG))
+        ALLOCATE(VASGROW(ILG))
+        ALLOCATE(VMDGROW(ILG))
+        ALLOCATE(VSSGROW(ILG))
+        ALLOCATE(VASIROW(ILG))
+        ALLOCATE(VAS1ROW(ILG))
+        ALLOCATE(VAS2ROW(ILG))
+        ALLOCATE(VAS3ROW(ILG))
+        ALLOCATE(VCCNROW(ILG))
+        ALLOCATE(VCNEROW(ILG))
+      ENDIF
+      IF ( KXTRA2 ) THEN
+        ALLOCATE(CORNROW(ILG,ILEV))
+        ALLOCATE(CORMROW(ILG,ILEV))
+        ALLOCATE(RSN1ROW(ILG,ILEV))
+        ALLOCATE(RSM1ROW(ILG,ILEV))
+        ALLOCATE(RSN2ROW(ILG,ILEV))
+        ALLOCATE(RSM2ROW(ILG,ILEV))
+        ALLOCATE(RSN3ROW(ILG,ILEV))
+        ALLOCATE(RSM3ROW(ILG,ILEV))
+        ALLOCATE(SDNUROW(ILG,ILEV,ISDNUM))
+        ALLOCATE(SDMAROW(ILG,ILEV,ISDNUM))
+        ALLOCATE(SDACROW(ILG,ILEV,ISDNUM))
+        ALLOCATE(SDCOROW(ILG,ILEV,ISDNUM))
+        ALLOCATE(SSSNROW(ILG,ILEV,ISDNUM))
+        ALLOCATE(SMDNROW(ILG,ILEV,ISDNUM))
+        ALLOCATE(SIANROW(ILG,ILEV,ISDNUM))
+        ALLOCATE(SSSMROW(ILG,ILEV,ISDNUM))
+        ALLOCATE(SMDMROW(ILG,ILEV,ISDNUM))
+        ALLOCATE(SEWMROW(ILG,ILEV,ISDNUM))
+        ALLOCATE(SSUMROW(ILG,ILEV,ISDNUM))
+        ALLOCATE(SOCMROW(ILG,ILEV,ISDNUM))
+        ALLOCATE(SBCMROW(ILG,ILEV,ISDNUM))
+        ALLOCATE(SIWMROW(ILG,ILEV,ISDNUM))
+        ALLOCATE(SDVLROW(ILG,ISDIAG))
+        ALLOCATE(VRN1ROW(ILG))
+        ALLOCATE(VRM1ROW(ILG))
+        ALLOCATE(VRN2ROW(ILG))
+        ALLOCATE(VRM2ROW(ILG))
+        ALLOCATE(VRN3ROW(ILG))
+        ALLOCATE(VRM3ROW(ILG))
+        ALLOCATE(DUWDROW(ILG))
+        ALLOCATE(DUSTROW(ILG))
+        ALLOCATE(DUTHROW(ILG))
+        ALLOCATE(FALLROW(ILG))
+        ALLOCATE(FA10ROW(ILG))
+        ALLOCATE(FA2ROW (ILG))
+        ALLOCATE(FA1ROW (ILG))
+        ALLOCATE(USMKROW(ILG))
+        ALLOCATE(DEFAROW(ILG))
+        ALLOCATE(DEFCROW(ILG))
+        ALLOCATE(DMACROW(ILG,ISDUST))
+        ALLOCATE(DMCOROW(ILG,ISDUST))
+        ALLOCATE(DNACROW(ILG,ISDUST))
+        ALLOCATE(DNCOROW(ILG,ISDUST))
+        ALLOCATE(DEFXROW(ILG,ISDIAG))
+        ALLOCATE(DEFNROW(ILG,ISDIAG))
+        ALLOCATE(TNSSROW(ILG))
+        ALLOCATE(TNMDROW(ILG))
+        ALLOCATE(TNIAROW(ILG))
+        ALLOCATE(TMSSROW(ILG))
+        ALLOCATE(TMMDROW(ILG))
+        ALLOCATE(TMOCROW(ILG))
+        ALLOCATE(TMBCROW(ILG))
+        ALLOCATE(TMSPROW(ILG))
+        ALLOCATE(SNSSROW(ILG,ISDNUM))
+        ALLOCATE(SNMDROW(ILG,ISDNUM))
+        ALLOCATE(SNIAROW(ILG,ISDNUM))
+        ALLOCATE(SMSSROW(ILG,ISDNUM))
+        ALLOCATE(SMMDROW(ILG,ISDNUM))
+        ALLOCATE(SMOCROW(ILG,ISDNUM))
+        ALLOCATE(SMBCROW(ILG,ISDNUM))
+        ALLOCATE(SMSPROW(ILG,ISDNUM))
+        ALLOCATE(SIWHROW(ILG,ISDNUM))
+        ALLOCATE(SEWHROW(ILG,ISDNUM))
+      ENDIF
+!
+      ALLOCATE(FCANROW(ILG,ICAN+1))
+      ALLOCATE(SMFRAC (ILG))
+      ALLOCATE(FCS    (ILG))
+      ALLOCATE(FGS    (ILG))
+      ALLOCATE(FC     (ILG))
+      ALLOCATE(FG     (ILG))
+      ALLOCATE(ZSPDSO (ILG))
+      ALLOCATE(ZSPDSBS(ILG))
+      ALLOCATE(CDML   (ILG))
+      ALLOCATE(CDMNL  (ILG))
+      ALLOCATE(FLND   (ILG))
+      ALLOCATE(FOCN   (ILG))
+      ALLOCATE(SICN   (ILG))
+      ALLOCATE(BSFRAC (ILG))
+      ALLOCATE(PDSFROW(ILG))
+      ALLOCATE(ATAU   (ILG))
+      ALLOCATE(FCANT  (ILG))
+      ALLOCATE(USTARBS(ILG))
+      ALLOCATE(FNROL  (ILG))
+      ALLOCATE(ZFSH   (ILG))
+      ALLOCATE(SPOTROW(ILG))
+      ALLOCATE(ST02ROW(ILG))
+      ALLOCATE(ST03ROW(ILG))
+      ALLOCATE(ST04ROW(ILG))
+      ALLOCATE(ST06ROW(ILG))
+      ALLOCATE(ST13ROW(ILG))
+      ALLOCATE(ST14ROW(ILG))
+      ALLOCATE(ST15ROW(ILG))
+      ALLOCATE(ST16ROW(ILG))
+      ALLOCATE(ST17ROW(ILG))
+      ALLOCATE(SUZ0ROW(ILG))
+!
+      ALLOCATE(OEDNROW(ILG,ILEV,KEXTT))
+      ALLOCATE(OERCROW(ILG,ILEV,KEXTT))
+      ALLOCATE(OIDNROW(ILG,ILEV))
+      ALLOCATE(OIRCROW(ILG,ILEV))
+      ALLOCATE(SVVBROW(ILG,ILEV))
+      ALLOCATE(PSVVROW(ILG,ILEV))
+      ALLOCATE(SVMBROW(ILG,ILEV,NRMFLD))
+      ALLOCATE(SVCBROW(ILG,ILEV,NRMFLD))
+      ALLOCATE(PNVBROW(ILG,ILEV,ISAINTT))
+      ALLOCATE(PNMBROW(ILG,ILEV,ISAINTT,NRMFLD))
+      ALLOCATE(PNCBROW(ILG,ILEV,ISAINTT,NRMFLD))
+      ALLOCATE(PSVBROW(ILG,ILEV,ISAINTT,KINTT))
+      ALLOCATE(PSMBROW(ILG,ILEV,ISAINTT,KINTT,NRMFLD))
+      ALLOCATE(PSCBROW(ILG,ILEV,ISAINTT,KINTT,NRMFLD))
+      ALLOCATE(QNVBROW(ILG,ILEV,ISAINTT))
+      ALLOCATE(QNMBROW(ILG,ILEV,ISAINTT,NRMFLD))
+      ALLOCATE(QNCBROW(ILG,ILEV,ISAINTT,NRMFLD))
+      ALLOCATE(QSVBROW(ILG,ILEV,ISAINTT,KINTT))
+      ALLOCATE(QSMBROW(ILG,ILEV,ISAINTT,KINTT,NRMFLD))
+      ALLOCATE(QSCBROW(ILG,ILEV,ISAINTT,KINTT,NRMFLD))
+      ALLOCATE(QGVBROW(ILG,ILEV))
+      ALLOCATE(QGMBROW(ILG,ILEV,NRMFLD))
+      ALLOCATE(QGCBROW(ILG,ILEV,NRMFLD))
+      ALLOCATE(QDVBROW(ILG,ILEV))
+      ALLOCATE(QDMBROW(ILG,ILEV,NRMFLD))
+      ALLOCATE(QDCBROW(ILG,ILEV,NRMFLD))
+      ALLOCATE(ONVBROW(ILG,ILEV,ISAINTT))
+      ALLOCATE(ONMBROW(ILG,ILEV,ISAINTT,NRMFLD))
+      ALLOCATE(ONCBROW(ILG,ILEV,ISAINTT,NRMFLD))
+      ALLOCATE(OSVBROW(ILG,ILEV,ISAINTT,KINTT))
+      ALLOCATE(OSMBROW(ILG,ILEV,ISAINTT,KINTT,NRMFLD))
+      ALLOCATE(OSCBROW(ILG,ILEV,ISAINTT,KINTT,NRMFLD))
+      ALLOCATE(OGVBROW(ILG,ILEV))
+      ALLOCATE(OGMBROW(ILG,ILEV,NRMFLD))
+      ALLOCATE(OGCBROW(ILG,ILEV,NRMFLD))
+      ALLOCATE(DEVBROW(ILG,ILEV,KEXTT))
+      ALLOCATE(PDEVROW(ILG,ILEV,KEXTT))
+      ALLOCATE(DEMBROW(ILG,ILEV,KEXTT,NRMFLD))
+      ALLOCATE(DECBROW(ILG,ILEV,KEXTT,NRMFLD))
+      ALLOCATE(DIVBROW(ILG,ILEV))
+      ALLOCATE(PDIVROW(ILG,ILEV))
+      ALLOCATE(DIMBROW(ILG,ILEV,NRMFLD))
+      ALLOCATE(DICBROW(ILG,ILEV,NRMFLD))
+      ALLOCATE(REVBROW(ILG,ILEV,KEXTT))
+      ALLOCATE(PREVROW(ILG,ILEV,KEXTT))
+      ALLOCATE(REMBROW(ILG,ILEV,KEXTT,NRMFLD))
+      ALLOCATE(RECBROW(ILG,ILEV,KEXTT,NRMFLD))
+      ALLOCATE(RIVBROW(ILG,ILEV))
+      ALLOCATE(PRIVROW(ILG,ILEV))
+      ALLOCATE(RIMBROW(ILG,ILEV,NRMFLD))
+      ALLOCATE(RICBROW(ILG,ILEV,NRMFLD))
+!
+      ALLOCATE(EXTA   (ILG,ILEV,NBS))
+      ALLOCATE(EXOMA  (ILG,ILEV,NBS))
+      ALLOCATE(EXOMGA (ILG,ILEV,NBS))
+      ALLOCATE(FA     (ILG,ILEV,NBS))
+      ALLOCATE(ABSA   (ILG,ILEV,NBL))
+      ALLOCATE(TAUA055(ILG,ILEV,4))
+      ALLOCATE(TAUA086(ILG,ILEV,4))
+      ALLOCATE(ABSA055(ILG,ILEV,4))
+      ALLOCATE(AEXT055(ILG,ILEV))
+      ALLOCATE(AEXT086(ILG,ILEV))
+      ALLOCATE(SEXT055(ILG,ILEV))
+      ALLOCATE(SEXT086(ILG,ILEV))
+      ALLOCATE(SSSA055(ILG,ILEV))
+      ALLOCATE(DEXT055(ILG,ILEV))
+      ALLOCATE(DEXT086(ILG,ILEV))
+      ALLOCATE(DSSA055(ILG,ILEV))
+      ALLOCATE(SO4LOAD(ILG,ILEV))
+      ALLOCATE(BCYLOAD(ILG,ILEV))
+      ALLOCATE(BCOLOAD(ILG,ILEV))
+      ALLOCATE(OCYLOAD(ILG,ILEV))
+      ALLOCATE(OCOLOAD(ILG,ILEV))
+      ALLOCATE(RESO4  (ILG,ILEV))
+      ALLOCATE(REBCY  (ILG,ILEV))
+      ALLOCATE(REOCY  (ILG,ILEV))
+      ALLOCATE(VESO4  (ILG,ILEV))
+      ALLOCATE(VEBCY  (ILG,ILEV))
+      ALLOCATE(VEOCY  (ILG,ILEV))
+      ALLOCATE(AODS   (ILG,6))
+      ALLOCATE(AOD86  (ILG,6))
+!
+!-----------------------------------------------------------------------
+!     * INITIALIZATION OF VARIOUS PLA-RELATED DIAGNOSTIC ARRAYS.
+!
+      IF ( KXTRA1 ) THEN
+        CCNROW=0.
+        CCNEROW=0.
+        RCRIROW=0.
+        SUPSROW=0.
+        HENRROW=0.
+        O3FRROW=0.
+        WPARROW=0.
+        VCCNROW=0.
+        VCNEROW=0.
+      ENDIF
+      IF ( KXTRA2 ) THEN
+        SDNUROW=0.
+        SDMAROW=0.
+        SDACROW=0.
+        SDCOROW=0.
+        SSSNROW=0.
+        SMDNROW=0.
+        SIANROW=0.
+        SSSMROW=0.
+        SMDMROW=0.
+        SEWMROW=0.
+        SSUMROW=0.
+        SOCMROW=0.
+        SBCMROW=0.
+        SIWMROW=0.
+        TNSSROW=0.
+        TNMDROW=0.
+        TNIAROW=0.
+        TMSSROW=0.
+        TMMDROW=0.
+        TMOCROW=0.
+        TMBCROW=0.
+        TMSPROW=0.
+        SNSSROW=0.
+        SNMDROW=0.
+        SNIAROW=0.
+        SMSSROW=0.
+        SMMDROW=0.
+        SMOCROW=0.
+        SMBCROW=0.
+        SMSPROW=0.
+        SIWHROW=0.
+        SEWHROW=0.
+      ENDIF
+!
+!     * READ INITIAL PROGNOSTIC TRACER FIELDS FROM RESTART FILE.
+!
+      CALL R2DFLDRS('rtrac',XROW(1,:,:),ILEV,NTRAC)
+      CALL R2DFLDRS('strac',SFRCROL(1,:,:),ILEV,NTRAC)
+!
+!     * PLA WORK FIELDS.
+!
+      CALL R1DFLDRS('oidn',OIDNROW(1,:),ILEV)
+      CALL R1DFLDRS('oirc',OIRCROW(1,:),ILEV)
+      CALL R1DFLDRS('svvb',SVVBROW(1,:),ILEV)
+      CALL R1DFLDRS('psvv',PSVVROW(1,:),ILEV)
+      CALL R1DFLDRS('qgvb',QGVBROW(1,:),ILEV)
+      CALL R1DFLDRS('qdvb',QDVBROW(1,:),ILEV)
+      CALL R1DFLDRS('ogvb',OGVBROW(1,:),ILEV)
+      CALL R1DFLDRS('divb',DIVBROW(1,:),ILEV)
+      CALL R1DFLDRS('pdiv',PDIVROW(1,:),ILEV)
+      CALL R1DFLDRS('rivb',RIVBROW(1,:),ILEV)
+      CALL R1DFLDRS('priv',PRIVROW(1,:),ILEV)
+      CALL R2DFLDRS('oedn',OEDNROW(1,:,:),ILEV,KEXTT)
+      CALL R2DFLDRS('oerc',OERCROW(1,:,:),ILEV,KEXTT)
+      CALL R2DFLDRS('devb',DEVBROW(1,:,:),ILEV,KEXTT)
+      CALL R2DFLDRS('pdev',PDEVROW(1,:,:),ILEV,KEXTT)
+      CALL R2DFLDRS('revb',REVBROW(1,:,:),ILEV,KEXTT)
+      CALL R2DFLDRS('prev',PREVROW(1,:,:),ILEV,KEXTT)
+      CALL R2DFLDRS('pnvb',PNVBROW(1,:,:),ILEV,ISAINTT)
+      CALL R2DFLDRS('qnvb',QNVBROW(1,:,:),ILEV,ISAINTT)
+      CALL R2DFLDRS('onvb',ONVBROW(1,:,:),ILEV,ISAINTT)
+      CALL R2DFLDRS('svmb',SVMBROW(1,:,:),ILEV,NRMFLD)
+      CALL R2DFLDRS('svcb',SVCBROW(1,:,:),ILEV,NRMFLD)
+      CALL R2DFLDRS('qgmb',QGMBROW(1,:,:),ILEV,NRMFLD)
+      CALL R2DFLDRS('qgcb',QGCBROW(1,:,:),ILEV,NRMFLD)
+      CALL R2DFLDRS('qdmb',QDMBROW(1,:,:),ILEV,NRMFLD)
+      CALL R2DFLDRS('qdcb',QDCBROW(1,:,:),ILEV,NRMFLD)
+      CALL R2DFLDRS('ogmb',OGMBROW(1,:,:),ILEV,NRMFLD)
+      CALL R2DFLDRS('ogcb',OGCBROW(1,:,:),ILEV,NRMFLD)
+      CALL R2DFLDRS('dimb',DIMBROW(1,:,:),ILEV,NRMFLD)
+      CALL R2DFLDRS('dicb',DICBROW(1,:,:),ILEV,NRMFLD)
+      CALL R2DFLDRS('rimb',RIMBROW(1,:,:),ILEV,NRMFLD)
+      CALL R2DFLDRS('ricb',RICBROW(1,:,:),ILEV,NRMFLD)
+      CALL R3DFLDRS('psvb',PSVBROW(1,:,:,:),ILEV,ISAINTT,KINTT)
+      CALL R3DFLDRS('qsvb',QSVBROW(1,:,:,:),ILEV,ISAINTT,KINTT)
+      CALL R3DFLDRS('osvb',OSVBROW(1,:,:,:),ILEV,ISAINTT,KINTT)
+      CALL R3DFLDRS('pnmb',PNMBROW(1,:,:,:),ILEV,ISAINTT,NRMFLD)
+      CALL R3DFLDRS('pncb',PNCBROW(1,:,:,:),ILEV,ISAINTT,NRMFLD)
+      CALL R3DFLDRS('qnmb',QNMBROW(1,:,:,:),ILEV,ISAINTT,NRMFLD)
+      CALL R3DFLDRS('qncb',QNCBROW(1,:,:,:),ILEV,ISAINTT,NRMFLD)
+      CALL R3DFLDRS('onmb',ONMBROW(1,:,:,:),ILEV,ISAINTT,NRMFLD)
+      CALL R3DFLDRS('oncb',ONCBROW(1,:,:,:),ILEV,ISAINTT,NRMFLD)
+      CALL R3DFLDRS('demb',DEMBROW(1,:,:,:),ILEV,KEXTT,NRMFLD)
+      CALL R3DFLDRS('decb',DECBROW(1,:,:,:),ILEV,KEXTT,NRMFLD)
+      CALL R3DFLDRS('remb',REMBROW(1,:,:,:),ILEV,KEXTT,NRMFLD)
+      CALL R3DFLDRS('recb',RECBROW(1,:,:,:),ILEV,KEXTT,NRMFLD)
+      CALL R4DFLDRS('psmb',PSMBROW(1,:,:,:,:),ILEV,ISAINTT,KINTT,NRMFLD)
+      CALL R4DFLDRS('pscb',PSCBROW(1,:,:,:,:),ILEV,ISAINTT,KINTT,NRMFLD)
+      CALL R4DFLDRS('qsmb',QSMBROW(1,:,:,:,:),ILEV,ISAINTT,KINTT,NRMFLD)
+      CALL R4DFLDRS('qscb',QSCBROW(1,:,:,:,:),ILEV,ISAINTT,KINTT,NRMFLD)
+      CALL R4DFLDRS('osmb',OSMBROW(1,:,:,:,:),ILEV,ISAINTT,KINTT,NRMFLD)
+      CALL R4DFLDRS('oscb',OSCBROW(1,:,:,:,:),ILEV,ISAINTT,KINTT,NRMFLD)
+!
+!     * PLA EXTRA DIAGNOSTIC FIELDS.
+!
+      IF ( KXTRA1 ) THEN
+        CALL R0DFLDRS('emibc',VBCEROW(1))
+        CALL R0DFLDRS('emioa',VOAEROW(1))
+        CALL R0DFLDRS('emias',VASEROW(1))
+        CALL R0DFLDRS('emiss',VSSEROW(1))
+        CALL R0DFLDRS('emimd',VMDEROW(1))
+        CALL R0DFLDRS('wetbcl',VBCWROW(1))
+        CALL R0DFLDRS('wetoal',VOAWROW(1))
+        CALL R0DFLDRS('wetasl',VASWROW(1))
+        CALL R0DFLDRS('wetssl',VSSWROW(1))
+        CALL R0DFLDRS('wetmdl',VMDWROW(1))
+        CALL R0DFLDRS('drybc',VBCDROW(1))
+        CALL R0DFLDRS('dryoa',VOADROW(1))
+        CALL R0DFLDRS('dryas',VASDROW(1))
+        CALL R0DFLDRS('dryss',VSSDROW(1))
+        CALL R0DFLDRS('drymd',VMDDROW(1))
+        CALL R0DFLDRS('vgtpbc',VBCGROW(1))
+        CALL R0DFLDRS('vgtpoa',VOAGROW(1))
+        CALL R0DFLDRS('vgtpas',VASGROW(1))
+        CALL R0DFLDRS('vgtpss',VSSGROW(1))
+        CALL R0DFLDRS('vgtpmd',VMDGROW(1))
+        CALL R0DFLDRS('wetasl1',VAS1ROW(1))
+        CALL R0DFLDRS('wetasl2',VAS2ROW(1))
+        CALL R0DFLDRS('wetasl3',VAS3ROW(1))
+        CALL R0DFLDRS('incldasl',VASIROW(1))
+        CALL R0DFLDRS('vnuclas',VASNROW(1))
+        CALL R0DFLDRS('vnucln',VNCNROW(1))
+        CALL R0DFLDRS('vcondas',VSCDROW(1))
+        CALL R0DFLDRS('vgppsa',VGSPROW(1))
+        CALL R0DFLDRS('emimdacc',DEFAROW(1))
+        CALL R0DFLDRS('emimdcoa',DEFCROW(1))
+        CALL R1DFLDRS('nuclas',SSUNROW(1,:),ILEV)
+        CALL R1DFLDRS('nucln',SNCNROW(1,:),ILEV)
+        CALL R1DFLDRS('condas',SCNDROW(1,:),ILEV)
+        CALL R1DFLDRS('gppsa',SGSPROW(1,:),ILEV)
+        CALL R1DFLDRS('concasd',ACASROW(1,:),ILEV)
+        CALL R1DFLDRS('concoad',ACOAROW(1,:),ILEV)
+        CALL R1DFLDRS('concbcd',ACBCROW(1,:),ILEV)
+        CALL R1DFLDRS('concssd',ACSSROW(1,:),ILEV)
+        CALL R1DFLDRS('concmdd',ACMDROW(1,:),ILEV)
+        CALL R1DFLDRS('cn0',NTROW(1,:),ILEV)
+        CALL R1DFLDRS('cn20',N20ROW(1,:),ILEV)
+        CALL R1DFLDRS('cn50',N50ROW(1,:),ILEV)
+        CALL R1DFLDRS('cn100',N100ROW(1,:),ILEV)
+        CALL R1DFLDRS('cn200',N200ROW(1,:),ILEV)
+        CALL R1DFLDRS('wcn0',WTROW(1,:),ILEV)
+        CALL R1DFLDRS('wcn20',W20ROW(1,:),ILEV)
+        CALL R1DFLDRS('wcn50',W50ROW(1,:),ILEV)
+        CALL R1DFLDRS('wcn100',W100ROW(1,:),ILEV)
+        CALL R1DFLDRS('wcn200',W200ROW(1,:),ILEV)
+        CALL R1DFLDRS('ccnc02',CC02ROW(1,:),ILEV)
+        CALL R1DFLDRS('ccnc04',CC04ROW(1,:),ILEV)
+        CALL R1DFLDRS('ccnc08',CC08ROW(1,:),ILEV)
+        CALL R1DFLDRS('ccnc16',CC16ROW(1,:),ILEV)
+      ENDIF
+      IF ( KXTRA2 ) THEN
+        CALL R0DFLDRS('vresn1',VRN1ROW(1))
+        CALL R0DFLDRS('vresn2',VRN2ROW(1))
+        CALL R0DFLDRS('vresn3',VRN3ROW(1))
+        CALL R0DFLDRS('vresm1',VRM1ROW(1))
+        CALL R0DFLDRS('vresm2',VRM2ROW(1))
+        CALL R0DFLDRS('vresm3',VRM3ROW(1))
+        CALL R1DFLDRS('resn',CORNROW(1,:),ILEV)
+        CALL R1DFLDRS('resm',CORMROW(1,:),ILEV)
+        CALL R1DFLDRS('resn1',RSN1ROW(1,:),ILEV)
+        CALL R1DFLDRS('resn2',RSN2ROW(1,:),ILEV)
+        CALL R1DFLDRS('resn3',RSN3ROW(1,:),ILEV)
+        CALL R1DFLDRS('resm1',RSM1ROW(1,:),ILEV)
+        CALL R1DFLDRS('resm2',RSM2ROW(1,:),ILEV)
+        CALL R1DFLDRS('resm3',RSM3ROW(1,:),ILEV)
+        CALL R1DFLDRS('vsdvl',SDVLROW(1,:),ISDIAG)
+        CALL R1DFLDRS('defxmd',DEFXROW(1,:),ISDIAG)
+        CALL R1DFLDRS('defnmd',DEFNROW(1,:),ISDIAG)
+        CALL R1DFLDRS('diagmd1',DMACROW(1,:),ISDUST)
+        CALL R1DFLDRS('diagmd2',DMCOROW(1,:),ISDUST)
+        CALL R1DFLDRS('diagmdn1',DNACROW(1,:),ISDUST)
+        CALL R1DFLDRS('diagmdn2',DNCOROW(1,:),ISDUST)
+      ENDIF
+      IF ( ISVDUST > 0 ) THEN
+        CALL R0DFLDRS('umd',DUWDROW(1))
+        CALL R0DFLDRS('ustarmd',DUSTROW(1))
+        CALL R0DFLDRS('ustarmdthr',DUTHROW(1))
+        CALL R0DFLDRS('fallmd',FALLROW(1))
+        CALL R0DFLDRS('fa10md',FA10ROW(1))
+        CALL R0DFLDRS('fa2md',FA2ROW(1))
+        CALL R0DFLDRS('fa1md',FA1ROW(1))
+        CALL R0DFLDRS('ustarmdthtfr',USMKROW(1))
+      ENDIF
+!
+!<<<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+!
+!-----------------------------------------------------------------------
+!     * PROGNOSTIC GROWTH CALCULATIONS AND DIAGNOSIS OF PROPERTIES OF
+!     * THE SIZE DISTRIBUTION. LOOP OVER ALL TIME STEPS AS SPECIFIED
+!     * IN MODEL BOUNDARY CONDITIONS.
+!
+      WRITE(6,'(A19)') 'TIME INTEGRATION...'
+      WRITE(6,'(1X)')
+      ICHK=0
+      DO ND=1,NDIM
+        IF ( DIM(ND)%NAME(1:5)=='time ' ) THEN
+          ICHK=ICHK+1
+          NDTIM=ND
+        ENDIF
+      ENDDO
+      IF ( ICHK /= 1 ) CALL XIT('MAIN',-18)
+      ITY=0
+      DO IT=1,NSTP
+!
+!----------------------------------------------------------------------
+!       TIME INFORMATION.
+!----------------------------------------------------------------------
+!
+        ITX=IT+INITS
+        NDAY=INT(NINT(DIM(NDTIM)%VAL(ITX))/YSPDAY)
+        NHR=INT((NINT(DIM(NDTIM)%VAL(ITX))-NDAY*YSPDAY)/YSPHR)
+        NMIN=INT((NINT(DIM(NDTIM)%VAL(ITX))-NDAY*YSPDAY-NHR*YSPHR) &
+                 /YSPMIN)
+        NSEC=NINT(DIM(NDTIM)%VAL(ITX))-NDAY*YSPDAY-NHR*YSPHR &
+                 -NMIN*YSPMIN
+        WRITE(6,'(A21,I3,A2,I2,A1,I2,A1,I2,A1)') &
+          'DAY (HOUR:MIN:SEC) = ',NDAY+1,' (',NHR,':',NMIN,':',NSEC,')'
+!
+!----------------------------------------------------------------------
+!       LOAD CURRENT BOUNDARY CONDITIONS FOR PAM AND OTHER ROUTINES.
+!----------------------------------------------------------------------
+!
+        CALL R2DFLD('paf',FLV1T,ILEV1,NSTP,1,ILEV1,IT,IT)
+        PFT(:)=FLV1T(1,IT)
+        DO IZ=1,ILEV
+          PF(1,IZ)=FLV1T(IZ+1,IT)
+        ENDDO
+        PRESSG(1)=FLV1T(ILEV1,IT)
+        CALL R2DFLD('pa',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        PH(1,:)=FLVT(:,IT)
+        CALL R2DFLD('taf',FLV1T,ILEV1,NSTP,1,ILEV1,IT,IT)
+        DO IZ=1,ILEV
+          TFROW(1,IZ)=FLV1T(IZ+1,IT)
+        ENDDO
+        CALL R2DFLD('ta',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        THROWR(1,:)=FLVT(:,IT)
+        CALL R2DFLD('ua',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        UROWR(1,:)=FLVT(:,IT)
+        CALL R2DFLD('wa',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        WG(1,:)=FLVT(:,IT)
+        CALL R2DFLD('rv',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        QROWR(1,:)=FLVT(:,IT)
+        CALL R2DFLD('rl',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        QLWCR(1,:)=FLVT(:,IT)
+        CALL R2DFLD('perta',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        PERTA(1,:)=FLVT(:,IT)
+        CALL R2DFLD('perrv',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        PERRV(1,:)=FLVT(:,IT)
+        CALL R1DFLD('rliqgnd',FT,NSTP,IT,IT)
+        THLIQG(1)=FT(IT)
+        CALL R1DFLD('zo',FT,NSTP,IT,IT)
+        ZO(1)=FT(IT)
+        CALL R1DFLD('tsurf',FT,NSTP,IT,IT)
+        GTROW(1)=FT(IT)
+!
+!>>>> * AEROSOL * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+!
+        CALL R3DFLD('rtrac',FLVTN,ILEV,NSTP,NTRAC,1,ILEV,IT,IT,1,NTRAC)
+        DO N=1,NTRAC
+          XROWR(1,:,N)=FLVTN(:,IT,N)
+        ENDDO
+        CALL R3DFLD('strac',FLVTN,ILEV,NSTP,NTRAC,1,ILEV,IT,IT,1,NTRAC)
+        DO N=1,NTRAC
+          SFRCR(1,:,N)=FLVTN(:,IT,N)
+        ENDDO
+        CALL R2DFLD('rvo3',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        O3ROW(1,:)=FLVT(:,IT)
+        CALL R2DFLD('rvoh',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        OHROW(1,:)=FLVT(:,IT)
+        CALL R2DFLD('rvno3',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        NO3ROW(1,:)=FLVT(:,IT)
+        CALL R2DFLD('rvhno3',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        HNO3ROW(1,:)=FLVT(:,IT)
+        CALL R2DFLD('rvnh3',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        NH3ROW(1,:)=FLVT(:,IT)
+        CALL R2DFLD('rvnh4',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        NH4ROW(1,:)=FLVT(:,IT)
+        CALL R2DFLD('rvh2o2',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        BGHPO(1,:)=FLVT(:,IT)
+        CALL R2DFLD('emiso2',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        SO2EM(1,:)=FLVT(:,IT)
+        CALL R2DFLD('emisoap',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        ORGEM(1,:)=FLVT(:,IT)
+        CALL R2DFLD('emibc1',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        DBCEM1(1,:)=FLVT(:,IT)
+        CALL R2DFLD('emibc2',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        DBCEM2(1,:)=FLVT(:,IT)
+        CALL R2DFLD('emibc3',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        DBCEM3(1,:)=FLVT(:,IT)
+        CALL R2DFLD('emibc4',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        DBCEM4(1,:)=FLVT(:,IT)
+        CALL R2DFLD('emioa1',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        DOCEM1(1,:)=FLVT(:,IT)
+        CALL R2DFLD('emioa2',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        DOCEM2(1,:)=FLVT(:,IT)
+        CALL R2DFLD('emioa3',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        DOCEM3(1,:)=FLVT(:,IT)
+        CALL R2DFLD('emioa4',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        DOCEM4(1,:)=FLVT(:,IT)
+        CALL R2DFLD('emias1',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        DSUEM1(1,:)=FLVT(:,IT)
+        CALL R2DFLD('emias2',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        DSUEM2(1,:)=FLVT(:,IT)
+        CALL R2DFLD('emias3',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        DSUEM3(1,:)=FLVT(:,IT)
+        CALL R2DFLD('emias4',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        DSUEM4(1,:)=FLVT(:,IT)
+        CALL R1DFLD('dmso',FT,NSTP,IT,IT)
+        DMSO(1)=FT(IT)
+        CALL R1DFLD('flnd',FT,NSTP,IT,IT)
+        FLND(1)=FT(IT)
+        CALL R1DFLD('focn',FT,NSTP,IT,IT)
+        FOCN(1)=FT(IT)
+        CALL R1DFLD('sicn',FT,NSTP,IT,IT)
+        SICN(1)=FT(IT)
+        CALL R1DFLD('fsm',FT,NSTP,IT,IT)
+        SMFRAC(1)=FT(IT)
+        CALL R1DFLD('fcan1',FT,NSTP,IT,IT)
+        FCANROW(1,1)=FT(IT)
+        CALL R1DFLD('fcan2',FT,NSTP,IT,IT)
+        FCANROW(1,2)=FT(IT)
+        CALL R1DFLD('fcan3',FT,NSTP,IT,IT)
+        FCANROW(1,3)=FT(IT)
+        CALL R1DFLD('fcan4',FT,NSTP,IT,IT)
+        FCANROW(1,4)=FT(IT)
+        CALL R1DFLD('fsnw',FT,NSTP,IT,IT)
+        FNROL(1)=FT(IT)
+        CALL R1DFLD('suzo',FT,NSTP,IT,IT)
+        SUZ0ROW(1)=FT(IT)
+        CALL R1DFLD('spot',FT,NSTP,IT,IT)
+        SPOTROW(1)=FT(IT)
+        CALL R1DFLD('st2',FT,NSTP,IT,IT)
+        ST02ROW(1)=FT(IT)
+        CALL R1DFLD('st3',FT,NSTP,IT,IT)
+        ST03ROW(1)=FT(IT)
+        CALL R1DFLD('st4',FT,NSTP,IT,IT)
+        ST04ROW(1)=FT(IT)
+        CALL R1DFLD('st6',FT,NSTP,IT,IT)
+        ST06ROW(1)=FT(IT)
+        CALL R1DFLD('st13',FT,NSTP,IT,IT)
+        ST13ROW(1)=FT(IT)
+        CALL R1DFLD('st14',FT,NSTP,IT,IT)
+        ST14ROW(1)=FT(IT)
+        CALL R1DFLD('st15',FT,NSTP,IT,IT)
+        ST15ROW(1)=FT(IT)
+        CALL R1DFLD('st16',FT,NSTP,IT,IT)
+        ST16ROW(1)=FT(IT)
+        CALL R1DFLD('st17',FT,NSTP,IT,IT)
+        ST17ROW(1)=FT(IT)
+        CALL R1DFLD('fbgnd',FT,NSTP,IT,IT)
+        BSFRAC(1)=FT(IT)
+        CALL R1DFLD('fpds',FT,NSTP,IT,IT)
+        PDSFROW(1)=FT(IT)
+!
+!<<<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+!
+        VROW=0.
+!
+!----------------------------------------------------------------------
+!       PRESSURE-LEVEL INFORMATION.
+!----------------------------------------------------------------------
+!
+        SHTJ(:,1)=PFT(:)/PRESSG(:)
+        DP(:,1)=PF(:,1)-PFT(:)
+        DO IZ=2,ILEV
+          SHTJ(:,IZ)=PF(:,IZ-1)/PRESSG(:)
+          DP(:,IZ)=PF(:,IZ)-PF(:,IZ-1)
+        ENDDO
+        DO IZ=1,ILEV
+          SHJ(:,IZ)=PH(:,IZ)/PRESSG(:)
+          DSHJ(:,IZ)=DP(:,IZ)/PRESSG(:)
+        ENDDO
+!
+!----------------------------------------------------------------------
+!       INSERT TEMPERATURE AND MOISTURE PERTURBATIONS (IF APPLICABLE).
+!----------------------------------------------------------------------
+!
+        THROW=THROW+DT*PERTA
+        QROW=QROW+DT*PERRV
+        TAUX=TAUXR
+        TAUT=TAUTR
+        TAUQ=TAUQR
+        TAUM=TAUMR
+        IF ( IT < MODL%TRAX ) TAUX=0.
+        IF ( IT < MODL%TRAT ) TAUT=0.
+        IF ( IT < MODL%TRAQ ) TAUQ=0.
+!
+!----------------------------------------------------------------------
+!       VERTICAL ADVECTION (SUBSIDENCE). THE CODE CONTAINS THE OPTION
+!       TO ADVECT TRACERS (XROW), WHICH IS CURRENTLY UNUSED.
+!----------------------------------------------------------------------
+!
+        CALL VADV(DXDT,XROW,DTDT,THROW,DQDT,QROW,DQLDT,QLWC, &
+                  DUDT,UROW,WG,ZF,ZH,PH,DP,ALMC,ALMX, &
+                  DT,IL1,IL2,ILG,ILEV,ILEVP1,MSGP2,NTRAC)
+        XROW=MAX(XROW+DXDT*DT,0.)
+        THROW=THROW+DTDT*DT
+        QROW = QROW+DQDT*DT
+        QLWC = QLWC+DQLDT*DT
+        UROW = UROW+DUDT*DT
+!
+        DTADV=DTDT*REAL(YSPDAY)
+        DQADV=DQDT*REAL(YSPDAY)
+!
+!       * SPECIFIED UPDRAFT WIND SPEED AND/OR CLOUD DROPLET NUMBER
+!
+        IF ( IT >= MODL%TRUP .AND. ABS(MODL%CDNN + SPV) > 0.001 ) &
+          MODL%CDN=MODL%CDNN
+        IF ( ABS(MODL%CDN + SPV) > 0.001 ) ZCDNROW=MODL%CDN*1.E+06
+        CDNROW=1.E-06*ZCDNROW
+!
+!----------------------------------------------------------------------
+!       VERTICAL DIFFUSION. THE CODE CONTAINS THE OPTION
+!       TO MIX TRACERS (XROW), WHICH IS CURRENTLY UNUSED.
+!----------------------------------------------------------------------
+        ISUB=30
+        DTS=DT/REAL(ISUB)
+        DTVDF=0.
+        DQVDF=0.
+        DO IS=1,ISUB
+          CALL VRTDF(DXDT,XROW,DTDT,THROW,DQDT,QROW,DQLDT,QLWC, &
+                     DUDT,UROW,VROW,WSUB,RKH,RKM,RI,CDM,USTAR,ZSPD, &
+                     ZSPDA,ZF,PF,TFROW,ZH,PH,DP,ALMC,ALMX,PBLTROW,TVP, &
+                     QSENS,QLAT,ZCLF,GTROW,THLIQG,ZO,SHTJ,SHJ,DSHJ, &
+                     PRESSG,DTS,MODL%NUGALT,IL1,IL2,ILG,ILEV,ILEVP1, &
+                     MSGP2,NTRAC)
+          XROW=MAX(XROW+DXDT*DTS,0.)
+          THROW=THROW+DTDT*DTS
+          QROW = QROW+DQDT*DTS
+          QLWC = QLWC+DQLDT*DTS
+          UROW = UROW+DUDT*DTS
+          DTVDF=DTVDF+DTDT*REAL(YSPDAY)/REAL(ISUB)
+          DQVDF=DQVDF+(DQDT+DQLDT)*REAL(YSPDAY)/REAL(ISUB)
+        ENDDO
+!
+!----------------------------------------------------------------------
+!       SIMPLE MICROPHYSICS FOR WARM CLOUDS.
+!----------------------------------------------------------------------
+!
+        DTDT=THROW
+        DQDT=QROW+QLWC
+        CALL CLDPHYS(ZCLF,PCP,CLRFR,CLRFS,ZFRAIN,ZFSNOW,ZFEVAP, &
+                     ZFSUBL,ZMLWC,ZMRATEP,RH,RHC,HMN,QTN,QROW,QLWC, &
+                     ZCDNROW,QCWA,THROW,PH,ZH,DP,ALMC,ALMX,DT,ILG,ILEV, &
+                     MODL%CASE)
+        DTDT=(THROW-DTDT)/DT
+        DQDT=(QROW+QLWC-DQDT)/DT
+!
+        DTPHS=DTDT*REAL(YSPDAY)
+        DQPHS=DQDT*REAL(YSPDAY)
+!
+!>>>> * AEROSOL * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+!
+!----------------------------------------------------------------------
+!       LAND-USE TYPE FRACTIONS (FROM CLASS).
+!----------------------------------------------------------------------
+!
+        FCANT=SUM(FCANROW,DIM=2)
+        FCS=FNROL*FCANT          ! FRACTION FOR CANOPY OVER SNOW.
+        FGS=FNROL*(1.-FCANT)     ! FRACTION FOR SNOW-COVERED GROUND.
+        FC=(1.-FNROL)*FCANT      ! FRACTION FOR CANOPY OVER BARE GROUND.
+        FG=(1.-FNROL)*(1.-FCANT) ! FRACTION FOR BARE GROUND.
+        FCANROW(:,5)=0.
+!
+!       * SPECIFY VERTICAL VELOCITY FOR AEROSOL ACTIVATION.
+!
+!        WSUB=.03
+!
+!       * DRAG COEFFICIENTS ABOVE GROUND (NORMALIZED, DIMENSIONLESS) ABOVE
+!       * OCEAN AND LAND, AND FRICTION VELOCITY FOR BARE GROUND (M/SEC).
+!
+        CDMNL=CDM
+        CDML=CDM
+        USTARBS=USTAR
+!
+!       * WIND SPEEDS AT ANEMOMETER LEVEL ABOVE OCEAN AND BARE GROUND (M/SEC).
+!
+        ZSPDSO=ZSPDA
+        ZSPDSBS=ZSPDA
+!
+!----------------------------------------------------------------------
+!       EMISSIONS OF GAS-PHASE SPECIES.
+!----------------------------------------------------------------------
+!
+!       * INSERT DIRECT EMISSIONS IN EACH LAYER.
+!
+!       NOTE ON UNITS OF TRACERS: ALL TRACER MASS MIXING RATIOS
+!       ARE FOR TOTAL (DRY) MASSES OF TRACERS, EXCEPT SO2, DMS, AND H2O2.
+!       THE LATTER TRACERS ARE FOR MASS OF SULPHUR SO THAT CHEMICAL
+!       CONVERSIONS BETWEEN THESE TRACERS ARE STRAIGHTFORWARD.
+!
+        DXDT=0.
+        WSO2=64.059E-03
+        DXDT(:,MSGP2:ILEVP1,ISO2)=SO2EM(:,:)*WS/WSO2  ! SO2 EMISSIONS (KG-S/M2/SEC)
+        DXDT(:,MSGP2:ILEVP1,IGSP)=ORGEM(:,:)
+        XROW=MAX(XROW+DXDT*DT,0.)
+!
+!       * DMS EMISSIONS (KG-S/M2/SEC).
+!
+        CALL EMIDMS(DDMSDT,FOCN,DMSO,GTROW,ZSPDSO,DP,ILG,ILEV)
+        XROW(:,ILEVP1,IDMS)=XROW(:,ILEVP1,IDMS) &
+                           +DDMSDT*DT*GRAV/DP(:,ILEV)
+!
+!----------------------------------------------------------------------
+!       GAS-PHASE CHEMISTRY AND DRY DEPOSITION OF SO2.
+!----------------------------------------------------------------------
+!
+        CSZROW=1.
+        CALL XTCHEMPAM(XROW,THROW,QROW, &
+                       SGPP,DSHJ,SHJ,CSZROW,PRESSG,IAIND,NTRACP, &
+                       SFRCROL,OHROW,BGHPO,O3ROW,NO3ROW, &
+                       HNO3ROW,NH3ROW,NH4ROW, &
+                       DOX4ROW,DOXDROW,NOXDROW,ZCLF,ZMRATEP,ZFSNOW, &
+                       ZFRAIN,ZMLWC,ZFEVAP,CLRFR,CLRFS,ZFSUBL,ATAU, &
+                       ITRWET,ISO2,IDMS,IHPO,DT,1, &
+                       NTRAC,ILG,IL1,IL2,ILEV)
+        OGPP=0.
+        SNOROW=0.
+        HMFNROW=0.
+        ZFOR=0.
+        CALL DRYDEPG(XROW,FLND,GTROW,GTROW,PRESSG,DSHJ,THROW, &
+                     SHJ,SICN,SNOROW,THLIQG,QROW,HMFNROW, &
+                     ZFOR,DD4ROW,ISO2,ILG,IL1,IL2,ILEV,NTRAC)
+!
+!----------------------------------------------------------------------
+!       INTERFACE WITH PLA AEROSOL MODEL (PAM).
+!----------------------------------------------------------------------
+!
+        LEVA=ILEV-1
+        CALL PAMDRIV(OEDNROW,OERCROW,OIDNROW,OIRCROW,SVVBROW, &
+                     PSVVROW,SVMBROW,SVCBROW,PNVBROW,PNMBROW, &
+                     PNCBROW,PSVBROW,PSMBROW,PSCBROW,QNVBROW, &
+                     QNMBROW,QNCBROW,QSVBROW,QSMBROW,QSCBROW, &
+                     QGVBROW,QGMBROW,QGCBROW,QDVBROW,QDMBROW, &
+                     QDCBROW,ONVBROW,ONMBROW,ONCBROW,OSVBROW, &
+                     OSMBROW,OSCBROW,OGVBROW,OGMBROW,OGCBROW, &
+                     DEVBROW,PDEVROW,DEMBROW,DECBROW,DIVBROW, &
+                     PDIVROW,DIMBROW,DICBROW,REVBROW,PREVROW, &
+                     REMBROW,RECBROW,RIVBROW,PRIVROW,RIMBROW, &
+                     RICBROW, &
+                     XROW,SFRCROL,IAIND,ILG,ILEVP1,NTRAC,MSGP2, &
+                     IL1,IL2,ISO2,IHPO,IGS6,IGSP,NTRACP, &
+                     ILEV,ICAN,MSGP1,ZH,ZF,PH,PF,DP,THROW,QROW, &
+                     QTN,HMN,RHC,RH,WG,WSUB,ZMRATEP,ZMLWC,ZFSNOW, &
+                     ZFRAIN,ZCLF,CLRFR,CLRFS,ZFEVAP,ZFSUBL, &
+                     PBLTROW,SMFRAC,FCS,FGS,FC,FG, &
+                     ZSPD,ZSPDSO,ZSPDSBS,CDML,CDMNL,USTARBS, &
+                     FLND,FOCN,SICN,GTROW,FNROL, &
+                     FCANROW,SPOTROW,ST02ROW,ST03ROW,ST04ROW, &
+                     ST06ROW,ST13ROW,ST14ROW,ST15ROW,ST16ROW, &
+                     ST17ROW,SUZ0ROW,BSFRAC,PDSFROW,ATAU,ZFSH,PRESSG, &
+                     SGPP,OGPP,DOCEM1,DOCEM2,DOCEM3,DOCEM4,DBCEM1, &
+                     DBCEM2,DBCEM3,DBCEM4,DSUEM1,DSUEM2,DSUEM3, &
+                     DSUEM4,O3ROW,HNO3ROW,NH3ROW,NH4ROW,DT, &
+                     CO2_PPM,ITX,TMIN,ZCDNPAM,BCICROW,DEPBROL, &
+                     CORNROW,CORMROW,RSN1ROW,RSM1ROW, &
+                     VRN1ROW,VRM1ROW,RSN2ROW,RSM2ROW,VRN2ROW, &
+                     VRM2ROW,RSN3ROW,RSM3ROW,VRN3ROW,VRM3ROW, &
+                     VNCNROW,VASNROW,VSCDROW,VGSPROW,SNCNROW, &
+                     SSUNROW,SCNDROW,SGSPROW,DEFXROW,DEFNROW, &
+                     ACASROW,ACOAROW,ACBCROW,ACSSROW,ACMDROW, &
+                     NTROW,N20ROW,N50ROW,N100ROW,N200ROW, &
+                     WTROW,W20ROW,W50ROW,W100ROW,W200ROW,CCNROW, &
+                     CCNEROW, &
+                     CC02ROW,CC04ROW,CC08ROW,CC16ROW,RCRIROW, &
+                     SUPSROW,VOAEROW,VBCEROW,VASEROW, &
+                     VMDEROW,VSSEROW,VOAWROW,VBCWROW,VASWROW, &
+                     VMDWROW,VSSWROW,VOADROW,VBCDROW,VASDROW, &
+                     VMDDROW,VSSDROW,VOAGROW,VBCGROW,VASGROW, &
+                     VMDGROW,VSSGROW,VASIROW,VAS1ROW,VAS2ROW, &
+                     VAS3ROW,HENRROW,O3FRROW,WPARROW,VCCNROW, &
+                     VCNEROW,DMACROW,DMCOROW,DNACROW,DNCOROW, &
+                     DUWDROW,DUSTROW,DUTHROW,FALLROW,FA10ROW, &
+                     FA2ROW ,FA1ROW ,USMKROW,DEFAROW,DEFCROW, &
+                     SICN_CRT,SAVERAD,ISVDUST,LEVA)
+!
+!       * DIAGNOSTIC CALCULATIONS FOR AEROSOL OPTICAL AND OTHER
+!       * PROPERTIES.
+!
+        CALL PAMDIAG(XROW,IAIND,ILG,ILEVP1,NTRAC,IL1,IL2,NTRACP, &
+                     ILEV,DP,THROW,RHC, &
+                     SSLDROW,RESSROW,VESSROW,DSLDROW,REDSROW, &
+                     VEDSROW,BCLDROW,REBCROW,VEBCROW,OCLDROW, &
+                     REOCROW,VEOCROW,AMLDROW,REAMROW,VEAMROW, &
+                     FR1ROW,FR2ROW,SULIFRC,RSUIFRC,VSUIFRC, &
+                     F1SUFRC,F2SUFRC,BCLIFRC,RBCIFRC,VBCIFRC, &
+                     F1BCFRC,F2BCFRC,OCLIFRC,ROCIFRC,VOCIFRC, &
+                     F1OCFRC,F2OCFRC,SDVLROW,SDNUROW,SDMAROW, &
+                     SDACROW,SDCOROW,SSSNROW,SMDNROW,SIANROW, &
+                     SSSMROW,SMDMROW,SEWMROW,SSUMROW,SOCMROW, &
+                     SBCMROW,SIWMROW,TNSSROW,TNMDROW,TNIAROW, &
+                     TMSSROW,TMMDROW,TMOCROW,TMBCROW,TMSPROW, &
+                     SNSSROW,SNMDROW,SNIAROW,SMSSROW,SMMDROW, &
+                     SMOCROW,SMBCROW,SMSPROW,SIWHROW,SEWHROW, &
+                     SAVERAD,IRFRC)
+!
+!       * USE SIMULATED CLOUD DROPLET NUMBER FROM PAM FOR CLOUD MICROPHYSICS.
+!
+        IF ( KCDNC ) ZCDNROW=ZCDNPAM
+!
+!----------------------------------------------------------------------
+!       * AEROSOL RADIATIVE PROPERTIES.
+!----------------------------------------------------------------------
+!
+        EXTA   = 1.0E-20
+        EXOMA  = 1.0E-20
+        EXOMGA = 1.0E-20
+        FA     = 0.0
+        ABSA   = 1.0E-20
+        DPRAD  = DP*0.01/GRAV
+        AODS   = 0.
+        AOD86  = 0.
+        MASS   = 0.
+        ABSS   = 0.
+        EXTS   = 0.
+        ANGSTR = 0.
+!
+!     * MASS MIXING RATIOS OF INTERNALLY MIXED AEROSOL SPECIES.
+!
+        DO K = 1, ILEV
+        DO I = IL1, IL2
+          FR3          = MIN(MAX((1. - FR1ROW(I,K) - FR2ROW(I,K)), &
+                                 0.),1.)
+          SO4LOAD(I,K) = FR1ROW(I,K) * AMLDROW(I,K)
+          BCYLOAD(I,K) = FR2ROW(I,K) * AMLDROW(I,K)
+          OCYLOAD(I,K) = FR3 * AMLDROW(I,K)
+!
+!     * MASS MIXING RATIOS OF EXTERNALLY MIXED AEROSOL SPECIES.
+!
+          BCOLOAD(I,K) = BCLDROW(I,K)
+          OCOLOAD(I,K) = OCLDROW(I,K)
+!
+!     * EFFECTIVE RADIUS AND VARIANCE OF HYDROPHILIC SPECIES THAT
+!     * ARE TREATED AS EXTERNALLY MIXED (UNUSED).
+!
+          RESO4(I,K) = REAMROW(I,K)
+          REBCY(I,K) = REAMROW(I,K)
+          REOCY(I,K) = REAMROW(I,K)
+          VESO4(I,K) = VEAMROW(I,K)
+          VEBCY(I,K) = VEAMROW(I,K)
+          VEOCY(I,K) = VEAMROW(I,K)
+        ENDDO
+        ENDDO
+!
+!----------------------------------------------------------------------
+!       * CALCULATE THE AEROSOL OPTICAL PROPERTIES FOR INTERNAL MIXING OF
+!       * SULFATE, BC AND OC. AEROSOL IS HYGROSCOPIC GROWTH DEPENDENT,
+!       * CONTINUOUS SIZE DISTRIBUTION.
+!
+        CALL AEROMX3OP (EXTA, EXOMA, EXOMGA, FA, ABSA, TAUA055, ABSA055, &
+                        TAUA086, RHC, SO4LOAD, BCOLOAD, BCYLOAD,OCOLOAD, &
+                        OCYLOAD, REAMROW, VEAMROW, RESO4, VESO4, REBCY, &
+                        VEBCY, REOCY, VEOCY, REBCROW, VEBCROW, REOCROW, &
+                        VEOCROW, IL1, IL2, ILG, ILEV)
+        DO K = 1, ILEV
+        DO I = IL1, IL2
+          FR3          = MIN(MAX((1. - FR1ROW(I,K) - FR2ROW(I,K)), &
+                                    0.),1.)
+          AM3LOADS      =  10000. * AMLDROW(I,K) * DPRAD(I,K)
+!
+          AODS(I,1)     =  AODS(I,1) +  TAUA055(I,K,1) * DPRAD(I,K)
+          AODS(I,4)     =  AODS(I,4) +  TAUA055(I,K,2) * DPRAD(I,K)
+          AODS(I,5)     =  AODS(I,5) +  TAUA055(I,K,3) * DPRAD(I,K)
+          AODS(I,6)     =  AODS(I,6) +  TAUA055(I,K,4) * DPRAD(I,K)
+          AOD86(I,1)    =  AOD86(I,1) + TAUA086(I,K,1) * DPRAD(I,K)
+          AOD86(I,4)    =  AOD86(I,4) + TAUA086(I,K,2) * DPRAD(I,K)
+          AOD86(I,5)    =  AOD86(I,5) + TAUA086(I,K,3) * DPRAD(I,K)
+          AOD86(I,6)    =  AOD86(I,6) + TAUA086(I,K,4) * DPRAD(I,K)
+!
+          MASS(I,1)     =  MASS(I,1) + AM3LOADS * FR1ROW(I,K)
+          MASS(I,4)     =  MASS(I,4) + AM3LOADS * FR2ROW(I,K)
+          MASS(I,5)     =  MASS(I,5) + AM3LOADS * FR3
+          MASS(I,6)     =  MASS(I,6) + AM3LOADS
+!
+          ABSS(I,1)     =  ABSS(I,1) + ABSA055(I,K,1) * DPRAD(I,K)
+          ABSS(I,4)     =  ABSS(I,4) + ABSA055(I,K,2) * DPRAD(I,K)
+          ABSS(I,5)     =  ABSS(I,5) + ABSA055(I,K,3) * DPRAD(I,K)
+          ABSS(I,6)     =  ABSS(I,6) + ABSA055(I,K,4) * DPRAD(I,K)
+        ENDDO
+        ENDDO
+!
+!----------------------------------------------------------------------
+!       * CALCULATE THE SEA SALT (SS) AEROSOL OPTICAL PROPERTIES, THE
+!       * AEROSOL IS HYGROSCOPIC GROWTH DEPENDENT, CONTINUOUS SIZE
+!       * DISTRIBUTION.
+!
+        CALL SSALTAEROP(EXTA, EXOMA, EXOMGA, FA, ABSA, SEXT055, SEXT086, &
+                        SSSA055, RHC, SSLDROW, RESSROW, VESSROW, &
+                        IL1, IL2, ILG, ILEV)
+!
+        DO K = 1, ILEV
+        DO I = IL1, IL2
+          SSLOADS       =  10000.0 * SSLDROW(I,K) * DPRAD(I,K)
+          X55           =  SEXT055(I,K) * SSLOADS
+          X86           =  SEXT086(I,K) * SSLOADS
+!
+          AOD86(I,2)    =  AOD86(I,2) + X86
+          AODS(I,2)     =  AODS(I,2) + X55
+          MASS(I,2)     =  MASS(I,2) + SSLOADS
+          ABSS(I,2)     =  ABSS(I,2) + X55 * (1.0 - SSSA055(I,K))
+        ENDDO
+        ENDDO
+!
+!----------------------------------------------------------------------
+!       * CALCULATE THE DUST (DS) AEROSOL OPTICAL PROPERTIES, NO
+!       * HYGROSCOPIC EFFECT, CONTINUOUS SIZE DISTRIBUTION.
+!
+        CALL DUSTAEROP(EXTA, EXOMA, EXOMGA, FA, ABSA, DEXT055, DEXT086, &
+                       DSSA055, DSLDROW, REDSROW, VEDSROW, IL1, IL2,ILG, &
+                       ILEV)
+!
+        DO K = 1, ILEV
+        DO I = IL1, IL2
+          DSLOADS       =  10000.0 * DSLDROW(I,K) * DPRAD(I,K)
+          X55           =  DEXT055(I,K) * DSLOADS
+          X86           =  DEXT086(I,K) * DSLOADS
+!
+          AOD86(I,3)    =  AOD86(I,3) + X86
+          AODS(I,3)     =  AODS(I,3) + X55
+          MASS(I,3)     =  MASS(I,3) + DSLOADS
+          ABSS(I,3)     =  ABSS(I,3) + X55 * (1.0 - DSSA055(I,K))
+        ENDDO
+        ENDDO
+!
+!----------------------------------------------------------------------
+!       * DIAGNOSE ALL AEROSOL RADIATIVE PROPERTIES.
+!
+        DO I = IL1, IL2
+          AODS(I,6)     =  AODS(I,6) + AODS(I,2) + AODS(I,3)
+          ABSS(I,6)     =  ABSS(I,6) + ABSS(I,2) + ABSS(I,3)
+          MASS(I,6)     =  MASS(I,6) + MASS(I,2) + MASS(I,3)
+          AOD86(I,6)    =  AOD86(I,6) + AOD86(I,2) + AOD86(I,3)
+          DO J = 1, 6
+            IF (MASS(I,J) .GT. 0.0)                               THEN
+              EXTS(I,J) =  AODS(I,J) / MASS(I,J)
+            ELSE
+              EXTS(I,J) =  0.0
+            ENDIF
+          ENDDO
+          DO J = 1, 6
+            IF (AOD86(I,J) .LT. 1.E-05)                           THEN
+              ANGSTR(I,J)   =  0.0
+            ELSE
+              ANGSTR(I,J)   =  2.20843 * LOG (AODS(I,J) / AOD86(I,J))
+            ENDIF
+          ENDDO
+        ENDDO
+!
+!----------------------------------------------------------------------
+!       DIAGNOSE TRACER BURDENS AND CONCENTRATIONS.
+!----------------------------------------------------------------------
+!
+        XBURD=0.
+        DO N=1,NTRAC
+        DO IZ=1,ILEV
+          XBURD(:,N)=XBURD(:,N)+XROW(:,IZ,N)*DP(:,IZ)/GRAV
+        ENDDO
+        ENDDO
+        CALL TRBURD (VOABRD,VBCBRD,VASBRD,VMDBRD,VSSBRD,XROW,IAIND, &
+                     DSHJ,PRESSG,GRAV,NTRAC,NTRACP,IL1,IL2,ILG,ILEV, &
+                     ILEVP1,MSGT)
+        CALL TRCONC (COACNC,CBCCNC,CASCNC,CMDCNC,CSSCNC,XROW,RHOA, &
+                     IAIND,NTRAC,NTRACP,IL1,IL2,ILG,ILEV,ILEVP1,MSGT)
+        CALL TRNUM (CSSN,CMDN,CINN,VSSN,VMDN,VINN,XROW,RHOA, &
+                    IAIND,DSHJ,PRESSG,GRAV,NTRAC,NTRACP, &
+                    IL1,IL2,ILG,ILEV,ILEVP1,MSG)
+!
+!<<<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+!
+!----------------------------------------------------------------------
+!       NUDGE TRACERS, TEMPERATURE, AND MOISTURE PROFILES TOWARDS
+!       SPECIFIED LARGE-SCALE VALUES.
+!----------------------------------------------------------------------
+!
+!!!
+!        WHERE ( TAUQ < TAUL - 1.E-20)
+!          QROWR=QROWR*0.9
+!       ENDWHERE
+        WHERE ( TAUX < TAUL - 1.E-20)
+          DXDT=-(XROW-XROWR)/MAX(TAUX,DT)
+        ELSEWHERE
+          DXDT=0.
+        ENDWHERE
+        WHERE ( TAUT < TAUL - 1.E-20)
+          DTDT=-(THROW-THROWR)/MAX(TAUT,DT)
+        ELSEWHERE
+          DTDT=0.
+        ENDWHERE
+        WHERE ( TAUQ < TAUL - 1.E-20)
+          DQDT=-(QROW-QROWR)/MAX(TAUQ,DT)
+        ELSEWHERE
+          DQDT=0.
+        ENDWHERE
+        WHERE ( TAUQ < TAUL - 1.E-20)
+          DQLDT=-(QLWC-QLWCR)/MAX(TAUQ,DT)
+        ELSEWHERE
+          DQLDT=0.
+        ENDWHERE
+        WHERE ( TAUM < TAUL - 1.E-20)
+          DUDT=-(UROW-UROWR)/MAX(TAUM,DT)
+        ELSEWHERE
+          DUDT=0.
+        ENDWHERE
+!
+        XROW=MAX(XROW+DXDT*DT,0.)
+        THROW=THROW+DT*DTDT
+        QROW=QROW+DT*DQDT
+        QLWC=QLWC+DT*DQLDT
+        UROW=UROW+DT*DUDT
+!
+        WHERE ( TAUX < 1.E-03 )
+          DXDT=DXDT+(XROWR-XROW)/DT
+          XROW=XROWR
+        ENDWHERE
+        WHERE ( TAUT < 1.E-03 )
+          DTDT=DTDT+(THROWR-THROW)/DT
+          THROW=THROWR
+        ENDWHERE
+        WHERE ( TAUQ < 1.E-03 )
+          DQDT=DQDT+(QROWR-QROW)/DT
+          QROW=QROWR
+        ENDWHERE
+        WHERE ( TAUQ < 1.E-03 )
+          DQLDT=DQLDT+(QLWCR-QLWC)/DT
+          QLWC=QLWCR
+        ENDWHERE
+        WHERE ( UROW < 1.E-03 ) UROW=UROWR
+!
+        DTNDG=DTDT*REAL(YSPDAY)
+        DQNDG=(DQDT+DQLDT)*REAL(YSPDAY)
+!
+!       * TEMPERATURE AT GRID CELL INTERFACES
+!
+        WHERE ( TAUT(:,ILEV) > 1.E-03 ) TFROW(:,ILEV)=GTROW(:)
+        DO IZ=ILEV-1,1,-1
+          WHERE ( TAUT(:,IZ) > 1.E-03 )
+            WGT=(ZF(:,IZ)-ZH(:,IZ+1))/(ZH(:,IZ)-ZH(:,IZ+1))
+            TFROW(:,IZ)=WGT*THROW(:,IZ)+(1.-WGT)*THROW(:,IZ+1)
+          ENDWHERE
+        ENDDO
+!
+!       * ENSURE CONSISTENCY FOR CLOUD FRACTION.
+!
+        WHERE ( QLWC < 1.E-06 ) ZCLF=0.
+!
+!----------------------------------------------------------------------
+!       DIAGNOSE CLOUD LIQUID WATER EFFECTIVE RADIUS.
+!----------------------------------------------------------------------
+!
+        RHOA=PH/(RGAS*THROW)
+        DO IZ=1,ILEV
+          WHERE (CDNROW(:,IZ) > 1. .AND. QLWC(:,IZ) > YSMALL &
+               .AND. ZCLF(:,IZ) > YSMALL )
+!            BETA(:,IZ)=1.22+0.00084*CDNROW(:,IZ)
+            BETA(:,IZ)=1.18+0.00045*CDNROW(:,IZ)
+!            BETA(:,IZ)=1.
+            RADEQV(:,IZ)=BETA(:,IZ)*62.035*(QLWC(:,IZ)*RHOA(:,IZ)*1000. &
+                        /(ZCLF(:,IZ)*CDNROW(:,IZ)))**(1./3.)
+            RADEQVA(:,IZ)=BETA(:,IZ)*62.035*(QCWA(:,IZ)*RHOA(:,IZ)*1000. &
+                        /(CDNROW(:,IZ)))**(1./3.)
+          ELSEWHERE
+            RADEQV(:,IZ)=0.
+            RADEQVA(:,IZ)=0.
+          ENDWHERE
+        ENDDO
+!----------------------------------------------------------------------
+!       COPY PAM RESULTS TO OUTPUT AT SPECIFIED OUTPUT TIME INTERVAL.
+!----------------------------------------------------------------------
+!
+        IF ( MOD(IT+MODL%PLTFQ-1,MODL%PLTFQ) == 0 ) THEN
+          ITY=ITY+1
+          IF ( KTIME1 ) THEN
+            ATIME(ITY)=DIM(NDTIM)%VAL(IT)
+            CALL W1DDIM('time1',ATIME,NSTPO,ITY,ITY)
+          ENDIF
+          IF ( KMETOUT ) THEN
+            FLVT1(:,ITY)=ZCLF(1,:)
+            CALL W2DFLD('clf',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=UROW(1,:)
+            CALL W2DFLD('ua',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=THROW(1,:)
+            CALL W2DFLD('ta',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=QROW(1,:)
+            CALL W2DFLD('rv',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=QLWC(1,:)
+            CALL W2DFLD('rl',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=RH(1,:)
+            CALL W2DFLD('relhum',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=RHC(1,:)
+            CALL W2DFLD('relhumclr',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=RI(1,:)
+            CALL W2DFLD('ri',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=RKM(1,:)
+            CALL W2DFLD('rkm',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT2(ILEV+1,ITY)=QLAT(1)/RL*REAL(YSPDAY)
+            DO IZ=ILEV,1,-1
+              FAC=GRAV/DP(1,IZ)
+              FLVT2(IZ,ITY)=FLVT2(IZ+1,ITY)-DQVDF(1,IZ)/FAC
+            ENDDO
+            CALL W2DFLD('rvflx',FLVT2,ILEV+1,NSTPO,1,ILEV+1,ITY,ITY)
+            FT1(ITY)=PCP(1)*REAL(YSPDAY)
+            CALL W1DFLD('pr',FT1,NSTPO,ITY,ITY)
+            FLVT1(:,ITY)=CLRFR(1,:)
+            CALL W2DFLD('frsclr',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=ZMRATEP(1,:)
+            CALL W2DFLD('prrscld',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=ZMLWC(1,:)
+            CALL W2DFLD('rlrscld',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=ZFRAIN(1,:)
+            CALL W2DFLD('prclr',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=ZFEVAP(1,:)
+            CALL W2DFLD('fprevapclr',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FT1(ITY)=QSENS(1)
+            CALL W1DFLD('hfss',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=QLAT(1)
+            CALL W1DFLD('hfls',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=ZF(1,MIN(ILEV,MAX(1,NINT(PBLTROW(1))-1)))
+            CALL W1DFLD('pblh',FT1,NSTPO,ITY,ITY)
+            FLVT1(:,ITY)=TVP(1,:)
+            CALL W2DFLD('tavp',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FT1(ITY)=0.
+            DO IZ=ILEV,1,-1
+              FAC=GRAV/DP(1,IZ)
+!              FT1(ITY)=FT1(ITY)+(DQNDG(1,IZ)+DQVDF(1,IZ))/FAC
+              FT1(ITY)=FT1(ITY)+(DQNDG(1,IZ))/FAC
+            ENDDO
+            CALL W1DFLD('qfndg',FT1,NSTPO,ITY,ITY)
+            FLVT1(:,ITY)=DQNDG(1,:)
+            CALL W2DFLD('drdtndg',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=DTNDG(1,:)
+            CALL W2DFLD('dtadtndg',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=DQADV(1,:)
+            CALL W2DFLD('drdtadv',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=DTADV(1,:)
+            CALL W2DFLD('dtadtadv',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=DQVDF(1,:)
+            CALL W2DFLD('drdtvdf',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=DTVDF(1,:)
+            CALL W2DFLD('dtadtvdf',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=DQPHS(1,:)
+            CALL W2DFLD('drdtphs',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=DTPHS(1,:)
+            CALL W2DFLD('dtadtphs',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=RADEQV(1,:)
+            CALL W2DFLD('cldreff',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=RADEQVA(1,:)
+            CALL W2DFLD('cldreffadiab',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=QCWA(1,:)
+            CALL W2DFLD('rladiab',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=RHOA(1,:)
+            CALL W2DFLD('rhoa',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=ZCDNROW(1,:)*1.E-06
+            CALL W2DFLD('cldnc',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=RHOA(1,:)*QLWC(1,:)*1.E+03
+            CALL W2DFLD('clw',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FT1(ITY)=0.
+            DO L=1,ILEV
+              FT1(ITY)=FT1(ITY)+DP(1,L)*QLWC(1,L)*1.E+03/GRAV
+            ENDDO
+            CALL W1DFLD('clwp',FT1,NSTPO,ITY,ITY)
+            FLVT1(:,ITY)=TAUQ(1,:)
+            CALL W2DFLD('tauq',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+          ENDIF
+!
+!>>>> * AEROSOL * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+!         * WRITE TRACER MIXING RATIOS TO OUTPUT.
+!
+          DO N=1,NTRAC
+            FLVT1N(:,ITY,N)=XROW(1,:,N)
+          ENDDO
+          CALL W3DFLD('rtrac',FLVT1N,ILEV,NSTPO,NTRAC,1,ILEV,ITY,ITY, &
+                      1,NTRAC)
+!
+!         * TRACER MIXING RATIOS FOR CLEAR AND CLOUDY SKY.
+!
+          DO N=1,NTRAC
+            TMPSCL=1.
+            WHERE ( ZCLF < ZCTHR .AND. (1.-ZCLF) < ZCTHR )
+              WHERE ( SFRCROL(:,:,N) < -YSMALL )
+                TMPSCL=-XROW(:,:,N)*(1.-ZCLF)/SFRCROL(:,:,N)
+              ELSEWHERE ( SFRCROL(:,:,N) > YSMALL )
+                TMPSCL=XROW(:,:,N)*ZCLF/SFRCROL(:,:,N)
+              ELSEWHERE
+                TMPSCL=0.
+              ENDWHERE
+            ENDWHERE
+            TMPSCL=MAX(MIN(TMPSCL,1.),0.)
+            SFRCROL(:,:,N)=TMPSCL*SFRCROL(:,:,N)
+            XAROW(:,:,N)=XROW(:,:,N)
+            XCROW(:,:,N)=XROW(:,:,N)
+            WHERE ( ZCLF < ZCTHR .AND. (1.-ZCLF) < ZCTHR )
+              XAROW(:,:,N)=XAROW(:,:,N)+SFRCROL(:,:,N)/(1.-ZCLF)
+              XCROW(:,:,N)=XCROW(:,:,N)-SFRCROL(:,:,N)/ZCLF
+            ENDWHERE
+          ENDDO
+!
+!         * WRITE TRACER MIXING RATIOS FOR CLEAR- AND CLOUDY-SKY TO OUTPUT.
+!
+          DO N=1,NTRAC
+            FLVT1N(:,ITY,N)=XAROW(1,:,N)
+          ENDDO
+          CALL W3DFLD('rtracclr',FLVT1N,ILEV,NSTPO,NTRAC,1,ILEV,ITY,ITY, &
+                      1,NTRAC)
+          DO N=1,NTRAC
+            FLVT1N(:,ITY,N)=XCROW(1,:,N)
+          ENDDO
+          CALL W3DFLD('rtraccld',FLVT1N,ILEV,NSTPO,NTRAC,1,ILEV,ITY,ITY, &
+                      1,NTRAC)
+!
+!         * WRITE INSTANTANEOUS RESULTS AT CURRENT TIME STEP TO OUTPUT.
+!
+          FT1(ITY)=VBCBRD(1)
+          CALL W1DFLD('loadbc',FT1,NSTPO,ITY,ITY)
+          FT1(ITY)=VOABRD(1)
+          CALL W1DFLD('loadoa',FT1,NSTPO,ITY,ITY)
+          FT1(ITY)=VASBRD(1)
+          CALL W1DFLD('loadas',FT1,NSTPO,ITY,ITY)
+          FT1(ITY)=VSSBRD(1)
+          CALL W1DFLD('loadss',FT1,NSTPO,ITY,ITY)
+          FT1(ITY)=VMDBRD(1)
+          CALL W1DFLD('loadmd',FT1,NSTPO,ITY,ITY)
+          FT1(ITY)=VINN(1)
+          CALL W1DFLD('nloadint',FT1,NSTPO,ITY,ITY)
+          FT1(ITY)=VSSN(1)
+          CALL W1DFLD('nloadss',FT1,NSTPO,ITY,ITY)
+          FT1(ITY)=VMDN(1)
+          CALL W1DFLD('nloadmd',FT1,NSTPO,ITY,ITY)
+!
+          FLVT1(:,ITY)=CBCCNC(1,:)
+          CALL W2DFLD('concbc',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+          FLVT1(:,ITY)=COACNC(1,:)
+          CALL W2DFLD('concoa',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+          FLVT1(:,ITY)=CASCNC(1,:)
+          CALL W2DFLD('concas',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+          FLVT1(:,ITY)=CSSCNC(1,:)
+          CALL W2DFLD('concss',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+          FLVT1(:,ITY)=CMDCNC(1,:)
+          CALL W2DFLD('concmd',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+          FLVT1(:,ITY)=CINN(1,:)
+          CALL W2DFLD('nconcint',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+          FLVT1(:,ITY)=CSSN(1,:)
+          CALL W2DFLD('nconcss',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+          FLVT1(:,ITY)=CMDN(1,:)
+          CALL W2DFLD('nconcmd',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+!
+          IF ( KXTRA1) THEN
+            FT1(ITY)=VCCNROW(1)
+            CALL W1DFLD('loadcldnci',FT1,NSTPO,ITY,ITY)
+            FLVT1(:,ITY)=CCNROW(1,:)
+            CALL W2DFLD('cldnci',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+          ENDIF
+          IF ( KXTRA2) THEN
+            FLVT1S(:,ITY,:)=SSSNROW(1,:,:)
+            CALL W3DFLD('nsdss',FLVT1S,ILEV,NSTPO,ISDNUM,1,ILEV, &
+                                ITY,ITY,1,ISDNUM)
+            FLVT1S(:,ITY,:)=SMDNROW(1,:,:)
+            CALL W3DFLD('nsdmd',FLVT1S,ILEV,NSTPO,ISDNUM,1,ILEV, &
+                                ITY,ITY,1,ISDNUM)
+            FLVT1S(:,ITY,:)=SIANROW(1,:,:)
+            CALL W3DFLD('nsdint',FLVT1S,ILEV,NSTPO,ISDNUM,1,ILEV, &
+                                ITY,ITY,1,ISDNUM)
+            FLVT1S(:,ITY,:)=SDNUROW(1,:,:)
+            CALL W3DFLD('nsd',FLVT1S,ILEV,NSTPO,ISDNUM,1,ILEV, &
+                              ITY,ITY,1,ISDNUM)
+            FLVT1S(:,ITY,:)=SDMAROW(1,:,:)
+            CALL W3DFLD('msd',FLVT1S,ILEV,NSTPO,ISDNUM,1,ILEV, &
+                              ITY,ITY,1,ISDNUM)
+            FLVT1S(:,ITY,:)=SDCOROW(1,:,:)
+            CALL W3DFLD('msdextdry',FLVT1S,ILEV,NSTPO,ISDNUM,1,ILEV, &
+                                    ITY,ITY,1,ISDNUM)
+            FLVT1S(:,ITY,:)=SDACROW(1,:,:)
+            CALL W3DFLD('msdintdry',FLVT1S,ILEV,NSTPO,ISDNUM,1,ILEV, &
+                                    ITY,ITY,1,ISDNUM)
+            FLVT1S(:,ITY,:)=SSSMROW(1,:,:)
+            CALL W3DFLD('msdss',FLVT1S,ILEV,NSTPO,ISDNUM,1,ILEV, &
+                                ITY,ITY,1,ISDNUM)
+            FLVT1S(:,ITY,:)=SMDMROW(1,:,:)
+            CALL W3DFLD('msdmd',FLVT1S,ILEV,NSTPO,ISDNUM,1,ILEV, &
+                                ITY,ITY,1,ISDNUM)
+            FLVT1S(:,ITY,:)=SEWMROW(1,:,:)
+            CALL W3DFLD('msdwatext',FLVT1S,ILEV,NSTPO,ISDNUM,1,ILEV, &
+                                    ITY,ITY,1,ISDNUM)
+            FLVT1S(:,ITY,:)=SIWMROW(1,:,:)
+            CALL W3DFLD('msdwatint',FLVT1S,ILEV,NSTPO,ISDNUM,1,ILEV, &
+                                    ITY,ITY,1,ISDNUM)
+            FLVT1S(:,ITY,:)=SSUMROW(1,:,:)
+            CALL W3DFLD('msdas',FLVT1S,ILEV,NSTPO,ISDNUM,1,ILEV, &
+                                ITY,ITY,1,ISDNUM)
+            FLVT1S(:,ITY,:)=SOCMROW(1,:,:)
+            CALL W3DFLD('msdoa',FLVT1S,ILEV,NSTPO,ISDNUM,1,ILEV, &
+                                ITY,ITY,1,ISDNUM)
+            FLVT1S(:,ITY,:)=SBCMROW(1,:,:)
+            CALL W3DFLD('msdbc',FLVT1S,ILEV,NSTPO,ISDNUM,1,ILEV, &
+                                ITY,ITY,1,ISDNUM)
+          ENDIF
+!
+          FT1(ITY)=DD4ROW(1)
+          CALL W1DFLD('dryso2',FT1,NSTPO,ITY,ITY)
+          FT1(ITY)=DOX4ROW(1)
+          CALL W1DFLD('oxso2oh',FT1,NSTPO,ITY,ITY)
+          FT1(ITY)=DOXDROW(1)
+          CALL W1DFLD('oxdmsoh',FT1,NSTPO,ITY,ITY)
+          FT1(ITY)=NOXDROW(1)
+          CALL W1DFLD('oxdmsno3',FT1,NSTPO,ITY,ITY)
+          FT1(ITY)=AODS(1,6)
+          CALL W1DFLD('od550aer',FT1,NSTPO,ITY,ITY)
+          FT1(ITY)=ABSS(1,6)
+          CALL W1DFLD('abs550aer',FT1,NSTPO,ITY,ITY)
+          FT1(ITY)=ANGSTR(1,6)
+          CALL W1DFLD('angaer',FT1,NSTPO,ITY,ITY)
+!
+!         * OUTPUT OF ACCUMULATED FIELDS.
+!
+          IF ( KXTRA1) THEN
+!
+!           * USE INSTANTANEOUS INSTEAD OF ACCUMULATED RESULTS
+!           * AT FIRST TIME STEP.
+!
+            IF ( ITX == 1 ) THEN
+              VBCEROW=VBCEROW/SAVERAD
+              VOAEROW=VOAEROW/SAVERAD
+              VASEROW=VASEROW/SAVERAD
+              VSSEROW=VSSEROW/SAVERAD
+              VMDEROW=VMDEROW/SAVERAD
+              VBCWROW=VBCWROW/SAVERAD
+              VOAWROW=VOAWROW/SAVERAD
+              VASWROW=VASWROW/SAVERAD
+              VSSWROW=VSSWROW/SAVERAD
+              VMDWROW=VMDWROW/SAVERAD
+              VBCGROW=VBCGROW/SAVERAD
+              VOAGROW=VOAGROW/SAVERAD
+              VASGROW=VASGROW/SAVERAD
+              VSSGROW=VSSGROW/SAVERAD
+              VMDGROW=VMDGROW/SAVERAD
+              VBCDROW=VBCDROW/SAVERAD
+              VOADROW=VOADROW/SAVERAD
+              VASDROW=VASDROW/SAVERAD
+              VSSDROW=VSSDROW/SAVERAD
+              VMDDROW=VMDDROW/SAVERAD
+!
+              ACASROW=ACASROW/SAVERAD
+              ACOAROW=ACOAROW/SAVERAD
+              ACBCROW=ACBCROW/SAVERAD
+              ACSSROW=ACSSROW/SAVERAD
+              ACMDROW=ACMDROW/SAVERAD
+              NTROW=NTROW/SAVERAD
+              N20ROW=N20ROW/SAVERAD
+              N50ROW=N50ROW/SAVERAD
+              N100ROW=N100ROW/SAVERAD
+              N200ROW=N200ROW/SAVERAD
+              WTROW=WTROW/SAVERAD
+              W20ROW=W20ROW/SAVERAD
+              W50ROW=W50ROW/SAVERAD
+              W100ROW=W100ROW/SAVERAD
+              W200ROW=W200ROW/SAVERAD
+              CC02ROW=CC02ROW/SAVERAD
+              CC04ROW=CC04ROW/SAVERAD
+              CC08ROW=CC08ROW/SAVERAD
+              CC16ROW=CC16ROW/SAVERAD
+              SSUNROW=SSUNROW/SAVERAD
+              VASIROW=VASIROW/SAVERAD
+              VAS1ROW=VAS1ROW/SAVERAD
+              VAS2ROW=VAS2ROW/SAVERAD
+              VAS3ROW=VAS3ROW/SAVERAD
+            ENDIF
+!
+            FT1(ITY)=VBCEROW(1)
+            CALL W1DFLD('emibc',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VOAEROW(1)
+            CALL W1DFLD('emioa',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VASEROW(1)
+            CALL W1DFLD('emias',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VSSEROW(1)
+            CALL W1DFLD('emiss',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VMDEROW(1)
+            CALL W1DFLD('emimd',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VBCWROW(1)
+            CALL W1DFLD('wetbcl',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VOAWROW(1)
+            CALL W1DFLD('wetoal',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VASWROW(1)
+            CALL W1DFLD('wetasl',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VSSWROW(1)
+            CALL W1DFLD('wetssl',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VMDWROW(1)
+            CALL W1DFLD('wetmdl',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VBCGROW(1)
+            CALL W1DFLD('vgtpbc',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VOAGROW(1)
+            CALL W1DFLD('vgtpoa',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VASGROW(1)
+            CALL W1DFLD('vgtpas',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VSSGROW(1)
+            CALL W1DFLD('vgtpss',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VMDGROW(1)
+            CALL W1DFLD('vgtpmd',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VBCDROW(1)
+            CALL W1DFLD('drybc',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VOADROW(1)
+            CALL W1DFLD('dryoa',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VASDROW(1)
+            CALL W1DFLD('dryas',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VSSDROW(1)
+            CALL W1DFLD('dryss',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VMDDROW(1)
+            CALL W1DFLD('drymd',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VASIROW(1)
+            CALL W1DFLD('incldasl',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VAS1ROW(1)
+            CALL W1DFLD('wetasl1',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VAS2ROW(1)
+            CALL W1DFLD('wetasl2',FT1,NSTPO,ITY,ITY)
+            FT1(ITY)=VAS3ROW(1)
+            CALL W1DFLD('wetasl3',FT1,NSTPO,ITY,ITY)
+            FLVT1(:,ITY)=ACASROW(1,:)
+            CALL W2DFLD('concasd',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=ACOAROW(1,:)
+            CALL W2DFLD('concoad',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=ACBCROW(1,:)
+            CALL W2DFLD('concbcd',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=ACSSROW(1,:)
+            CALL W2DFLD('concssd',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=ACMDROW(1,:)
+            CALL W2DFLD('concmdd',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=NTROW(1,:)
+            CALL W2DFLD('cn0',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=N20ROW(1,:)
+            CALL W2DFLD('cn20',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=N50ROW(1,:)
+            CALL W2DFLD('cn50',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=N100ROW(1,:)
+            CALL W2DFLD('cn100',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=N200ROW(1,:)
+            CALL W2DFLD('cn200',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=WTROW(1,:)
+            CALL W2DFLD('wcn0',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=W20ROW(1,:)
+            CALL W2DFLD('wcn20',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=W50ROW(1,:)
+            CALL W2DFLD('wcn50',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=W100ROW(1,:)
+            CALL W2DFLD('wcn100',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=W200ROW(1,:)
+            CALL W2DFLD('wcn200',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=CC02ROW(1,:)
+            CALL W2DFLD('ccnc02',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=CC04ROW(1,:)
+            CALL W2DFLD('ccnc04',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=CC08ROW(1,:)
+            CALL W2DFLD('ccnc08',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=CC16ROW(1,:)
+            CALL W2DFLD('ccnc16',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=SCNDROW(1,:)
+            CALL W2DFLD('gtpcndas',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=SNCNROW(1,:)
+            CALL W2DFLD('gtpnclan',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=SSUNROW(1,:)
+            CALL W2DFLD('gtpnclas',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=SGSPROW(1,:)
+            CALL W2DFLD('gppsa',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=RCRIROW(1,:)
+            CALL W2DFLD('rcrit',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=SUPSROW(1,:)
+            CALL W2DFLD('supmax',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=HENRROW(1,:)
+            CALL W2DFLD('henr',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=O3FRROW(1,:)
+            CALL W2DFLD('fo3',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+          ENDIF
+!
+!         * RESET ACCUMULATED FIELDS.
+!
+          IF ( KXTRA1 ) THEN
+            VBCEROW=0.
+            VOAEROW=0.
+            VASEROW=0.
+            VSSEROW=0.
+            VMDEROW=0.
+            VBCWROW=0.
+            VOAWROW=0.
+            VASWROW=0.
+            VSSWROW=0.
+            VMDWROW=0.
+            VBCDROW=0.
+            VOADROW=0.
+            VASDROW=0.
+            VSSDROW=0.
+            VMDDROW=0.
+            VBCGROW=0.
+            VOAGROW=0.
+            VASGROW=0.
+            VSSGROW=0.
+            VMDGROW=0.
+            SSUNROW=0.
+            VASNROW=0.
+            VNCNROW=0.
+            VSCDROW=0.
+            VGSPROW=0.
+            SNCNROW=0.
+            SCNDROW=0.
+            SGSPROW=0.
+            ACASROW=0.
+            ACOAROW=0.
+            ACBCROW=0.
+            ACSSROW=0.
+            ACMDROW=0.
+            NTROW=0.
+            N20ROW=0.
+            N50ROW=0.
+            N100ROW=0.
+            N200ROW=0.
+            WTROW=0.
+            W20ROW=0.
+            W50ROW=0.
+            W100ROW=0.
+            W200ROW=0.
+            CC02ROW=0.
+            CC04ROW=0.
+            CC08ROW=0.
+            CC16ROW=0.
+            VASIROW=0.
+            VAS1ROW=0.
+            VAS2ROW=0.
+            VAS3ROW=0.
+          ENDIF
+          IF ( KXTRA2 ) THEN
+            CORNROW=0.
+            CORMROW=0.
+            RSN1ROW=0.
+            RSM1ROW=0.
+            RSN2ROW=0.
+            RSM2ROW=0.
+            RSN3ROW=0.
+            RSM3ROW=0.
+            VRN1ROW=0.
+            VRM1ROW=0.
+            VRN2ROW=0.
+            VRM2ROW=0.
+            VRN3ROW=0.
+            VRM3ROW=0.
+            SDVLROW=0.
+            DEFXROW=0.
+            DEFNROW=0.
+            DMACROW=0.
+            DMCOROW=0.
+            DNACROW=0.
+            DNCOROW=0.
+            DEFAROW=0.
+            DEFCROW=0.
+          ENDIF
+          IF ( ISVDUST > 0 ) THEN
+            DUWDROW=0.
+            DUSTROW=0.
+            DUTHROW=0.
+            FALLROW=0.
+            FA10ROW=0.
+            FA2ROW =0.
+            FA1ROW =0.
+            USMKROW=0.
+          ENDIF
+!
+!<<<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+        ENDIF
+      ENDDO
+!----------------------------------------------------------------------
+!     * COPY FINAL RESULTS OF PAM SIMULATION. THESE FIELDS WILL
+!     * BE NEEDED FOR MODEL RESTARTS.
+!
+      WRITE(6,'(A26)') 'WRITING OF MODEL OUTPUT...'
+!
+!     * WRITE INITIAL PROGNOSTIC FIELDS TO RESTART FILE.
+!
+      CALL W0DFLDRS('tstep',REAL(0))
+      CALL W0DFLDRS('ustar',USTAR(1))
+      CALL W1DFLDRS('ua',UROW(1,:),ILEV)
+      CALL W1DFLDRS('ta',THROW(1,:),ILEV)
+      CALL W1DFLDRS('rv',QROW(1,:),ILEV)
+      CALL W1DFLDRS('rl',QLWC(1,:),ILEV)
+      CALL W1DFLDRS('clf',ZCLF(1,:),ILEV)
+      CALL W1DFLDRS('cldnc',ZCDNROW(1,:),ILEV)
+      CALL W1DFLDRS('ri',RI(1,:),ILEV)
+      CALL W0DFLDRS('indpbl',PBLTROW(1))
+!
+!>>>> * AEROSOL * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+!
+      CALL W2DFLDRS('rtrac',XROW(1,:,:),ILEV,NTRAC)
+      CALL W2DFLDRS('strac',SFRCROL(1,:,:),ILEV,NTRAC)
+!
+!     * PLA WORK FIELDS.
+!
+      CALL W1DFLDRS('oidn',OIDNROW(1,:),ILEV)
+      CALL W1DFLDRS('oirc',OIRCROW(1,:),ILEV)
+      CALL W1DFLDRS('svvb',SVVBROW(1,:),ILEV)
+      CALL W1DFLDRS('psvv',PSVVROW(1,:),ILEV)
+      CALL W1DFLDRS('qgvb',QGVBROW(1,:),ILEV)
+      CALL W1DFLDRS('qdvb',QDVBROW(1,:),ILEV)
+      CALL W1DFLDRS('ogvb',OGVBROW(1,:),ILEV)
+      CALL W1DFLDRS('divb',DIVBROW(1,:),ILEV)
+      CALL W1DFLDRS('pdiv',PDIVROW(1,:),ILEV)
+      CALL W1DFLDRS('rivb',RIVBROW(1,:),ILEV)
+      CALL W1DFLDRS('priv',PRIVROW(1,:),ILEV)
+      CALL W2DFLDRS('oedn',OEDNROW(1,:,:),ILEV,KEXTT)
+      CALL W2DFLDRS('oerc',OERCROW(1,:,:),ILEV,KEXTT)
+      CALL W2DFLDRS('devb',DEVBROW(1,:,:),ILEV,KEXTT)
+      CALL W2DFLDRS('pdev',PDEVROW(1,:,:),ILEV,KEXTT)
+      CALL W2DFLDRS('revb',REVBROW(1,:,:),ILEV,KEXTT)
+      CALL W2DFLDRS('prev',PREVROW(1,:,:),ILEV,KEXTT)
+      CALL W2DFLDRS('pnvb',PNVBROW(1,:,:),ILEV,ISAINTT)
+      CALL W2DFLDRS('qnvb',QNVBROW(1,:,:),ILEV,ISAINTT)
+      CALL W2DFLDRS('onvb',ONVBROW(1,:,:),ILEV,ISAINTT)
+      CALL W2DFLDRS('svmb',SVMBROW(1,:,:),ILEV,NRMFLD)
+      CALL W2DFLDRS('svcb',SVCBROW(1,:,:),ILEV,NRMFLD)
+      CALL W2DFLDRS('qgmb',QGMBROW(1,:,:),ILEV,NRMFLD)
+      CALL W2DFLDRS('qgcb',QGCBROW(1,:,:),ILEV,NRMFLD)
+      CALL W2DFLDRS('qdmb',QDMBROW(1,:,:),ILEV,NRMFLD)
+      CALL W2DFLDRS('qdcb',QDCBROW(1,:,:),ILEV,NRMFLD)
+      CALL W2DFLDRS('ogmb',OGMBROW(1,:,:),ILEV,NRMFLD)
+      CALL W2DFLDRS('ogcb',OGCBROW(1,:,:),ILEV,NRMFLD)
+      CALL W2DFLDRS('dimb',DIMBROW(1,:,:),ILEV,NRMFLD)
+      CALL W2DFLDRS('dicb',DICBROW(1,:,:),ILEV,NRMFLD)
+      CALL W2DFLDRS('rimb',RIMBROW(1,:,:),ILEV,NRMFLD)
+      CALL W2DFLDRS('ricb',RICBROW(1,:,:),ILEV,NRMFLD)
+      CALL W3DFLDRS('psvb',PSVBROW(1,:,:,:),ILEV,ISAINTT,KINTT)
+      CALL W3DFLDRS('qsvb',QSVBROW(1,:,:,:),ILEV,ISAINTT,KINTT)
+      CALL W3DFLDRS('osvb',OSVBROW(1,:,:,:),ILEV,ISAINTT,KINTT)
+      CALL W3DFLDRS('pnmb',PNMBROW(1,:,:,:),ILEV,ISAINTT,NRMFLD)
+      CALL W3DFLDRS('pncb',PNCBROW(1,:,:,:),ILEV,ISAINTT,NRMFLD)
+      CALL W3DFLDRS('qnmb',QNMBROW(1,:,:,:),ILEV,ISAINTT,NRMFLD)
+      CALL W3DFLDRS('qncb',QNCBROW(1,:,:,:),ILEV,ISAINTT,NRMFLD)
+      CALL W3DFLDRS('onmb',ONMBROW(1,:,:,:),ILEV,ISAINTT,NRMFLD)
+      CALL W3DFLDRS('oncb',ONCBROW(1,:,:,:),ILEV,ISAINTT,NRMFLD)
+      CALL W3DFLDRS('demb',DEMBROW(1,:,:,:),ILEV,KEXTT,NRMFLD)
+      CALL W3DFLDRS('decb',DECBROW(1,:,:,:),ILEV,KEXTT,NRMFLD)
+      CALL W3DFLDRS('remb',REMBROW(1,:,:,:),ILEV,KEXTT,NRMFLD)
+      CALL W3DFLDRS('recb',RECBROW(1,:,:,:),ILEV,KEXTT,NRMFLD)
+      CALL W4DFLDRS('psmb',PSMBROW(1,:,:,:,:),ILEV,ISAINTT,KINTT,NRMFLD)
+      CALL W4DFLDRS('pscb',PSCBROW(1,:,:,:,:),ILEV,ISAINTT,KINTT,NRMFLD)
+      CALL W4DFLDRS('qsmb',QSMBROW(1,:,:,:,:),ILEV,ISAINTT,KINTT,NRMFLD)
+      CALL W4DFLDRS('qscb',QSCBROW(1,:,:,:,:),ILEV,ISAINTT,KINTT,NRMFLD)
+      CALL W4DFLDRS('osmb',OSMBROW(1,:,:,:,:),ILEV,ISAINTT,KINTT,NRMFLD)
+      CALL W4DFLDRS('oscb',OSCBROW(1,:,:,:,:),ILEV,ISAINTT,KINTT,NRMFLD)
+!
+!     * PLA EXTRA DIAGNOSTIC FIELDS.
+!
+      IF ( KXTRA1 ) THEN
+        CALL W0DFLDRS('emibc',VBCEROW(1))
+        CALL W0DFLDRS('emioa',VOAEROW(1))
+        CALL W0DFLDRS('emias',VASEROW(1))
+        CALL W0DFLDRS('emiss',VSSEROW(1))
+        CALL W0DFLDRS('emimd',VMDEROW(1))
+        CALL W0DFLDRS('wetbcl',VBCWROW(1))
+        CALL W0DFLDRS('wetoal',VOAWROW(1))
+        CALL W0DFLDRS('wetasl',VASWROW(1))
+        CALL W0DFLDRS('wetssl',VSSWROW(1))
+        CALL W0DFLDRS('wetmdl',VMDWROW(1))
+        CALL W0DFLDRS('drybc',VBCDROW(1))
+        CALL W0DFLDRS('dryoa',VOADROW(1))
+        CALL W0DFLDRS('dryas',VASDROW(1))
+        CALL W0DFLDRS('dryss',VSSDROW(1))
+        CALL W0DFLDRS('drymd',VMDDROW(1))
+        CALL W0DFLDRS('vgtpbc',VBCGROW(1))
+        CALL W0DFLDRS('vgtpoa',VOAGROW(1))
+        CALL W0DFLDRS('vgtpas',VASGROW(1))
+        CALL W0DFLDRS('vgtpss',VSSGROW(1))
+        CALL W0DFLDRS('vgtpmd',VMDGROW(1))
+        CALL W0DFLDRS('wetasl1',VAS1ROW(1))
+        CALL W0DFLDRS('wetasl2',VAS2ROW(1))
+        CALL W0DFLDRS('wetasl3',VAS3ROW(1))
+        CALL W0DFLDRS('incldasl',VASIROW(1))
+        CALL W0DFLDRS('vnuclas',VASNROW(1))
+        CALL W0DFLDRS('vnucln',VNCNROW(1))
+        CALL W0DFLDRS('vcondas',VSCDROW(1))
+        CALL W0DFLDRS('vgppsa',VGSPROW(1))
+        CALL W0DFLDRS('emimdacc',DEFAROW(1))
+        CALL W0DFLDRS('emimdcoa',DEFCROW(1))
+        CALL W1DFLDRS('nuclas',SSUNROW(1,:),ILEV)
+        CALL W1DFLDRS('nucln',SNCNROW(1,:),ILEV)
+        CALL W1DFLDRS('condas',SCNDROW(1,:),ILEV)
+        CALL W1DFLDRS('gppsa',SGSPROW(1,:),ILEV)
+        CALL W1DFLDRS('concasd',ACASROW(1,:),ILEV)
+        CALL W1DFLDRS('concoad',ACOAROW(1,:),ILEV)
+        CALL W1DFLDRS('concbcd',ACBCROW(1,:),ILEV)
+        CALL W1DFLDRS('concssd',ACSSROW(1,:),ILEV)
+        CALL W1DFLDRS('concmdd',ACMDROW(1,:),ILEV)
+        CALL W1DFLDRS('cn0',NTROW(1,:),ILEV)
+        CALL W1DFLDRS('cn20',N20ROW(1,:),ILEV)
+        CALL W1DFLDRS('cn50',N50ROW(1,:),ILEV)
+        CALL W1DFLDRS('cn100',N100ROW(1,:),ILEV)
+        CALL W1DFLDRS('cn200',N200ROW(1,:),ILEV)
+        CALL W1DFLDRS('wcn0',WTROW(1,:),ILEV)
+        CALL W1DFLDRS('wcn20',W20ROW(1,:),ILEV)
+        CALL W1DFLDRS('wcn50',W50ROW(1,:),ILEV)
+        CALL W1DFLDRS('wcn100',W100ROW(1,:),ILEV)
+        CALL W1DFLDRS('wcn200',W200ROW(1,:),ILEV)
+        CALL W1DFLDRS('ccnc02',CC02ROW(1,:),ILEV)
+        CALL W1DFLDRS('ccnc04',CC04ROW(1,:),ILEV)
+        CALL W1DFLDRS('ccnc08',CC08ROW(1,:),ILEV)
+        CALL W1DFLDRS('ccnc16',CC16ROW(1,:),ILEV)
+      ENDIF
+      IF ( KXTRA2 ) THEN
+        CALL W0DFLDRS('vresn1',VRN1ROW(1))
+        CALL W0DFLDRS('vresn2',VRN2ROW(1))
+        CALL W0DFLDRS('vresn3',VRN3ROW(1))
+        CALL W0DFLDRS('vresm1',VRM1ROW(1))
+        CALL W0DFLDRS('vresm2',VRM2ROW(1))
+        CALL W0DFLDRS('vresm3',VRM3ROW(1))
+        CALL W1DFLDRS('resn',CORNROW(1,:),ILEV)
+        CALL W1DFLDRS('resm',CORMROW(1,:),ILEV)
+        CALL W1DFLDRS('resn1',RSN1ROW(1,:),ILEV)
+        CALL W1DFLDRS('resn2',RSN2ROW(1,:),ILEV)
+        CALL W1DFLDRS('resn3',RSN3ROW(1,:),ILEV)
+        CALL W1DFLDRS('resm1',RSM1ROW(1,:),ILEV)
+        CALL W1DFLDRS('resm2',RSM2ROW(1,:),ILEV)
+        CALL W1DFLDRS('resm3',RSM3ROW(1,:),ILEV)
+        CALL W1DFLDRS('vsdvl',SDVLROW(1,:),ISDIAG)
+        CALL W1DFLDRS('defxmd',DEFXROW(1,:),ISDIAG)
+        CALL W1DFLDRS('defnmd',DEFNROW(1,:),ISDIAG)
+        CALL W1DFLDRS('diagmd1',DMACROW(1,:),ISDUST)
+        CALL W1DFLDRS('diagmd2',DMCOROW(1,:),ISDUST)
+        CALL W1DFLDRS('diagmdn1',DNACROW(1,:),ISDUST)
+        CALL W1DFLDRS('diagmdn2',DNCOROW(1,:),ISDUST)
+      ENDIF
+      IF ( ISVDUST > 0 ) THEN
+        CALL W0DFLDRS('umd',DUWDROW(1))
+        CALL W0DFLDRS('ustarmd',DUSTROW(1))
+        CALL W0DFLDRS('ustarmdthr',DUTHROW(1))
+        CALL W0DFLDRS('fallmd',FALLROW(1))
+        CALL W0DFLDRS('fa10md',FA10ROW(1))
+        CALL W0DFLDRS('fa2md',FA2ROW(1))
+        CALL W0DFLDRS('fa1md',FA1ROW(1))
+        CALL W0DFLDRS('ustarmdthtfr',USMKROW(1))
+      ENDIF
+!
+!<<<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+!
+!-----------------------------------------------------------------------
+!     * WRITE RESTART INFORMATION TO OUTPUT FILE.
+!
+      CFILR=TRIM(CFILE)//'_tfin'
+      CALL WNCDATRS(CFILR)
+!
+!-----------------------------------------------------------------------
+!     * WRITE PAM TIME-DEPENDENT DIAGNOSTIC RESULTS TO OUTPUT FILE.
+!
+      CFILB=TRIM(CFILE)//'_out'
+      CALL WNCDAT(CFILB)
+!
+      END PROGRAM DRIVER_PAM
+      SUBROUTINE RDNCDIMA(FILE1,FILE2,ILEV,ILEV1,ITIME,IRDDR,NTRAC, &
+                         KEXTT,KINTT,ISAINTT,NRMFLD,ISDUST,KTIME1)
+!
+      USE IODAT
+      USE NETCDF
+!
+      IMPLICIT NONE
+!
+      CHARACTER(LEN=*), INTENT(IN) :: FILE1,FILE2
+      INTEGER, INTENT(OUT) :: ILEV,ILEV1,ITIME,IRDDR,NTRAC,KEXTT, &
+                              KINTT,ISAINTT,NRMFLD,ISDUST
+      LOGICAL, INTENT(IN) :: KTIME1
+      INTEGER, PARAMETER :: NFIL=2
+      INTEGER, DIMENSION(NFIL) :: ncid
+      INTEGER :: status,ND,NF,I
+      INTEGER, DIMENSION(:), ALLOCATABLE :: lvl_dimid
+!
+!     * INITIALIZATION OF FIELD DIMENSIONS.
+!
+      ILEV=INAX
+      ILEV1=INAX
+      ITIME=INAX
+      IRDDR=INAX
+      NTRAC=INAX
+      KEXTT=INAX
+      KINTT=INAX
+      ISAINTT=INAX
+      NRMFLD=INAX
+      ISDUST=INAX
+!
+!     * OPEN NETCDF FILES WITH INPUT AND RESTART DATA.
+!
+      status=nf90_open(TRIM(FILE1)//'.nc', nf90_nowrite, ncid(1))
+      IF (status /= nf90_NoErr) CALL XIT('RDNCDIM',-1)
+      status=nf90_open(TRIM(FILE2)//'.nc', nf90_nowrite, ncid(2))
+      IF (status /= nf90_NoErr) CALL XIT('RDNCDIM',-2)
+!
+!     * DEFINE 10 NETCDF DIMENSION NAMES. AN ADDITIONAL TIME DIMENSION
+!     * MAY BE GENERATED TO SUPPORT OUTPUT FIELDS, IF NECESSARY.
+!
+      NDIM=10
+      IF ( KTIME1 ) NDIM=NDIM+1
+!
+!     * INITIALIZATION.
+!
+      ALLOCATE(DIM(NDIM))
+      DO ND=1,NDIM
+      DO I=1,IMAXL
+        DIM(ND)%NAME(I:I)=' '
+      ENDDO
+      ENDDO
+!
+!     * DIMENSION NAMES.
+!
+      DIM(1 )%NAME(1:10)='level     '
+      DIM(2 )%NAME(1:10)='level1    '
+      DIM(3 )%NAME(1:10)='time      '
+      DIM(4 )%NAME(1:10)='raddry    '
+      DIM(5 )%NAME(1:10)='ntrac     '
+      DIM(6 )%NAME(1:10)='kextt     '
+      DIM(7 )%NAME(1:10)='kintt     '
+      DIM(8 )%NAME(1:10)='isaintt   '
+      DIM(9 )%NAME(1:10)='nrmfld    '
+      DIM(10)%NAME(1:10)='isdust    '
+!
+!     * EXTRA TIME DIMENSION FOR OUTPUT.
+!
+      IF ( KTIME1 ) DIM(NDIM)%NAME(1:10)='time1     '
+!
+!     * INITIALIZATIONS.
+!
+      ALLOCATE(lvl_dimid(NDIM))
+      DIM(:)%FLGI=0
+      DIM(:)%FLGO=0
+      DIM(:)%FLGRS=0
+      DIM(:)%FLGX=0
+!
+!     * READ THE DIMENSIONS AND COORDINATES FROM THE FILES.
+!
+      DO NF=1,NFIL
+      DO ND=1,NDIM
+        IF ( DIM(ND)%FLGX==0 ) THEN
+          status=nf90_inq_dimid(ncid(NF), TRIM(DIM(ND)%NAME), &
+                                          lvl_dimid(ND))
+          IF (status == nf90_NoErr) THEN
+            DIM(ND)%FLGX=1
+            status=nf90_inquire_dimension(ncid(NF), lvl_dimid(ND), &
+                                          len=DIM(ND)%SIZE)
+            status=nf90_get_att(ncid(NF), lvl_dimid(ND), "units", &
+                                          DIM(ND)%UNITS )
+            status=nf90_get_att(ncid(NF), lvl_dimid(ND), "long_name", &
+                                          DIM(ND)%LNAME )
+            status=nf90_inq_varid(ncid(NF), TRIM(DIM(ND)%NAME), &
+                                            lvl_dimid(ND))
+            ALLOCATE(DIM(ND)%VAL(DIM(ND)%SIZE))
+            status=nf90_get_var(ncid(NF), lvl_dimid(ND), DIM(ND)%VAL)
+!
+!           * ASSOCIATE DIMENSIONS IN MODEL WITH NETCDF DIMENSIONS.
+!
+            SELECT CASE (ND)
+              CASE (1)
+                ILEV =DIM(ND)%SIZE
+              CASE (2)
+                ILEV1=DIM(ND)%SIZE
+              CASE (3)
+                ITIME=DIM(ND)%SIZE
+              CASE (4)
+                IRDDR=DIM(ND)%SIZE
+              CASE (5)
+                NTRAC=DIM(ND)%SIZE
+              CASE (6)
+                KEXTT=DIM(ND)%SIZE
+              CASE (7)
+                KINTT=DIM(ND)%SIZE
+              CASE (8)
+                ISAINTT=DIM(ND)%SIZE
+              CASE (9)
+                NRMFLD=DIM(ND)%SIZE
+              CASE (10)
+                ISDUST=DIM(ND)%SIZE
+            END SELECT
+          ENDIF
+        ENDIF
+      ENDDO
+      ENDDO
+      DO ND=1,NDIM
+        IF ( DIM(ND)%FLGX==0 ) THEN
+          PRINT*,'COULD NOT FIND DIMENSION ',TRIM(DIM(ND)%NAME), &
+                  ' IN INPUT FILES'
+        ENDIF
+      ENDDO
+!
+      END SUBROUTINE RDNCDIMA
+      SUBROUTINE SETNCDIM(NSTPO,IDIM)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+!     * DEFINE NETCDF DIMENSIONS AND ASSOCIATE WITH DIMENSIONS
+!     * IN THE MODEL.
+!
+      PRINT*,'SETTING DIMENSION ',TRIM(DIM(IDIM)%NAME)
+      DIM(IDIM)%LNAME(1:12)='Output time '
+      DIM(IDIM)%UNITS(1:12)='s           '
+      DIM(IDIM)%SIZE=NSTPO
+      ALLOCATE(DIM(IDIM)%VAL(DIM(IDIM)%SIZE))
+!
+      END SUBROUTINE SETNCDIM
+      SUBROUTINE INITIO(KTIME1)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      LOGICAL, INTENT(IN) :: KTIME1
+!
+!     * INITIALIZATIONS.
+!
+      DO IT=1,IMAXL
+        CNA(IT:IT) = '*'
+      ENDDO
+      DO IT=1,ITOT
+        IVAR(IT)%NAME=CNA
+        IVAR(IT)%LNAME=CNA
+        IVAR(IT)%UNITS=CNA
+        IVAR(IT)%DIM=CNA
+        IVARV(IT)%FLD0D=-YNAX
+      ENDDO
+      DO IT=1,ITOT
+        OVAR(IT)%NAME=CNA
+        OVAR(IT)%LNAME=CNA
+        OVAR(IT)%UNITS=CNA
+        OVAR(IT)%DIM=CNA
+        OVARV(IT)%FLD0D=-YNAX
+      ENDDO
+      DO IT=1,ITOT
+        RVAR(IT)%NAME=CNA
+        RVAR(IT)%LNAME=CNA
+        RVAR(IT)%UNITS=CNA
+        RVAR(IT)%DIM=CNA
+        RVARV(IT)%FLD0D=-YNAX
+      ENDDO
+!
+!     * OPEN AND READ NAMELISTS.
+!
+      OPEN(10,FILE='INPUT')
+      OPEN(20,FILE='OUTPUT')
+      OPEN(30,FILE='RESTART')
+      READ(10,NML=IVARNML)
+      READ(20,NML=OVARNML)
+      READ(30,NML=RVARNML)
+!
+!     * SAVE DIMENSIONS AND ALLOCATE MEMORY FOR I/O ARRAYS.
+!
+      DO IT=1,ITOT
+        IF ( IVAR(IT)%NAME /= CNA ) THEN
+          IF ( .NOT.(IVAR(IT)%LNAME /= CNA &
+               .AND. IVAR(IT)%UNITS /= CNA) ) THEN
+            PRINT*,'MISSING LNAME OR UNITS FOR INPUT VARIABLE ', &
+                    TRIM(IVAR(IT)%NAME)
+            CALL XIT('INITIO',-1)
+          ENDIF
+          DO ITX=1,IT-1
+            IF ( TRIM(IVAR(IT)%NAME) == TRIM(IVAR(ITX)%NAME) ) THEN
+              PRINT*,'MULTIPLE OCCURRENCES OF INPUT VARIABLE ', &
+                      TRIM(IVAR(IT)%NAME)
+              CALL XIT('INITIO',-2)
+            ENDIF
+          ENDDO
+          IDIM=0
+          DO IS=1,ISMX
+            CTMP=IVAR(IT)%DIM(IS)
+            IF ( CTMP /= CNA ) THEN
+              IDIM=IDIM+1
+              ICHK=0
+              DO ND=1,NDIM
+                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
+                  DIM(ND)%FLGI=1
+                  IDIMA(IDIM)=DIM(ND)%SIZE
+                  IF ( DIM(ND)%SIZE == INAX ) THEN
+                    PRINT*,'DIMENSION ',TRIM(DIM(ND)%NAME),' UNDEFINED'
+                    CALL XIT ('INITIO',-3)
+                  ENDIF
+                  ICHK=1
+                ENDIF
+              ENDDO
+              IF ( ICHK == 0 ) THEN
+                PRINT*,'INCORRECT DIMENSION FOR INPUT VARIABLE ', &
+                       TRIM(IVAR(IT)%NAME)
+                CALL XIT('INITIO',-4)
+              ENDIF
+            ENDIF
+          ENDDO
+          IF ( IDIM == 0 ) THEN
+            IVARV(IT)%FLD0D=YNAX
+          ELSE IF ( IDIM == 1 ) THEN
+            ALLOCATE(IVARV(IT)%FLD1D(IDIMA(1)))
+            IVARV(IT)%FLD1D(:)=YNAX
+          ELSE IF ( IDIM == 2 ) THEN
+            ALLOCATE(IVARV(IT)%FLD2D(IDIMA(1),IDIMA(2)))
+            IVARV(IT)%FLD2D(:,:)=YNAX
+          ELSE IF ( IDIM == 3 ) THEN
+            ALLOCATE(IVARV(IT)%FLD3D(IDIMA(1),IDIMA(2),IDIMA(3)))
+            IVARV(IT)%FLD3D(:,:,:)=YNAX
+          ELSE IF ( IDIM == 4 ) THEN
+            ALLOCATE(IVARV(IT)%FLD4D(IDIMA(1),IDIMA(2),IDIMA(3), &
+                                                            IDIMA(4)))
+            IVARV(IT)%FLD4D(:,:,:,:)=YNAX
+          ELSE
+            CALL XIT('INITIO',-5)
+          ENDIF
+        ENDIF
+      ENDDO
+      DO IT=1,ITOT
+        IF ( OVAR(IT)%NAME /= CNA ) THEN
+          IF ( .NOT.(OVAR(IT)%LNAME /= CNA &
+               .AND. OVAR(IT)%UNITS /= CNA) ) THEN
+            PRINT*,'MISSING LNAME OR UNITS FOR OUTPUT VARIABLE ', &
+                    TRIM(OVAR(IT)%NAME)
+            CALL XIT('INITIO',-6)
+          ENDIF
+          DO ITX=1,IT-1
+            IF ( TRIM(OVAR(IT)%NAME) == TRIM(OVAR(ITX)%NAME) ) THEN
+              PRINT*,'MULTIPLE OCCURRENCES OF OUTPUT VARIABLE ', &
+                      TRIM(OVAR(IT)%NAME)
+              CALL XIT('INITIO',-7)
+            ENDIF
+          ENDDO
+          IDIM=0
+          DO IS=1,ISMX
+            CTMP=OVAR(IT)%DIM(IS)
+            IF ( KTIME1 .AND. TRIM(CTMP) == 'time' ) THEN
+              OVAR(IT)%DIM(IS)='time1'
+              CTMP=OVAR(IT)%DIM(IS)
+            ENDIF
+            IF ( CTMP /= CNA ) THEN
+              IDIM=IDIM+1
+              ICHK=0
+              DO ND=1,NDIM
+                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
+                  DIM(ND)%FLGO=1
+                  IDIMA(IDIM)=DIM(ND)%SIZE
+                  IF ( DIM(ND)%SIZE == INAX ) THEN
+                    PRINT*,'DIMENSION ',TRIM(DIM(ND)%NAME),' UNDEFINED'
+                    CALL XIT ('INITIO',-8)
+                  ENDIF
+                  ICHK=1
+                ENDIF
+              ENDDO
+              IF ( ICHK == 0 ) THEN
+                PRINT*,'INCORRECT DIMENSION FOR OUTPUT VARIABLE ', &
+                       TRIM(OVAR(IT)%NAME)
+                CALL XIT('INITIO',-9)
+              ENDIF
+            ENDIF
+          ENDDO
+          IF ( IDIM == 0 ) THEN
+            OVARV(IT)%FLD0D=YNAX
+          ELSE IF ( IDIM == 1 ) THEN
+            ALLOCATE(OVARV(IT)%FLD1D(IDIMA(1)))
+            OVARV(IT)%FLD1D(:)=YNAX
+          ELSE IF ( IDIM == 2 ) THEN
+            ALLOCATE(OVARV(IT)%FLD2D(IDIMA(1),IDIMA(2)))
+            OVARV(IT)%FLD2D(:,:)=YNAX
+          ELSE IF ( IDIM == 3 ) THEN
+            ALLOCATE(OVARV(IT)%FLD3D(IDIMA(1),IDIMA(2),IDIMA(3)))
+            OVARV(IT)%FLD3D(:,:,:)=YNAX
+          ELSE IF ( IDIM == 4 ) THEN
+            ALLOCATE(OVARV(IT)%FLD4D(IDIMA(1),IDIMA(2),IDIMA(3), &
+                                                            IDIMA(4)))
+            OVARV(IT)%FLD4D(:,:,:,:)=YNAX
+          ELSE
+            CALL XIT('INITIO',-10)
+          ENDIF
+        ENDIF
+      ENDDO
+      DO IT=1,ITOT
+        IF ( RVAR(IT)%NAME /= CNA ) THEN
+          IF ( .NOT.(RVAR(IT)%LNAME /= CNA &
+               .AND. RVAR(IT)%UNITS /= CNA) ) THEN
+            PRINT*,'MISSING LNAME OR UNITS FOR RESTART VARIABLE ', &
+                    TRIM(RVAR(IT)%NAME)
+            CALL XIT('INITIO',-11)
+          ENDIF
+          DO ITX=1,IT-1
+            IF ( TRIM(RVAR(IT)%NAME) == TRIM(RVAR(ITX)%NAME) ) THEN
+              PRINT*,'MULTIPLE OCCURRENCES OF RESTART VARIABLE ', &
+                      TRIM(RVAR(IT)%NAME)
+              CALL XIT('INITIO',-12)
+            ENDIF
+          ENDDO
+          IDIM=0
+          DO IS=1,ISMX
+            CTMP=RVAR(IT)%DIM(IS)
+            IF ( CTMP /= CNA ) THEN
+              IDIM=IDIM+1
+              ICHK=0
+              DO ND=1,NDIM
+                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
+                  DIM(ND)%FLGRS=1
+                  IDIMA(IDIM)=DIM(ND)%SIZE
+                  IF ( DIM(ND)%SIZE == INAX ) THEN
+                    PRINT*,'DIMENSION ',TRIM(DIM(ND)%NAME),' UNDEFINED'
+                    CALL XIT ('INITIO',-13)
+                  ENDIF
+                  ICHK=1
+                ENDIF
+              ENDDO
+              IF ( ICHK == 0 ) THEN
+                PRINT*,'INCORRECT DIMENSION FOR RESTART VARIABLE ', &
+                       TRIM(RVAR(IT)%NAME)
+                CALL XIT('INITIO',-14)
+              ENDIF
+            ENDIF
+          ENDDO
+          IF ( IDIM == 0 ) THEN
+            RVARV(IT)%FLD0D=YNAX
+          ELSE IF ( IDIM == 1 ) THEN
+            ALLOCATE(RVARV(IT)%FLD1D(IDIMA(1)))
+            RVARV(IT)%FLD1D(:)=YNAX
+          ELSE IF ( IDIM == 2 ) THEN
+            ALLOCATE(RVARV(IT)%FLD2D(IDIMA(1),IDIMA(2)))
+            RVARV(IT)%FLD2D(:,:)=YNAX
+          ELSE IF ( IDIM == 3 ) THEN
+            ALLOCATE(RVARV(IT)%FLD3D(IDIMA(1),IDIMA(2),IDIMA(3)))
+            RVARV(IT)%FLD3D(:,:,:)=YNAX
+          ELSE IF ( IDIM == 4 ) THEN
+            ALLOCATE(RVARV(IT)%FLD4D(IDIMA(1),IDIMA(2),IDIMA(3), &
+                                                             IDIMA(4)))
+            RVARV(IT)%FLD4D(:,:,:,:)=YNAX
+          ELSE
+            CALL XIT('INITIO',-15)
+          ENDIF
+        ENDIF
+      ENDDO
+!
+!     * CLOSE INPUT FILES.
+!
+      CLOSE(10)
+      CLOSE(11)
+      CLOSE(12)
+!
+      END SUBROUTINE INITIO
+      SUBROUTINE W1DDIM(CNAME,AVAR,IDIM1,J1,J2)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL, INTENT(IN), DIMENSION(IDIM1) :: AVAR
+      INTEGER, INTENT(IN) :: IDIM1
+      INTEGER, OPTIONAL :: J1,J2
+      INTEGER :: J1T,J2T
+      INTEGER, DIMENSION(1) :: ISHAPE
+!
+      IF ( PRESENT(J1) .AND. PRESENT(J2) ) THEN
+        IF ( J1 < 1 .OR. J2 > IDIM1 ) CALL XIT('W1DDIM',-1)
+        J1T=J1
+        J2T=J2
+      ELSE
+        J1T=1
+        J2T=IDIM1
+      ENDIF
+!
+      ICHCK=0
+      DO IT=1,NDIM
+        IF ( ALLOCATED(DIM(IT)%VAL) &
+              .AND. TRIM(DIM(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+!
+          ISHAPE=SHAPE(DIM(IT)%VAL)
+          IF ( ISHAPE(1) == IDIM1 ) THEN
+            DIM(IT)%VAL(J1T:J2T)=AVAR(J1T:J2T)
+          ELSE
+            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
+            CALL XIT('W1DDIM',-2)
+          ENDIF
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO DIMENSION ',TRIM(CNAME),' IN LIST OF DIMENSIONS'
+        CALL XIT('W1DDIM',-3)
+      ENDIF
+!
+      END SUBROUTINE W1DDIM
+      SUBROUTINE W0DFLD(CNAME,AVAR)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL :: AVAR
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ABS(OVARV(IT)%FLD0D+YNAX) > YSMALLX &
+              .AND. TRIM(OVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+          OVARV(IT)%FLD0D=AVAR
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
+        CALL XIT('W0DFLD',-1)
+      ENDIF
+!
+      END SUBROUTINE W0DFLD
+      SUBROUTINE W1DFLD(CNAME,AVAR,IDIM1,J1,J2)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL, INTENT(IN), DIMENSION(IDIM1) :: AVAR
+      INTEGER, INTENT(IN) :: IDIM1
+      INTEGER, OPTIONAL :: J1,J2
+      INTEGER :: J1T,J2T
+      INTEGER, DIMENSION(1) :: ISHAPE
+!
+      IF ( PRESENT(J1) .AND. PRESENT(J2) ) THEN
+        IF ( J1 < 1 .OR. J2 > IDIM1 ) CALL XIT('W1DFLD',-1)
+        J1T=J1
+        J2T=J2
+      ELSE
+        J1T=1
+        J2T=IDIM1
+      ENDIF
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ALLOCATED(OVARV(IT)%FLD1D) &
+              .AND. TRIM(OVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+!
+          ISHAPE=SHAPE(OVARV(IT)%FLD1D)
+          IF ( ISHAPE(1) == IDIM1 ) THEN
+            OVARV(IT)%FLD1D(J1T:J2T)=AVAR(J1T:J2T)
+          ELSE
+            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
+            CALL XIT('W1DFLD',-2)
+          ENDIF
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
+        CALL XIT('W1DFLD',-3)
+      ENDIF
+!
+      END SUBROUTINE W1DFLD
+      SUBROUTINE W2DFLD(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2) :: AVAR
+      INTEGER, INTENT(IN) :: IDIM1,IDIM2
+      INTEGER, OPTIONAL :: J1,J2,K1,K2
+      INTEGER :: J1T,J2T,K1T,K2T
+      INTEGER, DIMENSION(2) :: ISHAPE
+!
+      IF (       PRESENT(J1) .AND. PRESENT(J2) &
+           .AND. PRESENT(K1) .AND. PRESENT(K2) ) THEN
+        IF ( J1 < 1 .OR. K1 < 1 .OR. J2 > IDIM1 .OR. K2 > IDIM2 ) &
+           CALL XIT('W2DFLD',-1)
+        J1T=J1
+        J2T=J2
+        K1T=K1
+        K2T=K2
+      ELSE
+        J1T=1
+        J2T=IDIM1
+        K1T=1
+        K2T=IDIM2
+      ENDIF
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ALLOCATED(OVARV(IT)%FLD2D) &
+              .AND. TRIM(OVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+!
+          ISHAPE=SHAPE(OVARV(IT)%FLD2D)
+          IF ( ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 ) THEN
+            OVARV(IT)%FLD2D(J1T:J2T,K1T:K2T)=AVAR(J1T:J2T,K1T:K2T)
+          ELSE IF ( ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM1 ) THEN
+            DO I1=K1T,K2T
+            DO I2=J1T,J2T
+              OVARV(IT)%FLD2D(I1,I2)=AVAR(I2,I1)
+            ENDDO
+            ENDDO
+          ELSE
+            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
+            CALL XIT('W2DFLD',-2)
+          ENDIF
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
+        CALL XIT('W2DFLD',-3)
+      ENDIF
+!
+      END SUBROUTINE W2DFLD
+      SUBROUTINE W3DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
+                        J1,J2,K1,K2,L1,L2)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
+      INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
+      INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
+      INTEGER :: J1T,J2T,K1T,K2T,L1T,L2T
+      INTEGER, DIMENSION(3) :: ISHAPE
+!
+      IF (       PRESENT(J1) .AND. PRESENT(J2) &
+           .AND. PRESENT(K1) .AND. PRESENT(K2) &
+           .AND. PRESENT(L1) .AND. PRESENT(L2) ) THEN
+        IF (      J1 < 1 .OR. K1 < 1 .OR. L1 < 1 &
+             .OR. J2 > IDIM1 .OR. K2 > IDIM2 .OR. L2 > IDIM3 ) &
+           CALL XIT('W3DFLD',-1)
+        J1T=J1
+        J2T=J2
+        K1T=K1
+        K2T=K2
+        L1T=L1
+        L2T=L2
+      ELSE
+        J1T=1
+        J2T=IDIM1
+        K1T=1
+        K2T=IDIM2
+        L1T=1
+        L2T=IDIM3
+      ENDIF
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ALLOCATED(OVARV(IT)%FLD3D) &
+              .AND. TRIM(OVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+!
+          ISHAPE=SHAPE(OVARV(IT)%FLD3D)
+          IF (       ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 &
+               .AND. ISHAPE(3) == IDIM3 ) THEN
+            OVARV(IT)%FLD3D(J1T:J2T,K1T:K2T,L1T:L2T)= &
+                       AVAR(J1T:J2T,K1T:K2T,L1T:L2T)
+          ELSE IF (  ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM3 &
+               .AND. ISHAPE(3) == IDIM2 ) THEN
+            DO I2=K1T,K2T
+            DO I3=L1T,L2T
+              OVARV(IT)%FLD3D(J1T:J2T,I3,I2)=AVAR(J1T:J2T,I2,I3)
+            ENDDO
+            ENDDO
+          ELSE IF (  ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM1 &
+               .AND. ISHAPE(3) == IDIM3 ) THEN
+            DO I1=J1T,J2T
+            DO I2=K1T,K2T
+              OVARV(IT)%FLD3D(I2,I1,L1T:L2T)=AVAR(I1,I2,L1T:L2T)
+            ENDDO
+            ENDDO
+          ELSE IF (  ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM3 &
+               .AND. ISHAPE(3) == IDIM1 ) THEN
+            DO I1=J1T,J2T
+            DO I2=K1T,K2T
+            DO I3=L1T,L2T
+              OVARV(IT)%FLD3D(I2,I3,I1)=AVAR(I1,I2,I3)
+            ENDDO
+            ENDDO
+            ENDDO
+          ELSE IF (  ISHAPE(1) == IDIM3 .AND. ISHAPE(2) == IDIM1 &
+               .AND. ISHAPE(3) == IDIM2 ) THEN
+            DO I1=J1T,J2T
+            DO I2=K1T,K2T
+            DO I3=L1T,L2T
+              OVARV(IT)%FLD3D(I3,I1,I2)=AVAR(I1,I2,I3)
+            ENDDO
+            ENDDO
+            ENDDO
+          ELSE IF (  ISHAPE(1) == IDIM3 .AND. ISHAPE(2) == IDIM2 &
+               .AND. ISHAPE(3) == IDIM1 ) THEN
+            DO I1=J1T,J2T
+            DO I3=L1T,L2T
+              OVARV(IT)%FLD3D(I3,K1T:K2T,I1)=AVAR(I1,K1T:K2T,I3)
+            ENDDO
+            ENDDO
+          ELSE
+            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
+            CALL XIT('W3DFLD',-2)
+          ENDIF
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
+        CALL XIT('W3DFLD',-3)
+      ENDIF
+!
+      END SUBROUTINE W3DFLD
+      SUBROUTINE W4DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
+                        J1,J2,K1,K2,L1,L2,M1,M2)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
+      INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
+      INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
+      INTEGER :: J1T,J2T,K1T,K2T,L1T,L2T,M1T,M2T
+      INTEGER, DIMENSION(4) :: ISHAPE
+!
+      IF (       PRESENT(J1) .AND. PRESENT(J2) &
+           .AND. PRESENT(K1) .AND. PRESENT(K2) &
+           .AND. PRESENT(L1) .AND. PRESENT(L2) &
+           .AND. PRESENT(M1) .AND. PRESENT(M2) ) THEN
+        IF (      J1 < 1 .OR. K1 < 1 .OR. L1 < 1 .OR. M1 < 1 &
+             .OR. J2 > IDIM1 .OR. K2 > IDIM2 .OR. L2 > IDIM3 &
+             .OR. M2 > IDIM4 ) &
+           CALL XIT('W4DFLD',-1)
+        J1T=J1
+        J2T=J2
+        K1T=K1
+        K2T=K2
+        L1T=L1
+        L2T=L2
+        M1T=M1
+        M2T=M2
+      ELSE
+        J1T=1
+        J2T=IDIM1
+        K1T=1
+        K2T=IDIM2
+        L1T=1
+        L2T=IDIM3
+        M1T=1
+        M2T=IDIM4
+      ENDIF
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ALLOCATED(OVARV(IT)%FLD4D) &
+              .AND. TRIM(OVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+!
+          ISHAPE=SHAPE(OVARV(IT)%FLD4D)
+          IF (       ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 &
+               .AND. ISHAPE(3) == IDIM3 .AND. ISHAPE(4) == IDIM4 ) THEN
+            OVARV(IT)%FLD4D(J1T:J2T,K1T:K2T,L1T:L2T,M1T:M2T)= &
+                       AVAR(J1T:J2T,K1T:K2T,L1T:L2T,M1T:M2T)
+          ELSE
+            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
+            CALL XIT('W4DFLD',-2)
+          ENDIF
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
+        CALL XIT('W4DFLD',-3)
+      ENDIF
+!
+      END SUBROUTINE W4DFLD
+      SUBROUTINE W0DFLDRS(CNAME,AVAR)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL, INTENT(IN) :: AVAR
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ABS(RVARV(IT)%FLD0D+YNAX) > YSMALLX &
+              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+          RVARV(IT)%FLD0D=AVAR
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+               ' IN LIST OF RESTART VARIABLES'
+        CALL XIT('W0DFLDRS',-1)
+      ENDIF
+!
+      END SUBROUTINE W0DFLDRS
+      SUBROUTINE W1DFLDRS(CNAME,AVAR,IDIM1,J1,J2)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL, INTENT(IN), DIMENSION(IDIM1) :: AVAR
+      INTEGER, INTENT(IN) :: IDIM1
+      INTEGER, OPTIONAL :: J1,J2
+      INTEGER :: J1T,J2T
+      INTEGER, DIMENSION(1) :: ISHAPE
+!
+      IF ( PRESENT(J1) .AND. PRESENT(J2) ) THEN
+        IF ( J1 < 1 .OR. J2 > IDIM1 ) CALL XIT('W1DFLDRS',-1)
+        J1T=J1
+        J2T=J2
+      ELSE
+        J1T=1
+        J2T=IDIM1
+      ENDIF
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ALLOCATED(RVARV(IT)%FLD1D) &
+              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+!
+          ISHAPE=SHAPE(RVARV(IT)%FLD1D)
+          IF ( ISHAPE(1) == IDIM1 ) THEN
+            RVARV(IT)%FLD1D(J1T:J2T)=AVAR(J1T:J2T)
+          ELSE
+            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
+            CALL XIT('W1DFLDRS',-2)
+          ENDIF
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+               ' IN LIST OF RESTART VARIABLES'
+        CALL XIT('W1DFLDRS',-3)
+      ENDIF
+!
+      END SUBROUTINE W1DFLDRS
+      SUBROUTINE W2DFLDRS(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2) :: AVAR
+      INTEGER, INTENT(IN) :: IDIM1,IDIM2
+      INTEGER, OPTIONAL :: J1,J2,K1,K2
+      INTEGER :: J1T,J2T,K1T,K2T
+      INTEGER, DIMENSION(2) :: ISHAPE
+!
+      IF (       PRESENT(J1) .AND. PRESENT(J2) &
+           .AND. PRESENT(K1) .AND. PRESENT(K2) ) THEN
+        IF ( J1 < 1 .OR. K1 < 1 .OR. J2 > IDIM1 .OR. K2 > IDIM2 ) &
+           CALL XIT('W2DFLDRS',-1)
+        J1T=J1
+        J2T=J2
+        K1T=K1
+        K2T=K2
+      ELSE
+        J1T=1
+        J2T=IDIM1
+        K1T=1
+        K2T=IDIM2
+      ENDIF
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ALLOCATED(RVARV(IT)%FLD2D) &
+              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+!
+          ISHAPE=SHAPE(RVARV(IT)%FLD2D)
+          IF ( ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 ) THEN
+            RVARV(IT)%FLD2D(J1T:J2T,K1T:K2T)=AVAR(J1T:J2T,K1T:K2T)
+          ELSE IF ( ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM1 ) THEN
+            DO I1=K1T,K2T
+            DO I2=J1T,J2T
+              RVARV(IT)%FLD2D(I1,I2)=AVAR(I2,I1)
+            ENDDO
+            ENDDO
+          ELSE
+            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
+            CALL XIT('W2DFLDRS',-2)
+          ENDIF
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+               ' IN LIST OF RESTART VARIABLES'
+        CALL XIT('W2DFLDRS',-3)
+      ENDIF
+!
+      END SUBROUTINE W2DFLDRS
+      SUBROUTINE W3DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
+                          J1,J2,K1,K2,L1,L2)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
+      INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
+      INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
+      INTEGER :: J1T,J2T,K1T,K2T,L1T,L2T
+      INTEGER, DIMENSION(3) :: ISHAPE
+!
+      IF (       PRESENT(J1) .AND. PRESENT(J2) &
+           .AND. PRESENT(K1) .AND. PRESENT(K2) &
+           .AND. PRESENT(L1) .AND. PRESENT(L2) ) THEN
+        IF (      J1 < 1 .OR. K1 < 1 .OR. L1 < 1 &
+             .OR. J2 > IDIM1 .OR. K2 > IDIM2 .OR. L2 > IDIM3 ) &
+           CALL XIT('W3DFLDRS',-1)
+        J1T=J1
+        J2T=J2
+        K1T=K1
+        K2T=K2
+        L1T=L1
+        L2T=L2
+      ELSE
+        J1T=1
+        J2T=IDIM1
+        K1T=1
+        K2T=IDIM2
+        L1T=1
+        L2T=IDIM3
+      ENDIF
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ALLOCATED(RVARV(IT)%FLD3D) &
+              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+!
+          ISHAPE=SHAPE(RVARV(IT)%FLD3D)
+          IF (       ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 &
+               .AND. ISHAPE(3) == IDIM3 ) THEN
+            RVARV(IT)%FLD3D(J1T:J2T,K1T:K2T,L1T:L2T)= &
+                        AVAR(J1T:J2T,K1T:K2T,L1T:L2T)
+          ELSE IF (  ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM3 &
+               .AND. ISHAPE(3) == IDIM2 ) THEN
+            DO I2=K1T,K2T
+            DO I3=L1T,L2T
+              RVARV(IT)%FLD3D(J1T:J2T,I3,I2)=AVAR(J1T:J2T,I2,I3)
+            ENDDO
+            ENDDO
+          ELSE IF (  ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM1 &
+               .AND. ISHAPE(3) == IDIM3 ) THEN
+            DO I1=J1T,J2T
+            DO I2=K1T,K2T
+              RVARV(IT)%FLD3D(I2,I1,L1T:L2T)=AVAR(I1,I2,L1T:L2T)
+            ENDDO
+            ENDDO
+          ELSE IF (  ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM3 &
+               .AND. ISHAPE(3) == IDIM1 ) THEN
+            DO I1=J1T,J2T
+            DO I2=K1T,K2T
+            DO I3=L1T,L2T
+              RVARV(IT)%FLD3D(I2,I3,I1)=AVAR(I1,I2,I3)
+            ENDDO
+            ENDDO
+            ENDDO
+          ELSE IF (  ISHAPE(1) == IDIM3 .AND. ISHAPE(2) == IDIM1 &
+               .AND. ISHAPE(3) == IDIM2 ) THEN
+            DO I1=J1T,J2T
+            DO I2=K1T,K2T
+            DO I3=L1T,L2T
+              RVARV(IT)%FLD3D(I3,I1,I2)=AVAR(I1,I2,I3)
+            ENDDO
+            ENDDO
+            ENDDO
+          ELSE IF (  ISHAPE(1) == IDIM3 .AND. ISHAPE(2) == IDIM2 &
+               .AND. ISHAPE(3) == IDIM1 ) THEN
+            DO I1=J1T,J2T
+            DO I3=L1T,L2T
+              RVARV(IT)%FLD3D(I3,K1T:K2T,I1)=AVAR(I1,K1T:K2T,I3)
+            ENDDO
+            ENDDO
+          ELSE
+            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
+            CALL XIT('W3DFLDRS',-2)
+          ENDIF
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+               ' IN LIST OF RESTART VARIABLES'
+        CALL XIT('W3DFLDRS',-3)
+      ENDIF
+!
+      END SUBROUTINE W3DFLDRS
+      SUBROUTINE W4DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
+                          J1,J2,K1,K2,L1,L2,M1,M2)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
+      INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
+      INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
+      INTEGER :: J1T,J2T,K1T,K2T,L1T,L2T,M1T,M2T
+      INTEGER, DIMENSION(4) :: ISHAPE
+!
+      IF (       PRESENT(J1) .AND. PRESENT(J2) &
+           .AND. PRESENT(K1) .AND. PRESENT(K2) &
+           .AND. PRESENT(L1) .AND. PRESENT(L2) &
+           .AND. PRESENT(M1) .AND. PRESENT(M2) ) THEN
+        IF (      J1 < 1 .OR. K1 < 1 .OR. L1 < 1 .OR. M1 < 1 &
+             .OR. J2 > IDIM1 .OR. K2 > IDIM2 .OR. L2 > IDIM3 &
+             .OR. M2 > IDIM4 ) &
+           CALL XIT('W4DFLDRS',-1)
+        J1T=J1
+        J2T=J2
+        K1T=K1
+        K2T=K2
+        L1T=L1
+        L2T=L2
+        M1T=M1
+        M2T=M2
+      ELSE
+        J1T=1
+        J2T=IDIM1
+        K1T=1
+        K2T=IDIM2
+        L1T=1
+        L2T=IDIM3
+        M1T=1
+        M2T=IDIM4
+      ENDIF
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ALLOCATED(RVARV(IT)%FLD4D) &
+              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+!
+          ISHAPE=SHAPE(RVARV(IT)%FLD4D)
+          IF (       ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 &
+               .AND. ISHAPE(3) == IDIM3 .AND. ISHAPE(4) == IDIM4 ) THEN
+            RVARV(IT)%FLD4D(J1T:J2T,K1T:K2T,L1T:L2T,M1T:M2T)= &
+                        AVAR(J1T:J2T,K1T:K2T,L1T:L2T,M1T:M2T)
+          ELSE
+            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
+            CALL XIT('W4DFLDRS',-2)
+          ENDIF
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+               ' IN LIST OF RESTART VARIABLES'
+        CALL XIT('W4DFLDRS',-3)
+      ENDIF
+!
+      END SUBROUTINE W4DFLDRS
+      SUBROUTINE R0DFLD(CNAME,AVAR)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL :: AVAR
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ABS(IVARV(IT)%FLD0D+YNAX) > YSMALLX &
+              .AND. TRIM(IVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+          AVAR=IVARV(IT)%FLD0D
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
+        CALL XIT('R0DFLD',-1)
+      ENDIF
+!
+      END SUBROUTINE R0DFLD
+      SUBROUTINE R1DFLD(CNAME,AVAR,IDIM1,J1,J2)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL, INTENT(OUT), DIMENSION(IDIM1) :: AVAR
+      INTEGER, INTENT(IN) :: IDIM1
+      INTEGER, OPTIONAL :: J1,J2
+      INTEGER :: J1T,J2T
+      INTEGER, DIMENSION(1) :: ISHAPE
+!
+      IF ( PRESENT(J1) .AND. PRESENT(J2) ) THEN
+        IF ( J1 < 1 .OR. J2 > IDIM1 ) CALL XIT('R1DFLD',-1)
+        J1T=J1
+        J2T=J2
+      ELSE
+        J1T=1
+        J2T=IDIM1
+      ENDIF
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ALLOCATED(IVARV(IT)%FLD1D) &
+              .AND. TRIM(IVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+!
+          ISHAPE=SHAPE(IVARV(IT)%FLD1D)
+          IF ( ISHAPE(1) == IDIM1 ) THEN
+            AVAR(J1T:J2T)=IVARV(IT)%FLD1D(J1T:J2T)
+          ELSE
+            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
+            CALL XIT('R1DFLD',-2)
+          ENDIF
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
+        CALL XIT('R1DFLD',-3)
+      ENDIF
+!
+      END SUBROUTINE R1DFLD
+      SUBROUTINE R2DFLD(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL, INTENT(OUT), DIMENSION(IDIM1,IDIM2) :: AVAR
+      INTEGER, INTENT(IN) :: IDIM1,IDIM2
+      INTEGER, OPTIONAL :: J1,J2,K1,K2
+      INTEGER :: J1T,J2T,K1T,K2T
+      INTEGER, DIMENSION(2) :: ISHAPE
+!
+      IF (       PRESENT(J1) .AND. PRESENT(J2) &
+           .AND. PRESENT(K1) .AND. PRESENT(K2) ) THEN
+        IF ( J1 < 1 .OR. K1 < 1 .OR. J2 > IDIM1 .OR. K2 > IDIM2 ) &
+           CALL XIT('R2DFLD',-1)
+        J1T=J1
+        J2T=J2
+        K1T=K1
+        K2T=K2
+      ELSE
+        J1T=1
+        J2T=IDIM1
+        K1T=1
+        K2T=IDIM2
+      ENDIF
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ALLOCATED(IVARV(IT)%FLD2D) &
+              .AND. TRIM(IVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+!
+          ISHAPE=SHAPE(IVARV(IT)%FLD2D)
+          IF ( ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 ) THEN
+            AVAR(J1T:J2T,K1T:K2T)=IVARV(IT)%FLD2D(J1T:J2T,K1T:K2T)
+          ELSE IF ( ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM1 ) THEN
+            DO I1=K1T,K2T
+            DO I2=J1T,J2T
+              AVAR(I2,I1)=IVARV(IT)%FLD2D(I1,I2)
+            ENDDO
+            ENDDO
+          ELSE
+            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
+            CALL XIT('R2DFLD',-2)
+          ENDIF
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
+        CALL XIT('R2DFLD',-3)
+      ENDIF
+!
+      END SUBROUTINE R2DFLD
+      SUBROUTINE R3DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
+                        J1,J2,K1,K2,L1,L2)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL, INTENT(OUT), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
+      INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
+      INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
+      INTEGER :: J1T,J2T,K1T,K2T,L1T,L2T
+      INTEGER, DIMENSION(3) :: ISHAPE
+!
+      IF (       PRESENT(J1) .AND. PRESENT(J2) &
+           .AND. PRESENT(K1) .AND. PRESENT(K2) &
+           .AND. PRESENT(L1) .AND. PRESENT(L2) ) THEN
+        IF (      J1 < 1 .OR. K1 < 1 .OR. L1 < 1 &
+             .OR. J2 > IDIM1 .OR. K2 > IDIM2 .OR. L2 > IDIM3 ) &
+           CALL XIT('R3DFLD',-1)
+        J1T=J1
+        J2T=J2
+        K1T=K1
+        K2T=K2
+        L1T=L1
+        L2T=L2
+      ELSE
+        J1T=1
+        J2T=IDIM1
+        K1T=1
+        K2T=IDIM2
+        L1T=1
+        L2T=IDIM3
+      ENDIF
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ALLOCATED(IVARV(IT)%FLD3D) &
+              .AND. TRIM(IVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+!
+          ISHAPE=SHAPE(IVARV(IT)%FLD3D)
+          IF (       ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 &
+               .AND. ISHAPE(3) == IDIM3 ) THEN
+            AVAR(J1T:J2T,K1T:K2T,L1T:L2T)= &
+                IVARV(IT)%FLD3D(J1T:J2T,K1T:K2T,L1T:L2T)
+          ELSE IF (  ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM3 &
+               .AND. ISHAPE(3) == IDIM2 ) THEN
+            DO I2=K1T,K2T
+            DO I3=L1T,L2T
+              AVAR(J1T:J2T,I2,I3)=IVARV(IT)%FLD3D(J1T:J2T,I3,I2)
+            ENDDO
+            ENDDO
+          ELSE IF (  ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM1 &
+               .AND. ISHAPE(3) == IDIM3 ) THEN
+            DO I1=J1T,J2T
+            DO I2=K1T,K2T
+              AVAR(I1,I2,L1T:L2T)=IVARV(IT)%FLD3D(I2,I1,L1T:L2T)
+            ENDDO
+            ENDDO
+          ELSE IF (  ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM3 &
+               .AND. ISHAPE(3) == IDIM1 ) THEN
+            DO I1=J1T,J2T
+            DO I2=K1T,K2T
+            DO I3=L1T,L2T
+              AVAR(I1,I2,I3)=IVARV(IT)%FLD3D(I2,I3,I1)
+            ENDDO
+            ENDDO
+            ENDDO
+          ELSE IF (  ISHAPE(1) == IDIM3 .AND. ISHAPE(2) == IDIM1 &
+               .AND. ISHAPE(3) == IDIM2 ) THEN
+            DO I1=J1T,J2T
+            DO I2=K1T,K2T
+            DO I3=L1T,L2T
+              AVAR(I1,I2,I3)=IVARV(IT)%FLD3D(I3,I1,I2)
+            ENDDO
+            ENDDO
+            ENDDO
+          ELSE IF (  ISHAPE(1) == IDIM3 .AND. ISHAPE(2) == IDIM2 &
+               .AND. ISHAPE(3) == IDIM1 ) THEN
+            DO I1=J1T,J2T
+            DO I3=L1T,L2T
+              AVAR(I1,K1T:K2T,I3)=IVARV(IT)%FLD3D(I3,K1T:K2T,I1)
+            ENDDO
+            ENDDO
+          ELSE
+            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
+            CALL XIT('R3DFLD',-2)
+          ENDIF
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
+        CALL XIT('R3DFLD',-3)
+      ENDIF
+!
+      END SUBROUTINE R3DFLD
+      SUBROUTINE R4DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
+                        J1,J2,K1,K2,L1,L2,M1,M2)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL, INTENT(OUT), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
+      INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
+      INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
+      INTEGER :: J1T,J2T,K1T,K2T,L1T,L2T,M1T,M2T
+      INTEGER, DIMENSION(4) :: ISHAPE
+!
+      IF (       PRESENT(J1) .AND. PRESENT(J2) &
+           .AND. PRESENT(K1) .AND. PRESENT(K2) &
+           .AND. PRESENT(L1) .AND. PRESENT(L2) &
+           .AND. PRESENT(M1) .AND. PRESENT(M2) ) THEN
+        IF (      J1 < 1 .OR. K1 < 1 .OR. L1 < 1 .OR. M1 < 1 &
+             .OR. J2 > IDIM1 .OR. K2 > IDIM2 .OR. L2 > IDIM3 &
+             .OR. M2 > IDIM4 ) &
+           CALL XIT('R4DFLD',-1)
+        J1T=J1
+        J2T=J2
+        K1T=K1
+        K2T=K2
+        L1T=L1
+        L2T=L2
+        M1T=M1
+        M2T=M2
+      ELSE
+        J1T=1
+        J2T=IDIM1
+        K1T=1
+        K2T=IDIM2
+        L1T=1
+        L2T=IDIM3
+        M1T=1
+        M2T=IDIM4
+      ENDIF
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ALLOCATED(IVARV(IT)%FLD4D) &
+              .AND. TRIM(IVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+!
+          ISHAPE=SHAPE(IVARV(IT)%FLD4D)
+          IF (       ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 &
+               .AND. ISHAPE(3) == IDIM3 .AND. ISHAPE(4) == IDIM4 ) THEN
+            AVAR(J1T:J2T,K1T:K2T,L1T:L2T,M1T:M2T)= &
+                IVARV(IT)%FLD4D(J1T:J2T,K1T:K2T,L1T:L2T,M1T:M2T)
+          ELSE
+            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
+            CALL XIT('R4DFLD',-2)
+          ENDIF
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
+        CALL XIT('R4DFLD',-3)
+      ENDIF
+!
+      END SUBROUTINE R4DFLD
+      SUBROUTINE R0DFLDRS(CNAME,AVAR)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL, INTENT(OUT) :: AVAR
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ABS(RVARV(IT)%FLD0D+YNAX) > YSMALLX &
+              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+          AVAR=RVARV(IT)%FLD0D
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+               ' IN LIST OF RESTART VARIABLES'
+        CALL XIT('R0DFLDRS',-1)
+      ENDIF
+!
+      END SUBROUTINE R0DFLDRS
+      SUBROUTINE R1DFLDRS(CNAME,AVAR,IDIM1,J1,J2)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL, INTENT(OUT), DIMENSION(IDIM1) :: AVAR
+      INTEGER, INTENT(IN) :: IDIM1
+      INTEGER, OPTIONAL :: J1,J2
+      INTEGER :: J1T,J2T
+      INTEGER, DIMENSION(1) :: ISHAPE
+!
+      IF ( PRESENT(J1) .AND. PRESENT(J2) ) THEN
+        IF ( J1 < 1 .OR. J2 > IDIM1 ) CALL XIT('R1DFLDRS',-1)
+        J1T=J1
+        J2T=J2
+      ELSE
+        J1T=1
+        J2T=IDIM1
+      ENDIF
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ALLOCATED(RVARV(IT)%FLD1D) &
+              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+!
+          ISHAPE=SHAPE(RVARV(IT)%FLD1D)
+          IF ( ISHAPE(1) == IDIM1 ) THEN
+            AVAR(J1T:J2T)=RVARV(IT)%FLD1D(J1T:J2T)
+          ELSE
+            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
+            CALL XIT('R1DFLDRS',-2)
+          ENDIF
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+               ' IN LIST OF RESTART VARIABLES'
+        CALL XIT('R1DFLDRS',-3)
+      ENDIF
+!
+      END SUBROUTINE R1DFLDRS
+      SUBROUTINE R2DFLDRS(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL, INTENT(OUT), DIMENSION(IDIM1,IDIM2) :: AVAR
+      INTEGER, INTENT(IN) :: IDIM1,IDIM2
+      INTEGER, OPTIONAL :: J1,J2,K1,K2
+      INTEGER :: J1T,J2T,K1T,K2T
+      INTEGER, DIMENSION(2) :: ISHAPE
+!
+      IF (       PRESENT(J1) .AND. PRESENT(J2) &
+           .AND. PRESENT(K1) .AND. PRESENT(K2) ) THEN
+        IF ( J1 < 1 .OR. K1 < 1 .OR. J2 > IDIM1 .OR. K2 > IDIM2 ) &
+           CALL XIT('R2DFLDRS',-1)
+        J1T=J1
+        J2T=J2
+        K1T=K1
+        K2T=K2
+      ELSE
+        J1T=1
+        J2T=IDIM1
+        K1T=1
+        K2T=IDIM2
+      ENDIF
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ALLOCATED(RVARV(IT)%FLD2D) &
+              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+!
+          ISHAPE=SHAPE(RVARV(IT)%FLD2D)
+          IF ( ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 ) THEN
+            AVAR(J1T:J2T,K1T:K2T)=RVARV(IT)%FLD2D(J1T:J2T,K1T:K2T)
+          ELSE IF ( ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM1 ) THEN
+            DO I1=K1T,K2T
+            DO I2=J1T,J2T
+              AVAR(I2,I1)=RVARV(IT)%FLD2D(I1,I2)
+            ENDDO
+            ENDDO
+          ELSE
+            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
+            CALL XIT('R2DFLDRS',-2)
+          ENDIF
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+               ' IN LIST OF RESTART VARIABLES'
+        CALL XIT('R2DFLDRS',-3)
+      ENDIF
+!
+      END SUBROUTINE R2DFLDRS
+      SUBROUTINE R3DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
+                          J1,J2,K1,K2,L1,L2)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL, INTENT(OUT), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
+      INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
+      INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
+      INTEGER :: J1T,J2T,K1T,K2T,L1T,L2T
+      INTEGER, DIMENSION(3) :: ISHAPE
+!
+      IF (       PRESENT(J1) .AND. PRESENT(J2) &
+           .AND. PRESENT(K1) .AND. PRESENT(K2) &
+           .AND. PRESENT(L1) .AND. PRESENT(L2) ) THEN
+        IF (      J1 < 1 .OR. K1 < 1 .OR. L1 < 1 &
+             .OR. J2 > IDIM1 .OR. K2 > IDIM2 .OR. L2 > IDIM3 ) &
+           CALL XIT('R3DFLDRS',-1)
+        J1T=J1
+        J2T=J2
+        K1T=K1
+        K2T=K2
+        L1T=L1
+        L2T=L2
+      ELSE
+        J1T=1
+        J2T=IDIM1
+        K1T=1
+        K2T=IDIM2
+        L1T=1
+        L2T=IDIM3
+      ENDIF
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ALLOCATED(RVARV(IT)%FLD3D) &
+              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+!
+          ISHAPE=SHAPE(RVARV(IT)%FLD3D)
+          IF (       ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 &
+               .AND. ISHAPE(3) == IDIM3 ) THEN
+            AVAR(J1T:J2T,K1T:K2T,L1T:L2T)= &
+                RVARV(IT)%FLD3D(J1T:J2T,K1T:K2T,L1T:L2T)
+          ELSE IF (  ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM3 &
+               .AND. ISHAPE(3) == IDIM2 ) THEN
+            DO I2=K1T,K2T
+            DO I3=L1T,L2T
+              AVAR(J1T:J2T,I2,I3)=RVARV(IT)%FLD3D(J1T:J2T,I3,I2)
+            ENDDO
+            ENDDO
+          ELSE IF (  ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM1 &
+               .AND. ISHAPE(3) == IDIM3 ) THEN
+            DO I1=J1T,J2T
+            DO I2=K1T,K2T
+              AVAR(I1,I2,L1T:L2T)=RVARV(IT)%FLD3D(I2,I1,L1T:L2T)
+            ENDDO
+            ENDDO
+          ELSE IF (  ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM3 &
+               .AND. ISHAPE(3) == IDIM1 ) THEN
+            DO I1=J1T,J2T
+            DO I2=K1T,K2T
+            DO I3=L1T,L2T
+              AVAR(I1,I2,I3)=RVARV(IT)%FLD3D(I2,I3,I1)
+            ENDDO
+            ENDDO
+            ENDDO
+          ELSE IF (  ISHAPE(1) == IDIM3 .AND. ISHAPE(2) == IDIM1 &
+               .AND. ISHAPE(3) == IDIM2 ) THEN
+            DO I1=J1T,J2T
+            DO I2=K1T,K2T
+            DO I3=L1T,L2T
+              AVAR(I1,I2,I3)=RVARV(IT)%FLD3D(I3,I1,I2)
+            ENDDO
+            ENDDO
+            ENDDO
+          ELSE IF (  ISHAPE(1) == IDIM3 .AND. ISHAPE(2) == IDIM2 &
+               .AND. ISHAPE(3) == IDIM1 ) THEN
+            DO I1=J1T,J2T
+            DO I3=L1T,L2T
+              AVAR(I1,K1T:K2T,I3)=RVARV(IT)%FLD3D(I3,K1T:K2T,I1)
+            ENDDO
+            ENDDO
+          ELSE
+            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
+            CALL XIT('R3DFLDRS',-2)
+          ENDIF
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+               ' IN LIST OF RESTART VARIABLES'
+        CALL XIT('R3DFLDRS',-3)
+      ENDIF
+!
+      END SUBROUTINE R3DFLDRS
+      SUBROUTINE R4DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
+                          J1,J2,K1,K2,L1,L2,M1,M2)
+!
+      USE IODAT
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+      CHARACTER(LEN=*), INTENT(IN) :: CNAME
+      REAL, INTENT(OUT), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
+      INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
+      INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
+      INTEGER :: J1T,J2T,K1T,K2T,L1T,L2T,M1T,M2T
+      INTEGER, DIMENSION(4) :: ISHAPE
+!
+      IF (       PRESENT(J1) .AND. PRESENT(J2) &
+           .AND. PRESENT(K1) .AND. PRESENT(K2) &
+           .AND. PRESENT(L1) .AND. PRESENT(L2) &
+           .AND. PRESENT(M1) .AND. PRESENT(M2) ) THEN
+        IF (      J1 < 1 .OR. K1 < 1 .OR. L1 < 1 .OR. M1 < 1 &
+             .OR. J2 > IDIM1 .OR. K2 > IDIM2 .OR. L2 > IDIM3 &
+             .OR. M2 > IDIM4 ) &
+           CALL XIT('R4DFLDRS',-1)
+        J1T=J1
+        J2T=J2
+        K1T=K1
+        K2T=K2
+        L1T=L1
+        L2T=L2
+        M1T=M1
+        M2T=M2
+      ELSE
+        J1T=1
+        J2T=IDIM1
+        K1T=1
+        K2T=IDIM2
+        L1T=1
+        L2T=IDIM3
+        M1T=1
+        M2T=IDIM4
+      ENDIF
+!
+      ICHCK=0
+      DO IT=1,ITOT
+        IF ( ALLOCATED(RVARV(IT)%FLD4D) &
+              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
+          ICHCK=1
+!
+          ISHAPE=SHAPE(RVARV(IT)%FLD4D)
+          IF (       ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 &
+               .AND. ISHAPE(3) == IDIM3 .AND. ISHAPE(4) == IDIM4 ) THEN
+            AVAR(J1T:J2T,K1T:K2T,L1T:L2T,M1T:M2T)= &
+                RVARV(IT)%FLD4D(J1T:J2T,K1T:K2T,L1T:L2T,M1T:M2T)
+          ELSE
+            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
+            CALL XIT('R4DFLDRS',-2)
+          ENDIF
+        ENDIF
+      ENDDO
+      IF ( ICHCK==0 ) THEN
+        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+               ' IN LIST OF RESTART VARIABLES'
+        CALL XIT('R4DFLDRS',-3)
+      ENDIF
+!
+      END SUBROUTINE R4DFLDRS
+      SUBROUTINE WNCDAT(FILE_NAME)
+!
+      USE IODAT
+      USE NETCDF
+!
+      IMPLICIT NONE
+!
+      INTEGER :: IS,IT,ND,IV,ICHCK,IDIM
+
+      CHARACTER(LEN=*), INTENT(IN) :: FILE_NAME
+      INTEGER :: ncid, fil_varid
+      INTEGER, DIMENSION(NDIM) :: lvl_dimid, lvl_varid
+      INTEGER, DIMENSION(ITOT) :: var_varid
+      INTEGER, DIMENSION(1) :: DIMD1D, CNT1D
+      INTEGER, DIMENSION(2) :: DIMD2D, CNT2D
+      INTEGER, DIMENSION(3) :: DIMD3D, CNT3D
+      INTEGER, DIMENSION(4) :: DIMD4D, CNT4D
+!
+!     * CREATE OUTPUT FILE.
+!
+      CALL CHECK (nf90_create(TRIM(FILE_NAME)//'.nc', &
+                              nf90_clobber, ncid) )
+!
+!     * DEFINE THE DIMENSIONS.
+!
+      DO ND=1,NDIM
+        IF ( DIM(ND)%FLGO == 1 ) THEN
+          CALL CHECK( nf90_def_dim(ncid, TRIM(DIM(ND)%NAME), &
+                                   DIM(ND)%SIZE, lvl_dimid(ND)) )
+        ENDIF
+      ENDDO
+!
+!     * DEFINE THE COORDINDATE VARIABLES.
+!
+      DO ND=1,NDIM
+        IF ( DIM(ND)%FLGO == 1 ) THEN
+          CALL CHECK( nf90_def_var(ncid, TRIM(DIM(ND)%NAME), &
+                                   NF90_REAL, lvl_dimid(ND), &
+                                   lvl_varid(ND)) )
+        ENDIF
+      ENDDO
+!
+!     * ASSIGN ATTRIBUTES TO COORDINATE VARIABLES.
+!
+      DO ND=1,NDIM
+        IF ( DIM(ND)%FLGO == 1 ) THEN
+          CALL CHECK( nf90_put_att(ncid, lvl_varid(ND), "units", &
+                                   TRIM(DIM(ND)%UNITS)) )
+          CALL CHECK( nf90_put_att(ncid, lvl_varid(ND), "long_name", &
+                                    TRIM(DIM(ND)%LNAME)) )
+        ENDIF
+      ENDDO
+!
+!      DEFINE THE NETCDF VARIABLES FOR EACH FIELD.
+!
+      IV=0
+      DO IT=1,ITOT
+        ICHCK=0
+        IF ( ABS(OVARV(IT)%FLD0D+YNAX) > YSMALLX ) THEN
+          ICHCK=1
+          IV=IV+1
+          CALL CHECK( nf90_def_var(ncid,TRIM(OVAR(IT)%NAME), &
+                                   NF90_REAL, var_varid(IV)) )
+        ELSE IF ( ALLOCATED(OVARV(IT)%FLD1D) ) THEN
+          ICHCK=1
+          IV=IV+1
+          IDIM=0
+          DO IS=1,ISMX
+            CTMP=OVAR(IT)%DIM(IS)
+            IF ( CTMP /= CNA ) THEN
+              IDIM=IDIM+1
+              DO ND=1,NDIM
+                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
+                  DIMD1D(IDIM)=lvl_varid(ND)
+                ENDIF
+              ENDDO
+            ENDIF
+          ENDDO
+          CALL CHECK( nf90_def_var(ncid,TRIM(OVAR(IT)%NAME), &
+                                   NF90_REAL, DIMD1D, var_varid(IV)) )
+        ELSE IF ( ALLOCATED(OVARV(IT)%FLD2D) ) THEN
+          ICHCK=1
+          IV=IV+1
+          IDIM=0
+          DO IS=1,ISMX
+            CTMP=OVAR(IT)%DIM(IS)
+            IF ( CTMP /= CNA ) THEN
+              IDIM=IDIM+1
+              DO ND=1,NDIM
+                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
+                  DIMD2D(IDIM)=lvl_varid(ND)
+                ENDIF
+              ENDDO
+            ENDIF
+          ENDDO
+          CALL CHECK( nf90_def_var(ncid,TRIM(OVAR(IT)%NAME), &
+                                   NF90_REAL, DIMD2D, var_varid(IV)) )
+        ELSE IF ( ALLOCATED(OVARV(IT)%FLD3D) ) THEN
+          ICHCK=1
+          IV=IV+1
+          IDIM=0
+          DO IS=1,ISMX
+            CTMP=OVAR(IT)%DIM(IS)
+            IF ( CTMP /= CNA ) THEN
+              IDIM=IDIM+1
+              DO ND=1,NDIM
+                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
+                  DIMD3D(IDIM)=lvl_varid(ND)
+                ENDIF
+              ENDDO
+            ENDIF
+          ENDDO
+          CALL CHECK( nf90_def_var(ncid,TRIM(OVAR(IT)%NAME), &
+                                   NF90_REAL, DIMD3D, var_varid(IV)) )
+        ELSE IF ( ALLOCATED(OVARV(IT)%FLD4D) ) THEN
+          ICHCK=1
+          IV=IV+1
+          IDIM=0
+          DO IS=1,ISMX
+            CTMP=OVAR(IT)%DIM(IS)
+            IF ( CTMP /= CNA ) THEN
+              IDIM=IDIM+1
+              DO ND=1,NDIM
+                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
+                  DIMD4D(IDIM)=lvl_varid(ND)
+                ENDIF
+              ENDDO
+            ENDIF
+          ENDDO
+          CALL CHECK( nf90_def_var(ncid,TRIM(OVAR(IT)%NAME), &
+                                   NF90_REAL, DIMD4D, var_varid(IV)) )
+        ENDIF
+!
+!       * ASSIGN ATTRIBUTES TO THE VARIABLE.
+!
+        IF ( ICHCK == 1 ) THEN
+          CALL CHECK( nf90_put_att(ncid, var_varid(IV), "units", &
+                                   TRIM(OVAR(IT)%UNITS) ) )
+          CALL CHECK( nf90_put_att(ncid, var_varid(IV), "long_name", &
+                                   TRIM(OVAR(IT)%LNAME) ) )
+          CALL CHECK( nf90_put_att(ncid, var_varid(IV), "_FillValue", &
+                                   YNAX) )
+        ENDIF
+      ENDDO
+!
+!     * END DEFINE MODE.
+!
+      CALL CHECK( nf90_enddef(ncid) )
+!
+!     * WRITE THE LEVEL DATA.
+!
+      DO ND=1,NDIM
+        IF ( DIM(ND)%FLGO == 1 ) THEN
+          CALL CHECK( nf90_put_var(ncid, lvl_varid(ND), DIM(ND)%VAL) )
+        ENDIF
+      ENDDO
+!
+!     * WRITE DATA FOR EACH FIELD.
+!
+      IV=0
+      DO IT=1,ITOT
+        IF ( ABS(OVARV(IT)%FLD0D+YNAX) > YSMALLX ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
+                      OVARV(IT)%FLD0D) )
+        ELSE IF ( ALLOCATED(OVARV(IT)%FLD1D) ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
+                      OVARV(IT)%FLD1D) )
+        ELSE IF ( ALLOCATED(OVARV(IT)%FLD2D) ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
+                      OVARV(IT)%FLD2D) )
+        ELSE IF ( ALLOCATED(OVARV(IT)%FLD3D) ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
+                      OVARV(IT)%FLD3D) )
+        ELSE IF ( ALLOCATED(OVARV(IT)%FLD4D) ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
+                      OVARV(IT)%FLD4D) )
+        ENDIF
+      ENDDO
+!
+!     * CLOSE THE FILE.
+!
+      CALL CHECK( nf90_close(ncid) )
+!
+      CONTAINS
+      SUBROUTINE CHECK(status)
+      integer, intent (in) :: status
+
+      if(status /= nf90_noerr) then
+        print *, trim(nf90_strerror(status))
+        stop 2
+      end if
+      END SUBROUTINE CHECK
+      END SUBROUTINE WNCDAT
+      SUBROUTINE RDNCDATRS(FILE_NAME)
+!
+      USE IODAT
+      USE NETCDF
+!
+      IMPLICIT NONE
+!
+      INTEGER :: ND,IT,IV
+      CHARACTER(LEN=*), INTENT(IN) :: FILE_NAME
+      INTEGER :: ncid, fil_varid
+      INTEGER, DIMENSION(NDIM) :: lvl_dimid, lvl_varid
+      INTEGER, DIMENSION(ITOT) :: var_varid
+!
+      CALL CHECK( nf90_open(TRIM(FILE_NAME)//'.nc', &
+                                        nf90_nowrite, ncid) )
+!
+!     * ALLOCATE MEMORY.
+!
+      ALLOCATE(DIMT(NDIM))
+!
+!     * READ THE DIMENSIONS.
+!
+      DO ND=1,NDIM
+        IF ( DIM(ND)%FLGRS == 1 ) THEN
+          CALL CHECK( nf90_inq_dimid(ncid, TRIM(DIM(ND)%NAME), &
+                                     lvl_dimid(ND)) )
+          CALL CHECK( nf90_inquire_dimension(ncid, lvl_dimid(ND), &
+                                 len=DIMT(ND)%SIZE) )
+          IF ( DIMT(ND)%SIZE /= DIM(ND)%SIZE ) THEN
+            PRINT*,'CONFLICTING FIELD DIMENSION ',TRIM(DIM(ND)%NAME)
+            CALL XIT('RDNCDATRS',-1)
+          ENDIF
+        ENDIF
+      ENDDO
+!
+!      FIND AND READ FIELDS.
+!
+      IV=0
+      DO IT=1,ITOT
+        IF ( ABS(RVARV(IT)%FLD0D+YNAX) > YSMALLX ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_inq_varid(ncid,TRIM(RVAR(IT)%NAME), &
+                                     var_varid(IV)) )
+          CALL CHECK( nf90_get_var(ncid, var_varid(IV), &
+                                     RVARV(IT)%FLD0D) )
+        ELSE IF ( ALLOCATED(RVARV(IT)%FLD1D) ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_inq_varid(ncid,TRIM(RVAR(IT)%NAME), &
+                                     var_varid(IV)) )
+          CALL CHECK( nf90_get_var(ncid, var_varid(IV), &
+                                     RVARV(IT)%FLD1D) )
+        ELSE IF ( ALLOCATED(RVARV(IT)%FLD2D) ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_inq_varid(ncid,TRIM(RVAR(IT)%NAME), &
+                                     var_varid(IV)) )
+          CALL CHECK( nf90_get_var(ncid, var_varid(IV), &
+                                     RVARV(IT)%FLD2D) )
+        ELSE IF ( ALLOCATED(RVARV(IT)%FLD3D) ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_inq_varid(ncid,TRIM(RVAR(IT)%NAME), &
+                                     var_varid(IV)) )
+          CALL CHECK( nf90_get_var(ncid, var_varid(IV), &
+                                     RVARV(IT)%FLD3D) )
+        ELSE IF ( ALLOCATED(RVARV(IT)%FLD4D) ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_inq_varid(ncid,TRIM(RVAR(IT)%NAME), &
+                                     var_varid(IV)) )
+          CALL CHECK( nf90_get_var(ncid, var_varid(IV), &
+                                     RVARV(IT)%FLD4D) )
+        ENDIF
+      ENDDO
+!
+!     * DEALLOCATION.
+!
+      DEALLOCATE(DIMT)
+!
+      CONTAINS
+      SUBROUTINE CHECK(status)
+      integer, intent (in) :: status
+
+      if(status /= nf90_noerr) then
+        print *, trim(nf90_strerror(status))
+        stop 2
+      end if
+      END SUBROUTINE CHECK
+      END SUBROUTINE RDNCDATRS
+      SUBROUTINE RDNCDAT(FILE_NAME)
+!
+      USE IODAT
+      USE NETCDF
+!
+      IMPLICIT NONE
+!
+      INTEGER :: ND,IT,IV
+      CHARACTER(LEN=*), INTENT(IN) :: FILE_NAME
+      INTEGER :: ncid, fil_varid
+      INTEGER, DIMENSION(NDIM) :: lvl_dimid, lvl_varid
+      INTEGER, DIMENSION(ITOT) :: var_varid
+!
+      CALL CHECK( nf90_open(TRIM(FILE_NAME)//'.nc', &
+                                        nf90_nowrite, ncid) )
+!
+!     * ALLOCATE MEMORY.
+!
+      ALLOCATE(DIMT(NDIM))
+!
+!     * READ THE DIMENSIONS.
+!
+      DO ND=1,NDIM
+        IF ( DIM(ND)%FLGI == 1 ) THEN
+          CALL CHECK( nf90_inq_dimid(ncid, TRIM(DIM(ND)%NAME), &
+                                     lvl_dimid(ND)) )
+          CALL CHECK( nf90_inquire_dimension(ncid, lvl_dimid(ND), &
+                                 len=DIMT(ND)%SIZE) )
+          IF ( DIMT(ND)%SIZE /= DIM(ND)%SIZE ) THEN
+            PRINT*,'CONFLICTING FIELD DIMENSION ',TRIM(DIM(ND)%NAME)
+            CALL XIT('RDNCDATRS',-2)
+          ENDIF
+        ENDIF
+      ENDDO
+!
+!      FIND AND READ FIELDS.
+!
+      IV=0
+      DO IT=1,ITOT
+        IF ( ABS(IVARV(IT)%FLD0D+YNAX) > YSMALLX ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_inq_varid(ncid,TRIM(IVAR(IT)%NAME), &
+                                     var_varid(IV)) )
+          CALL CHECK( nf90_get_var(ncid, var_varid(IV), &
+                                     IVARV(IT)%FLD0D) )
+        ELSE IF ( ALLOCATED(IVARV(IT)%FLD1D) ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_inq_varid(ncid,TRIM(IVAR(IT)%NAME), &
+                                     var_varid(IV)) )
+          CALL CHECK( nf90_get_var(ncid, var_varid(IV), &
+                                     IVARV(IT)%FLD1D) )
+        ELSE IF ( ALLOCATED(IVARV(IT)%FLD2D) ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_inq_varid(ncid,TRIM(IVAR(IT)%NAME), &
+                                     var_varid(IV)) )
+          CALL CHECK( nf90_get_var(ncid, var_varid(IV), &
+                                     IVARV(IT)%FLD2D) )
+        ELSE IF ( ALLOCATED(IVARV(IT)%FLD3D) ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_inq_varid(ncid,TRIM(IVAR(IT)%NAME), &
+                                     var_varid(IV)) )
+          CALL CHECK( nf90_get_var(ncid, var_varid(IV), &
+                                     IVARV(IT)%FLD3D) )
+        ELSE IF ( ALLOCATED(IVARV(IT)%FLD4D) ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_inq_varid(ncid,TRIM(IVAR(IT)%NAME), &
+                                     var_varid(IV)) )
+          CALL CHECK( nf90_get_var(ncid, var_varid(IV), &
+                                     IVARV(IT)%FLD4D) )
+        ENDIF
+      ENDDO
+!
+!     * DEALLOCATION.
+!
+      DEALLOCATE(DIMT)
+!
+      CONTAINS
+      SUBROUTINE CHECK(status)
+      integer, intent (in) :: status
+
+      if(status /= nf90_noerr) then
+        print *, trim(nf90_strerror(status))
+        stop 2
+      end if
+      END SUBROUTINE CHECK
+      END SUBROUTINE RDNCDAT
+      SUBROUTINE WNCDATRS(FILE_NAME)
+!
+      USE IODAT
+      USE NETCDF
+!
+      IMPLICIT NONE
+!
+      INTEGER :: IS,IT,ND,IV,ICHCK,IDIM
+
+      CHARACTER(LEN=*), INTENT(IN) :: FILE_NAME
+      INTEGER :: ncid, fil_varid
+      INTEGER, DIMENSION(NDIM) :: lvl_dimid, lvl_varid
+      INTEGER, DIMENSION(ITOT) :: var_varid
+      INTEGER, DIMENSION(1) :: DIMD1D, CNT1D
+      INTEGER, DIMENSION(2) :: DIMD2D, CNT2D
+      INTEGER, DIMENSION(3) :: DIMD3D, CNT3D
+      INTEGER, DIMENSION(4) :: DIMD4D, CNT4D
+!
+!     * CREATE OUTPUT FILE.
+!
+      CALL CHECK (nf90_create(TRIM(FILE_NAME)//'.nc', &
+                              nf90_clobber, ncid) )
+!
+!     * DEFINE THE DIMENSIONS.
+!
+      DO ND=1,NDIM
+        IF ( DIM(ND)%FLGRS == 1 ) THEN
+          CALL CHECK( nf90_def_dim(ncid, TRIM(DIM(ND)%NAME), &
+                                   DIM(ND)%SIZE, lvl_dimid(ND)) )
+        ENDIF
+      ENDDO
+!
+!     * DEFINE THE COORDINDATE VARIABLES.
+!
+      DO ND=1,NDIM
+        IF ( DIM(ND)%FLGRS == 1 ) THEN
+          CALL CHECK( nf90_def_var(ncid, TRIM(DIM(ND)%NAME), &
+                                   NF90_REAL, lvl_dimid(ND), &
+                                   lvl_varid(ND)) )
+        ENDIF
+      ENDDO
+!
+!     * ASSIGN ATTRIBUTES TO COORDINATE VARIABLES.
+!
+      DO ND=1,NDIM
+        IF ( DIM(ND)%FLGRS == 1 ) THEN
+          CALL CHECK( nf90_put_att(ncid, lvl_varid(ND), "units", &
+                                   TRIM(DIM(ND)%UNITS)) )
+          CALL CHECK( nf90_put_att(ncid, lvl_varid(ND), "long_name", &
+                                    TRIM(DIM(ND)%LNAME)) )
+        ENDIF
+      ENDDO
+!
+!      DEFINE THE NETCDF VARIABLES FOR EACH FIELD.
+!
+      IV=0
+      DO IT=1,ITOT
+        ICHCK=0
+        IF ( ABS(RVARV(IT)%FLD0D+YNAX) > YSMALLX ) THEN
+          ICHCK=1
+          IV=IV+1
+          CALL CHECK( nf90_def_var(ncid,TRIM(RVAR(IT)%NAME), &
+                                   NF90_REAL, var_varid(IV)) )
+        ELSE IF ( ALLOCATED(RVARV(IT)%FLD1D) ) THEN
+          ICHCK=1
+          IV=IV+1
+          IDIM=0
+          DO IS=1,ISMX
+            CTMP=RVAR(IT)%DIM(IS)
+            IF ( CTMP /= CNA ) THEN
+              IDIM=IDIM+1
+              DO ND=1,NDIM
+                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
+                  DIMD1D(IDIM)=lvl_varid(ND)
+                ENDIF
+              ENDDO
+            ENDIF
+          ENDDO
+          CALL CHECK( nf90_def_var(ncid,TRIM(RVAR(IT)%NAME), &
+                                   NF90_REAL, DIMD1D, var_varid(IV)) )
+        ELSE IF ( ALLOCATED(RVARV(IT)%FLD2D) ) THEN
+          ICHCK=1
+          IV=IV+1
+          IDIM=0
+          DO IS=1,ISMX
+            CTMP=RVAR(IT)%DIM(IS)
+            IF ( CTMP /= CNA ) THEN
+              IDIM=IDIM+1
+              DO ND=1,NDIM
+                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
+                  DIMD2D(IDIM)=lvl_varid(ND)
+                ENDIF
+              ENDDO
+            ENDIF
+          ENDDO
+          CALL CHECK( nf90_def_var(ncid,TRIM(RVAR(IT)%NAME), &
+                                   NF90_REAL, DIMD2D, var_varid(IV)) )
+        ELSE IF ( ALLOCATED(RVARV(IT)%FLD3D) ) THEN
+          ICHCK=1
+          IV=IV+1
+          IDIM=0
+          DO IS=1,ISMX
+            CTMP=RVAR(IT)%DIM(IS)
+            IF ( CTMP /= CNA ) THEN
+              IDIM=IDIM+1
+              DO ND=1,NDIM
+                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
+                  DIMD3D(IDIM)=lvl_varid(ND)
+                ENDIF
+              ENDDO
+            ENDIF
+          ENDDO
+          CALL CHECK( nf90_def_var(ncid,TRIM(RVAR(IT)%NAME), &
+                                   NF90_REAL, DIMD3D, var_varid(IV)) )
+        ELSE IF ( ALLOCATED(RVARV(IT)%FLD4D) ) THEN
+          ICHCK=1
+          IV=IV+1
+          IDIM=0
+          DO IS=1,ISMX
+            CTMP=RVAR(IT)%DIM(IS)
+            IF ( CTMP /= CNA ) THEN
+              IDIM=IDIM+1
+              DO ND=1,NDIM
+                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
+                  DIMD4D(IDIM)=lvl_varid(ND)
+                ENDIF
+              ENDDO
+            ENDIF
+          ENDDO
+          CALL CHECK( nf90_def_var(ncid,TRIM(RVAR(IT)%NAME), &
+                                   NF90_REAL, DIMD4D, var_varid(IV)) )
+        ENDIF
+!
+!       * ASSIGN ATTRIBUTES TO THE VARIABLE.
+!
+        IF ( ICHCK == 1 ) THEN
+          CALL CHECK( nf90_put_att(ncid, var_varid(IV), "units", &
+                                   TRIM(RVAR(IT)%UNITS) ) )
+          CALL CHECK( nf90_put_att(ncid, var_varid(IV), "long_name", &
+                                   TRIM(RVAR(IT)%LNAME) ) )
+          CALL CHECK( nf90_put_att(ncid, var_varid(IV), "_FillValue", &
+                                   YNAX) )
+        ENDIF
+      ENDDO
+!
+!     * END DEFINE MODE.
+!
+      CALL CHECK( nf90_enddef(ncid) )
+!
+!     * WRITE THE LEVEL DATA.
+!
+      DO ND=1,NDIM
+        IF ( DIM(ND)%FLGRS == 1 ) THEN
+          CALL CHECK( nf90_put_var(ncid, lvl_varid(ND), DIM(ND)%VAL) )
+        ENDIF
+      ENDDO
+!
+!     * WRITE DATA FOR EACH FIELD.
+!
+      IV=0
+      DO IT=1,ITOT
+        IF ( ABS(RVARV(IT)%FLD0D+YNAX) > YSMALLX ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
+                      RVARV(IT)%FLD0D) )
+        ELSE IF ( ALLOCATED(RVARV(IT)%FLD1D) ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
+                      RVARV(IT)%FLD1D) )
+        ELSE IF ( ALLOCATED(RVARV(IT)%FLD2D) ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
+                      RVARV(IT)%FLD2D) )
+        ELSE IF ( ALLOCATED(RVARV(IT)%FLD3D) ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
+                      RVARV(IT)%FLD3D) )
+        ELSE IF ( ALLOCATED(RVARV(IT)%FLD4D) ) THEN
+          IV=IV+1
+          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
+                      RVARV(IT)%FLD4D) )
+        ENDIF
+      ENDDO
+!
+!     * CLOSE THE FILE.
+!
+      CALL CHECK( nf90_close(ncid) )
+!
+      CONTAINS
+      SUBROUTINE CHECK(status)
+      integer, intent (in) :: status
+
+      if(status /= nf90_noerr) then
+        print *, trim(nf90_strerror(status))
+        stop 2
+      end if
+      END SUBROUTINE CHECK
+      END SUBROUTINE WNCDATRS
+      SUBROUTINE CLDPHYS(ZCLF,ZRFLN,CLRFR,CLRFS,ZFRAIN,ZFSNOW,ZFEVAP, &
+                         ZFSUBL,ZMLWC,ZMRATEP,RH,RHC,HMN,QT,QR,QLR, &
+                         ZCDNC,QCWA,TH,PH,ZH,DP,ALMC,ALMX,DT,ILG,ILEV, &
+                         ICASE)
+!
+      USE SDPHYS
+!
+      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+!
+      REAL, INTENT(INOUT), DIMENSION(ILG,ILEV) :: QR, QLR, TH, ZCLF
+      REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: PH, ZH, ALMC, ALMX, &
+                                               DP, ZCDNC
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: HMN, QT, RH, RHC, &
+                                                ZMLWC, CLRFR, CLRFS, &
+                                                ZFRAIN, ZFSNOW, ZFEVAP, &
+                                                ZFSUBL, ZMRATEP, QCWA
+      REAL, INTENT(OUT), DIMENSION(ILG) :: ZRFLN
+      REAL, DIMENSION(ILG,ILEV) :: QTN, HMNN, CVAR, ZCRAUT, QCWVAR, &
+                                   CVSG, CVDU, ZFRAC, QC
+      REAL, DIMENSION(ILG) :: PMBS, RRL, CPM, ALMIX, DHLDZ, DRWDZ, &
+                              FLAGEST, QCW, SSH
+      REAL, DIMENSION(ILG) :: ZCLFRM, ZCLFR, ZCLRR, ZRNFT, &
+                              ZRCLR, ZCLFSM, ZCLFS, ZSFLN, ZCLRS, &
+                              ZSNFT, ZSCLR, VTR, ZRPR, ZEVP, ZXLB
+      INTEGER, PARAMETER :: ITER=10
+      INTEGER, PARAMETER :: ISPCDNC=0  ! SWITCH TO SPECIFIED CDNC
+      REAL, PARAMETER :: SPCDNC=300.E+06
+!
+      ESW(TTT) = EXP(RW1+RW2/TTT)*TTT**RW3
+
+!
+!     * ADIABATIC CORE.
+!
+!     * TOTAL WATER MIXING RATIO AND CLOUD WATER STATIC ENERGY.
+!
+      DO L=1,ILEV
+        QTN(:,L)=QR(:,ILEV)+QLR(:,ILEV)
+        HMNN(:,L)=CPRES*TH(:,ILEV)+GRAV*ZH(:,ILEV)-RL*QLR(:,ILEV)
+      ENDDO
+      FACTE=1./EPS1-1.
+      I2NDIE=1
+      FLAGEST=1.
+      CVSG=0.
+      CVDU=0.
+      ZFRAC=0.
+      ICVSG=1
+      ISUBG=0
+      ICALL=1
+      DO JK=1,ILEV
+        DO IL=1,ILG
+          PMBS(IL)=0.01*PH(IL,JK)
+          RRL(IL)=RL
+          CPM(IL)=CPRES
+          ALMIX(IL)=MAX(ALMC(IL,JK),ALMX(IL,JK),10.)
+          IF(JK.GT.1)                              THEN
+            DZ       =ZH   (IL,JK-1)-ZH  (IL,JK)
+            DHLDZ(IL)=(HMNN(IL,JK-1)-HMNN(IL,JK))/DZ
+            DRWDZ(IL)=(QTN (IL,JK-1)-QTN (IL,JK))/DZ
+          ELSE
+            DHLDZ(IL)=0.
+            DRWDZ(IL)=0.
+          ENDIF
+        ENDDO
+        CALL STATCLD (QCW,ZCLF(1,JK),CVAR(1,JK),ZCRAUT(1,JK), &
+                      QCWVAR(1,JK),SSH,CVSG(1,JK),QTN(1,JK), &
+                      HMNN(1,JK),ZFRAC(1,JK),CPM, &
+                      PMBS,ZH(1,JK),RRL,CVDU(1,JK),FLAGEST, &
+                      ALMIX,DHLDZ,DRWDZ,I2NDIE, &
+                      DT,ILEV,ILG,1,ILG,ICVSG,ISUBG, &
+                      JK,ICALL)
+!
+        DO IL=1,ILG
+          QCWA(IL,JK)=QCW(IL)
+        ENDDO
+      ENDDO
+!
+!     * TOTAL WATER MIXING RATIO AND CLOUD WATER STATIC ENERGY.
+!
+      QTN=QR+QLR
+      HMNN=CPRES*TH+GRAV*ZH-RL*QLR
+!
+!     * CLOUD FRACTION, EVAPORATION, AND CONDENSATION FROM STATISTICAL
+!     * CLOUD SCHEME.
+!
+      FACTE=1./EPS1-1.
+      I2NDIE=1
+      FLAGEST=1.
+      CVSG=0.
+      CVDU=0.
+      ZFRAC=0.
+      ICVSG=1
+      ISUBG=0
+      ICALL=1
+      DO JK=1,ILEV
+        DO IL=1,ILG
+          PMBS(IL)=0.01*PH(IL,JK)
+          RRL(IL)=RL
+          CPM(IL)=CPRES
+          ALMIX(IL)=MAX(ALMC(IL,JK),ALMX(IL,JK),10.)
+          IF(JK.GT.1)                              THEN
+            DZ       =ZH   (IL,JK-1)-ZH  (IL,JK)
+            DHLDZ(IL)=(HMNN(IL,JK-1)-HMNN(IL,JK))/DZ
+            DRWDZ(IL)=(QTN (IL,JK-1)-QTN (IL,JK))/DZ
+          ELSE
+            DHLDZ(IL)=0.
+            DRWDZ(IL)=0.
+          ENDIF
+        ENDDO
+        CALL STATCLD (QCW,ZCLF(1,JK),CVAR(1,JK),ZCRAUT(1,JK), &
+                      QCWVAR(1,JK),SSH,CVSG(1,JK),QTN(1,JK), &
+                      HMNN(1,JK),ZFRAC(1,JK),CPM, &
+                      PMBS,ZH(1,JK),RRL,CVDU(1,JK),FLAGEST, &
+                      ALMIX,DHLDZ,DRWDZ,I2NDIE, &
+                      DT,ILEV,ILG,1,ILG,ICVSG,ISUBG, &
+                      JK,ICALL)
+!
+        DO IL=1,ILG
+          QCWI=ZFRAC(IL,JK)*QCW(IL)
+          QCWL=(1.-ZFRAC(IL,JK))*QCW(IL)
+!
+!         * CONDENSATION AND EVAPORATION.
+!
+          ZCND=QCW(IL)-QLR(IL,JK)
+          ZCND=MAX(ZCND,-QLR(IL,JK))
+          ASCL=1.
+          IF ( ZCND.GT.0. ) THEN
+            ASCL=MIN(MAX((QR(IL,JK)-1.E-20)/ZCND,0.),1.)
+          ENDIF
+          ZCND=ASCL*ZCND
+!
+!         * UPDATE TEMPERATURE, VAPOUR, AND CONDENSATE.
+!
+          TH(IL,JK)=TH(IL,JK)+ZCND*RL/CPRES
+          QR(IL,JK)=QR(IL,JK)-ZCND
+          QLR(IL,JK)=QLR(IL,JK)+ZCND
+!
+!         * RELATIVE HUMIDITY FOR ALL- AND CLEAR-SKY. THE RELATIVE
+!         * HUMIDITY IS CALCULATED BASED ON THE VAPOUR PRESSURE IF THE
+!         * SATURATION VAPOUR PRESSURE EXCEEDS THE TOTAL AIR PRESSURE,
+!         * I.E. FOR CONDITIONS THAT DO NOT PERMIT FORMATION OF CLOUDS.
+!         * OTHERWISE, THE RELATIVE HUMIDITY IS CALCULATED BASED ON
+!         * SPECIFIC HUMIDITY (SEE CHAPTER 4 IN EMANUEL'S TEXTBOOK ON
+!         * CONVECTION) IN ORDER TO PERMIT CALCULATIONS FOR CLEAR-SKY.
+!
+          IF(ZCLF(IL,JK).LT..99) THEN
+            QC (IL,JK)=(QR(IL,JK)-ZCLF(IL,JK)*SSH(IL))/(1.-ZCLF(IL,JK))
+            RHC(IL,JK)=MIN(MAX((QC(IL,JK)*(1.+SSH(IL)*FACTE)) &
+                              /(SSH(IL)*(1.+QC(IL,JK)*FACTE)),0.),1.)
+            RH (IL,JK)=ZCLF(IL,JK)+(1.-ZCLF(IL,JK))*RHC(IL,JK)
+          ELSE
+            QC (IL,JK)=QR(IL,JK)
+            RH (IL,JK)=1.
+            RHC(IL,JK)=RH(IL,JK)
+          ENDIF
+!
+!         * DIAGNOSE LIQUID WATER STATIC ENERGY AND TOTAL WATER
+!         * IN THE CLEAR-SKY ENVIRONMENT OF THE CLOUD.
+!
+          QT(IL,JK)=QC(IL,JK)
+          HMN(IL,JK)=CPRES*TH(IL,JK)+GRAV*ZH(IL,JK)
+        ENDDO
+      ENDDO
+!
+!     * CONSTANTS AND INTIALIZATIONS.
+!
+      ZSEC=1.E-9
+      ZEPCLC=1.E-2
+      API=3.1415926535897
+      COAUT=3.
+      COACC=1.15
+      COTMP1=COAUT-2.
+      COTMP2=COACC-1.
+      ZLVDCP=RL/CPRES
+      AKR=141.4
+      ZKA=0.024
+      ZRFLNL_MAX=0.028
+      FACACC=1.
+      ZCONS2=1./(DT*GRAV)
+      RGASV=461.50
+      EPSLIM=0.001
+      ZXSEC=1.-1.E-12
+      ZMRATEP=0.
+      ZMLWC=0.
+      CLRFR=0.
+      CLRFS=0.
+      ZFRAIN=0.
+      ZFSNOW=0.
+      ZFEVAP=0.
+      ZFSUBL=0.
+      ZCLFR=0.
+      ZRFLN=0.
+      ZCLFS=0.
+      ZSFLN=0.
+      DO JK=1,ILEV
+      ZSR=0.
+      DO IL=1,ILG
+!
+!     * RAIN AREA FRACTION FROM MAXIMUM/RANDOM CLOUD OVERLAP ASSUMPTION.
+!     * ONLY CLOUDS THAT ARE SUBJECT TO WARM RAIN PROCESSES ARE
+!     * CONSIDERED.
+!
+       ZCLFRM(IL)=ZCLFR(IL)
+       IF ( ZRFLN(IL) .GT. 1.E-20 ) THEN
+         ZCLFR(IL)=ZCLF(IL,JK)
+       ELSE
+         ZCLFR(IL)=0.
+       ENDIF
+       IF ( ZCLFRM(IL).LT.1. ) THEN
+         ZCLRR(IL)=ZCLRR(IL)*(1.-MAX(ZCLFR(IL),ZCLFRM(IL))) &
+                            /(1.-ZCLFRM(IL))
+       ENDIF
+       ZRNFT(IL)=1.-ZCLRR(IL)
+!
+!      * FRACTION OF GRID CELL FOR WHICH CLEAR-SKY IS AFFECTED BY RAIN.
+!
+       ZRCLR(IL)=MIN(MAX(ZRNFT(IL)-ZCLFR(IL),0.),1.)
+!
+!     * SNOW AREA FRACTION FROM MAXIMUM/RANDOM CLOUD OVERLAP ASSUMPTION.
+!     * ONLY CLOUDS THAT ARE AFFECTED BY SNOW ARE CONSIDERED.
+!
+       ZCLFSM(IL)=ZCLFS(IL)
+       IF ( ZSFLN(IL) .GT. 1.E-20 ) THEN
+         ZCLFS(IL)=ZCLF(IL,JK)
+       ELSE
+         ZCLFS(IL)=0.
+       ENDIF
+       IF ( ZCLFSM(IL).LT.1. ) THEN
+         ZCLRS(IL)=ZCLRS(IL)*(1.-MAX(ZCLFS(IL),ZCLFSM(IL))) &
+                            /(1.-ZCLFSM(IL))
+       ENDIF
+       ZSNFT(IL)=1.-ZCLRS(IL)
+!
+!      * FRACTION OF GRID CELL FOR WHICH CLEAR-SKY IS AFFECTED BY SNOW.
+!
+       ZSCLR(IL)=MIN(MAX(ZSNFT(IL)-ZCLFS(IL),0.),1.)
+!
+!      * RAIN WATER MIXING RATIO FROM RAINFALL RATE (FROM ROTSTAYN)
+!
+       ZRHO0=PH(IL,JK)/(RGAS*TH(IL,JK))
+       ZQRHO0=1.3/ZRHO0
+       ZXRP1=0.
+       VTR(IL)=0.
+       IF ( ZRNFT(IL).GT.ZEPCLC ) THEN
+         ZRFLNL=ZRFLN(IL)/ZRNFT(IL)
+         ZRFLNL=MIN(ZRFLNL,ZRFLNL_MAX)
+         IF ( ZRFLNL.GT.1.E-20 ) THEN
+           ALAMBR=714.*(1.2/ZRHO0)**(1./9.)*ZRFLNL**(-0.22)
+           VTR(IL)=1.94*AKR*SQRT(1.2/(ZRHO0*ALAMBR))
+           ZXRP1=ZRFLNL/(ZRHO0*VTR(IL))
+         ENDIF
+       ENDIF
+!
+!      * AUTOCONVERSION AND ACCRETION. 4 DIFFERENT AUTOCONVERSION
+!      * PARAMETERIZATIONS ARE AVAILABLE.
+!
+       ZXLB(IL)=QLR(IL,JK)
+       IF( ZCLF(IL,JK).GT.ZEPCLC .AND. ZXLB(IL).GT.ZSEC ) THEN
+         ZXLB(IL)=QLR(IL,JK)/ZCLF(IL,JK)
+       ELSE
+         ZXLB(IL)=QLR(IL,JK)
+       ENDIF
+       IF ( ISPCDNC == 1 ) THEN
+         CDNC=SPCDNC
+       ELSE
+         CDNC=ZCDNC(IL,JK)
+       ENDIF
+       IF ( ZXLB(IL)*ZCLF(IL,JK).GE.ZSEC ) THEN
+         IF ( ICASE <= 3 ) THEN
+!
+!          * PARAMETERIZATION BY WOOD (2005)
+!
+           IF ( ICASE .EQ. 1 ) THEN
+!            * WITH CONSTANT CLOUD DROPLET NUMBER.
+!
+             CDNR=120.E+06
+             CDNP=0.
+             FACAUTN=1.3E+09
+           ELSE IF ( ICASE .EQ. 2 ) THEN
+!            * ORIGINAL WOOD PARAMETERIZATION.
+!
+             CDNR=0.
+             CDNP=1.
+             FACAUTN=1.3E+09
+           ELSE IF ( ICASE .EQ. 3 ) THEN
+!            * WITH PARAMETERS SPECIFIED ACCORDING TO LIU AND DAUM (2004).
+!
+             CDNR=0.
+             CDNP=1.
+             FACAUTN=1.08E+10
+           ENDIF
+           CDNE=(CDNR**(1.-CDNP))*CDNC**CDNP
+           RVOL=1.E+06*(3.*ZXLB(IL)/(4.*API*RHOH2O*CDNE))**(1./3.)
+           BETA6=((RVOL+3.)/RVOL)**(1./3.)
+           R6=BETA6*RVOL
+           R6C=7.5/(ZXLB(IL)**(1./6.)*SQRT(R6))
+           EP=FACAUTN*(BETA6**6)
+           IF ( R6 >= R6C ) THEN
+             FAAUT=ZCRAUT(IL,JK)*EP/CDNE
+           ELSE
+             FAAUT=0.
+           ENDIF
+         ELSE IF ( ICASE .EQ. 4 ) THEN
+!          * KHAIROUTDINOV AND KOGAN (2000)
+!
+           COAUT=2.47
+           COTMP1=COAUT-2.
+           FACAUT=2.5
+           FAAUT=FACAUT*ZCRAUT(IL,JK)*1350.
+           FAAUT=FAAUT*(CDNC/1.E+06)**(-1.79)
+         ELSE
+           CALL XIT('CLDPHYS',-1)
+         ENDIF
+!
+!        * INITIAL GUESS AND SUBSEQUENT ITERATIONS.
+!
+         ZQEST1=(ZXLB(IL)**(1.-COAUT) &
+               -DT*FAAUT*(1.-COAUT))**(1./(1.-COAUT))
+         ZQEST=MIN(MAX(ZQEST1,ZSEC),ZXLB(IL))
+         FAACC=0.
+         IF ( ZXRP1.GT.ZSEC ) THEN
+           FAACC=FACACC*67.*ZXRP1**COACC
+           ZQEST2=(ZXLB(IL)**(1.-COACC) &
+                 -DT*FAACC*(1.-COACC))**(1./(1.-COACC))
+           ZQEST=MAX(MIN(ZQEST,ZQEST2),ZSEC)
+           APK=-LOG(ZQEST/ZXLB(IL))/DT
+           IF ( ZQEST.LT.ZXLB(IL) .AND. APK.GT.0. ) THEN
+             ALPHA=((1.-ZQEST/ZXLB(IL))*ZXLB(IL)/(APK*DT)-ZQEST) &
+                  /(ZXLB(IL)-ZQEST)
+             ALPHA=MIN(MAX(ALPHA,0.),1.)
+             DO IT=1,ITER
+               AQHAT =ALPHA*ZXLB(IL)+(1.-ALPHA)*ZQEST
+               AQHAT1=AQHAT**COTMP1
+               AQHAT2=AQHAT**COTMP2
+               ATERM1=FAAUT*AQHAT1*ZXLB(IL)+FAACC*AQHAT2
+               ATERM2=FAAUT*AQHAT1*ZQEST   +FAACC*AQHAT2
+               AEXPF =EXP(-FAACC*AQHAT2*DT)
+               AFUN=ATERM1*ZQEST-AEXPF*ATERM2*ZXLB(IL)
+               DQHDQ=1.-ALPHA
+               ATERM3=FAAUT*COTMP1*AQHAT1*DQHDQ/AQHAT
+               ATERM4=FAACC*COTMP2*AQHAT2*DQHDQ/AQHAT
+               ADFUN=ATERM1+ZQEST*(ATERM3*ZXLB(IL)+ATERM4) &
+                    +AEXPF*ZXLB(IL)*(DT*ATERM4*ATERM2 &
+                                -ATERM3*ZQEST+FAAUT*AQHAT1+ATERM4)
+               ZQEST=MAX(ZQEST-AFUN/ADFUN,ZSEC)
+             ENDDO
+           ENDIF
+         ENDIF
+         ZRPR(IL)=MIN(ZCLF(IL,JK)*ZXLB(IL), &
+                      MAX(-ZCLF(IL,JK)*(ZQEST-ZXLB(IL)),0.))
+       ELSE
+         ZRPR(IL)=ZCLF(IL,JK)*ZXLB(IL)
+       ENDIF
+       IF(ZCLF(IL,JK).GT.ZEPCLC) THEN
+         ZMRATEP(IL,JK)=ZRPR(IL)/ZCLF(IL,JK)
+         ZMLWC(IL,JK)=ZXLB(IL)
+       ENDIF
+       ZZDRR=MAX(0.,ZCONS2*DP(IL,JK)*ZRPR(IL))
+       ZRFLN(IL)=ZRFLN(IL)+ZZDRR
+       ZSR=ZSR+ZRFLN(IL)
+!
+!      * EVAPORATION OF RAIN BELOW CLOUDS (FROM LOHMANN).
+!
+       ZEVP(IL)=0.
+       IF ( ZSR .GT. 0. .AND. ZRFLN(IL).GT.0. .AND. ZRCLR(IL).GT.0. &
+          ) THEN
+         ZRFLNL=ZRFLN(IL)/ZRNFT(IL)
+         ZRFLNL=MIN(ZRFLNL,ZRFLNL_MAX)
+         RHODZ=DP(IL,JK)/GRAV
+         ETMP=ESW(TH(IL,JK))
+         ESTREF=0.01*PH(IL,JK)*(1.-EPSLIM)/(1.-EPSLIM*EPS2)
+         IF ( ETMP.LT.ESTREF ) THEN
+           ESAT=ETMP
+         ELSE
+           ESAT=ESTREF
+         ENDIF
+         QSW=EPS1*ESAT/(0.01*PH(IL,JK)-EPS2*ESAT)
+         RHCW=MIN(MAX((QC(IL,JK)*(1.+QSW*FACTE)) &
+                     /(QSW*(1.+QC(IL,JK)*FACTE)),0.),1.)
+         SUSATW=RHCW-1.
+         ZDV=2.21/PH(IL,JK)
+         ZLV=ZLVDCP*CPRES
+         ZAST=ZLV*(ZLV/(RGASV*TH(IL,JK))-1.)/(ZKA*TH(IL,JK))
+         ZBST=RGASV*TH(IL,JK)/(ZDV*ESAT)
+         ZZEPR1=870.*SUSATW*ZRFLNL**0.61/(SQRT(ZRHO0)*(ZAST+ZBST))
+         ZZEPR=ZZEPR1*RHODZ
+         ZPLIM=-ZXSEC*ZRFLN(IL)/ZRNFT(IL)
+         ITOTEVP=0
+         IF ( ZZEPR .LT. ZPLIM ) THEN
+           ZZEPR=ZPLIM
+           ITOTEVP=1
+         ENDIF
+         ZEVP(IL)=-ZZEPR*DT*ZRCLR(IL)/RHODZ
+         ZEVP(IL)=MIN(ZEVP(IL), &
+                 MAX(ZXSEC*((1.-RHCW)*QC(IL,JK))*ZRCLR(IL),0.))
+         ZEVP(IL)=MAX(ZEVP(IL),0.)
+         ZZEPR=-ZEVP(IL)*RHODZ/DT
+         ZFRAIN(IL,JK)=ZFRAIN(IL,JK)+ZRFLN(IL)
+         CLRFR(IL,JK)=ZRCLR(IL)
+         IF ( ITOTEVP .EQ. 1 ) THEN
+            ZFEVAP(IL,JK)=MIN(MAX(0.,-ZZEPR/ZRFLN(IL)),1.)
+         ENDIF
+         ZRFLN(IL)=ZRFLN(IL)+ZZEPR
+       ENDIF
+!
+!      * TENDENCIES.
+!
+       TH(IL,JK)=TH(IL,JK)-ZEVP(IL)*RL/CPRES
+       QR(IL,JK)=QR(IL,JK)+ZEVP(IL)
+       QLR(IL,JK)=QLR(IL,JK)-ZRPR(IL)
+      ENDDO
+      ENDDO
+!
+      END SUBROUTINE CLDPHYS
+      SUBROUTINE STATCLD (QCW,ZCLF,SIGMA,ZCRAUT,QCWVAR,SSH,CVSG, &
+                          QT,HMN,ZFRAC,CPM,P,Z,RRL,CONS,CRH, &
+                          ALMIX,DHLDZ,DRWDZ,I2NDIE, &
+                          ZTMST,ILEV,ILG,IL1,IL2,ICVSG,ISUBG, &
+                          LVL,ICALL)
+!
+!     * AUG 16/2013 - K.VONSALZEN. Cosmetic change to abort condition
+!     *                            where now is QCW.GT.QT instead of
+!     *                            QCW.GE.QT. This does not change
+!     *                            the answer but prevents infrequent
+!     *                            crashes with small downward
+!     *                            moisture fluxes causing very small
+!     *                            negative total water.
+!     * JUL 31/2013 - M.LAZARE.    Cosmetic change to pass in LVL
+!     *                            and ICALL to aid in future debugging.
+!     * JUN 25/2013 - K.VONSALZEN. New version for gcm17:
+!     *                            - Second indirect effect parameter
+!     *                              I2NDIE passed in and used.
+!     *                            - Function ZCR replaces look-up
+!     *                              table ZCR to calculate autoconversion
+!     *                              efficiency.
+!     * APR 29/2012 - K.VONSALZEN. PREVIOUS VERSION STATCLD4 FOR GCM16:
+!     *                            ELIMINATE CLOUDS AND CONDENSATE IF
+!     *                            CLOUD FRACTION OR CONDENSATE MIXING
+!     *                            RATIO TOO LOW TO ENSURE CONSISTENT
+!     *                            RESULTS FOR CLOUD FRACTION AND CLOUD
+!     *                            CONDENSATE.
+!     * MAR 25/2009 - L.SOLHEIM.   REVISED COSMETIC CHANGE:
+!     *                            - USE REAL*4 OR REAL*8 ARGUMENT TO
+!     *                              "ERF", DEPENDING ON THE VALUE OF
+!     *                              "MACHINE", SO WILL WORK SEAMLESSLY ON
+!     *                              PGI COMPILER AS WELL
+!     * DEC 19/2007 - K.VONSALZEN/ PREVIOUS VERSION STATCLD3 FOR GCM15G/H/I:
+!     *               M.LAZARE.    - ELIMINATE UNPHYSICAL RESULTS
+!     *                              BY NOT PERMITTING THE INFERRED
+!     *                              WATER VAPOUR MIXING RATIO (QCW)
+!     *                              TO EXCEED A THRESHOLD (DEFINED
+!     *                              BY QCWMAX).
+!     *                            - PASSES IN ADELT FROM PHYSICS
+!     *                              AS ZTMST INSTEAD OF ZTMST=2.*DELT.
+!     * JAN 13/2007 - K.VONSALZEN. CALCULATE NORMALIZED CLOUD WATER
+!     *                            VARIANCE TO BE USED IN CLOUD
+!     *                            INHOMOGENEITY (QCWVAR).
+!     * JUN 19/2006 - M.LAZARE.  NEW VERSION FOR GCM15F:
+!     *                          - COSMETIC: USE VARIABLE INSTEAD OF
+!     *                            CONSTANT IN INTRINSICS SUCH AS "MAX",
+!     *                            SO THAT CAN COMPILE IN 32-BIT MODE
+!     *                            WITH REAL*8.
+!     * MAY 06/2006 - M.LAZARE/  PREVIOUS VERSION STATCLD FOR GCM15E.
+!     *               K.VONSALZEN:
+
+!
+!     * THIS SUBROUTINE PERFORMS THE BULK OF THE STATISTICAL CLOUD
+!     * SCHEME BASED ON CHABOUREAU AND BECHTHOLD (C&B). IT TAKES AS
+!     * INPUT LIQUID STATIC ENERGY AND TOTAL WATER, AND OUTPUTS
+!     * CONDENSED WATER/ICE, CLOUD FRACTION, THE VARIANCE OF MELLORS
+!     * VARIABLE ("S"), THE EFFICIENCY FACTOR FOR AUTOCONVERSION
+!     * FROM CLOUD WATER TO RAIN WATER, AND THE SATURATION SPECIFIC
+!     * HUMIDITY.
+!
+!**** ***************************************************************
+!     * DICTIONARY OF VARIABLES:
+!
+!     * OUTPUT:
+!     * ------
+!
+!     * QCW:     TOTAL CONDENSED WATER/ICE (BOTH PHASES) IN KG/KG.
+!     * ZCLF:    CLOUD FRACTION (DIMENSIONLESS)
+!     * SIGMA:   VARIANCE OF MELLOR'S VARIABLE S IN KG/KG
+!     * ZCRAUT:  EFFICIENCY OF AUTOCONVERSION FROM CLOUD WATER TO
+!     *          RAIN WATER.
+!     * QCWVAR:  NORMALIZED CLOUD WATER VARIANCE (<W'**2>/<W>**2)
+!     *          (DIMENSIONLESS).
+!     * SSH:     SATURATION SPECIFIC HUMIDITY IN KG/KG
+!     * CVSG:    CONTRIBUTION TO TOTAL VARIANCE OF S FROM CONVECTIVE
+!     *          PROCESSES IN KG/KG (ONLY IF SWITCH ICVSG=1,
+!     *          OTHERWISE IT IS INPUT!).
+!
+!     * INPUT:
+!     * -----
+!
+!     * QT:     TOTAL WATER (BOTH PHASES) IN KG/KG.
+!     * HMN:    TOTAL LIQUID STATIC ENERGY IN JOULES/KG.
+!     * ZFRAC:  FRACTION OF ICE PHASE.
+!     * CPM:    SPECIFIC HEAT IN JOULES/(KG-DEGK).
+!     * P:      MID-LAYER PRESSURE IN MBS.
+!     * Z:      MID-LAYER HEIGHT ABOVE GROUND IN METRES.
+!     * PBLT:   LAYER INDEX OF TOP OF PBL.
+!     * RRL:    WATER/ICE WEIGHTED LATENT HEAT IN JOULES/KG.
+!     * CONS:   FIELD CONTRIBUTING TO VARIANCE FROM CONVECTION.
+!     * CRH:    FLAG (0/1) TO CONTROL CALCULATION.
+!     * ALMIX:  MIXING LENGTH FOR C&B PARAMETERIZATION IN METRES.
+!     * DHLDZ:  TOTAL WATER VERTICAL GRADIENT IN (M-1).
+!     * DRWDZ:  LIQUID STATIC ENERGY GRADIENT IN JOULES/(KG-M). &
+!**** ***************************************************************
+!
+      USE SDPHYS
+      USE FPDEF
+!
+      IMPLICIT REAL   (A-H,O-Z), &
+      INTEGER (I-N)
+!
+      REAL  , DIMENSION(ILG), INTENT(OUT) :: QCW,ZCLF,SIGMA,ZCRAUT, &
+                                             QCWVAR,SSH,CVSG
+      REAL  , DIMENSION(ILG), INTENT(IN)  :: HMN,QT,P,Z,CPM,ZFRAC, &
+                                             CONS,CRH,RRL,ALMIX,DHLDZ, &
+                                             DRWDZ
+!
+      REAL*4 :: R4VAL
+      REAL*8 :: R8VAL
+      INTEGER :: MACHINE
+!
+      ESW(TTT)    = EXP(RW1+RW2/TTT)*TTT**RW3
+      ESI(TTT)    = EXP(RI1+RI2/TTT)*TTT**RI3
+!
+      DATA ZERO,ONE /0., 1./
+!==============================================================================================
+!     * PARAMETERS.
+!
+      ZEPCLC=1.E-2
+      ZSEC=1.E-9
+      CSIGMA=0.2
+      YFR=0.50
+      SQRT2=SQRT(2.)
+      PI=3.141592653589793
+      SQRT2PI=SQRT(2.*PI)
+      Q1MIN1=-3.
+      Q1MIN2=TAN((ZEPCLC-0.5)/0.36)/1.55
+      Q1MIN=MAX(Q1MIN1,Q1MIN2)
+      Q1MINM=Q1MIN/2.
+      Q1MAX=2.
+      Q1MAXM=Q1MAX/2.
+      EXPM1=EXP(-1.)
+      QDELT=2./30.
+      TAUSIG=21600.
+      SIGFAC=EXP(-ZTMST/TAUSIG)
+      EPS2=1.-EPS1
+      MACHINE=1
+!
+!     * INITIALIZATION.
+!
+      ILBAD=0
+      DO IL=IL1,IL2
+        QCW   (IL)=0.
+        ZCLF  (IL)=0.
+        ZCRAUT(IL)=1.
+        SIGMA (IL)=0.
+        SSH   (IL)=0.
+      ENDDO
+!
+      DO IL=IL1,IL2
+        IF ( CRH(IL).NE.0. ) THEN
+!
+!         * TEMPERATURE UNDER CLEAR-SKY CONDITIONS AS FIRST GUESS.
+!
+          TX=(HMN(IL)-GRAV*Z(IL))/CPM(IL)
+          TL=TX
+!
+!         * WATER VAPOUR SATURATION MIXING RATIO UNDER CLEAR-SKY CONDITIONS.
+!
+          EST=(1.-ZFRAC(IL))*ESW(TX)+ZFRAC(IL)*ESI(TX)
+          RSS=EPS1*EST/( P(IL)-EPS2*EST )
+          DRSSDT=EPS1*P(IL) &
+                   *((1.-ZFRAC(IL))*ESW(TX)*(RW3-RW2/TX) &
+                        +ZFRAC(IL) *ESI(TX)*(RI3-RI2/TX)) &
+                    /(TX*(P(IL)-EPS2*EST)**2)
+          RSSTL=RSS
+          DRSSDTL=DRSSDT
+!
+!         * ACCOUNT FOR CLOUD WATER/ICE IF SATURATION. USE
+!         * SERIES REVERSION AND ITERATE.
+!
+          IF ( RSS.LT.QT(IL) ) THEN
+!
+!           * FIRST ITERATION.
+!
+            HMNPR=CPM(IL)*TX+GRAV*Z(IL)-HMN(IL)
+            DHMNPR=CPM(IL)
+            RC=QT(IL)-RSS
+            HMNPR=HMNPR-RRL(IL)*RC
+            DHMNPR=DHMNPR+RRL(IL)*DRSSDT
+            TX=TX-HMNPR/DHMNPR
+            EST=(1.-ZFRAC(IL))*ESW(TX)+ZFRAC(IL)*ESI(TX)
+            RSS=EPS1*EST/( P(IL)-EPS2*EST )
+            DRSSDT=EPS1*P(IL) &
+                   *((1.-ZFRAC(IL))*ESW(TX)*(RW3-RW2/TX) &
+                        +ZFRAC(IL) *ESI(TX)*(RI3-RI2/TX)) &
+                    /(TX*(P(IL)-EPS2*EST)**2)
+!
+!           * SECOND ITERATION.
+!
+            HMNPR=CPM(IL)*TX+GRAV*Z(IL)-HMN(IL)
+            DHMNPR=CPM(IL)
+            RC=QT(IL)-RSS
+            HMNPR=HMNPR-RRL(IL)*RC
+            DHMNPR=DHMNPR+RRL(IL)*DRSSDT
+            TX=TX-HMNPR/DHMNPR
+            EST=(1.-ZFRAC(IL))*ESW(TX)+ZFRAC(IL)*ESI(TX)
+            RSS=EPS1*EST/( P(IL)-EPS2*EST )
+            DRSSDT=EPS1*P(IL) &
+                   *((1.-ZFRAC(IL))*ESW(TX)*(RW3-RW2/TX) &
+                        +ZFRAC(IL) *ESI(TX)*(RI3-RI2/TX)) &
+                    /(TX*(P(IL)-EPS2*EST)**2)
+!
+!           * THIRD ITERATION.
+!
+            HMNPR=CPM(IL)*TX+GRAV*Z(IL)-HMN(IL)
+            DHMNPR=CPM(IL)
+            RC=QT(IL)-RSS
+            HMNPR=HMNPR-RRL(IL)*RC
+            DHMNPR=DHMNPR+RRL(IL)*DRSSDT
+            TX=TX-HMNPR/DHMNPR
+            EST=(1.-ZFRAC(IL))*ESW(TX)+ZFRAC(IL)*ESI(TX)
+            RSS=EPS1*EST/( P(IL)-EPS2*EST )
+            DRSSDT=EPS1*P(IL) &
+                   *((1.-ZFRAC(IL))*ESW(TX)*(RW3-RW2/TX) &
+                        +ZFRAC(IL) *ESI(TX)*(RI3-RI2/TX)) &
+                    /(TX*(P(IL)-EPS2*EST)**2)
+!
+!           * TEMPERATURE-DERIVATIVE OF RSS FOR T=TL. THE DERIVATIVE
+!           * IS USED IN A TAYLOR SERIES APPROXIMATION TO DETERMINE THE
+!           * WATER VAPOUR SATURATION MIXING RATIO AT TEMPERATURE TX
+!           * (I.E. AMBIENT TEMPERATURE) ABOUT TL (I.E. LIQUID WATER
+!           * TEMPERATURE).
+!
+            IF( TX.NE.TL .AND. RSS > RSSTL ) THEN
+              DRSSDT=(RSS-RSSTL)/(TX-TL)
+            ELSE
+              DRSSDT=DRSSDTL
+              RSS=RSSTL
+            ENDIF
+          ENDIF
+!
+!         * SAVE FINAL ITTERATION OF SATURATION SPECIFIC HUMIDITY FOR
+!         * USE ELSEWHERE IN CALCULATION RELATIVE HUMIDITIES.
+!
+          SSH(IL)=RSS
+          IF (ISUBG.EQ.1)                                           THEN
+!
+!           * A AND B PARAMETERS FOR STATISTICAL CLOUD SCHEME.
+!
+            APA=1./(1.+RRL(IL)*DRSSDT/CPM(IL))
+            APB=APA*DRSSDT
+!
+!           * DETERMINE VARIANCE BASED ON LOCAL APPROACH (CHABOUREAU AND
+!           * BECHTHOLD).
+!
+            SIGMACB=CSIGMA*ALMIX(IL)* &
+                    ABS(APA*DRWDZ(IL)-APB*DHLDZ(IL)/CPM(IL))
+!
+            IF(ICVSG.EQ.1)                                          THEN
+!
+!             * CALCULATE CONVECTIVE CONTRIBUTION TO VARIANCE.
+!             * THIS MUST BE OUTPUT BECAUSE OF "AGEING".
+!             * NOTE ** THIS IS ONLY DONE ONCE NEAR THE BEGINNING OF THE
+!             *         PHYSICS, DUE TO THE "AGEING" CALCULATION (IE
+!             *         ONE DOESN'T WANT MULTIPLE AGEING PER TIMESTEP FOR
+!             *         EACH PHYSICS ROUTINE WHICH CALLS THIS SUBROUTINE.
+!             *         THIS IS CONTROLLED BY THE SWITCH "ICVSG").
+!
+              IF(CONS(IL).GT.0.) THEN
+                CVSG(IL)=3.E-03*CONS(IL)/APA
+!old            CVSG(IL)=1.E-05*APA
+              ELSE
+                CVSG(IL)=CVSG(IL)*SIGFAC
+              ENDIF
+            ENDIF
+!
+!           * ADD CONVECTIVE CONTRIBUTION TO VARIANCE.
+!
+            SIGMASUM=SIGMACB+CVSG(IL)
+!
+!           * LIMIT VARIANCE TO AVOID UNPHYSICAL CASES WITH LARGE VARIANCES
+!           * AN LOW MEAN VALUES FOR THE TOTAL WATER PROBABILITY DISTRIBUTION.
+!
+            SIGMAMAX=YFR*APA*QT(IL)/2.
+            SIGMA(IL)=MIN(SIGMASUM,SIGMAMAX)
+          ENDIF
+!
+!         * CLOUD FRACTION AND CLOUD WATER CONTENT BASED ON CHABOUREAU
+!         * AND BECHTHOLD'S STATISTICAL CLOUD SCHEME AND AUTOCONVERSION
+!         * SCALING FACTOR BASED ON MELLORS'S STATISTICAL CLOUD SCHEME
+!         * (FOR THE 2.47TH MOMENT OF THE TOTAL WATER PROBABILITY
+!         * DISTRIBUTION).
+!
+          QCWT=(QT(IL)-RSSTL)
+          IF ( ISUBG .EQ. 1 .AND. SIGMA(IL) .GT. ZSEC ) THEN
+            QCWT=QCWT*APA
+            Q1=QCWT/SIGMA(IL)
+            Q1M=Q1/2.
+            INDX=NINT((Q1/2.+2.)/QDELT)+1
+            IF ( Q1.LT.Q1MIN ) THEN
+              ZCLF(IL)=0.
+              QCW (IL)=0.
+              ZCRAUT(IL)=ZCR(Q1MINM,I2NDIE)
+              QCWVAR(IL)=0.
+            ELSE IF ( Q1.GE.Q1MIN .AND. Q1.LT.0. ) THEN
+              ZCLF(IL)=0.5+0.36*ATAN(1.55*Q1)
+              QCW (IL)=SIGMA(IL)*EXP(1.2*Q1-1.)
+              ZCRAUT(IL)=ZCR(Q1M,I2NDIE)
+!
+              IF (MACHINE.EQ.2) THEN
+                R4VAL=Q1M/SQRT2
+                AR=.5*(1.+ERF(R4VAL))
+              ELSE
+                R8VAL=Q1M/SQRT2
+                AR=.5*(1.+ERF(R8VAL))
+              ENDIF
+!
+              AEXP=EXP(-.5*Q1M**2)
+              QL=AR*Q1M+AEXP/SQRT2PI
+              QLVAR=AR*(1.+(Q1M-QL)**2)+AEXP*(Q1M/SQRT2PI-QL)
+              QCWVAR(IL)=QLVAR/QL**2
+            ELSE IF ( Q1.GE.0. .AND. Q1.LE.Q1MAX ) THEN
+              ZCLF(IL)=0.5+0.36*ATAN(1.55*Q1)
+              QCW (IL)=SIGMA(IL)*(EXPM1+0.66*Q1+0.086*Q1**2)
+              ZCRAUT(IL)=ZCR(Q1M,I2NDIE)
+!
+              IF (MACHINE.EQ.2) THEN
+                R4VAL=Q1M/SQRT2
+                AR=.5*(1.+ERF(R4VAL))
+              ELSE
+                R8VAL=Q1M/SQRT2
+                AR=.5*(1.+ERF(R8VAL))
+              ENDIF
+!
+              AEXP=EXP(-.5*Q1M**2)
+              QL=AR*Q1M+AEXP/SQRT2PI
+              QLVAR=AR*(1.+(Q1M-QL)**2)+AEXP*(Q1M/SQRT2PI-QL)
+              QCWVAR(IL)=QLVAR/QL**2
+            ELSE
+              ZCLF(IL)=1.
+              QCW (IL)=QT(IL)-RSS
+              ZCRAUT(IL)=1.
+              QCWVAR(IL)=0.
+            ENDIF
+!
+!           * IMPOSE UPPER BOUND ON CLOUD WATER. THIS IS NECESSARY SINCE
+!           * THE EMPIRICAL FITS ON WHICH THE STATISTICAL CLOUD SCHEME IS
+!           * IS BASED MAY PRODUCE UNPHYSICAL RESULTS UNDER CERTAIN
+!           * CIRCUMSTANCES (I.E. EXCESSIVELY LARGE CLOUD WATER CONTENTS).
+!           * THE APPROACH HERE IS NOT TO ALLOW THE INFERRED WATER VAPOUR
+!           * MIXING RATIO IN THE CLEAR-SKY TO BECOME SMALLER THAN A
+!           * GIVEN THRESHOLD (ZSEC).
+!
+            QCWMAX=MAX(QT(IL)-((1.-ZCLF(IL))*ZSEC+ZCLF(IL)*RSS),0.)
+            IF ( Q1.GE.Q1MIN .AND. Q1.LE.Q1MAX &
+                                         .AND. QCW(IL).GE.QCWMAX ) THEN
+              QCW(IL)=QCWMAX
+            ENDIF
+          ELSE
+            IF ( QCWT .LT. 0. ) THEN
+              ZCLF(IL)=0.
+              QCW (IL)=0.
+              ZCRAUT(IL)=ZCR(Q1MINM,I2NDIE)
+              QCWVAR(IL)=0.
+            ELSE
+              ZCLF(IL)=1.
+              QCW (IL)=QT(IL)-RSS
+              ZCRAUT(IL)=1.
+              QCWVAR(IL)=0.
+            ENDIF
+          ENDIF
+          QCW(IL)=MAX(MIN(QCW(IL),QT(IL)),ZERO)
+          ZCLF(IL)=MAX(MIN(ZCLF(IL),ONE),ZERO)
+!
+!         * ELIMINATE CLOUDSAND CONDENSATE IF CLOUD FRACTION OR
+!         * CONDENSATE MIXING RATIO TOO LOW TO ENSURE CONSISTENT
+!         * RESULTS FOR CLOUD FRACTION AND CLOUD CONDENSATE.
+!
+          IF ( ZCLF(IL).LT.0.01 .OR. QCW(IL).LT.1.E-12 ) THEN
+            ZCLF(IL)=0.
+            QCW (IL)=0.
+            ZCRAUT(IL)=ZCR(Q1MINM,I2NDIE)
+            QCWVAR(IL)=0.
+          ENDIF
+!
+!         * TRACK UNPHYSICAL VALUES IN PREPARATION FOR ABORTING
+!         * (DONE OUTSIDE LOOP IN ORDER TO KEEP OPTIMIZATION).
+!
+          IF ( ISUBG.EQ.1 .AND. QCW(IL).GT.QT(IL) .AND. ILBAD.EQ.0 ) &
+                                                                 THEN
+            ILBAD=IL
+            SIGCBBAD=SIGMACB
+            SIGMAXBAD=SIGMAMAX
+            QCWTBAD=QCWT
+          ENDIF
+        ENDIF
+      ENDDO
+!
+!     * PRINT OUT PROBLEM POINTS AND ABORT, IF THEY EXIST.
+!
+      IF(ILBAD.NE.0)                                            THEN
+        IL=ILBAD
+        PRINT*,'ICALL,LVL,IL,QCW,QT,RSS=',ICALL,LVL,ILBAD,QCW(IL), &
+                QT(IL),SSH(IL)
+        PRINT*,'SIGMA,SIGMACB,CVSG,SIGMAMAX,ZCLF,ZCRAUT,QCWT=', &
+                SIGMA(IL),SIGCBBAD,CVSG(IL),SIGMAXBAD,ZCLF(IL), &
+                ZCRAUT(IL),QCWTBAD
+        CALL XIT('STATCLD5',-1)
+      ENDIF
+!
+      END SUBROUTINE STATCLD
+      FUNCTION ZCR(Q1,IMOD)
+!
+!     * JUN 26/2013 - K.VONSALZEN.
+!
+!     * CALLED BY STATCLD5.
+!
+!     * RATIO OF MOMENTS OF CLOUD LIQUID WATER CONTENT. THE RATIO
+!     * <QLWC**COEFF>/<QLWC>**COEFF IS CALCULATED BY INTEGRATING
+!     * OVER A GAUSSIAN DISTRIBUTION USING THE STATISTICAL CLOUD
+!     * SCHEME BY MELLOR (1977). FOR IMOD=0 -> COEFF=2.47 AND
+!     * FOR IMOD=1 -> COEFF=3.
+!
+      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+!
+      REAL :: ZCR
+      REAL, PARAMETER :: Q1MIN=-2., Q1MAX=2.
+      INTEGER, PARAMETER :: INUM=61
+      REAL, DIMENSION(INUM) :: ZCRLD, ZCRKK, ZCRR
+      DATA ZCRLD / 8889.942, 6454.475, 4721.926, 3480.747, 2584.975, &
+                   1934.007, 1457.707, 1106.815,  846.462,  652.041, &
+                    505.868,  395.250,  311.001,  246.407,  196.574, &
+                    157.888,  127.668,  103.925,   85.150,   70.220, &
+                     58.278,   48.672,   40.903,   34.586,   29.420, &
+                     25.173,   21.665,   18.752,   16.322,   14.284, &
+                     12.568,   11.117,    9.883,    8.830,    7.928, &
+                      7.152,    6.482,    5.900,    5.395,    4.953, &
+                      4.567,    4.227,    3.927,    3.662,    3.427, &
+                      3.218,    3.032,    2.866,    2.716,    2.582, &
+                      2.462,    2.353,    2.254,    2.165,    2.084, &
+                      2.011,    1.944,    1.883,    1.827,    1.776, &
+                      1.729 /
+      DATA ZCRKK /  708.636,  560.461,  445.761,  356.524,  286.721, &
+                    231.848,  188.502,  154.094,  126.637,  104.629, &
+                     86.902,   72.556,   60.895,   51.368,   43.552, &
+                     37.112,   31.781,   27.350,   23.650,   20.549, &
+                     17.939,   15.733,   13.862,   12.269,   10.908, &
+                      9.739,    8.733,    7.864,    7.111,    6.456, &
+                      5.885,    5.385,    4.946,    4.559,    4.218, &
+                      3.916,    3.649,    3.410,    3.198,    3.008, &
+                      2.838,    2.685,    2.548,    2.424,    2.312, &
+                      2.211,    2.119,    2.036,    1.961,    1.892, &
+                      1.829,    1.772,    1.720,    1.672,    1.628, &
+                      1.588,    1.551,    1.517,    1.485,    1.457, &
+                      1.430 /
+!
+      Q1DELT=(Q1MAX-Q1MIN)/REAL(INUM-1)
+      IF ( IMOD == 0 ) THEN
+        ZCRR=ZCRKK
+      ELSE
+        ZCRR=ZCRLD
+      ENDIF
+!
+      IF ( Q1 < Q1MIN ) THEN
+        ZCR=ZCRR(1)
+      ELSE IF ( Q1 > Q1MAX ) THEN
+        ZCR=ZCRR(INUM)
+      ELSE
+        Q1V=(Q1-Q1MIN)/Q1DELT+1.
+        IND=INT(Q1V)
+        WGT=Q1V-REAL(IND)
+        ZCR=WGT*ZCRR(IND+1)+(1.-WGT)*ZCRR(IND)
+      ENDIF
+!
+      END FUNCTION ZCR
+      SUBROUTINE VRTDF(DXDT,XROW,DTDT,THROW,DQDT,QROW,DQLDT,QLWC, &
+                       DUDT,U,V,WSUB,RKH,RKM,RI,CDM,USTAR,ZSPD, &
+                       ZSPDA,ZF,PF,TF,ZH,PH,DP,ALMC,ALMX,PBLT,TVP, &
+                       QSENS,QLAT,ZCLF,TZERO,THLIQG,ZO,SHTJ,SHJ,DSHJ, &
+                       PRESSG,DT,ZTOP,IL1,IL2,ILG,ILEV,ILEVP1, &
+                       MSGP,NTRAC)
+!
+      USE SDPHYS
+!
+      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+!
+      INTEGER, INTENT(IN) :: ILG,ILEV,ILEVP1,IL1,IL2,MSGP,NTRAC
+      REAL, INTENT(OUT), DIMENSION(ILG) :: PBLT, CDM, ZSPD, ZSPDA, &
+                                           QSENS, QLAT
+      REAL, INTENT(INOUT), DIMENSION(ILG) :: USTAR, ZO
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: ALMC,ALMX,RKH,RKM,RI, &
+                                                WSUB,TVP
+      REAL, INTENT(INOUT), DIMENSION(ILG,ILEV) :: ZCLF
+      REAL, INTENT(IN) :: DT
+      REAL, INTENT(IN), DIMENSION(ILG) :: PRESSG, TZERO, THLIQG
+      REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: SHJ,DSHJ,TF,ZH,PH, &
+                                               ZF,PF,DP
+      REAL, INTENT(IN), DIMENSION(ILG,ILEVP1) :: SHTJ
+      REAL, DIMENSION(ILG,ILEVP1), INTENT(INOUT) :: THROW,QROW
+      REAL, DIMENSION(ILG,ILEV), INTENT(IN) :: QLWC
+      REAL, DIMENSION(ILG,ILEV), INTENT(INOUT) :: U,V
+      REAL, DIMENSION(ILG,ILEV,NTRAC) :: RKX
+      REAL, DIMENSION(ILG,ILEVP1,NTRAC), INTENT(IN) :: XROW
+      REAL, DIMENSION(ILG,ILEVP1,NTRAC), INTENT(OUT) :: DXDT
+      REAL, DIMENSION(ILG,ILEVP1), INTENT(OUT) :: DQDT,DTDT
+      REAL, DIMENSION(ILG,ILEV), INTENT(OUT) :: DQLDT
+      REAL, DIMENSION(ILG,ILEV), INTENT(OUT) :: DUDT
+!
+      REAL, DIMENSION(ILG,ILEV) :: A,B,C,WORK,XROWT,DXDTT,RKXT,QT,HMN
+      REAL, DIMENSION(ILG) :: UN,ZER,CL,CDVLT,RAUS,VINT,THT
+      REAL, DIMENSION(ILG,ILEV) :: CVAR, ZCRAUT, QCWVAR, CVSG, CVDU, &
+                                   ZFRAC, SHXKJ, DVDS, DTTDS, ALMXT
+      REAL, DIMENSION(ILG,ILEVP1) :: SHTXKJ
+      REAL, DIMENSION(ILG) :: PMBS, RRL, CPM, ALMIX, DHLDZ, DRWDZ, &
+                              FLAGEST, QCW, SSH, VMODL, CDVLM, DVDZ
+      REAL, DIMENSION(ILG) :: CDH, ZOSCLM, ZOSCLH, TVIRTS, TVIRTA, &
+                              CRIB, CFLUX, EVAP, QZERO, PBLTI, QTG, &
+                              HMNG
+      INTEGER, DIMENSION(ILG) :: IPBL
+      REAL, PARAMETER :: VKC=0.41, TVFA=0.608, SCALF=0.8
+
+!
+!-----------------------------------------------------------------------
+!     * SURFACE PROPERTIES FOR BARE GROUND OR WATER.
+!
+      TFREZ=273.16
+      DO I=IL1,IL2
+         ZSPD(I)=SQRT(U(I,ILEV)**2+V(I,ILEV)**2) ! SURFACE WIND SPEED
+         ESW=1.E+02*EXP(RW1+RW2/TZERO(I))*(TZERO(I)**RW3)
+         WZERO=EPS1*ESW/(PRESSG(I)-ESW)
+         Q0SAT=WZERO
+!         IF( TZERO(I) >= TFREZ ) THEN
+!           AC=17.269
+!           BC=35.86
+!         ELSE
+!           AC=21.874
+!           BC=7.66
+!         ENDIF
+!         WZERO=EPS1*611.0*EXP(AC*(TZERO(I)-TFREZ)/
+!     1              (TZERO(I)-BC))/PRESSG(I)
+!
+!         Q0SAT=WZERO/(1.0+WZERO)     ! SATURATED SPECIFIC HUMIDITY
+         IF( THLIQG(I)> 0.99 ) THEN  ! WATER SURFACE
+           EVBETA=1.0
+           QZERO(I)=Q0SAT
+           ZO(I)=(0.016/GRAV)*USTAR(I)**2
+         ELSE                        ! BARE SOIL
+           THLMIN=0.1                ! MIMIMUM SOIL WATER CONTENT (M3/M3)
+           THFC=0.4                  ! FIELD CAPACITY (M3/M3)
+           IF( THLIQG(I) < (THLMIN+0.001) ) THEN
+             IEVAP=0
+             CEVAP=0.0
+           ELSEIF( THLIQG(I) > THFC ) THEN
+             IEVAP=1
+             CEVAP=1.0
+           ELSE
+             IEVAP=1
+             CEVAP=0.25*(1.0-COS(3.14159*THLIQG(I)/THFC))**2
+           ENDIF
+           EVBETA=CEVAP              ! SURFACE EVAPORATION EFFICIENCY
+           QZERO(I)=EVBETA*Q0SAT+(1.0-EVBETA)*QROW(I,ILEVP1)
+           IF( QZERO(I) > QROW(I,ILEVP1) .AND. IEVAP == 0) THEN
+             EVBETA=0.0
+             QZERO(I)=QROW(I,ILEVP1)
+           ENDIF
+         ENDIF
+!         TVIRTS(I)=TZERO(I)*(1.0+0.61*QZERO(I))
+         TVIRTS(I)=TZERO(I)*(1.+TVFA*QZERO(I)/(1.-QZERO(I)))
+      ENDDO
+      DO I=IL1,IL2
+        ZRSLD=ZH(I,ILEVP1)+ZO(I)
+        ZOSCLM(I)=ZO(I)/ZRSLD
+        ZOSCLH(I)=ZOSCLM(I)
+!        TVIRTA(I)=THROW(I,ILEVP1)*(1.0+0.61*QROW(I,ILEVP1))
+        TVIRTA(I)=THROW(I,ILEVP1)*(1.+TVFA*QROW(I,ILEVP1) &
+                                    /(1.-QROW(I,ILEVP1)))
+        CRIB(I)=-GRAV*ZRSLD/(TVIRTA(I)*ZSPD(I)**2)
+      ENDDO
+!
+!     * SURFACE DRAG COEFFICIENTS.
+!
+      CALL DRCOEF(CDM,CDH,CFLUX,ZOSCLM,ZOSCLH,CRIB,TVIRTS, &
+                  TVIRTA,ZSPD,GRAV,VKC,ILG,IL1,IL2)
+      USTAR=ZSPD*SQRT(CDM)
+!
+!     * SURFACE LATENT AND SENSIBLE HEAT FLUXES, AND EVAPORATION.
+!
+      DO I=IL1,IL2
+        ZRHO0=PH(I,ILEVP1)/(RGAS*THROW(I,ILEVP1))
+!!!!
+        QSENS(I)=ZRHO0*CPRES*CFLUX(I)*(TZERO(I)-THROW(I,ILEVP1))
+        EVAP(I)=ZRHO0*CFLUX(I)*(QZERO(I)-QROW(I,ILEVP1))
+!
+!        QSENS(I)=0.
+!        EVAP(I)=0./RL
+!
+        QLAT(I)=RL*EVAP(I)
+      ENDDO
+!
+!     * ANEMOMETER WIND SPEED (M/SEC).
+!
+      DO I=IL1,IL2
+        ZRUF=ZO(I)
+        ZANNOM=MAX(ZRUF,10.0)
+        RATFCA=LOG(ZANNOM/ZRUF)/VKC
+        RATFCA1=RATFCA*SQRT(CDM(I))
+        RATFCA1=MIN(RATFCA1,1.)
+        ZSPDA(I)=RATFCA1*ZSPD(I)
+      ENDDO
+!
+!     * INSERT FLUXES INTO FIRST ATMOSPHERIC LEVEL ABOVE GROUND.
+!
+      DTDT=0.
+      DQDT=0.
+      DO I=IL1,IL2
+        ZRHO0=PH(I,ILEVP1)/(RGAS*THROW(I,ILEVP1))
+        FAC=GRAV/DP(I,ILEV)
+!        THROW(I,ILEVP1)=THROW(I,ILEVP1)+DT*FAC*QSENS(I)/CPRES
+!        QROW(I,ILEVP1)=QROW(I,ILEVP1)+DT*FAC*EVAP(I)
+        DTDT(I,ILEVP1)=FAC*QSENS(I)/CPRES
+        DQDT(I,ILEVP1)=FAC*EVAP(I)
+!!!!
+!        DU=DT*FAC*ZRHO0*CDM(I)*MAX(VMIN,ZSPD(IL))*U(I,ILEV)
+!        U(I,ILEV)=U(I,ILEV)-DU
+!        IF ( U(I,ILEV) >= 0. ) THEN
+!          U(I,ILEV)=MAX(U(I,ILEV),0.)
+!        ELSE
+!          U(I,ILEV)=MIN(U(I,ILEV),0.)
+!        ENDIF
+      ENDDO
+!
+!     * PARAMETERS FOR CALCULATION OF VERTICAL DIFFUSION.
+!
+      VMIN=0.001
+      DO IL=IL1,IL2
+        UN   (IL)=1.
+        ZER  (IL)=0.
+        RAUS (IL)=PRESSG(IL)/GRAV
+        CDVLT(IL)=0.
+        VMODL(IL)=MAX(VMIN,ZSPD(IL))
+      ENDDO
+      SHXKJ=SHJ**RGOCP
+      SHTXKJ=SHTJ**RGOCP
+      TAUADJ=DT
+      DO I=IL1,IL2
+         CDVLM(I)=CDM(I)*VMODL(I)
+         HEAT=TAUADJ*GRAV*SHXKJ(I,ILEV)/(RGAS*THROW(I,ILEV))
+         FACMOM=1./(1.+HEAT*CDVLM(I)/DSHJ(I,ILEV))
+!
+!         CDVLM(I)=CDVLT(I)
+!         FACMOM=1.
+!
+         UTMP =U(I,ILEV)*FACMOM
+         VTMP =V(I,ILEV)*FACMOM
+         DVDS(I,ILEV) = SQRT((UTMP-U(I,ILEV-1))**2 &
+                     +(VTMP-V(I,ILEV-1))**2)/(SHJ(I,ILEV)-SHJ(I,ILEV-1))
+      ENDDO
+!
+!     * EVALUATE DTTDS=D(THETA)/D(SIGMA) AT TOP INTERFACE OF LAYERS.
+!
+      L=1
+      DO I=IL1,IL2
+         ALWC=QLWC(I,L)
+         THETVP=THROW(I,L)*(1.+TVFA*QROW(I,L)/(1.-QROW(I,L)) &
+               -(1.+TVFA)*ALWC)/SHXKJ(I,L)
+         TVP(I,L)=THETVP
+      ENDDO
+      DO L=2,ILEV
+      DO I=IL1,IL2
+         ALWC=QLWC(I,L)
+         THETVP=THROW(I,L)*(1.+TVFA*QROW(I,L)/(1.-QROW(I,L)) &
+               -(1.+TVFA)*ALWC)/SHXKJ(I,L)
+         ALWC=QLWC(I,L-1)
+         THETVM=THROW(I,L-1)*(1.+TVFA*QROW(I,L-1) &
+               /(1.-QROW(I,L))-(1.+TVFA)*ALWC)/SHXKJ(I,L-1)
+!!!!
+!         THETVP=THROW(I,L)/SHXKJ(I,L)
+!         THETVM=THROW(I,L-1)/SHXKJ(I,L-1)
+         DTTDS(I,L)=(THETVP-THETVM)/(SHJ(I,L)-SHJ(I,L-1))
+         TVP(I,L)=THETVP
+      ENDDO
+      ENDDO
+!
+!     * DVDS = MOD(DV/DSIGMA) AT TOP INTERFACE OF LAYERS.
+!
+      DO L=1,ILEV-2
+      DO I=IL1,IL2
+         DVDS(I,L+1)=SQRT((U(I,L+1)-U(I,L))**2 &
+                         +(V(I,L+1)-V(I,L))**2)/(SHJ(I,L+1)-SHJ(I,L))
+      ENDDO
+      ENDDO
+      DO I=IL1,IL2
+         PBLTI(I)=REAL(ILEV)
+!         IPBL(I)=1
+      ENDDO
+!
+!     * RMS WIND SHEAR, DVMINS=(R*T/G)*(DV/DZ)=7.9 FOR DV/DZ=1.MS-1KM-1.
+!     * DETERMINE PLANETARY BOUNDARY LAYER TOP AS LEVEL INDEX ABOVE
+!     * WHICH THE RICHARDSON NUMBER EXCEEDS THE CRITICAL VALUE OF 1.00.
+!
+      DVMINS=7.9
+!      TAUR=3600.
+      TAUR=6.*3600.
+      DO L=ILEV,2,-1
+      DO I=IL1,IL2
+         DVDS(I,L)=MAX(DVDS(I,L),DVMINS)
+         RIT=-RGAS*SHTXKJ(I,L)*DTTDS(I,L)/(SHTJ(I,L)*DVDS(I,L)**2)
+!!!!
+         RI(I,L)=(RI(I,L)+(DT/TAUR)*RIT)/(1.+DT/TAUR)
+!         RI(I,L)=RIT
+      ENDDO
+      ENDDO
+      DO L=ILEV,3,-1
+      DO I=IL1,IL2
+!!!!
+!         IF ( RI(I,L) < 1. .AND. RI(I,L-1) > 1. ) THEN
+         IF ( RI(I,L) < 10. .AND. RI(I,L-1) > 10. ) THEN
+            PBLX=REAL(L)
+            PBLTI(I) = MIN(PBLTI(I), PBLX)
+         ENDIF
+      ENDDO
+      ENDDO
+!!!!
+      PBLT=PBLTI
+!      PBLT=MAX((PBLT+(DT/TAUR)*PBLTI)/(1.+DT/TAUR),2.)
+!
+      FACT=VKC*RGAS*273.
+      XLMIN=10.
+      BEEM=10.
+      GAMRH=6.
+      GAMRM=6.
+      ALFAH=1.
+      RINEUT=1.
+      RIINF=0.25
+      PRANDTL_MIN=1.
+      PRANDTL_MAX=3.
+      WSUB=0.
+      DO L=2,ILEV
+!
+!        * CALCULATE THE DIFFUSION COEFFICIENTS (RKH,RKM)
+!        * AT THE TOP INTERFACE OF LAYERS.
+!        * HEAT: FINITE STABILITY CUTOFF.
+!        * LOW XINGL USED SINCE PREVIOUSLY MIXED "INSTANTANEOUSLY".
+!        * MOMENTUM: FINITE STABILITY CUTOFF.
+!        * HIGH XINGL USED SINCE NOT PREVIOUSLY MIXED "INSTANTANEOUSLY".
+!        * UNSTABLE CASE (RI <= 0.) - STABLE CASE (RI > 0.) .
+!
+         DO I=IL1,IL2
+            DVDZ(I)=DVDS(I,L)*GRAV*SHTJ(I,L)/(RGAS*TF(I,L-1))
+         ENDDO
+!
+         DO I=IL1,IL2
+            FACT0=FACT*LOG(SHTJ(I,L))
+            SARI=SQRT(ABS(RI(I,L)))
+            LPBL=NINT(PBLT(I))
+!
+!           * LOWER CUTOFFS.
+!
+            ALL=0.5*VKC*ZF(I,LPBL-1)
+            XIMINT=MAX(75.*ALL/(75.+ALL),XLMIN)
+            ALL=0.5*VKC*ZH(I,L)
+            XIMIN =MAX(75.*ALL/(75.+ALL),XLMIN)
+!
+!           * EFFECTIVE MIXING LENGTHS AS FUNCTION OF MIXING
+!           * LENGTHS FOR UP- AND DOWNWARD MIXING.
+!
+            ALU=VKC*ZH(I,L)
+            ALD=VKC*(ZF(I,LPBL-1)-ZH(I,L))
+            IF ( ALD > 0. ) THEN
+              XINGLH=MAX(ALU*ALD/(ALU+ALD),XIMIN)
+              XINGLM=MAX(ALU*ALD/(ALU+ALD),XIMIN)
+              ALMC(I,L)=XINGLH
+            ELSE
+              FAC=(PH(I,L)/PF(I,LPBL-1))**2.
+              XINGLH=10.+(XIMINT-10.)*FAC
+              XINGLM=10.+(XIMINT-10.)*FAC
+              ALMC(I,L)=MIN(100.*FAC,VKC*(ZH(I,L)-ZF(I,LPBL-1)))
+            END IF
+            ALMX(I,L)=XINGLH
+            ALMXT(I,L)=MAX(ALMX(I,L),ALMC(I,L),10.)
+            XINGLH=(1.-ZCLF(I,L))*XINGLH+ZCLF(I,L)*ALMXT(I,L)
+            XINGLM=XINGLH
+!
+!           * DIFFUSION COEFFICIENTS.
+!
+            ELH   = XINGLH**2
+            EPSSH = 0.
+            FACTH = 0.5*RI(I,L)*EPSSH*BEEM
+            IF ( FACTH > 1. ) THEN
+              XH  = 0.
+            ELSE
+              XH  = (1.-FACTH)**2
+            ENDIF
+            ELM   = XINGLM**2
+            EPSSM = 0.
+            FACTM = 0.5*RI(I,L)*EPSSM*BEEM
+            IF ( FACTM > 1. ) THEN
+              XM  = 0.
+            ELSE
+              XM  = (1.-FACTM)**2
+            ENDIF
+            IF ( RI(I,L) < 0. ) THEN
+              RKH(I,L) = ELH*DVDZ(I)*(1.-ALFAH*GAMRH*BEEM*RI(I,L) / &
+                         (GAMRH+ALFAH*BEEM*SARI))
+              RKM(I,L) = ELM*DVDZ(I)*(1.-      GAMRM*BEEM*RI(I,L) / &
+                         (GAMRM+      BEEM*SARI))
+            ELSE
+              RKH(I,L) = ELH*DVDZ(I)*XH/(1.+(1.-EPSSH)*BEEM*RI(I,L))
+              RKM(I,L) = ELM*DVDZ(I)*XM/(1.+(1.-EPSSM)*BEEM*RI(I,L))
+            ENDIF
+!
+!           * PRANDTL NUMBER SCALING FOR EDDY MOMENTUM DIFFUSIVITY,
+!           * BASED ON APPROACH SUGGESTED BY SCHUMANN AND GERZ (1995).
+!
+            ATMP=0.
+            IF ( RI(I,L) > 0. ) THEN
+              ATMP=RINEUT*EXP(-RI(I,L)/(RINEUT*RIINF))
+            ENDIF
+            PRANDTL=ATMP+RI(I,L)/RIINF
+            PRANDTL=MIN(MAX(PRANDTL,PRANDTL_MIN),PRANDTL_MAX)
+            RKM(I,L)=RKM(I,L)*PRANDTL
+!
+!           * NO MIXING ABOVE SPECIFIED HEIGHT.
+!
+            IF ( ZH(I,L) > ZTOP ) THEN
+!               RKH(I,L)=0.
+!               RKM(I,L)=0.
+            ENDIF
+         ENDDO
+      ENDDO
+      DO I=IL1,IL2
+         RKM(I,1)=RKM(I,2)
+         RKH(I,1)=RKH(I,2)
+      ENDDO
+      DO N=1,NTRAC
+        RKX(:,:,N)=RKH
+      ENDDO
+!
+!     * DIAGNOSE SUBGRID-SCALE COMPONENT OF THE VERTICAL VELOCITY
+!     * (STANDARD DEVIATION, GHAN ET AL., 1997). ACCORDING TO PENG
+!     * ET AL. (2005), THE REPRESENTATIVE VERTICAL VELOCITY FOR
+!     * AEROSOL ACTIVATION IS OBTAINED BY APPLYING A SCALING FACTOR
+!     * TO THE VELOCITY STANDARD DEVIATION (SCALF).
+!
+      PI=3.141592653589793
+      FACTS=SCALF*SQRT(2.*PI)
+      DO L=2,ILEV
+        WSUB(:,L)=FACTS*RKH(:,L)/(ZF(:,L-1)-ZF(:,L))
+      ENDDO
+!!!!
+!      WSUB=10. &
+! Fli ht 08
+!      WSUB=0.05 &
+! Fli ht 07, low
+!      WSUB=0.1 &
+! Fli ht 07, high
+!      WSUB=0.2
+!
+!      WSUB=0.02
+!
+!     * MIX CHEMICAL TRACERS.
+!
+      DO N=1,NTRAC
+        RKXT=RKX(:,:,N)
+        THT=THROW(:,ILEVP1)
+        CALL ABCVDQ6 ( A,B,C,CL,UN,CDVLT,GRAV, &
+                       IL1,IL2,ILG,ILEV,ILEVP1,ILEV, &
+                       RGAS,RKXT,SHTJ,SHJ,DSHJ, &
+                       THT,TF,DT)
+        XROWT=XROW(:,MSGP:ILEVP1,N)
+        CALL IMPLVD7(A,B,C,CL,XROWT,ZER,IL1,IL2,ILG,ILEV, &
+                     DT,DXDTT,DSHJ,RAUS,WORK,VINT)
+        DXDT(:,MSGP:ILEVP1,N)=DXDTT(:,:)
+      ENDDO
+!
+!     * MIX MOMENTUM.
+!
+      THT=THROW(:,ILEVP1)
+      CALL ABCVDQ6 ( A,B,C,CL,UN,CDVLM,GRAV, &
+                     IL1,IL2,ILG,ILEV,ILEVP1,ILEV, &
+                     RGAS,RKM,SHTJ,SHJ,DSHJ, &
+                     THT,TF,DT)
+      CALL IMPLVD7(A,B,C,CL,U,ZER,IL1,IL2,ILG,ILEV, &
+                   DT,DUDT,DSHJ,RAUS,WORK,VINT)
+!
+!     * TOTAL WATER MIXING RATIO AND CLOUD WATER STATIC ENERGY.
+!
+      QT=QROW(:,MSGP:ILEVP1)+QLWC
+      HMN=CPRES*THROW(:,MSGP:ILEVP1)+GRAV*ZH-RL*QLWC
+!
+!     * LIQUID WATER STATIC ENERGY AND TOTAL WATER AT SURFACE.
+!
+      L=ILEV
+      DO IL=IL1,IL2
+        QTG(IL)=QZERO(IL)
+        HMNG(IL)=CPRES*TZERO(IL)
+      ENDDO
+!
+!     * MIX CLOUD WATER STATIC ENERGY AND TOTAL WATER.
+!
+      THT=THROW(:,ILEVP1)
+      CALL ABCVDQ6 ( A,B,C,CL,UN,CDVLT,GRAV, &
+                     IL1,IL2,ILG,ILEV,ILEVP1,ILEV, &
+                     RGAS,RKH,SHTJ,SHJ,DSHJ, &
+                     THT,TF,DT)
+      CALL IMPLVD7(A,B,C,CL,HMN,HMNG,IL1,IL2,ILG,ILEV, &
+                   DT,DXDTT,DSHJ,RAUS,WORK,VINT)
+      HMN=HMN+DT*DXDTT
+      CALL IMPLVD7(A,B,C,CL,QT,QTG,IL1,IL2,ILG,ILEV, &
+                   DT,DXDTT,DSHJ,RAUS,WORK,VINT)
+      QT=QT+DT*DXDTT
+!
+!     * CHECK CONSERVATION.
+!
+!      DQT=0.
+!      DQ=0.
+!      DO L=1,ILEV
+!      DO I=1,1
+!        DQT=DQT+DP(I,L)*DXDTT(I,L)/GRAV
+!        DQ=DQ+DP(I,L)*QT(I,L)/GRAV
+!      ENDDO
+!      ENDDO
+!      PRINT*,'DQ,DQT=',DQ,DQT
+!
+!     * TEMPERATURE AND WATER VAPOUR MIXING RATIO FROM STATISTICAL
+!     * CLOUD SCHEME.
+!
+      FACTE=1./EPS1-1.
+      I2NDIE=1
+      FLAGEST=1.
+      CVSG=0.
+      CVDU=0.
+      ZFRAC=0.
+      ICVSG=1
+      ISUBG=0
+      ICALL=1
+      DO JK=1,ILEV
+        DO IL=1,ILG
+          PMBS(IL)=0.01*PH(IL,JK)
+          RRL(IL)=RL
+          CPM(IL)=CPRES
+          ALMIX(IL)=MAX(ALMC(IL,JK),ALMX(IL,JK),10.)
+          IF(JK.GT.1)                              THEN
+            DZ       =ZH  (IL,JK-1)-ZH (IL,JK)
+            DHLDZ(IL)=(HMN(IL,JK-1)-HMN(IL,JK))/DZ
+            DRWDZ(IL)=(QT (IL,JK-1)-QT (IL,JK))/DZ
+          ELSE
+            DHLDZ(IL)=0.
+            DRWDZ(IL)=0.
+          ENDIF
+        ENDDO
+        CALL STATCLD (QCW,ZCLF(1,JK),CVAR(1,JK),ZCRAUT(1,JK), &
+                      QCWVAR(1,JK),SSH,CVSG(1,JK),QT(1,JK), &
+                      HMN(1,JK),ZFRAC(1,JK),CPM, &
+                      PMBS,ZH(1,JK),RRL,CVDU(1,JK),FLAGEST, &
+                      ALMIX,DHLDZ,DRWDZ,I2NDIE, &
+                      DT,ILEV,ILG,1,ILG,ICVSG,ISUBG, &
+                      JK,ICALL)
+!
+        DO IL=1,ILG
+          DTDT(IL,JK)=DTDT(IL,JK)+ &
+                     ((HMN(IL,JK)-GRAV*ZH(IL,JK)+RRL(IL)*QCW(IL)) &
+                       /CPM(IL)-THROW(IL,JK))/DT
+          DQDT(IL,JK)=DQDT(IL,JK)+ &
+                     ((QT(IL,JK)-QCW(IL))-QROW(IL,JK))/DT
+          DQLDT(IL,JK)=(QCW(IL)-QLWC(IL,JK))/DT
+        ENDDO
+      ENDDO
+
+!      DQT=0.
+!      DQ=0.
+!      DO JK=1,ILEV
+!      DO IL=1,1
+!        DQT=DQT+(QT(IL,JK)-QROW(IL,JK)-QLWC(IL,JK))*DP(IL,JK)/GRAV
+!      ENDDO
+!      ENDDO
+!      PRINT*,'DQT=',DQT
+!!!!
+!        QROW(:,ILEVP1)=QZERO(:)
+!        THROW(:,ILEVP1)=TZERO(:)
+!
+      END SUBROUTINE VRTDF
+      SUBROUTINE DRCOEF(CDM,CDH,CFLUX,ZOMIN,ZOHIN,CRIB,TVIRTG, &
+                        TVIRTA,VA,GRAV,VKC,ILG,IL1,IL2)
+!
+      IMPLICIT NONE
+
+!     * CALCULATES DRAG COEFFICIENTS AND RELATED VARIABLES FOR CLASS.
+
+!     * OUTPUT FIELDS ARE:
+!     *    CDM    : STABILITY-DEPENDENT DRAG COEFFICIENT FOR MOMENTUM.
+!     *    CDH    : STABILITY-DEPENDENT DRAG COEFFICIENT FOR HEAT.
+!     *    CFLUX  : CD * MOD(V), BOUNDED BY FREE-CONVECTIVE LIMIT.
+!     * INPUT FIELDS ARE:
+!     *    ZOMIN/: ROUGHNESS HEIGHTS FOR MOMENTUM/HEAT NORMALIZED BY
+!     *    ZOHIN   REFERENCE HEIGHT.
+!     *    CRIB   : -RGAS*SLTHKEF/(VA**2), WHERE
+!     *             SLTHKEF=-LOG(MAX(SGJ(ILEV),SHJ(ILEV)))
+!     *    TVIRTG : "SURFACE" VIRTUAL TEMPERATURE.
+!     *    TVIRTA : LOWEST LEVEL VIRTUAL TEMPERATURE.
+!     *    VA     : AMPLITUDE OF LOWEST LEVEL WIND.
+!     * OTHER VARIABLES ARE:
+!     *    ZOM/  : WORK ARRAYS USED FOR SCALING ZOMIN/ZOHIN
+!     *    ZOH     ON STABLE SIDE, AS PART OF CALCULATION.
+!     *    RIB    : BULK RICHARDSON NUMBER.
+!     *    USTAR  : FRICTION VELOCITY SCALE
+
+!     * INTEGER CONSTANTS.
+
+      INTEGER ILG,IL1,IL2,JL,I
+
+!     * REAL CONSTANTS
+
+      REAL GRAV,VKC
+
+!     * OUTPUT ARRAYS.
+
+      REAL CDM    (ILG),   CDH    (ILG),   RIB    (ILG),   CFLUX  (ILG)
+      REAL USTAR  (ILG)
+
+!     * INPUT ARRAYS.
+
+      REAL ZOMIN  (ILG),   ZOHIN  (ILG),   CRIB   (ILG),   TVIRTG (ILG)
+      REAL TVIRTA (ILG),   VA     (ILG)
+
+!     * WORK ARRAYS.
+
+      REAL ZOM    (ILG),   ZOH    (ILG)
+
+!     * TEMPORARY VARIABLES.
+
+      REAL AA,AA1,BETA,PR,ZLEV,ZS,ZOLN,ZMLN,CPR,ZI,OLSF,OLFACT, &
+           ZL,ZMOL,ZHOL,XM,XH,BH1,BH2,BH,WB,WSTAR,RIB0,WSPEED, &
+           AU1,OLS,PSIM1,PSIM0,PSIH1,PSIH0,TSTAR,WTS,AS1, &
+           AS2,AS3,CLIMIT
+
+!-------------------------------------------------------------
+      AA=9.5285714
+      AA1=14.285714
+      BETA=1.2
+      PR = 1.
+!
+      DO I=IL1,IL2
+          RIB(I)=CRIB(I)*(TVIRTG(I)-TVIRTA(I))
+          IF( RIB(I) >= 0. ) THEN
+            ZLEV=-CRIB(I)*TVIRTA(I)*(VA(I)**2)/GRAV
+            ZS=MAX(10.,5.*MAX(ZOMIN(I)*ZLEV, ZOHIN(I)*ZLEV))
+            ZS=ZLEV*(1.+RIB(I))/(1.+(ZLEV/ZS)*RIB(I))
+            ZOM(I)=ZOMIN(I)*ZLEV/ZS
+            ZOH(I)=ZOHIN(I)*ZLEV/ZS
+            RIB(I)=RIB(I)*ZS/ZLEV
+          ELSE
+            ZOM(I)=ZOMIN(I)
+            ZOH(I)=ZOHIN(I)
+          ENDIF
+          ZOLN=LOG(ZOH(I))
+          ZMLN=LOG(ZOM(I))
+          IF( RIB(I) < 0. ) THEN
+            CPR=MAX(ZOLN/ZMLN,0.74)
+            CPR=MIN(CPR,1.0)
+            ZI=1000.0
+            OLSF=BETA**3*ZI*VKC**2/ZMLN**3
+            OLFACT=1.7*(LOG(1.+ZOM(I)/ZOH(I)))**0.5+0.9
+            OLSF=OLSF*OLFACT
+            ZL = -CRIB(I)*TVIRTA(I)*(VA(I)**2)/GRAV
+            ZMOL=ZOM(I)*ZL/OLSF
+            ZHOL=ZOH(I)*ZL/OLSF
+            XM=(1.00-15.0*ZMOL)**(0.250)
+            XH=(1.00-9.0*ZHOL)**0.25
+            BH1=-LOG(-2.41*ZMOL)+LOG(((1.+XM)/2.)**2*(1.+XM**2)/2.)
+            BH1=BH1-2.*ATAN(XM)+ATAN(1.)*2.
+            BH1=BH1**1.5
+            BH2=-LOG(-0.25*ZHOL)+2.*LOG(((1.00+XH**2)/2.00))
+            BH=VKC**3.*BETA**1.5/(BH1*(BH2)**1.5)
+            WB=SQRT(GRAV*(TVIRTG(I)-TVIRTA(I))*ZI/TVIRTG(I))
+            WSTAR=BH**(0.333333)*WB
+            RIB0=RIB(I)
+
+            WSPEED=SQRT(VA(I)**2+(BETA*WSTAR)**2)
+            RIB(I)=RIB0*VA(I)**2/WSPEED**2
+            AU1=1.+5.0*(ZOLN-ZMLN)*RIB(I)*(ZOH(I)/ZOM(I))**0.25
+            OLS=-RIB(I)*ZMLN**2/(CPR*ZOLN)*(1.0+AU1/ &
+                 (1.0-RIB(I)/(ZOM(I)*ZOH(I))**0.25))
+            PSIM1=LOG(((1.00+(1.00-15.0*OLS)**0.250)/2.00)**2* &
+                  (1.0+(1.00-15.0*OLS)**0.5)/2.0)-2.0*ATAN( &
+                  (1.00-15.0*OLS)**0.250)+ATAN(1.00)*2.00
+            PSIM0=LOG(((1.00+(1.00-15.0*OLS*ZOM(I))**0.250)/2.00)**2 &
+                  *(1.0+(1.00-15.0*OLS*ZOM(I))**0.5)/2.0)-2.0* &
+                  ATAN((1.00-15.0*OLS*ZOM(I))**0.250)+ATAN(1.00)*2.0
+            PSIH1=LOG(((1.00+(1.00-9.0*OLS)**0.50)/2.00)**2)
+            PSIH0=LOG(((1.00+(1.00-9.0*OLS*ZOH(I))**0.50)/2.00)**2)
+
+            USTAR(I)=VKC/(-ZMLN-PSIM1+PSIM0)
+            TSTAR=VKC/(-ZOLN-PSIH1+PSIH0)
+            CDH(I)=USTAR(I)*TSTAR/PR
+            WTS=CDH(I)*WSPEED*(TVIRTG(I)-TVIRTA(I))
+            WSTAR=(GRAV*ZI/TVIRTG(I)*WTS)**(0.333333)
+
+            WSPEED=SQRT(VA(I)**2+(BETA*WSTAR)**2)
+            RIB(I)=RIB0*VA(I)**2/WSPEED**2
+            AU1=1.+5.0*(ZOLN-ZMLN)*RIB(I)*(ZOH(I)/ZOM(I))**0.25
+            OLS=-RIB(I)*ZMLN**2/(CPR*ZOLN)*(1.0+AU1/ &
+                 (1.0-RIB(I)/(ZOM(I)*ZOH(I))**0.25))
+            PSIM1=LOG(((1.00+(1.00-15.0*OLS)**0.250)/2.00)**2* &
+                  (1.0+(1.00-15.0*OLS)**0.5)/2.0)-2.0*ATAN( &
+                  (1.00-15.0*OLS)**0.250)+ATAN(1.00)*2.00
+            PSIM0=LOG(((1.00+(1.00-15.0*OLS*ZOM(I))**0.250)/2.00)**2 &
+                  *(1.0+(1.00-15.0*OLS*ZOM(I))**0.5)/2.0)-2.0* &
+                  ATAN((1.00-15.0*OLS*ZOM(I))**0.250)+ATAN(1.00)*2.0
+            PSIH1=LOG(((1.00+(1.00-9.0*OLS)**0.50)/2.00)**2)
+            PSIH0=LOG(((1.00+(1.00-9.0*OLS*ZOH(I))**0.50)/2.00)**2)
+
+          ELSE
+
+            WSPEED=VA(I)
+            AS1=10.0*ZMLN*(ZOM(I)-1.0)
+            AS2=5.00/(2.0-8.53*RIB(I)*EXP(-3.35*RIB(I))+0.05*RIB(I)**2)
+!<<<
+            AS2=AS2*PR*SQRT(-ZMLN)/2.
+            AS3=27./(8.*PR*PR)
+!>>>
+            OLS=RIB(I)*(ZMLN**2+AS3*AS1*(RIB(I)**2+AS2*RIB(I))) &
+                /(AS1*RIB(I)-PR*ZOLN)
+            PSIM1=-0.667*(OLS-AA1)*EXP(-0.35*OLS)-AA-OLS
+            PSIM0=-0.667*(OLS*ZOM(I)-AA1)*EXP(-0.35*OLS*ZOM(I)) &
+                  -AA-OLS*ZOM(I)
+            PSIH1=-(1.0+2.0*OLS/3.0)**1.5-0.667*(OLS-AA1) &
+                  *EXP(-0.35*OLS)-AA+1.0
+            PSIH0=-(1.0+2.0*OLS*ZOH(I)/3.0)**1.5-0.667*(OLS*ZOH(I)-AA1) &
+                  *EXP(-0.35*OLS*ZOH(I))-AA+1.0
+
+          ENDIF
+
+          USTAR(I)=VKC/(-ZMLN-PSIM1+PSIM0)
+
+          TSTAR=VKC/(-ZOLN-PSIH1+PSIH0)
+
+          CDM(I)=USTAR(I)**2.0
+          CDH(I)=USTAR(I)*TSTAR/PR
+!
+!         * CALCULATE CD*MOD(V) UNDER FREE-CONVECTIVE LIMIT.
+!
+          IF( TVIRTG(I) > TVIRTA(I) ) THEN
+            CLIMIT=1.9E-3*(TVIRTG(I)-TVIRTA(I))**0.333333
+          ELSE
+            CLIMIT=0.
+          ENDIF
+          CFLUX(I)=MAX(CDH(I)*WSPEED,CLIMIT)
+      ENDDO
+!
+      END SUBROUTINE DRCOEF
+      SUBROUTINE ABCVDQ6 (A,B,C,CL, EF ,CDVLH,GRAV, &
+                          IL1,IL2,ILG,ILEV,LEV,LEVS, &
+                          RGAS,RKQ,SHTJ,SHJ,DSHJ, &
+                          THL,TF,TODT)
+
+!     * JUL 15/88 - M.LAZARE : REVERSE ORDER OF LOCAL SIGMA ARRAYS.
+!     * MAR 14/88 - R.LAPRISE: PREVIOUS HYBRID VERSION FOR GCM3H.
+
+!     * CALCULATES THE THREE VECTORS FORMING THE TRI-DIAGONAL MATRIX FOR
+!     * THE IMPLICIT VERTICAL DIFFUSION OF MOISTURE OH HYBRID VERSION OF
+!     * MODEL. A IS THE LOWER DIAGONAL, B IS THE MAIN DIAGONAL
+!     * AND C IS THE UPPER DIAGONAL.
+!     * ILEV = NUMBER OF MODEL LEVELS,
+!     * LEVS = NUMBER OF MOISTURE LEVELS.
+
+      IMPLICIT REAL   (A-H,O-Z), &
+      INTEGER (I-N)
+      REAL   A   (ILG,ILEV),B   (ILG,ILEV),C   (ILG,ILEV),RKQ (ILG,ILEV)
+      REAL   SHTJ(ILG, LEV),SHJ (ILG,ILEV),DSHJ(ILG,ILEV)
+      REAL   TF  (ILG,ILEV),THL (ILG) ,    CL (ILG),EF (ILG),CDVLH (ILG)
+!-----------------------------------------------------------------------
+      MSG=ILEV-LEVS
+      L=MSG+1
+      M=L+1
+
+      DO 50 I=IL1,IL2
+         OVDS   = (GRAV*SHTJ(I,M)/RGAS)**2 &
+                 /( DSHJ(I,L) * (SHJ(I,M)-SHJ(I,L)) )
+         C(I,L) = OVDS*RKQ(I,M)*(1./TF(I,M))**2
+   50 CONTINUE
+
+      DO 75 I=IL1,IL2
+         B(I,L) = -C(I,L)
+   75 CONTINUE
+
+      DO 100 L=MSG+2,ILEV
+      DO 100 I=IL1,IL2
+         OVDS   = (GRAV*SHTJ(I,L)/RGAS)**2 &
+                 /( (SHJ(I,L)-SHJ(I,L-1)) * DSHJ(I,L) )
+         A(I,L) = OVDS*(1./TF(I,L))**2*RKQ(I,L)
+  100 CONTINUE
+
+      DO 200 L=MSG+2,ILEV-1
+      DO 200 I=IL1,IL2
+         D      = DSHJ(I,L+1) / DSHJ(I,L)
+         C(I,L) = A(I,L+1)*D
+         B(I,L) =-A(I,L+1)*D - A(I,L)
+  200 CONTINUE
+
+      L=ILEV
+      DO 250 I=IL1,IL2
+         CL(I)=GRAV*SHJ(I,L)*EF(I)*CDVLH(I)/(RGAS*THL(I)*DSHJ(I,L))
+  250 CONTINUE
+
+      DO 300 I=IL1,IL2
+         B(I,L) = -A(I,L) -CL(I)
+  300 CONTINUE
+
+!     * DEFINE MATRIX TO INVERT = I-2*DT*MAT(A,B,C).
+
+      DO 500 L=MSG+1,ILEV-1
+      DO 500 I=IL1,IL2
+         A(I,L+1) = -TODT*A(I,L+1)
+         C(I,L  ) = -TODT*C(I,L  )
+  500 CONTINUE
+
+      DO 550 L=MSG+1,ILEV
+      DO 550 I=IL1,IL2
+         B(I,L) = 1.-TODT*B(I,L)
+  550 CONTINUE
+
+      RETURN
+      END
+      SUBROUTINE IMPLVD7 (A,B,C, CL,X,XG, IL1,IL2,ILG,ILEV,TODT, &
+                          TEND,DELSIG,RAUS,WORK,VINT)
+
+!     * DEC 07/89 - D.VERSEGHY: SAME AS PREVIOUS VERSION IMPLVD6
+!     *                         EXCEPT FOR REMOVAL OF UPDATE OF
+!     *                         SURFACE FLUXES.
+
+!     * CALCULATE TENDENCIES DUE TO VERTICAL DIFFUSION IN HYBRID MODEL.
+!     * THE SCHEME IS IMPLICIT BACKWARD.
+!     * A,B,C ARE RESPECTIVELY THE LOWER, MAIN AND UPPER DIAG.
+
+      IMPLICIT REAL   (A-H,O-Z), &
+      INTEGER (I-N)
+
+      REAL   A     (ILG,ILEV),B     (ILG,ILEV),C     (ILG,ILEV)
+      REAL   X     (ILG,ILEV),WORK  (ILG,ILEV)
+      REAL   CL    (ILG),     XG    (ILG),     VINT(ILG)
+      REAL   TEND  (ILG,ILEV),DELSIG(ILG,ILEV),RAUS  (ILG)
+!-----------------------------------------------------------------------
+!     * GET X+ (IN ARRAY TEND) FROM X-. SAVE X(I,ILEV) IN VINT(I).
+
+      DO 100 I=IL1,IL2
+         VINT(I)   = X(I,ILEV)
+         X(I,ILEV) = X(I,ILEV) +TODT*CL(I)*XG(I)
+  100 CONTINUE
+
+      CALL VROSSR(TEND, A,B,C,X,WORK,ILG,IL1,IL2,ILEV)
+
+      DO 150 I=IL1,IL2
+         X(I,ILEV) = VINT(I)
+  150 CONTINUE
+
+!     * GET TENDENCY FROM X- AND X+.
+
+      DO 200 L=1,ILEV
+      DO 200 I=IL1,IL2
+         TEND(I,L) = (TEND(I,L)-X(I,L))*(1./TODT)
+  200 CONTINUE
+
+!     * CALCULATE VERTICAL INTEGRAL VINT.
+
+      DO 300 I=IL1,IL2
+         VINT(I) = 0.
+  300 CONTINUE
+
+      DO 400 L=1,ILEV
+      DO 400 I=IL1,IL2
+         VINT(I) = VINT(I) +TEND(I,L)*DELSIG(I,L)
+  400 CONTINUE
+
+      RETURN
+      END
+      SUBROUTINE VROSSR(P, A,B,C,D,DELTA,ILG,IL1,IL2,M)
+
+!     * CCRN MARS 18/85 - B.DUGAS. (VECTORISER...)
+!     * PROGRAMMER  ANDREW STANIFORTH, RPN.
+!     * SOLVE THE TRI-DIAGONAL MATRIX PROBLEM BELOW.
+
+!  ** **                                      ****  ****     ***    **** &
+!  ** **                                      ****  ****     ***    ****
+!  ** B(1),C(1), 0  , 0  , 0  , - - - -  ,  0   **  **  P(1)  **    **
+!  ** A(2),B(2),C(2), 0  , 0  , - - - -  ,  0   **  **  P(2)  **    **
+!  **  0  ,A(3),B(3),C(3), 0  , - - - -  ,  0   **  **  P(3)  **    **
+!  **  0  , 0  ,A(4),B(4),C(4), - - - -  ,  0   **  **  P(4)  **    **
+!  **  0  , 0  , 0  ,A(5),B(5), - - - -  ,  0   **  **  P(5)  ** -- **
+!  **  -                                    -   **  **    -   ** -- **
+!  **  -                                    -   **  **    -   **    **
+!  **  0  , - - , 0 ,A(M-2),B(M-2),C(M-2),  0   **  ** P(M-2) **    ** D
+!  **  0  , - - , 0 ,  0   ,A(M-1),B(M-1),C(M-1)**  ** P(M-1) **    ** D
+!  **  0  , - - , 0 ,  0   ,  0   , A(M) , B(M) **  **  P(M)  **    ** &
+!  ** *                                       ****  ****    ****    **** &
+!  ** *                                       ****  ****    ****    ****
+
+
+!     * THE ROUTINE SOLVES IL2-IL1+1 OF THESE PROBLEMS SIMULTANIOUSLY,
+!     * THAT IS, IT DOES ONE LATITUDE CIRCLE AT A TIME.
+!     * DELTA IS A WORKING ARRAY OF DIMENSION ILG X M.
+
+      IMPLICIT REAL   (A-H,O-Z), &
+      INTEGER (I-N)
+
+!      REAL   P(ILG,1),A(ILG,1),B(ILG,1),C(ILG,1),D(ILG,1)
+!      REAL   DELTA(ILG,1)
+      REAL   P(ILG,M),A(ILG,M),B(ILG,M),C(ILG,M),D(ILG,M)
+      REAL   DELTA(ILG,M)
+!-----------------------------------------------------------------------
+      DO 10 I=IL1,IL2
+         C(I,M)=0.
+   10 CONTINUE
+
+      DO 30 I=IL1,IL2
+         X         =1./B(I,1)
+         P(I,1)    =-C(I,1)*X
+         DELTA(I,1)=D(I,1)*X
+   30 CONTINUE
+
+      DO 50 L=2,M
+         DO 50 I=IL1,IL2
+            X         =1./(B(I,L)+A(I,L)*P(I,L-1))
+            P(I,L)    =-C(I,L)*X
+            DELTA(I,L)=(D(I,L)-A(I,L)*DELTA(I,L-1))*X
+   50 CONTINUE
+
+      DO 60 I=IL1,IL2
+         P(I,M)=DELTA(I,M)
+   60 CONTINUE
+
+      DO 70 L=M-1,1,-1
+         DO 70 I=IL1,IL2
+            P(I,L)=P(I,L)*P(I,L+1)+DELTA(I,L)
+   70 CONTINUE
+
+      RETURN
+      END
+      SUBROUTINE VADV(DXDT,XROW,DTDT,THROW,DQDT,QROW,DQLDT,QLWC, &
+                      DUDT,U,W,ZF,ZH,PH,DP,ALMC,ALMX, &
+                      DT,IL1,IL2,ILG,ILEV,ILEVP1,MSGP,NTRAC)
+!
+      USE SDPHYS
+!
+      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+!
+      REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: ZF,ZH,PH,DP,ALMC,ALMX
+      REAL, DIMENSION(ILG,ILEVP1), INTENT(INOUT) :: THROW,QROW
+      REAL, DIMENSION(ILG,ILEV), INTENT(IN) :: QLWC
+      REAL, DIMENSION(ILG,ILEV), INTENT(INOUT) :: U,W
+      REAL, DIMENSION(ILG,ILEV,NTRAC) :: RKX
+      REAL, DIMENSION(ILG,ILEVP1,NTRAC), INTENT(IN) :: XROW
+      REAL, DIMENSION(ILG,ILEVP1,NTRAC), INTENT(OUT) :: DXDT
+      REAL, DIMENSION(ILG,ILEVP1), INTENT(OUT) :: DQDT,DTDT
+      REAL, DIMENSION(ILG,ILEV), INTENT(OUT) :: DQLDT
+      REAL, DIMENSION(ILG,ILEV), INTENT(OUT) :: DUDT
+      REAL, DIMENSION(ILG,ILEV) :: QT,HMN,WF
+      REAL, DIMENSION(ILG,ILEV) :: QTN, HMNN, CVAR, ZCRAUT, QCWVAR, &
+                                   CVSG, CVDU, ZFRAC, QC, VDPQ, &
+                                   VDPH, VDPU, ZCLF
+      REAL, DIMENSION(ILG,ILEV,NTRAC) :: VDPX
+      REAL, DIMENSION(ILG) :: PMBS, RRL, CPM, ALMIX, DHLDZ, DRWDZ, &
+                              FLAGEST, QCW, SSH, WGT, DZ, TMP
+!
+!     * TOTAL WATER MIXING RATIO AND CLOUD WATER STATIC ENERGY.
+!
+      QT=QROW(:,MSGP:ILEVP1)+QLWC
+      HMN=CPRES*THROW(:,MSGP:ILEVP1)+GRAV*ZH-RL*QLWC
+!
+!     * VERTICAL WIND AT GRID CELL INTERFACES.
+!
+      WF(:,ILEV)=0.
+      DO L=2,ILEV
+        WGT(:)=(ZF(:,L)-ZH(:,L))/(ZH(:,L-1)-ZH(:,L))
+        WF(:,L-1)=(1.-WGT)*W(:,L)+WGT*W(:,L-1)
+      ENDDO
+!
+!     * ADVECT WATER MIXING RATIO, CLOUD WATER STATIC ENERGY VERTICALLY,
+!     * WINDS, AND TRACERS USING EULER FORWARD DIFFERENCES.
+!
+      VDPQ(:,ILEV)=0.
+      VDPH(:,ILEV)=0.
+      VDPU(:,ILEV)=0.
+      VDPX(:,ILEV,:)=0.
+      DO L=3,ILEV
+        WHERE ( WF(:,L-1) <= 0. )
+          DZ=ZF(:,L-2)-ZF(:,L-1)
+          TMP=MAX(WF(:,L-1)*DT/DZ,-1.)*DP(:,L-1)
+          VDPQ(:,L-1)=QT(:,L-1)*TMP
+          VDPH(:,L-1)=HMN(:,L-1)*TMP
+          VDPU(:,L-1)=U(:,L-1)*TMP
+        ELSEWHERE
+          DZ=ZF(:,L-1)-ZF(:,L)
+          TMP=MIN(WF(:,L-1)*DT/DZ,1.)*DP(:,L)
+          VDPQ(:,L-1)=QT(:,L)*TMP
+          VDPH(:,L-1)=HMN(:,L)*TMP
+          VDPU(:,L-1)=U(:,L)*TMP
+        ENDWHERE
+        DO N=1,NTRAC
+          WHERE ( WF(:,L-1) <= 0. )
+            DZ=ZF(:,L-2)-ZF(:,L-1)
+            TMP=MAX(WF(:,L-1)*DT/DZ,-1.)*DP(:,L-1)
+            VDPX(:,L-1,N)=XROW(:,L-1,N)*TMP
+          ELSEWHERE
+            DZ=ZF(:,L-1)-ZF(:,L)
+            TMP=MIN(WF(:,L-1)*DT/DZ,1.)*DP(:,L)
+            VDPX(:,L-1,N)=XROW(:,L,N)*TMP
+          ENDWHERE
+        ENDDO
+      ENDDO
+      L=2
+      VDPQ(:,1)=0.
+      VDPH(:,1)=0.
+      VDPU(:,1)=0.
+      VDPX(:,1,:)=0.
+      WHERE ( WF(:,L-1) > 0. )
+        DZ=ZF(:,L-1)-ZF(:,L)
+        TMP=MIN(WF(:,L-1)*DT/DZ,1.)*DP(:,L)
+        VDPQ(:,L-1)=QT(:,L)*TMP
+        VDPH(:,L-1)=HMN(:,L)*TMP
+        VDPU(:,L-1)=U(:,L)*TMP
+      ENDWHERE
+      DO N=1,NTRAC
+        WHERE ( WF(:,L-1) > 0. )
+          DZ=ZF(:,L-1)-ZF(:,L)
+          TMP=MIN(WF(:,L-1)*DT/DZ,1.)*DP(:,L)
+          VDPX(:,L-1,N)=XROW(:,L,N)*TMP
+        ENDWHERE
+      ENDDO
+      L=1
+      QT(:,L)=QT(:,L)+VDPQ(:,L)/DP(:,L)
+      HMN(:,L)=HMN(:,L)+VDPH(:,L)/DP(:,L)
+      DUDT(:,L)=VDPU(:,L)/DP(:,L)/DT
+      DO N=1,NTRAC
+        DXDT(:,L,N)=VDPX(:,L,N)/DP(:,L)/DT
+      ENDDO
+      DO L=2,ILEV
+        QT(:,L)=QT(:,L)-(VDPQ(:,L-1)-VDPQ(:,L))/DP(:,L)
+        HMN(:,L)=HMN(:,L)-(VDPH(:,L-1)-VDPH(:,L))/DP(:,L)
+        DUDT(:,L)=-(VDPU(:,L-1)-VDPU(:,L))/DP(:,L)/DT
+        DO N=1,NTRAC
+          DXDT(:,L,N)=-(VDPX(:,L-1,N)-VDPX(:,L,N))/DP(:,L)/DT
+        ENDDO
+      ENDDO
+!
+!     * TEMPERATURE AND WATER VAPOUR MIXING RATIO FROM STATISTICAL
+!     * CLOUD SCHEME.
+!
+      FACTE=1./EPS1-1.
+      I2NDIE=1
+      FLAGEST=1.
+      CVSG=0.
+      CVDU=0.
+      ZFRAC=0.
+      ICVSG=1
+      ISUBG=1
+      ICALL=1
+      DO JK=1,ILEV
+        DO IL=1,ILG
+          PMBS(IL)=0.01*PH(IL,JK)
+          RRL(IL)=RL
+          CPM(IL)=CPRES
+          ALMIX(IL)=MAX(ALMC(IL,JK),ALMX(IL,JK),10.)
+          IF(JK.GT.1)                              THEN
+            DZT      =ZH  (IL,JK-1)-ZH (IL,JK)
+            DHLDZ(IL)=(HMN(IL,JK-1)-HMN(IL,JK))/DZT
+            DRWDZ(IL)=(QT (IL,JK-1)-QT (IL,JK))/DZT
+          ELSE
+            DHLDZ(IL)=0.
+            DRWDZ(IL)=0.
+          ENDIF
+        ENDDO
+        CALL STATCLD (QCW,ZCLF(1,JK),CVAR(1,JK),ZCRAUT(1,JK), &
+                      QCWVAR(1,JK),SSH,CVSG(1,JK),QT(1,JK), &
+                      HMN(1,JK),ZFRAC(1,JK),CPM, &
+                      PMBS,ZH(1,JK),RRL,CVDU(1,JK),FLAGEST, &
+                      ALMIX,DHLDZ,DRWDZ,I2NDIE, &
+                      DT,ILEV,ILG,1,ILG,ICVSG,ISUBG, &
+                      JK,ICALL)
+!
+        DO IL=1,ILG
+          DTDT(IL,JK)=((HMN(IL,JK)-GRAV*ZH(IL,JK)+RRL(IL)*QCW(IL)) &
+                       /CPM(IL)-THROW(IL,JK))/DT
+          DQDT(IL,JK)=((QT(IL,JK)-QCW(IL))-QROW(IL,JK))/DT
+          DQLDT(IL,JK)=(QCW(IL)-QLWC(IL,JK))/DT
+        ENDDO
+      ENDDO
+!
+      END SUBROUTINE VADV
+      SUBROUTINE EMIDMS(DDMSDT,FOCN,DMSO,GT,ZSPD,DP,ILG,ILEV)
+!
+      USE SDPHYS
+!
+      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+!
+      REAL, INTENT(IN), DIMENSION(ILG) :: FOCN, DMSO, GT, ZSPD
+      REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: DP
+      REAL, INTENT(OUT), DIMENSION(ILG) :: DDMSDT
+!
+!     * CALCULATE DMS EMISSIONS FOLLOWING LISS+MERLIVAT
+!     * DMS SEAWATER CONC. FROM KETTLE ET AL.
+!     * LIMIT ZSST SO FORMULATION FOR SCHMIDT NUMBER REMAINS
+!     * POSITIVE.
+!
+      SSTMAX=36.
+      DO IL=1,ILG
+        ZDMSCON=DMSO(IL)*FOCN(IL)
+        ZSST=MIN(GT(IL)-273.15,SSTMAX)
+!
+!       * SCHMIDT NUMBER ACCORDING TO SALTZMAN ET AL. (1993).
+!
+        ZSCHMIDT=2674.0-147.12*ZSST+3.726*ZSST**2-0.038*ZSST**3
+!
+!       * GAS TRANSFER VELOCITY AT SCHMIDT NUMBER OF 600
+!       * ACCORDING TO NIGTINGALE ET AL. (2000).
+!
+        ZKW=0.222*ZSPD(IL)**2+0.333*ZSPD(IL)
+!
+!       * GAS TRANSFER VELOCITY AT CURRENT SCHMIDT NUMBER, AIRSIDE
+!       * TRANSFER VELOCITY, AND FINAL TRANSFER VELOCITY (MCGILLIS
+!       * ET AL., 2000).
+!
+        ZKW=ZKW*SQRT(600./ZSCHMIDT)
+        AMWR=18.0153/62.13
+        KA=659.*ZSPD(IL)*SQRT(AMWR)
+        ALPHA=EXP(3525./(ZSST+273.15)-9.464)
+        GAMMA=1./(1.+KA/(ALPHA*ZKW))
+        ZVDMS=ZKW*(1.-GAMMA)
+!
+!       * DMS FLUX IN KG/M2/SEC, CONVERTED FROM NANOMOL/LTR*CM/HOUR.
+!
+        ZDMSEMISS=ZDMSCON*ZVDMS*32.064E-11/3600.
+!
+!       * NANOMOL/LTR*CM/HOUR --> KG-S/M**2/SEC
+!
+        DDMSDT(IL)=ZDMSEMISS*GRAV/DP(IL,ILEV)
+      ENDDO
+!
+      END SUBROUTINE EMIDMS
+      SUBROUTINE XTCHEMPAM(XROW,TH,QV, &
+                           SGPP,DSHJ,SHJ,CSZROW,PRESSG,IAIND,NTRACP, &
+                           SFRC,OHROW,H2O2ROW,O3ROW,NO3ROW, &
+                           HNO3ROW,NH3ROW,NH4ROW, &
+                           DOX4ROW,DOXDROW,NOXDROW,ZCLF,ZMRATEP,ZFSNOW, &
+                           ZFRAIN,ZMLWC,ZFEVAP,CLRFR,CLRFS,ZFSUBL,ATAU, &
+                           ITRWET,ISO2,IDMS,IHPO,ZTMST,NLATJ, &
+                           NTRAC,ILG,IL1,IL2,ILEV)
+!
+!     * JUNE 2, 2013 - K.VONSALZEN. PLA VERSION OF XTCHEMIE.
+!
+      USE SDPHYS
+!
+      IMPLICIT REAL   (A-H,O-Z), &
+      INTEGER (I-N)
+!
+      REAL   XROW(ILG,ILEV,NTRAC), SFRC(ILG,ILEV,NTRAC)
+!
+      REAL   TH  (ILG,ILEV),QV  (ILG,ILEV), &
+             DSHJ(ILG,ILEV),SHJ (ILG,ILEV)
+!
+      REAL   CSZROW(ILG),PRESSG(ILG),ATAU(ILG)
+!
+!     * SPECIES PASSED IN VMR (DIMENSIONLESS).
+!
+      REAL   OHROW  (ILG,ILEV), H2O2ROW(ILG,ILEV), O3ROW  (ILG,ILEV), &
+             NO3ROW (ILG,ILEV), HNO3ROW(ILG,ILEV), NH3ROW (ILG,ILEV), &
+             NH4ROW (ILG,ILEV)
+!
+      REAL   DOX4ROW(ILG),DOXDROW(ILG),NOXDROW(ILG)
+!
+!     * ARRAYS SHARED WITH COND IN PHYSICS.
+!
+      REAL   ZCLF(ILG,ILEV),ZMRATEP(ILG,ILEV),ZFRAIN(ILG,ILEV), &
+             CLRFR(ILG,ILEV),ZFSNOW(ILG,ILEV),ZMLWC(ILG,ILEV), &
+             ZFEVAP(ILG,ILEV),CLRFS(ILG,ILEV),ZFSUBL(ILG,ILEV)
+!
+!     * CONTROL INDEX ARRAYS FOR TRACERS.
+!
+      INTEGER ITRWET(NTRAC)
+!
+!     * INTERNAL WORK ARRAYS:
+!
+!     * GENERAL WORK ARRAYS FOR XTCHEMIE5
+!
+      REAL  ,  DIMENSION(ILG,ILEV,NTRAC)  :: ZXTE, XCLD, XCLR
+      REAL  ,  DIMENSION(ILG,ILEV)  :: ZXTP10,ZXTP1C,ZHENRY,ZSO4, &
+                                       ZZOH,ZZH2O2,ZZO3,ZZO2, &
+                                       ZZNO3,AGTHPO,ZRHO0,ZRHCTOX, &
+                                       ZRHXTOC,ZDEP3D,PDCLR,PDCLD, &
+                                       TMPSCL,XAROW,XCROW,DXCDT,DXADT, &
+                                       DXDT
+      REAL  ,  DIMENSION(ILG)  :: ZA21,ZA22,ZDT,ZE3,ZFAC1,ZF_O3, &
+                                  ZH2O2M,ZSO2M,ZSO4M,ZSUMH2O2, &
+                                  ZSUMO3,ZXTP1,ZZA,ZDAYL
+      REAL  ,  DIMENSION(ILG,ILEV)  :: SGPP
+!
+!     * WORK ARRAYS USED IN OXISTR3 ONLY.
+!
+      PARAMETER (NAGE=1)
+      PARAMETER (NEQP=13)
+      LOGICAL, DIMENSION(ILG,ILEV)  ::  KCALC
+      REAL  ,  DIMENSION(ILG,ILEV,NEQP)  :: ACHPA
+      REAL  ,  DIMENSION(ILG,ILEV)  :: ROAROW,THG,AGTSO2,AGTSO4, &
+                                       AGTO3,AGTCO2,AGTHO2,AGTHNO3, &
+                                       AGTNH3,ANTSO2,ANTHO2,ANTSO4, &
+                                       AOH2O2,ARESID,WRK1,WRK2,WRK3
+      INTEGER, DIMENSION(ILG)       :: ILWCP,ICHEM
+      INTEGER, DIMENSION(NTRACP) :: IAIND
+!
+      DATA YTAU / 1800. /
+      DATA ZCTHR / .99 /
+      DATA YSMALL / 9.E-30 /
+!
+      DATA ZERO,ONE,PLARGE /0., 1., 1.E+02/
+      DATA ZFARR1,ZFARR2,ZFARR3,ZFARR4 /8.E+04, -3650., 9.7E+04, 6600./
+!=======================================================================
+!     * DEFINE FUNCTION FOR CHANGING THE UNITS
+!     * FROM MASS-MIXING RATIO TO MOLECULES PER CM**3 AND VICE VERSA
+!
+      XTOC(X,Y)=X*6.022E+20/Y
+      CTOX(X,Y)=Y/(6.022E+20*X)
+!
+!     * X = DENSITY OF AIR, Y = MOL WEIGHT IN GRAMM
+!
+      ZFARR(ZK,ZH,ZTPQ)=ZK*EXP(ZH*ZTPQ)
+!-----------------------------------------------------------------------
+!
+!     * CONSTANTS.
+!
+      PCONS2=1./(ZTMST*GRAV)
+      PQTMST=1./ZTMST
+      ZMIN=1.E-20
+      ASRSO4 = 0.9
+      ASRPHOB= 0.
+      ZK2I=2.0E-12
+      ZK2=4.0E-31
+      ZK2F=0.45
+      ZK3=1.9E-13
+      ZMOLGS=32.064
+      ZMOLGAIR=28.84
+      ZAVO=6.022E+23
+      ZNAMAIR=1.E-03*ZAVO/ZMOLGAIR
+      YSPHR=3600.
+!
+!     * DEFINE CONSTANT 2-D SLICES.
+!
+      DO 100 JK=1,ILEV
+      DO 100 IL=IL1,IL2
+        ZRHO0(IL,JK)=SHJ(IL,JK)*PRESSG(IL)/(RGAS*TH(IL,JK))
+        ZRHXTOC(IL,JK)=XTOC(ZRHO0(IL,JK),ZMOLGS)
+        ZRHCTOX(IL,JK)=CTOX(ZRHO0(IL,JK),ZMOLGS)
+  100 CONTINUE
+!
+!     * OXIDANT CONCENTRATIONS.
+!
+      DO 115 JK=1,ILEV
+      DO 115 IL=IL1,IL2
+!
+!       * Convert to molecules/cm3 from VMR
+!
+        FACTCON = ZRHO0(IL,JK)*1.E-03*ZAVO/ZMOLGAIR
+        ZZOH  (IL,JK)=OHROW  (IL,JK)*FACTCON
+        ZZH2O2(IL,JK)=H2O2ROW(IL,JK)*FACTCON
+        ZZO3  (IL,JK)=O3ROW  (IL,JK)*FACTCON
+        ZZNO3 (IL,JK)=NO3ROW (IL,JK)*FACTCON
+!
+!       * Oxygen concentration in molecules/cm3
+!
+        ZZO2 (IL,JK)=0.21*1.E-06*FACTCON
+  115 CONTINUE
+      SGPP=0.
+!
+!     * BACKGROUND AGING TIME SCALE FOR CARBONACEOUS AEROSOL.
+!
+      IF( NAGE.EQ.0 ) THEN
+        ATAU=36.*YSPHR
+      ELSE
+        ATAU=12.*YSPHR
+      ENDIF
+!-----------------------------------------------------------------
+!     * HYDROGEN PEROXIDE PRODUCTION AND INITIALIZATION.
+!
+      DO 120 JK=1,ILEV
+      DO 120 IL=IL1,IL2
+!
+!---    convert molecules/cm**3 to kg-S/kg
+!
+        AGTHPO(IL,JK) = ZZH2O2(IL,JK) * 1.E+06 * 32.06E-03 &
+                      / (6.022045E+23 * ZRHO0(IL,JK))
+  120 CONTINUE
+!
+!     * INITIAL HYDROGEN PEROXIDE MIXING RATIOS FOR CLEAR AND CLOUDY SKY.
+!
+      TMPSCL(IL1:IL2,:)=1.
+      WHERE ( ZCLF(IL1:IL2,:) < ZCTHR &
+                                   .AND. (1.-ZCLF(IL1:IL2,:)) < ZCTHR )
+        WHERE ( SFRC(IL1:IL2,:,IHPO) < -YSMALL )
+          TMPSCL(IL1:IL2,:)=-XROW(IL1:IL2,:,IHPO) &
+                             *(1.-ZCLF(IL1:IL2,:))/SFRC(IL1:IL2,:,IHPO)
+        ELSEWHERE ( SFRC(IL1:IL2,:,IHPO) > YSMALL )
+          TMPSCL(IL1:IL2,:)=XROW(IL1:IL2,:,IHPO) &
+                                  *ZCLF(IL1:IL2,:)/SFRC(IL1:IL2,:,IHPO)
+        ELSEWHERE
+          TMPSCL(IL1:IL2,:)=0.
+        ENDWHERE
+      ENDWHERE
+      TMPSCL(IL1:IL2,:)=MAX(MIN(TMPSCL(IL1:IL2,:),1.),0.)
+      SFRC(IL1:IL2,:,IHPO)=TMPSCL(IL1:IL2,:)*SFRC(IL1:IL2,:,IHPO)
+      XAROW=XROW(IL1:IL2,:,IHPO)
+      XCROW=XROW(IL1:IL2,:,IHPO)
+      WHERE ( ZCLF(IL1:IL2,:) < ZCTHR &
+                                   .AND. (1.-ZCLF(IL1:IL2,:)) < ZCTHR )
+        XAROW(IL1:IL2,:)=XAROW(IL1:IL2,:) &
+                             +SFRC(IL1:IL2,:,IHPO)/(1.-ZCLF(IL1:IL2,:))
+        XCROW(IL1:IL2,:)=XCROW(IL1:IL2,:) &
+                                  -SFRC(IL1:IL2,:,IHPO)/ZCLF(IL1:IL2,:)
+      ENDWHERE
+!
+!     * CHANGE IN CONCENTRATION IN CLOUDY AND CLEAR PORTIONS
+!     * OF THE GRID CELL BY ADJUSTING CONCENTRATIONS TOWARDS BACKGROUND
+!     * VALUES.
+!
+      DXCDT(IL1:IL2,:)=-(1./MAX(YTAU,ZTMST)) &
+                                  *(XCROW(IL1:IL2,:)-AGTHPO(IL1:IL2,:))
+      DXADT(IL1:IL2,:)=-(1./MAX(YTAU,ZTMST)) &
+                                  *(XAROW(IL1:IL2,:)-AGTHPO(IL1:IL2,:))
+      XCROW(IL1:IL2,:)=XCROW(IL1:IL2,:)+DXCDT(IL1:IL2,:)*ZTMST
+      XAROW(IL1:IL2,:)=XAROW(IL1:IL2,:)+DXADT(IL1:IL2,:)*ZTMST
+!
+!     * ALL-SKY CHANGE.
+!
+      DXDT(IL1:IL2,:)=ZCLF(IL1:IL2,:)*DXCDT(IL1:IL2,:) &
+                                 +(1.-ZCLF(IL1:IL2,:))*DXADT(IL1:IL2,:)
+      XROW(IL1:IL2,:,IHPO)=XROW(IL1:IL2,:,IHPO) &
+                                                 +DXDT(IL1:IL2,:)*ZTMST
+!
+!     * ADJUST CLEAR/CLOUDY CONCENTRATION DIFFERENCE TO ACCOUNT
+!     * FOR PRODUCTION OF H2O2 IN CLOUDY PORTION OF THE GRID CELL.
+!
+      SFRC(IL1:IL2,:,IHPO)=0.
+      WHERE ( ZCLF(IL1:IL2,:) < ZCTHR &
+                                   .AND. (1.-ZCLF(IL1:IL2,:)) < ZCTHR )
+        SFRC(IL1:IL2,:,IHPO)=ZCLF(IL1:IL2,:)*(1.-ZCLF(IL1:IL2,:)) &
+                                   *(XAROW(IL1:IL2,:)-XCROW(IL1:IL2,:))
+      ENDWHERE
+!
+      DO 200 JT=1,NTRAC
+      DO 200 JK=1,ILEV
+      DO 200 IL=IL1,IL2
+        ZXTE(IL,JK,JT)=0.
+  200 CONTINUE
+!
+      DO 212 JK=1,ILEV
+        DO 210 IL=IL1,IL2
+         ZHENRY(IL,JK)=0.
+         IF(ZCLF(IL,JK).LT.1.E-04.OR.ZMLWC(IL,JK).LT.ZMIN) THEN
+           ZMRATEP(IL,JK)=0.
+           ZMLWC(IL,JK)=0.
+         ENDIF
+  210   CONTINUE
+  212 CONTINUE
+!
+!     * PROCESSES WHICH ARE DIFERENT INSIDE AND OUTSIDE OF CLOUDS.
+!
+      DO 354 JT=1,NTRAC
+       IF(ITRWET(JT).NE.0 .AND. JT.NE.ISO2 .AND. JT.NE.IHPO &
+        .AND. (JT.LT.IAIND(1) .OR. JT.GT.IAIND(NTRACP))) THEN
+        DO 333 JK=1,ILEV
+         DO 332 IL=IL1,IL2
+!
+!          * DIAGNOSE INITIAL MIXING RATIOS FOR CLEAR AND CLOUDY SKY.
+!
+           TMPSCL(IL,JK)=1.
+           IF ( ZCLF(IL,JK) < ZCTHR .AND. (1.-ZCLF(IL,JK)) < ZCTHR &
+                                                                 ) THEN
+             IF ( SFRC(IL,JK,JT) < -YSMALL ) THEN
+               TMPSCL(IL,JK)=-XROW(IL,JK,JT) &
+                                       *(1.-ZCLF(IL,JK))/SFRC(IL,JK,JT)
+             ELSE IF ( SFRC(IL,JK,JT) > YSMALL ) THEN
+               TMPSCL(IL,JK)=XROW(IL,JK,JT) &
+                                            *ZCLF(IL,JK)/SFRC(IL,JK,JT)
+             ELSE
+               TMPSCL(IL,JK)=0.
+             ENDIF
+           ENDIF
+           TMPSCL(IL,JK)=MAX(MIN(TMPSCL(IL,JK),1.),0.)
+           SFRC(IL,JK,JT)=TMPSCL(IL,JK)*SFRC(IL,JK,JT)
+           ZXTP10(IL,JK)=XROW(IL,JK,JT)
+           ZXTP1C(IL,JK)=XROW(IL,JK,JT)
+           IF ( ZCLF(IL,JK) < ZCTHR .AND. (1.-ZCLF(IL,JK)) < ZCTHR &
+                                                                 ) THEN
+             ZXTP10(IL,JK)=ZXTP10(IL,JK) &
+                             +SFRC(IL,JK,JT)/(1.-ZCLF(IL,JK))
+             ZXTP1C(IL,JK)=ZXTP1C(IL,JK) &
+                                  -SFRC(IL,JK,JT)/ZCLF(IL,JK)
+           ENDIF
+           ZDEP3D(IL,JK)=0.
+  332    CONTINUE
+  333   CONTINUE
+!
+        IF(ITRWET(JT).EQ.1) THEN
+         DO 334 JK=1,ILEV
+         DO 334 IL=IL1,IL2
+           ZHENRY(IL,JK)=ASRSO4
+  334    CONTINUE
+        ELSE
+         DO 335 JK=1,ILEV
+         DO 335 IL=IL1,IL2
+           ZHENRY(IL,JK)=ASRPHOB
+  335    CONTINUE
+        ENDIF
+!
+        ISO4=0
+        CALL WETDEP4(ILG,IL1,IL2,ILEV,ZTMST, PCONS2, ZXTP10, &
+                     ZXTP1C,DSHJ,SHJ,PRESSG,TH,QV, ZMRATEP,ZMLWC, &
+                     ZFSNOW,ZFRAIN,ZDEP3D,ZCLF,CLRFR,ZHENRY, &
+                     CLRFS,ZFEVAP,ZFSUBL,PDCLR,PDCLD,JT,ISO4)
+        DO 336 JK=1,ILEV
+        DO 336 IL=IL1,IL2
+          ZXTP1(IL)=(1.-ZCLF(IL,JK))*ZXTP10(IL,JK)+ &
+                 ZCLF(IL,JK)*ZXTP1C(IL,JK)
+          ZXTP1(IL)=ZXTP1(IL)-ZDEP3D(IL,JK)
+          ZXTE(IL,JK,JT)=(ZXTP1(IL)-XROW(IL,JK,JT))*PQTMST
+          XCLD(IL,JK,JT)=ZXTP1C(IL,JK)-PDCLD(IL,JK)
+          XCLR(IL,JK,JT)=ZXTP10(IL,JK)-PDCLR(IL,JK)
+  336   CONTINUE
+!
+       ENDIF
+  354 CONTINUE
+!
+!     * CALCULATE THE DAY-LENGTH.
+!
+      LONSL=IL2/NLATJ
+      DO 403 JJ=1,NLATJ
+        ZVDAYL=0.
+        DO 401 II=1,LONSL
+          IL=II+(JJ-1)*LONSL
+          IF(CSZROW(IL).GT.0.) THEN
+            ZVDAYL=ZVDAYL+1.
+          ENDIF
+  401   CONTINUE
+        IF(ZVDAYL.GT.0.) ZVDAYL=REAL(LONSL)/ZVDAYL
+!
+        DO 402 II=1,LONSL
+          IL=II+(JJ-1)*LONSL
+          ZDAYL(IL)=ZVDAYL
+  402   CONTINUE
+  403 CONTINUE
+!
+      JT=ISO2
+!
+!     * DAY-TIME CHEMISTRY.
+!
+      DOX4ROW=0.
+      DOXDROW=0.
+      NOXDROW=0.
+      DO IL=IL1,IL2
+        IF(CSZROW(IL).GT.0. .AND. NAGE.EQ.1) ATAU(IL)=1.*YSPHR
+      ENDDO
+      DO 412 JK=1,ILEV
+       DO 410 IL=IL1,IL2
+        IF(CSZROW(IL).GT.0.) THEN
+         ZXTP1SO2=XROW(IL,JK,JT)+ZXTE(IL,JK,JT)*ZTMST
+         IF(ZXTP1SO2.LE.ZMIN) THEN
+           ZSO2=0.
+         ELSE
+           ZTK2=ZK2*(TH(IL,JK)/300.)**(-3.3)
+           ZM=ZRHO0(IL,JK)*ZNAMAIR
+           ZHIL=ZTK2*ZM/ZK2I
+           ZEXP=LOG10(ZHIL)
+           ZEXP=1./(1.+ZEXP*ZEXP)
+           ZTK23B=ZTK2*ZM/(1.+ZHIL)*ZK2F**ZEXP
+           ZSO2=ZXTP1SO2*ZRHXTOC(IL,JK)*ZZOH(IL,JK)*ZTK23B &
+               *ZDAYL(IL)
+           ZSO2=ZSO2*ZRHCTOX(IL,JK)
+           ZSO2=MIN(ZSO2,ZXTP1SO2*PQTMST)
+           ZXTE(IL,JK,JT)=ZXTE(IL,JK,JT)-ZSO2
+         ENDIF
+         SGPP(IL,JK)=ZSO2
+!
+         ZXTP1DMS=XROW(IL,JK,IDMS)+ ZXTE(IL,JK,IDMS)*ZTMST
+         IF(ZXTP1DMS.LE.ZMIN) THEN
+           ZDMS=0.
+         ELSE
+          T=TH(IL,JK)
+!          ZTK1=(T*EXP(-234./T)+8.46E-10*EXP(7230./T)+
+!     1         2.68E-10*EXP(7810./T))/(1.04E+11*T+88.1*EXP(7460./T))
+!
+!         * DMS+OH->SO2+MO2+CH2O (JPL 2010)
+!
+          ZTK1=1.2E-11*EXP(-280./T)
+!
+!         * DMS+OH+O2->0.75SO2+0.25MSA+MO2 (JPL 2010)
+!
+!          ZTKA=8.2E-39*EXP(5376./T)
+          ZTKA=EXP(5376./T-87.69668)
+          ZTKB=1.05E-05*EXP(3644./T)
+          ZTK2=ZTKA*ZZO2(IL,JK)/(1.0+ZTKB*0.2095)
+          ZDMS=ZXTP1DMS*ZRHXTOC(IL,JK)*ZZOH(IL,JK)*(ZTK1+ZTK2) &
+              *ZDAYL(IL)
+          ZDMS=ZDMS*ZRHCTOX(IL,JK)
+          IF ( ZDMS > ZXTP1DMS*PQTMST ) THEN
+            SCALF=ZXTP1DMS*PQTMST/ZDMS
+            ZDMS=SCALF*ZDMS
+          ENDIF
+          ZXTE(IL,JK,IDMS)=ZXTE(IL,JK,IDMS)-ZDMS
+          ZXTE(IL,JK,JT)=ZXTE(IL,JK,JT)+0.75*ZDMS
+          SGPP(IL,JK)=SGPP(IL,JK)+0.25*ZDMS
+         ENDIF
+!
+         FAC=DSHJ(IL,JK)*PRESSG(IL)/GRAV
+         DOX4ROW(IL)=DOX4ROW(IL)+FAC*ZSO2
+         DOXDROW(IL)=DOXDROW(IL)+FAC*ZDMS
+        ENDIF
+  410  CONTINUE
+  412 CONTINUE
+!
+!     * NIGHT-TIME CHEMISTRY.
+!
+      DO IL=IL1,IL2
+        IF(CSZROW(IL).LE.0. .AND. NAGE.EQ.1) ATAU(IL)=24.*YSPHR
+      ENDDO
+      DO 416 JK=1,ILEV
+       DO 414 IL=IL1,IL2
+        IF(CSZROW(IL).LE.0.) THEN
+         ZXTP1DMS=XROW(IL,JK,IDMS)+ ZXTE(IL,JK,IDMS)*ZTMST
+         IF(ZXTP1DMS.LE.ZMIN) THEN
+           ZDMS=0.
+         ELSE
+!
+!          *  DMS+NO3->SO2+HNO3+MO2+CH2O (JPL 2010)
+!
+!           ZTK3=ZK3*EXP(520./TH(IL,JK))
+           ZTK3=1.9E-13*EXP(530./TH(IL,JK))
+           ZDMS=ZXTP1DMS*ZRHXTOC(IL,JK)*ZZNO3(IL,JK)*ZTK3
+           ZDMS=ZDMS*ZRHCTOX(IL,JK)
+           ZDMS=MIN(ZDMS,ZXTP1DMS*PQTMST)
+           ZXTE(IL,JK,IDMS)=ZXTE(IL,JK,IDMS)-ZDMS
+           ZXTE(IL,JK,JT)=ZXTE(IL,JK,JT)+ZDMS
+           FAC=DSHJ(IL,JK)*PRESSG(IL)/GRAV
+           NOXDROW(IL)=NOXDROW(IL)+ZDMS*FAC
+         ENDIF
+        ENDIF
+  414  CONTINUE
+  416 CONTINUE
+!
+!     * FRACTION OF TRACERS IN CLOUDY PART OF THE GRID CELL.
+!
+      DO 422 JT=1,NTRAC
+       DO 421 JK=1,ILEV
+        DO 420 IL=IL1,IL2
+          IF ( JT.LT.IAIND(1) .OR. JT.GT.IAIND(NTRACP) ) THEN
+            XROW(IL,JK,JT)=XROW(IL,JK,JT)+ZXTE(IL,JK,JT)*ZTMST
+            XROW(IL,JK,JT)=MAX(XROW(IL,JK,JT),ZERO)
+            IF ( JT /= ISO2 .AND. JT /= IHPO ) THEN
+              IF ( ITRWET(JT).NE.0 .AND. XROW(IL,JK,JT) > ZMIN &
+                   .AND. ZCLF(IL,JK) > 1.E-02 ) THEN
+                SFRC(IL,JK,JT)=0.
+                IF ( ZCLF(IL,JK) < ZCTHR &
+                                  .AND. (1.-ZCLF(IL,JK)) < ZCTHR ) THEN
+                  SFRC(IL,JK,JT)=ZCLF(IL,JK)*(1.-ZCLF(IL,JK)) &
+                                   *(XCLR(IL,JK,JT)-XCLD(IL,JK,JT))
+                ENDIF
+              ELSE
+                SFRC(IL,JK,JT)=0.
+              ENDIF
+            ENDIF
+          ENDIF
+ 420    CONTINUE
+ 421   CONTINUE
+ 422  CONTINUE
+!
+      RETURN
+      END
+      SUBROUTINE WETDEP4(ILG,IL1,IL2,ILEV,ZTMST, PCONS2, PXTP10, &
+                         PXTP1C,DSHJ,SHJ,PRESSG,TH,QV,PMRATEP,ZMLWC, &
+                         PFSNOW,PFRAIN,PDEP3D,ZCLF,CLRFR,PHENRY, &
+                         CLRFS,PFEVAP,PFSUBL,PDCLR,PDCLD,JT,ISO4)
+!
+!     *WETDEP4* CALCULATES THE WET DEPOSITION OF TRACE GASES OR AEROSOLS
+!
+!     * FEB 18/2009 - K.VONSALZEN. NEW VERSION FOR GCM15H:
+!     *                            - ADD DIAGNOSTICS FOR IN-CLOUD AND
+!     *                              CLEAR-SKY SOURCES AND SINKS OF
+!     *                              TRACERS.
+!     * DEC 16/07 -  K. VONSALZEN. PREVIOUS VERSION WETDEP3 FOR GCM15G:
+!     *                            - BUGFIXES FOR SCAVENGING.
+!     * JUN 20/06 -  M. LAZARE.    PREVIOUS VERSION WETDEP2 FOR GCM15F:
+!     *                            - USE VARIABLE INSTEAD OF CONSTANT
+!     *                              IN INTRINSICS SUCH AS "MAX",
+!     *                              SO THAT CAN COMPILE IN 32-BIT MODE
+!     *                              WITH REAL*8.
+!
+!   P RPOSE
+!  --------- &
+!   T  CALCULATE THE WET SCAVENGING OF GASES OR AEROSOLS IN CLOUDS
+!
+!   I TERFACE
+!  ------------- &
+!   T IS ROUTINE IS CALLED FROM *XTCHEMIE*
+!   C
+!
+      USE SDPHYS
+!
+      IMPLICIT REAL   (A-H,O-Z), &
+      INTEGER (I-N)
+!
+      REAL   ZMLWC(ILG,ILEV),PXTP10(ILG,ILEV),  PXTP1C(ILG,ILEV), &
+             DSHJ(ILG,ILEV),SHJ(ILG,ILEV), PMRATEP(ILG,ILEV), &
+             PFSNOW(ILG,ILEV), TH(ILG,ILEV),PFEVAP(ILG,ILEV), &
+             ZCLF(ILG,ILEV),CLRFR(ILG,ILEV),PRESSG(ILG),QV(ILG,ILEV), &
+             PFRAIN(ILG,ILEV),CLRFS(ILG,ILEV),PFSUBL(ILG,ILEV)
+      REAL   PDEP3D(ILG,ILEV),PHENRY(ILG,ILEV),ZDEPR(ILG),ZDEPS(ILG), &
+             PDEPR(ILG,ILEV),PDEPS(ILG,ILEV),PDCLR(ILG,ILEV), &
+             PDCLD(ILG,ILEV)
+!
+      DATA ZERO,ONE /0., 1./
+!====================================================================
+!     * PHYSICAL CONSTANTS
+!
+      PQTMST=1./ZTMST
+      ZCONS1=5.2
+      ZCOLLEFF=0.1
+      ZMIN=1.E-20
+      ZEP=1.
+      VTMPC1=RGASV/RGAS-1.
+!
+      PDEPS=0.
+      PDEPR=0.
+      PDCLR=0.
+      PDCLD=0.
+      DO 100 IL=IL1,IL2
+         ZDEPR(IL)=0.
+         ZDEPS(IL)=0.
+ 100  CONTINUE
+!
+!     * MAJOR VERTICAL LOOP.
+!
+      DO 160 JK=1,ILEV
+         DO 110 IL=IL1,IL2
+          PXTP1C(IL,JK)=MAX(ZERO,PXTP1C(IL,JK))
+          PXTP10(IL,JK)=MAX(ZERO,PXTP10(IL,JK))
+  110    CONTINUE
+!
+!   2  IN-CLOUD SCAVENGING (GIORGI + CHAMEIDES)
+!
+         DO 120 IL=IL1,IL2
+          IF(PMRATEP(IL,JK).GT.ZMIN) THEN
+            ZICSCAV=PMRATEP(IL,JK)/ZMLWC(IL,JK)
+            ZICSCAV=MAX(ZERO,MIN(ONE,ZICSCAV))
+            ZEPS=ZEP*PHENRY(IL,JK)
+            ZICSCAV=ZEPS*ZICSCAV
+!
+!           NO SCAVENGING IN ICE-CLOUDS
+!
+            PDEPR(IL,JK)=PDEPR(IL,JK)+PXTP1C(IL,JK)*ZICSCAV &
+                   *ZCLF(IL,JK)
+            PDCLD(IL,JK)=PDCLD(IL,JK)+PXTP1C(IL,JK)*ZICSCAV
+!           PXTP1C(IL,JK)=PXTP1C(IL,JK)*(1.-ZICSCAV)
+          END IF
+  120    CONTINUE
+!
+!   3  BELOW CLOUD SCAVENGING FOR ICE AND WATER CLOUDS.
+!
+         DO 140 IL=IL1,IL2
+          IF(PFSNOW(IL,JK).GT.ZMIN.AND.CLRFS(IL,JK).GE.0.05) THEN
+            ZZEFF=ZCOLLEFF*3.
+            ZFTOM=1./(DSHJ(IL,JK)*PRESSG(IL)*PCONS2)
+            ZRHO0=PRESSG(IL)*SHJ(IL,JK)/(RGAS*TH(IL,JK) &
+                     *(1.+VTMPC1*QV(IL,JK)))
+            ZBCSCAV=ZCONS1*ZZEFF*(PFSNOW(IL,JK)/CLRFS(IL,JK)) &
+                   *ZFTOM*ZRHO0
+            ZBCSCAV=MAX(ZERO,MIN(ONE,ZBCSCAV))
+            PDEPS(IL,JK)=PDEPS(IL,JK)+ZBCSCAV*PXTP10(IL,JK)* &
+                         CLRFS(IL,JK)
+            IF ( ZCLF(IL,JK) < 0.99 ) THEN
+              PDCLR(IL,JK)=PDCLR(IL,JK)+ZBCSCAV*PXTP10(IL,JK) &
+                          *CLRFS(IL,JK)/(1.-ZCLF(IL,JK))
+            ENDIF
+          END IF
+  140    CONTINUE
+         DO 145 IL=IL1,IL2
+          IF(PFRAIN(IL,JK).GT.ZMIN.AND.CLRFR(IL,JK).GE.0.05) THEN
+            ZZEFF=ZCOLLEFF*3.
+            ZFTOM=1./(DSHJ(IL,JK)*PRESSG(IL)*PCONS2)
+            ZRHO0=PRESSG(IL)*SHJ(IL,JK)/(RGAS*TH(IL,JK) &
+                     *(1.+VTMPC1*QV(IL,JK)))
+            ZBCSCAV=ZCONS1*ZZEFF*(PFRAIN(IL,JK)/CLRFR(IL,JK)) &
+                   *ZFTOM*ZRHO0
+            ZBCSCAV=MAX(ZERO,MIN(ONE,ZBCSCAV))
+            PDEPR(IL,JK)=PDEPR(IL,JK)+ZBCSCAV*PXTP10(IL,JK)* &
+                         CLRFR(IL,JK)
+            IF ( ZCLF(IL,JK) < 0.99 ) THEN
+              PDCLR(IL,JK)=PDCLR(IL,JK)+ZBCSCAV*PXTP10(IL,JK) &
+                          *CLRFR(IL,JK)/(1.-ZCLF(IL,JK))
+            ENDIF
+          END IF
+  145    CONTINUE
+         DO IL=IL1,IL2
+          ZMTOF=DSHJ(IL,JK)*PRESSG(IL)*PCONS2
+          ZDEPR(IL)=ZDEPR(IL)+PDEPR(IL,JK)*ZMTOF
+          ZDEPS(IL)=ZDEPS(IL)+PDEPS(IL,JK)*ZMTOF
+         ENDDO
+!
+!   4  REEVAPORATION. ONLY COMPLETE EVAPORATION OF RRECIP IN THE
+!      CLEAR-SKY PORTION OF THE GRID CELL THAT IS AFFECTED BY RAIN)
+!      WILL CAUSE TRACERS TO BE RELEASED INTO THE ENVIRONMENT.
+!
+         DO IL=IL1,IL2
+          ZFTOM=1./(DSHJ(IL,JK)*PRESSG(IL)*PCONS2)
+          PDEPS(IL,JK)=PDEPS(IL,JK)-ZDEPS(IL)*ZFTOM*PFSUBL(IL,JK)
+          IF ( ZCLF(IL,JK) < 0.99 ) THEN
+            PDCLR(IL,JK)=PDCLR(IL,JK) &
+                        -ZDEPS(IL)*ZFTOM*PFSUBL(IL,JK)/(1.-ZCLF(IL,JK))
+          ENDIF
+          ZDEPS(IL)=ZDEPS(IL)*(1.-PFSUBL(IL,JK))
+         ENDDO
+         DO IL=IL1,IL2
+          ZFTOM=1./(DSHJ(IL,JK)*PRESSG(IL)*PCONS2)
+          PDEPR(IL,JK)=PDEPR(IL,JK)-ZDEPR(IL)*ZFTOM*PFEVAP(IL,JK)
+          IF ( ZCLF(IL,JK) < 0.99 ) THEN
+            PDCLR(IL,JK)=PDCLR(IL,JK) &
+                        -ZDEPR(IL)*ZFTOM*PFEVAP(IL,JK)/(1.-ZCLF(IL,JK))
+          ENDIF
+          ZDEPR(IL)=ZDEPR(IL)*(1.-PFEVAP(IL,JK))
+         ENDDO
+         DO IL=IL1,IL2
+           PDEP3D(IL,JK)=PDEP3D(IL,JK)+PDEPR(IL,JK)+PDEPS(IL,JK)
+           PDCLR (IL,JK)=MIN(PDCLR(IL,JK),PXTP10(IL,JK))
+           PDCLD (IL,JK)=MIN(PDCLD(IL,JK),PXTP1C(IL,JK))
+         ENDDO
+  160 CONTINUE
+!
+      RETURN
+      END
+      SUBROUTINE DRYDEPG(XROW,FLNDROW,GTROWL,GTROWI,PRESSG,DSHJ,THROW, &
+                         SHJ,SICNROW,SNOROW,ZSOI,QROW,HMFNROW, &
+                         ZFOR,DD4,ISO2,ILG,IL1,IL2,ILEV,NTRAC)
+!
+!     HIS ROUTINE CALCULATES THE  DRY DEPOSITION FLUX FOR SO2.
+!
+      USE SDPHYS
+!
+      IMPLICIT REAL   (A-H,O-Z), &
+      INTEGER (I-N)
+
+      REAL   GTROWL(ILG),GTROWI(ILG)
+      REAL   DSHJ(ILG,ILEV),PRESSG(ILG),SHJ(ILG,ILEV)
+      REAL   THROW(ILG,ILEV),SICNROW(ILG),SNOROW(ILG),QROW(ILG,ILEV)
+      REAL   XROW(ILG,ILEV,NTRAC),FLNDROW(ILG),HMFNROW(ILG)
+      REAL   ZVWC2,ZVW02,ZVWC4,ZVW04,ZSNCRI,ALFA
+      REAL   ZSOI(ILG)
+      REAL   ZFOR(ILG),DD4(ILG)
+!
+      DATA ZERO /0./
+!=====================================================================
+!     M WATER EQUIVALENT  CRITICAL SNOW HEIGHT (FROM *SURF*)
+      ZSNCRI=0.025
+!
+!     COEFFICIENTS FOR ZVDRD = FUNCTION OF SOIL MOISTURE
+!
+      ZVWC2=(0.8E-2 - 0.2E-2)/(1. - 0.9)
+      ZVW02=ZVWC2-0.8E-2
+      ZVWC4=(0.2E-2 - 0.025E-2)/(1. - 0.9)
+      ZVW04=ZVWC4-0.2E-2
+!
+!*      2.    DRY DEPOSITION.
+!             --- ----------
+      DO 205 IL=IL1,IL2
+       ZRHO0=SHJ(IL,ILEV)*PRESSG(IL)/(RGAS*THROW(IL,ILEV))
+       ZZDP=ZRHO0*ZTMST*GRAV/(DSHJ(IL,ILEV)*PRESSG(IL))
+       ZMAXVDRY=1./ZZDP
+       ZVDRD1NL=0.
+       ZVDRD1L =0.
+!
+!      * DRY DEPOSITION OF SO2, SO4.
+!
+!      - SEA(WATER OR SEAICE) -
+       IF(FLNDROW(IL).LT.1.) THEN
+!        - MELTING/NOT MELTING SEAICE-
+         IF(GTROWI(IL).GE.(T1S-0.1)) THEN
+            ZVD2ICE=0.8E-2
+            ZVD4ICE=0.2E-2
+         ELSE
+            ZVD2ICE=0.1E-2
+            ZVD4ICE=0.025E-2
+         ENDIF
+         ALFA=SICNROW(IL)
+         ZVDRD1NL=(1.-ALFA)*1.0E-2+ALFA*ZVD2ICE
+         ZVDRD1NL=MIN(MAX(ZVDRD1NL,0.),ZMAXVDRY)
+       ENDIF
+!
+!      - LAND -
+       IF(FLNDROW(IL).GT.0.) THEN
+!        - NON-FOREST AREAS -
+!        - SNOW/NO SNOW -
+         IF(SNOROW(IL).GT.ZSNCRI) THEN
+!          - MELTING/NOT MELTING SNOW -
+           IF(HMFNROW(IL).GT.0.) THEN
+             ZVD2NOF=0.8E-2
+             ZVD4NOF=0.2E-2
+           ELSE
+             ZVD2NOF=0.1E-2
+             ZVD4NOF=0.025E-2
+           ENDIF
+         ELSE
+!          - FROZEN/NOT FROZEN SOIL -
+           IF(GTROWL(IL).LE.T1S) THEN
+             ZVD2NOF=0.2E-2
+             ZVD4NOF=0.025E-2
+           ELSE
+!          - WET/DRY -
+             IF(ZSOI(IL).GE.0.99)     THEN
+               ZVD2NOF=0.8E-2
+               ZVD4NOF=0.2E-2
+             ELSE IF(ZSOI(IL).LT.0.9) THEN
+               ZVD2NOF=0.2E-2
+               ZVD4NOF=0.025E-2
+             ELSE
+               ZVD2NOF=ZVWC2*ZSOI(IL)-ZVW02
+               ZVD4NOF=ZVWC4*ZSOI(IL)-ZVW04
+             ENDIF
+           ENDIF
+         ENDIF
+         ZZFCROW=MAX(ZFOR(IL),0.)
+         ZVDRD1L=ZZFCROW*0.8E-2 &
+                        +(1.-ZZFCROW)*ZVD2NOF
+         ZVDRD1L=MIN(MAX(ZVDRD1L,0.),ZMAXVDRY)
+       ENDIF
+       ZVDRD1 =FLNDROW(IL)*ZVDRD1L + (1.-FLNDROW(IL))*ZVDRD1NL
+!
+       FAC1NL = 1.-ZVDRD1NL*ZZDP
+       FAC1L  = 1.-ZVDRD1L*ZZDP
+       FAC1   = FLNDROW(IL)*FAC1L + (1.-FLNDROW(IL))*FAC1NL
+!
+!      * SULPHATE IS DONE REGARDLESS OF "IPAM".
+!
+       XROW(IL,ILEV,ISO2)=XROW(IL,ILEV,ISO2)*FAC1
+       DD4(IL)=XROW(IL,ILEV,ISO2)*ZVDRD1*ZRHO0
+  205 CONTINUE
+!
+      RETURN
+      END
+      SUBROUTINE TRINFO(NTRACP,IAINDT,ITRWET,NTRAC)
+!-----------------------------------------------------------------------
+!     PURPOSE:
+!     --------
+!     DUMMY ROUTINE REPLACING TRACER INFORMATION FOR ATMOSPHERIC MODEL.
+!
+!     HISTORY:
+!     --------
+!     * FEB 11/2010 - K.VONSALZEN   NEW
+!
+!-----------------------------------------------------------------------
+!
+      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+!
+!     * MAXIMUM NUMBER OF AEROSOL TRACERS. MAXAERO SHOULD BE
+!     * EQUAL TO THE NUMBER OF AEROSOL TRACERS THAT ARE SPECIFIED
+!     * ACCORDING TO INPUT FILE "PARAM".
+!
+      INTEGER, PARAMETER :: MAXAERO=24
+!
+!     * NUMBER OF OTHER TRACERS IN THE MODEL.
+!
+      INTEGER, PARAMETER :: MAXOTHR=5
+!
+      CHARACTER(LEN=4) :: CHTMP
+      CHARACTER(LEN=4), DIMENSION(NTRAC) :: CHMNAM
+      INTEGER, DIMENSION(NTRAC) :: IAINDT, ITRWET
+!
+!     * COMMON BLOCK HOLDING TRACER INDICES.
+!
+      COMMON /ITRIND/ IA01,IA02,IA03,IA04,IA05
+      COMMON /ITRIND/ IA06,IA07,IA08,IA09,IA10
+      COMMON /ITRIND/ IA11,IA12,IA13,IA14,IA15
+      COMMON /ITRIND/ IA16,IA17,IA18,IA19,IA20
+      COMMON /ITRIND/ IA21,IA22,IA23,IA24,IA25
+      COMMON /ITRIND/ IA26,IA27,IA28,IA29,IA30
+      COMMON /ITRIND/ IA31,IA32,IA33,IA34,IA35
+      COMMON /ITRIND/ IA36,IA37,IA38,IA39,IA40
+      COMMON /ITRIND/ IA41,IA42,IA43,IA44,IA45
+      COMMON /ITRIND/ IA46,IA47,IA48,IA49,IA50
+      COMMON /ITRIND/ IA51,IA52,IA53,IA54,IA55
+      COMMON /ITRIND/ IA56,IA57,IA58,IA59,IA60
+      COMMON /ITRIND/ IA61,IA62,IA63,IA64,IA65
+      COMMON /ITRIND/ IA66,IA67,IA68,IA69,IA70
+      COMMON /ITRIND/ IA71,IA72,IA73,IA74,IA75
+      COMMON /ITRIND/ IA76,IA77,IA78,IA79,IA80
+      COMMON /ITRIND/ IA81,IA82,IA83,IA84,IA85
+      COMMON /ITRIND/ IA86,IA87,IA88,IA89,IA90
+      COMMON /ITRIND/ IA91,IA92,IA93,IA94,IA95
+      COMMON /ITRIND/ IA96,IA97,IA98,IA99
+      COMMON /ITRIND/ ISO2,IHPO,IGS6,IGSP,IDMS
+!
+!-----------------------------------------------------------------------
+!     * CHECK IF SUFFICIENT MEMORY IS AVAILABLE TO ACCOMMODATE TRACERS.
+!     * INCREASE NTRAC, IF NECESSARY.
+!
+      IF ( NTRAC < MAXAERO+MAXOTHR ) CALL XIT('TRINFO',-1)
+!
+!     * GIVE WARNING IN CASE THE MEMORY REQUIRED FOR TRACERS IS LESS
+!     * THAN SPECIFIED. CHANGE NTRAC ACCORDINGLY IF THIS WARNING APPEARS.
+!
+      IF ( NTRAC > MAXAERO+MAXOTHR ) CALL WRN('TRINFO',-1)
+!
+!     * ALSO MAKE SURE THAT TRACER NAMES FOR AEROSOL DON'T EXCEED 3
+!     * LETTERS.
+!
+      IF ( MAXAERO > 99 ) CALL XIT('TRINFO',-2)
+!
+!     * INITIALIZATION OF TRACER NAMES.
+!
+      DO I=1,NTRAC
+        WRITE(CHMNAM(I),'(A4)') '****'
+      ENDDO
+!
+!-----------------------------------------------------------------------
+!     * SPECIFY TRACER NAMES FOR AEROSOL.
+!
+      DO I=1,MAXAERO
+        IF ( I >= 10 ) THEN
+          WRITE(CHMNAM(I),'(1X,A1,I2)') 'A',I
+        ELSE
+          WRITE(CHMNAM(I),'(1X,A2,I1)') 'A0',I
+        ENDIF
+      ENDDO
+!
+!     * SPECIFY TRACER NAMES FOR GASES (NEEDS TO BE CONSISTENT WITH
+!     * PARAMETER MAXOTHR).
+!
+      IF ( MAXOTHR /= 5 ) CALL XIT('TRINFO',-3)
+      CHMNAM(MAXAERO+1)=' SO2'
+      CHMNAM(MAXAERO+2)=' DMS'
+      CHMNAM(MAXAERO+3)=' HPO'
+      CHMNAM(MAXAERO+4)=' GS6'
+      CHMNAM(MAXAERO+5)=' GSP'
+!
+!     * SUMMARY OF GAS TRACERS.
+!
+      WRITE(6,'(1X)')
+      WRITE(6,'(A9)')    '*** Gases'
+      WRITE(6,'(1X)')
+      WRITE(6,'(2X,A62)')                                               &
+            'Gas Index          Gas Type                             Tra&
+      cer'
+      WRITE(6,'(3X,A4,14X,A14,24X,I2)') 'ISO2','SO2           ', &
+                                        MAXAERO+1
+      WRITE(6,'(3X,A4,14X,A14,24X,I2)') 'IDMS','DMS           ', &
+                                        MAXAERO+2
+      WRITE(6,'(3X,A4,14X,A14,24X,I2)') 'IHPO','H2O2          ', &
+                                        MAXAERO+3
+      WRITE(6,'(3X,A4,14X,A14,24X,I2)') 'IGS6','H2SO4         ', &
+                                        MAXAERO+4
+      WRITE(6,'(3X,A4,14X,A14,24X,I2)') 'IGSP','SOA PRECURSORS', &
+                                        MAXAERO+5
+      WRITE(6,'(1X)')
+!
+!-----------------------------------------------------------------------
+!     * SPECIFY CORRESPONDING TRACER INDICES. MAKE SURE THAT
+!     * INDICES ARE CONSISTENT WITH SPECIFICATION OF COMMON BLOCK
+!     * AND TRACER NAMES ABOVE!
+!
+      ISO2=MAXAERO+1
+      IDMS=MAXAERO+2
+      IHPO=MAXAERO+3
+      IGS6=MAXAERO+4
+      IGSP=MAXAERO+5
+!
+!     * FLAG FOR WET DEPOSTION.
+!
+      ITRWET(ISO2)=0
+      ITRWET(IDMS)=0
+      ITRWET(IHPO)=0
+      ITRWET(IGS6)=1
+      ITRWET(IGSP)=1
+!
+!-----------------------------------------------------------------------
+!     * EXTRACT AEROSOL TRACERS FOR PLA CALCULATIONS. ALL TRACERS
+!     * WITH NAMES THAT START WITH AN "A" AND ARE FOLLOWED BY A NUMBER
+!     * ARE CONSIDERED AEROSOL TRACERS (I.E. FORMAT ' A##').
+!
+      WRITE(6,'(1X)')
+      WRITE(6,'(A12)')    '*** Aerosols'
+      WRITE(6,'(1X)')
+      WRITE(6,'(2X,A62)')                                               &
+            'Aer Index          Aer Type                             Tra&
+      cer'
+      IAINDT=-1
+      NTRACP=0
+      DO I=1,NTRAC
+        ITRWET(I)=0
+        CHTMP=CHMNAM(I)
+        IF ( I <= MAXAERO ) THEN
+          WRITE(6,'(3X,A2,A2,14X,A4,34X,I2)') 'IA',CHTMP(3:4),CHTMP,I
+        ENDIF
+        IF ( CHTMP(2:2) == 'A' &
+             .AND. (CHTMP(3:3) == '0' .OR. CHTMP(3:3) == '1' &
+               .OR. CHTMP(3:3) == '2' .OR. CHTMP(3:3) == '3' &
+               .OR. CHTMP(3:3) == '4' .OR. CHTMP(3:3) == '5' &
+               .OR. CHTMP(3:3) == '6' .OR. CHTMP(3:3) == '7' &
+               .OR. CHTMP(3:3) == '8' .OR. CHTMP(3:3) == '9') &
+             .AND. (CHTMP(4:4) == '0' .OR. CHTMP(4:4) == '1' &
+               .OR. CHTMP(4:4) == '2' .OR. CHTMP(4:4) == '3' &
+               .OR. CHTMP(4:4) == '4' .OR. CHTMP(4:4) == '5' &
+               .OR. CHTMP(4:4) == '6' .OR. CHTMP(4:4) == '7' &
+               .OR. CHTMP(4:4) == '8' .OR. CHTMP(4:4) == '9') &
+            ) THEN
+          NTRACP=NTRACP+1
+          IF ( NTRACP > NTRAC ) CALL XIT('TRINFO',-4)
+          IAINDT(NTRACP)=I
+        ENDIF
+      ENDDO
+!
+      END SUBROUTINE TRINFO

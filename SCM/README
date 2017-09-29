@@ -1,0 +1,27 @@
+Scripts
+-------
+
+run_scm_08 - this script runs the basic single column model
+run_scm_08_pam - this script runs a version of the single column model with PLA aerosol model (PAM)
+
+Source code
+-----------
+
+scm.f90 - basic SCM (used by run_scm_08)
+scm_pam.f90 - SCM with PAM (used by run_scm_08_pam)
+preproc.f90 - SCM meteorological boundary and initial conditions preprocessor
+preproc_pam.f90 - PAM boundary and initial conditions preprocessor (used by run_scm_08_pam)
+pamlib.f90 - PAM code library (used by run_scm_08_pam)
+
+Model input directories and files 
+---------------------------------
+
+PROF1F07/ - directory contains meteorological input vertical profiles, case 1
+PROF1F08/ - directory contains meteorological input vertical profiles, case 2 (default)
+
+IOLIST - input/output variables for SCM and preprocessor (used by run_scm_08)
+IOLIST_PAM - input/output variables for SCM, PAM and preprocessors (used by run_scm_08_pam)
+
+ACTDAT1 - PAM configuration data (used by run_scm_08_pam)
+COAGDAT - PAM configuration data (used by run_scm_08_pam)
+SSDAT - PAM configuration data (used by run_scm_08_pam)
