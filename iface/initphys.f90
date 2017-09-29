@@ -1,0 +1,387 @@
+      SUBROUTINE INITPHYS(XROW,SFRC,IAIND,NTRACP,ILG,IL1,IL2,ILEV, &
+                          ILEVP1,MSGP1,MSGP2,NTRAC,IMODE,ITS)
+!-----------------------------------------------------------------------
+!     PURPOSE:
+!     --------
+!     INITIALIZATION OF AEROSOL SIZE DISRIBUTION.
+!
+!     HISTORY:
+!     --------
+!     * FEB 11/2010 - K.VONSALZEN   NEW
+!
+!-----------------------------------------------------------------------
+!
+      USE SDI
+      USE SDPARM
+!
+      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!
+!     * INPUT ARRAYS.
+!
+      INTEGER, INTENT(IN), DIMENSION(NTRACP) :: IAIND
+!
+!     * OUTPUT ARRAYS.
+!
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEVP1,NTRAC) :: XROW
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV,NTRAC) :: SFRC
+!
+!     * LOCAL ARRAYS.
+!
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TRAC,TRRAT
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: RESMT,RESNT,CORMT,CORNT
+!
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PEDPHI0,PEPHIS0,PEDDN, &
+                                             PIDPHI0,PIPHIS0,PIDDN
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PEN0,PEPHI0,PEPSI,PENUM, &
+                                             PEMAS, &
+                                             PIN0,PIPHI0,PIPSI,PINUM, &
+                                             PIMAS
+      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: PIFRC
+      INTEGER, ALLOCATABLE, DIMENSION(:) :: INDH,INDV
+      CHARACTER(LEN=2) :: CFNX,CFKX,CFIS
+!
+!     * CONTROL OF PLA METHOD. SWICH FOR RECALCULATION OF VARIANCE.
+!
+      LOGICAL, PARAMETER :: KRSPSI=.FALSE.
+!
+!-----------------------------------------------------------------------
+!     * SIZE OF PLA ARRAYS.
+!
+      LEVA=ILEV
+      ILGA=IL2-IL1+1
+!
+!     * ALLOCATE MEMORY FOR WORK ARRAYS.
+!
+      ALLOCATE(RESMT(ILGA,LEVA))
+      ALLOCATE(RESNT(ILGA,LEVA))
+      ALLOCATE(CORMT(ILGA,LEVA))
+      ALLOCATE(CORNT(ILGA,LEVA))
+      ALLOCATE(TRAC (ILGA,LEVA,NTRACT))
+      ALLOCATE(TRRAT(ILGA,LEVA,NTRACT))
+      IF ( ISAEXT > 0 ) THEN
+        ALLOCATE(PEPHIS0(ILGA,LEVA,ISAEXT))
+        ALLOCATE(PEDPHI0(ILGA,LEVA,ISAEXT))
+        ALLOCATE(PEDDN  (ILGA,LEVA,ISAEXT))
+        ALLOCATE(PEN0   (ILGA,LEVA,ISAEXT))
+        ALLOCATE(PEPHI0 (ILGA,LEVA,ISAEXT))
+        ALLOCATE(PEPSI  (ILGA,LEVA,ISAEXT))
+        ALLOCATE(PENUM  (ILGA,LEVA,ISAEXT))
+        ALLOCATE(PEMAS  (ILGA,LEVA,ISAEXT))
+      ENDIF
+      IF ( ISAINT > 0 ) THEN
+        ALLOCATE(PIPHIS0(ILGA,LEVA,ISAINT))
+        ALLOCATE(PIDPHI0(ILGA,LEVA,ISAINT))
+        ALLOCATE(PIDDN  (ILGA,LEVA,ISAINT))
+        ALLOCATE(PIN0   (ILGA,LEVA,ISAINT))
+        ALLOCATE(PIPHI0 (ILGA,LEVA,ISAINT))
+        ALLOCATE(PIPSI  (ILGA,LEVA,ISAINT))
+        ALLOCATE(PINUM  (ILGA,LEVA,ISAINT))
+        ALLOCATE(PIMAS  (ILGA,LEVA,ISAINT))
+        ALLOCATE(PIFRC  (ILGA,LEVA,ISAINT,KINT))
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!     * AEROSOL SIZE INFORMATION.
+!
+      DO IS=1,ISAEXT
+        PEDPHI0(:,:,IS)=PEDPHIS(IS)
+        PEPHIS0(:,:,IS)=PEPHISS(IS)
+      ENDDO
+      DO IS=1,ISAINT
+        PIDPHI0(:,:,IS)=PIDPHIS(IS)
+        PIPHIS0(:,:,IS)=PIPHISS(IS)
+      ENDDO
+!
+!-----------------------------------------------------------------------
+!     * INPUT OF PARAMETERS FOR INITIAL SIZE DISTRIBUTIONS
+!     * (FROM INPUT FILE 'INIT').
+!
+      CALL SDINIT(NSAMPL,ISMOD)
+      NS0=1
+      IF ( IMODE == 0 ) THEN
+        NS0=2
+      ELSE IF ( IMODE == 1 ) THEN
+        NSAMPL=1
+      ELSE IF ( IMODE == 2 ) THEN
+        CONTINUE
+      ELSE IF ( IMODE == 3 ) THEN
+        CONTINUE
+      ELSE IF ( IMODE == 4 ) THEN
+        NS0=1
+        NSAMPL=LEVA
+      ELSE IF ( IMODE == 5 ) THEN
+        NS0=1
+        NSAMPL=LEVA
+      ELSE
+        CALL XIT('INITPHYS',-3)
+      ENDIF
+!
+!     * CHECK IF SUFFICIENT NUMBER OF DATA POINTS ARE AVAILABLE TO
+!     * INITALIZE CONCENTRATIONS IN MODEL.
+!
+      ILEVI=NSAMPL-NS0+1
+      IF ( IMODE == 0 ) THEN
+        IF ( ILEVI < LEVA ) CALL XIT('INITPHYS',-1)
+      ELSE IF ( IMODE == 1 ) THEN
+        IF ( LEVA /= 1 ) CALL XIT('INITPHYS',-2)
+      ELSE IF ( IMODE == 3 ) THEN
+        IF ( NS0 /= NSAMPL ) CALL XIT('INITPHYS',-3)
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!     * COPY INITIAL SIZE DISTRIBUTIONS INTO PLA ARRAYS. IT IS ASSUMED
+!     * THAT THE FIRST SIZE DISRTIBUTION (INDEX 1 IN INPUT FILE) IS
+!     * THE SIZE DISTRIBUTION AT CLOUD BASE, WHICH IS USED IF IMODE=1.
+!     * OTHERWISE, IMODE=0 MEANS THAT INDICES > 1 ARE USED TO SELECT
+!     * THE ATMOSPHERIC PROFILE, AND IMODE=2 MEANS THAT ALL INDICES
+!     * ARE USED TO INITIALIZE THE PROFILES. NS0 IS THE FIRST INDEX
+!     * TO BE SELECTED AND NSAMPL THE NUMBER OF POINTS IN THE FILE.
+!
+      ALLOCATE(INDH(NS0:NSAMPL))
+      ALLOCATE(INDV(NS0:NSAMPL))
+      INDH=1
+      INDV=INA
+      IF ( IMODE /= 3 ) THEN
+        IF ( IMODE == 4 ) THEN
+          DO IS=1,ISMAX
+            DO KX=1,KMAX
+              CEXT(2:NMAX)%TP(KX)%PN0(IS)=CEXT(1)%TP(KX)%PN0(IS)
+              CEXT(2:NMAX)%TP(KX)%PPHI0(IS)=CEXT(1)%TP(KX)%PPHI0(IS)
+              CEXT(2:NMAX)%TP(KX)%PPSI(IS)=CEXT(1)%TP(KX)%PPSI(IS)
+              CEXT(2:NMAX)%TP(KX)%NUM(IS)=CEXT(1)%TP(KX)%NUM(IS)
+              CEXT(2:NMAX)%TP(KX)%MAS(IS)=CEXT(1)%TP(KX)%MAS(IS)
+              CINT(2:NMAX)%TP(KX)%CONC(IS)=CINT(1)%TP(KX)%CONC(IS)
+              CINT(2:NMAX)%TP(KX)%MAS(IS)=CINT(1)%TP(KX)%MAS(IS)
+            ENDDO
+            CINT(2:NMAX)%PN0(IS)=CINT(1)%PN0(IS)
+            CINT(2:NMAX)%PPHI0(IS)=CINT(1)%PPHI0(IS)
+            CINT(2:NMAX)%PPSI(IS)=CINT(1)%PPSI(IS)
+            CINT(2:NMAX)%NUM(IS)=CINT(1)%NUM(IS)
+          ENDDO
+        ENDIF
+        DO NX=NS0,NSAMPL
+          INDV(NX)=LEVA-(NX-NS0)
+        ENDDO
+      ENDIF
+      IF ( KINT > 0 ) THEN
+        CALL SDCOPYI(PINUM,PIMAS,PIN0,PIPHI0,PIPSI,PIFRC, &
+                     INDH,INDV,NSAMPL,NS0,ILGA,LEVA)
+      ENDIF
+      IF ( KEXT > 0 ) THEN
+        CALL SDCOPYE(PENUM,PEMAS,PEN0,PEPHI0,PEPSI, &
+                     INDH,INDV,NSAMPL,NS0,ILGA,LEVA)
+      ENDIF
+      DEALLOCATE(INDH)
+      DEALLOCATE(INDV)
+!
+!     * DRY PARTICLE DENSITIES FOR EXTERNALLY MIXED AEROSOL TYPES.
+!
+      DO IS=1,ISAEXT
+        KX=SEXTF%ISAER(IS)%ITYP
+        PEDDN(:,:,IS)=AEXTF%TP(KX)%DENS
+      ENDDO
+!
+!     * DENSITY FOR INTERNALLY MIXED AEROSOL.
+!
+      IF ( ISAINT > 0 ) CALL SDDENS(PIDDN,PIFRC,ILGA,LEVA)
+!
+!     * CONVERT INPUT PLA PARAMETERS TO NUMBER AND MASS CONCENTRATIONS
+!     * FOR EXTERNALLY MIXED TYPES OF AEROSOLS. THIS ENSURES THAT THE
+!     * PLA VARIANCE PARAMETER IS CONSISTENT WITH THE SPECIFIED
+!     * VARIANCE. IN THE FOLLOWING, IT IS ASSUMED THAT THE INPUT IS
+!     * FOR DRY AIR MASS MIXING RATIOS.
+!
+      IF ( ISMOD == 1 ) THEN
+        IF ( ISAEXT > 0 ) &
+          CALL PLA2NM(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
+                      PEDDN,ILGA,LEVA,ISAEXT)
+        IF ( ISAINT > 0 ) &
+          CALL PLA2NM(PINUM,PIMAS,PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0, &
+                      PIDDN,ILGA,LEVA,ISAINT)
+      ENDIF
+      IF ( KRSPSI .OR. ISMOD==2 ) THEN
+!
+!       * CHECK AEROSOL NUMBER AND MASS CONCENTRATIONS AND CORRECT,
+!       * IF NECESSARY.
+!
+        IF ( ISAEXT > 0 ) THEN
+          CALL CORNMI(RESMT,RESNT,CORMT,CORNT,PENUM,PEMAS,PEDDN, &
+                      PEISMIN,PEISMAX,PEPHISS,PEDPHIS,ILGA,LEVA, &
+                      ISAEXT)
+        ENDIF
+        IF ( ISAINT > 0 ) THEN
+          CALL CORNMI(RESMT,RESNT,CORMT,CORNT,PINUM,PIMAS,PIDDN, &
+                      PIISMIN,PIISMAX,PIPHISS,PIDPHIS,ILGA,LEVA, &
+                      ISAINT)
+        ENDIF
+!
+!       * RETRIEVE BASIC PLA PARAMETERS.
+!
+        IF ( ISAEXT > 0 ) &
+             CALL NM2PLA(PEN0,PEPHI0,PEPSI,RESNT,RESMT,PENUM,PEMAS, &
+                         PEDDN,PEPHISS,PEDPHIS,PEPHIS0,PEDPHI0, &
+                         ILGA,LEVA,ISAEXT,KPEXT)
+        IF ( ISAINT > 0 ) &
+             CALL NM2PLA(PIN0,PIPHI0,PIPSI,RESNT,RESMT,PINUM,PIMAS, &
+                         PIDDN,PIPHISS,PIDPHIS,PIPHIS0,PIDPHI0, &
+                         ILGA,LEVA,ISAINT,KPINT)
+      ENDIF
+!
+!     * SET CONCENTRATIONS TO ZERO FOR UNDEFINED VALUES.
+!
+      IF ( ISAEXT > 0 ) THEN
+        WHERE ( PEN0(:,:,:) <= YSMALL )
+          PENUM(:,:,:) = 0.
+          PEMAS(:,:,:) = 0.
+        ENDWHERE
+      ENDIF
+      IF ( ISAINT > 0 ) THEN
+        WHERE ( PIN0(:,:,:) <= YSMALL )
+          PINUM(:,:,:) = 0.
+          PIMAS(:,:,:) = 0.
+        ENDWHERE
+      ENDIF
+!
+!     * WRITE MASS AND NUMBER SIZE DISTRIBUTIONS FOR ALL MODES.
+!
+      NUOUT4=33
+      OPEN(NUOUT4,FILE='OUT4X')
+      WRITE(NUOUT4,'(A5)') '&INIT'
+      WRITE(NUOUT4,'(1X)')
+      WRITE(NUOUT4,'(A8)') 'SDIMOD=2'
+      WRITE(NUOUT4,'(1X)')
+      IF ( KEXT > 0 ) THEN
+        DO NP=1,LEVA
+          IF ( NP < 10 ) THEN
+            CFNX='I1'
+          ELSE IF ( NP < 100 ) THEN
+            CFNX='I2'
+          ELSE
+            CFNX='I3'
+          ENDIF
+          DO KX=1,KEXT
+          DO IS=1,AEXTF%TP(KX)%ISEC
+            IF ( KX < 10 ) THEN
+              CFKX='I1'
+            ELSE IF ( KX < 100 ) THEN
+              CFKX='I2'
+            ELSE
+              CFKX='I3'
+            ENDIF
+            IF ( IS < 10 ) THEN
+              CFIS='I1'
+            ELSE IF ( IS < 100 ) THEN
+              CFIS='I2'
+            ELSE
+              CFIS='I3'
+            ENDIF
+            WRITE(NUOUT4, &
+               '(A5,'//CFNX//',A5,'//CFKX//',A6,'//CFIS//',A2,E15.9)') &
+               'BEXT(',NP,')%TP(',KX,')%NUM(',IS,')=',PENUM(1,NP,IS)
+            WRITE(NUOUT4, &
+               '(A5,'//CFNX//',A5,'//CFKX//',A6,'//CFIS//',A2,E15.9)') &
+               'BEXT(',NP,')%TP(',KX,')%MAS(',IS,')=',PEMAS(1,NP,IS)
+            WRITE(NUOUT4,'(1X)')
+          ENDDO
+          ENDDO
+        ENDDO
+      ENDIF
+      IF ( KINT > 0 ) THEN
+        DO NP=1,LEVA
+          IF ( NP < 10 ) THEN
+            CFNX='I1'
+          ELSE IF ( NP < 100 ) THEN
+            CFNX='I2'
+          ELSE
+            CFNX='I3'
+          ENDIF
+          DO IS=1,ISAINT
+            IF ( IS < 10 ) THEN
+              CFIS='I1'
+            ELSE IF ( IS < 100 ) THEN
+              CFIS='I2'
+            ELSE
+              CFIS='I3'
+            ENDIF
+            WRITE(NUOUT4, &
+               '(A5,'//CFNX//',A6,'//CFIS//',A2,E15.9)') &
+               'BINT(',NP,')%NUM(',IS,')=',PINUM(1,NP,IS)
+            DO KX=1,KINT
+              IF ( KX < 10 ) THEN
+                CFKX='I1'
+              ELSE IF ( KX < 100 ) THEN
+                CFKX='I2'
+              ELSE
+                CFKX='I3'
+              ENDIF
+              WRITE(NUOUT4, &
+               '(A5,'//CFNX//',A5,'//CFKX//',A6,'//CFIS//',A2,E15.9)') &
+               'BINT(',NP,')%TP(',KX,')%MAS(',IS,')=', &
+                  PIMAS(1,NP,IS)*PIFRC(1,NP,IS,KX)
+            ENDDO
+            WRITE(NUOUT4,'(1X)')
+          ENDDO
+        ENDDO
+      ENDIF
+      WRITE(NUOUT4,'(A1)') '/'
+      CLOSE(NUOUT4)
+!
+!-----------------------------------------------------------------------
+!     * COPY RESULTS INTO TRACER FIELDS.
+!
+      IF ( ISAEXT > 0 ) THEN
+        TRAC(:,:,INSEX:INFEX)=PENUM
+        TRAC(:,:,IMSEX:IMFEX)=PEMAS
+      ENDIF
+      IF ( ISAINT > 0 ) THEN
+        TRAC(:,:,INSIN:INFIN)=PINUM
+      ENDIF
+      DO IS=1,ISAINT
+      DO IST=1,SINTF%ISAER(IS)%ITYPT
+        KX=SINTF%ISAER(IS)%ITYP(IST)
+        IMLIN=SINTF%ISAER(IS)%ISM(IST)
+        TRAC(:,:,IMLIN)=PIMAS(:,:,IS)*PIFRC(:,:,IS,KX)
+      ENDDO
+      ENDDO
+      TRRAT=YNA
+!
+!     * PASS INFORMATION TO ATMOSPHERIC MODEL.
+!
+      DO NS=1,NTRACS
+        N=IAIND(NS)
+        XROW(IL1:IL2,MSGP2:ILEVP1,N)=TRAC (1:ILGA,1:LEVA,NS)
+        SFRC(IL1:IL2,MSGP1:ILEV,N)  =TRRAT(1:ILGA,1:LEVA,NS)
+      ENDDO
+!
+!-----------------------------------------------------------------------
+!     * MEMORY DEALLOCATION.
+!
+      DEALLOCATE(RESMT)
+      DEALLOCATE(RESNT)
+      DEALLOCATE(CORMT)
+      DEALLOCATE(CORNT)
+      DEALLOCATE(TRAC )
+      DEALLOCATE(TRRAT)
+      IF ( ISAEXT > 0 ) THEN
+        DEALLOCATE(PEPHIS0)
+        DEALLOCATE(PEDPHI0)
+        DEALLOCATE(PEDDN  )
+        DEALLOCATE(PEN0   )
+        DEALLOCATE(PEPHI0 )
+        DEALLOCATE(PEPSI  )
+        DEALLOCATE(PENUM  )
+        DEALLOCATE(PEMAS  )
+      ENDIF
+      IF ( ISAINT > 0 ) THEN
+        DEALLOCATE(PIPHIS0)
+        DEALLOCATE(PIDPHI0)
+        DEALLOCATE(PIDDN  )
+        DEALLOCATE(PIN0   )
+        DEALLOCATE(PIPHI0 )
+        DEALLOCATE(PIPSI  )
+        DEALLOCATE(PINUM  )
+        DEALLOCATE(PIMAS  )
+        DEALLOCATE(PIFRC  )
+      ENDIF
+!
+      END SUBROUTINE INITPHYS

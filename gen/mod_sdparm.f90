@@ -1,0 +1,248 @@
+      MODULE SDPARM
+!-----------------------------------------------------------------------
+!     PURPOSE:
+!     --------
+!     BASIC CONSTANTS AND ARRAYS FOR PLA METHOD.
+!
+!     HISTORY:
+!     --------
+!     * AUG 10/2006 - K.VONSALZEN   NEW.
+!
+!-----------------------------------------------------------------------
+!
+      USE MBNDS
+      USE FPDEF
+!
+      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      SAVE
+!
+!     * NUMERICAL AND MATHEMATICAL CONSTANTS.
+!
+      INTEGER, PARAMETER :: IFYES=1
+      INTEGER, PARAMETER :: IFNO =0
+      LOGICAL, PARAMETER :: KAVG =.FALSE.
+      REAL, PARAMETER :: YSMALL  =9.E-30
+      REAL, PARAMETER :: YSEC    =0.99
+      REAL, PARAMETER :: YSECS   =0.001
+      CHARACTER(LEN=1), PARAMETER :: CNA=' '
+!
+!     * PHYSICAL AND CHEMICAL CONSTANTS.
+!
+      REAL, PARAMETER :: ACE     =1.           ! ACCOMMODATION COEFFICIENT
+      REAL, PARAMETER :: AKB     =1.380662E-23 ! BOLTZMANN CONSTANT (J/K)
+      REAL, PARAMETER :: ARA     =1.           ! RELATIVE ACIDITY
+      REAL, PARAMETER :: ATUNE   =1.           ! TUNING FACTOR FOR NUCLEATION
+      REAL, PARAMETER :: AVO     =6.022045E+23 ! AVOGADRO CONSTANT (1/MOL)
+!
+!     * MOLECULAR WEIGHTS.
+!
+      REAL, PARAMETER :: WH2SO4  =98.073E-03   ! MOLECULAR WEIGHT OF SULPHURIC
+                                               ! ACID (KG/MOL)
+      REAL, PARAMETER :: WSO4    =96.058E-03   ! MOLECULAR WEIGHT OF SULPHATE
+      REAL, PARAMETER :: WNH3    =17.030E-03   ! MOLECULAR WEIGHT OF NH3 (KG/MOL)
+      REAL, PARAMETER :: WS      =32.060E-03   ! MOLECULAR WEIGHT OF S (KG/MOL)
+      REAL, PARAMETER :: WAMSUL  =WH2SO4+2.*WNH3
+!                                              ! MOLECULAR WEIGHT OF (NH4)2SO4
+!
+!     * DENSITIES.
+!
+      REAL, PARAMETER :: DNH2O   =1.E+03
+      REAL :: DRYDN0                           ! DENSITY OF NUCLEATION PARTICLE
+!
+!     * KEY ARRAY SIZE PARAMETERS AND OTHER NUMERICAL PARAMETERS.
+!
+      REAL :: YLARGE,YLARGES,YTINY,YNA,R0,YPI,SQRTPI,YCNST
+      REAL(R8) :: YLARGE8,YTINY8
+      LOGICAL, PARAMETER :: KPEXT=.TRUE.
+      LOGICAL, PARAMETER :: KPINT=.FALSE.
+      INTEGER :: ILARGE,INA,ISATR,IDRBM
+      INTEGER :: KEXT,KINT,ISAERT,ISAEXT,ISAEXTB,ISAINT,ISAINTB, &
+                 ISWETT,ISWEXT,ISWINT,KWEXT,KWINT,NTRACS,KEXTSO4, &
+                 KINTSO4,ISEXTSO4,ISINTSO4,ISEXTSS,ISINTSS,ISEXTNO3, &
+                 ISINTNO3,ISEXTCL,ISINTCL,ISEXTOC,ISINTOC,ISEXTBC, &
+                 ISINTBC,ISEXTMD,ISINTMD,ISO4S,ISSS,INO3S,ICLS,IOCS, &
+                 IBCS,IMDS,KEXTSS,KEXTNO3,KEXTCL,KEXTOC,KEXTBC, &
+                 KEXTMD,KINTSS,KINTNO3,KINTCL,KINTOC,KINTBC,KINTMD, &
+                 IEXKAP,IINKAP,INSEX,INFEX,IMSEX,IMFEX,INSIN,INFIN, &
+                 JGS6,JGSP,JSO2,JHPO,NGAS,NTRACT
+      DATA KEXT     / 0 /
+      DATA KINT     / 0 /
+      DATA KWEXT    / 0 /
+      DATA KWINT    / 0 /
+      DATA NTRACS   / 0 /
+      DATA KEXTSO4  / 0 /
+      DATA KINTSO4  / 0 /
+      DATA ISEXTSO4 / 0 /
+      DATA ISINTSO4 / 0 /
+      DATA ISEXTSS  / 0 /
+      DATA ISINTSS  / 0 /
+      DATA ISEXTNO3 / 0 /
+      DATA ISINTNO3 / 0 /
+      DATA ISEXTCL  / 0 /
+      DATA ISINTCL  / 0 /
+      DATA ISEXTOC  / 0 /
+      DATA ISINTOC  / 0 /
+      DATA ISEXTBC  / 0 /
+      DATA ISINTBC  / 0 /
+      DATA ISEXTMD  / 0 /
+      DATA ISINTMD  / 0 /
+      DATA ISO4S    / 0 /
+      DATA ISSS     / 0 /
+      DATA INO3S    / 0 /
+      DATA ICLS     / 0 /
+      DATA IOCS     / 0 /
+      DATA IBCS     / 0 /
+      DATA IMDS     / 0 /
+      DATA KEXTSS   / 0 /
+      DATA KEXTNO3  / 0 /
+      DATA KEXTCL   / 0 /
+      DATA KEXTOC   / 0 /
+      DATA KEXTBC   / 0 /
+      DATA KEXTMD   / 0 /
+      DATA KINTSS   / 0 /
+      DATA KINTNO3  / 0 /
+      DATA KINTCL   / 0 /
+      DATA KINTOC   / 0 /
+      DATA KINTBC   / 0 /
+      DATA KINTMD   / 0 /
+      DATA ISAERT   / 0 /
+      DATA ISAEXT   / 0 /
+      DATA ISAEXTB  / 0 /
+      DATA ISAINT   / 0 /
+      DATA ISAINTB  / 0 /
+      DATA ISWETT   / 0 /
+      DATA ISWEXT   / 0 /
+      DATA ISWINT   / 0 /
+      DATA DRYDN0   / 0 /
+      DATA IEXKAP   / 0 /
+      DATA IINKAP   / 0 /
+      DATA INSEX    / 0 /
+      DATA INFEX    / 0 /
+      DATA IMSEX    / 0 /
+      DATA IMFEX    / 0 /
+      DATA INSIN    / 0 /
+      DATA INFIN    / 0 /
+      DATA JGS6     / 0 /
+      DATA JGSP     / 0 /
+      DATA JSO2     / 0 /
+      DATA JHPO     / 0 /
+      DATA NGAS     / 0 /
+      DATA NTRACT   / 0 /
+!
+!     * DERIVED-TYPE PLA PARAMETER ARRAYS.
+!
+      REAL, ALLOCATABLE, DIMENSION(:) :: PEDPHIS,PEPHISS,PEDRYRB, &
+                                         PEDRYRC, &
+                                         PIDPHIS,PIPHISS,PIDRYRB, &
+                                         PIDRYRC
+      TYPE(BNDS), ALLOCATABLE, DIMENSION(:) :: PEDRYR,PIDRYR
+      INTEGER, ALLOCATABLE, DIMENSION(:) :: PEISMIN,PEISMAX, &
+                                            PEISMNK,PEISMXK, &
+                                            PIISMIN,PIISMAX
+      TYPE PTRANT
+        INTEGER :: IDRB
+        LOGICAL, ALLOCATABLE, DIMENSION(:) :: FLG
+        TYPE(BNDS), ALLOCATABLE, DIMENSION(:) :: PSIB,PHIB,DPHIB
+      END TYPE PTRANT
+      TYPE(PTRANT), ALLOCATABLE, DIMENSION(:) :: PEXT,PINT
+!
+!     * ARRAYS THAT LINK TRACER ARRAYS TO BASIC AEROSOL PROPERTIES
+!     * ARRAYS.
+!
+      TYPE STEXTT
+        INTEGER :: ITYP,ISI,ISM,ISN
+      END TYPE STEXTT
+      TYPE STEXT
+        TYPE(STEXTT), ALLOCATABLE, DIMENSION(:) :: ISAER,ISWET
+      END TYPE STEXT
+      TYPE(STEXT) :: SEXTF
+      TYPE STINTT
+        INTEGER :: ISI,ITYPT,ISN
+        INTEGER, ALLOCATABLE, DIMENSION(:) :: ITYP,ISM
+      END TYPE STINTT
+      TYPE STINT
+        TYPE(STINTT), ALLOCATABLE, DIMENSION(:) :: ISAER,ISWET
+      END TYPE STINT
+      TYPE(STINT) :: SINTF
+!
+!     * BASIC AEROSOL PROPERTIES ARRAYS FOR EXTERNALLY MIXED
+!     * AEROSOL TYPES.
+!
+      TYPE TEXTT
+        INTEGER :: ISEC,IDRB,NTBL
+        REAL :: RADB,RADE,DENS,MOLW,NUIO,DPST,DPSTAR,KAPPA,STICK
+        CHARACTER(LEN=70) :: NAME
+        REAL, ALLOCATABLE, DIMENSION(:) :: PSIM,DRYRC
+        LOGICAL, ALLOCATABLE, DIMENSION(:,:) :: FLG
+        TYPE(BNDS), ALLOCATABLE, DIMENSION(:) :: PHI,DRYR
+        TYPE(BNDS), ALLOCATABLE, DIMENSION(:,:) :: PSIB,PHIB,DPHIB
+      END TYPE TEXTT
+      TYPE TEXT
+        TYPE(TEXTT), ALLOCATABLE, DIMENSION(:) :: TP
+      END TYPE TEXT
+      TYPE(TEXT) :: AEXTF
+!
+!     * BASIC AEROSOL PROPERTIES ARRAYS FOR INTERNALLY MIXED
+!     * AEROSOL TYPES.
+!
+      TYPE TINTT
+        INTEGER :: ISCB,ISCE
+        REAL :: DENS,MOLW,NUIO,KAPPA
+        CHARACTER(LEN=70) :: NAME
+      END TYPE TINTT
+      TYPE TINTM
+        INTEGER :: ISEC,IDRB,NTBL
+        REAL :: RADB,RADE,DPST,DPSTAR,STICK
+        REAL, ALLOCATABLE, DIMENSION(:) :: PSIM,DRYRC
+        LOGICAL, ALLOCATABLE, DIMENSION(:,:) :: FLG
+        TYPE(BNDS), ALLOCATABLE, DIMENSION(:) :: PHI,DRYR
+        TYPE(BNDS), ALLOCATABLE, DIMENSION(:,:) :: PSIB,PHIB,DPHIB
+        TYPE(TINTT), ALLOCATABLE, DIMENSION(:) :: TP
+      END TYPE TINTM
+      TYPE(TINTM) :: AINTF
+!
+      INTEGER, ALLOCATABLE, DIMENSION(:) :: IINSO4,IEXSO4,ITSO4, &
+                                            IINSS,IEXSS,ITSS, &
+                                            IINNO3,IEXNO3,ITNO3, &
+                                            IINCL,IEXCL,ITCL, &
+                                            IINOC,IEXOC,ITOC, &
+                                            IINBC,IEXBC,ITBC, &
+                                            IINMD,IEXMD,ITMD
+!
+!     * PARAMETERS FOR COAGULATION CALCULATIONS.
+!
+      LOGICAL :: KCOAG
+      DATA KCOAG / .TRUE. /
+      TYPE TCOAG
+        INTEGER :: ISEC
+        REAL :: DPSTAR
+      END TYPE TCOAG
+      TYPE(TCOAG) :: COAGP
+      INTEGER, ALLOCATABLE, DIMENSION(:)   :: IRO0
+      INTEGER, ALLOCATABLE, DIMENSION(:,:) :: IRO,ITR,ITRM
+!
+      INTEGER :: ISFINT,ISFINTB,ISFINTM,ISFTRI,ISFTRIM
+      DATA ISFINT  / 0 /
+      DATA ISFINTB / 0 /
+      DATA ISFINTM / 0 /
+      DATA ISFTRI  / 0 /
+      DATA ISFTRIM / 0 /
+!
+      REAL, ALLOCATABLE, DIMENSION(:) :: FIDRYRC,FIDRYRB
+      REAL(R8), ALLOCATABLE, DIMENSION(:) :: FIDRYVB
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: FIPHIB0
+      TYPE(BNDS), ALLOCATABLE, DIMENSION(:) :: FIPHI,FIDRYR
+!
+!     * AEROSOL PROPERTIES ARRAYS FOR EX- AND INTERNALLY MIXED
+!     * AEROSOL TYPES FOR HYGROSCOPIC GROWTH CALCULATIONS.
+!
+      TYPE TATG
+        INTEGER :: NTSTP
+        REAL, ALLOCATABLE, DIMENSION(:) :: RADT
+      END TYPE TATG
+      TYPE TAMG
+        TYPE(TATG), ALLOCATABLE, DIMENSION(:) :: SEC
+      END TYPE TAMG
+      TYPE(TAMG) :: AEXTFG,AINTFG
+!
+      END MODULE SDPARM

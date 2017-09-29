@@ -1,0 +1,41 @@
+      MODULE SDI
+!-----------------------------------------------------------------------
+!     PURPOSE:
+!     --------
+!     ARRAYS FOR MODEL INPUT/OUTPUT OF AEROSOL SIZE DISTRIBUTION
+!     PROPERTIES (I.E. SHAPE AND CONCENTRATION).
+!
+!     HISTORY:
+!     --------
+!     * AUG 11/2006 - K.VONSALZEN   NEW.
+!
+!-----------------------------------------------------------------------
+!
+      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+!
+      INTEGER, PARAMETER :: ISMAX=20      ! MAXIMUM NUMBER OF SECTIONS
+      INTEGER, PARAMETER :: KMAX=4        ! MAXIMUM NUMBER OF AEROSOL TYPES
+      INTEGER, PARAMETER :: NMAX=100000   ! MAXIMUM NUMBER OF SEPARATE
+                                          ! INPUT SIZE DISTRIBUTIONS
+      REAL, PARAMETER :: YNAI=-9999.
+!
+      TYPE TEXTTIO
+        INTEGER :: ISEC
+        REAL, DIMENSION(ISMAX) :: PN0,PPHI0,PPSI,NUM,MAS
+      END TYPE TEXTTIO
+      TYPE TEXTIO
+        TYPE(TEXTTIO), DIMENSION(KMAX) :: TP
+      END TYPE TEXTIO
+      TYPE(TEXTIO), DIMENSION(NMAX) :: BEXT,CEXT
+      TYPE TINTTIO
+        REAL, DIMENSION(ISMAX) :: CONC,MAS
+      END TYPE TINTTIO
+      TYPE TINTIO
+        INTEGER :: ISEC
+        REAL, DIMENSION(ISMAX) :: PN0,PPHI0,PPSI,NUM
+        TYPE(TINTTIO), DIMENSION(KMAX) :: TP
+      END TYPE TINTIO
+      TYPE(TINTIO), DIMENSION(NMAX) :: BINT,CINT
+      INTEGER :: SDIMOD
+!
+      END MODULE SDI
