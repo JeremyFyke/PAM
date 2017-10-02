@@ -65,7 +65,11 @@
 !
         DO IL=1,ILGA
           IF ( PMREP(IL,L) > ZMIN ) THEN
-            ZICSCAV=PMREP(IL,L)/ZMLWC(IL,L)
+            IF (ZMLWC(IL,L) > ZMIN) THEN
+              ZICSCAV=PMREP(IL,L)/ZMLWC(IL,L)
+            ELSE
+              ZICSCAV=ZERO
+            END IF
             ZICSCAV=MAX(ZERO,MIN(ONE,ZICSCAV))
             ZEPS=ZEP*PHENRY(IL,L,IS)
             ZICSCAV=ZEPS*ZICSCAV
