@@ -64,8 +64,8 @@
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CIRC,CISC,PIWETRC
       REAL, ALLOCATABLE, DIMENSION(:,:)   :: EMCDNC
 !
-      INTEGER, PARAMETER :: NCAT=5       ! NUMBER OF DIAGNOSED CN CATEGORIES
-      REAL, DIMENSION(NCAT) :: RADC0     ! DROPLET RADIUS THRESHOLD
+      INTEGER, PARAMETER :: NCT=5       ! NUMBER OF DIAGNOSED CN CATEGORIES
+      REAL, DIMENSION(NCT) :: RADC0     ! DROPLET RADIUS THRESHOLD
       DATA RADC0 / 0., 10.E-09, 25.E-09, 50.E-09, 100.E-09 /
 !
 !-----------------------------------------------------------------------
@@ -75,7 +75,7 @@
       IF ( ISAEXT > 0 ) THEN
         ALLOCATE(PEINDS(KEXT))
         ALLOCATE(PEINDE(KEXT))
-        ALLOCATE(PERADC(ILGA,LEVA,KEXT,NCAT))
+        ALLOCATE(PERADC(ILGA,LEVA,KEXT,NCT))
         ALLOCATE(PEWETRC(ILGA,LEVA,ISAEXT))
       ENDIF
       IF ( KEXT > 0 ) THEN
@@ -87,7 +87,7 @@
         ALLOCATE(CESC(ILGA,LEVA,ISEXTB))
       ENDIF
       IF ( ISAINT > 0 ) THEN
-        ALLOCATE(PIRADC(ILGA,LEVA,NCAT))
+        ALLOCATE(PIRADC(ILGA,LEVA,NCT))
         ALLOCATE(PIWETRC(ILGA,LEVA,ISAINT))
       ENDIF
       IF ( KINT > 0 ) THEN
@@ -124,19 +124,19 @@
 !     * AEROSOL NUMBER CONCENTRATION FOR DRY DROPLET SIZE THRESHOLDS.
 !
       IF ( ISAEXT > 0 ) THEN
-        DO NC=1,NCAT
+        DO NC=1,NCT
           PERADC(:,:,:,NC)=RADC0(NC)
         ENDDO
       ENDIF
       IF ( ISAINT > 0 ) THEN
-        DO NC=1,NCAT
+        DO NC=1,NCT
           PIRADC(:,:,NC)=RADC0(NC)
         ENDDO
       ENDIF
       CALL CNDIAG (CNT,CN20,CN50,CN100,CN200,PERADC,PIRADC, &
                    PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
                    PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0, &
-                   PEINDS,PEINDE,NCAT,ILGA,LEVA)
+                   PEINDS,PEINDE,NCT,ILGA,LEVA)
       CNT   =CNT   *RHOA*1.E-06
       CN20  =CN20  *RHOA*1.E-06
       CN50  =CN50  *RHOA*1.E-06
@@ -151,7 +151,7 @@
                     PIN0,PIPHI0,PIPSI,PIFRC,PIDDN,TA,RHTA, &
                     ILGA,LEVA)
       IF ( ISAEXT > 0 ) THEN
-        DO NC=1,NCAT
+        DO NC=1,NCT
           DO KX=1,KEXT
             RADS(:,:)=PEDRYRB(PEINDS(KX))*PEWETRC(:,:,PEINDS(KX)) &
                      /PEDRYRC(PEINDS(KX))
@@ -182,7 +182,7 @@
         ENDDO
       ENDIF
       IF ( ISAINT > 0 ) THEN
-        DO NC=1,NCAT
+        DO NC=1,NCT
           RADS(:,:)=PIDRYRB(1)*PIWETRC(:,:,1)/PIDRYRC(1)
           WHERE ( RADC0(NC) < RADS(:,:) )
             PIRADC(:,:,NC)=PIDRYRB(1)
@@ -211,7 +211,7 @@
       CALL CNDIAG (CNTW,CN20W,CN50W,CN100W,CN200W,PERADC,PIRADC, &
                    PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
                    PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0, &
-                   PEINDS,PEINDE,NCAT,ILGA,LEVA)
+                   PEINDS,PEINDE,NCT,ILGA,LEVA)
       CNTW  =CNTW  *RHOA*1.E-06
       CN20W =CN20W *RHOA*1.E-06
       CN50W =CN50W *RHOA*1.E-06
