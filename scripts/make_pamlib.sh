@@ -2,7 +2,7 @@
 set -ex
 
 package=~/PLA/SVN/pam/
-output=~/PLA/SVN/pam/canam5/
+output=~/PLA/SVN/pam/canam5/PAMdev/
 
 # priority modules
 
