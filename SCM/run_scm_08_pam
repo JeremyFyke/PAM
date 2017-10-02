@@ -244,7 +244,7 @@ EOF
 
 # Compile i/o list manager
 
-#gfortran -o configlist configlist.f
+gfortran -o configlist configlist.f
 
 # Run i/o list manager
 
