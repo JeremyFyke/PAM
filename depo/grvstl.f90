@@ -71,7 +71,6 @@
 !-----------------------------------------------------------------------
 !
       USE SDPARM
-      USE FPDEF
 !
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 !
@@ -100,7 +99,6 @@
       REAL, ALLOCATABLE, DIMENSION(:,:) :: PISFN,PISFM
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PISFMS,PIMASST
       REAL, DIMENSION(ILGA,LEVA) :: AMU,AMFP,TERM1,VCFL
-      INTEGER*4 :: LENG
       LOGICAL, PARAMETER :: KSRMV=.TRUE.             ! SURFACE REMOVAL
 !
 !-----------------------------------------------------------------------
@@ -132,23 +130,14 @@
 !-----------------------------------------------------------------------
 !     * DYNAMIC VISCOSITY OF AIR.
 !
-      LENG=ILGA*LEVA
-      IF ( KDBL ) THEN
-        CALL VSQRT(TERM1,T,LENG)
-      ELSE
-        CALL VSSQRT(TERM1,T,LENG)
-      ENDIF
+      TERM1=SQRT(T)
       TERM1=TERM1*T
       AMU=145.8*1.E-8*TERM1/(T+110.4)
 !
 !     * MEAN FREE PATH (K.V. BEARD, 1976) AND CUNNINGHAM SLIP
 !     * CORRECTION FACTOR.
 !
-      IF ( KDBL ) THEN
-        CALL VSQRT(TERM1,T/293.15,LENG)
-      ELSE
-        CALL VSSQRT(TERM1,T/293.15,LENG)
-      ENDIF
+      TERM1=SQRT(T/293.15)
       AMFP=6.54E-8*(AMU/1.818E-5)*(1.013E5/P)*TERM1
 !
 !-----------------------------------------------------------------------

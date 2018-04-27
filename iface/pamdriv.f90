@@ -32,18 +32,17 @@
                          ACASROW,ACOAROW,ACBCROW,ACSSROW,ACMDROW, &
                          NTROW,N20ROW,N50ROW,N100ROW,N200ROW, &
                          WTROW,W20ROW,W50ROW,W100ROW,W200ROW,CCNROW, &
-                         CCNEROW, &
-                         CC02ROW,CC04ROW,CC08ROW,CC16ROW,RCRIROW, &
-                         SUPSROW,VOAEROW,VBCEROW,VASEROW, &
+                         CCNEROW,CC02ROW,CC04ROW,CC08ROW,CC16ROW, &
+                         RCRIROW,SUPSROW,VOAEROW,VBCEROW,VASEROW, &
                          VMDEROW,VSSEROW,VOAWROW,VBCWROW,VASWROW, &
                          VMDWROW,VSSWROW,VOADROW,VBCDROW,VASDROW, &
                          VMDDROW,VSSDROW,VOAGROW,VBCGROW,VASGROW, &
                          VMDGROW,VSSGROW,VASIROW,VAS1ROW,VAS2ROW, &
-                         VAS3ROW,HENRROW,O3FRROW,WPARROW,VCCNROW, &
-                         VCNEROW,DMACROW,DMCOROW,DNACROW,DNCOROW, &
-                         DUWDROW,DUSTROW,DUTHROW,FALLROW,FA10ROW, &
-                         FA2ROW ,FA1ROW ,USMKROW,DEFAROW,DEFCROW, &
-                         SICN_CRT,SAVERAD,ISVDUST,LEVA)
+                         VAS3ROW,HENRROW,O3FROW,H2O2FROW,WPARROW, &
+                         VCCNROW,VCNEROW,DMACROW,DMCOROW,DNACROW, &
+                         DNCOROW,DUWDROW,DUSTROW,DUTHROW,FALLROW, &
+                         FA10ROW,FA2ROW ,FA1ROW ,USMKROW,DEFAROW, &
+                         DEFCROW,SICN_CRT,SAVERAD,ISVDUST,LEVA)
 !-----------------------------------------------------------------------
 !     PURPOSE:
 !     --------
@@ -341,7 +340,10 @@
 !     VAS3ROW  IO   PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED RE-EVAPORATION OF AMMONIUM
 !                                         SULPHATE IN RAIN) (KG/M2/SEC)
 !     HENRROW  O    PLA DIAGNOSTIC ARRAY (HENRYS LAW CONSTANT FOR SULPHUR DIOXIDE)
-!     O3FRROW  O    PLA DIAGNOSTIC ARRAY (FRACTION OF OZONE OXIDATION IN IN-CLOUD OXIDATION)
+!     O3FROW   O    PLA DIAGNOSTIC ARRAY (AMMONIUM SULPHATE PRODUCTION RATE DUE TO IN-CLOUD 
+!                                         OZONE OXIDATION) (KG/KG/SEC)
+!     H2O2FROW O    PLA DIAGNOSTIC ARRAY (AMMONIUM SULPHATE PRODUCTION RATE DUE TO IN-CLOUD 
+!                                         HYDROGEN PEROXIDE OXIDATION) (KG/KG/SEC)
 !     WPARROW  O    PLA DIAGNOSTIC ARRAY (VERTICAL VELOCITY IN CLOUD UPDRAFT) (M/SEC)
 !     VCCNROW  O    PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED INSTANTANEOUS CLOUD DROPLET
 !                                         NUMBER CONCENTRATION) (/M2)
@@ -486,12 +488,13 @@
                                                 SGSPROW,CCNROW ,CCNEROW, &
                                                 CC02ROW,CC04ROW,CC08ROW, &
                                                 CC16ROW,RCRIROW,SUPSROW, &
-                                                HENRROW,O3FRROW,WPARROW, &
+                                                HENRROW,O3FROW,WPARROW, &
                                                 NTROW,N20ROW,N50ROW, &
                                                 N100ROW,N200ROW,WTROW, &
                                                 W20ROW,W50ROW,W100ROW, &
                                                 W200ROW,ACASROW,ACOAROW, &
-                                                ACBCROW,ACSSROW,ACMDROW
+                                                ACBCROW,ACSSROW,ACMDROW, &
+                                                H2O2FROW
       REAL, INTENT(INOUT), DIMENSION(ILG) :: DEPBROL
       REAL, INTENT(INOUT), DIMENSION(ILG,ISDIAG) :: DEFXROW,DEFNROW
       REAL, INTENT(INOUT), DIMENSION(ILG) :: &
@@ -599,7 +602,7 @@
       REAL, ALLOCATABLE, DIMENSION(:,:) :: SNCN,SSUN,SCND,SGSP, &
                                            CCN ,CCNE,CC02,CC04, &
                                            CC08,CC16,RCRI,SUPS, &
-                                           HENR,O3FRC
+                                           HENR,O3FRC,H2O2FRC
       REAL, ALLOCATABLE, DIMENSION(:,:) :: CNT,CN20,CN50,CN100,CN200, &
                                            CNTW,CN20W,CN50W,CN100W, &
                                            CN200W
@@ -833,6 +836,7 @@
       ALLOCATE(SUPS(ILGA,LEVA))
       ALLOCATE(HENR(ILGA,LEVA))
       ALLOCATE(O3FRC(ILGA,LEVA))
+      ALLOCATE(H2O2FRC(ILGA,LEVA))
       ALLOCATE(VRN1(ILGA))
       ALLOCATE(VRM1(ILGA))
       ALLOCATE(VRN2(ILGA))
@@ -921,7 +925,7 @@
       HMNA=HMN  (IL1:IL2,MSGP1A:ILEV)
       RHA =RHC  (IL1:IL2,MSGP1A:ILEV)
       RHTA=RHT  (IL1:IL2,MSGP1A:ILEV)
-      WCTA=WG   (IL1:IL2,MSGP1A:ILEV) &
+      WCTA=MAX(WG(IL1:IL2,MSGP1A:ILEV),0.) &
           +WSUB (IL1:IL2,MSGP1A:ILEV)
       DEALLOCATE(DSA)
 !
@@ -1130,9 +1134,9 @@
                VCND,VGSP,DEFX,DEFN,VOAE,VBCE,VASE,VMDE,VSSE,VOAW, &
                VBCW,VASW,VMDW,VSSW,VOAD,VBCD,VASD,VMDD,VSSD,VOAG, &
                VBCG,VASG,VMDG,VSSG,VASI,VAS1,VAS2,VAS3,HENR,O3FRC, &
-               VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST,DUTH,FALL, &
-               FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT,SICN_CRT,CO2, &
-               ICANA,LEVA,ILGA,KNT,ISVDUST)
+               H2O2FRC,VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST, &
+               DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT, &
+               SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST)
 !
 !-----------------------------------------------------------------------
 !     * COPY AEROSOL TRACER FIELDS.
@@ -1324,7 +1328,8 @@
         RCRIROW(IL1:IL2,MSGP1A:ILEV)=RCRI
         SUPSROW(IL1:IL2,MSGP1A:ILEV)=SUPS
         HENRROW(IL1:IL2,MSGP1A:ILEV)=HENR
-        O3FRROW(IL1:IL2,MSGP1A:ILEV)=O3FRC
+        O3FROW(IL1:IL2,MSGP1A:ILEV)=O3FRC
+        H2O2FROW(IL1:IL2,MSGP1A:ILEV)=H2O2FRC
         WPARROW(IL1:IL2,MSGP1A:ILEV)=WCTA
         VOAEROW(IL1:IL2)=VOAEROW(IL1:IL2)+VOAE*SAVERAD
         VBCEROW(IL1:IL2)=VBCEROW(IL1:IL2)+VBCE*SAVERAD
@@ -1388,7 +1393,8 @@
             RCRIROW(IL1:IL2,L)=0.
             SUPSROW(IL1:IL2,L)=0.
             HENRROW(IL1:IL2,L)=0.
-            O3FRROW(IL1:IL2,L)=0.
+            O3FROW (IL1:IL2,L)=0.
+            H2O2FROW(IL1:IL2,L)=0.
             WPARROW(IL1:IL2,L)=0.
           ENDDO
         ENDIF
@@ -1625,6 +1631,7 @@
       DEALLOCATE(SUPS)
       DEALLOCATE(HENR)
       DEALLOCATE(O3FRC)
+      DEALLOCATE(H2O2FRC)
       DEALLOCATE(VRN1)
       DEALLOCATE(VRM1)
       DEALLOCATE(VRN2)

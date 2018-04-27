@@ -37,7 +37,7 @@
 !
       REAL, PARAMETER :: YOTRD = 1./3.
       INTEGER, PARAMETER :: NPNT=20   ! NUMBER OF REFERENCE POINTS
-      INTEGER, PARAMETER :: NTPT=4    ! NUMBER OF AEROSOL SPECIES
+      INTEGER, PARAMETER :: NTPT=5    ! NUMBER OF AEROSOL SPECIES
       INTEGER, PARAMETER :: ITMAX=3   ! NUMBER OF ITERATIONS
       REAL, DIMENSION(NPNT) :: RH
       DATA RH / 0.100, 0.382, 0.541, 0.643, 0.714 &
@@ -64,18 +64,22 @@
                   , 0.       , 0.       , 1.1404024, 1.0998064     &! NH4CL
                   , 1.0654703, 1.0378653, 1.0145106, 0.9942313     &! NH4CL
                   , 0.9783312, 0.9655310, 0.9546949, 0.9459390     &! NH4CL
-                  , 0.9393936, 0.9347875, 0.9335700, 0.9362975/     ! NH4CL
+                  , 0.9393936, 0.9347875, 0.9335700, 0.9362975     &! NH4CL
+                  ,  6.2151999, 2.4391816, 1.7912617, 1.4808251    &! H2SO4
+                  , 1.2884889, 1.1546655, 1.0514783, 0.9740624     &! H2SO4
+                  , 0.9092117, 0.8567778, 0.8117985, 0.7718493     &! H2SO4
+                  , 0.7395788, 0.7125072, 0.6882302, 0.6668478     &! H2SO4
+                  , 0.6484994, 0.6313590, 0.6202098, 0.6129278 /    ! H2SO4
 !
       INTEGER, DIMENSION(ILGA,LEVA) :: ITO
       REAL, DIMENSION(ILGA,LEVA) :: RHAT,SFCTW,AK,WGT,PKAAS,PKAAN,PKAAC, &
-                                    PKASS,FGRWTH,VNOK,TERM,TERM1,TERM2, &
-                                    AKELVL,AKELVH,AKELV,VFRC,VTOT, &
+                                    PKASS,PKASA,FGRWTH,VNOK,TERM,TERM1, &
+                                    TERM2,AKELVL,AKELVH,AKELV,VFRC,VTOT, &
                                     DTOT,AVGVT,AVGGF,VOLSD,VOLSDT
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PIKAP,PEKAP
       REAL, ALLOCATABLE, DIMENSION(:) :: PIKMAX,PEKMAX
       REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: PIVFRC
       REAL(R8), DIMENSION(ILGA,LEVA) :: DBL1,DBL2,DBL3
-      INTEGER*4 :: LENG
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE MEMORY.
@@ -173,6 +177,17 @@
         ENDDO
         ENDDO
       ENDIF
+      IF ( KEXTSAC > 0 .OR. KINTSAC > 0 ) THEN
+        NTX=5
+        DO L=1,LEVA
+        DO IL=1,ILGA
+          ITOX=ITO(IL,L)
+          WGTX=WGT(IL,L)
+          PKASA(IL,L)=WGTX*PKATPI(ITOX-1,NTX) &
+                                        +(1.-WGTX)*PKATPI(ITOX,NTX)
+        ENDDO
+        ENDDO
+      ENDIF
 !
 !     * HYGROSCOPICITY OF THE AEROSOL.
 !
@@ -199,6 +214,9 @@
           ENDIF
           IF ( KX == KEXTCL ) THEN
             PEKAP(:,:,IS)=PKAAC(:,:)
+          ENDIF
+          IF ( KX == KEXTSAC ) THEN
+            PEKAP(:,:,IS)=PKASA(:,:)
           ENDIF
           PEKMAX(IS)=MAXVAL(PEKAP(:,:,IS))
         ENDDO
@@ -255,6 +273,12 @@
                                   +PIVFRC(:,:,IS,KINTCL)*PKAAC(:,:)
           ENDDO
         ENDIF
+        IF ( KINTSAC > 0 ) THEN
+          DO IS=1,ISAINT
+            PIKAP(:,:,IS)=PIKAP(:,:,IS) &
+                                  +PIVFRC(:,:,IS,KINTSAC)*PKASA(:,:)
+          ENDDO
+        ENDIF
         DO IS=1,ISAINT
           PIKMAX(IS)=MAXVAL(PIKAP(:,:,IS))
         ENDDO
@@ -262,7 +286,6 @@
 !
 !     * WET PARTICLE SIZE FOR ENSEMBLE OF TEST PARTICLES.
 !
-      LENG=ILGA*LEVA
       IF ( KEXT > 0 ) THEN
         DO IS=1,ISAEXT
           IF ( PEKMAX(IS) > YTINY ) THEN
@@ -283,25 +306,13 @@
 !             * BRACKET SOLUTION FOR KELVIN TERM.
 !
               TERM=AK*VDRY**(-YOTRD)
-              IF ( KDBL ) THEN
-                CALL VEXP(TERM1,TERM,LENG)
-              ELSE
-                CALL VSEXP(TERM1,TERM,LENG)
-              ENDIF
+              TERM1=EXP(TERM)
               AKELVH=TERM1
               TERM2=-YOTRD
               TERM=VNOK
-              IF ( KDBL ) THEN
-                CALL VPOW(TERM1,TERM,TERM2,LENG)
-              ELSE
-                CALL VSPOW(TERM1,TERM,TERM2,LENG)
-              ENDIF
+              TERM1=TERM**TERM2
               TERM=AK*TERM1
-              IF ( KDBL ) THEN
-                CALL VEXP(TERM1,TERM,LENG)
-              ELSE
-                CALL VSEXP(TERM1,TERM,LENG)
-              ENDIF
+              TERM1=EXP(TERM)
               AKELVL=TERM1
 !
 !             * INITIAL GUESS FOR KELVIN TERM AND VOLUME FRACTION
@@ -318,17 +329,9 @@
                 VTOT=VDRY*FGRWTH
                 TERM2=-YOTRD
                 TERM=VTOT
-                IF ( KDBL ) THEN
-                  CALL VPOW(TERM1,TERM,TERM2,LENG)
-                ELSE
-                  CALL VSPOW(TERM1,TERM,TERM2,LENG)
-                ENDIF
+                TERM1=TERM**TERM2
                 TERM=AK*TERM1
-                IF ( KDBL ) THEN
-                  CALL VEXP(TERM1,TERM,LENG)
-                ELSE
-                  CALL VSEXP(TERM1,TERM,LENG)
-                ENDIF
+                TERM1=EXP(TERM)
                 AKELV=TERM1
                 VFRC=PEKAP(:,:,IS)*(RHAT/AKELV)/(1.-RHAT/AKELV)
               ENDDO
@@ -343,11 +346,7 @@
               WHERE ( ABS(PEPSI(:,:,IS)-YNA) > YTINY )
                 TERM=-PEPSI(:,:,IS)*(APHI-PEPHI0(:,:,IS))**2
               ENDWHERE
-              IF ( KDBL ) THEN
-                CALL VEXP(TERM1,TERM,LENG)
-              ELSE
-                CALL VSEXP(TERM1,TERM,LENG)
-              ENDIF
+              TERM1=EXP(TERM)
               WHERE ( ABS(PEPSI(:,:,IS)-YNA) > YTINY )
                 VOLSD=VDRY*PEN0(:,:,IS)*TERM1
                 VOLSDT=VOLSDT+VOLSD
@@ -368,7 +367,7 @@
             TERM=FGRWTH
             DBL1=TERM2
             DBL2=TERM
-            CALL VPOW(DBL3,DBL2,DBL1,LENG)
+            DBL3=DBL2**DBL1
             AVGGF=DBL3
             PEWETRC(:,:,IS)=PEDRYRC(IS)*AVGGF
           ELSE
@@ -396,25 +395,13 @@
 !             * BRACKET SOLUTION FOR KELVIN TERM.
 !
               TERM=AK*VDRY**(-YOTRD)
-              IF ( KDBL ) THEN
-                CALL VEXP(TERM1,TERM,LENG)
-              ELSE
-                CALL VSEXP(TERM1,TERM,LENG)
-              ENDIF
+              TERM1=EXP(TERM)
               AKELVH=TERM1
               TERM2=-YOTRD
               TERM=VNOK
-              IF ( KDBL) THEN
-                CALL VPOW(TERM1,TERM,TERM2,LENG)
-              ELSE
-                CALL VSPOW(TERM1,TERM,TERM2,LENG)
-              ENDIF
+              TERM1=TERM**TERM2
               TERM=AK*TERM1
-              IF ( KDBL ) THEN
-                CALL VEXP(TERM1,TERM,LENG)
-              ELSE
-                CALL VSEXP(TERM1,TERM,LENG)
-              ENDIF
+              TERM1=EXP(TERM)
               AKELVL=TERM1
 !
 !             * INITIAL GUESS FOR KELVIN TERM AND VOLUME FRACTION
@@ -431,17 +418,9 @@
                 VTOT=VDRY*FGRWTH
                 TERM2=-YOTRD
                 TERM=VTOT
-                IF ( KDBL) THEN
-                  CALL VPOW(TERM1,TERM,TERM2,LENG)
-                ELSE
-                  CALL VSPOW(TERM1,TERM,TERM2,LENG)
-                ENDIF
+                TERM1=TERM**TERM2
                 TERM=AK*TERM1
-                IF ( KDBL ) THEN
-                  CALL VEXP(TERM1,TERM,LENG)
-                ELSE
-                  CALL VSEXP(TERM1,TERM,LENG)
-                ENDIF
+                TERM1=EXP(TERM)
                 AKELV=TERM1
                 VFRC=PIKAP(:,:,IS)*(RHAT/AKELV)/(1.-RHAT/AKELV)
               ENDDO
@@ -457,11 +436,7 @@
                                         .AND. PIPSI(:,:,IS) < YLARGES )
                 TERM=-PIPSI(:,:,IS)*(APHI-PIPHI0(:,:,IS))**2
               ENDWHERE
-              IF ( KDBL ) THEN
-                CALL VEXP(TERM1,TERM,LENG)
-              ELSE
-                CALL VSEXP(TERM1,TERM,LENG)
-              ENDIF
+              TERM1=EXP(TERM)
               WHERE ( ABS(PIPSI(:,:,IS)-YNA) > YTINY )
                 VOLSD=VDRY*PIN0(:,:,IS)*TERM1
                 VOLSDT=VOLSDT+VOLSD
@@ -482,7 +457,7 @@
             TERM=FGRWTH
             DBL1=TERM2
             DBL2=TERM
-            CALL VPOW(DBL3,DBL2,DBL1,LENG)
+            DBL3=DBL2**DBL1
             AVGGF=DBL3
             PIWETRC(:,:,IS)=PIDRYRC(IS)*AVGGF
           ELSE

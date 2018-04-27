@@ -25,9 +25,9 @@
                      VCND,VGSP,DEFX,DEFN,VOAE,VBCE,VASE,VMDE,VSSE,VOAW, &
                      VBCW,VASW,VMDW,VSSW,VOAD,VBCD,VASD,VMDD,VSSD,VOAG, &
                      VBCG,VASG,VMDG,VSSG,VASI,VAS1,VAS2,VAS3,HENR,O3FRC, &
-                     VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST,DUTH,FALL, &
-                     FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT,SICN_CRT,CO2, &
-                     ICANA,LEVA,ILGA,KNT,ISVDUST)
+                     H2O2FRC,VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST, &
+                     DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT, &
+                     SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST)
 !-----------------------------------------------------------------------
 !     PURPOSE:
 !     --------
@@ -35,6 +35,8 @@
 !
 !     HISTORY:
 !     --------
+!     * DEC  6/2017 - K.VONSALZEN   CONDENSATION OF SULPHURIC ACID
+!                                   ONTO SEA SALT ADDED
 !     * SEP 26/2017 - K.VONSALZEN   UPDATED FOR CANAM5
 !     * JUL  3/2015 - K.VONSALZEN   MOVE DIAGNOSTIC CALCULATIONS TO
 !     *                             PAMDI
@@ -202,7 +204,7 @@
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA)   :: SNCN,SSUN,SCND,SGSP, &
                                                    CCN,CCNE,CC02,CC04, &
                                                    CC08,CC16,RCRI,SUPS, &
-                                                   HENR,O3FRC
+                                                   HENR,O3FRC,H2O2FRC
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA)   :: CNT,CN20,CN50,CN100, &
                                                    CN200,CNTW,CN20W, &
                                                    CN50W,CN100W,CN200W
@@ -228,7 +230,7 @@
                                              SVB,SVF,SO2,H2O2,DSIVDT, &
                                              DHPDT,SO2FRC,HPFRC,SCF, &
                                              OGAS,O3FRT,RHAM,DGDTX,SOAP, &
-                                             OGPRT
+                                             OGPRT,H2O2FRT
       REAL, DIMENSION(ILGA,LEVA)          :: DERSN,DERSM,DIRSN,DIRSMN, &
                                              DIRSMS,DENNCL,DECNCL, &
                                              DINNCL,DICNCL,DECND,DICND, &
@@ -280,8 +282,6 @@
 !
       REAL, DIMENSION(ILGA)                    :: VOAT,VBCT,VAST,VMDT, &
                                                   VSST
-!
-      INTEGER*4 :: LENG
 !
 !-----------------------------------------------------------------------
 !     * SWITCHES.
@@ -849,7 +849,7 @@
 !     * SCALE CLOUD DROPLET NUMBER TO ACCOUNT FOR NON-ADIABATIC
 !     * MIXING OF CLOUD CORE WITH ENVIRONMENT ABOVE CLOUD BASE.
 !
-      ADIFAC=0.5
+      ADIFAC=1.
       CDNC=CDNC*ADIFAC
 !
 !     * GENERAL DIAGNOSTIC RESULTS, INCLUDING AEROSOL NUMBER, MASS,
@@ -878,9 +878,9 @@
                   PEMAS,PENUM,PEPHIS0,PEDPHI0,PEPSI,PEDDN,PENFRC, &
                   PEMFRC,PEWETRC,PERCI,PIMAS,PINUM,PIFRC,PIPHIS0, &
                   PIDPHI0,PIPSI,PINFRC,PIMFRC,PIWETRC,O3FRT, &
-                  PIRCI,SO2FRC,HPFRC,BCIC,TA,RHOA,DPA,SPMREP, &
-                  SZMLWC,SPFSNOW,SPFRAIN,SZCLF,SCLRFR,SCLRFS,SPFEVAP, &
-                  SPFSUBL,SO2,H2O2,XO3,XNA,XAM,CO2,DT, &
+                  H2O2FRT,PIRCI,SO2FRC,HPFRC,BCIC,TA,RHOA,DPA, &
+                  SPMREP,SZMLWC,SPFSNOW,SPFRAIN,SZCLF,SCLRFR,SCLRFS, &
+                  SPFEVAP,SPFSUBL,SO2,H2O2,XO3,XNA,XAM,CO2,DT, &
                   ZCTHR,ILGA,LEVA,IERRSD)
 !
 !     * DIAGNOSE SULPHUR IN-CLOUD PRODUCTION AND WET REMOVAL TERMS.
@@ -914,9 +914,10 @@
           HENR=PIHENR
         ENDIF
 !
-!       * FRACTION OF O3 OXIDATION.
+!       * O3 AND H2SO2 OXIDATION RATES
 !
         O3FRC=O3FRT
+        H2O2FRC=H2O2FRT
       ENDIF
 !
 !     * UPDATE AEROSOL NUMBER AND MASS.
@@ -1430,50 +1431,10 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * COAGULATION.
-!
-      IF ( ISAINT > 0 ) THEN
-        IF ( MOD(KNT,ICFRQ) == 0 .OR. .NOT.KAVG ) THEN
-          CALL COAG(PIDNDT,PIDMDT,PIDFDT,PINUM,PIMAS,PIFRC,PIN0, &
-                    PIPHI0,PIPSI,PIDDN,PIWETRC,TA,PHA,DT,ILGA,LEVA)
-        ENDIF
-        IF ( KAVG ) THEN
-          SCF=1.
-          CALL AVGTND(SCF,PIDNDT,PIDMDT,PIDFDT,PNVBIO,PSVBIO,PNCBIO, &
-                      PSCBIO,PNMBIO,PSMBIO,PINUM,PIMAS,PIFRC,DT, &
-                      KNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
-          IF ( ISAEXT > 0 ) THEN
-            PEDMDT=0.
-            PEDNDT=0.
-          ENDIF
-        ENDIF
-!
-!       * UPDATE AEROSOL NUMBER AND MASS.
-!
-        PINUM=MAX(PINUM+DT*PIDNDT,0.)
-        PIMAS=MAX(PIMAS+DT*PIDMDT,0.)
-        PIFRC=MAX(PIFRC+DT*PIDFDT,0.)
-!
-!       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
-!
-        IF ( KXTRA2 ) THEN
-          CALL NM2PARX (PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
-                        PIPSI,PIPHIS0,PIDPHI0,PIDDN,PENUM,PEMAS,PEDDN, &
-                        PINUM,PIMAS,PIFRC, &
-                        CORN,CORM,RSN1,RSM1,VRN1,VRM1, &
-                        RSN2,RSM2,VRN2,VRM2,VITRM,ILGA,LEVA)
-        ELSE
-          CALL NM2PAR (PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
-                       PIPSI,PIPHIS0,PIDPHI0,PIDDN,PENUM,PEMAS,PEDDN, &
-                       PINUM,PIMAS,PIFRC,ILGA,LEVA)
-        ENDIF
-      ENDIF
-!
-!-----------------------------------------------------------------------
 !     * GAS-TO-PARTICLE TRANSFER FOR SEA SALT. SULPHURIC ACID AND
-!     * SOA PRECURSOR GASES ARE CONDENSED AND INSTANTANEOUSLY REMOVED 
-!     * FROM THE ATMOSPHERE, ASSUMING EFFICIENT DRY DEPOSITION OF 
-!     * SEA SALT AEROSOL. IMPACTS ON CHEMICAL COMPOSITION OF SEA SALT 
+!     * SOA PRECURSOR GASES ARE CONDENSED AND INSTANTANEOUSLY REMOVED
+!     * FROM THE ATMOSPHERE, ASSUMING EFFICIENT DRY DEPOSITION OF
+!     * SEA SALT AEROSOL. IMPACTS ON CHEMICAL COMPOSITION OF SEA SALT
 !     * ARE OMITTED.
 !
       IF ( KEXTSS>0 ) THEN
@@ -1505,7 +1466,7 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * COAGULATION.
+!     * COAGULATION. ONLY INTERNALLY MIXED AEROSOL IS CONSIDERED.
 !
       IF ( ISAINT > 0 ) THEN
         IF ( MOD(KNT,ICFRQ) == 0 .OR. .NOT.KAVG ) THEN
@@ -1517,10 +1478,6 @@
           CALL AVGTND(SCF,PIDNDT,PIDMDT,PIDFDT,PNVBIO,PSVBIO,PNCBIO, &
                       PSCBIO,PNMBIO,PSMBIO,PINUM,PIMAS,PIFRC,DT, &
                       KNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
-          IF ( ISAEXT > 0 ) THEN
-            PEDMDT=0.
-            PEDNDT=0.
-          ENDIF
         ENDIF
 !
 !       * UPDATE AEROSOL NUMBER AND MASS.

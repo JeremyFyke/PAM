@@ -20,7 +20,6 @@
 !-----------------------------------------------------------------------
 !
       USE SDPARM
-      USE FPDEF
 !
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 !
@@ -31,7 +30,6 @@
       INTEGER, INTENT(IN), DIMENSION(ISEC) :: ISMIN,ISMAX
       INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: ANUM,AMASS,PHIHAT,ARG,TERM
-      INTEGER*4 :: LENG
       REAL, PARAMETER :: YSCAL=1.E+09
 !
 !-----------------------------------------------------------------------
@@ -87,13 +85,7 @@
       ENDDO
       CORN=CORN+RESN
       CORM=CORM+RESM
-      LENG=ILGA*LEVA*ISEC
-      IF ( KDBL ) THEN
-        CALL VLOG(PHIHAT,ARG,LENG)
-      ELSE
-        CALL VSLOG(PHIHAT,ARG,LENG)
-      ENDIF
-      PHIHAT=ONETHIRD*PHIHAT
+      PHIHAT=ONETHIRD*LOG(ARG)
 !
 !-----------------------------------------------------------------------
 !     * RESIDUALS.

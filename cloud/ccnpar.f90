@@ -26,7 +26,6 @@
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 !
       INTEGER, INTENT(IN) :: ILGA,LEVA
-      INTEGER*4 :: LENG
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: &
                                                CEDDNSL,CEDDNIS,CENUIO, &
                                                CEKAPPA,CEMOLW
@@ -160,12 +159,7 @@
             CETMP(:,:,IS)=0.
           ENDWHERE
         ENDDO
-        LENG=ILGA*LEVA*ISEXTB
-        IF ( KDBL ) THEN
-          CALL VSQRT(CERC,CETMP,LENG)
-        ELSE
-          CALL VSSQRT(CERC,CETMP,LENG)
-        ENDIF
+        CERC=SQRT(CETMP)
         WHERE ( CERC <= YSMALL )
           CEBK=YNA
         ENDWHERE
@@ -186,12 +180,7 @@
             CITMP(:,:,IS)=0.
           ENDWHERE
         ENDDO
-        LENG=ILGA*LEVA*ISINTB
-        IF ( KDBL ) THEN
-          CALL VSQRT(CIRC,CITMP,LENG)
-        ELSE
-          CALL VSSQRT(CIRC,CITMP,LENG)
-        ENDIF
+        CIRC=SQRT(CITMP)
         WHERE ( CIRC <= YSMALL )
           CIBK=YNA
         ENDWHERE

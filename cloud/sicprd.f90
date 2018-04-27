@@ -1,9 +1,10 @@
       SUBROUTINE SICPRD (PEDNDT,PEDMDT,PIDNDT,PIDMDT,PIDFDT, &
-                         DERSN,DERSM,DIRSMN,DIRSN,DIRSMS,PESMAS, &
-                         PERCI,PEPCI,PEMAS,PENUM,PEN0,PEPHI0, &
-                         PEPSI,PEDDN,PISMAS,PIRCI,PIPCI,PIMAS, &
-                         PINUM,PIN0,PIPHI0,PIPSI,PIDDN,PIFRC, &
-                         DT,ILGA,LEVA,IERR)
+                         DERSN,DERSM,DIRSMN,DIRSN,DIRSMS, &
+                         TEXSVI,TEXSVIP,TEXSVIA,TIMASS,TIMASSP, &
+                         TIMASSA,TIDEN,TEICRIT,TIICRIT,PESMAS, &
+                         PEMAS,PENUM,PEN0,PEPHI0,PEPSI,PEDDN, &
+                         PISMAS,PIMAS,PINUM,PIN0,PIPHI0,PIPSI, &
+                         PIDDN,PIFRC,DT,ILGA,LEVA,IERR)
 !-----------------------------------------------------------------------
 !     PURPOSE:
 !     --------
@@ -35,8 +36,11 @@
                             PINUM,PIMAS,PIN0,PIPHI0,PIPSI,PIDDN
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: PESMAS,PISMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,KEXT) :: PERCI,PEPCI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: PIRCI,PIPCI
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: TIMASS,TIMASSP,TIDEN, &
+                                                TEXSVI,TEXSVIP, &
+                                                TEXSVIA,TIMASSA
+      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,KEXT) :: TEICRIT
+      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA) :: TIICRIT
       REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: TIMN,TIFRCN
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
                                     TEN0,TEPHI0,TEPSI,TEDDN,TEFRC, &
@@ -70,18 +74,13 @@
                                              TIMS,TIRSMN, &
                                              TITM1,TITM2, &
                                              TIDRYR,TIDPHIS,TIPHISS
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: TERM1,TERM2,TERM3,TERM4, &
-                                           TEMA,TIMA,TETRUM,TITRUM
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: TERM1,TERM2,TERM3,TERM4
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: TEI0L,TEI0R
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: TII0L,TII0R
-      INTEGER, ALLOCATABLE, DIMENSION(:,:) :: TEICRIT
-      INTEGER, ALLOCATABLE, DIMENSION(:,:) :: TIICRIT
-      INTEGER*4 :: LENG
 !
 !-----------------------------------------------------------------------
 !     * INITIALIZATION.
 !
-      LENG=ILGA*LEVA
       IF ( ISAEXT > 0 ) THEN
         PEDNDT=0.
         PEDMDT=0.
@@ -143,9 +142,6 @@
         ALLOCATE(TEDPHIS(ILGA,LEVA,ISEXTSO4))
         ALLOCATE(TEPHISS(ILGA,LEVA,ISEXTSO4))
         ALLOCATE(TEDRYR (ILGA,LEVA,ISEXTSO4+1))
-        ALLOCATE(TEMA   (ILGA,LEVA))
-        ALLOCATE(TEICRIT(ILGA,LEVA))
-        ALLOCATE(TETRUM (ILGA,LEVA))
       ENDIF
       IF ( ISINTSO4 > 0 ) THEN
         ALLOCATE(TICGR1 (ILGA,LEVA,ISINTSO4))
@@ -202,9 +198,6 @@
         ALLOCATE(TIDPHIS(ILGA,LEVA,ISINTSO4))
         ALLOCATE(TIPHISS(ILGA,LEVA,ISINTSO4))
         ALLOCATE(TIDRYR (ILGA,LEVA,ISINTSO4+1))
-        ALLOCATE(TIMA   (ILGA,LEVA))
-        ALLOCATE(TIICRIT(ILGA,LEVA))
-        ALLOCATE(TITRUM (ILGA,LEVA))
       ENDIF
       ALLOCATE(TERM1(ILGA,LEVA))
       ALLOCATE(TERM2(ILGA,LEVA))
@@ -257,115 +250,6 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * OVERWRITE SECTION BOUNDARIES TO ACCOUNT FOR CRITICAL
-!     * PARTICLE RADIUS IN THE CLOUD. IN-CLOUD PROCESSING IS
-!     * ONLY CONSIDERED FOR PARTICLE RADII THAT ARE EQUAL OR GREATER
-!     * THAN THE CRITICAL RADIUS. THE NUMERICAL APPROACH IS TO FIRST FIND
-!     * THE SECTION THAT INCLUDES THE CRITICAL RADIUS. THE LOWER SECTION
-!     * BOUNDARY OF THAT SECTION IS THEN REDIFINED SO THAT IT MATCHES
-!     * THE CRITICAL SIZE. SUBSEQUENT CALCULATIONS OF IN-CLOUD PROCESSES
-!     * ARE ONLY APPLIED TO THAT AND FOLLOWING SECTIONS.
-!
-      IF ( KEXTSO4 > 0 ) THEN
-        TEICRIT=INA
-        DO IS=1,ISEXTSO4
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IF (       PEPCI(IL,L,KEXTSO4) >= TEPHISS(IL,L,IS) &
-               .AND. PEPCI(IL,L,KEXTSO4) <  TEPHISS(IL,L,IS) &
-                                            +TEDPHIS(IL,L,IS)    ) THEN
-            TEDPHIS(IL,L,IS)=MAX(TEPHISS(IL,L,IS)+TEDPHIS(IL,L,IS) &
-                                -PEPCI(IL,L,KEXTSO4),0.)
-            TEPHISS(IL,L,IS)=PEPCI(IL,L,KEXTSO4)
-            TEDRYR (IL,L,IS)=PERCI(IL,L,KEXTSO4)
-            TEICRIT(IL,L)=IS
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-      ENDIF
-      IF ( KINTSO4 > 0 ) THEN
-        TIICRIT=INA
-        DO IS=1,ISINTSO4
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IF (       PIPCI(IL,L) >= TIPHISS(IL,L,IS) &
-               .AND. PIPCI(IL,L) <  TIPHISS(IL,L,IS) &
-                                   +TIDPHIS(IL,L,IS)             ) THEN
-            TIDPHIS(IL,L,IS)=MAX(TIPHISS(IL,L,IS)+TIDPHIS(IL,L,IS) &
-                                -PIPCI(IL,L),0.)
-            TIPHISS(IL,L,IS)=PIPCI(IL,L)
-            TIDRYR (IL,L,IS)=PIRCI(IL,L)
-            TIICRIT(IL,L)=IS
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * CALCULATE NON-ACTIVATED AEROSOL CONCENTRATION FOR THE
-!     * TRUNCATED SECTION THAT CONTAINS THE CRITICAL PARTICLE SIZE.
-!
-      RMOM=3.
-      IF ( KEXTSO4 > 0 ) THEN
-        TETRUM=0.
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IS=TEICRIT(IL,L)
-          IF ( IS /= INA ) THEN
-            IF ( ABS(TEPSI(IL,L,IS)-YNA) > YTINY ) THEN
-              ATMP2=TEDDN(IL,L,IS)*YCNST*TEN0(IL,L,IS) &
-                        *SDINTB(TEPHI0(IL,L,IS),TEPSI(IL,L,IS),RMOM, &
-                                TEPHISS(IL,L,IS),TEDPHIS(IL,L,IS))
-              TETRUM(IL,L)=MAX(TEM(IL,L,IS)-ATMP2,0.)
-            ENDIF
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
-      IF ( KINTSO4 > 0 ) THEN
-        TITRUM=0.
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IS=TIICRIT(IL,L)
-          IF ( IS /= INA ) THEN
-            IF ( ABS(TIPSI(IL,L,IS)-YNA) > YTINY ) THEN
-              ATMP2=TIDDN(IL,L,IS)*YCNST*TIN0(IL,L,IS) &
-                        *SDINTB(TIPHI0(IL,L,IS),TIPSI(IL,L,IS),RMOM, &
-                                TIPHISS(IL,L,IS),TIDPHIS(IL,L,IS))
-              TITRUM(IL,L)=MAX(TIM(IL,L,IS)-ATMP2,0.)
-            ENDIF
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * ALLOW IN-CLOUD PROCESSING FOR ALL SECTIONS IF THE CRITICAL
-!     * PARTICLE SIZE IS SMALLER THAN THE LOWER BOUNDARY OF THE
-!     * PARTICLE SIZE SPECTRUM.
-!
-      IF ( KEXTSO4 > 0 ) THEN
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IS=TEICRIT(IL,L)
-          IF ( IS == INA .AND. PERCI(IL,L,KEXTSO4) < TEDRYR(IL,L,1) ) &
-             TEICRIT(IL,L)=1
-        ENDDO
-        ENDDO
-      ENDIF
-      IF ( KINTSO4 > 0 ) THEN
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IS=TIICRIT(IL,L)
-          IF ( IS == INA .AND. PIRCI(IL,L) < TIDRYR(IL,L,1) ) &
-             TIICRIT(IL,L)=1
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
 !     * GROWTH FACTOR FROM R(T)=R(T=0)*C, WITH C=CGR1+CGR2*R(T=0),
 !     * FOR DRY PARTICLE RADIUS R AND TIME T. IT IS ASSUMED THAT
 !     * THE RELATIVE INCREASE IN DRY PARTICLE RADIUS FOR EACH SECTION
@@ -378,45 +262,17 @@
       TERM4=1./3.
       IF ( ISEXTSO4 > 0 ) THEN
 !
-!       * DIAGNOSE AEROSOL VOLUME CONCENTRATION FOR PARTICLES GREATER THAN
-!       * CRITICAL SIZE.
-!
-        TEMA=0.
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          ISL=TEICRIT(IL,L)
-          IF ( ISL /= INA ) THEN
-            DO IS=ISL,ISEXTSO4
-              TEMA(IL,L)=TEMA(IL,L)+TEM(IL,L,IS)/TEDDN(IL,L,IS)
-            ENDDO
-          ENDIF
-        ENDDO
-        ENDDO
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IS=TEICRIT(IL,L)
-          IF ( IS /= INA ) THEN
-            TEMA(IL,L)=MAX(TEMA(IL,L)-TETRUM(IL,L)/TEDDN(IL,L,IS),0.)
-          ENDIF
-        ENDDO
-        ENDDO
-!
 !       * RATIO OF NEW AEROSOL VOLUME CONCENTRATION OVER ORIGINAL
 !       * CONCENTRATION FOR ACTIVATED PARTICLES AND GROWTH FACTOR
 !       * FOR FULLY ACTIVATED SIZE SECTIONS.
 !
-        TERM1=PESMAS/AEXTF%TP(KEXTSO4)%DENS
-        WHERE ( TEMA > MAX(TERM1/YLARGE,YTINY) )
-          TERM1=1.+TERM1/TEMA
+        WHERE ( TEXSVI > MAX(PESMAS/YLARGE,YTINY) )
+          TERM1=1.+PESMAS/TEXSVI
           TERM1=MIN(MAX(TERM1,1.),YLARGE)
         ELSEWHERE
           TERM1=1.
         ENDWHERE
-        IF ( KDBL ) THEN
-          CALL VPOW(TERM2,TERM1,TERM4,LENG)
-        ELSE
-          CALL VSPOW(TERM2,TERM1,TERM4,LENG)
-        ENDIF
+        TERM2=TERM1**TERM4
 !
 !       * THE SAME AS ABOVE FOR PARTIALLY ACTIVATED SIZE SECTION.
 !       * COMPUTE THE RATIO OF VOLUME CHANGE PER CURRENT VOLUME IN
@@ -427,11 +283,10 @@
         TERM1=1.
         DO L=1,LEVA
         DO IL=1,ILGA
-          ISL=TEICRIT(IL,L)
+          ISL=TEICRIT(IL,L,KEXTSO4)
           IF ( ISL /= INA ) THEN
-            TERM5=(TERM3(IL,L)-1.) &
-                   *MAX(TEM(IL,L,ISL)-TETRUM(IL,L),0.)/TEDDN(IL,L,ISL)
-            TERM6=TEM(IL,L,ISL)/TEDDN(IL,L,ISL)
+            TERM5=(TERM3(IL,L)-1.)*TEXSVIP(IL,L)
+            TERM6=TEXSVIA(IL,L)
             IF ( TERM6 > MAX(TERM5/YLARGE,YTINY) ) THEN
               TERM1(IL,L)=1.+TERM5/TERM6
             ENDIF
@@ -439,11 +294,7 @@
         ENDDO
         ENDDO
         TERM1=MIN(MAX(TERM1,1.),TERM3)
-        IF ( KDBL ) THEN
-          CALL VPOW(TERM3,TERM1,TERM4,LENG)
-        ELSE
-          CALL VSPOW(TERM3,TERM1,TERM4,LENG)
-        ENDIF
+        TERM3=TERM1**TERM4
 !
 !       * SAVE RESULTS FOR GROWTH FACTOR.
 !
@@ -451,7 +302,7 @@
         TECGR2=0.
         DO L=1,LEVA
         DO IL=1,ILGA
-          ISL=TEICRIT(IL,L)
+          ISL=TEICRIT(IL,L,KEXTSO4)
           IF ( ISL /= INA ) THEN
             TECGR1(IL,L,ISL)=MAX(TERM3(IL,L),1.)
             DO IS=ISL+1,ISEXTSO4
@@ -463,49 +314,22 @@
       ENDIF
       IF ( ISINTSO4 > 0 ) THEN
 !
-!       * DIAGNOSE AEROSOL VOLUME CONCENTRATION FOR PARTICLES GREATER THAN
-!       * CRITICAL SIZE.
-!
-        TIMA=0.
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          ISL=TIICRIT(IL,L)
-          IF ( ISL /= INA ) THEN
-            DO IS=ISL,ISINTSO4
-              TIMA(IL,L)=TIMA(IL,L)+TIM(IL,L,IS)/TIDDN(IL,L,IS)
-            ENDDO
-          ENDIF
-        ENDDO
-        ENDDO
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IS=TIICRIT(IL,L)
-          IF ( IS /= INA ) THEN
-            TIMA(IL,L)=MAX(TIMA(IL,L)-TITRUM(IL,L)/TIDDN(IL,L,IS),0.)
-          ENDIF
-        ENDDO
-        ENDDO
-!
 !       * RATIO OF NEW AEROSOL VOLUME CONCENTRATION OVER ORIGINAL
 !       * CONCENTRATION FOR ACTIVATED PARTICLES AND GROWTH FACTOR
 !       * FOR FULLY ACTIVATED SIZE SECTIONS.
 !
         TERM1=PISMAS/AINTF%TP(KINTSO4)%DENS
-        WHERE ( TIMA > MAX(TERM1/YLARGE,YTINY) )
-          TERM1=1.+TERM1/TIMA
+        WHERE ( TIMASS > MAX(TERM1*TIDEN/YLARGE,YTINY) )
+          TERM1=1.+TERM1/(TIMASS/TIDEN)
           TERM1=MIN(MAX(TERM1,1.),YLARGE)
         ELSEWHERE
           TERM1=1.
         ENDWHERE
-        IF ( KDBL ) THEN
-          CALL VPOW(TERM2,TERM1,TERM4,LENG)
-        ELSE
-          CALL VSPOW(TERM2,TERM1,TERM4,LENG)
-        ENDIF
+        TERM2=TERM1**TERM4
 !
 !       * THE SAME AS ABOVE FOR PARTIALLY ACTIVATED SIZE SECTION.
 !       * COMPUTE THE RATIO OF VOLUME CHANGE PER CURRENT VOLUME IN
-!       * PARTLY ACTIVATED SECTION (TERM1) USING THE CHANGE IN VOLUME
+!       * PARTLY ACTIVATED SECTION (TERM6) USING THE CHANGE IN VOLUME
 !       * IN THAT SECTION (TERM5).
 !
         TERM3=TERM1
@@ -514,9 +338,8 @@
         DO IL=1,ILGA
           ISL=TIICRIT(IL,L)
           IF ( ISL /= INA ) THEN
-            TERM5=(TERM3(IL,L)-1.) &
-                   *MAX(TIM(IL,L,ISL)-TITRUM(IL,L),0.)/TIDDN(IL,L,ISL)
-            TERM6=TIM(IL,L,ISL)/TIDDN(IL,L,ISL)
+            TERM5=(TERM3(IL,L)-1.)*TIMASSP(IL,L)
+            TERM6=TIMASSA(IL,L)
             IF ( TERM6 > MAX(TERM5/YLARGE,YTINY) ) THEN
               TERM1(IL,L)=1.+TERM5/TERM6
             ENDIF
@@ -524,11 +347,7 @@
         ENDDO
         ENDDO
         TERM1=MIN(MAX(TERM1,1.),TERM3)
-        IF ( KDBL ) THEN
-          CALL VPOW(TERM3,TERM1,TERM4,LENG)
-        ELSE
-          CALL VSPOW(TERM3,TERM1,TERM4,LENG)
-        ENDIF
+        TERM3=TERM1**TERM4
 !
 !       * SAVE RESULTS FOR GROWTH FACTOR.
 !
@@ -542,36 +361,6 @@
             DO IS=ISL+1,ISINTSO4
               TICGR1(IL,L,IS)=MAX(TERM2(IL,L),1.)
             ENDDO
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * RESET BOUNDARIES OF SECTION THAT CONTAINS THE CRITICAL
-!     * RADIUS TO ORIGINAL BOUNDARIES FOR SUBSEQUENT PARTICLE
-!     * GROWTH CALCULATIONS.
-!
-      IF ( KEXTSO4 > 0 ) THEN
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IS=TEICRIT(IL,L)
-          IF ( IS /= INA ) THEN
-            TEDPHIS(IL,L,IS)=PEDPHIS(IEXSO4(IS))
-            TEPHISS(IL,L,IS)=PEPHISS(IEXSO4(IS))
-            TEDRYR (IL,L,IS)=AEXTF%TP(KEXTSO4)%DRYR(IS)%VL
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
-      IF ( KINTSO4 > 0 ) THEN
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IS=TIICRIT(IL,L)
-          IF ( IS /= INA ) THEN
-            TIDPHIS(IL,L,IS)=PIDPHIS(IINSO4(IS))
-            TIPHISS(IL,L,IS)=PIPHISS(IINSO4(IS))
-            TIDRYR (IL,L,IS)=AINTF%DRYR(IINSO4(IS))%VL
           ENDIF
         ENDDO
         ENDDO
@@ -784,9 +573,6 @@
         DEALLOCATE(TEDPHIS)
         DEALLOCATE(TEPHISS)
         DEALLOCATE(TEDRYR )
-        DEALLOCATE(TEMA   )
-        DEALLOCATE(TEICRIT)
-        DEALLOCATE(TETRUM )
       ENDIF
       IF ( ISINTSO4 > 0 ) THEN
         DEALLOCATE(TICGR1 )
@@ -843,9 +629,6 @@
         DEALLOCATE(TIDPHIS)
         DEALLOCATE(TIPHISS)
         DEALLOCATE(TIDRYR )
-        DEALLOCATE(TIMA   )
-        DEALLOCATE(TIICRIT)
-        DEALLOCATE(TITRUM )
       ENDIF
       DEALLOCATE(TERM1)
       DEALLOCATE(TERM2)

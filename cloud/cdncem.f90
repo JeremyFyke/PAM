@@ -13,7 +13,6 @@
 !-----------------------------------------------------------------------
 !
       USE SDPARM
-      USE FPDEF
 !
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 !
@@ -23,7 +22,6 @@
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA)            :: EMCDNC
       REAL, DIMENSION(ILGA,LEVA)                         :: SULPH,TERM
-      INTEGER*4 :: LENG
 !
 !-----------------------------------------------------------------------
 !     * SULPHATE CONCENTRATION (MG/M**3).
@@ -54,12 +52,7 @@
 !     * CDNC CONCENTRATION (PER KG OF AIR).
 !
       TERM=0.3
-      LENG=ILGA*LEVA
-      IF ( KDBL ) THEN
-        CALL VPOW(EMCDNC,SULPH,TERM,LENG)
-      ELSE
-        CALL VSPOW(EMCDNC,SULPH,TERM,LENG)
-      ENDIF
+      EMCDNC=SULPH**TERM
       EMCDNC=EMCDNC*66.*1.E+06/RHOA
 !
       END SUBROUTINE CDNCEM

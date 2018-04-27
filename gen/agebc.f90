@@ -13,7 +13,6 @@
 !
       USE SDPARM
       USE SDCODE
-      USE FPDEF
 !
       IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
 !
@@ -31,7 +30,6 @@
                                              CIM3OC,CEM0OC,CEM3OC
       REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: CIMAF
       REAL, DIMENSION(ILGA) :: AFRC,TERM
-      INTEGER*4 :: LENG
 !
 !-----------------------------------------------------------------------
 !     * MEMORY ALLOCATION.
@@ -61,12 +59,7 @@
 !     * FRACTION OF AEROSOL CONVERTED BY AGING PER TIME STEP.
 !
       TERM=-DT/ATAUS
-      LENG=ILGA
-      IF ( KDBL ) THEN
-        CALL VEXP(AFRC,TERM,LENG)
-      ELSE
-        CALL VSEXP(AFRC,TERM,LENG)
-      ENDIF
+      AFRC=EXP(TERM)
       AFRC=MAX(1.-AFRC,YTINY)
 !
 !-----------------------------------------------------------------------

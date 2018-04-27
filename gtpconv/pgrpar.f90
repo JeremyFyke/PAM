@@ -44,7 +44,6 @@
                                          TCR1,TCR2
       REAL, DIMENSION(ILGA,LEVA) :: TERM1,TERM2,TERM3,TERM4
       INTEGER, PARAMETER :: ISKIP = -1
-      INTEGER*4 :: LENG
 !
 !-----------------------------------------------------------------------
 !     * INITIALIZATION.
@@ -90,14 +89,8 @@
         TMP2(:,:,IS)=(PHIS(:,:,ISEC)+DPHIS(:,:,ISEC))-PHIS(:,:,IS)
         TMP2(:,:,IS)=1.01*TMP2(:,:,IS)
       ENDDO
-      LENG=ILGA*LEVA*ISEC
-      IF ( KDBL ) THEN
-        CALL VEXP(TCR1,TMP1,LENG)
-        CALL VEXP(TCR2,TMP2,LENG)
-      ELSE
-        CALL VSEXP(TCR1,TMP1,LENG)
-        CALL VSEXP(TCR2,TMP2,LENG)
-      ENDIF
+      TCR1=EXP(TMP1)
+      TCR2=EXP(TMP2)
 !
 !     * CHANGE IN SIZE AT SECTION BOUNDARIES DUE TO CONDENSATION
 !     * OR CHEMICAL PRODUCTION. DIFFERENT GROWTH MODELS ARE AVAILABLE
@@ -106,7 +99,6 @@
 !     *   IMODC=2: R(T)=C*R(T=0)
 !     * WITH C=CGR1+CGR2*R(T=0)
 !
-      LENG=ILGA*LEVA
       IF ( IMODC==1 ) THEN
         DO IS=1,ISEC
           TERM1(:,:)=CGR1(:,:,IS)+CGR2(:,:,IS)*DRYR(:,:,IS  )
@@ -115,22 +107,14 @@
           TERM2(:,:)=1.+TERM2(:,:)/DRYR(:,:,IS+1)**2
           TERM1=MIN(MAX(TERM1,TCR1(:,:,IS)),TCR2(:,:,IS))
           TERM2=MIN(MAX(TERM2,TCR1(:,:,IS)),TCR2(:,:,IS))
-          IF ( KDBL ) THEN
-            CALL VLOG(TERM3,TERM1,LENG)
-          ELSE
-            CALL VSLOG(TERM3,TERM1,LENG)
-          ENDIF
+          TERM3=LOG(TERM1)
           DPHIL(:,:,IS)=TERM3(:,:)
           WHERE ( ABS(CGR2(:,:,IS)) > YTINY .AND. TERM1 > YTINY )
             TERM4=TERM2/TERM1
           ELSEWHERE
             TERM4=1.
           ENDWHERE
-          IF ( KDBL ) THEN
-            CALL VLOG(TERM3,TERM4,LENG)
-          ELSE
-            CALL VSLOG(TERM3,TERM4,LENG)
-          ENDIF
+          TERM3=LOG(TERM4)
           DPHIR(:,:,IS)=DPHIL(:,:,IS)+TERM3(:,:)
         ENDDO
       ELSE IF ( IMODC==2 ) THEN
@@ -139,22 +123,14 @@
           TERM2(:,:)=CGR1(:,:,IS)+CGR2(:,:,IS)*DRYR(:,:,IS+1)
           TERM1=MIN(MAX(TERM1,TCR1(:,:,IS)),TCR2(:,:,IS))
           TERM2=MIN(MAX(TERM2,TCR1(:,:,IS)),TCR2(:,:,IS))
-          IF ( KDBL ) THEN
-            CALL VLOG(TERM3,TERM1,LENG)
-          ELSE
-            CALL VSLOG(TERM3,TERM1,LENG)
-          ENDIF
+          TERM3=LOG(TERM1)
           DPHIL(:,:,IS)=TERM3(:,:)
           WHERE ( ABS(CGR2(:,:,IS)) > YTINY .AND. TERM1 > YTINY )
             TERM4=TERM2/TERM1
           ELSEWHERE
             TERM4=1.
           ENDWHERE
-          IF ( KDBL ) THEN
-            CALL VLOG(TERM3,TERM4,LENG)
-          ELSE
-            CALL VSLOG(TERM3,TERM4,LENG)
-          ENDIF
+          TERM3=LOG(TERM4)
           DPHIR(:,:,IS)=DPHIL(:,:,IS)+TERM3(:,:)
         ENDDO
       ELSE
@@ -220,11 +196,7 @@
          PHISR(:,:,IS)=PHIS(:,:,IS)+DPHIS(:,:,IS)
       ENDDO
       TERM1=PHIS(:,:,1)
-      IF ( KDBL ) THEN
-        CALL VEXP(TERM4,TERM1,LENG)
-      ELSE
-        CALL VSEXP(TERM4,TERM1,LENG)
-      ENDIF
+      TERM4=EXP(TERM1)
       IF ( IMODC==1 ) THEN
         DO ISI=1,ISEC
           TERM1=YNA
@@ -250,22 +222,14 @@
           ELSEWHERE
             TERM2=0.
           ENDWHERE
-          IF ( KDBL ) THEN
-            CALL VSQRT(TERM3,TERM2,LENG)
-          ELSE
-            CALL VSSQRT(TERM3,TERM2,LENG)
-          ENDIF
+          TERM3=SQRT(TERM2)
           WHERE ( ABS(TERM1-YNA) > YTINY )
             TERM3=.5*(TERM1+TERM3)/R0
           ELSEWHERE
             TERM3=1.
           ENDWHERE
           TERM3=MAX(TERM3,TERM4)
-          IF ( KDBL ) THEN
-            CALL VLOG(TERM2,TERM3,LENG)
-          ELSE
-            CALL VSLOG(TERM2,TERM3,LENG)
-          ENDIF
+          TERM2=LOG(TERM3)
           WHERE ( ABS(TERM1-YNA) > YTINY )
             PHISR(:,:,ISI)=TERM2
           ENDWHERE
@@ -312,11 +276,7 @@
           ELSEWHERE
             TERM2=0.
           ENDWHERE
-          IF ( KDBL ) THEN
-            CALL VSQRT(TERM3,TERM2,LENG)
-          ELSE
-            CALL VSSQRT(TERM3,TERM2,LENG)
-          ENDIF
+          TERM3=SQRT(TERM2)
           WHERE ( ABS(TERM1-YNA) > YTINY )
             WHERE ( ABS(CGR2(:,:,ISI)) > YTINY )
               TERM3=.5*(-CGR1(:,:,ISI)+TERM3)/(CGR2(:,:,ISI)*R0)
@@ -329,11 +289,7 @@
             TERM3=1.
           ENDWHERE
           TERM3=MAX(TERM3,TERM4)
-          IF ( KDBL ) THEN
-            CALL VLOG(TERM2,TERM3,LENG)
-          ELSE
-            CALL VSLOG(TERM2,TERM3,LENG)
-          ENDIF
+          TERM2=LOG(TERM3)
           WHERE ( ABS(TERM1-YNA) > YTINY )
             PHISR(:,:,ISI)=TERM2
           ENDWHERE

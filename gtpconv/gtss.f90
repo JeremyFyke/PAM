@@ -87,10 +87,6 @@
       REAL, ALLOCATABLE, DIMENSION(:) :: &
                                     TEDRYR,TEDRYRC
 !
-!     * NUMERICAL CONSTANTS.
-!
-      INTEGER*4 :: LENG
-!
 !-----------------------------------------------------------------------
 !     * ALLOCATE MEMORY FOR LOCAL FIELDS.
 !
@@ -155,25 +151,21 @@
 !
 !-----------------------------------------------------------------------
 !     * DIFFUSIVITY OF H2SO4, MEAN FREE PATH, AND RATE COEFFICIENTS
-!     * FOR CONDENSATION OF GASES ONTO PRE-EXISTING AEROSOL 
+!     * FOR CONDENSATION OF GASES ONTO PRE-EXISTING AEROSOL
 !     * (CNDGP, IN 1/S).
 !
-      LENG=ILGA*LEVA
-      IF ( KDBL ) THEN
-        CALL VSQRT(TERM1,T,LENG)
-      ELSE
-        CALL VSSQRT(TERM1,T,LENG)
-      ENDIF
+      TERM1=SQRT(T)
       TERM1=TERM1*T
       DFSO4 = 2.150E-09_R8*TERM1
       DBL1=1.62864E-25/T
-      CALL VSQRT(DBL2,DBL1,LENG)
+      DBL2=SQRT(DBL1)
       FRP = 3.372999311E+11_R8*DFSO4*DBL2
+      WRAT=WAMSUL/WH2SO4
       ACND=0.
       IF ( ISEXTSS > 0 ) THEN
         CALL GRWTRM(TECNDGP,TECGR1,TECGR2,TECT1,TECT2,TEN0,TEN,TEWETRC, &
                     TEDRYRC,TEDRYR,TEDDN,TEPHI0,TEPSI,TEPHIST,TEDPHIT, &
-                    FRP,DFSO4,RHOA,LEVA,ILGA,ISEXTSS)
+                    FRP,DFSO4,WRAT,RHOA,LEVA,ILGA,ISEXTSS)
         ACND=ACND+SUM(TECNDGP,DIM=3)
       ENDIF
 !
@@ -185,7 +177,7 @@
       CTMPO=OGPR/MAX(ACND,YTINY)
       PLAM=ACND
       DBL1=-PLAM*DT
-      CALL VEXP(DBL2,DBL1,LENG)
+      DBL2=EXP(DBL1)
       EXPT=DBL2
 !
 !     * TIME-INTEGRATED H2SO4 CONCENTRATION (SADTS).

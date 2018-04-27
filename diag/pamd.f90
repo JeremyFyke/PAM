@@ -1,12 +1,12 @@
-      SUBROUTINE PAMD(TRAC,TA,RHA,SSLD,RESS,VESS,MDLD,REMD,VEMD, &
+      SUBROUTINE PAMD(TRAC,TA,RHA,PHA,SSLD,RESS,VESS,MDLD,REMD,VEMD, &
                       BCLD,REBC,VEBC,OCLD,REOC,VEOC,AMLD,REAM,VEAM, &
                       FR1,FR2,SO4LDI,RESO4I,VESO4I,FR1SO4I,FR2SO4I, &
                       BCLDI,REBCI,VEBCI,FR1BCI,FR2BCI,OCLDI, &
-                      REOCI,VEOCI,FR1OCI,FR2OCI,DPA, &
-                      TNSS,TNMD,TNIA,TMSS,TMMD,TMOC,TMBC,TMSP,SNSS, &
-                      SNMD,SNIA,SMSS,SMMD,SMOC,SMBC,SMSP,SIWH,SEWH, &
-                      SDNU,SDMA,SDAC,SDCO,SSSN,SMDN,SIAN,SSSM,SMDM, &
-                      SEWM,SSUM,SOCM,SBCM,SIWM,SDVL, &
+                      REOCI,VEOCI,FR1OCI,FR2OCI,PM2P5,PM10,PM2P5D,PM10D, &
+                      DPA,CLDA,RMUA,TNSS,TNMD,TNIA,TMSS,TMMD,TMOC, &
+                      TMBC,TMSP,SNSS,SNMD,SNIA,SMSS,SMMD,SMOC,SMBC, &
+                      SMSP,SIWH,SEWH,SDNU,SDMA,SDAC,SDCO,SSSN,SMDN, &
+                      SIAN,SSSM,SMDM,SEWM,SSUM,SOCM,SBCM,SIWM,SDVL, &
                       LEVA,ILGA,IRFRC)
 !-----------------------------------------------------------------------
 !     PURPOSE:
@@ -16,6 +16,7 @@
 !
 !     HISTORY:
 !     --------
+!     * MAR 5/2018  - K.VONSALZEN   ADD PM2.5 AND PM10
 !     * JUN 10/2014 - K.VONSALZEN   UPPER BOUND ON RELATIVE HUMIDITY,
 !     *                             ADDITION OF DIAGNOSTIC CODE FOR
 !     *                             SIZE DISTRIBUTIONS FROM PAM
@@ -31,7 +32,8 @@
 !
 !     * PAM INPUT VARIABLES.
 !
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: TA,RHA,DPA
+      REAL, INTENT(IN), DIMENSION(ILGA) :: CLDA,RMUA
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: TA,RHA,DPA,PHA
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,NTRACT) :: TRAC
 !
 !     * PAM OUTPUT VARIABLES.
@@ -47,6 +49,7 @@
                                                  VEBCI,FR1BCI,FR2BCI, &
                                                  OCLDI,REOCI, &
                                                  VEOCI,FR1OCI,FR2OCI
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: PM2P5,PM10,PM2P5D,PM10D
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM) :: &
                                                    SDNU,SDMA,SDAC,SDCO, &
                                                    SSSN,SMDN,SIAN,SSSM, &
@@ -77,8 +80,11 @@
       REAL, ALLOCATABLE, DIMENSION(:,:)   :: PIRE,PIVE,PILOAD
       REAL, ALLOCATABLE, DIMENSION(:,:) :: VITRM,DIRSMN,DIRSN, &
                                            DIRSMS
-      REAL,    ALLOCATABLE, DIMENSION(:,:)     :: VVOL
-      REAL,    ALLOCATABLE, DIMENSION(:,:,:,:) :: FNUMO,FMASO
+      REAL, ALLOCATABLE, DIMENSION(:,:)     :: RHOA
+      REAL, ALLOCATABLE, DIMENSION(:,:)     :: VVOL
+      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: FNUMO,FMASO
+      REAL, ALLOCATABLE, DIMENSION(:,:,:)   :: FMASS,FMASSD
+      REAL, ALLOCATABLE, DIMENSION(:)   :: RADC
       CHARACTER(LEN=70) :: CNAME
 !
 !-----------------------------------------------------------------------
@@ -88,6 +94,7 @@
       ALLOCATE(DIRSMN(ILGA,LEVA))
       ALLOCATE(DIRSN(ILGA,LEVA))
       ALLOCATE(DIRSMS(ILGA,LEVA))
+      ALLOCATE(RHOA(ILGA,LEVA))
       IF ( ISAEXT > 0 ) THEN
         ALLOCATE(PEPHIS0(ILGA,LEVA,ISAEXT))
         ALLOCATE(PEDPHI0(ILGA,LEVA,ISAEXT))
@@ -197,6 +204,7 @@
         ENDDO
       ENDDO
       ENDDO
+      RHOA=PHA/(RGAS*TA)
 !
 !-----------------------------------------------------------------------
 !     * DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
@@ -360,14 +368,53 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
+!       * PM2.5 AND PM10
+!
+      IF ( KXTRA2 ) THEN
+        IF ( ISAINT > 0 .OR. ISAEXT > 0 ) THEN
+          CALL SDAPROP (PEWETRC,PIWETRC,PEN0,PEPHI0,PEPSI,PEDDN, &
+                        PIN0,PIPHI0,PIPSI,PIFRC,PIDDN,TA,RHA, &
+                        ILGA,LEVA)
+        ENDIF
+        ISPM=2
+        ALLOCATE(RADC(ISPM))
+        ALLOCATE(FMASS(ILGA,LEVA,ISPM))
+        ALLOCATE(FMASSD(ILGA,LEVA,ISPM))
+        RADC(1)=0.5*2.5E-06
+        RADC(2)=0.5*10.E-06
+        PM2P5=0.
+        PM10=0.
+        PM2P5D=0.
+        PM10D=0.
+        IF ( ISAINT > 0 ) THEN
+          CALL INTSDPM(FMASS,FMASSD,PINUM,PIMAS,PIN0,PIPHI0,PIPSI, &
+                       PIPHIS0,PIDPHI0,PIDDN,PIWETRC,PIDRYRC,RADC, &
+                       RHOA,ISPM,ILGA,LEVA,ISAINT)
+          PM2P5=PM2P5+FMASS(:,:,1)
+          PM10=PM10+FMASS(:,:,2)
+          PM2P5D=PM2P5D+FMASSD(:,:,1)
+          PM10D=PM10D+FMASSD(:,:,2)
+        ENDIF
+        IF ( ISAEXT > 0 ) THEN
+          CALL INTSDPM(FMASS,FMASSD,PENUM,PEMAS,PEN0,PEPHI0,PEPSI, &
+                       PEPHIS0,PEDPHI0,PEDDN,PEWETRC,PEDRYRC,RADC, &
+                       RHOA,ISPM,ILGA,LEVA,ISAEXT)
+          PM2P5=PM2P5+FMASS(:,:,1)
+          PM10=PM10+FMASS(:,:,2)
+          PM2P5D=PM2P5D+FMASSD(:,:,1)
+          PM10D=PM10D+FMASSD(:,:,2)
+        ENDIF
+        DEALLOCATE(RADC)
+        DEALLOCATE(FMASS)
+        DEALLOCATE(FMASSD)
+      ENDIF
+!
+!-----------------------------------------------------------------------
 !       * DIAGNOSE AND FILTER SIZE DISTRIBUTION.
 !
       VITRM=DPA/GRAV
       IF ( KXTRA2 ) THEN
         IF ( ISAINT > 0 .OR. ISAEXT > 0 .AND. ISDNUM > 1 ) THEN
-          CALL SDAPROP (PEWETRC,PIWETRC,PEN0,PEPHI0,PEPSI,PEDDN, &
-                        PIN0,PIPHI0,PIPSI,PIFRC,PIDDN,TA,RHA, &
-                        ILGA,LEVA)
 !
 !         * ARRAYS FOR TOTAL AEROSOL NUMBER SIZE DISTRIBUTION AND
 !         * AEROSOL MASS FOR EACH SEPARATE AEROSOL SPECIES. AEROSOL
@@ -389,7 +436,21 @@
           CALL SDFILT(FNUMO,FMASO,PEN0,PEPHI0,PEPSI,PEDDN,PEDPHI0, &
                       PEPHIS0,PEWETRC,PENUM,PEMAS,PIN0,PIPHI0,PIPSI, &
                       PIDDN,PIDPHI0,PIPHIS0,PIFRC,PIWETRC,PINUM, &
-                      PIMAS,ISDNUM,ILGA,LEVA)
+                      PIMAS,ILGA,LEVA)
+!
+!         * CONVERT UNITS SO THAT CONCENTRATIONS WILL BE PROVIDED
+!         * INSTEAD OF MASS MIXING RATIOS.
+!
+          DO KX=1,KEXT+1
+          DO IS=1,ISDNUM
+            FNUMO(:,:,IS,KX)=FNUMO(:,:,IS,KX)*RHOA(:,:)
+          ENDDO
+          ENDDO
+          DO KX=1,KEXT+KINT+2
+          DO IS=1,ISDNUM
+            FMASO(:,:,IS,KX)=FMASO(:,:,IS,KX)*RHOA(:,:)
+          ENDDO
+          ENDDO
 !
 !         * AEROSOL NUMBER FOR EXTERNALLY MIXED TYPES OF AEROSOL.
 !
@@ -570,10 +631,14 @@
           DEALLOCATE (FNUMO)
           DEALLOCATE (FMASO)
 !
-!         * VERTICALLY INTEGRATED VOLUME SIZE DISTRIBUTION.
+!         * VERTICALLY INTEGRATED VOLUME SIZE DISTRIBUTION. 
+!         * AERONET SIZE BINS ARE USED.
 !
-          RADS=0.01E-06
-          RADE=10.E-06
+          RADS=0.05E-06
+          RADE=15.E-06
+          DRX=0.5*(LOG10(RADE)-LOG(RADS))/(REAL(ISDIAG)-1.)
+          RADS=10.**(LOG10(RADS)-DRX)
+          RADE=10.**(LOG10(RADE)+DRX)
 !
           ALLOCATE (VVOL(ILGA,ISDIAG))
 !
@@ -582,9 +647,15 @@
                        PIDPHI0,PIPHIS0,PIWETRC,PINUM,PIMAS,VITRM, &
                        RADS,RADE,ISDIAG,ILGA,LEVA)
 !
-!         * SAVE VOLUME SIZE DISTRIBUTION.
+!         * SAVE VOLUME SIZE DISTRIBUTION FOR DAYTIME, 
+!         * CLEAR CONDITIONS.
 !
-          SDVL=VVOL
+          SDVL=0.
+          DO IL=1,ILGA
+            IF ( RMUA(IL) > 0.001 .AND. CLDA(IL) < 0.5 ) THEN
+              SDVL(IL,:)=VVOL(IL,:)
+            ENDIF
+          ENDDO
 !
           DEALLOCATE (VVOL)
 !
@@ -598,6 +669,7 @@
       DEALLOCATE(DIRSMN)
       DEALLOCATE(DIRSN)
       DEALLOCATE(DIRSMS)
+      DEALLOCATE(RHOA)
       IF ( ISAEXT > 0 ) THEN
         DEALLOCATE(PEPHIS0)
         DEALLOCATE(PEDPHI0)

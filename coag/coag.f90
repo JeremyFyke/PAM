@@ -7,6 +7,8 @@
 !
 !     HISTORY:
 !     --------
+!     * DEC  6/2017 - K.VONSALZEN   IMPROVED SCALING OF LINEARIZED
+!                                   SIZE DISTRIBUTION
 !     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED.
 !
 !-----------------------------------------------------------------------
@@ -60,10 +62,10 @@
       LOGICAL, ALLOCATABLE, DIMENSION(:,:,:) ::    PITST
       INTEGER, DIMENSION(ILGA,LEVA) :: IDT,IDP
       INTEGER, DIMENSION(ILGA,LEVA,ISFINT) :: IDR
-      INTEGER*4 :: LENG
       REAL(R8) :: AT1,AT2,AT3
 !
       REAL, PARAMETER :: TUNE=1.
+      INTEGER, PARAMETER :: IMETH=2
 !
 !-----------------------------------------------------------------------
 !     * INITIALIZATION.
@@ -112,12 +114,7 @@
           TERM(:,:,ISC)=-PIPSI(:,:,IS) &
                                    *(FIPHI(ISC-1)%VR-PIPHI0(:,:,IS))**2
         ENDWHERE
-        LENG=ILGA*LEVA*ISFINTB
-        IF ( KDBL ) THEN
-          CALL VEXP(TERM1,TERM,LENG)
-        ELSE
-          CALL VSEXP(TERM1,TERM,LENG)
-        ENDIF
+        TERM1=EXP(TERM)
         FINSD=0._R8
         ISC=0
         DO IS=1,ISAINT
@@ -175,6 +172,8 @@
 !       * SO THAT THE TOTAL NUMBER AND MASS IS CONSERVED WITHIN THE
 !       * SIZE RANGES GIVEN BY THE ORIGINAL PLA DISTRIBUTIONS. THIS IS
 !       * ACCOMPLISHED BY SCALING THE PARAMETERS FIL1 AND FIL2 LINEARLY.
+!       * PAR1N+PAR2N IS THE NUMBER AND PARM1+PARM2 IS THE MASS
+!       * CORESSPONDING TO THE LINEAR FIT.
 !
         PAR1N=0._R8
         PAR2N=0._R8
@@ -193,57 +192,73 @@
           PAR2M(:,:,IS)=PAR2M(:,:,IS)+AT3*FIL2(:,:,ISC)
         ENDDO
         ENDDO
-        PITST=.FALSE.
-        DO IS=1,ISAINT
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IF ( PINUM(IL,L,IS) > YTINY .AND. PIMAS(IL,L,IS) > YTINY &
+        IF ( IMETH == 1 ) THEN
+          PITST=.FALSE.
+          DO IS=1,ISAINT
+          DO L=1,LEVA
+          DO IL=1,ILGA
+            IF ( PINUM(IL,L,IS) > YTINY .AND. PIMAS(IL,L,IS) > YTINY &
                                                                ) THEN
-            PISCL2(IL,L,IS)=PIMAS(IL,L,IS)/(YCNST*PIDDN(IL,L,IS))
-            IF ( ABS(PAR1M(IL,L,IS)) &
-              > MAX(ABS(PISCL2(IL,L,IS))/YLARGE8,YTINY8) ) THEN
-              PISCL2(IL,L,IS)=PISCL2(IL,L,IS)/PAR1M(IL,L,IS)
-              PITST(IL,L,IS)=.TRUE.
+              PISCL2(IL,L,IS)=PIMAS(IL,L,IS)/(YCNST*PIDDN(IL,L,IS))
+              IF ( ABS(PAR1M(IL,L,IS)) &
+                > MAX(ABS(PISCL2(IL,L,IS))/YLARGE8,YTINY8) ) THEN
+                PISCL2(IL,L,IS)=PISCL2(IL,L,IS)/PAR1M(IL,L,IS)
+                PITST(IL,L,IS)=.TRUE.
+              ENDIF
+              PISCL1(IL,L,IS)=PINUM(IL,L,IS)
+              IF ( ABS(PAR1N(IL,L,IS)) > MAX(ABS(PISCL1(IL,L,IS)) &
+                 /YLARGE8,YTINY8) .AND. PITST(IL,L,IS) ) THEN
+                PISCL1(IL,L,IS)=PISCL1(IL,L,IS)/PAR1N(IL,L,IS)
+              ELSE
+                PITST(IL,L,IS)=.FALSE.
+              ENDIF
+              IF ( PITST(IL,L,IS) ) PISCL2(IL,L,IS) &
+                 =PISCL2(IL,L,IS)-PISCL1(IL,L,IS)
+              IF ( ABS(PAR1M(IL,L,IS)) > MAX(ABS(PAR2M(IL,L,IS))/YLARGE8, &
+               YTINY8) .AND. ABS(PAR1N(IL,L,IS)) > MAX(ABS(PAR2N(IL,L,IS)) &
+                /YLARGE8,YTINY8) .AND. PITST(IL,L,IS) ) THEN
+                PISCL1(IL,L,IS)=PAR2M(IL,L,IS)/PAR1M(IL,L,IS) &
+                               -PAR2N(IL,L,IS)/PAR1N(IL,L,IS)
+              ELSE
+                PITST(IL,L,IS)=.FALSE.
+              ENDIF
+              IF ( ABS(PISCL1(IL,L,IS)) > MAX(ABS(PISCL2(IL,L,IS)) &
+                 /YLARGE8,YTINY8) .AND. PITST(IL,L,IS) ) THEN
+                PISCL2(IL,L,IS)=PISCL2(IL,L,IS)/PISCL1(IL,L,IS)
+              ELSE
+                PITST(IL,L,IS)=.FALSE.
+              ENDIF
+              PISCL1(IL,L,IS)=PINUM(IL,L,IS) &
+                             -PAR2N(IL,L,IS)*PISCL2(IL,L,IS)
+              IF ( ABS(PAR1N(IL,L,IS)) > MAX(ABS(PISCL1(IL,L,IS)) &
+                 /YLARGE8,YTINY8) .AND. PITST(IL,L,IS) ) THEN
+                PISCL1(IL,L,IS)=PISCL1(IL,L,IS)/PAR1N(IL,L,IS)
+              ELSE
+                PITST(IL,L,IS)=.FALSE.
+              ENDIF
             ENDIF
-            PISCL1(IL,L,IS)=PINUM(IL,L,IS)
-            IF ( ABS(PAR1N(IL,L,IS)) > MAX(ABS(PISCL1(IL,L,IS)) &
-               /YLARGE8,YTINY8) .AND. PITST(IL,L,IS) ) THEN
-              PISCL1(IL,L,IS)=PISCL1(IL,L,IS)/PAR1N(IL,L,IS)
-            ELSE
-              PITST(IL,L,IS)=.FALSE.
-            ENDIF
-            IF ( PITST(IL,L,IS) ) PISCL2(IL,L,IS) &
-               =PISCL2(IL,L,IS)-PISCL1(IL,L,IS)
-            IF ( ABS(PAR1M(IL,L,IS)) > MAX(ABS(PAR2M(IL,L,IS))/YLARGE8, &
-             YTINY8) .AND. ABS(PAR1N(IL,L,IS)) > MAX(ABS(PAR2N(IL,L,IS)) &
-              /YLARGE8,YTINY8) .AND. PITST(IL,L,IS) ) THEN
-              PISCL1(IL,L,IS)=PAR2M(IL,L,IS)/PAR1M(IL,L,IS) &
-                             -PAR2N(IL,L,IS)/PAR1N(IL,L,IS)
-            ELSE
-              PITST(IL,L,IS)=.FALSE.
-            ENDIF
-            IF ( ABS(PISCL1(IL,L,IS)) > MAX(ABS(PISCL2(IL,L,IS)) &
-               /YLARGE8,YTINY8) .AND. PITST(IL,L,IS) ) THEN
-              PISCL2(IL,L,IS)=PISCL2(IL,L,IS)/PISCL1(IL,L,IS)
-            ELSE
-              PITST(IL,L,IS)=.FALSE.
-            ENDIF
-            PISCL1(IL,L,IS)=PINUM(IL,L,IS) &
-                           -PAR2N(IL,L,IS)*PISCL2(IL,L,IS)
-            IF ( ABS(PAR1N(IL,L,IS)) > MAX(ABS(PISCL1(IL,L,IS)) &
-               /YLARGE8,YTINY8) .AND. PITST(IL,L,IS) ) THEN
-              PISCL1(IL,L,IS)=PISCL1(IL,L,IS)/PAR1N(IL,L,IS)
-            ELSE
-              PITST(IL,L,IS)=.FALSE.
-            ENDIF
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-        WHERE ( .NOT.PITST )
-          PISCL1=1._R8
-          PISCL2=1._R8
-        ENDWHERE
+          ENDDO
+          ENDDO
+          ENDDO
+          WHERE ( .NOT.PITST )
+            PISCL1=1._R8
+            PISCL2=1._R8
+          ENDWHERE
+        ELSE
+          WHERE ( PAR1N+PAR2N > MAX(ABS(PINUM)/YLARGE8,YTINY8) )
+            PISCL1=PINUM/(PAR1N+PAR2N)
+          ELSEWHERE
+            PISCL1=1._R8
+          ENDWHERE
+          WHERE ( PAR1M+PAR2M > MAX(ABS(PIMAS/(YCNST*PIDDN)) &
+                                    /YLARGE8,YTINY8) )
+            PISCL2=(PIMAS/(YCNST*PIDDN))/(PAR1M+PAR2M)
+          ELSEWHERE
+            PISCL2=1._R8
+          ENDWHERE
+          PISCL1=.5*(PISCL1+PISCL2)
+          PISCL2=PISCL1
+        ENDIF
         ISC=0
         DO IS=1,ISAINT
         DO IST=1,COAGP%ISEC

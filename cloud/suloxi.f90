@@ -1,6 +1,6 @@
-      SUBROUTINE SULOXI (DXSIV,DXSVI,DXHP,ZHENRY,O3FRC,XSIV,XSVI,XO3, &
-                         XHP,XNA,XAM,XSS,ZCLF,ZMLWC,TA,RHOA,CO2_PPM, &
-                         DT,ILGA,LEVA,NEQP)
+      SUBROUTINE SULOXI (DXSIV,DXSVI,DXHP,ZHENRY,O3FRC,H2O2FRC,XSIV, &
+                         XSVI,XO3,XHP,XNA,XAM,XSS,ZCLF,ZMLWC,TA,RHOA, &
+                         CO2_PPM,DT,ILGA,LEVA,NEQP)
 !-----------------------------------------------------------------------
 !     PURPOSE:
 !     --------
@@ -8,6 +8,7 @@
 !
 !     HISTORY:
 !     --------
+!     * DEC  6/2017 - K.VONSALZEN  CORRECTION UNITS FOR SULPHATE
 !     * JUN 10/2014 - K.VONSALZEN  CORRECTION PRECISION OF CONSTANTS
 !     * FEB 24/2012 - K.VONSALZEN  DIAGNOSIS OF OZONE OXIDATION FRACTION
 !     * FEB 10/2010 - K.VONSALZEN  NEWLY INSTALLED.
@@ -22,7 +23,7 @@
       INTEGER (I-N)
 !
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA):: DXSIV,DXSVI,DXHP, &
-                                                ZHENRY,O3FRC
+                                                ZHENRY,O3FRC,H2O2FRC
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: TA,RHOA,XSIV,XSVI,XO3, &
                                                 XHP,XNA,XAM,XSS,ZMLWC, &
                                                 ZCLF
@@ -51,9 +52,7 @@
       REAL(R8), PARAMETER :: AMHMIN = 1.E-10_R8
       REAL(R8), PARAMETER :: AMHMAX = 1.E-01_R8
       INTEGER, PARAMETER :: YSUB=2
-      INTEGER*4 :: LENG
       REAL, PARAMETER :: ATUNEX=1.
-
 !
 !-----------------------------------------------------------------------
 !     * INITIALIZATIONS OF PARAMETERS.
@@ -76,12 +75,12 @@
 !
 !     * CONVERSION OF UNITS TO MOL/LITRE FOR FOLLOWING INPUT UNITS:
 !     * SO2: KG-S/KG-AIR
-!     * SO4: KG/KG-AIR
+!     * SO4: KG-S/KG-AIR
 !     * H2O2: KG-S/KG-AIR
 !     * O3, HNO3, NH3, CO2: VOLUME MIXING RATIO
 !
       OGTSO2 =XSIV*RHOA/(WS*YCOM3L)
-      AGTSO4 =XSVI*RHOA/(WAMSUL*YCOM3L)
+      AGTSO4 =XSVI*RHOA/(WS*YCOM3L)
       AGTO3  =XO3*RHOA/(WA*YCOM3L)
       AGTHO2 =XHP*RHOA/(WS*YCOM3L)
       OGTHNO3=XNA*RHOA/(WA*YCOM3L)
@@ -160,8 +159,7 @@
 !       * INITIAL ESTIMATE OF PROTON MOLARITY FROM INITIAL
 !       * MOLARITIES.
 !
-        LENG=ILGA*LEVA
-        CALL VSQRT(AMH,ATMP,LENG)
+        AMH=SQRT(ATMP)
         AMH=MAX(MIN(AMH,AMHMAX),AMHMIN)
         WHERE ( ZMLWC > ZSEC .AND. ZCLF > ZSEC )
 !
@@ -228,7 +226,7 @@
         ELSEWHERE
           ATMP=0._R8
         ENDWHERE
-        CALL VSQRT(ANTSO2,ATMP,LENG)
+        ANTSO2=SQRT(ATMP)
         WHERE ( ZMLWC > ZSEC .AND. ZCLF > ZSEC )
           ANTSO2=ATVALX+ANTSO2
           ANTSO2=MAX(ANTSO2,0._R8)
@@ -279,13 +277,15 @@
       ADELTAX=(AGTHO2-AOH2O2)*YCOM3L*WS/RHOA
       DXHP=ADELTAX
 !
-!     * OZONE OXIDATION FRACTION.
+!     * OZONE AND HYDROGEN PEROXIDE OXIDATION RATES.
 !
       WRKTOT=WRK1+WRK2
       WHERE ( WRKTOT > YTINY )
-        O3FRC=MIN(MAX(WRK1/WRKTOT,0._R8),1._R8)
+        O3FRC=MIN(MAX(WRK1/WRKTOT,0._R8),1._R8)*ADELTAX
+        H2O2FRC=MIN(MAX(WRK2/WRKTOT,0._R8),1._R8)*ADELTAX
       ELSEWHERE
         O3FRC=0._R8
+        H2O2FRC=0._R8
       ENDWHERE
 !
       END SUBROUTINE SULOXI

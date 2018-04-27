@@ -5,9 +5,9 @@
                         PEMAS,PENUM,PEPHIS0,PEDPHI0,PEPSI,PEDDN,PENFRC, &
                         PEMFRC,PEWETRC,CERCI,PIMAS,PINUM,PIFRC,PIPHIS0, &
                         PIDPHI0,PIPSI,PINFRC,PIMFRC,PIWETRC,O3FRC, &
-                        CIRCI,XSIVFRC,HPFRC,BCIC,TA,RHOA,DPA,PMREP, &
-                        ZMLWC,PFSNOW,PFRAIN,ZCLF,CLRFR,CLRFS,PFEVAP, &
-                        PFSUBL,XSIV,XHP,XO3,XNA,XAM,CO2_PPM,DT, &
+                        H2O2FRC,CIRCI,XSIVFRC,HPFRC,XBC,TA,RHOA,DPA, &
+                        PMREP,ZMLWC,PFSNOW,PFRAIN,ZCLF,CLRFR,CLRFS, &
+                        PFEVAP,PFSUBL,XSIV,XHP,XO3,XNA,XAM,CO2_PPM,DT, &
                         ZCTHR,ILGA,LEVA,IERR)
 !-----------------------------------------------------------------------
 !     PURPOSE:
@@ -28,23 +28,19 @@
 !
       USE SDPARM
       USE SDCODE
-      USE FPDEF
 !
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 !
-      REAL, PARAMETER :: ALPHA = 0.
-      REAL, PARAMETER :: ASRSO4 = 1.
-      REAL, PARAMETER :: ASRPHOB= 0.
+      REAL, PARAMETER :: ASRPHOB = 0.
+      REAL, PARAMETER :: ASRPHIL = 1.
       REAL, PARAMETER :: DRCRIT0= 0.05E-06
       REAL, PARAMETER :: CLDIMX = 0.9  ! limit non-homogeneity in concentration
                                        ! (1, max. inhom., 0, no inhom.)
       INTEGER, PARAMETER :: ISX=1
       INTEGER, PARAMETER :: NEQP=13
       LOGICAL, PARAMETER :: KSCCN=.FALSE.
-!      LOGICAL, PARAMETER :: KSCCN=.TRUE.
-      LOGICAL, PARAMETER :: KIMP=.FALSE.
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: BCIC
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: XBC
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DSIVDT,DHPDT
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DERSN,DERSM
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DIRSMN,DIRSN,DIRSMS
@@ -53,7 +49,8 @@
                                                  DWR3M,DWS1N,DWS2N, &
                                                  DWS3N,DWS1M,DWS2M, &
                                                  DWS3M
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: PIHENR,PEHENR,O3FRC
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: PIHENR,PEHENR,O3FRC, &
+                                                 H2O2FRC
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT,PEDMDT
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT,PIDMDT
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT
@@ -75,7 +72,9 @@
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIMFRC
       REAL, DIMENSION(ILGA,LEVA) :: PCESMAS,PCISMAS,ATERM,ATERMS,SDSM, &
                             DXSIV,DXSVI,DXHP,ZHENRY,XSVI,XSS,XCSIV, &
-                            XASIV,XCHP,XAHP,TMPSCL
+                            XASIV,XCHP,XAHP,TMPSCL,TEXSVI,TEXSVIP, &
+                            TEXSVIA,TIXSVI,TIMASS,TIDEN,TIMASSP, &
+                            TIMASSA
       REAL, DIMENSION(ILGA,LEVA,KEXT) :: PCERCI,PCEPCI
       REAL, DIMENSION(ILGA,LEVA) :: PCIRCI,PCIPCI
       REAL, DIMENSION(ILGA,LEVA,ISX) :: PXDMDT,DAXMAS,DCXMAS,DXWR1M, &
@@ -100,17 +99,19 @@
       REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: PCIFRC,PAIFRC,PSIFRC, &
                                                PAITMP,PCITMP,PITMPC, &
                                                PIMASI
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TEM,TIM,TEMS,TIMS,TEMSS, &
-                                             TIMSS,PIMAST
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PIMAST
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TEDPHIS,TEPHISS,TIDPHIS, &
+                                             TIPHISS,TETRUM
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: TITRUM
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
                             DEWR1N,DEWR2N,DEWR3N,DEWR1M,DEWR2M,DEWR3M, &
                             DEWS1N,DEWS2N,DEWS3N,DEWS1M,DEWS2M,DEWS3M
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
                             DIWR1N,DIWR2N,DIWR3N,DIWR1M,DIWR2M,DIWR3M, &
                             DIWS1N,DIWS2N,DIWS3N,DIWS1M,DIWS2M,DIWS3M
-      INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: PEICRIT,PEICRO
+      INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: PEICRIT
       INTEGER, ALLOCATABLE, DIMENSION(:,:) :: PIICRIT
-      INTEGER*4 :: LENG
+
 !-----------------------------------------------------------------------
 !     * ALLOCATION.
 !
@@ -140,7 +141,6 @@
         ALLOCATE(PENSCL  (ILGA,LEVA,ISAEXT))
         ALLOCATE(PEMSCL  (ILGA,LEVA,ISAEXT))
         ALLOCATE(PEICRIT (ILGA,LEVA,KEXT))
-        ALLOCATE(PEICRO  (ILGA,LEVA,KEXT))
         ALLOCATE(DEWR1N  (ILGA,LEVA,ISAEXT))
         ALLOCATE(DEWR2N  (ILGA,LEVA,ISAEXT))
         ALLOCATE(DEWR3N  (ILGA,LEVA,ISAEXT))
@@ -153,6 +153,9 @@
         ALLOCATE(DEWS1M  (ILGA,LEVA,ISAEXT))
         ALLOCATE(DEWS2M  (ILGA,LEVA,ISAEXT))
         ALLOCATE(DEWS3M  (ILGA,LEVA,ISAEXT))
+        ALLOCATE(TEDPHIS (ILGA,LEVA,ISAEXT))
+        ALLOCATE(TEPHISS (ILGA,LEVA,ISAEXT))
+        ALLOCATE(TETRUM  (ILGA,LEVA,KEXT))
       ENDIF
       IF ( ISAINT > 0 ) THEN
         ALLOCATE(PCINUM  (ILGA,LEVA,ISAINT))
@@ -209,25 +212,14 @@
         ALLOCATE(DIWS1M  (ILGA,LEVA,ISX))
         ALLOCATE(DIWS2M  (ILGA,LEVA,ISX))
         ALLOCATE(DIWS3M  (ILGA,LEVA,ISX))
-      ENDIF
-      IF ( KEXTSO4 > 0 ) THEN
-        ALLOCATE(TEM  (ILGA,LEVA,ISEXTSO4))
-        ALLOCATE(TEMS (ILGA,LEVA,ISEXTSO4))
-      ENDIF
-      IF ( KEXTSS > 0 ) THEN
-        ALLOCATE(TEMSS(ILGA,LEVA,ISEXTSS))
-      ENDIF
-      IF ( KINTSO4 > 0 ) THEN
-        ALLOCATE(TIM  (ILGA,LEVA,ISINTSO4))
-        ALLOCATE(TIMS (ILGA,LEVA,ISINTSO4))
-      ENDIF
-      IF ( KINTSS > 0 ) THEN
-        ALLOCATE(TIMSS(ILGA,LEVA,ISINTSS))
+        ALLOCATE(TIDPHIS (ILGA,LEVA,ISAINT))
+        ALLOCATE(TIPHISS (ILGA,LEVA,ISAINT))
+        ALLOCATE(TITRUM  (ILGA,LEVA))
       ENDIF
 !
 !     INITIALIZATIONS.
 !
-      BCIC=0.
+      XBC=0.
       DERSN =0.
       DERSM =0.
       DIRSMN=0.
@@ -260,59 +252,46 @@
           PCIRCI=DRCRIT0
         ENDIF
       ELSE
-!
-!       * SEARCH FOR CRITICAL RADIUS NEAR BASE OF CLOUD LAYER
-!       * AND APPLY TO REST OF THE CLOUD.
-!
         IF ( ISAEXT > 0 ) THEN
           PCERCI=CERCI
-
-!          DO KX=1,KEXT
-!            PCERCI(:,LEVA,KX)=CERCI(:,LEVA,KX)
-!            DO L=LEVA-1,1,-1
-!              WHERE ( ZCLF(:,L) > YSMALL )
-!                PCERCI(:,L,KX)=PCERCI(:,L+1,KX)
-!              ELSEWHERE
-!                PCERCI(:,L,KX)=CERCI(:,L,KX)
-!              ENDWHERE
-!            ENDDO
-!          ENDDO
         ENDIF
         IF ( ISAINT > 0 ) THEN
           PCIRCI=CIRCI
-
-!          PCIRCI(:,LEVA)=CIRCI(:,LEVA)
-!          DO L=LEVA-1,1,-1
-!            WHERE ( ZCLF(:,L) > YSMALL )
-!              PCIRCI(:,L)=PCIRCI(:,L+1)
-!            ELSEWHERE
-!              PCIRCI(:,L)=CIRCI(:,L)
-!            ENDWHERE
-!          ENDDO
         ENDIF
+      ENDIF
+!
+!     * RESTRICT CRITICAL SIZES TO VALUES WITHIN THE SIMULATED 
+!     * PARTICLE SIZE RANGE.
+!
+      IF ( ISAEXT > 0 ) THEN
+        DO KX=1,KEXT
+          PCERCI(:,:,KX)=MAX(PCERCI(:,:,KX), &
+                         AEXTF%TP(KX)%DRYR(1)%VL+YSMALL)
+          PCERCI(:,:,KX)=MIN(PCERCI(:,:,KX), &
+                         AEXTF%TP(KX)%DRYR(AEXTF%TP(KX)%ISEC)%VR-YSMALL)
+        ENDDO
+      ENDIF
+      IF ( ISAINT > 0 ) THEN
+        DO KX=1,KINT
+          PCIRCI(:,:)=MAX(PCIRCI(:,:), &
+                      AINTF%DRYR(1)%VL+YSMALL)
+          PCIRCI(:,:)=MIN(PCIRCI(:,:), &
+                      AINTF%DRYR(AINTF%ISEC)%VR-YSMALL)
+        ENDDO
       ENDIF
 !
 !     * CORRESPONDING PLA SIZE PARAMETER.
 !
-      LENG=ILGA*LEVA
       IF ( ISAEXT > 0 ) THEN
         DO KX=1,KEXT
           ATERM=PCERCI(:,:,KX)/R0
-          IF ( KDBL ) THEN
-            CALL VLOG(ATERMS,ATERM,LENG)
-          ELSE
-            CALL VSLOG(ATERMS,ATERM,LENG)
-          ENDIF
+          ATERMS=LOG(ATERM)
           PCEPCI(:,:,KX)=ATERMS
         ENDDO
       ENDIF
       IF ( ISAINT > 0 ) THEN
         ATERM=PCIRCI/R0
-        IF ( KDBL ) THEN
-          CALL VLOG(PCIPCI,ATERM,LENG)
-        ELSE
-          CALL VSLOG(PCIPCI,ATERM,LENG)
-        ENDIF
+        PCIPCI=LOG(ATERM)
       ENDIF
 !
 !     * COPY GRID-CELL MEAN RESULTS INTO CLOUD (PC..) AND CLEAR-SKY (PA..)
@@ -610,82 +589,269 @@
                     ILGA,LEVA,ISAINT)
 !
 !-----------------------------------------------------------------------
-!     * IN-CLOUD OXIDATION.
+!     * TEMPORARY AEROSOL FIELDS FOR SULPHATE AEROSOL FOR DRY
+!     * AND WET PARTICLE SIZES FOR EXTERNALLY MIXED AEROSOL TYPE.
+!
+      IF ( KEXT > 0 ) THEN
+        DO IS=1,ISAEXT
+          TEDPHIS(:,:,IS)=PEDPHIS(IS)
+          TEPHISS(:,:,IS)=PEPHISS(IS)
+        ENDDO
+      ENDIF
+!
+!     * TEMPORARY AEROSOL FIELDS FOR SULPHATE AEROSOL FOR DRY
+!     * AND WET PARTICLE SIZES FOR INTERNALLY MIXED AEROSOL TYPE.
+!
+      IF ( KINTSO4 > 0 ) THEN
+        DO IS=1,ISAINT
+          TIDPHIS(:,:,IS)=PIDPHIS(IS)
+          TIPHISS(:,:,IS)=PIPHISS(IS)
+        ENDDO
+      ENDIF
+!
+!     * OVERWRITE SECTION BOUNDARIES TO ACCOUNT FOR CRITICAL
+!     * PARTICLE RADIUS IN THE CLOUD. IN-CLOUD PROCESSING IS
+!     * ONLY CONSIDERED FOR PARTICLE RADII THAT ARE EQUAL OR GREATER
+!     * THAN THE CRITICAL RADIUS. THE NUMERICAL APPROACH IS TO FIRST FIND
+!     * THE SECTION THAT INCLUDES THE CRITICAL RADIUS. THE LOWER SECTION
+!     * BOUNDARY OF THAT SECTION IS THEN REDIFINED SO THAT IT MATCHES
+!     * THE CRITICAL SIZE. SUBSEQUENT CALCULATIONS OF IN-CLOUD PROCESSES
+!     * ARE ONLY APPLIED TO THAT AND FOLLOWING SECTIONS.
+!
+      IF ( KEXT > 0 ) THEN
+        PEICRIT=INA
+        DO IS=1,ISAEXT
+          KX=SEXTF%ISAER(IS)%ITYP
+          DO L=1,LEVA
+          DO IL=1,ILGA
+            IF (       PCEPCI(IL,L,KX) >= TEPHISS(IL,L,IS) &
+                 .AND. PCEPCI(IL,L,KX) <  TEPHISS(IL,L,IS) &
+                                          +TEDPHIS(IL,L,IS)    ) THEN
+              TEDPHIS(IL,L,IS)=MAX(TEPHISS(IL,L,IS)+TEDPHIS(IL,L,IS) &
+                                  -PCEPCI(IL,L,KX),0.)
+              TEPHISS(IL,L,IS)=PCEPCI(IL,L,KX)
+              PEICRIT(IL,L,KX)=IS
+            ENDIF
+          ENDDO
+          ENDDO
+        ENDDO
+      ENDIF
+      IF ( KINT > 0 ) THEN
+        PIICRIT=INA
+        DO IS=1,ISAINT
+        DO L=1,LEVA
+        DO IL=1,ILGA
+          IF (       PCIPCI(IL,L) >= TIPHISS(IL,L,IS) &
+               .AND. PCIPCI(IL,L) <  TIPHISS(IL,L,IS) &
+                                 +TIDPHIS(IL,L,IS)             ) THEN
+            TIDPHIS(IL,L,IS)=MAX(TIPHISS(IL,L,IS)+TIDPHIS(IL,L,IS) &
+                                -PCIPCI(IL,L),0.)
+            TIPHISS(IL,L,IS)=PCIPCI(IL,L)
+            PIICRIT(IL,L)=IS
+          ENDIF
+        ENDDO
+        ENDDO
+        ENDDO
+      ENDIF
+!
+!     * CALCULATE NON-ACTIVATED AEROSOL CONCENTRATION FOR THE
+!     * TRUNCATED SECTION THAT CONTAINS THE CRITICAL PARTICLE SIZE.
+!
+      RMOM=3.
+      IF ( KEXT > 0 ) THEN
+        TETRUM=0.
+        DO KX=1,KEXT
+        DO L=1,LEVA
+        DO IL=1,ILGA
+          IS=PEICRIT(IL,L,KX)
+          IF ( IS /= INA ) THEN
+            IF ( ABS(PCEPSI(IL,L,IS)-YNA) > YTINY ) THEN
+              ATMP2=PCEDDN(IL,L,IS)*YCNST*PCEN0(IL,L,IS) &
+                        *SDINTB(PCEPHI0(IL,L,IS),PCEPSI(IL,L,IS),RMOM, &
+                                TEPHISS(IL,L,IS),TEDPHIS(IL,L,IS))
+              TETRUM(IL,L,KX)=MAX(PCEMAS(IL,L,IS)-ATMP2,0.)
+            ENDIF
+          ENDIF
+        ENDDO
+        ENDDO
+        ENDDO
+      ENDIF
+      IF ( KINT > 0 ) THEN
+        TITRUM=0.
+        DO L=1,LEVA
+        DO IL=1,ILGA
+          IS=PIICRIT(IL,L)
+          IF ( IS /= INA ) THEN
+            IF ( ABS(PCIPSI(IL,L,IS)-YNA) > YTINY ) THEN
+              ATMP2=PCIDDN(IL,L,IS)*YCNST*PCIN0(IL,L,IS) &
+                      *SDINTB(PCIPHI0(IL,L,IS),PCIPSI(IL,L,IS),RMOM, &
+                              TIPHISS(IL,L,IS),TIDPHIS(IL,L,IS))
+              TITRUM(IL,L)=MAX(PCIMAS(IL,L,IS)-ATMP2,0.)
+            ENDIF
+          ENDIF
+        ENDDO
+        ENDDO
+      ENDIF
+!
+!     * INITIALIZE FIELDS.
 !
       DSIVDT=0.
       DHPDT=0.
       O3FRC=0.
-      IF ( KEXTSO4>0 .OR. KINTSO4>0 ) THEN
+      H2O2FRC=0.
+      TEXSVI=0.
+      TEXSVIP=0.
+      TEXSVIA=0.
+      TIXSVI=0.
+      XSS=0.
+      XBC=0.
+      TIMASS=0.
+      TIMASSP=0.
+      TIMASSA=0.
+      TIDEN=0.
 !
-!       * UPDATED TOTAL IN-CLOUD AEROSOL MASS BEFORE OXIDATION.
+!     * CLOUDY-SKY SULPHATE AEROSOL MASS CONCENTRATION
+!     * FOR ACTIVATED PARTICLES.
 !
-        IF ( KEXTSO4 > 0 ) THEN
-          TEM=0.
-          DO IS=1,ISEXTSO4
-            TEM(:,:,IS)=PCEMAS(:,:,IEXSO4(IS))
-          ENDDO
-        ENDIF
-        IF ( KINTSO4 > 0 ) THEN
-          TIM=0.
-          DO IS=1,ISINTSO4
-            TIM(:,:,IS)=PCIMAS(:,:,IINSO4(IS))
-          ENDDO
-        ENDIF
+      IF ( KEXTSO4 > 0 ) THEN
+        KX=KEXTSO4
+        DO L=1,LEVA
+        DO IL=1,ILGA
+          ISL=PEICRIT(IL,L,KX)
+          ISH=AEXTF%TP(KX)%ISO(AEXTF%TP(KX)%ISEC)
+          IF ( ISL /= INA ) THEN
+            DO IS=ISL,ISH
+              TEXSVI(IL,L)=TEXSVI(IL,L)+PCEMAS(IL,L,IS)
+            ENDDO
+            TEXSVI(IL,L)=MAX(TEXSVI(IL,L)-TETRUM(IL,L,KX),0.)
+            TEXSVIA(IL,L)=PCEMAS(IL,L,ISL)
+            TEXSVIP(IL,L)=MAX(TEXSVIA(IL,L)-TETRUM(IL,L,KX),0.)
+          ENDIF
+        ENDDO
+        ENDDO
+      ENDIF
+      IF ( KINTSO4 > 0 ) THEN
+        DO L=1,LEVA
+        DO IL=1,ILGA
+          ISL=PIICRIT(IL,L)
+          IF ( ISL /= INA ) THEN
+            DO IS=ISL,ISAINT
+              TIXSVI(IL,L)=TIXSVI(IL,L) &
+                        +PCIMAS(IL,L,IS)*PCIFRC(IL,L,IS,KINTSO4)
+            ENDDO
+            TIXSVI(IL,L)=MAX(TIXSVI(IL,L)-TITRUM(IL,L) &
+                                   *PCIFRC(IL,L,ISL,KINTSO4),0.)
+          ENDIF
+        ENDDO
+        ENDDO
+      ENDIF
+      XSVI=(TEXSVI+TIXSVI)*WS/WAMSUL
 !
-!       * UPDATED TOTAL IN-CLOUD SULPHATE AEROSOL MASS BEFORE OXIDATION.
+!     * CLOUDY-SKY SEA SALT AEROSOL MASS CONCENTRATION
+!     * FOR ACTIVATED PARTICLES.
 !
-        IF ( KEXTSO4 > 0 ) THEN
-          TEMS=0.
-          DO IS=1,ISEXTSO4
-            TEMS(:,:,IS)=PCEMAS(:,:,IEXSO4(IS))
-          ENDDO
-        ENDIF
-        IF ( KINTSO4 > 0 ) THEN
-          TIMS=0.
-          DO IS=1,ISINTSO4
-            TIMS(:,:,IS)=PCIMAS(:,:,IINSO4(IS)) &
-                                        *PCIFRC(:,:,IINSO4(IS),KINTSO4)
-          ENDDO
-        ENDIF
+      IF ( KEXTSS > 0 ) THEN
+        KX=KEXTSS
+        DO L=1,LEVA
+        DO IL=1,ILGA
+          ISL=PEICRIT(IL,L,KX)
+          ISH=AEXTF%TP(KX)%ISO(AEXTF%TP(KX)%ISEC)
+          IF ( ISL /= INA ) THEN
+            DO IS=ISL,ISH
+              XSS(IL,L)=XSS(IL,L)+PCEMAS(IL,L,IS)
+            ENDDO
+            XSS(IL,L)=MAX(XSS(IL,L)-TETRUM(IL,L,KX),0.)
+          ENDIF
+        ENDDO
+        ENDDO
+      ENDIF
+      IF ( KINTSS > 0 ) THEN
+        DO L=1,LEVA
+        DO IL=1,ILGA
+          ISL=PIICRIT(IL,L)
+          IF ( ISL /= INA ) THEN
+            DO IS=ISL,ISAINT
+              XSS(IL,L)=XSS(IL,L) &
+                        +PCIMAS(IL,L,IS)*PCIFRC(IL,L,IS,KINTSS)
+            ENDDO
+            XSS(IL,L)=MAX(XSS(IL,L)-TITRUM(IL,L) &
+                                   *PCIFRC(IL,L,ISL,KINTSS),0.)
+          ENDIF
+        ENDDO
+        ENDDO
+      ENDIF
 !
-!       * TOTAL SEA SALT AEROSOL MASS.
+!     * CLOUDY-SKY BLACK CARBON AEROSOL MASS CONCENTRATION
+!     * FOR ACTIVATED PARTICLES.
 !
-        IF ( KEXTSS > 0 ) THEN
-          TEMSS=0.
-          DO IS=1,ISEXTSS
-            TEMSS(:,:,IS)=PCEMAS(:,:,IEXSS(IS))
-          ENDDO
-        ENDIF
-        IF ( KINTSS > 0 ) THEN
-          TIMSS=0.
-          DO IS=1,ISINTSS
-            TIMSS(:,:,IS)=PCIMAS(:,:,IINSS(IS)) &
-                                          *PCIFRC(:,:,IINSS(IS),KINTSS)
-          ENDDO
-        ENDIF
+      IF ( KEXTBC > 0 ) THEN
+        KX=KEXTBC
+        DO L=1,LEVA
+        DO IL=1,ILGA
+          ISL=PEICRIT(IL,L,KX)
+          ISH=AEXTF%TP(KX)%ISO(AEXTF%TP(KX)%ISEC)
+          IF ( ISL /= INA ) THEN
+            DO IS=ISL,ISH
+              XBC(IL,L)=XBC(IL,L)+PCEMAS(IL,L,IS)
+            ENDDO
+            XBC(IL,L)=MAX(XBC(IL,L)-TETRUM(IL,L,KX),0.)
+          ENDIF
+        ENDDO
+        ENDDO
+      ENDIF
+      IF ( KINTBC > 0 ) THEN
+        DO L=1,LEVA
+        DO IL=1,ILGA
+          ISL=PIICRIT(IL,L)
+          IF ( ISL /= INA ) THEN
+            DO IS=ISL,ISAINT
+              XBC(IL,L)=XBC(IL,L) &
+                        +PCIMAS(IL,L,IS)*PCIFRC(IL,L,IS,KINTBC)
+            ENDDO
+            XBC(IL,L)=MAX(XBC(IL,L)-TITRUM(IL,L) &
+                                   *PCIFRC(IL,L,ISL,KINTBC),0.)
+          ENDIF
+        ENDDO
+        ENDDO
+      ENDIF
+!
+!     * CLOUDY-SKY TOTAL AEROSOL MASS CONCENTRATION
+!     * FOR ACTIVATED PARTICLES.
+!
+      IF ( KINT > 0 ) THEN
+        DO L=1,LEVA
+        DO IL=1,ILGA
+          ISL=PIICRIT(IL,L)
+          IF ( ISL /= INA ) THEN
+            DO IS=ISL,ISAINT
+              TIMASS(IL,L)=TIMASS(IL,L)+PCIMAS(IL,L,IS)
+              TIDEN(IL,L)=PCIMAS(IL,L,IS)/PCIDDN(IL,L,IS)
+            ENDDO
+            TIMASS(IL,L)=MAX(TIMASS(IL,L)-TITRUM(IL,L),0.)
+            TIMASSA(IL,L)=PCIMAS(IL,L,ISL)
+            TIMASSP(IL,L)=MAX(TIMASSA(IL,L)-TITRUM(IL,L),0.)
+            TIDEN(IL,L)=MAX(TIDEN(IL,L)-TITRUM(IL,L) &
+                                       /PCIDDN(IL,L,ISL),0.)
+          ENDIF
+        ENDDO
+        ENDDO
+        WHERE ( TIDEN > MAX(TIMASS/YLARGE,YTINY) )
+          TIDEN=TIMASS/TIDEN
+        ELSEWHERE
+          TIDEN=1000.
+        ENDWHERE
+      ENDIF
+      IF ( KEXTSO4 > 0 .OR. KINTSO4 > 0 ) THEN
 !
 !       * CHANGES IN SO2, SO4, AND H2O2 CONCENTRATIONS FROM IN-CLOUD
 !       * OXIDATION.
 !
-        XSVI=0.
-        IF ( KEXTSO4 > 0  ) THEN
-          XSVI=SUM(TEMS,DIM=3)
-        ENDIF
-        IF ( KINTSO4 > 0  ) THEN
-          XSVI=XSVI+SUM(TIMS,DIM=3)
-        ENDIF
-        XSVI=XSVI*WS/WAMSUL
-        XSS=0.
-        IF ( KEXTSS > 0  ) THEN
-          XSS=SUM(TEMSS,DIM=3)
-        ENDIF
-        IF ( KINTSS > 0  ) THEN
-          XSS=XSS+SUM(TIMSS,DIM=3)
-        ENDIF
-        CALL SULOXI (DXSIV,DXSVI,DXHP,ZHENRY,O3FRC,XSIV,XSVI,XO3, &
-                     XCHP,XNA,XAM,XSS,ZCLF,ZMLWC,TA,RHOA,CO2_PPM, &
-                     DT,ILGA,LEVA,NEQP)
+        CALL SULOXI (DXSIV,DXSVI,DXHP,ZHENRY,O3FRC,H2O2FRC,XSIV, &
+                     XSVI,XO3,XCHP,XNA,XAM,XSS,ZCLF,ZMLWC,TA,RHOA, &
+                     CO2_PPM,DT,ILGA,LEVA,NEQP)
         SDSM=DXSVI*WAMSUL/WS
+        O3FRC=-O3FRC*WAMSUL/WS
+        H2O2FRC=-H2O2FRC*WAMSUL/WS
 !
 !       * CHANGE IN TOTAL IN-CLOUD AEROSOL MASS AFTER OXIDATION.
 !
@@ -704,11 +870,12 @@
 !       * OF DROPLETS FROM IN-CLOUD OXIDATION.
 !
         CALL SICPRD (PCEDNDT,PCEDMDT,PCIDNDT,PCIDMDT,PCIDFDT, &
-                     DERSN,DERSM,DIRSMN,DIRSN,DIRSMS,PCESMAS, &
-                     PCERCI,PCEPCI,PCEMAS,PCENUM,PCEN0,PCEPHI0, &
-                     PCEPSI,PCEDDN,PCISMAS,PCIRCI,PCIPCI,PCIMAS, &
-                     PCINUM,PCIN0,PCIPHI0,PCIPSI,PCIDDN,PCIFRC, &
-                     DT,ILGA,LEVA,IERR)
+                     DERSN,DERSM,DIRSMN,DIRSN,DIRSMS, &
+                     TEXSVI,TEXSVIP,TEXSVIA,TIMASS,TIMASSP, &
+                     TIMASSA,TIDEN,PEICRIT,PIICRIT,PCESMAS, &
+                     PCEMAS,PCENUM,PCEN0,PCEPHI0,PCEPSI,PCEDDN, &
+                     PCISMAS,PCIMAS,PCINUM,PCIN0,PCIPHI0,PCIPSI, &
+                     PCIDDN,PCIFRC,DT,ILGA,LEVA,IERR)
 !
 !       * UPDATE RESIDUAL TERMS FOR DIAGNOSTIC PURPOSES.
 !
@@ -741,6 +908,14 @@
         ENDIF
         XCSIV=XCSIV+DXSIV
         XCHP=XCHP+DXHP
+!
+!-----------------------------------------------------------------------
+!       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS FOR
+!       * CLOUDY-SKY.
+!
+        CALL NM2PAR (PCEN0,PCEPHI0,PCEPSI,PEPHIS0,PEDPHI0,PCIN0,PCIPHI0, &
+                     PCIPSI,PIPHIS0,PIDPHI0,PCIDDN,PCENUM,PCEMAS,PCEDDN, &
+                     PCINUM,PCIMAS,PCIFRC,ILGA,LEVA)
       ENDIF
 !
 !     * DIAGNOSE IN-CLOUD PRODUCTION RATE FOR SULPHATE.
@@ -764,57 +939,27 @@
 !
       IF ( ISAEXT > 0 ) THEN
 !
-!       * DETERMINE SECTION THAT INCLUDES THE CRITICAL PARTICLE SIZE.
-!
-        PEICRO=INA
-        DO KX=1,KEXT
-          PEICRIT(:,:,KX)=AEXTF%TP(KX)%ISEC+1
-        ENDDO
-        DO IS=1,ISAEXT
-          ISI=SEXTF%ISAER(IS)%ISI
-          KX=SEXTF%ISAER(IS)%ITYP
-          DO L=1,LEVA
-          DO IL=1,ILGA
-            IF (      PCEPCI(IL,L,KX) >= PEPHISS(IS) &
-                .AND. PCEPCI(IL,L,KX) <  PEPHISS(IS)+PEDPHIS(IS) ) THEN
-              PEICRIT(IL,L,KX)=ISI
-              PEICRO (IL,L,KX)=IS
-            ENDIF
-          ENDDO
-          ENDDO
-        ENDDO
-        IS=1
-        DO KX=1,KEXT
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IF ( PCEPCI(IL,L,KX) < AEXTF%TP(KX)%PHI(IS)%VL ) &
-               PEICRIT(IL,L,KX)=0
-        ENDDO
-        ENDDO
-        ENDDO
-!
 !       * SCAVENGING EFFICIENCY. COMPLETELY EFFICIENT IN-CLOUD REMOVAL
 !       * IS ASSUMED FOR PARICLES CONTAINING SOLUBLE MATERIAL WITH
 !       * RADII THAT EXCEED THE CRITICAL PARTICLE SIZE FOR IN-CLOUD
 !       * PROCESSING. NO IN-CLOUD REMOVAL FOR COMPLETELY INSOLUBLE
 !       * AEROSOL.
 !
-        PEHENN=ASRPHOB
-        PEHENM=ASRPHOB
-        DO IS=1,ISAEXT
-          ISI=SEXTF%ISAER(IS)%ISI
-          KX=SEXTF%ISAER(IS)%ITYP
-          DO L=1,LEVA
-          DO IL=1,ILGA
-            IF ( ISI >= PEICRIT(IL,L,KX) ) THEN
-              PEHENN(IL,L,IS)=ASRSO4
-              PEHENM(IL,L,IS)=ASRSO4
-            ELSE
-              PEHENN(IL,L,IS)=ALPHA
-              PEHENM(IL,L,IS)=ALPHA
-            ENDIF
-          ENDDO
-          ENDDO
+        DO KX=1,KEXT
+        DO L=1,LEVA
+        DO IL=1,ILGA
+          ISI=AEXTF%TP(KX)%ISO(1)
+          ISL=PEICRIT(IL,L,KX)
+          ISH=AEXTF%TP(KX)%ISO(AEXTF%TP(KX)%ISEC)
+          ISLP=MIN(ISL+1,ISH)
+          IF ( ISL /= INA ) THEN
+            PEHENN(IL,L,ISI:ISL)=ASRPHOB
+            PEHENM(IL,L,ISI:ISL)=ASRPHOB
+            PEHENN(IL,L,ISLP:ISH)=ASRPHIL
+            PEHENM(IL,L,ISLP:ISH)=ASRPHIL
+          ENDIF
+        ENDDO
+        ENDDO
         ENDDO
 !
 !       * OVERWRITE RESULTS FOR SECTION CONTAINING CRITICAL PARICLE
@@ -822,30 +967,28 @@
 !       * REMOVAL EFFICIENCIES ARE DETERMINED AS THE FRACTION OF
 !       * THE AEROSOL WHOSE PARTICLE SIZES ARE GREATER THAN THE
 !       * CRITICAL SIZE RELATIVE TO THE TOTAL AEROSOL IN THE SECTION.
-!       * THE UNPROCESSED CLEAR-SKY AEROSOL CONCENTRATIONS ARE
-!       * USED FOR THESE CALCULATIONS.
 !
         RMOM=3.
         DO KX=1,KEXT
         DO L=1,LEVA
         DO IL=1,ILGA
-          ISI=PEICRIT(IL,L,KX)
-          IF ( ISI >= 1 .AND. ISI <= AEXTF%TP(KX)%ISEC ) THEN
-            IS=PEICRO(IL,L,KX)
-            DPHIS=MAX(PCEPCI(IL,L,KX)-PEPHISS(IS),0.)
-            AEXTSN=PAEN0(IL,L,IS) &
-                  *SDINTB0(PAEPHI0(IL,L,IS),PAEPSI(IL,L,IS), &
-                           PEPHISS(IS),DPHIS)
-            AEXTSM=PAEDDN(IL,L,IS)*YCNST*PAEN0(IL,L,IS) &
-                  *SDINTB(PAEPHI0(IL,L,IS),PAEPSI(IL,L,IS),RMOM, &
-                          PEPHISS(IS),DPHIS)
-            IF (        PCENUM(IL,L,IS) > YSMALL &
-                  .AND. PCEMAS(IL,L,IS) > YSMALL &
-                  .AND. ABS(PAEPSI(IL,L,IS)-YNA) > YTINY         ) THEN
-              WGTN=MIN(MAX(1.-AEXTSN/PCENUM(IL,L,IS),0.),1.)
-              PEHENN(IL,L,IS)=ASRSO4*WGTN+(1.-WGTN)*ALPHA
-              WGTM=MIN(MAX(1.-AEXTSM/PCEMAS(IL,L,IS),0.),1.)
-              PEHENM(IL,L,IS)=ASRSO4*WGTM+(1.-WGTM)*ALPHA
+          IS=PEICRIT(IL,L,KX)
+          IF ( IS /= INA ) THEN
+            IF ( ABS(PCEPSI(IL,L,IS)-YNA) > YTINY ) THEN
+              AEXTSN=PCEN0(IL,L,IS) &
+                    *SDINTB0(PCEPHI0(IL,L,IS),PCEPSI(IL,L,IS), &
+                           TEPHISS(IL,L,IS),TEDPHIS(IL,L,IS))
+              AEXTSM=PCEDDN(IL,L,IS)*YCNST*PCEN0(IL,L,IS) &
+                    *SDINTB(PCEPHI0(IL,L,IS),PCEPSI(IL,L,IS),RMOM, &
+                          TEPHISS(IL,L,IS),TEDPHIS(IL,L,IS))
+              IF (        PCENUM(IL,L,IS) > YSMALL &
+                    .AND. PCEMAS(IL,L,IS) > YSMALL &
+                    .AND. ABS(PCEPSI(IL,L,IS)-YNA) > YTINY ) THEN
+                WGTN=MIN(MAX(1.-AEXTSN/PCENUM(IL,L,IS),0.),1.)
+                PEHENN(IL,L,IS)=ASRPHIL*(1.-WGTN)+WGTN*ASRPHOB
+                WGTM=MIN(MAX(1.-AEXTSM/PCEMAS(IL,L,IS),0.),1.)
+                PEHENM(IL,L,IS)=ASRPHIL*(1.-WGTM)+WGTM*ASRPHOB
+              ENDIF
             ENDIF
           ENDIF
         ENDDO
@@ -914,40 +1057,20 @@
       ENDIF
       IF ( ISAINT > 0 ) THEN
 !
-!       * DETERMINE SECTION THAT INCLUDES THE CRITICAL PARTICLE SIZE.
-!
-        PIICRIT=ISAINT+1
-        DO IS=1,ISAINT
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IF (       PCIPCI(IL,L) >= PIPHISS(IS) &
-               .AND. PCIPCI(IL,L) <  PIPHISS(IS)+PIDPHIS(IS) ) &
-            PIICRIT(IL,L)=IS
-        ENDDO
-        ENDDO
-        ENDDO
-        IS=1
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IF ( PCIPCI(IL,L) < PIPHISS(IS) ) PIICRIT(IL,L)=0
-        ENDDO
-        ENDDO
-!
 !       * SCAVENGING EFFICIENCY.
 !
-        PIHENN=ASRPHOB
-        PIHENM=ASRPHOB
-        DO IS=1,ISAINT
         DO L=1,LEVA
         DO IL=1,ILGA
-          IF ( IS >= PIICRIT(IL,L) ) THEN
-            PIHENN(IL,L,IS)=ASRSO4
-            PIHENM(IL,L,IS)=ASRSO4
-          ELSE
-            PIHENN(IL,L,IS)=ALPHA
-            PIHENM(IL,L,IS)=ALPHA
+          ISI=1
+          ISL=PIICRIT(IL,L)
+          ISH=ISAINT
+          ISLP=MIN(ISL+1,ISH)
+          IF ( ISL /= INA ) THEN
+            PIHENN(IL,L,ISI:ISL)=ASRPHOB
+            PIHENM(IL,L,ISI:ISL)=ASRPHOB
+            PIHENN(IL,L,ISLP:ISH)=ASRPHIL
+            PIHENM(IL,L,ISLP:ISH)=ASRPHIL
           ENDIF
-        ENDDO
         ENDDO
         ENDDO
 !
@@ -958,21 +1081,20 @@
         DO L=1,LEVA
         DO IL=1,ILGA
           IS=PIICRIT(IL,L)
-          IF ( IS >= 1 .AND. IS <= ISAINT ) THEN
-            IF ( ABS(PAIPSI(IL,L,IS)-YNA) > YTINY ) THEN
-              DPHIS=MAX(PCIPCI(IL,L)-PIPHISS(IS),0.)
-              AINTSN=PAIN0(IL,L,IS) &
-                  *SDINTB0(PAIPHI0(IL,L,IS),PAIPSI(IL,L,IS), &
-                           PIPHISS(IS),DPHIS)
-              AINTSM=PAIDDN(IL,L,IS)*YCNST*PAIN0(IL,L,IS) &
-                  *SDINTB(PAIPHI0(IL,L,IS),PAIPSI(IL,L,IS),RMOM, &
-                          PIPHISS(IS),DPHIS)
+          IF ( IS /= INA ) THEN
+            IF ( ABS(PCIPSI(IL,L,IS)-YNA) > YTINY ) THEN
+              AINTSN=PCIN0(IL,L,IS) &
+                  *SDINTB0(PCIPHI0(IL,L,IS),PCIPSI(IL,L,IS), &
+                           TIPHISS(IL,L,IS),TIDPHIS(IL,L,IS))
+              AINTSM=PCIDDN(IL,L,IS)*YCNST*PCIN0(IL,L,IS) &
+                  *SDINTB(PCIPHI0(IL,L,IS),PCIPSI(IL,L,IS),RMOM, &
+                          TIPHISS(IL,L,IS),TIDPHIS(IL,L,IS))
               IF (        PCINUM(IL,L,IS) > YSMALL &
                     .AND. PCIMAS(IL,L,IS) > YSMALL               ) THEN
                 WGTN=MIN(MAX(1.-AINTSN/PCINUM(IL,L,IS),0.),1.)
-                PIHENN(IL,L,IS)=ASRSO4*WGTN+(1.-WGTN)*ALPHA
+                PIHENN(IL,L,IS)=ASRPHIL*(1.-WGTN)+WGTN*ASRPHOB
                 WGTM=MIN(MAX(1.-AINTSM/PCIMAS(IL,L,IS),0.),1.)
-                PIHENM(IL,L,IS)=ASRSO4*WGTM+(1.-WGTM)*ALPHA
+                PIHENM(IL,L,IS)=ASRPHIL*(1.-WGTM)+WGTM*ASRPHOB
               ENDIF
             ENDIF
           ENDIF
@@ -1042,12 +1164,6 @@
           PAITMP(:,:,IS,KX)=PASMAS(:,:,ISX)-DASMAS(:,:,ISX)
           PCITMP(:,:,IS,KX)=PCSMAS(:,:,ISX)-DCSMAS(:,:,ISX)
 !
-!         * DIAGNOSE IN-CLOUD CONCENTRATION OF BLACK CARBON.
-!
-          IF ( KX == KINTBC ) THEN
-            BCIC(:,:)=BCIC(:,:)+PCITMP(:,:,IS,KX)
-          ENDIF
-!
 !         * DIAGNOSE WET REMOVAL TENDENCIES FOR SULPHATE.
 !
           IF ( KX == KINTSO4 ) THEN
@@ -1096,14 +1212,6 @@
       IF ( KEXTSO4>0 .OR. KINTSO4>0 ) THEN
         XCSIV=MAX(XCSIV-DCXMAS(:,:,1),0.)
         XASIV=MAX(XASIV-DAXMAS(:,:,1),0.)
-      ENDIF
-!
-!     * DIAGNOSE IN-CLOUD CONCENTRATION OF BLACK CARBON.
-!
-      IF ( KEXTBC > 0 ) THEN
-        DO IS=1,ISEXTBC
-          BCIC(:,:)=BCIC(:,:)+PCEMAS(:,:,IEXBC(IS))
-        ENDDO
       ENDIF
 !
 !     * UPDATE NUMBER AND MASS TENDENCIES FOR EXTERNALLY MIXED AEROSOL
@@ -1256,7 +1364,6 @@
         DEALLOCATE(PENSCL  )
         DEALLOCATE(PEMSCL  )
         DEALLOCATE(PEICRIT )
-        DEALLOCATE(PEICRO  )
         DEALLOCATE(DEWR1N  )
         DEALLOCATE(DEWR2N  )
         DEALLOCATE(DEWR3N  )
@@ -1269,6 +1376,9 @@
         DEALLOCATE(DEWS1M  )
         DEALLOCATE(DEWS2M  )
         DEALLOCATE(DEWS3M  )
+        DEALLOCATE(TEDPHIS )
+        DEALLOCATE(TEPHISS )
+        DEALLOCATE(TETRUM  )
       ENDIF
       IF ( ISAINT > 0 ) THEN
         DEALLOCATE(PCINUM  )
@@ -1325,20 +1435,9 @@
         DEALLOCATE(DIWS1M  )
         DEALLOCATE(DIWS2M  )
         DEALLOCATE(DIWS3M  )
-      ENDIF
-      IF ( KEXTSO4 > 0 ) THEN
-        DEALLOCATE(TEM )
-        DEALLOCATE(TEMS)
-      ENDIF
-      IF ( KEXTSS > 0 ) THEN
-        DEALLOCATE(TEMSS)
-      ENDIF
-      IF ( KINTSO4 > 0 ) THEN
-        DEALLOCATE(TIM )
-        DEALLOCATE(TIMS)
-      ENDIF
-      IF ( KINTSS > 0 ) THEN
-        DEALLOCATE(TIMSS)
+        DEALLOCATE(TIDPHIS )
+        DEALLOCATE(TIPHISS )
+        DEALLOCATE(TITRUM  )
       ENDIF
 !
       END SUBROUTINE SCLDSP

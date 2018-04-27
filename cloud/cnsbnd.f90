@@ -26,7 +26,6 @@
                                                 PRES,QRC,DT
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RSN,TEMPN,QRVN,SVI
       REAL, ALLOCATABLE, DIMENSION(:,:) :: RELH,TMP1,TMP2,TMP3,ESW,QRCT
-      INTEGER*4 :: LENG
       REAL, PARAMETER :: YEPSM=0.999
 !
 !-----------------------------------------------------------------------
@@ -62,17 +61,16 @@
 !     * UPDATE SATURATION MIXING RATIO.
 !
       IF ( KSATF ) THEN
-        LENG=ILGA*LEVA
         IF ( KDBL ) THEN
           TMP3=RW1+RW2/TEMPN
-          CALL VEXP(TMP1,TMP3,LENG)
+          TMP1=EXP(TMP3)
           TMP3=RW3
-          CALL VPOW(TMP2,TEMPN,TMP3,LENG)
+          TMP2=TEMPN**TMP3
         ELSE
           TMP3=RW1+RW2/TEMPN
-          CALL VSEXP(TMP1,TMP3,LENG)
+          TMP1=EXP(TMP3)
           TMP3=RW3
-          CALL VSPOW(TMP2,TEMPN,TMP3,LENG)
+          TMP2=TEMPN**TMP3
         ENDIF
         ESW=1.E+02*TMP1*TMP2
       ELSE

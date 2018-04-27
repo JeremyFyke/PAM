@@ -59,7 +59,8 @@
           NSUB=MIN(NSUB,INT(AEXTF%TP(KX)%DPSTAR/FDPHI0S))
         ENDDO
       ENDIF
-      NFILT=INT(0.5*(REAL(NSUB)-1.))
+!      NFILT=INT(0.5*(REAL(NSUB)-1.))
+      NFILT=1
 !
 !-----------------------------------------------------------------------
 !     * INTEGRATE CONCENTRATIONS OVER SUB-SECTIONS AND FILTER.

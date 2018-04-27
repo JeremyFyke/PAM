@@ -50,7 +50,6 @@
                                              TIDRYR,TIDPHIS,TIPHISS
       REAL, ALLOCATABLE, DIMENSION(:,:) :: TERM1,TERM2,TERM3,TERM4
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: TII0L,TII0R
-      INTEGER*4 :: LENG
 !
 !-----------------------------------------------------------------------
 !     * INITIALIZATION.
@@ -166,7 +165,6 @@
 !     * PARAMETERIZATIONS.
 !
       TITRM2=1./3.
-      LENG=ILGA*LEVA*ISINTA
       IF ( ISINTA > 0 ) THEN
 !
 !       * AEROSOL VOLUME CONCENTRATION FRACTION.
@@ -181,11 +179,7 @@
 !       * THAN SMALLEST POSSIBLE PARTICLE SIZE.
 !
         TICGR2=0.
-        IF ( KDBL ) THEN
-          CALL VPOW(TICGR1,TITRM1,TITRM2,LENG)
-        ELSE
-          CALL VSPOW(TICGR1,TITRM1,TITRM2,LENG)
-        ENDIF
+        TICGR1=TITRM1**TITRM2
       ENDIF
 !
 !-----------------------------------------------------------------------

@@ -27,7 +27,7 @@
 !     REAM3/VEAM3:   EFFECTIVE RADIUS FOR THE MIXED THREE              C
 !     RH:      RELATIVE HUMIDITY                                       C
 !                                                                      C
-!     SEXT:    SAEROMX3(1:17,IREC), 1 THE GROWTH FACTOR, 2-5 EXT FOR 4 C
+!     SEXT:    AEROMX3S(1:17,IREC), 1 THE GROWTH FACTOR, 2-5 EXT FOR 4 C
 !              SOLAR BANDS, 6-7 FOR 0.55 AND 0.86 UM, 8-11 SINGLE SCATTC
 !              ALBEDO FOR 4 BANDS, 12 FOR 0.55 UM, 13-16 G FOR 4 BANDS C
 !              17 G FOR 0.55 UM                                        C
@@ -58,7 +58,7 @@
       DATA FR1NODE /1.0, 0.8, 0.6, 0.4, 0.2, 0.0/
       DATA FR2NODE /0.0, 0.05, 0.1, 0.3, 0.7, 1.0/
 !
-      COMMON /AMIX3OPT/SAEROMX3(17,2592), LAEROMX3(9,2592)
+      COMMON /AMIX3OPT/AEROMX3S(17,2592), AEROMX3L(9,2592)
 !
 !----------------------------------------------------------------------C
 !     FACTOR 10000, BECAUSE THE UNIT OF SPECIFIC EXTINCTION FOR AEROSOLC
@@ -144,11 +144,11 @@
                            (IVV - 1) * NF1 * NF2 + &
                            (IFF1 - 1) * NF2 + IFF2
 !
-          SS(1:17)       =  SAEROMX3(1:17,IREC)
+          SS(1:17)       =  AEROMX3S(1:17,IREC)
           SEXT(1:6)      =  SS(2:7)
           SOMG(1:5)      =  SS(8:12)
           SG(1:5)        =  SS(13:17)
-          LABS(1:9)      =  LAEROMX3(1:9,IREC)
+          LABS(1:9)      =  AEROMX3L(1:9,IREC)
 !
           WTT            =  TH(IHH - IH + 1) * TR(IRR - IR + 1) * &
                             TV(IVV - IV + 1) * TF1(IFF1 - IF1 + 1) * &
@@ -198,11 +198,11 @@
                            (IVV - 1) * NF1 * NF2 + &
                            (IFF1 - 1) * NF2 + IFF2
 !
-          SS(1:17)       =  SAEROMX3(1:17,IREC)
+          SS(1:17)       =  AEROMX3S(1:17,IREC)
           SEXT(1:6)      =  SS(2:7)
           SOMG(1:5)      =  SS(8:12)
           SG(1:5)        =  SS(13:17)
-          LABS(1:9)      =  LAEROMX3(1:9,IREC)
+          LABS(1:9)      =  AEROMX3L(1:9,IREC)
 !
           WTT            =  TH(IHH - IH + 1) * TR(IRR - IR + 1) * &
                             TV(IVV - IV + 1) * TF1(IFF1 - IF1 + 1) * &
@@ -251,11 +251,11 @@
                            (IVV - 1) * NF1 * NF2 + &
                            (IFF1 - 1) * NF2 + IFF2
 !
-          SS(1:17)       =  SAEROMX3(1:17,IREC)
+          SS(1:17)       =  AEROMX3S(1:17,IREC)
           SEXT(1:6)      =  SS(2:7)
           SOMG(1:5)      =  SS(8:12)
           SG(1:5)        =  SS(13:17)
-          LABS(1:9)      =  LAEROMX3(1:9,IREC)
+          LABS(1:9)      =  AEROMX3L(1:9,IREC)
 !
           WTT            =  TH(IHH - IH + 1) * TR(IRR - IR + 1) * &
                             TV(IVV - IV + 1) * TF1(IFF1 - IF1 + 1) * &
@@ -307,11 +307,11 @@
                            (IVV - 1) * NF1 * NF2 + &
                            (IFF1 - 1) * NF2 + IFF2
 !
-          SS(1:17)       =  SAEROMX3(1:17,IREC)
+          SS(1:17)       =  AEROMX3S(1:17,IREC)
           SEXT(1:6)      =  SS(2:7)
           SOMG(1:5)      =  SS(8:12)
           SG(1:5)        =  SS(13:17)
-          LABS(1:9)      =  LAEROMX3(1:9,IREC)
+          LABS(1:9)      =  AEROMX3L(1:9,IREC)
 !
           WTT            =  TH(IHH - IH + 1) * TR(IRR - IR + 1) * &
                             TV(IVV - IV + 1) * TF1(IFF1 - IF1 + 1) * &
@@ -364,11 +364,11 @@
                            (IVV - 1) * NF1 * NF2 + &
                            (IFF1 - 1) * NF2 + IFF2
 !
-          SS(1:17)       =  SAEROMX3(1:17,IREC)
+          SS(1:17)       =  AEROMX3S(1:17,IREC)
           SEXT(1:6)      =  SS(2:7)
           SOMG(1:5)      =  SS(8:12)
           SG(1:5)        =  SS(13:17)
-          LABS(1:9)      =  LAEROMX3(1:9,IREC)
+          LABS(1:9)      =  AEROMX3L(1:9,IREC)
 !
           WTT            =  TH(IHH - IH + 1) * TR(IRR - IR + 1) * &
                             TV(IVV - IV + 1) * TF1(IFF1 - IF1 + 1) * &
@@ -421,11 +421,11 @@
                            (IVV - 1) * NF1 * NF2 + &
                            (IFF1 - 1) * NF2 + IFF2
 !
-          SS(1:17)       =  SAEROMX3(1:17,IREC)
+          SS(1:17)       =  AEROMX3S(1:17,IREC)
           SEXT(1:6)      =  SS(2:7)
           SOMG(1:5)      =  SS(8:12)
           SG(1:5)        =  SS(13:17)
-          LABS(1:9)      =  LAEROMX3(1:9,IREC)
+          LABS(1:9)      =  AEROMX3L(1:9,IREC)
 !
           WTT            =  TH(IHH - IH + 1) * TR(IRR - IR + 1) * &
                             TV(IVV - IV + 1) * TF1(IFF1 - IF1 + 1) * &
@@ -537,4 +537,4 @@
         ENDIF
   200 CONTINUE
       RETURN
-      END
+      END SUBROUTINE AEROMX3OP

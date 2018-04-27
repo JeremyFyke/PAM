@@ -77,7 +77,6 @@
                                                         CITSCL
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEWMASS
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIWMASS
-      INTEGER*4 :: LENG
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: CIIRD,CEIRD
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CIWETRN,CIBK,CIDVP,CITKP, &
                                              CIRAT,CIWETRI, &
@@ -258,21 +257,10 @@
 !-----------------------------------------------------------------------
 !     * DIFFUSIVITY OF WATER VAPOUR IN AIR (IN M**2/S).
 !
-      LENG=ILGA*LEVA
-      TMP3=1.94
-      IF ( KDBL ) THEN
-        CALL VPOW(TMP1,TEMP/273.,TMP3,LENG)
-      ELSE
-        CALL VSPOW(TMP1,TEMP/273.,TMP3,LENG)
-      ENDIF
-!      TMP1=(TEMP/273.)**1.94
+      TMP1=(TEMP/273.)**1.94
       DV=(0.211E-04/(PRES*1.E-05))*TMP1
       TMP3=2.*YPI*WH2O/(RGASM*TEMP)
-      IF ( KDBL ) THEN
-        CALL VSQRT(TMP1,TMP3,LENG)
-      ELSE
-        CALL VSSQRT(TMP1,TMP3,LENG)
-      ENDIF
+      TMP1=SQRT(TMP3)
       DVX=(DV/ALPHC)*TMP1
 !
 !     * THERMAL CONDUCTIVITY OF AIR (J/M/S/K).
@@ -285,14 +273,14 @@
       IF ( KSATF ) THEN
         IF ( KDBL ) THEN
           TMP3=RW1+RW2/TEMP
-          CALL VEXP(TMP1,TMP3,LENG)
+          TMP1=EXP(TMP3)
           TMP3=RW3
-          CALL VPOW(TMP2,TEMP,TMP3,LENG)
+          TMP2=TEMP**TMP3
         ELSE
           TMP3=RW1+RW2/TEMP
-          CALL VSEXP(TMP1,TMP3,LENG)
+          TMP1=EXP(TMP3)
           TMP3=RW3
-          CALL VSPOW(TMP2,TEMP,TMP3,LENG)
+          TMP2=TEMP**TMP3
         ENDIF
         ESW=1.E+02*TMP1*TMP2
       ELSE

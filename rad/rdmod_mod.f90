@@ -1,6 +1,7 @@
       MODULE RDMOD
 !
-!     * Feb 10/2015. K.Vonalzen. New version for gcm18:
+!     * Dec 10/2017  K.vonSalzen   Revised for new aerosol opt. prop.
+!     * Feb 10/2015  K.vonSalzen   New version for gcm18:
 !     *                          - Added sizes {NHS,NRS,NVS} and
 !     *                            revised calculation for IDIM2,
 !     *                            in conjunction with changes

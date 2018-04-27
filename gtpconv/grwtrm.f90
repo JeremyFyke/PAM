@@ -1,6 +1,6 @@
       SUBROUTINE GRWTRM(CNDGP,CGR1,CGR2,CT1,CT2,PN0,ANUM,WETRC, &
                         DRYRC,DRYR,DDN,PHI0,PSI,PHISS,DPHIS, &
-                        FRP,DFSO4,RHOA,LEVA,ILGA,ISEC)
+                        FRP,DFSO4,WRAT,RHOA,LEVA,ILGA,ISEC)
 !-----------------------------------------------------------------------
 !     PURPOSE:
 !     --------
@@ -31,6 +31,7 @@
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: FRP,RHOA
       REAL, INTENT(IN), DIMENSION(ISEC) :: DRYRC
       REAL, INTENT(IN), DIMENSION(ISEC+1) :: DRYR
+      REAL, INTENT(IN) :: WRAT
       REAL(R8), DIMENSION(ILGA,LEVA,ISEC) :: DBL
       REAL(R8) :: FGR,WETRL,WETRR,AKNL,AKNR,FNL,FNR,ANL,ANR,DR,DAFDR, &
                   CTERM
@@ -74,9 +75,9 @@
           CT1(IL,L,IS)=CTERM*(AFL-DAFDR*DRYR(IS))
           CT2(IL,L,IS)=CTERM*DAFDR
 !
-!         * TERMS FOR CALCULATION OF GROWTH FACTOR.
+!         * TERMS FOR CALCULATION OF GROWTH FACTOR (CG, M5/KG/SEC).
 !
-          CTERM=DFSO4(IL,L)*FGR*WAMSUL/(DDN(IL,L,IS)*WH2SO4)
+          CTERM=DFSO4(IL,L)*FGR*WRAT/DDN(IL,L,IS)
           CGR1(IL,L,IS)=CTERM*(AFL-DAFDR*DRYR(IS))
           CGR2(IL,L,IS)=CTERM*DAFDR
         ENDIF

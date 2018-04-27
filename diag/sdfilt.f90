@@ -1,7 +1,7 @@
       SUBROUTINE SDFILT(FNUMO,FMASO,PEN0,PEPHI0,PEPSI,PEDDN,PEDPHI0, &
                         PEPHIS0,PEWETRC,PENUM,PEMAS,PIN0,PIPHI0,PIPSI, &
                         PIDDN,PIDPHI0,PIPHIS0,PIFRC,PIWETRC,PINUM, &
-                        PIMAS,ISDIAG,ILGA,LEVA)
+                        PIMAS,ILGA,LEVA)
 !-----------------------------------------------------------------------
 !     PURPOSE:
 !     --------
@@ -17,6 +17,7 @@
 !
       USE SDPARM
       USE SDCODE
+      USE COMPAR
 !
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 !
@@ -32,17 +33,17 @@
                                                    PINUM,PIMAS
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: &
                                                    PIFRC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDIAG,KEXT+1) :: &
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM,KEXT+1) :: &
                                                    FNUMO
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDIAG,KINT+KEXT+2) :: &
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM,KINT+KEXT+2) :: &
                                                    FMASO
-      REAL, DIMENSION(ILGA,LEVA,ISDIAG) ::         FIMOM0,FIMOM3, &
+      REAL, DIMENSION(ILGA,LEVA,ISDNUM) ::         FIMOM0,FIMOM3, &
                                                    FEMOM0,FEMOM3, &
                                                    FPHIS0,FDPHI0
-      REAL, DIMENSION(ILGA,LEVA,ISDIAG) ::         FINUMI
-      REAL, DIMENSION(ILGA,LEVA,ISDIAG,KEXT) ::    FENUMI
-      REAL, DIMENSION(ILGA,LEVA,ISDIAG,KINT+1) ::  FIMASI
-      REAL, DIMENSION(ILGA,LEVA,ISDIAG,KEXT+1) ::  FEMASI
+      REAL, DIMENSION(ILGA,LEVA,ISDNUM) ::         FINUMI
+      REAL, DIMENSION(ILGA,LEVA,ISDNUM,KEXT) ::    FENUMI
+      REAL, DIMENSION(ILGA,LEVA,ISDNUM,KINT+1) ::  FIMASI
+      REAL, DIMENSION(ILGA,LEVA,ISDNUM,KEXT+1) ::  FEMASI
 !
 !-----------------------------------------------------------------------
 !     * PARTICLE SIZES CORRESPONDING TO SECTION BOUNDARIES.
@@ -50,7 +51,7 @@
       CALL DIAGSDW(FPHIS,FDPHI0S)
       FDPHI0=FDPHI0S
       FPHIS0(:,:,1)=FPHIS
-      DO IS=2,ISDIAG
+      DO IS=2,ISDNUM
         FPHIS0(:,:,IS)=FPHIS0(:,:,1)+REAL(IS-1)*FDPHI0(:,:,IS-1)
       ENDDO
 !
@@ -67,7 +68,7 @@
       FIMASI=0.
       IF ( ISAINT > 0 ) THEN
         DO IS=1,ISAINT
-        DO ISD=1,ISDIAG
+        DO ISD=1,ISDNUM
         DO L=1,LEVA
         DO IL=1,ILGA
           FPH1=PIPHIS0(IL,L,IS)
@@ -121,7 +122,7 @@
       FEMASI=0.
       IF ( ISAEXT > 0 ) THEN
         DO IS=1,ISAEXT
-        DO ISD=1,ISDIAG
+        DO ISD=1,ISDNUM
         DO L=1,LEVA
         DO IL=1,ILGA
           FPH1=PEPHIS0(IL,L,IS)
@@ -177,18 +178,19 @@
           NSUB=MIN(NSUB,INT(AEXTF%TP(KX)%DPSTAR/FDPHI0S))
         ENDDO
       ENDIF
-      NFILT=INT(0.5*(REAL(NSUB)-1.))
+!      NFILT=INT(0.5*(REAL(NSUB)-1.))
+      NFILT=1
 !
 !     * FILTER THE NUMER SIZE DISTRIBUTION. THE NUMBER OF SUB-SECTIONS
 !     * OVER THE WHICH THE FILTER IS APPLIED IS 2*NFILT+1.
 !
       FRAC=1./REAL(2*NFILT+1)
       DO IK=1,KEXT
-      DO ISX=1,ISDIAG
+      DO ISX=1,ISDNUM
         FNUMO(:,:,ISX,IK)=FENUMI(:,:,ISX,IK)
         DO ISC=1,NFILT
           IST=ISX+ISC
-          IF ( IST <= ISDIAG ) THEN
+          IF ( IST <= ISDNUM ) THEN
             FNUMO(:,:,ISX,IK)=FNUMO(:,:,ISX,IK)+FENUMI(:,:,IST,IK)
           ENDIF
         ENDDO
@@ -202,11 +204,11 @@
       ENDDO
       ENDDO
       IK=KEXT+1
-      DO ISX=1,ISDIAG
+      DO ISX=1,ISDNUM
         FNUMO(:,:,ISX,IK)=FINUMI(:,:,ISX)
         DO ISC=1,NFILT
           IST=ISX+ISC
-          IF ( IST <= ISDIAG ) THEN
+          IF ( IST <= ISDNUM ) THEN
             FNUMO(:,:,ISX,IK)=FNUMO(:,:,ISX,IK)+FINUMI(:,:,IST)
           ENDIF
         ENDDO
@@ -222,11 +224,11 @@
 !     * FILTER THE MASS SIZE DISTRIBUTIONS.
 !
       DO IK=1,KEXT+1
-      DO ISX=1,ISDIAG
+      DO ISX=1,ISDNUM
         FMASO(:,:,ISX,IK)=FEMASI(:,:,ISX,IK)
         DO ISC=1,NFILT
           IST=ISX+ISC
-          IF ( IST <= ISDIAG ) THEN
+          IF ( IST <= ISDNUM ) THEN
             FMASO(:,:,ISX,IK)=FMASO(:,:,ISX,IK)+FEMASI(:,:,IST,IK)
           ENDIF
         ENDDO
@@ -240,12 +242,12 @@
       ENDDO
       ENDDO
       DO IK=1,KINT+1
-      DO ISX=1,ISDIAG
+      DO ISX=1,ISDNUM
         IKF=KEXT+IK+1
         FMASO(:,:,ISX,IKF)=FIMASI(:,:,ISX,IK)
         DO ISC=1,NFILT
           IST=ISX+ISC
-          IF ( IST <= ISDIAG ) THEN
+          IF ( IST <= ISDNUM ) THEN
             FMASO(:,:,ISX,IKF)=FMASO(:,:,ISX,IKF)+FIMASI(:,:,IST,IK)
           ENDIF
         ENDDO

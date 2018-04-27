@@ -34,7 +34,6 @@
       REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: SDARG1,SDARG2,SDARG3, &
                                                  DPHI
       REAL(R8) :: R0P,TRM1,TRM2,SQRTPSI,ARG1,ARG2,AERF1,AERF2
-      INTEGER*4 :: LENG
 !
 !-----------------------------------------------------------------------
 !
@@ -91,8 +90,7 @@
       ENDDO
       ENDDO
       ENDDO
-      LENG=ILGA*LEVA*ISEC
-      CALL VEXP(SDARG3,SDARG2,LENG)
+      SDARG3=EXP(SDARG2)
       WHERE ( SDARG1 > YTINY )
         SDINT=SDARG3*SDARG1
       ELSEWHERE

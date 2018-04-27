@@ -32,7 +32,6 @@
       REAL(R8) :: APARE
 !
       REAL(R8), PARAMETER :: YVOLC =1.E+06_R8 ! FOR CONVERSION 1/CM**3->1/M**3
-      INTEGER*4 :: LENG
 !
 !-----------------------------------------------------------------------
 !
@@ -65,17 +64,16 @@
 !
 !     * WATER VAPOUR CONCENTRATION (IN 1/CM3).
 !
-      LENG=ILGA*LEVA
-      CALL VLOG(TERM,TB,LENG)
+      TERM=LOG(TB)
       TERMX=77.34491296_R8-7235.42451_R8/TB-8.2_R8*TERM &
            +5.7113E-03_R8*TB
-      CALL VEXP(ANW,TERMX,LENG)
+      ANW=EXP(TERMX)
       ANW=RHB*ANW/(AKB*TB*YVOLC)
       ADELTA=TB/273.15_R8
       APARA=25.1289_R8-4890.8_R8/TB-2.2479_R8*ADELTA*RHB
       APARB=7643.4_R8/TB-1.9712_R8*ADELTA/RHB
       APARC=-1743.3_R8/TB
-      CALL VLOG(TERM,ANW,LENG)
+      TERM=LOG(ANW)
       APARD=1.2233_R8-0.0154_R8*ARA/(ARA+RHB)-0.0415_R8*TERM &
            +0.0016_R8*TB
       APARE=0.0102_R8
@@ -83,7 +81,7 @@
 !     * THRESHOLD H2SO4 CONCENTRATION.
 !
       TERMX=-14.5125_R8+0.1335_R8*TB-10.5462_R8*RHB+1958.4_R8*RHB/TB
-      CALL VEXP(ACONCR,TERMX,LENG)
+      ACONCR=EXP(TERMX)
 !
 !-----------------------------------------------------------------------
 !     * EXPONENT.
@@ -98,11 +96,10 @@
 !
       TERMY=YSCALE
       TERM=-1._R8/APARA
-      CALL VPOW(TERMX,TERMY,TERM,LENG)
+      TERMX=TERMY**TERM
       ACONCR=ACONCR*TERMX
-      CALL VEXP(TERM,APARB*APARD+APARC,LENG)
-      CALL VPOW(TERMX,ACONCR,APARA,LENG)
-!      TERMX=ACONCR**APARA
+      TERM=EXP(APARB*APARD+APARC)
+      TERMX=ACONCR**APARA
       TERM=TERM/TERMX
 !
 !-----------------------------------------------------------------------
@@ -110,8 +107,7 @@
 !     * CONCENTRATIONS IN NMOL/M**3.
 !
       TERMY=AVO/(YSCALE*YVOLC)
-      CALL VPOW(TERMX,TERMY,SXPT,LENG)
-!      TERMX=TERMY**SXPT
+      TERMX=TERMY**SXPT
       TERMY=PMASS*TERMX*YVOLC
       ANUCL=TERM*TERMY*ATUNE/WAMSUL
 !
