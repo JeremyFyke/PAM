@@ -585,8 +585,14 @@ DIM(1)='level'
 DIM(2)='time'
 
 NAME='fo3'
-LNAME='Fraction of ozone oxidation in in-cloud oxidation of sulphur'
-UNITS='1'
+LNAME='Production of ammonium sulphate by in-cloud ozone oxidation'
+UNITS='kg kg-1 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='fhp'
+LNAME='Production of ammonium sulphate by in-cloud hydrogen peroxide oxidation'
+UNITS='kg kg-1 s-1'
 DIM(1)='level'
 DIM(2)='time'
 
