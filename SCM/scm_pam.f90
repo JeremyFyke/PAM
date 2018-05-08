@@ -400,7 +400,7 @@
                                            N200ROW,WTROW,W20ROW,W50ROW, &
                                            W100ROW,W200ROW,ACASROW, &
                                            ACOAROW,ACBCROW,ACSSROW, &
-                                           ACMDROW
+                                           ACMDROW,H2O2FRROW
       REAL, ALLOCATABLE, DIMENSION(:,:)   :: FCANROW
       REAL, ALLOCATABLE, DIMENSION(:) :: SMFRAC,FCS,FGS,FC,FG, &
                                          ZSPDSO,ZSPDSBS,CDML,CDMNL, &
@@ -422,7 +422,8 @@
       REAL, ALLOCATABLE, DIMENSION(:,:) :: &
                                        SNSSROW,SNMDROW,SNIAROW,SMSSROW, &
                                        SMMDROW,SMOCROW,SMBCROW,SMSPROW, &
-                                       SIWHROW,SEWHROW
+                                       SIWHROW,SEWHROW,PM25ROW,PM10ROW, &
+                                       DM25ROW,DM10ROW
       REAL, ALLOCATABLE, DIMENSION(:) :: &
                                        VOAEROW,VBCEROW,VASEROW,VMDEROW, &
                                        VSSEROW,VOAWROW,VBCWROW,VASWROW, &
@@ -446,7 +447,7 @@
                                        F2BCFRC,OCLIFRC,ROCIFRC, &
                                        VOCIFRC,F1OCFRC,F2OCFRC
       REAL, ALLOCATABLE, DIMENSION(:) :: VOABRD,VBCBRD,VASBRD,VMDBRD, &
-                                         VSSBRD,VMDN,VSSN,VINN
+                                         VSSBRD,VMDN,VSSN,VINN,CLDT,RMU
       REAL, ALLOCATABLE, DIMENSION(:,:) :: COACNC,CBCCNC,CASCNC,CMDCNC, &
                                            CSSCNC,CMDN,CSSN,CINN
       REAL, ALLOCATABLE, DIMENSION(:) :: TMIN
@@ -1036,6 +1037,8 @@
       ALLOCATE(VMDN   (ILG))
       ALLOCATE(VSSN   (ILG))
       ALLOCATE(VINN   (ILG))
+      ALLOCATE(CLDT   (ILG))
+      ALLOCATE(RMU    (ILG))
 !
       IF ( KXTRA1 ) THEN
         ALLOCATE(SNCNROW(ILG,ILEV))
@@ -1067,6 +1070,7 @@
         ALLOCATE(SUPSROW(ILG,ILEV))
         ALLOCATE(HENRROW(ILG,ILEV))
         ALLOCATE(O3FRROW(ILG,ILEV))
+        ALLOCATE(H2O2FRROW(ILG,ILEV))
         ALLOCATE(WPARROW(ILG,ILEV))
         ALLOCATE(VNCNROW(ILG))
         ALLOCATE(VASNROW(ILG))
@@ -1163,6 +1167,10 @@
         ALLOCATE(SMSPROW(ILG,ISDNUM))
         ALLOCATE(SIWHROW(ILG,ISDNUM))
         ALLOCATE(SEWHROW(ILG,ISDNUM))
+        ALLOCATE(PM25ROW(ILG,ILEV))
+        ALLOCATE(PM10ROW(ILG,ILEV))
+        ALLOCATE(DM25ROW(ILG,ILEV))
+        ALLOCATE(DM10ROW(ILG,ILEV))
       ENDIF
 !
       ALLOCATE(FCANROW(ILG,ICAN+1))
@@ -1289,6 +1297,7 @@
         SUPSROW=0.
         HENRROW=0.
         O3FRROW=0.
+        H2O2FRROW=0.
         WPARROW=0.
         VCCNROW=0.
         VCNEROW=0.
@@ -1326,6 +1335,10 @@
         SMSPROW=0.
         SIWHROW=0.
         SEWHROW=0.
+        PM25ROW=0.
+        PM10ROW=0.
+        DM25ROW=0.
+        DM10ROW=0.
       ENDIF
 !
 !     * READ INITIAL PROGNOSTIC TRACER FIELDS FROM RESTART FILE.
@@ -1774,6 +1787,14 @@
         ZSPDSO=ZSPDA
         ZSPDSBS=ZSPDA
 !
+!       * TOTAL CLOUD FRACTION AND SOLAR ZENITH ANGLE (FOR DIAGNOSTICS).
+!
+        CLDT=0.
+        DO L=1,ILEV
+          CLDT=MAX(CLDT,ZCLF(:,L))
+        ENDDO
+        RMU=1.
+!
 !----------------------------------------------------------------------
 !       EMISSIONS OF GAS-PHASE SPECIES.
 !----------------------------------------------------------------------
@@ -1857,24 +1878,23 @@
                      ACASROW,ACOAROW,ACBCROW,ACSSROW,ACMDROW, &
                      NTROW,N20ROW,N50ROW,N100ROW,N200ROW, &
                      WTROW,W20ROW,W50ROW,W100ROW,W200ROW,CCNROW, &
-                     CCNEROW, &
-                     CC02ROW,CC04ROW,CC08ROW,CC16ROW,RCRIROW, &
-                     SUPSROW,VOAEROW,VBCEROW,VASEROW, &
+                     CCNEROW,CC02ROW,CC04ROW,CC08ROW,CC16ROW, &
+                     RCRIROW,SUPSROW,VOAEROW,VBCEROW,VASEROW, &
                      VMDEROW,VSSEROW,VOAWROW,VBCWROW,VASWROW, &
                      VMDWROW,VSSWROW,VOADROW,VBCDROW,VASDROW, &
                      VMDDROW,VSSDROW,VOAGROW,VBCGROW,VASGROW, &
                      VMDGROW,VSSGROW,VASIROW,VAS1ROW,VAS2ROW, &
-                     VAS3ROW,HENRROW,O3FRROW,WPARROW,VCCNROW, &
-                     VCNEROW,DMACROW,DMCOROW,DNACROW,DNCOROW, &
-                     DUWDROW,DUSTROW,DUTHROW,FALLROW,FA10ROW, &
-                     FA2ROW ,FA1ROW ,USMKROW,DEFAROW,DEFCROW, &
-                     SICN_CRT,SAVERAD,ISVDUST,LEVA)
+                     VAS3ROW,HENRROW,O3FRROW,H2O2FRROW,WPARROW, &
+                     VCCNROW,VCNEROW,DMACROW,DMCOROW,DNACROW, &
+                     DNCOROW,DUWDROW,DUSTROW,DUTHROW,FALLROW, &
+                     FA10ROW,FA2ROW ,FA1ROW ,USMKROW,DEFAROW, &
+                     DEFCROW,SICN_CRT,SAVERAD,ISVDUST,LEVA)
 !
 !       * DIAGNOSTIC CALCULATIONS FOR AEROSOL OPTICAL AND OTHER
 !       * PROPERTIES.
 !
         CALL PAMDIAG(XROW,IAIND,ILG,ILEVP1,NTRAC,IL1,IL2,NTRACP, &
-                     ILEV,DP,THROW,RHC, &
+                     ILEV,DP,THROW,RHC,PH,CLDT,RMU, &
                      SSLDROW,RESSROW,VESSROW,DSLDROW,REDSROW, &
                      VEDSROW,BCLDROW,REBCROW,VEBCROW,OCLDROW, &
                      REOCROW,VEOCROW,AMLDROW,REAMROW,VEAMROW, &
@@ -1888,7 +1908,7 @@
                      TMSSROW,TMMDROW,TMOCROW,TMBCROW,TMSPROW, &
                      SNSSROW,SNMDROW,SNIAROW,SMSSROW,SMMDROW, &
                      SMOCROW,SMBCROW,SMSPROW,SIWHROW,SEWHROW, &
-                     SAVERAD,IRFRC)
+                     PM25ROW,PM10ROW,DM25ROW,DM10ROW,SAVERAD,IRFRC)
 !
 !       * USE SIMULATED CLOUD DROPLET NUMBER FROM PAM FOR CLOUD MICROPHYSICS.
 !
@@ -2046,6 +2066,7 @@
 !       DIAGNOSE TRACER BURDENS AND CONCENTRATIONS.
 !----------------------------------------------------------------------
 !
+        RHOA=PH/(RGAS*THROW)
         XBURD=0.
         DO N=1,NTRAC
         DO IZ=1,ILEV
@@ -2143,7 +2164,6 @@
 !       DIAGNOSE CLOUD LIQUID WATER EFFECTIVE RADIUS.
 !----------------------------------------------------------------------
 !
-        RHOA=PH/(RGAS*THROW)
         DO IZ=1,ILEV
           WHERE (CDNROW(:,IZ) > 1. .AND. QLWC(:,IZ) > YSMALL &
                .AND. ZCLF(:,IZ) > YSMALL )
@@ -2562,6 +2582,8 @@
             CALL W2DFLD('henr',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
             FLVT1(:,ITY)=O3FRROW(1,:)
             CALL W2DFLD('fo3',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+            FLVT1(:,ITY)=H2O2FRROW(1,:)
+            CALL W2DFLD('fhp',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
           ENDIF
 !
 !         * RESET ACCUMULATED FIELDS.
