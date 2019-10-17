@@ -1,0 +1,53 @@
+&RVARNML
+
+! INVARIANT PARAMETERS
+
+RVAR(1)%NAME='tstep'
+RVAR(1)%LNAME='Time step index'
+RVAR(1)%UNITS='1'
+
+! ATMOSPHERIC MODEL VARIABLES
+
+RVAR(2)%NAME='ustar'
+RVAR(2)%LNAME='Friction velocity'
+RVAR(2)%UNITS='m s-1'
+
+RVAR(3)%NAME='ua'
+RVAR(3)%LNAME='Horizontal wind speed'
+RVAR(3)%UNITS='m s-1'
+RVAR(3)%DIM(1)='level'
+
+RVAR(4)%NAME='ta'
+RVAR(4)%LNAME='Air temperature'
+RVAR(4)%UNITS='K'
+RVAR(4)%DIM(1)='level'
+
+RVAR(5)%NAME='rv'
+RVAR(5)%LNAME='Water vapour mass mixing ratio'
+RVAR(5)%UNITS='kg kg-1'
+RVAR(5)%DIM(1)='level'
+
+RVAR(6)%NAME='rl'
+RVAR(6)%LNAME='Liquid water mass mixing ratio'
+RVAR(6)%UNITS='kg kg-1'
+RVAR(6)%DIM(1)='level'
+
+RVAR(7)%NAME='clf'
+RVAR(7)%LNAME='Cloud fraction'
+RVAR(7)%UNITS='1'
+RVAR(7)%DIM(1)='level'
+
+RVAR(8)%NAME='cldnc'
+RVAR(8)%LNAME='Cloud droplet number concentration'
+RVAR(8)%UNITS='m-3'
+RVAR(8)%DIM(1)='level'
+
+RVAR(9)%NAME='ri'
+RVAR(9)%LNAME='Richardson number'
+RVAR(9)%UNITS='1'
+RVAR(9)%DIM(1)='level'
+
+RVAR(10)%NAME='indpbl'
+RVAR(10)%LNAME='Model level index of boundary layer top'
+RVAR(10)%UNITS='1'
+/

@@ -1,0 +1,82 @@
+&OVARNML
+
+OVAR(1)%NAME='delt'
+OVAR(1)%LNAME='Model time step'
+OVAR(1)%UNITS='s'
+
+OVAR(2)%NAME='paf'
+OVAR(2)%LNAME='Air pressure at grid cell interfaces'
+OVAR(2)%UNITS='Pa'
+OVAR(2)%DIM(1)='level1'
+OVAR(2)%DIM(2)='time'
+
+OVAR(3)%NAME='pa'
+OVAR(3)%LNAME='Air pressure'
+OVAR(3)%UNITS='Pa'
+OVAR(3)%DIM(1)='level'
+OVAR(3)%DIM(2)='time'
+
+OVAR(4)%NAME='taf'
+OVAR(4)%LNAME='Air temperature at grid cell interfaces'
+OVAR(4)%UNITS='K'
+OVAR(4)%DIM(1)='level1'
+OVAR(4)%DIM(2)='time'
+
+OVAR(5)%NAME='ta'
+OVAR(5)%LNAME='Air temperature'
+OVAR(5)%UNITS='K'
+OVAR(5)%DIM(1)='level'
+OVAR(5)%DIM(2)='time'
+
+OVAR(6)%NAME='ua'
+OVAR(6)%LNAME='Horizontal wind speed'
+OVAR(6)%UNITS='m s-1'
+OVAR(6)%DIM(1)='level'
+OVAR(6)%DIM(2)='time'
+
+OVAR(7)%NAME='wa'
+OVAR(7)%LNAME='Vertical wind speed'
+OVAR(7)%UNITS='m s-1'
+OVAR(7)%DIM(1)='level'
+OVAR(7)%DIM(2)='time'
+
+OVAR(8)%NAME='rv'
+OVAR(8)%LNAME='Water vapour mass mixing ratio'
+OVAR(8)%UNITS='kg kg-1'
+OVAR(8)%DIM(1)='level'
+OVAR(8)%DIM(2)='time'
+
+OVAR(9)%NAME='rl'
+OVAR(9)%LNAME='Liquid water mass mixing ratio'
+OVAR(9)%UNITS='kg kg-1'
+OVAR(9)%DIM(1)='level'
+OVAR(9)%DIM(2)='time'
+
+OVAR(10)%NAME='perta'
+OVAR(10)%LNAME='Temperature perturbation'
+OVAR(10)%UNITS='K s-1'
+OVAR(10)%DIM(1)='level'
+OVAR(10)%DIM(2)='time'
+
+OVAR(11)%NAME='perrv'
+OVAR(11)%LNAME='Water mixing ratio perturbation'
+OVAR(11)%UNITS='kg kg-1 s-1'
+OVAR(11)%DIM(1)='level'
+OVAR(11)%DIM(2)='time'
+
+OVAR(12)%NAME='zo'
+OVAR(12)%LNAME='Roughness length'
+OVAR(12)%UNITS='m'
+OVAR(12)%DIM(1)='time'
+
+OVAR(13)%NAME='rliqgnd'
+OVAR(13)%LNAME='Soil water content'
+OVAR(13)%UNITS='kg kg-1'
+OVAR(13)%DIM(1)='time'
+
+OVAR(14)%NAME='tsurf'
+OVAR(14)%LNAME='Surface temperature of ground'
+OVAR(14)%UNITS='K'
+OVAR(14)%DIM(1)='time'
+
+/

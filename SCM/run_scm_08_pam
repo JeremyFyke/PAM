@@ -163,7 +163,6 @@ SD%IMODEI=1
 ! INTERNALLY MIXED
 
 SDINT%MODE(1)%NUM=0.
-!SDINT%MODE(1)%NUM=0.
 SDINT%MODE(1)%SIG=1.76
 SDINT%MODE(1)%MODR=0.069
 SDINT%MODE(1)%TP(1)%MFR=0.2
@@ -253,33 +252,33 @@ configlist T
 
 # Compile the PAM code library
 
-gfortran -c -o pamlib -fdefault-real-8 -fbounds-check -ffree-form pamlib.f90
+##gfortran -c -o pamlib -fdefault-real-8 -fbounds-check -ffree-form pamlib.f90
+gfortran -c -o pamlib -fcheck=all -ffree-form pamlib.f90
 
 # Compile the PAM/SCM preprocessor to generate tracer boundary conditions
 
-gfortran -o preproc_pam -fdefault-real-8 -fbounds-check -ffree-form preproc_pam.f90 pamlib `/HOME/opt/package/bin/nf-config --fflags --flibs` -lnetcdff -lnetcdf -lm
+gfortran -o preproc_pam -fdefault-real-8 -fbounds-check -ffree-form preproc_pam.f90 pamlib -I/HOME/opt/NETCDF-4.6.3/GCC/include -L/HOME/opt/NETCDF-4.6.3/GCC/lib -fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm
 
 # Compile the SCM meteorology preprocessor
-
-gfortran -o preproc -fdefault-real-8 -fbounds-check -ffree-form preproc.f90 `/HOME/opt/package/bin/nf-config --fflags --flibs` -lnetcdff -lnetcdf -lm
+gfortran -o preproc -fdefault-real-8 -fbounds-check -ffree-form preproc.f90 -I/HOME/opt/NETCDF-4.6.3/GCC/include -L/HOME/opt/NETCDF-4.6.3/GCC/lib -fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm
 
 # Copy input files and run the preprocessors
 
 cp -r OUTPUT_PRE_PAM OUTPUT
 cp -r RESTART_PRE_PAM RESTART
 
-#./preproc_pam
-env LD_LIBRARY_PATH=`/HOME/opt/package/bin/nf-config --prefix`/lib ./preproc_pam
+export LD_LIBRARY_PATH=/HOME/opt/NETCDF-4.6.3/GCC/lib
+./preproc_pam
+#env LD_LIBRARY_PATH=`/HOME/opt/package/bin/nf-config --prefix` ./preproc_pam
 cp -r OUTPUT_PRE OUTPUT
 cp -r RESTART_PRE RESTART
 rm -rf OUT1 OUT2 OUT3 OUT4 OUT4X SDPAR
 
-#./preproc
-env LD_LIBRARY_PATH=`/HOME/opt/package/bin/nf-config --prefix`/lib ./preproc
+./preproc
 
 # Clean up preprocessor files
 
-rm -rf PREPROC OUTPUT RESTART RESTART_PRE_PAM RESTART_PRE OUTPUT_PRE OUTPUT_PRE_PAM
+rm -rf PREPROC OUTPUT RESTART
 
 ncks -A ${runname}_pam_bnd.nc ${runname}_bnd.nc
 ncks -A ${runname}_pam_tini.nc ${runname}_tini.nc
@@ -287,7 +286,7 @@ rm -rf ${runname}_pam_bnd.nc ${runname}_pam_tini.nc
 
 # Compile the SCM
 
-gfortran -o scm_pam -fdefault-real-8 -fbounds-check  -ffree-form scm_pam.f90 pamlib `/HOME/opt/package/bin/nf-config --fflags --flibs` -lnetcdff -lnetcdf -lm
+gfortran -o scm_pam -fbounds-check -ffree-form scm_pam.f90 pamlib -I/HOME/opt/NETCDF-4.6.3/GCC/include -L/HOME/opt/NETCDF-4.6.3/GCC/lib -fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm
 
 # Copy SCM input files
 
@@ -300,14 +299,15 @@ cp -r RESTART_MOD RESTART
 restarts=1
 rstrt=1
 while [ $rstrt -le $restarts ] ; do
-#  ./scm_pam
-  env LD_LIBRARY_PATH=`/HOME/opt/package/bin/nf-config --prefix`/lib ./scm_pam
+  ./scm_pam
+#  env LD_LIBRARY_PATH=`/HOME/opt/package/bin/nf-config --prefix`/lib ./scm_pam
 #  cp ${runname}_tfin.nc ${runname}_tini.nc
   rstrt=`expr $rstrt + 1`
 done
 
 # Final cleanup
 
-rm -rf PARAM SCMPRE OUTPUT INPUT RESTART RESTART_MOD OUTPUT_MOD INPUT_MOD
+rm -rf PARAM SCMPRE OUTPUT INPUT RESTART
 rm -rf scm preproc
 rm -rf PROFDAT
+rm -rf *.mod
