@@ -111,7 +111,8 @@
             ISC=ISC+1
             DO L=1,LEVA
             DO IL=1,ILGA
-              IF ( DV(IL,L,IS) > MAX(DM(IL,L,IS)/YLARGE,YTINY) ) THEN
+              IF ( 2+ABS(EXPONENT(DM(IL,L,IS)) - EXPONENT(DV(IL,L,IS))) &
+                  < MAXEXPONENT(DM(IL,L,IS)) .AND. DV(IL,L,IS)/=0. ) THEN
                 CIDDNC(IL,L,ISC)=DM(IL,L,IS)/DV(IL,L,IS)
               ENDIF
             ENDDO

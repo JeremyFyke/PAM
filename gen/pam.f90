@@ -550,7 +550,8 @@
         DO L=1,LEVA
         DO IL=1,ILGA
           XRTMP=TRAC(IL,L,IMLIN)
-          IF ( PIMAS(IL,L,IS) > MAX(XRTMP/YLARGE,YTINY) ) THEN
+          IF ( 2+ABS(EXPONENT(XRTMP) - EXPONENT(PIMAS(IL,L,IS))) &
+               < MAXEXPONENT(XRTMP) .AND. PIMAS(IL,L,IS)/=0. ) THEN
             IF ( XRTMP > YTINY ) THEN
               PIFRC(IL,L,IS,KX)=MIN(MAX(XRTMP/PIMAS(IL,L,IS),0.),1.)
             ELSE

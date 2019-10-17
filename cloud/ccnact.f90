@@ -1056,6 +1056,9 @@
         ENDIF
       ENDDO
 !
+!     * LIMIT RANGE FOR SUPERSATURATION.
+!
+      SVB=MIN(SVB,1.)     
 !-----------------------------------------------------------------------
 !     * DEALLOCATE TEMPORARY ARRAYS.
 !

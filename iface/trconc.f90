@@ -52,7 +52,7 @@
 !
 !     * BLACK CARBON CONCENTRATION.
 !
-      IF ( ISEXTCBC > 0 ) THEN
+      IF ( ISEXTBC > 0 ) THEN
         DO ISX=1,ISEXTBC
           IS=IEXBC(ISX)
           IMLEX=IAIND(SEXTF%ISAER(IS)%ISM)

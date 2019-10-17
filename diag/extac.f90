@@ -32,8 +32,7 @@
       REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: TIMN,TIFRCN
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
                                     TIN0,TIPHI0,TIPSI,TIDDN,TIFRCS, &
-                                    TICGR1,TICGR2,TIDDNR,TITRM1, &
-                                    TITRM2
+                                    TICGR1,TICGR2,TITRM1,TITRM2
       REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: &
                                     TIDP0L,TIDP1L,TIDP2L,TIDP3L, &
                                     TIDP4L,TIDP5L,TIDP6L,TIDM1L, &
@@ -77,7 +76,6 @@
         ALLOCATE(TIPHI0 (ILGA,LEVA,ISINTA))
         ALLOCATE(TIPSI  (ILGA,LEVA,ISINTA))
         ALLOCATE(TIDDN  (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDDNR (ILGA,LEVA,ISINTA))
         ALLOCATE(TIM    (ILGA,LEVA,ISINTA))
         ALLOCATE(TIMR   (ILGA,LEVA,ISINTA))
         ALLOCATE(TIMT   (ILGA,LEVA,ISINTA))
@@ -169,10 +167,9 @@
 !
 !       * AEROSOL VOLUME CONCENTRATION FRACTION.
 !
-        TIDDNR=TIDDN
         TITRM1=1.
-        WHERE ( TIM > YTINY .AND. ABS(TIDDNR-YNA) > YTINY )
-          TITRM1=(TIMR/TIDDNR)/(TIM/TIDDN)
+        WHERE ( TIM > YTINY )
+          TITRM1=TIMR/TIM
         ENDWHERE
 !
 !       * AEROSOL RADIUS CHANGE, LIMITED TO PARTICLES LARGER
@@ -239,14 +236,16 @@
 !
 !       * CORRECT AEROSOL NUMBER CONCENTRATION.
 !
-        IF ( TERM2(IL,L) > MAX(TERM4(IL,L)/YLARGE,YTINY) ) THEN
+        IF ( 2+ABS(EXPONENT(TERM4(IL,L)) - EXPONENT(TERM2(IL,L)) ) &
+            < MAXEXPONENT(TERM4(IL,L)) .AND. TERM2(IL,L)/=0. ) THEN
           CFN=TERM4(IL,L)/TERM2(IL,L)
           IF ( ISINTA > 0 ) TINT(IL,L,:)=TINT(IL,L,:)*CFN
         ENDIF
 !
 !       * CORRECT EXTRACTED AEROSOL MASS CONCENTRATION.
 !
-        IF ( TERM1(IL,L) > MAX(TERM3(IL,L)/YLARGE,YTINY) ) THEN
+        IF ( 2+ABS(EXPONENT(TERM3(IL,L)) - EXPONENT(TERM1(IL,L))) &
+            < MAXEXPONENT(TERM3(IL,L)) .AND. TERM1(IL,L)/=0. ) THEN
           CFM=TERM3(IL,L)/TERM1(IL,L)
           IF ( ISINTA > 0 ) TIMST(IL,L,:)=TIMST(IL,L,:)*CFM
         ENDIF
@@ -259,7 +258,8 @@
         DO IT=1,IAS
         DO L=1,LEVA
         DO IL=1,ILGA
-          IF ( TITM1(IL,L,IT) > MAX(TITM2(IL,L,IT)/YLARGE,YTINY) ) THEN
+           IF ( 2+ABS(EXPONENT(TITM2(IL,L,IT)) - EXPONENT(TITM1(IL,L,IT))) &
+               < MAXEXPONENT(TITM2(IL,L,IT)) .AND. TITM1(IL,L,IT)/=0. ) THEN
             CFM=TITM2(IL,L,IT)/TITM1(IL,L,IT)
             TIMNT(IL,L,:,IT)=TIMNT(IL,L,:,IT)*CFM
           ENDIF
@@ -285,15 +285,16 @@
         DO IS=1,ISINTA
           PIDN(:,:,IINA(IS))=(TINT(:,:,IS)-TIN(:,:,IS))
           PIDM(:,:,IINA(IS))=(TIMT(:,:,IS)-TIM(:,:,IS))
-          WHERE ( TIMT(:,:,IS) > MAX(TIMST(:,:,IS)/YLARGE8,YTINY8) )
+          WHERE ( 2+ABS(EXPONENT(TIMST(:,:,IS)) - EXPONENT(TIMT(:,:,IS))) &
+               < MAXEXPONENT(TIMST(:,:,IS)) .AND. TIMT(:,:,IS)/=0. )
             PIDF(:,:,IINA(IS),KINTA)= &
                          (TIMST(:,:,IS)/TIMT(:,:,IS)-TIFRCS(:,:,IS))
           ELSEWHERE
             PIDF(:,:,IINA(IS),KINTA)=-TIFRCS(:,:,IS)
           ENDWHERE
           DO IT=1,IAS
-            WHERE ( TIMT(:,:,IS) &
-                               > MAX(TIMNT(:,:,IS,IT)/YLARGE8,YTINY8) )
+            WHERE ( 2+ABS(EXPONENT(TIMNT(:,:,IS,IT)) - EXPONENT(TIMT(:,:,IS))) &
+                 < MAXEXPONENT(TIMNT(:,:,IS,IT)) .AND. TIMT(:,:,IS)/=0. )
               PIDF(:,:,IINA(IS),ITA(IT))= &
                    (TIMNT(:,:,IS,IT)/TIMT(:,:,IS)-TIFRCN(:,:,IS,IT))
             ELSEWHERE
@@ -318,7 +319,6 @@
         DEALLOCATE(TIPHI0 )
         DEALLOCATE(TIPSI  )
         DEALLOCATE(TIDDN  )
-        DEALLOCATE(TIDDNR )
         DEALLOCATE(TIM    )
         DEALLOCATE(TIMR   )
         DEALLOCATE(TIMT   )

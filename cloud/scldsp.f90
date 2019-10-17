@@ -38,6 +38,7 @@
                                        ! (1, max. inhom., 0, no inhom.)
       INTEGER, PARAMETER :: ISX=1
       INTEGER, PARAMETER :: NEQP=13
+!
       LOGICAL, PARAMETER :: KSCCN=.FALSE.
 !
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: XBC
@@ -266,17 +267,21 @@
       IF ( ISAEXT > 0 ) THEN
         DO KX=1,KEXT
           PCERCI(:,:,KX)=MAX(PCERCI(:,:,KX), &
-                         AEXTF%TP(KX)%DRYR(1)%VL+YSMALL)
+                         AEXTF%TP(KX)%DRYR(1)%VL &
+                +0.01*(AEXTF%TP(KX)%DRYR(1)%VR-AEXTF%TP(KX)%DRYR(1)%VL))
           PCERCI(:,:,KX)=MIN(PCERCI(:,:,KX), &
-                         AEXTF%TP(KX)%DRYR(AEXTF%TP(KX)%ISEC)%VR-YSMALL)
+                         AEXTF%TP(KX)%DRYR(AEXTF%TP(KX)%ISEC)%VR &
+                -0.01*(AEXTF%TP(KX)%DRYR(AEXTF%TP(KX)%ISEC)%VR &
+                -AEXTF%TP(KX)%DRYR(AEXTF%TP(KX)%ISEC)%VL))
         ENDDO
       ENDIF
       IF ( ISAINT > 0 ) THEN
         DO KX=1,KINT
-          PCIRCI(:,:)=MAX(PCIRCI(:,:), &
-                      AINTF%DRYR(1)%VL+YSMALL)
-          PCIRCI(:,:)=MIN(PCIRCI(:,:), &
-                      AINTF%DRYR(AINTF%ISEC)%VR-YSMALL)
+          PCIRCI(:,:)=MAX(PCIRCI(:,:),AINTF%DRYR(1)%VL &
+                    +0.01*(AINTF%DRYR(1)%VR-AINTF%DRYR(1)%VL))
+          PCIRCI(:,:)=MIN(PCIRCI(:,:),AINTF%DRYR(AINTF%ISEC)%VR &
+                    -0.01*(AINTF%DRYR(AINTF%ISEC)%VR & 
+                    -AINTF%DRYR(AINTF%ISEC)%VL))
         ENDDO
       ENDIF
 !
@@ -459,7 +464,8 @@
           ENDDO
         ENDDO
         DO IT=1,KINT
-          WHERE ( PAIMAS > MAX(PITMPC(:,:,:,IT)/YLARGE,YTINY) )
+          WHERE ( 2+ABS(EXPONENT(PITMPC(:,:,:,IT)) - EXPONENT(PAIMAS)) &
+                 < MAXEXPONENT(PITMPC(:,:,:,IT)) .AND. PAIMAS/=0. )
             PAIFRC(:,:,:,IT)=MAX(MIN(PITMPC(:,:,:,IT)/PAIMAS,1.),0.)
           ELSEWHERE
             PAIFRC(:,:,:,IT)=1./REAL(KINT)
@@ -494,7 +500,8 @@
           ENDDO
         ENDDO
         DO IT=1,KINT
-          WHERE ( PCIMAS > MAX(PITMPC(:,:,:,IT)/YLARGE,YTINY) )
+          WHERE ( 2+ABS(EXPONENT(PITMPC(:,:,:,IT)) - EXPONENT(PCIMAS)) &
+                 < MAXEXPONENT(PITMPC(:,:,:,IT)) .AND. PCIMAS/=0. )
             PCIFRC(:,:,:,IT)=MAX(MIN(PITMPC(:,:,:,IT)/PCIMAS,1.),0.)
           ELSEWHERE
             PCIFRC(:,:,:,IT)=1./REAL(KINT)
@@ -835,7 +842,8 @@
           ENDIF
         ENDDO
         ENDDO
-        WHERE ( TIDEN > MAX(TIMASS/YLARGE,YTINY) )
+        WHERE ( 2+ABS(EXPONENT(TIMASS) - EXPONENT(TIDEN)) &
+               < MAXEXPONENT(TIMASS) .AND. TIDEN/=0. ) 
           TIDEN=TIMASS/TIDEN
         ELSEWHERE
           TIDEN=1000.
@@ -1006,7 +1014,8 @@
             ATERMS(:,:)=ATERMS(:,:)+PCEMAS(:,:,IEXSO4(IS)) &
                                    *PEHENM(:,:,IEXSO4(IS))
           ENDDO
-          WHERE ( ATERM > MAX(ATERMS/YLARGE,YTINY) .AND. ZCLF > YTINY )
+          WHERE ( ZCLF > YTINY .AND. 2+ABS(EXPONENT(ATERMS) - EXPONENT(ATERM)) &
+               < MAXEXPONENT(ATERMS) .AND. ATERM/=0. )
             PEHENR=ATERMS/ATERM
           ELSEWHERE
             PEHENR=0.
@@ -1105,7 +1114,8 @@
 !
         ATERM=SUM(PCIMAS,DIM=3)
         ATERMS=SUM(PCIMAS*PIHENM,DIM=3)
-        WHERE ( ATERM > MAX(ATERMS/YLARGE,YTINY) .AND. ZCLF > YTINY )
+        WHERE ( ZCLF > YTINY .AND. 2+ABS(EXPONENT(ATERMS) - EXPONENT(ATERM)) &
+             < MAXEXPONENT(ATERMS) .AND. ATERM/=0. )
           PIHENR=ATERMS/ATERM
         ELSEWHERE
           PIHENR=0.
@@ -1243,7 +1253,8 @@
           KX=SINTF%ISAER(IS)%ITYP(IST)
           DO L=1,LEVA
           DO IL=1,ILGA
-            IF ( PIMAST(IL,L,IS) > MAX(PIMASI(IL,L,IS,KX)/YLARGE,YTINY) &
+            IF ( 2+ABS(EXPONENT(PIMASI(IL,L,IS,KX)) - EXPONENT(PIMAST(IL,L,IS))) &
+                < MAXEXPONENT(PIMASI(IL,L,IS,KX)) .AND. PIMAST(IL,L,IS)/=0. &
                            .AND. ABS(PIPSI(IL,L,IS)-YNA) > YTINY ) THEN
               FRCN=MAX(MIN(PIMASI(IL,L,IS,KX)/PIMAST(IL,L,IS),1.),0.)
               PIDFDT(IL,L,IS,KX)=(FRCN-PIFRC(IL,L,IS,KX))/DT

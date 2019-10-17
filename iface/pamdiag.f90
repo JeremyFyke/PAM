@@ -258,6 +258,16 @@
 !
 !     * EXTRA DIAGNOSTIC OUTPUT.
 !
+      IF ( KXTRA1 ) THEN
+        PM25ROW(IL1:IL2,MSGP1A:ILEV)=PM25ROW(IL1:IL2,MSGP1A:ILEV) &
+                                    +PM2P5*SAVERAD
+        PM10ROW(IL1:IL2,MSGP1A:ILEV)=PM10ROW(IL1:IL2,MSGP1A:ILEV) &
+                                    +PM10*SAVERAD
+        DM25ROW(IL1:IL2,MSGP1A:ILEV)=DM25ROW(IL1:IL2,MSGP1A:ILEV) &
+                                    +PM2P5D*SAVERAD
+        DM10ROW(IL1:IL2,MSGP1A:ILEV)=DM10ROW(IL1:IL2,MSGP1A:ILEV) &
+                                    +PM10D*SAVERAD
+      ENDIF
       IF ( KXTRA2 ) THEN
         SDVLROW(IL1:IL2,:)=SDVL(:,:)
         IF ( ISDNUM > 1 ) THEN
@@ -307,14 +317,6 @@
           TMOCROW(IL1:IL2)=TMOCROW(IL1:IL2)+TMOC*SAVERAD
           TMBCROW(IL1:IL2)=TMBCROW(IL1:IL2)+TMBC*SAVERAD
           TMSPROW(IL1:IL2)=TMSPROW(IL1:IL2)+TMSP*SAVERAD
-          PM25ROW(IL1:IL2,MSGP1A:ILEV)=PM25ROW(IL1:IL2,MSGP1A:ILEV) &
-                                      +PM2P5*SAVERAD
-          PM10ROW(IL1:IL2,MSGP1A:ILEV)=PM10ROW(IL1:IL2,MSGP1A:ILEV) &
-                                      +PM10*SAVERAD
-          DM25ROW(IL1:IL2,MSGP1A:ILEV)=DM25ROW(IL1:IL2,MSGP1A:ILEV) &
-                                      +PM2P5D*SAVERAD
-          DM10ROW(IL1:IL2,MSGP1A:ILEV)=DM10ROW(IL1:IL2,MSGP1A:ILEV) &
-                                      +PM10D*SAVERAD
         ENDIF
       ENDIF
 !

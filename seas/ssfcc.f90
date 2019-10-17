@@ -23,7 +23,7 @@
       REAL, INTENT(IN),  DIMENSION(ILGA) :: ZSPD,FWAT
       REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PN0,PHI0,PSI
 !
-      REAL, PARAMETER :: TUNESS=15.
+      REAL, PARAMETER :: TUNESS=12.
 
 !-----------------------------------------------------------------------
 !     * INITIALIZATION OF PLA PARAMETERS.
@@ -39,8 +39,8 @@
       DO IL=1,ILGA
         IF (FWAT(IL).GT.0.) THEN
           PN0 (IL,:)=TUNESS*30400.*ZSPD(IL)**2
-          PHI0(IL,:)=-0.3085E+01
-!          PHI0(IL,:)=-0.2679E+01
+!          PHI0(IL,:)=-0.3085E+01
+          PHI0(IL,:)=-0.2679E+01
 !          PHI0(IL,:)=-0.2391E+01
 !          PHI0(IL,:)=-0.1986E+01
           PSI (IL,:)=0.4716E+00

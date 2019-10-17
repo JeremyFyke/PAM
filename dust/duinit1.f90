@@ -17,7 +17,8 @@
 !
 !-----------------------------------------------------------------------
 !
-      USE DUPARM1
+        USE DUPARM1
+        USE SDPARM
 !
 !      * INTERNAL WORK FIELDS.
 !
@@ -101,11 +102,13 @@
            XK = SOLSPE(NP,NS)/(SQRT(2.*PI)*LOG(SOLSPE(NSI,NS)))
            XL = ((LOG(RDP)-LOG(SOLSPE(ND,NS)))**2)/ &
                 (2.*(LOG(SOLSPE(NSI,NS)))**2)
+           XL = MIN(XL,80.)
            XM = XK * EXP(-XL)
+           IF ( XM <= 10.*YTINY ) XM=0.
            XN = ROP*(2./3.)*(RDP/2.)
            XNV = 1.
-           SU_LOC = (XM*DSTEP/XN)
-           SU_LOCV = (XM*DSTEP/XNV)
+           SU_LOC = XM*(DSTEP/XN)
+           SU_LOCV = XM*(DSTEP/XNV)
           ENDIF
           SU  = SU  + SU_LOC
           SUV = SUV + SU_LOCV

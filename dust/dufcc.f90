@@ -185,9 +185,9 @@
 !
 !      ! initial values
 !
-        USTAR=0.0
-        RDP=0.0
-        DLAST=0.0
+       USTAR=0.0
+       RDP=0.0
+       DLAST=0.0
        DO KK=1,NCLASS
         DPB(KK)  = 0.0
         DPC(KK)  = 0.0
@@ -238,11 +238,11 @@
          ENDIF
          USTAR_D(IL)=USTAR
 !
-         IF (C_EFF(IL) .EQ. 0.) THEN
+!         IF (C_EFF(IL) .EQ. 0.) THEN
           DU_TH(IL)=0.
-         ELSE
-          DU_TH(IL)=UMIN*CUSCPLA/C_EFF(IL)
-         ENDIF
+!         ELSE
+!          DU_TH(IL)=UMIN*CUSCPLA/C_EFF(IL)
+!         ENDIF
 !
 !      ! check critical wind speed (wind stress threshold scaled)
           IF (USTAR.GT.0..AND.USTAR.GE.DU_TH(IL)) THEN
@@ -602,8 +602,8 @@
            IF (SMFR(IL).GT.W0) FLUXBIN(IL,NN)=0.
            ! fluxbin: g/cm2/sec; flux_6h: g/m2/sec
            ! exclude snow covered region and weighted by vegetation cover
-           FLUX_6H(IL,NN)=FLUXBIN(IL,NN)*10000.* &
-                           (1.-FN(IL))*SLAI(IL)
+           IF (FN(IL).GT.0.1) FLUXBIN(IL,NN)=0.
+           FLUX_6H(IL,NN)=FLUXBIN(IL,NN)*10000.*SLAI(IL)
          ENDIF ! DUST_MASK
         ENDDO  ! IL
        ENDDO   ! NN
@@ -713,10 +713,11 @@
         DO KK=1,NCLASS
 !       ! unit of dust emission mass flux
 !       ! fluxtyp: g/cm2/sec; fluxmas: g/m2/sec
-         FLUXMAS(IL,KK)=FLUXTYP(IL,KK)*10000.* &
-                           (1.-FN(IL))*SLAI(IL)
+         FLUXMAS(IL,KK)=FLUXTYP(IL,KK)*10000.*SLAI(IL)
         ! mask out dust fluxes, where soil moisture threshold is reached
          IF (SMFR(IL).GT.W0) FLUXMAS(IL,KK) = 0.
+        ! mask out dust fluxes where snow present
+         IF (FN(IL).GT.0.1)  FLUXMAS(IL,KK)=0.
         ENDDO
 !
 !       ! convert mass flux to number conc.

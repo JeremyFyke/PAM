@@ -200,38 +200,43 @@
             IF ( PINUM(IL,L,IS) > YTINY .AND. PIMAS(IL,L,IS) > YTINY &
                                                                ) THEN
               PISCL2(IL,L,IS)=PIMAS(IL,L,IS)/(YCNST*PIDDN(IL,L,IS))
-              IF ( ABS(PAR1M(IL,L,IS)) &
-                > MAX(ABS(PISCL2(IL,L,IS))/YLARGE8,YTINY8) ) THEN
+              IF ( 2+ABS(EXPONENT(PISCL2(IL,L,IS))-EXPONENT(PAR1M(IL,L,IS))) &
+                   < MAXEXPONENT(PISCL2(IL,L,IS)) .AND. PAR1M(IL,L,IS)/=0. ) THEN
                 PISCL2(IL,L,IS)=PISCL2(IL,L,IS)/PAR1M(IL,L,IS)
                 PITST(IL,L,IS)=.TRUE.
               ENDIF
               PISCL1(IL,L,IS)=PINUM(IL,L,IS)
-              IF ( ABS(PAR1N(IL,L,IS)) > MAX(ABS(PISCL1(IL,L,IS)) &
-                 /YLARGE8,YTINY8) .AND. PITST(IL,L,IS) ) THEN
+              IF ( 2+ABS(EXPONENT(PISCL1(IL,L,IS))-EXPONENT(PAR1N(IL,L,IS))) &
+                   < MAXEXPONENT(PISCL1(IL,L,IS)) .AND. PAR1N(IL,L,IS)/=0. &
+                   .AND. PITST(IL,L,IS) ) THEN
                 PISCL1(IL,L,IS)=PISCL1(IL,L,IS)/PAR1N(IL,L,IS)
               ELSE
                 PITST(IL,L,IS)=.FALSE.
               ENDIF
               IF ( PITST(IL,L,IS) ) PISCL2(IL,L,IS) &
                  =PISCL2(IL,L,IS)-PISCL1(IL,L,IS)
-              IF ( ABS(PAR1M(IL,L,IS)) > MAX(ABS(PAR2M(IL,L,IS))/YLARGE8, &
-               YTINY8) .AND. ABS(PAR1N(IL,L,IS)) > MAX(ABS(PAR2N(IL,L,IS)) &
-                /YLARGE8,YTINY8) .AND. PITST(IL,L,IS) ) THEN
+              IF ( 2+ABS(EXPONENT(PAR2M(IL,L,IS))-EXPONENT(PAR1M(IL,L,IS))) &
+                      < MAXEXPONENT(PAR2M(IL,L,IS)) .AND. PAR1M(IL,L,IS)/=0. &
+                   .AND. 2+ABS(EXPONENT(PAR2N(IL,L,IS))-EXPONENT(PAR1N(IL,L,IS))) &
+                   < MAXEXPONENT(PAR2N(IL,L,IS)) .AND. PAR1N(IL,L,IS)/=0. &
+                   .AND. PITST(IL,L,IS) ) THEN
                 PISCL1(IL,L,IS)=PAR2M(IL,L,IS)/PAR1M(IL,L,IS) &
                                -PAR2N(IL,L,IS)/PAR1N(IL,L,IS)
               ELSE
                 PITST(IL,L,IS)=.FALSE.
               ENDIF
-              IF ( ABS(PISCL1(IL,L,IS)) > MAX(ABS(PISCL2(IL,L,IS)) &
-                 /YLARGE8,YTINY8) .AND. PITST(IL,L,IS) ) THEN
+              IF ( 2+ABS(EXPONENT(PISCL2(IL,L,IS))-EXPONENT(PISCL1(IL,L,IS))) &
+                   < MAXEXPONENT(PISCL2(IL,L,IS)) .AND. PISCL1(IL,L,IS)/=0. &
+                   .AND. PITST(IL,L,IS) ) THEN
                 PISCL2(IL,L,IS)=PISCL2(IL,L,IS)/PISCL1(IL,L,IS)
               ELSE
                 PITST(IL,L,IS)=.FALSE.
               ENDIF
               PISCL1(IL,L,IS)=PINUM(IL,L,IS) &
                              -PAR2N(IL,L,IS)*PISCL2(IL,L,IS)
-              IF ( ABS(PAR1N(IL,L,IS)) > MAX(ABS(PISCL1(IL,L,IS)) &
-                 /YLARGE8,YTINY8) .AND. PITST(IL,L,IS) ) THEN
+              IF ( 2+ABS(EXPONENT(PISCL1(IL,L,IS))-EXPONENT(PAR1N(IL,L,IS))) &
+                   < MAXEXPONENT(PISCL1(IL,L,IS)) .AND. PAR1N(IL,L,IS)/=0. &
+                   .AND. PITST(IL,L,IS) ) THEN
                 PISCL1(IL,L,IS)=PISCL1(IL,L,IS)/PAR1N(IL,L,IS)
               ELSE
                 PITST(IL,L,IS)=.FALSE.
@@ -245,13 +250,14 @@
             PISCL2=1._R8
           ENDWHERE
         ELSE
-          WHERE ( PAR1N+PAR2N > MAX(ABS(PINUM)/YLARGE8,YTINY8) )
+          WHERE ( 2+ABS(EXPONENT(PINUM)-EXPONENT(PAR1N+PAR2N)) &
+                  < MAXEXPONENT(PINUM) .AND.(PAR1N+PAR2N)/=0. )
             PISCL1=PINUM/(PAR1N+PAR2N)
           ELSEWHERE
             PISCL1=1._R8
           ENDWHERE
-          WHERE ( PAR1M+PAR2M > MAX(ABS(PIMAS/(YCNST*PIDDN)) &
-                                    /YLARGE8,YTINY8) )
+          WHERE ( 2+ABS(EXPONENT(PIMAS/(YCNST*PIDDN))-EXPONENT(PAR1M+PAR2M)) &
+                < MAXEXPONENT(PIMAS/(YCNST*PIDDN)) .AND.(PAR1M+PAR2M)/=0. )
             PISCL2=(PIMAS/(YCNST*PIDDN))/(PAR1M+PAR2M)
           ELSEWHERE
             PISCL2=1._R8
@@ -508,8 +514,10 @@
           DO IS=1,ISAINT
           DO L=1,LEVA
           DO IL=1,ILGA
-            IF ( DNDT(IL,L,IS,ISC) < -MAX(TINUM(IL,L,IS)/YLARGE,YTINY) &
-                                        .AND. DTC(IL,L) > YSMALL ) THEN
+            IF ( 2+ABS(EXPONENT(TINUM(IL,L,IS))-EXPONENT(DTC(IL,L))) &
+                 < MAXEXPONENT(TINUM(IL,L,IS)) .AND. DTC(IL,L)/= 0. &
+          .AND. 2+ABS(EXPONENT(TINUM(IL,L,IS))-EXPONENT(DNDT(IL,L,IS,ISC))) &
+                 < MAXEXPONENT(TINUM(IL,L,IS)) .AND. DNDT(IL,L,IS,ISC)/=0. ) THEN
               IF ( -TINUM(IL,L,IS)/DTC(IL,L) > DNDT(IL,L,IS,ISC) ) THEN
                 DTC(IL,L)=-TINUM(IL,L,IS)/DNDT(IL,L,IS,ISC)
               ENDIF
@@ -517,9 +525,10 @@
 !     1                     -TINUM(IL,L,IS)/DNDT(IL,L,IS,ISC)),0.)
             ENDIF
             DO IT=1,KINT
-              IF ( DMDT(IL,L,IS,ISC,IT) &
-                                 < -MAX(TIMAS(IL,L,IS,IT)/YLARGE,YTINY) &
-                                        .AND. DTC(IL,L) > YSMALL ) THEN
+              IF ( 2+ABS(EXPONENT(TIMAS(IL,L,IS,IT))-EXPONENT(DTC(IL,L))) &
+                    < MAXEXPONENT(TIMAS(IL,L,IS,IT)) .AND. DTC(IL,L)/=0. &
+             .AND. 2+ABS(EXPONENT(TIMAS(IL,L,IS,IT))-EXPONENT(DMDT(IL,L,IS,ISC,IT))) &
+                    < MAXEXPONENT(TIMAS(IL,L,IS,IT)) .AND. DMDT(IL,L,IS,ISC,IT)/=0. ) THEN
                 IF ( -TIMAS(IL,L,IS,IT)/DTC(IL,L) &
                                           > DMDT(IL,L,IS,ISC,IT) ) THEN
                   DTC(IL,L)=-TIMAS(IL,L,IS,IT)/DMDT(IL,L,IS,ISC,IT)
@@ -556,7 +565,8 @@
         DO IT=1,KINT
           TOTM1=SUM(PIMAS(:,:,:)*PIFRC(:,:,:,IT),DIM=3)
           TOTM2=SUM(TIMAS(:,:,:,IT),DIM=3)
-          WHERE ( TOTM2 > MAX(TOTM1/YLARGE,YTINY) )
+          WHERE ( 2+ABS(EXPONENT(TOTM1) - EXPONENT(TOTM2)) &
+              < MAXEXPONENT(TOTM1) .AND. TOTM2/=0. )
             RATM=TOTM1/TOTM2
           ELSEWHERE
             RATM=1.
@@ -586,7 +596,8 @@
           TIMAST(:,:,:)=TIMAST(:,:,:)+TIMAS(:,:,:,IT)
         ENDDO
         DO IT=1,KINT
-          WHERE ( TIMAST > MAX(TIMAS(:,:,:,IT)/YLARGE,YTINY) &
+           WHERE ( 2+ABS(EXPONENT(TIMAS(:,:,:,IT))-EXPONENT(TIMAST(:,:,:))) &
+                < MAXEXPONENT(TIMAS(:,:,:,IT)) .AND. TIMAST(:,:,:)/=0. &
                                          .AND. ABS(PIPSI-YNA) > YTINY )
             PIDFDT(:,:,:,IT)=(TIMAS(:,:,:,IT)/TIMAST(:,:,:) &
                                                    -PIFRC(:,:,:,IT))/DT

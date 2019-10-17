@@ -67,7 +67,8 @@
       TERM=ACNST*DRYDN*BNUM
       AMASS=BMASS*YSCAL
       WHERE ( BNUM > YTINY .AND. BMASS > YTINY &
-                                 .AND. TERM > MAX(AMASS/YLARGE,YTINY) )
+           .AND. 2+ABS(EXPONENT(AMASS) - EXPONENT(TERM)) &
+           < MAXEXPONENT(AMASS) .AND. TERM/=0. )
         ARG=AMASS/TERM
       ENDWHERE
       ANUM=0.

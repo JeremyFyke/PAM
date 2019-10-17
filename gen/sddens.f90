@@ -64,7 +64,8 @@
           ENDDO
         ENDDO
         PIDDN=YNA
-        WHERE ( DV0 > MAX(DM0/YLARGE,YTINY) )
+        WHERE ( 2+ABS(EXPONENT(DM0) - EXPONENT(DV0)) &
+               < MAXEXPONENT(DM0) .AND. DV0/=0. ) 
           PIDDN=DM0/DV0
         ENDWHERE
 !

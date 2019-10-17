@@ -191,7 +191,8 @@
         DO L=1,LEVA
         DO IL=1,ILGA
           XRTMP=TRAC(IL,L,IMLIN)
-          IF ( PIMAS(IL,L,IS) > MAX(XRTMP/YLARGE,YTINY) ) THEN
+          IF ( 2+ABS(EXPONENT(XRTMP) - EXPONENT(PIMAS(IL,L,IS))) &
+              < MAXEXPONENT(XRTMP) .AND. PIMAS(IL,L,IS)/=0. ) THEN
             IF ( XRTMP > YTINY ) THEN
               PIFRC(IL,L,IS,KX)=MIN(MAX(XRTMP/PIMAS(IL,L,IS),0.),1.)
             ELSE
@@ -370,7 +371,7 @@
 !-----------------------------------------------------------------------
 !       * PM2.5 AND PM10
 !
-      IF ( KXTRA2 ) THEN
+      IF ( KXTRA1 ) THEN
         IF ( ISAINT > 0 .OR. ISAEXT > 0 ) THEN
           CALL SDAPROP (PEWETRC,PIWETRC,PEN0,PEPHI0,PEPSI,PEDDN, &
                         PIN0,PIPHI0,PIPSI,PIFRC,PIDDN,TA,RHA, &

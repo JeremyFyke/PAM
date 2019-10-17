@@ -57,8 +57,8 @@
         ENDWHERE
       ENDDO
       GRWTHF=1.
-      WHERE ( TOTM > MAX(TOTX/YLARGE,YTINY) .AND. TOTX > YTINY &
-                                                            .AND. KOK )
+      WHERE ( 2+ABS(EXPONENT(TOTX) - EXPONENT(TOTM)) &
+             < MAXEXPONENT(TOTX) .AND. TOTM/=0. .AND. KOK )
         GRWTHF=MAX(TOTX/TOTM,1.)
       ENDWHERE
 !

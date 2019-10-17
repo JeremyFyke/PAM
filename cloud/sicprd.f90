@@ -266,7 +266,8 @@
 !       * CONCENTRATION FOR ACTIVATED PARTICLES AND GROWTH FACTOR
 !       * FOR FULLY ACTIVATED SIZE SECTIONS.
 !
-        WHERE ( TEXSVI > MAX(PESMAS/YLARGE,YTINY) )
+        WHERE ( 2+ABS(EXPONENT(PESMAS) - EXPONENT(TEXSVI)) &
+               < MAXEXPONENT(PESMAS) .AND. TEXSVI/=0. ) 
           TERM1=1.+PESMAS/TEXSVI
           TERM1=MIN(MAX(TERM1,1.),YLARGE)
         ELSEWHERE
@@ -287,7 +288,8 @@
           IF ( ISL /= INA ) THEN
             TERM5=(TERM3(IL,L)-1.)*TEXSVIP(IL,L)
             TERM6=TEXSVIA(IL,L)
-            IF ( TERM6 > MAX(TERM5/YLARGE,YTINY) ) THEN
+            IF ( 2+ABS(EXPONENT(TERM5) - EXPONENT(TERM6)) &
+                < MAXEXPONENT(TERM5) .AND. TERM6/=0. ) THEN
               TERM1(IL,L)=1.+TERM5/TERM6
             ENDIF
           ENDIF
@@ -319,8 +321,9 @@
 !       * FOR FULLY ACTIVATED SIZE SECTIONS.
 !
         TERM1=PISMAS/AINTF%TP(KINTSO4)%DENS
-        WHERE ( TIMASS > MAX(TERM1*TIDEN/YLARGE,YTINY) )
-          TERM1=1.+TERM1/(TIMASS/TIDEN)
+        WHERE ( 2+ABS(EXPONENT(TERM1*TIDEN) - EXPONENT(TIMASS)) &
+               < MAXEXPONENT(TERM1*TIDEN) .AND. TIMASS/=0. )
+          TERM1=1.+(TERM1*TIDEN)/TIMASS
           TERM1=MIN(MAX(TERM1,1.),YLARGE)
         ELSEWHERE
           TERM1=1.
@@ -340,7 +343,8 @@
           IF ( ISL /= INA ) THEN
             TERM5=(TERM3(IL,L)-1.)*TIMASSP(IL,L)
             TERM6=TIMASSA(IL,L)
-            IF ( TERM6 > MAX(TERM5/YLARGE,YTINY) ) THEN
+            IF ( 2+ABS(EXPONENT(TERM5) - EXPONENT(TERM6)) &
+                < MAXEXPONENT(TERM5) .AND. TERM6/=0. ) THEN
               TERM1(IL,L)=1.+TERM5/TERM6
             ENDIF
           ENDIF
@@ -452,7 +456,8 @@
 !
 !       * CORRECT AEROSOL NUMBER CONCENTRATION.
 !
-        IF ( TERM2(IL,L) > MAX(TERM4(IL,L)/YLARGE,YTINY) ) THEN
+        IF ( 2+ABS(EXPONENT(TERM4(IL,L)) - EXPONENT(TERM2(IL,L))) &
+            < MAXEXPONENT(TERM4(IL,L)) .AND. TERM2(IL,L)/=0. ) THEN
           CFN=TERM4(IL,L)/TERM2(IL,L)
           IF ( ISEXTSO4 > 0 ) TENT(IL,L,:)=TENT(IL,L,:)*CFN
           IF ( ISINTSO4 > 0 ) TINT(IL,L,:)=TINT(IL,L,:)*CFN
@@ -460,7 +465,8 @@
 !
 !       * CORRECT SULPHUR AEROSOL MASS CONCENTRATION.
 !
-        IF ( TERM1(IL,L) > MAX(TERM3(IL,L)/YLARGE,YTINY) ) THEN
+        IF ( 2+ABS(EXPONENT(TERM3(IL,L)) - EXPONENT(TERM1(IL,L))) &
+            < MAXEXPONENT(TERM3(IL,L)) .AND. TERM1(IL,L)/=0. ) THEN
           CFM=TERM3(IL,L)/TERM1(IL,L)
           IF ( ISEXTSO4 > 0 ) TEMT (IL,L,:)=TEMT (IL,L,:)*CFM
           IF ( ISINTSO4 > 0 ) TIMST(IL,L,:)=TIMST(IL,L,:)*CFM
@@ -474,7 +480,8 @@
         DO IT=1,ISO4S
         DO L=1,LEVA
         DO IL=1,ILGA
-          IF ( TITM1(IL,L,IT) > MAX(TITM2(IL,L,IT)/YLARGE,YTINY) ) THEN
+          IF ( 2+ABS(EXPONENT(TITM2(IL,L,IT)) - EXPONENT(TITM1(IL,L,IT))) &
+              < MAXEXPONENT(TITM2(IL,L,IT)) .AND. TITM1(IL,L,IT)/=0. ) THEN
             CFM=TITM2(IL,L,IT)/TITM1(IL,L,IT)
             TIMNT(IL,L,:,IT)=TIMNT(IL,L,:,IT)*CFM
           ENDIF
@@ -506,15 +513,16 @@
         DO IS=1,ISINTSO4
           PIDNDT(:,:,IINSO4(IS))=(TINT(:,:,IS)-TIN(:,:,IS))/DT
           PIDMDT(:,:,IINSO4(IS))=(TIMT(:,:,IS)-TIM(:,:,IS))/DT
-          WHERE ( TIMT(:,:,IS) > MAX(TIMST(:,:,IS)/YLARGE8,YTINY8) )
+          WHERE ( 2+ABS(EXPONENT(TIMST(:,:,IS)) - EXPONENT(TIMT(:,:,IS))) &
+                 < MAXEXPONENT(TIMST(:,:,IS)) .AND. TIMT(:,:,IS)/=0. )
             PIDFDT(:,:,IINSO4(IS),KINTSO4)= &
                          (TIMST(:,:,IS)/TIMT(:,:,IS)-TIFRCS(:,:,IS))/DT
           ELSEWHERE
             PIDFDT(:,:,IINSO4(IS),KINTSO4)=-TIFRCS(:,:,IS)/DT
           ENDWHERE
           DO IT=1,ISO4S
-            WHERE ( TIMT(:,:,IS) &
-                               > MAX(TIMNT(:,:,IS,IT)/YLARGE8,YTINY8) )
+            WHERE ( 2+ABS(EXPONENT(TIMNT(:,:,IS,IT)) - EXPONENT(TIMT(:,:,IS))) &
+                   < MAXEXPONENT(TIMNT(:,:,IS,IT)) .AND. TIMT(:,:,IS)/=0. )
               PIDFDT(:,:,IINSO4(IS),ITSO4(IT))= &
                    (TIMNT(:,:,IS,IT)/TIMT(:,:,IS)-TIFRCN(:,:,IS,IT))/DT
             ELSEWHERE

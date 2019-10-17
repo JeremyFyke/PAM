@@ -63,12 +63,18 @@
       REAL, ALLOCATABLE, DIMENSION(:,:,:) ::       TIEPSM
       REAL, ALLOCATABLE, DIMENSION(:,:) :: SVT,TAT
       INTEGER, ALLOCATABLE, DIMENSION(:) :: ILGAT,LB,LT,L0
+      LOGICAL, ALLOCATABLE, DIMENSION(:,:) :: KLCLC
 !
 !     * PARAMETERS.
 !
       INTEGER, PARAMETER :: LEVAT=1
       INTEGER, PARAMETER :: LOFFS=1
       LOGICAL :: KCLD
+!
+!-----------------------------------------------------------------------
+!     * ALLOCATE MEMORY.
+!
+      ALLOCATE(KLCLC(ILGA,LEVA))
 !
 !-----------------------------------------------------------------------
 !     * INITIALIZATIONS.
@@ -83,34 +89,38 @@
         CICDNC=YNA
         CIRCI=YNA
       ENDIF
+      DO L=1,LEVA
+      DO IL=1,ILGA
+        IF ( (1.-ZCLF(IL,L)) < ZCTHR .AND. CLWC(IL,L) > YSMALL ) THEN
+          KLCLC(IL,L)=.TRUE.
+        ELSE
+          KLCLC(IL,L)=.FALSE.
+        ENDIF
+      ENDDO
+      ENDDO
 !
 !-----------------------------------------------------------------------
 !     * FIND BOTTOM AND TOP INDEX FOR CLOUD LAYERS.
 !
       ILGATT=0
-      KCLD=.FALSE.
       DO IL=1,ILGA
+        KCLD=.FALSE.
 !
 !       * DETERMINE TOTAL NUMBER OF CLOUD LAYERS.
 !
-        IF ( (1.-ZCLF(IL,LEVA)) < ZCTHR .AND. CLWC(IL,LEVA) > YSMALL &
-                                                                 ) THEN
+        IF ( KLCLC(IL,LEVA) ) THEN
           KCLD=.TRUE.
           ILGATT=ILGATT+1
         ENDIF
         DO L=LEVA,2,-1
-          IF ( .NOT.KCLD .AND. ( (1.-ZCLF(IL,L-1)) < ZCTHR &
-                                    .AND. CLWC(IL,L-1) > YSMALL) ) THEN
+          IF ( .NOT.KCLD .AND. KLCLC(IL,L-1) ) THEN
             KCLD=.TRUE.
             ILGATT=ILGATT+1
-          ENDIF
-          IF ( KCLD .AND. ((1.-ZCLF(IL,L-1)) >= ZCTHR &
-                                    .OR. CLWC(IL,L-1) <= YSMALL) ) THEN
+          ELSE IF ( KCLD .AND. .NOT.KLCLC(IL,L-1) ) THEN
             KCLD=.FALSE.
           ENDIF
         ENDDO
-        IF ( KCLD .AND. ( (1.-ZCLF(IL,1)) < ZCTHR &
-                                      .AND. CLWC(IL,1) > YSMALL) ) THEN
+        IF ( KCLD .AND. KLCLC(IL,1) ) THEN
           KCLD=.FALSE.
         ENDIF
       ENDDO
@@ -124,13 +134,12 @@
         ALLOCATE(L0(ILGATT))
 !
         ILGT=0
-        KCLD=.FALSE.
         DO IL=1,ILGA
+          KCLD=.FALSE.
 !
 !         * DETECT BOTTOM AND TOP OF EACH CLOUD LAYER.
 !
-          IF ( (1.-ZCLF(IL,LEVA)) < ZCTHR .AND. CLWC(IL,LEVA) > YSMALL &
-                                                                 ) THEN
+          IF ( KLCLC(IL,LEVA) ) THEN
             KCLD=.TRUE.
             ILGT=ILGT+1
             LB(ILGT)=LEVA
@@ -138,22 +147,18 @@
             ILGAT(ILGT)=IL
           ENDIF
           DO L=LEVA,2,-1
-            IF ( .NOT.KCLD .AND. ( (1.-ZCLF(IL,L-1)) < ZCTHR &
-                                    .AND. CLWC(IL,L-1) > YSMALL) ) THEN
+            IF ( .NOT.KCLD .AND. KLCLC(IL,L-1) ) THEN
               KCLD=.TRUE.
               ILGT=ILGT+1
               LB(ILGT)=L-1
               L0(ILGT)=MIN(LB(ILGT)+LOFFS,LEVA)
               ILGAT(ILGT)=IL
-            ENDIF
-            IF ( KCLD .AND. ( (1.-ZCLF(IL,L-1)) >= ZCTHR &
-                                    .OR. CLWC(IL,L-1) <= YSMALL) ) THEN
+            ELSE IF ( KCLD .AND. .NOT.KLCLC(IL,L-1) ) THEN
               KCLD=.FALSE.
               LT(ILGT)=L
             ENDIF
           ENDDO
-          IF ( KCLD .AND. ( (1.-ZCLF(IL,1)) < ZCTHR &
-                                      .AND. CLWC(IL,1) > YSMALL) ) THEN
+          IF ( KCLD .AND. KLCLC(IL,1) ) THEN
             KCLD=.FALSE.
             LT(ILGT)=1
           ENDIF
@@ -362,5 +367,10 @@
           CIRCI=MIN(MAX(CIRCI,RMIN),RMAX)
         ENDWHERE
       ENDIF
+!
+!-----------------------------------------------------------------------
+!     * DEALLOCATE MEMORY.
+!
+      DEALLOCATE(KLCLC)
 !
       END SUBROUTINE CCNC

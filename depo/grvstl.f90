@@ -236,7 +236,8 @@
         ENDDO
         DO IT=1,KINT
           PIMASST=SUM(PIMASS,DIM=4)
-          WHERE ( PIMASST > MAX(PIMASS(:,:,:,IT)/YLARGE,YTINY) )
+          WHERE ( 2+ABS(EXPONENT(PIMASS(:,:,:,IT)) - EXPONENT(PIMASST)) &
+               < MAXEXPONENT(PIMASS(:,:,:,IT)) .AND. PIMASST/=0. )
             PIFRCS(:,:,:,IT)=PIMASS(:,:,:,IT)/PIMASST
           ELSEWHERE
             PIFRCS(:,:,:,IT)=PIFRC(:,:,:,IT)

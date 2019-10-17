@@ -68,7 +68,8 @@
       TERM=ACNST*DRYDN*BNUM
       AMASS=BMASS*YSCAL
       WHERE ( BNUM > YTINY .AND. BMASS > YTINY &
-                                 .AND. TERM > MAX(AMASS/YLARGE,YTINY) )
+           .AND. 2+ABS(EXPONENT(AMASS) - EXPONENT(TERM)) &
+           < MAXEXPONENT(AMASS) .AND. TERM/=0. )
         ARG=AMASS/TERM
       ENDWHERE
       ANUM=0.
@@ -111,7 +112,8 @@
                                    *EXP(3.*(RATR*DPHIS(IS)+PHISS(IS))))
             TERMT=ACNST*DRYDN(IL,L,IS)*ANUMT
             IF ( .NOT.(ANUMT > YTINY &
-                   .AND. TERMT > MAX(AMASST*YSCAL/YLARGE,YTINY)) ) THEN
+                 .AND. 2+ABS(EXPONENT(AMASST) - EXPONENT(TERMT)) &
+                 < MAXEXPONENT(AMASST) .AND. TERMT/=0. ) ) THEN
               ANUMT=0.
               AMASST=0.
               RESN(IL,L)=RESN(IL,L)+BNUM (IL,L,IS)
