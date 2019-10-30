@@ -1,0 +1,12 @@
+#ignore netcdf files
+*.nc
+
+#ignore diagnostic txt files
+*.txt
+
+#ignore all executables
+configlist
+pamlib
+preproc
+preproc_pam
+scm_pam
