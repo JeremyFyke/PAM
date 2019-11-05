@@ -763,7 +763,7 @@
 !
 !-----------------------------------------------------------------------
 !     * READ INITIAL PROGNOSTIC FIELDS FROM RESTART FILE.
-!
+!      
       CALL R0DFLDRS('tstep',AITS)
       INITS=AITS
       CALL R0DFLDRS('ustar',USTAR(1))
@@ -832,6 +832,7 @@
 !>>>> * AEROSOL * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 !     * CHECK DIMENSIONS.
 !
+      print *, ISDUST, ISDUSTI
       IF ( KEXTT   /= KEXTTI ) CALL XIT('MAIN',-5)
       IF ( KINTT   /= KINTTI ) CALL XIT('MAIN',-6)
       IF ( NRMFLD  /= NRMFLDI ) CALL XIT('MAIN',-7)
@@ -1522,8 +1523,10 @@
                  /YSPMIN)
         NSEC=NINT(DIM(NDTIM)%VAL(ITX))-NDAY*YSPDAY-NHR*YSPHR &
                  -NMIN*YSPMIN
-        WRITE(6,'(A21,I3,A2,I2,A1,I2,A1,I2,A1)') &
-          'DAY (HOUR:MIN:SEC) = ',NDAY+1,' (',NHR,':',NMIN,':',NSEC,')'
+        WRITE(6,'(A,I4,A,I3,A2,I0.2,A1,I0.2,A1,I0.2,A1)') '================== Step:',IT, &
+        ' Time(DHMS):',NDAY+1,' (',NHR,':',NMIN,':',NSEC,') =================='
+!         WRITE(6,'(A21,I3,A2,I2,A1,I2,A1,I2,A1)') &
+!           'DAY (HOUR:MIN:SEC) = ',NDAY+1,' (',NHR,':',NMIN,':',NSEC,')'
 !
 !----------------------------------------------------------------------
 !       LOAD CURRENT BOUNDARY CONDITIONS FOR PAM AND OTHER ROUTINES.
@@ -3355,6 +3358,7 @@
         PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
         CALL XIT('W1DFLD',-3)
       ENDIF
+      print '("W1DFLD: ", a10, "   [",i2,"]  [",i2,"-",i2,"]", es12.2)', CNAME,IDIM1,J1T,J2T, sum(avar)/size(avar)
 !
       END SUBROUTINE W1DFLD
       SUBROUTINE W2DFLD(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
@@ -3410,6 +3414,8 @@
         PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
         CALL XIT('W2DFLD',-3)
       ENDIF
+      print '("W2DFLD: ", a10, "   [",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', &
+       CNAME, IDIM1,IDIM2, J1T,J2T, K1T,K2T, sum(avar)/size(avar)
 !
       END SUBROUTINE W2DFLD
       SUBROUTINE W3DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
@@ -3507,6 +3513,8 @@
         PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
         CALL XIT('W3DFLD',-3)
       ENDIF
+      print '("W3DFLD: ", a10, "   [",i2,"x",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', &
+       CNAME,IDIM1,IDIM2,IDIM3,J1T,J2T,K1T,K2T,L1T,L2T, sum(avar)/size(avar)
 !
       END SUBROUTINE W3DFLD
       SUBROUTINE W4DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
@@ -3925,6 +3933,7 @@
         CALL XIT('R1DFLD',-3)
       ENDIF
 !
+      print '("R1DFLD: ", a10, "   [",i2,"]  [",i2,"-",i2,"]", es12.2)', CNAME,IDIM1,J1T,J2T, sum(avar)/size(avar)
       END SUBROUTINE R1DFLD
       SUBROUTINE R2DFLD(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
 !
@@ -3980,6 +3989,8 @@
         CALL XIT('R2DFLD',-3)
       ENDIF
 !
+      print '("R2DFLD: ", a10, "   [",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', &
+       CNAME, IDIM1,IDIM2, J1T,J2T, K1T,K2T, sum(avar)/size(avar)
       END SUBROUTINE R2DFLD
       SUBROUTINE R3DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
                         J1,J2,K1,K2,L1,L2)
@@ -4077,6 +4088,8 @@
         CALL XIT('R3DFLD',-3)
       ENDIF
 !
+      print '("R3DFLD: ", a10, "   [",i2,"x",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', &
+       CNAME,IDIM1,IDIM2,IDIM3,J1T,J2T,K1T,K2T,L1T,L2T, sum(avar)/size(avar)
       END SUBROUTINE R3DFLD
       SUBROUTINE R4DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
                         J1,J2,K1,K2,L1,L2,M1,M2)
@@ -4119,6 +4132,7 @@
         M2T=IDIM4
       ENDIF
 !
+      print '(2a10,32i5)', 'R4DFLD: ', CNAME,IDIM1,IDIM2,IDIM3,IDIM4,J1T,J2T,K1T,K2T,L1T,L2T,M1T,M2T      
       ICHCK=0
       DO IT=1,ITOT
         IF ( ALLOCATED(IVARV(IT)%FLD4D) &
@@ -4165,6 +4179,7 @@
         CALL XIT('R0DFLDRS',-1)
       ENDIF
 !
+      print '(2a10,es12.2)', 'R0DFLDRS: ', CNAME, AVAR
       END SUBROUTINE R0DFLDRS
       SUBROUTINE R1DFLDRS(CNAME,AVAR,IDIM1,J1,J2)
 !
@@ -4179,6 +4194,7 @@
       INTEGER :: J1T,J2T
       INTEGER, DIMENSION(1) :: ISHAPE
 !
+      print*, CNAME,AVAR,IDIM1,J1,J2
       IF ( PRESENT(J1) .AND. PRESENT(J2) ) THEN
         IF ( J1 < 1 .OR. J2 > IDIM1 ) CALL XIT('R1DFLDRS',-1)
         J1T=J1
@@ -4195,6 +4211,7 @@
           ICHCK=1
 !
           ISHAPE=SHAPE(RVARV(IT)%FLD1D)
+          print*, RVARV(IT)%FLD1D(J1T:J2T)
           IF ( ISHAPE(1) == IDIM1 ) THEN
             AVAR(J1T:J2T)=RVARV(IT)%FLD1D(J1T:J2T)
           ELSE
@@ -4209,6 +4226,8 @@
         CALL XIT('R1DFLDRS',-3)
       ENDIF
 !
+      print*, CNAME,AVAR,IDIM1,J1,J2
+      print '("R1DFLDRS: ", a10, "   [",i2,"]  [",i2,"-",i2,"]", es12.2)', CNAME,IDIM1,J1T,J2T, sum(avar)/size(avar)
       END SUBROUTINE R1DFLDRS
       SUBROUTINE R2DFLDRS(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
 !
@@ -4265,6 +4284,8 @@
         CALL XIT('R2DFLDRS',-3)
       ENDIF
 !
+      print '("R2DFLDRS: ", a10, "   [",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', &
+       CNAME, IDIM1,IDIM2, J1T,J2T, K1T,K2T, sum(avar)/size(avar)
       END SUBROUTINE R2DFLDRS
       SUBROUTINE R3DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
                           J1,J2,K1,K2,L1,L2)
@@ -4363,6 +4384,8 @@
         CALL XIT('R3DFLDRS',-3)
       ENDIF
 !
+      print '("R3DFLDRS: ", a10, "   [",i2,"x",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', &
+       CNAME,IDIM1,IDIM2,IDIM3,J1T,J2T,K1T,K2T,L1T,L2T, sum(avar)/size(avar)
       END SUBROUTINE R3DFLDRS
       SUBROUTINE R4DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
                           J1,J2,K1,K2,L1,L2,M1,M2)
@@ -4405,6 +4428,7 @@
         M2T=IDIM4
       ENDIF
 !
+      print '(2a10,32i5)', 'R4DFLDRS',CNAME,IDIM1,IDIM2,IDIM3,IDIM4,J1T,J2T,K1T,K2T,L1T,L2T,M1T,M2T
       ICHCK=0
       DO IT=1,ITOT
         IF ( ALLOCATED(RVARV(IT)%FLD4D) &
@@ -5790,6 +5814,7 @@
 !         * TRACK UNPHYSICAL VALUES IN PREPARATION FOR ABORTING
 !         * (DONE OUTSIDE LOOP IN ORDER TO KEEP OPTIMIZATION).
 !
+          print*, IL, ISUBG, QCW(IL), QT(IL), '^^^^^^^^^^^^^'
           IF ( ISUBG.EQ.1 .AND. QCW(IL).GT.QT(IL) .AND. ILBAD.EQ.0 ) &
                                                                  THEN
             ILBAD=IL

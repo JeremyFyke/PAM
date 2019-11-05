@@ -243,9 +243,13 @@ AIR%PRESI=101325.0     ! SURFACE PRESSURE (PA)
 EOF
 
 compiled_PAM_library=libpam_gfortran.a
-PAM_library_path=/HOME/sah/projects/pam/scm_pam/PAM/
-NETCDF_inc=/HOME/opt/NETCDF-4.6.3/GCC/include
-NETCDF_lib=/HOME/opt/NETCDF-4.6.3/GCC/lib
+PAM_library=-I/HOME/sah/projects/pam/scm_pam/PAM/
+NETCDF_inc=-I/HOME/opt/NETCDF-4.6.3/GCC/include
+NETCDF_lib=-L/HOME/opt/NETCDF-4.6.3/GCC/lib
+preproc_compiler_options="-fbounds-check -ffree-form -fdefault-real-8"
+scm_pam_compiler_options="-fbounds-check -ffree-form"
+NETCDF_opts="-fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm"
+#-fdefault-real-8
 
 export LD_LIBRARY_PATH=/HOME/opt/NETCDF-4.6.3/GCC/lib
 
@@ -256,14 +260,14 @@ gfortran -o configlist configlist.f
 configlist T
 
 # Compile the PAM code library
-##gfortran -c -o pamlib -fdefault-real-8 -fbounds-check -ffree-form pamlib.f90
+##gfortran -c -o pamlib ${preproc_compiler_options} pamlib.f90
 #gfortran -c -o pamlib -fcheck=all -ffree-form pamlib.f90
 
 # Compile the PAM/SCM preprocessor to generate tracer boundary conditions
-gfortran -o preproc_pam -fdefault-real-8 -fbounds-check -ffree-form preproc_pam.f90 ${compiled_PAM_library} -I${PAM_library_path} -I${NETCDF_inc} -L${NETCDF_lib} -fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm
+gfortran -o preproc_pam ${preproc_compiler_options} preproc_pam.f90 ${compiled_PAM_library} ${PAM_library} ${NETCDF_inc} ${NETCDF_lib} ${NETCDF_opts}
 
 # Compile the SCM meteorology preprocessor
-gfortran -o preproc -fdefault-real-8 -fbounds-check -ffree-form preproc.f90 -I${NETCDF_inc} -L${NETCDF_lib} -fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm
+gfortran -o preproc     ${preproc_compiler_options} preproc.f90 ${NETCDF_inc} ${NETCDF_lib} ${NETCDF_opts}
 
 # Copy input files and run the preprocessors
 cp -r OUTPUT_PRE_PAM OUTPUT
@@ -275,7 +279,7 @@ echo -e "\n\n\n********************* Start preproc_pam *********************\n\n
 #env LD_LIBRARY_PATH=`/HOME/opt/package/bin/nf-config --prefix` ./preproc_pam
 cp -r OUTPUT_PRE OUTPUT
 cp -r RESTART_PRE RESTART
-rm -rf OUT1 OUT2 OUT3 OUT4 OUT4X SDPAR
+#rm -rf OUT1 OUT2 OUT3 OUT4 OUT4X SDPAR
 
 echo -e "\n\n\n********************* Start preproc *********************\n\n\n"
 ./preproc
@@ -283,14 +287,13 @@ echo -e "\n\n\n********************* Start preproc *********************\n\n\n"
 # Clean up preprocessor files
 
 rm -rf PREPROC OUTPUT RESTART
-
 ncks -A ${runname}_pam_bnd.nc ${runname}_bnd.nc
 ncks -A ${runname}_pam_tini.nc ${runname}_tini.nc
 rm -rf ${runname}_pam_bnd.nc ${runname}_pam_tini.nc
 
 # Compile the SCM
 
-gfortran -o scm_pam -fbounds-check -ffree-form scm_pam.f90 ${compiled_PAM_library} -I${PAM_library_path} -I${NETCDF_inc} -L${NETCDF_lib} -fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm
+gfortran -o scm_pam ${scm_pam_compiler_options} scm_pam.f90 ${compiled_PAM_library} ${PAM_library} ${NETCDF_inc} ${NETCDF_lib} ${NETCDF_opts}
 
 # Copy SCM input files
 
@@ -311,7 +314,7 @@ done
 
 # Final cleanup
 
-rm -rf PARAM SCMPRE OUTPUT INPUT RESTART
+rm -rf PARAM SCMPRE OUTPUT INPUT RESTART SDPAR OUT*
 rm -rf scm preproc
 rm -rf PROFDAT
 rm -rf *.mod

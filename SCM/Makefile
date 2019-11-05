@@ -14,11 +14,14 @@ FC = gfortran
 
 NETCDFINC_gfortran = -I/HOME/opt/NETCDF-4.6.3/GCC/include
 NETCDFLIB_gfortran = -L/HOME/opt/NETCDF-4.6.3/GCC/lib -fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm
-# NETCDFINC_ifort = -I/local/RAID/arqj/rya/usr/local/netcdf-4.6.1/include
-# NETCDFLIB_ifort = -L/local/RAID/arqj/rya/usr/local/netcdf-4.6.1/lib -lnetcdff -lnetcdf
+
 NETCDFINC_ifort = -I/fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf
 NETCDFLIB_ifort = -L/fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf -lnetcdff -lnetcdf -Xlinker -rpath -Xlinker /fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf
 
+OPTS_gfortran = -O2 -ffree-form  
+# -fsignaling-nans -frounding-math -fdefault-real-8 -fdefault-double-8
+OPTS_DEBUG_gfortran = -Og -g -fbacktrace -fcheck=all -ffree-form -finit-real=nan -fsignaling-nans -frounding-math
+# -finit-local-zero -Wuninitialized
 
 OPTS_ifort = -fpp -O2 -fp-model source -real-size 64 -double-size 64
 # -real-size 128 -double-size 128
@@ -26,17 +29,6 @@ OPTS_ifort = -fpp -O2 -fp-model source -real-size 64 -double-size 64
 OPTS_DEBUG_ifort = -fpp -O0 -debug -g -C -traceback -real-size 64 -check all -warn all
 # -fpe0 -init=zero,snan,arrays
 # -warn all -fp-model source -init=zero -init=array -fp-model precise -mp1
-
-OPTS_gfortran = -O2 -ffree-form -fdefault-real-8 -fdefault-double-8 
-# -fsignaling-nans -frounding-math -fdefault-real-8
-OPTS_DEBUG_gfortran = -Og -g -fbacktrace -fcheck=all -ffree-form -finit-real=nan -fsignaling-nans -frounding-math
-# -finit-local-zero -Wuninitialized
-
-OPTS_pgf90 = -O2
-OPTS_DEBUG_pgf90 = -O0 -g
-
-FFLAGS_Linux_x86-64 = $(OPTS_$(FC))
-FFLAGS_DEBUGLinux_x86-64 = $(OPTS_DEBUG_$(FC))
 
 LIBNAME = $(PWD)/libpam_$(FC).a
 SCMNAME = $(PWD)/scmpam_$(FC)
@@ -78,18 +70,19 @@ SCMNAME = $(PWD)/scmpam_$(FC)
 
 .OMODS    = $(.FMODULES:.f90=.mod)
 
-.SCM_FFILES = lib/scm/pam_io.f90 scm_pam.f90
+.SCM_FFILES = lib/scm/pam_io.f90 scm_pam.f90 
+#not compiling scm at this point, no pam_io.f90 in PAM dir (this code needs to be pulled from scm_pam.f90)
 .SCM_OFILES = $(.SCM_FFILES:.f90=.o)
 
 %.o: %.mod
 
 .f90.o:
 	@echo "$< =-> $@"
-	$(FC) $(FFLAGS_$(DEBUG)$(BASE_ARCH)) $(INCLUDE) -c $< -o $@
+	$(FC) $(OPTS_gfortran) $(INCLUDE) -c $< -o $@
 
 .f90.mod:
 	@echo "$< =-> $(<D)/$(@F:.mod=.o)"
-	$(FC) $(FFLAGS_$(DEBUG)$(BASE_ARCH)) $(INCLUDE) -c $< -module $(@D) -o $(<D)/$(@F:.mod=.o)
+	$(FC) $(OPTS_gfortran) -c $< -module $(@D) -o $(<D)/$(@F:.mod=.o)
 
 all:
 	@echo "Target all"
@@ -112,7 +105,7 @@ scm:
 	@echo "Target SCM"
 	echo $(LIBNAME)
 	$(MAKE) -j 16 $(.SCM_OFILES)   INCLUDE="-Ilib -I. $(NETCDFINC_$(FC))"
-	$(FC)         $(.SCM_OFILES)   $(LIBNAME)         $(NETCDFLIB_$(FC))   -o $(SCMNAME)
+	$(FC)  $(OPTS_gfortran)   $(.SCM_OFILES)   $(LIBNAME)   $(NETCDFLIB_$(FC))   -o $(SCMNAME)
 
 clean:
 	@echo "Target clean"
