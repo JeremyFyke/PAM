@@ -5385,6 +5385,7 @@
 !      * EVAPORATION OF RAIN BELOW CLOUDS (FROM LOHMANN).
 !
        ZEVP(IL)=0.
+       EPS2=1.-EPS1
        IF ( ZSR .GT. 0. .AND. ZRFLN(IL).GT.0. .AND. ZRCLR(IL).GT.0. &
           ) THEN
          ZRFLNL=ZRFLN(IL)/ZRNFT(IL)

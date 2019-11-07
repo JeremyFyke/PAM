@@ -246,8 +246,8 @@ compiled_PAM_library="./libpam_ifort.a"
 PAM_library="-I/fs/home/fs1/ords/crd/ccrn/sah002/repos/pam/SCM_PAM/PAM/"
 NETCDF_inc="-I/fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf"
 NETCDF_lib="-L/fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf -lnetcdff -lnetcdf -Xlinker -rpath -Xlinker /fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf"
-preproc_compiler_options="-fpp -fpe0 -traceback -O0 -check all -warn all -fp-model precise -assume protect_parens -convert big_endian -r8"
-scm_pam_compiler_options="-fpp -fpe0 -traceback -O0 -check all -warn all -fp-model precise -assume protect_parens -convert big_endian"
+preproc_compiler_options="-fpp -fpe0 -traceback -O0 -check all -fp-model precise -assume protect_parens -convert big_endian -r8"
+scm_pam_compiler_options="-fpp -fpe0 -traceback -O0 -check all -fp-model precise -assume protect_parens -convert big_endian"
 NETCDF_opts="-fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm"
 #-fdefault-real-8
 
