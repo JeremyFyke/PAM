@@ -1,3 +1,7 @@
 #ignore files from debugging
 *__genmod*
 *.lst
+
+#ignore compiled files
+*.mod
+*.o
