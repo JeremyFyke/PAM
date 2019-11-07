@@ -8,8 +8,8 @@
 
 SHELL = /bin/bash
 
-#FC = ifort
-FC = gfortran
+FC = ifort
+#FC = gfortran
 # DEBUG = DEBUG
 
 NETCDFINC_gfortran = -I/HOME/opt/NETCDF-4.6.3/GCC/include
@@ -23,7 +23,7 @@ OPTS_gfortran = -O2 -ffree-form
 OPTS_DEBUG_gfortran = -Og -g -fbacktrace -fcheck=all -ffree-form -finit-real=nan -fsignaling-nans -frounding-math
 # -finit-local-zero -Wuninitialized
 
-OPTS_ifort = -fpp -O2 -fp-model source -real-size 64 -double-size 64
+OPTS_ifort = -fpp -fpe0 -traceback -O0 -check all -warn all -fp-model precise -assume protect_parens -convert big_endian 
 # -real-size 128 -double-size 128
 # -fp-model strict -mp1 fast=2 -real-size 64
 OPTS_DEBUG_ifort = -fpp -O0 -debug -g -C -traceback -real-size 64 -check all -warn all
@@ -78,11 +78,11 @@ SCMNAME = $(PWD)/scmpam_$(FC)
 
 .f90.o:
 	@echo "$< =-> $@"
-	$(FC) $(OPTS_gfortran) $(INCLUDE) -c $< -o $@
+	$(FC) $(OPTS_$(FC)) $(INCLUDE) -c $< -o $@
 
 .f90.mod:
 	@echo "$< =-> $(<D)/$(@F:.mod=.o)"
-	$(FC) $(OPTS_gfortran) -c $< -module $(@D) -o $(<D)/$(@F:.mod=.o)
+	$(FC) $(OPTS_$(FC)) -c $< -module $(@D) -o $(<D)/$(@F:.mod=.o)
 
 all:
 	@echo "Target all"
@@ -105,7 +105,7 @@ scm:
 	@echo "Target SCM"
 	echo $(LIBNAME)
 	$(MAKE) -j 16 $(.SCM_OFILES)   INCLUDE="-Ilib -I. $(NETCDFINC_$(FC))"
-	$(FC)  $(OPTS_gfortran)   $(.SCM_OFILES)   $(LIBNAME)   $(NETCDFLIB_$(FC))   -o $(SCMNAME)
+	$(FC)  $(OPTS_$(FC))   $(.SCM_OFILES)   $(LIBNAME)   $(NETCDFLIB_$(FC))   -o $(SCMNAME)
 
 clean:
 	@echo "Target clean"

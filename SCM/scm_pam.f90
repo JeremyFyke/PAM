@@ -1840,7 +1840,7 @@
         ZFOR=0.
         CALL DRYDEPG(XROW,FLND,GTROW,GTROW,PRESSG,DSHJ,THROW, &
                      SHJ,SICN,SNOROW,THLIQG,QROW,HMFNROW, &
-                     ZFOR,DD4ROW,ISO2,ILG,IL1,IL2,ILEV,NTRAC)
+                     ZFOR,DD4ROW,ZTMST,ISO2,ILG,IL1,IL2,ILEV,NTRAC)
 !
 !----------------------------------------------------------------------
 !       INTERFACE WITH PLA AEROSOL MODEL (PAM).
@@ -2083,7 +2083,7 @@
                      IAIND,NTRAC,NTRACP,IL1,IL2,ILG,ILEV,ILEVP1,MSGT)
         CALL TRNUM (CSSN,CMDN,CINN,VSSN,VMDN,VINN,XROW,RHOA, &
                     IAIND,DSHJ,PRESSG,GRAV,NTRAC,NTRACP, &
-                    IL1,IL2,ILG,ILEV,ILEVP1,MSG)
+                    IL1,IL2,ILG,ILEV,ILEVP1,MSGT)
 !
 !<<<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 !
@@ -4194,7 +4194,7 @@
       INTEGER :: J1T,J2T
       INTEGER, DIMENSION(1) :: ISHAPE
 !
-      print*, CNAME,AVAR,IDIM1,J1,J2
+!      print*, CNAME,AVAR,IDIM1,J1,J2
       IF ( PRESENT(J1) .AND. PRESENT(J2) ) THEN
         IF ( J1 < 1 .OR. J2 > IDIM1 ) CALL XIT('R1DFLDRS',-1)
         J1T=J1
@@ -4226,7 +4226,7 @@
         CALL XIT('R1DFLDRS',-3)
       ENDIF
 !
-      print*, CNAME,AVAR,IDIM1,J1,J2
+      print*, CNAME,AVAR
       print '("R1DFLDRS: ", a10, "   [",i2,"]  [",i2,"-",i2,"]", es12.2)', CNAME,IDIM1,J1T,J2T, sum(avar)/size(avar)
       END SUBROUTINE R1DFLDRS
       SUBROUTINE R2DFLDRS(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
@@ -5589,11 +5589,16 @@
 !
 !         * TEMPERATURE UNDER CLEAR-SKY CONDITIONS AS FIRST GUESS.
 !
+          print*, HMN(IL), Z(IL), CPM(IL) 
           TX=(HMN(IL)-GRAV*Z(IL))/CPM(IL)
           TL=TX
 !
 !         * WATER VAPOUR SATURATION MIXING RATIO UNDER CLEAR-SKY CONDITIONS.
 !
+          print*, IL, TX
+          print*,  ZFRAC(IL)
+          print*, ESW(TX)
+          print*, ESI(TX)
           EST=(1.-ZFRAC(IL))*ESW(TX)+ZFRAC(IL)*ESI(TX)
           RSS=EPS1*EST/( P(IL)-EPS2*EST )
           DRSSDT=EPS1*P(IL) &
@@ -5814,7 +5819,7 @@
 !         * TRACK UNPHYSICAL VALUES IN PREPARATION FOR ABORTING
 !         * (DONE OUTSIDE LOOP IN ORDER TO KEEP OPTIMIZATION).
 !
-          print*, IL, ISUBG, QCW(IL), QT(IL), '^^^^^^^^^^^^^'
+          print*, ISUBG, QCW(IL), QT(IL), ILBAD
           IF ( ISUBG.EQ.1 .AND. QCW(IL).GT.QT(IL) .AND. ILBAD.EQ.0 ) &
                                                                  THEN
             ILBAD=IL
@@ -6794,6 +6799,7 @@
 !     * TOTAL WATER MIXING RATIO AND CLOUD WATER STATIC ENERGY.
 !
       QT=QROW(:,MSGP:ILEVP1)+QLWC
+      print*, CPRES, THROW(:,MSGP:ILEVP1), GRAV, ZH, RL, QLWC
       HMN=CPRES*THROW(:,MSGP:ILEVP1)+GRAV*ZH-RL*QLWC
 !
 !     * VERTICAL WIND AT GRID CELL INTERFACES.
@@ -7564,9 +7570,9 @@
       END
       SUBROUTINE DRYDEPG(XROW,FLNDROW,GTROWL,GTROWI,PRESSG,DSHJ,THROW, &
                          SHJ,SICNROW,SNOROW,ZSOI,QROW,HMFNROW, &
-                         ZFOR,DD4,ISO2,ILG,IL1,IL2,ILEV,NTRAC)
+                         ZFOR,DD4,ZTMST,ISO2,ILG,IL1,IL2,ILEV,NTRAC)
 !
-!     HIS ROUTINE CALCULATES THE  DRY DEPOSITION FLUX FOR SO2.
+!     THIS ROUTINE CALCULATES THE  DRY DEPOSITION FLUX FOR SO2.
 !
       USE SDPHYS
 !
@@ -7580,6 +7586,7 @@
       REAL   ZVWC2,ZVW02,ZVWC4,ZVW04,ZSNCRI,ALFA
       REAL   ZSOI(ILG)
       REAL   ZFOR(ILG),DD4(ILG)
+      REAL   T1S
 !
       DATA ZERO /0./
 !=====================================================================
@@ -7595,6 +7602,7 @@
 !
 !*      2.    DRY DEPOSITION.
 !             --- ----------
+      T1S=273.16
       DO 205 IL=IL1,IL2
        ZRHO0=SHJ(IL,ILEV)*PRESSG(IL)/(RGAS*THROW(IL,ILEV))
        ZZDP=ZRHO0*ZTMST*GRAV/(DSHJ(IL,ILEV)*PRESSG(IL))

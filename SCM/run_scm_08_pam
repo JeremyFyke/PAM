@@ -242,46 +242,41 @@ AIR%PRESI=101325.0     ! SURFACE PRESSURE (PA)
 /
 EOF
 
-compiled_PAM_library=libpam_gfortran.a
-PAM_library=-I/HOME/sah/projects/pam/scm_pam/PAM/
-NETCDF_inc=-I/HOME/opt/NETCDF-4.6.3/GCC/include
-NETCDF_lib=-L/HOME/opt/NETCDF-4.6.3/GCC/lib
-preproc_compiler_options="-fbounds-check -ffree-form -fdefault-real-8"
-scm_pam_compiler_options="-fbounds-check -ffree-form"
+compiled_PAM_library="./libpam_ifort.a"
+PAM_library="-I/fs/home/fs1/ords/crd/ccrn/sah002/repos/pam/SCM_PAM/PAM/"
+NETCDF_inc="-I/fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf"
+NETCDF_lib="-L/fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf -lnetcdff -lnetcdf -Xlinker -rpath -Xlinker /fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf"
+preproc_compiler_options="-fpp -fpe0 -traceback -O0 -check all -warn all -fp-model precise -assume protect_parens -convert big_endian -r8"
+scm_pam_compiler_options="-fpp -fpe0 -traceback -O0 -check all -warn all -fp-model precise -assume protect_parens -convert big_endian"
 NETCDF_opts="-fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm"
 #-fdefault-real-8
 
-export LD_LIBRARY_PATH=/HOME/opt/NETCDF-4.6.3/GCC/lib
+export LD_LIBRARY_PATH=/fs/ssm/hpco/exp/intelpsxe-cluster-19.0.3.199/intelpsxe-cluster_19.0.3.199_multi/compilers_and_libraries_2019.3.199/linux/compiler/lib/intel64_lin
 
 # Compile i/o list manager
-gfortran -o configlist configlist.f
+ifort ${preproc_compiler_options} configlist.f -o configlist 
 
 # Run i/o list manager
-configlist T
-
-# Compile the PAM code library
-##gfortran -c -o pamlib ${preproc_compiler_options} pamlib.f90
-#gfortran -c -o pamlib -fcheck=all -ffree-form pamlib.f90
+./configlist T
 
 # Compile the PAM/SCM preprocessor to generate tracer boundary conditions
-gfortran -o preproc_pam ${preproc_compiler_options} preproc_pam.f90 ${compiled_PAM_library} ${PAM_library} ${NETCDF_inc} ${NETCDF_lib} ${NETCDF_opts}
+ifort ${preproc_compiler_options} /fs/home/fs1/ords/crd/ccrn/sah002/repos/pam/SCM_PAM/SCM/preproc_pam.f90 ${compiled_PAM_library} ${PAM_library} ${NETCDF_inc} ${NETCDF_lib}  -o preproc_pam
 
 # Compile the SCM meteorology preprocessor
-gfortran -o preproc     ${preproc_compiler_options} preproc.f90 ${NETCDF_inc} ${NETCDF_lib} ${NETCDF_opts}
+ifort ${preproc_compiler_options} /fs/home/fs1/ords/crd/ccrn/sah002/repos/pam/SCM_PAM/SCM/preproc.f90 ${NETCDF_inc} ${NETCDF_lib}  -o preproc
 
 # Copy input files and run the preprocessors
 cp -r OUTPUT_PRE_PAM OUTPUT
 cp -r RESTART_PRE_PAM RESTART
 
-echo -e "\n\n\n********************* Start preproc_pam *********************\n\n\n"
-
+#echo -e "\n\n\n********************* Start preproc_pam *********************\n\n\n"
 ./preproc_pam
-#env LD_LIBRARY_PATH=`/HOME/opt/package/bin/nf-config --prefix` ./preproc_pam
+
 cp -r OUTPUT_PRE OUTPUT
 cp -r RESTART_PRE RESTART
-#rm -rf OUT1 OUT2 OUT3 OUT4 OUT4X SDPAR
+rm -rf OUT1 OUT2 OUT3 OUT4 OUT4X SDPAR
 
-echo -e "\n\n\n********************* Start preproc *********************\n\n\n"
+#echo -e "\n\n\n********************* Start preproc *********************\n\n\n"
 ./preproc
 
 # Clean up preprocessor files
@@ -293,7 +288,7 @@ rm -rf ${runname}_pam_bnd.nc ${runname}_pam_tini.nc
 
 # Compile the SCM
 
-gfortran -o scm_pam ${scm_pam_compiler_options} scm_pam.f90 ${compiled_PAM_library} ${PAM_library} ${NETCDF_inc} ${NETCDF_lib} ${NETCDF_opts}
+ifort ${scm_pam_compiler_options} /fs/home/fs1/ords/crd/ccrn/sah002/repos/pam/SCM_PAM/SCM/scm_pam.f90 ${compiled_PAM_library} ${PAM_library} ${NETCDF_inc} ${NETCDF_lib} -o scmpam_ifort
 
 # Copy SCM input files
 
@@ -306,7 +301,7 @@ echo -e "\n\n\n********************* Start scm *********************\n\n\n"
 restarts=1
 rstrt=1
 while [ $rstrt -le $restarts ] ; do
-  ./scm_pam
+  ./scmpam_ifort
 #  env LD_LIBRARY_PATH=`/HOME/opt/package/bin/nf-config --prefix`/lib ./scm_pam
 #  cp ${runname}_tfin.nc ${runname}_tini.nc
   rstrt=`expr $rstrt + 1`
