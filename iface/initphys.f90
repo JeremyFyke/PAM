@@ -11,6 +11,7 @@
 !
 !-----------------------------------------------------------------------
 !
+      USE FPDEF
       USE SDI
       USE SDPARM
 !
@@ -22,8 +23,8 @@
 !
 !     * OUTPUT ARRAYS.
 !
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEVP1,NTRAC) :: XROW
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV,NTRAC) :: SFRC
+      REAL(R8), INTENT(OUT), DIMENSION(ILG,ILEVP1,NTRAC) :: XROW
+      REAL(R8), INTENT(OUT), DIMENSION(ILG,ILEV,NTRAC) :: SFRC
 !
 !     * LOCAL ARRAYS.
 !
