@@ -706,24 +706,46 @@
         GNUCLL=GNUCLB
         H2SO4H=H2SO4A
         H2SO4L=H2SO4B
-        WHERE ( 2+ABS(EXPONENT(GNUCLH) - EXPONENT(GNUCLL)) &
-              < MAXEXPONENT(GNUCLH) .AND. GNUCLL/=0. &
-              .AND. 2+ABS(EXPONENT(H2SO4H) - EXPONENT(H2SO4L)) &
-              < MAXEXPONENT(H2SO4H) .AND. H2SO4L/=0. &
-              .AND. 2+ABS(EXPONENT(GNUCLH) - EXPONENT(ANUCL)) &
-              < MAXEXPONENT(GNUCLH) .AND. H2SO4H>YTINY )
-          WHERE ( GNUCLH/GNUCLL > ATMN .AND. GNUCLH/GNUCLL < ATMX &
-                  .AND. H2SO4H/H2SO4L > ATMN .AND. H2SO4H/H2SO4L < ATMX )
-            SXP=LOG(GNUCLH/GNUCLL)/LOG(H2SO4H/H2SO4L)
-            ANUCL=-GNUCLH/H2SO4H**SXP
-          ELSEWHERE
-            SXP=1.
-            ANUCL=0.
-          END WHERE
-        ELSEWHERE
-          SXP=1.
-          ANUCL=0.
-        END WHERE  
+!
+        do i=1,ilga
+            do k=1,leva
+                if ( (2+ABS(EXPONENT(GNUCLH(i,k)) - EXPONENT(GNUCLL(i,k))) < MAXEXPONENT(GNUCLH(i,k))) .AND. (GNUCLL(i,k)/=0.) &
+               .AND. (2+ABS(EXPONENT(H2SO4H(i,k)) - EXPONENT(H2SO4L(i,k))) < MAXEXPONENT(H2SO4H(i,k))) .AND. (H2SO4L(i,k)/=0.) &
+               .AND. (2+ABS(EXPONENT(GNUCLH(i,k)) - EXPONENT(ANUCL (i,k))) < MAXEXPONENT(GNUCLH(i,k))) .AND. &
+                (H2SO4H(i,k)>YTINY8) ) then
+                    if ( (GNUCLH(i,k)/GNUCLL(i,k) > dble(ATMN)) .AND. (GNUCLH(i,k)/GNUCLL(i,k)) < dble(ATMX) .AND.  &
+                         (H2SO4H(i,k)/H2SO4L(i,k) > dble(ATMN)) .AND. (H2SO4H(i,k)/H2SO4L(i,k)) < dble(ATMX) ) then
+                        SXP(i,k)   = DLOG(GNUCLH(i,k)/GNUCLL(i,k))/DLOG(H2SO4H(i,k)/H2SO4L(i,k))
+                        ANUCL(i,k) = -GNUCLH(i,k)/H2SO4H(i,k)**SXP(i,k)
+                    else
+                        SXP  (i,k) = 1.
+                        ANUCL(i,k) = 0.
+                    endif
+                else
+                    SXP  (i,k) = 1.
+                    ANUCL(i,k) = 0.
+                endif
+            enddo
+        enddo
+!
+!        WHERE ( 2+ABS(EXPONENT(GNUCLH) - EXPONENT(GNUCLL)) &
+!              < MAXEXPONENT(GNUCLH) .AND. GNUCLL/=0. &
+!              .AND. 2+ABS(EXPONENT(H2SO4H) - EXPONENT(H2SO4L)) &
+!              < MAXEXPONENT(H2SO4H) .AND. H2SO4L/=0. &
+!              .AND. 2+ABS(EXPONENT(GNUCLH) - EXPONENT(ANUCL)) &
+!              < MAXEXPONENT(GNUCLH) .AND. H2SO4H>YTINY )
+!          WHERE ( GNUCLH/GNUCLL > ATMN .AND. GNUCLH/GNUCLL < ATMX &
+!                  .AND. H2SO4H/H2SO4L > ATMN .AND. H2SO4H/H2SO4L < ATMX )
+!            SXP=LOG(GNUCLH/GNUCLL)/LOG(H2SO4H/H2SO4L)
+!            ANUCL=-GNUCLH/H2SO4H**SXP
+!          ELSEWHERE
+!            SXP=1.
+!            ANUCL=0.
+!          END WHERE
+!        ELSEWHERE
+!          SXP=1.
+!          ANUCL=0.
+!        END WHERE  
 !
 !       * INITIAL GUESS OF H2SO4 CONCENTRATION.
 !
