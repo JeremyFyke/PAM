@@ -247,6 +247,7 @@ PAM_library="-I/fs/home/fs1/ords/crd/ccrn/sah002/repos/pam/SCM_PAM/PAM/"
 NETCDF_inc="-I/fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf"
 NETCDF_lib="-L/fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf -lnetcdff -lnetcdf -Xlinker -rpath -Xlinker /fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf"
 preproc_compiler_options="-fpp -fpe0 -traceback -O0 -check all -fp-model precise -assume protect_parens -convert big_endian -r8"
+preproc_pam_compiler_options="-fpp -fpe0 -traceback -O0 -check all -fp-model precise -assume protect_parens -convert big_endian"
 scm_pam_compiler_options="-fpp -fpe0 -traceback -O0 -check all -fp-model precise -assume protect_parens -convert big_endian"
 NETCDF_opts="-fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm"
 #-fdefault-real-8
@@ -260,7 +261,7 @@ ifort ${preproc_compiler_options} configlist.f -o configlist
 ./configlist T
 
 # Compile the PAM/SCM preprocessor to generate tracer boundary conditions
-ifort ${preproc_compiler_options} /fs/home/fs1/ords/crd/ccrn/sah002/repos/pam/SCM_PAM/SCM/preproc_pam.f90 ${compiled_PAM_library} ${PAM_library} ${NETCDF_inc} ${NETCDF_lib}  -o preproc_pam
+ifort ${preproc_pam_compiler_options} /fs/home/fs1/ords/crd/ccrn/sah002/repos/pam/SCM_PAM/SCM/preproc_pam.f90 ${compiled_PAM_library} ${PAM_library} ${NETCDF_inc} ${NETCDF_lib}  -o preproc_pam
 
 # Compile the SCM meteorology preprocessor
 ifort ${preproc_compiler_options} /fs/home/fs1/ords/crd/ccrn/sah002/repos/pam/SCM_PAM/SCM/preproc.f90 ${NETCDF_inc} ${NETCDF_lib}  -o preproc
