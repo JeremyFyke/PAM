@@ -5,7 +5,7 @@
 *.txt
 
 #ignore .swp files for files open in vim
-.swp
+*.swp
 
 #ignore all executables
 configlist
