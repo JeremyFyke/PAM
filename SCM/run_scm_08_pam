@@ -310,7 +310,7 @@ done
 
 # Final cleanup
 
-rm -rf PARAM SCMPRE OUTPUT INPUT RESTART SDPAR OUT*
+rm -rf PARAM SCMPRE OUTPUT INPUT RESTART SDPAR OUT?
 rm -rf scm preproc
 rm -rf PROFDAT
 rm -rf *.mod
