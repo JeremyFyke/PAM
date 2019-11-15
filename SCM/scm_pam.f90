@@ -1841,7 +1841,7 @@
         ZFOR=0.
         CALL DRYDEPG(XROW,FLND,GTROW,GTROW,PRESSG,DSHJ,THROW, &
                      SHJ,SICN,SNOROW,THLIQG,QROW,HMFNROW, &
-                     ZFOR,DD4ROW,ZTMST,ISO2,ILG,IL1,IL2,ILEV,NTRAC)
+                     ZFOR,DD4ROW,DT,ISO2,ILG,IL1,IL2,ILEV,NTRAC)
 !
 !----------------------------------------------------------------------
 !       INTERFACE WITH PLA AEROSOL MODEL (PAM).
