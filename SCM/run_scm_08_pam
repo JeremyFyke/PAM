@@ -261,10 +261,10 @@ ifort ${preproc_compiler_options} configlist.f -o configlist
 ./configlist T
 
 # Compile the PAM/SCM preprocessor to generate tracer boundary conditions
-ifort ${preproc_pam_compiler_options} /fs/home/fs1/ords/crd/ccrn/sah002/repos/pam/SCM_PAM/SCM/preproc_pam.f90 ${compiled_PAM_library} ${PAM_library} ${NETCDF_inc} ${NETCDF_lib}  -o preproc_pam
+ifort ${preproc_pam_compiler_options} ./preproc_pam.f90 ${compiled_PAM_library} ${PAM_library} ${NETCDF_inc} ${NETCDF_lib}  -o preproc_pam
 
 # Compile the SCM meteorology preprocessor
-ifort ${preproc_compiler_options} /fs/home/fs1/ords/crd/ccrn/sah002/repos/pam/SCM_PAM/SCM/preproc.f90 ${NETCDF_inc} ${NETCDF_lib}  -o preproc
+ifort ${preproc_compiler_options} ./preproc.f90 ${NETCDF_inc} ${NETCDF_lib}  -o preproc
 
 # Copy input files and run the preprocessors
 cp -r OUTPUT_PRE_PAM OUTPUT
@@ -289,7 +289,7 @@ rm -rf ${runname}_pam_bnd.nc ${runname}_pam_tini.nc
 
 # Compile the SCM
 
-ifort ${scm_pam_compiler_options} /fs/home/fs1/ords/crd/ccrn/sah002/repos/pam/SCM_PAM/SCM/scm_pam.f90 ${compiled_PAM_library} ${PAM_library} ${NETCDF_inc} ${NETCDF_lib} -o scmpam_ifort
+ifort ${scm_pam_compiler_options} ./scm_pam.f90 ${compiled_PAM_library} ${PAM_library} ${NETCDF_inc} ${NETCDF_lib} -o scmpam_ifort
 
 # Copy SCM input files
 
