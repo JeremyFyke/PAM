@@ -413,7 +413,7 @@
 !
 !       * READ GRID POINT VALUE
 !
-        READ(33,'(F8.0,3X,F7.3,9X,E10.5,9X,E10.5,9X,E10.5,9X,E10.5)') &
+        READ(33,'(F8.3,3X,F7.3,4(8X,E11.4))') &
                 ZHIP,THIP,RHIPT,UIP,ACLIP,ACDNC
         THI(IZT,:)=THIP
         USPD(IZT,:)=UIP
