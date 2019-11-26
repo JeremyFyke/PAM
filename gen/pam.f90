@@ -563,6 +563,13 @@
         ENDDO
         ENDDO
       ENDDO
+        DO L=1,LEVA
+        DO IL=1,ILGA
+            IF (ALL(PIFRC(IL,L,IS,:) <= 0.)) THEN
+               PIMAS(IL,L,IS) = 0.
+            ENDIF
+        ENDDO
+        ENDDO
       ENDDO
 !
 !     * EXTRACT FRACTION OF CLOUDY-SKY/CLEAR-SKY FOR AEROSOL
