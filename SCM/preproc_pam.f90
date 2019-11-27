@@ -38,6 +38,17 @@
       TYPE(AIRPRP) :: AIR
       NAMELIST /AIRNML/ AIR
 !
+!     * EMISSIONS .
+!
+      TYPE EMISS
+        REAL :: SO2EM, ORGEM, FLND, FOCN, &
+                DOCEM1, DOCEM2, DOCEM3, DOCEM4, &
+                DBCEM1, DBCEM2, DBCEM3, DBCEM4, &
+                SMFRAC, BSFRAC
+      END TYPE EMISS
+      TYPE(EMISS) :: EMIS
+      NAMELIST /EMISNML/ EMIS
+!
       END MODULE RUNINFO
       MODULE PSIZES
 !-----------------------------------------------------------------------
@@ -203,7 +214,7 @@
       LOGICAL, PARAMETER :: KXTRA1=.TRUE. ! SWITCH FOR PLA EXTRA OUTPUT, TYPE 1
       LOGICAL, PARAMETER :: KXTRA2=.TRUE. ! SWITCH FOR PLA EXTRA OUTPUT, TYPE 2
       REAL, PARAMETER :: WSO2    =64.059E-03   ! MOLECULAR WEIGHT OF SO2 (KG/MOL)
-      LOGICAL :: KCOAGD
+      LOGICAL :: KCOAGD, KEMISS
 !
       CHARACTER(LEN=50) :: CFILE,CFILX
 !
@@ -716,6 +727,35 @@
       DSUEM2=0.25*SO2EMA*WAMSUL/WSO2
       DSUEM3=0.25*SO2EMA*WAMSUL/WSO2
       DSUEM4=0.25*SO2EMA*WAMSUL/WSO2
+!
+!-----------------------------------------------------------------------
+!     * IF AN EMISSIONS FILE IS PRESENT, USE EMISSIONS VALUES
+!     * AND LAND/OCEAN FRACTIONS FROM THE FILE.
+!
+      INQUIRE(FILE='EMISSIONS',EXIST=KEMISS)
+      IF (KEMISS) THEN
+        NUEMI=15
+        OPEN(NUEMI,FILE='EMISSIONS')
+        READ(NUEMI,NML=EMISNML)
+!
+        SO2EM(ILEV,:)=EMIS%SO2EM
+        ORGEM(ILEV,:)=EMIS%ORGEM
+!
+        DOCEM1(ILEV,:)=EMIS%DOCEM1
+        DOCEM2(ILEV,:)=EMIS%DOCEM2
+        DOCEM3(ILEV,:)=EMIS%DOCEM3
+        DOCEM4(ILEV,:)=EMIS%DOCEM4
+!
+        DBCEM1(ILEV,:)=EMIS%DBCEM1
+        DBCEM2(ILEV,:)=EMIS%DBCEM2
+        DBCEM3(ILEV,:)=EMIS%DBCEM3
+        DBCEM4(ILEV,:)=EMIS%DBCEM4
+!
+        FLND=EMIS%FLND
+        FOCN=EMIS%FOCN
+        SMFRAC=EMIS%SMFRAC
+        BSFRAC=EMIS%BSFRAC
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !     * INITIAL TRACER MASS MIXING RATIO (KG/KG). ALL MMR'S ARE
