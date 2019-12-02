@@ -236,7 +236,7 @@ MODL%NTSTP=24
 !    DTGON  - TIME STEP AT WHICH PERTURBATION STARTS (USED IF DTG/= 0)
 !    DTGOFF - TIME STEP AT WHICH PERTURBATION STOPS (USED IF DTG/= 0)
 
-AIR%TEMPI=273.0        ! TEMPERATURE AT SURFACE (K)
+AIR%TEMPI=273.15        ! TEMPERATURE AT SURFACE (K)
 AIR%PRESI=101325.0     ! SURFACE PRESSURE (PA)
 
 /
@@ -248,7 +248,7 @@ NETCDF_inc="-I/fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf"
 NETCDF_lib="-L/fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf -lnetcdff -lnetcdf -Xlinker -rpath -Xlinker /fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf"
 preproc_compiler_options="-fpp -fpe0 -traceback -O0 -check all -fp-model precise -assume protect_parens -convert big_endian -r8"
 preproc_pam_compiler_options="-fpp -fpe0 -traceback -O0 -check all -fp-model precise -assume protect_parens -convert big_endian"
-scm_pam_compiler_options="-fpp -fpe0 -traceback -O0 -check all -fp-model precise -assume protect_parens -convert big_endian"
+scm_pam_compiler_options="-fpp -fpe0 -traceback -O0 -check all -init=zero -fp-model precise -assume protect_parens -convert big_endian"
 NETCDF_opts="-fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm"
 #-fdefault-real-8
 

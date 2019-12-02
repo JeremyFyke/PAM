@@ -2,10 +2,11 @@
 set -ex
 
 
-test_name="cloudy_polluted_cont"
+test_name="test"
 
 
 # Copy meteorological input files
+rm -f EMISSIONS
 cp -r ./test_cases/${test_name}/PROFDAT .
 
 . ./test_cases/${test_name}/config.sh
@@ -83,7 +84,7 @@ cp ${runname}*.nc ./test_cases/${test_name}/
 
 # Final cleanup
 
-rm -rf PARAM SCMPRE OUTPUT INPUT RESTART SDPAR OUT?
+rm -rf PARAM SCMPRE EMISSIONS OUTPUT INPUT RESTART SDPAR OUT?
 rm -rf scm preproc
 rm -rf PROFDAT
 rm -rf *.mod

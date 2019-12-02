@@ -23,7 +23,7 @@ OPTS_gfortran = -O2 -ffree-form
 OPTS_DEBUG_gfortran = -Og -g -fbacktrace -fcheck=all -ffree-form -finit-real=nan -fsignaling-nans -frounding-math
 # -finit-local-zero -Wuninitialized
 
-OPTS_ifort = -fpp -fpe0 -traceback -O0 -check all -warn all -fp-model precise -assume protect_parens -convert big_endian 
+OPTS_ifort = -fpp -fpe0 -traceback -O0 -check all -warn all -init=zero -fp-model precise -assume protect_parens -convert big_endian 
 # -real-size 128 -double-size 128
 # -fp-model strict -mp1 fast=2 -real-size 64
 OPTS_DEBUG_ifort = -fpp -O0 -debug -g -C -traceback -real-size 64 -check all -warn all
