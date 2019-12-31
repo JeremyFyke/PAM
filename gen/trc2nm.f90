@@ -76,5 +76,4 @@
         ENDDO
       ENDDO
       ENDDO
-!
       END SUBROUTINE TRC2NM
