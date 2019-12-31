@@ -15,20 +15,14 @@ FC = ifort
 NETCDFINC_gfortran = -I/HOME/opt/NETCDF-4.6.3/GCC/include
 NETCDFLIB_gfortran = -L/HOME/opt/NETCDF-4.6.3/GCC/lib -fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm
 
-NETCDFINC_ifort = -I/fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf
-NETCDFLIB_ifort = -L/fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf -lnetcdff -lnetcdf -Xlinker -rpath -Xlinker /fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf
+NETCDFINC_ifort = -I/fs/ssm/hpco/exp/hdf5-netcdf4/master/netcdf-fortran_4.4.5-v2-intel-19.0.3.199-serial-static_ubuntu-18.04-amd64-64/include
+NETCDFLIB_ifort = -L/fs/ssm/hpco/exp/hdf5-netcdf4/master/netcdf-fortran_4.4.5-v2-intel-19.0.3.199-serial-static_ubuntu-18.04-amd64-64/lib -lnetcdff -L/lib -lnetcdf -lnetcdf -lhdf5_hl -lhdf5 -lz -lcurl -lm
 
 OPTS_gfortran = -O2 -ffree-form  
-# -fsignaling-nans -frounding-math -fdefault-real-8 -fdefault-double-8
 OPTS_DEBUG_gfortran = -Og -g -fbacktrace -fcheck=all -ffree-form -finit-real=nan -fsignaling-nans -frounding-math
-# -finit-local-zero -Wuninitialized
 
 OPTS_ifort = -fpp -fpe0 -traceback -O0 -check all -warn all -init=zero -fp-model precise -assume protect_parens -convert big_endian 
-# -real-size 128 -double-size 128
-# -fp-model strict -mp1 fast=2 -real-size 64
 OPTS_DEBUG_ifort = -fpp -O0 -debug -g -C -traceback -real-size 64 -check all -warn all
-# -fpe0 -init=zero,snan,arrays
-# -warn all -fp-model source -init=zero -init=array -fp-model precise -mp1
 
 LIBNAME = $(PWD)/libpam_$(FC).a
 SCMNAME = $(PWD)/scmpam_$(FC)
@@ -54,7 +48,7 @@ SCMNAME = $(PWD)/scmpam_$(FC)
 	  gen/agebc.f90 gen/avgtnd.f90 gen/avgtndd.f90 gen/avgtndg.f90 gen/cnconf.f90 gen/cornme.f90 gen/cornmi.f90 \
 	  gen/nm2par.f90 gen/nm2pari.f90 gen/nm2parx.f90 gen/nm2pla.f90 gen/pam.f90 gen/pla2nm.f90 \
 	  gen/sdaprop.f90 gen/sdconf.f90 gen/sddens.f90 \
-	  gen/sdread.f90 gen/sdsum.f90 gen/wrn.f90 gen/xit.f90 gtpconv/bhnucl.f90 \
+	  gen/sdread.f90 gen/sdsum.f90 gen/trc2nm.f90 gen/wrn.f90 gen/xit.f90 gtpconv/bhnucl.f90 \
 	  gtpconv/dunnepar.f90 gtpconv/dunucl.f90 gtpconv/grwtrm.f90 gtpconv/gtpcnv.f90 gtpconv/gtsoa.f90 gtpconv/gtss.f90 \
 	  gtpconv/pgrpar.f90 gtpconv/pgrwth0.f90 gtpconv/pgrwthc.f90 gtpconv/pgrwthn.f90 gtpconv/pgrwths.f90 gtpconv/tbnucl.f90 \
 	  iface/geninit.f90 iface/initphys.f90 iface/pamdiag.f90 iface/pamdriv.f90 iface/sdcopye.f90 iface/sdcopyi.f90 \
