@@ -19,9 +19,6 @@ NETCDF_lib="-L/fs/ssm/hpco/exp/hdf5-netcdf4/master/netcdf-fortran_4.4.5-v2-intel
 preproc_compiler_options="-fpp -fpe0 -traceback -O0 -check all -fp-model precise -assume protect_parens -convert big_endian -r8"
 preproc_pam_compiler_options="-fpp -fpe0 -traceback -O0 -check all -fp-model precise -assume protect_parens -convert big_endian"
 scm_pam_compiler_options="-fpp -fpe0 -traceback -O0 -check all -init=zero -fp-model precise -assume protect_parens -convert big_endian"
-NETCDF_opts="-fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm"
-#-fdefault-real-8
-
 
 # Compile i/o list manager
 ifort ${preproc_compiler_options} configlist.f -o configlist 
