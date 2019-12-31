@@ -1,9 +1,18 @@
 #!/bin/sh
+
+#PBS -q development
+#PBS -N scm_pam
+#PBS -l walltime=00:10:00
+#PBS -l select=1:ncpus=1:mem=2gb:res_image=eccc/eccc_all_ppp_ubuntu-18.04-amd64_latest:mach=eccc-ppp4
+#PBS -S /bin/sh
+#PBS -j oe
+
+#batch mode output is in ~/listings/
+
 set -ex
+cd /fs/home/fs1/eccc/crd/ords/ccrn/$(whoami)/repos/pam/SCM_PAM/SCM/ 
 
-
-test_name="test"
-
+test_name="prof1f08"
 
 # Copy meteorological input files
 rm -f EMISSIONS
@@ -11,17 +20,13 @@ cp -r ./test_cases/${test_name}/PROFDAT .
 
 . ./test_cases/${test_name}/config.sh
 
-
 compiled_PAM_library="./libpam_ifort.a"
-PAM_library="-I/fs/home/fs1/eccc/crd/ords/ccrn/sah002/repos/pam/SCM_PAM/PAM/"
-NETCDF_inc="-I/fs/ssm/hpco/exp/hdf5-netcdf4/master/netcdf-fortran_4.4.5-v2-intel-19.0.3.199-serial-static_ubuntu-18.04-amd64-64/include"
-NETCDF_lib="-L/fs/ssm/hpco/exp/hdf5-netcdf4/master/netcdf-fortran_4.4.5-v2-intel-19.0.3.199-serial-static_ubuntu-18.04-amd64-64/lib -lnetcdff -L/lib -lnetcdf -lnetcdf -lhdf5_hl -lhdf5 -lz -lcurl -lm"
+PAM_library="-I../PAM/"
+NETCDF_inc=$(nc-config --fflags)
+NETCDF_lib=$(nc-config --flibs)
 preproc_compiler_options="-fpp -fpe0 -traceback -O0 -check all -fp-model precise -assume protect_parens -convert big_endian -r8"
 preproc_pam_compiler_options="-fpp -fpe0 -traceback -O0 -check all -fp-model precise -assume protect_parens -convert big_endian"
 scm_pam_compiler_options="-fpp -fpe0 -traceback -O0 -check all -init=zero -fp-model precise -assume protect_parens -convert big_endian"
-NETCDF_opts="-fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm"
-#-fdefault-real-8
-
 
 # Compile i/o list manager
 ifort ${preproc_compiler_options} configlist.f -o configlist 
