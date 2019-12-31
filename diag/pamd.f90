@@ -166,52 +166,50 @@
 !     * EXTRACT PLA AEROSOL NUMBER AND MASS CONCENTRATIONS FROM BASIC
 !     * TRACER ARRAYS IN THE GCM.
 !
-      IF ( ISAEXT > 0 ) THEN
-        PENUM=TRAC(:,:,INSEX:INFEX)
-        PEMAS=TRAC(:,:,IMSEX:IMFEX)
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        PINUM=TRAC(:,:,INSIN:INFIN)
-      ENDIF
+!      IF ( ISAEXT > 0 ) THEN
+!        PENUM=TRAC(:,:,INSEX:INFEX)
+!        PEMAS=TRAC(:,:,IMSEX:IMFEX)
+!      ENDIF
+!      IF ( ISAINT > 0 ) THEN
+!        PINUM=TRAC(:,:,INSIN:INFIN)
+!      ENDIF
 !
 !     * TOTAL MASS AND MASS FRACTIONS FOR INTERNALLY MIXED TYPES
 !     * OF AEROSOL.
 !
-      IF ( ISAINT > 0 ) PIMAS=0.
-      DO IS=1,ISAINT
-      DO IST=1,SINTF%ISAER(IS)%ITYPT
-        IMLIN=SINTF%ISAER(IS)%ISM(IST)
-        PIMAS(:,:,IS)=PIMAS(:,:,IS)+TRAC(:,:,IMLIN)
-      ENDDO
-      ENDDO
-      DO IS=1,ISAINT
-      DO IST=1,SINTF%ISAER(IS)%ITYPT
-        KX=SINTF%ISAER(IS)%ITYP(IST)
-        IMLIN=SINTF%ISAER(IS)%ISM(IST)
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          XRTMP=TRAC(IL,L,IMLIN)
-          IF ( 2+ABS(EXPONENT(XRTMP) - EXPONENT(PIMAS(IL,L,IS))) &
-              < MAXEXPONENT(XRTMP) .AND. PIMAS(IL,L,IS)/=0. ) THEN
-            IF ( XRTMP > YTINY ) THEN
-              PIFRC(IL,L,IS,KX)=MIN(MAX(XRTMP/PIMAS(IL,L,IS),0.),1.)
-            ELSE
-              PIFRC(IL,L,IS,KX)=0.
-            ENDIF
-          ELSE
-            PIFRC(IL,L,IS,KX)=1./REAL(SINTF%ISAER(IS)%ITYPT)
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDDO
-        DO L=1,LEVA
-        DO IL=1,ILGA
-            IF (ALL(PIFRC(IL,L,IS,:) <= 0.)) THEN
-               PIMAS(IL,L,IS) = 0.
-            ENDIF
-        ENDDO
-        ENDDO
-      ENDDO
+!      IF ( ISAINT > 0 ) PIMAS=0.
+!      DO IS=1,ISAINT
+!      DO IST=1,SINTF%ISAER(IS)%ITYPT
+!        IMLIN=SINTF%ISAER(IS)%ISM(IST)
+!        PIMAS(:,:,IS)=PIMAS(:,:,IS)+TRAC(:,:,IMLIN)
+!      ENDDO
+!      ENDDO
+!      DO IS=1,ISAINT
+!      DO IST=1,SINTF%ISAER(IS)%ITYPT
+!        KX=SINTF%ISAER(IS)%ITYP(IST)
+!        IMLIN=SINTF%ISAER(IS)%ISM(IST)
+!        DO L=1,LEVA
+!        DO IL=1,ILGA
+!          XRTMP=TRAC(IL,L,IMLIN)
+!          IF ( 2+ABS(EXPONENT(XRTMP) - EXPONENT(PIMAS(IL,L,IS))) &
+!              < MAXEXPONENT(XRTMP) .AND. PIMAS(IL,L,IS)/=0. ) THEN
+!            IF ( XRTMP > YTINY ) THEN
+!              PIFRC(IL,L,IS,KX)=MIN(MAX(XRTMP/PIMAS(IL,L,IS),0.),1.)
+!            ELSE
+!              PIFRC(IL,L,IS,KX)=0.
+!            ENDIF
+!          ELSE
+!            PIFRC(IL,L,IS,KX)=1./REAL(SINTF%ISAER(IS)%ITYPT)
+!          ENDIF
+!        ENDDO
+!        ENDDO
+!      ENDDO
+!      ENDDO
+!
+      CALL TRC2NM (TRAC,PENUM,PEMAS,PINUM,PIMAS,PIFRC,ILGA,LEVA, &
+                   PEN0,PEPHI0,PEPSI,PIN0,PIPHI0,PIPSI,PIDDN, &
+                   PEDDN,PEPHIS0,PEDPHI0,PIPHIS0,PIDPHI0)
+!
       RHOA=PHA/(RGAS*TA)
 !
 !-----------------------------------------------------------------------
