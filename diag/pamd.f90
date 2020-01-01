@@ -163,18 +163,16 @@
         PIDDN  (:,:,IS)=YNA
       ENDDO
 !
+!-----------------------------------------------------------------------
+!     EXTRACT PLA AEROSOL NUMBER AND MASS CONCENTRATIONS FROM BASIC
+!     TRACER ARRAYS IN THE GCM. CALCULATE TOTAL MASS AND MASS FRACTIONS
+!     FOR INTERNALLY MIXED TYPES OF AEROSOL. CALCULATE DENSITY (INTERNAL  
+!     MIXTURE) AND PLA PARAMETERS.
+!
+      RHOA=PHA/(RGAS*TA)
       CALL TRC2NM (TRAC,PENUM,PEMAS,PINUM,PIMAS,PIFRC,ILGA,LEVA, &
                    PEN0,PEPHI0,PEPSI,PIN0,PIPHI0,PIPSI,PIDDN, &
                    PEDDN,PEPHIS0,PEDPHI0,PIPHIS0,PIDPHI0)
-!
-      RHOA=PHA/(RGAS*TA)
-!
-!-----------------------------------------------------------------------
-!     * DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
-!
-      CALL NM2PAR (PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
-                   PIPSI,PIPHIS0,PIDPHI0,PIDDN,PENUM,PEMAS,PEDDN, &
-                   PINUM,PIMAS,PIFRC,ILGA,LEVA)
 !
 !-----------------------------------------------------------------------
 !     * AEROSOL RADIATIVE PROPERTIES FOR EXTERNALLY MIXED AEROSOL SPECIES.
