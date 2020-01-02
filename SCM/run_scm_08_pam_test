@@ -77,14 +77,13 @@ restarts=1
 rstrt=1
 while [ $rstrt -le $restarts ] ; do
   ./scmpam_ifort
-#  env LD_LIBRARY_PATH=`/HOME/opt/package/bin/nf-config --prefix`/lib ./scm_pam
 #  cp ${runname}_tfin.nc ${runname}_tini.nc
   rstrt=`expr $rstrt + 1`
 done
 
 # copy netcdf files to test case directory
 
-cp ${runname}*.nc ./test_cases/${test_name}/
+#cp ${runname}*.nc ./test_cases/${test_name}/
 
 # Final cleanup
 
