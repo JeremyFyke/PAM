@@ -27,6 +27,7 @@
       USE SDPARM
       USE SDPHYS
       USE COMPAR
+      USE TRC2NM_MOD
 !
       IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
 !
