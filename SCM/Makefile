@@ -15,20 +15,14 @@ FC = ifort
 NETCDFINC_gfortran = -I/HOME/opt/NETCDF-4.6.3/GCC/include
 NETCDFLIB_gfortran = -L/HOME/opt/NETCDF-4.6.3/GCC/lib -fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm
 
-NETCDFINC_ifort = -I/fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf
-NETCDFLIB_ifort = -L/fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf -lnetcdff -lnetcdf -Xlinker -rpath -Xlinker /fs/site1/dev/eccc/aq/r1/anr001/PAM/intel_netcdf
+NETCDFINC_ifort = -I/fs/ssm/hpco/exp/hdf5-netcdf4/master/netcdf-fortran_4.4.5-v2-intel-19.0.3.199-serial-static_ubuntu-18.04-amd64-64/include
+NETCDFLIB_ifort = -L/fs/ssm/hpco/exp/hdf5-netcdf4/master/netcdf-fortran_4.4.5-v2-intel-19.0.3.199-serial-static_ubuntu-18.04-amd64-64/lib -lnetcdff -L/lib -lnetcdf -lnetcdf -lhdf5_hl -lhdf5 -lz -lcurl -lm
 
 OPTS_gfortran = -O2 -ffree-form  
-# -fsignaling-nans -frounding-math -fdefault-real-8 -fdefault-double-8
 OPTS_DEBUG_gfortran = -Og -g -fbacktrace -fcheck=all -ffree-form -finit-real=nan -fsignaling-nans -frounding-math
-# -finit-local-zero -Wuninitialized
 
-OPTS_ifort = -fpp -fpe0 -traceback -O0 -check all -warn all -init=zero -fp-model precise -assume protect_parens -convert big_endian 
-# -real-size 128 -double-size 128
-# -fp-model strict -mp1 fast=2 -real-size 64
+OPTS_ifort = -fpp -fpe0 -traceback -O0 -check all -init=zero -fp-model precise -assume protect_parens -convert big_endian 
 OPTS_DEBUG_ifort = -fpp -O0 -debug -g -C -traceback -real-size 64 -check all -warn all
-# -fpe0 -init=zero,snan,arrays
-# -warn all -fp-model source -init=zero -init=array -fp-model precise -mp1
 
 LIBNAME = $(PWD)/libpam_$(FC).a
 SCMNAME = $(PWD)/scmpam_$(FC)
@@ -36,7 +30,7 @@ SCMNAME = $(PWD)/scmpam_$(FC)
 .SUFFIXES: $(SUFFIXES) .f90
 
 .FMODULES = gen/sdtmp_mod.f90 gen/cnevdt_mod.f90 gen/fpdef_mod.f90 gen/mbnds_mod.f90 gen/sdparm_mod.f90 gen/sdcode_mod.f90 \
-	    gen/sdphys_mod.f90 gen/sdpio_mod.f90 gen/sdtblf_mod.f90 \
+	    gen/sdphys_mod.f90 gen/sdpio_mod.f90 gen/sdtblf_mod.f90 gen/trc2nm_mod.f90\
 	    cloud/cnparmb_mod.f90 cloud/cnparm_mod.f90 cloud/cnparmt_mod.f90 cloud/scparm_mod.f90 \
 	    coag/coadat_mod.f90 dust/duparm1_mod.f90 emis/sdemi_mod.f90 \
 	    iface/compar_mod.f90 iface/sdi_mod.f90 iface/sdinfo_mod.f90 rad/rdmod_mod.f90
