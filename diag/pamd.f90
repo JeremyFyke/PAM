@@ -204,13 +204,6 @@
         ENDDO
         ENDDO
       ENDDO
-        DO L=1,LEVA
-        DO IL=1,ILGA
-            IF (ALL(PIFRC(IL,L,IS,:) <= 0.)) THEN
-               PIMAS(IL,L,IS) = 0.
-            ENDIF
-        ENDDO
-        ENDDO
       ENDDO
       RHOA=PHA/(RGAS*TA)
 !
