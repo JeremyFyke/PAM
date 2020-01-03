@@ -10,19 +10,14 @@ SHELL = /bin/bash
 
 FC = ifort
 #FC = gfortran
-# DEBUG = DEBUG
 
 NETCDFINC_gfortran = -I/HOME/opt/NETCDF-4.6.3/GCC/include
 NETCDFLIB_gfortran = -L/HOME/opt/NETCDF-4.6.3/GCC/lib -fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm
-
-NETCDFINC_ifort = -I/fs/ssm/hpco/exp/hdf5-netcdf4/master/netcdf-fortran_4.4.5-v2-intel-19.0.3.199-serial-static_ubuntu-18.04-amd64-64/include
-NETCDFLIB_ifort = -L/fs/ssm/hpco/exp/hdf5-netcdf4/master/netcdf-fortran_4.4.5-v2-intel-19.0.3.199-serial-static_ubuntu-18.04-amd64-64/lib -lnetcdff -L/lib -lnetcdf -lnetcdf -lhdf5_hl -lhdf5 -lz -lcurl -lm
-
 OPTS_gfortran = -O2 -ffree-form  
-OPTS_DEBUG_gfortran = -Og -g -fbacktrace -fcheck=all -ffree-form -finit-real=nan -fsignaling-nans -frounding-math
 
+NETCDFINC_ifort = $(nc-config --fflags)  
+NETCDFLIB_ifort = $(nc-config --flibs)
 OPTS_ifort = -fpp -fpe0 -traceback -O0 -check all -init=zero -fp-model precise -assume protect_parens -convert big_endian 
-OPTS_DEBUG_ifort = -fpp -O0 -debug -g -C -traceback -real-size 64 -check all -warn all
 
 LIBNAME = $(PWD)/libpam_$(FC).a
 SCMNAME = $(PWD)/scmpam_$(FC)
@@ -34,7 +29,6 @@ SCMNAME = $(PWD)/scmpam_$(FC)
 	    cloud/cnparmb_mod.f90 cloud/cnparm_mod.f90 cloud/cnparmt_mod.f90 cloud/scparm_mod.f90 \
 	    coag/coadat_mod.f90 dust/duparm1_mod.f90 emis/sdemi_mod.f90 \
 	    iface/compar_mod.f90 iface/sdi_mod.f90 iface/sdinfo_mod.f90 rad/rdmod_mod.f90
-#gen/pam_psizes.f90 
 
 .FFILES = cloud/ccnact.f90 cloud/ccnc.f90 cloud/ccnpar.f90 cloud/cdncem.f90 cloud/cnbnds.f90 cloud/cncdnca.f90 cloud/cncdncb.f90 cloud/cnextr.f90 \
 	  cloud/cnextrp.f90 cloud/cngrw.f90 cloud/cnigge.f90 cloud/cnigwm.f90 cloud/cnintp.f90  \
@@ -56,7 +50,6 @@ SCMNAME = $(PWD)/scmpam_$(FC)
 	  rad/aeromx3data.f90 rad/aeromx3op.f90 rad/dustaerop.f90 rad/effrv.f90 rad/effrve.f90 rad/mvidx.f90 rad/radpare.f90 \
 	  rad/radpari.f90 rad/rdconf.f90 rad/ssaltaerop.f90 \
 	  seas/ssfcc.f90 seas/ssgen.f90
-#scm/pam_chem.f90 scm/pam_cloud.f90 scm/pam_vert.f90 scm/pam_ems_dep.f90 scm/pam_io.f90
 
 .OFILES   = $(.FFILES:.f90=.o)
 
