@@ -5,3 +5,6 @@
 #ignore compiled files
 *.mod
 *.o
+
+#ignore .swp files
+*.swp
