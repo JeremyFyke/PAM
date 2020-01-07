@@ -1,5 +1,10 @@
+!> \file
+!> \brief Calculates aerosol activation and vertical profiles of supersaturation.
+!!
+!! @author Knut von Salzen
+      
       SUBROUTINE CCNACT(SVB,SV,CECDNC,CICDNC,QTNA,HMNA,TA, &
-                        ZHA,ZFA,PHA,PFA,RHOA,WCTA,PEN0,PEPHI0,PEPSI, &
+                        HA,ZFA,PHA,PFA,RHOA,WCTA,PEN0,PEPHI0,PEPSI, &
                         PEPHIS0,PEDPHI0,PIN0,PIPHI0,PIPSI,PIPHIS0, &
                         PIDPHI0,CEWETRB,CEDDNSL,CEDDNIS,CENUIO,CEKAPPA, &
                         CEMOLW,CEPHIS0,CEDPHI0,CIWETRB,CIDDNSL,CIDDNIS, &
