@@ -17,7 +17,9 @@ OPTS_gfortran = -O2 -ffree-form
 
 NETCDFINC_ifort = $(nc-config --fflags)  
 NETCDFLIB_ifort = $(nc-config --flibs)
-OPTS_ifort = -fpp -fpe0 -traceback -O0 -check all -init=zero -fp-model precise -assume protect_parens -convert big_endian 
+#OPTS_ifort = -O0 -fpp -fpe0 -traceback -warn all -check all -fp-model precise -init=zero -init=arrays -assume protect_parens -convert big_endian  
+#CCCMA flags
+OPTS_ifort = -qopenmp -list -traceback -O2 -mp1 -assume buffered_stdout,protect_parens -convert big_endian -threads  
 
 LIBNAME = $(PWD)/libpam_$(FC).a
 SCMNAME = $(PWD)/scmpam_$(FC)
@@ -25,7 +27,7 @@ SCMNAME = $(PWD)/scmpam_$(FC)
 .SUFFIXES: $(SUFFIXES) .f90
 
 .FMODULES = gen/sdtmp_mod.f90 gen/cnevdt_mod.f90 gen/fpdef_mod.f90 gen/mbnds_mod.f90 gen/sdparm_mod.f90 gen/sdcode_mod.f90 \
-	    gen/sdphys_mod.f90 gen/sdpio_mod.f90 gen/sdtblf_mod.f90 gen/trc2nm_mod.f90\
+	    gen/sdphys_mod.f90 gen/sdpio_mod.f90 gen/sdtblf_mod.f90 \
 	    cloud/cnparmb_mod.f90 cloud/cnparm_mod.f90 cloud/cnparmt_mod.f90 cloud/scparm_mod.f90 \
 	    coag/coadat_mod.f90 dust/duparm1_mod.f90 emis/sdemi_mod.f90 \
 	    iface/compar_mod.f90 iface/sdi_mod.f90 iface/sdinfo_mod.f90 rad/rdmod_mod.f90
@@ -42,7 +44,7 @@ SCMNAME = $(PWD)/scmpam_$(FC)
 	  gen/agebc.f90 gen/avgtnd.f90 gen/avgtndd.f90 gen/avgtndg.f90 gen/cnconf.f90 gen/cornme.f90 gen/cornmi.f90 \
 	  gen/nm2par.f90 gen/nm2pari.f90 gen/nm2parx.f90 gen/nm2pla.f90 gen/pam.f90 gen/pla2nm.f90 \
 	  gen/sdaprop.f90 gen/sdconf.f90 gen/sddens.f90 \
-	  gen/sdread.f90 gen/sdsum.f90 gen/wrn.f90 gen/xit.f90 gtpconv/bhnucl.f90 \
+	  gen/sdread.f90 gen/sdsum.f90 gen/trc2nm.f90 gen/wrn.f90 gen/xit.f90 gtpconv/bhnucl.f90 \
 	  gtpconv/dunnepar.f90 gtpconv/dunucl.f90 gtpconv/grwtrm.f90 gtpconv/gtpcnv.f90 gtpconv/gtsoa.f90 gtpconv/gtss.f90 \
 	  gtpconv/pgrpar.f90 gtpconv/pgrwth0.f90 gtpconv/pgrwthc.f90 gtpconv/pgrwthn.f90 gtpconv/pgrwths.f90 gtpconv/tbnucl.f90 \
 	  iface/geninit.f90 iface/initphys.f90 iface/pamdiag.f90 iface/pamdriv.f90 iface/sdcopye.f90 iface/sdcopyi.f90 \
