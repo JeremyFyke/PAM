@@ -1,3 +1,8 @@
+!> \file
+!> \brief Calculates cloud condensation number nuclei concentration for given maximum supersaturation in cloud layer.
+!!
+!!!! @author Knut von Salzen
+
       SUBROUTINE CCNC(CECDNC,CERCI,CICDNC,CIRCI,CEWETRB,CEDDNSL, &
                       CEDDNIS,CENUIO,CEMOLW,CEKAPPA,CIWETRB,CIDDNSL, &
                       CIDDNIS,CINUIO,CIMOLW,CIKAPPA,CIEPSM,PEN0, &
