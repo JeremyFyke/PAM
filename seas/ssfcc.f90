@@ -31,7 +31,7 @@
       REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PHI0 !< Second PLA parameter \f$(\phi_{0,i})\f$
       REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PSI !< Third PLA parameter \f$(\psi_{i})\f$
       INTEGER, INTENT(IN) :: ILGA !< Size of the horizontal model coordinate
-      INTEGER, INTENT(IN) :: ISEC !< Number of size sections for each type of aerosol
+      INTEGER, INTENT(IN) :: ISEC !< Number of size sections for sea salt aerosol
 !
 !     INTERNAL WORK VARIABLES
 !
