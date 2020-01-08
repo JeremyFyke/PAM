@@ -1,0 +1,27 @@
+before_script:
+
+stages:
+ - build
+ - run
+ - test
+
+
+compile:
+  stage: build
+  script:
+    - make
+    - echo "compilation complete"
+
+run_prof1f08:
+  stage: run
+  script:
+    - run_scm_08_pam_test prof1f08
+    - echo "prof1f08 run complete"
+
+test_prof1f08:
+  stage: test
+  script:
+    - rm -f prof1f08_out.nc.sha1
+    - sha1sum prof1f08_out.nc > prof1f08_out.nc.sha1
+    - verification.sh prof1f08
+    - echo "prof1f08 verification complete" 
