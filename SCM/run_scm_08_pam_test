@@ -9,10 +9,10 @@
 
 #batch mode output is in ~/listings/
 
+test_name="prof1f08"
+
 set -ex
 cd /fs/home/fs1/eccc/crd/ords/ccrn/$(whoami)/repos/pam/SCM_PAM/SCM/ 
-
-test_name="prof1f08"
 
 # Copy meteorological input files
 rm -f EMISSIONS
@@ -20,25 +20,8 @@ cp -r ./test_cases/${test_name}/PROFDAT .
 
 . ./test_cases/${test_name}/config.sh
 
-compiled_PAM_library="./libpam_ifort.a"
-PAM_library="-I../PAM/"
-NETCDF_inc=$(nc-config --fflags)
-NETCDF_lib=$(nc-config --flibs)
-preproc_compiler_options="-fpp -fpe0 -traceback -O0 -check all -fp-model precise -assume protect_parens -convert big_endian -r8"
-preproc_pam_compiler_options="-fpp -fpe0 -traceback -O0 -check all -fp-model precise -assume protect_parens -convert big_endian"
-scm_pam_compiler_options="-fpp -fpe0 -traceback -O0 -check all -init=zero -fp-model precise -assume protect_parens -convert big_endian"
-
-# Compile i/o list manager
-ifort ${preproc_compiler_options} configlist.f -o configlist 
-
 # Run i/o list manager
 ./configlist T
-
-# Compile the PAM/SCM preprocessor to generate tracer boundary conditions
-ifort ${preproc_pam_compiler_options} ./preproc_pam.f90 ${compiled_PAM_library} ${PAM_library} ${NETCDF_inc} ${NETCDF_lib}  -o preproc_pam
-
-# Compile the SCM meteorology preprocessor
-ifort ${preproc_compiler_options} ./preproc.f90 ${NETCDF_inc} ${NETCDF_lib}  -o preproc
 
 # Copy input files and run the preprocessors
 cp -r OUTPUT_PRE_PAM OUTPUT
@@ -55,18 +38,12 @@ rm -rf OUT1 OUT2 OUT3 OUT4 OUT4X SDPAR
 ./preproc
 
 # Clean up preprocessor files
-
 rm -rf PREPROC OUTPUT RESTART
 ncks -A ${runname}_pam_bnd.nc ${runname}_bnd.nc
 ncks -A ${runname}_pam_tini.nc ${runname}_tini.nc
 rm -rf ${runname}_pam_bnd.nc ${runname}_pam_tini.nc
 
-# Compile the SCM
-
-ifort ${scm_pam_compiler_options} ./scm_pam.f90 ${compiled_PAM_library} ${PAM_library} ${NETCDF_inc} ${NETCDF_lib} -o scmpam_ifort
-
 # Copy SCM input files
-
 cp -r INPUT_MOD INPUT
 cp -r OUTPUT_MOD OUTPUT
 cp -r RESTART_MOD RESTART
@@ -76,18 +53,14 @@ echo -e "\n\n\n********************* Start scm *********************\n\n\n"
 restarts=1
 rstrt=1
 while [ $rstrt -le $restarts ] ; do
-  ./scmpam_ifort
+  ./scm_pam
 #  cp ${runname}_tfin.nc ${runname}_tini.nc
   rstrt=`expr $rstrt + 1`
 done
 
 # copy netcdf files to test case directory
-
 #cp ${runname}*.nc ./test_cases/${test_name}/
 
 # Final cleanup
-
 rm -rf PARAM SCMPRE EMISSIONS OUTPUT INPUT RESTART SDPAR OUT?
-rm -rf scm preproc
 rm -rf PROFDAT
-rm -rf *.mod
