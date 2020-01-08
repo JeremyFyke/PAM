@@ -7,6 +7,9 @@
 #ignore .swp files for files open in vim
 *.swp
 
+#ignore .mod files 
+*.mod
+
 #ignore all executables
 configlist
 pamlib

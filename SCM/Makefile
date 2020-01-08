@@ -5,24 +5,19 @@
 # 	Oct 15, 2018 - created
 #	Oct 24, 2019 - migrated to ppp2
 #	Oct 29, 2019 - adapted for SCM code (Sarah Hanna)
+#       Jan 8, 2020  - moved SCM compilation to Makefile, migrated to ppp4
 
 SHELL = /bin/bash
 
 FC = ifort
-#FC = gfortran
 
-NETCDFINC_gfortran = -I/HOME/opt/NETCDF-4.6.3/GCC/include
-NETCDFLIB_gfortran = -L/HOME/opt/NETCDF-4.6.3/GCC/lib -fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm
-OPTS_gfortran = -O2 -ffree-form  
-
-NETCDFINC_ifort = $(nc-config --fflags)  
-NETCDFLIB_ifort = $(nc-config --flibs)
-#OPTS_ifort = -O0 -fpp -fpe0 -traceback -warn all -check all -fp-model precise -init=zero -init=arrays -assume protect_parens -convert big_endian  
+NETCDFINC_ifort = $(shell nc-config --fflags)  
+NETCDFLIB_ifort = $(shell nc-config --flibs)
+OPTS_ifort = -O0 -fpp -fpe0 -traceback -check all -fp-model precise -init=zero -init=arrays -assume protect_parens -convert big_endian  
 #CCCMA flags
-OPTS_ifort = -qopenmp -list -traceback -O2 -mp1 -assume buffered_stdout,protect_parens -convert big_endian -threads  
+#OPTS_ifort = -qopenmp -list -traceback -O2 -mp1 -assume buffered_stdout,protect_parens -convert big_endian -threads  
 
 LIBNAME = $(PWD)/libpam_$(FC).a
-SCMNAME = $(PWD)/scmpam_$(FC)
 
 .SUFFIXES: $(SUFFIXES) .f90
 
@@ -59,10 +54,6 @@ SCMNAME = $(PWD)/scmpam_$(FC)
 
 .OMODS    = $(.FMODULES:.f90=.mod)
 
-.SCM_FFILES = lib/scm/pam_io.f90 scm_pam.f90 
-#not compiling scm at this point, no pam_io.f90 in PAM dir (this code needs to be pulled from scm_pam.f90)
-.SCM_OFILES = $(.SCM_FFILES:.f90=.o)
-
 %.o: %.mod
 
 .f90.o:
@@ -78,7 +69,7 @@ all:
 	$(MAKE) clean
 	$(MAKE) fast
 	$(MAKE) library
-	#$(MAKE) scm
+	$(MAKE) scm
 
 fast:
 	@echo "Target fast"
@@ -93,11 +84,15 @@ library:
 scm:
 	@echo "Target SCM"
 	echo $(LIBNAME)
-	$(MAKE) -j 16 $(.SCM_OFILES)   INCLUDE="-Ilib -I. $(NETCDFINC_$(FC))"
-	$(FC)  $(OPTS_$(FC))   $(.SCM_OFILES)   $(LIBNAME)   $(NETCDFLIB_$(FC))   -o $(SCMNAME)
+	@echo "Compile i/o list manager"
+	$(FC) $(OPTS_$(FC)) configlist.f -o configlist
+	@echo "Compile the PAM/SCM preprocessor to generate tracer boundary conditions"
+	$(FC) $(OPTS_$(FC)) ./preproc_pam.f90 $(LIBNAME) -I../PAM/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o preproc_pam
+	@echo "Compile the SCM meteorology preprocessor"
+	$(FC) $(OPTS_$(FC)) -r8 ./preproc.f90 $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o preproc
+	@echo "Compile the SCM" 
+	$(FC) $(OPTS_$(FC)) ./scm_pam.f90 $(LIBNAME) -I../PAM/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o scm_pam
 
 clean:
 	@echo "Target clean"
-	rm -f $(SCMNAME) $(LIBNAME) ../PAM/*/*.o ../PAM/*.mod *.o *.mod ../PAM/*__genmod.f90 *__genmod.f90
-
-
+	rm -f $(SCMNAME) $(LIBNAME) preproc_pam preproc scm_pam ../PAM/*/*.o ../PAM/*.mod *.o *.mod ../PAM/*__genmod.f90 *__genmod.f90
