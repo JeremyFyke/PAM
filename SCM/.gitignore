@@ -10,6 +10,9 @@
 #ignore .mod files 
 *.mod
 
+#ignore .sha1 files in base directory 
+/*.sha1
+
 #ignore all executables
 configlist
 pamlib
