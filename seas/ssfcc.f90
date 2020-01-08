@@ -1,8 +1,13 @@
+!>    \file
+!>    \brief Calculates sea salt concentrations in the first model layer
+!!
+!!    @author M. Lazare and K. von Salzen
+!
       SUBROUTINE SSFCC (PN0,PHI0,PSI,ZSPD,FWAT,ILGA,ISEC)
 !-----------------------------------------------------------------------
 !     PURPOSE:
 !     --------
-!     CACULATION OF SEA SALT CONCENTRATIONS IN FIRST MODEL LAYER
+!     CALCULATION OF SEA SALT CONCENTRATIONS IN FIRST MODEL LAYER
 !
 !     HISTORY:
 !     --------
@@ -18,14 +23,29 @@
 !
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
-      REAL, INTENT(IN),  DIMENSION(ILGA) :: ZSPD,FWAT
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PN0,PHI0,PSI
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: ZSPD !< Surface wind speed \f$[m/s]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: FWAT !< Fraction water 
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PN0 !< First PLA parameter \f$(n_{0,i})\f$ 
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PHI0 !< Second PLA parameter \f$(\phi_{0,i})\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PSI !< Third PLA parameter \f$(\psi_{i})\f$
+      INTEGER, INTENT(IN) :: ILGA !< Size of the horizontal model coordinate
+      INTEGER, INTENT(IN) :: ISEC !< Number of size sections for each type of aerosol
 !
-      REAL, PARAMETER :: TUNESS=12.
-
-!-----------------------------------------------------------------------
+!     INTERNAL WORK VARIABLES
+!
+      INTEGER :: IL
+!
+!==================================================================
+!     PHYSICAL (ADJUSTABLE) PARAMETERS
+!
+      REAL, PARAMETER :: TUNESS=12. !< This is the adjustable parameter for computing sea salt  
+                                    !! concentration in the first model layer
+                                    !! Its minimum/default/maximum is (?/12/?).
+!
+!==================================================================
+!
 !     * INITIALIZATION OF PLA PARAMETERS.
 !
       PN0 =0.
@@ -36,6 +56,11 @@
 !     * BY LEWIS AND SCHWARTZ. A GROWTH FACTOR OF 2.1859 IS ASSUMED
 !     * TO CONVERT THE PARTICLE SIZE AT 80% TO 0% RELATIVE HUMIDITY.
 !
+      !> <b>Wind-speed dependent calculation of PLA parameters based on 
+      !! parameterization by Lewis and Schwartz\n </b>
+      !> A growth factor of 2.1859 is assumed to convert the particle size 
+      !!at 80% to 0% relative humidity.\n
+
       DO IL=1,ILGA
         IF (FWAT(IL).GT.0.) THEN
           PN0 (IL,:)=TUNESS*30400.*ZSPD(IL)**2
