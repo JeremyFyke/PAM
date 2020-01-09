@@ -1,7 +1,7 @@
 !>    \file
 !>    \brief Calculates sea salt concentrations in the first model layer
 !!
-!!    @author M. Lazare and K. von Salzen
+!!    @author M. Lazare, K. von Salzen, and X.Y. Ma
 !
       SUBROUTINE SSFCC (PN0,PHI0,PSI,ZSPD,FWAT,ILGA,ISEC)
 !-----------------------------------------------------------------------
