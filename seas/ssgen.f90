@@ -51,30 +51,15 @@
       INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
       INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
 !      
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: AEPHI0
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: AEN0
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: AEPSI
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: AIPHI0
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: AIN0
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: AIPSI
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BEPHI0
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BEN0 
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BEPSI
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BEDDN
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BEDPHI0
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BEPHIS0
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BENUM 
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BEMAS
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BIPHI0
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BIN0 
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BIPSI
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BIDDN
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BIDPHI0
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BIPHIS0
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BINUM
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BIMAS
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: CIMAST
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: CINUMT
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: AEPHI0,AEN0,AEPSI
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: AIPHI0,AIN0,AIPSI
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BEPHI0,BEN0,BEPSI,BEDDN, &
+                                             BEDPHI0,BEPHIS0,BENUM, &
+                                             BEMAS
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BIPHI0,BIN0,BIPSI,BIDDN, &
+                                             BIDPHI0,BIPHIS0,BINUM, &
+                                             BIMAS
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: CIMAST,CINUMT
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CIMAF
       REAL, ALLOCATABLE, DIMENSION(:) :: FWAT
 !
