@@ -115,7 +115,7 @@ AEXT%TP(2)%STICK=1.
 AEXT%TP(3)%NAME='BLCCARB'
 AEXT%TP(3)%ISEC=1
 AEXT%TP(3)%RADB=0.008E-06
-AEXT%TP(3)%DPST=4.85203026 !2.80000000    
+AEXT%TP(3)%DPST=4.85203026
 AEXT%TP(3)%PSIM=2.
 AEXT%TP(3)%DENS=1700.
 AEXT%TP(3)%KAPPA=0.
@@ -215,7 +215,7 @@ MODL%RUNNAME="${runname}"
 MODL%PLEV=30
 MODL%DZSFC=10.
 MODL%DT=900.
-MODL%NTSTP=24
+MODL%NTSTP=384
 
 /
 &AIRNML
@@ -236,58 +236,57 @@ MODL%NTSTP=24
 !    DTGON  - TIME STEP AT WHICH PERTURBATION STARTS (USED IF DTG/= 0)
 !    DTGOFF - TIME STEP AT WHICH PERTURBATION STOPS (USED IF DTG/= 0)
 
-AIR%TEMPI=273.15        ! TEMPERATURE AT SURFACE (K)
+AIR%TEMPI=273.0        ! TEMPERATURE AT SURFACE (K)
 AIR%PRESI=101325.0     ! SURFACE PRESSURE (PA)
 
 /
 EOF
 
-compiled_PAM_library="./libpam_ifort.a"
-PAM_library="-I/fs/home/fs1/eccc/crd/ords/ccrn/sah002/repos/pam/SCM_PAM/PAM/"
-NETCDF_inc="-I/fs/ssm/hpco/exp/hdf5-netcdf4/master/netcdf-fortran_4.4.5-v2-intel-19.0.3.199-serial-static_ubuntu-18.04-amd64-64/include"
-NETCDF_lib="-L/fs/ssm/hpco/exp/hdf5-netcdf4/master/netcdf-fortran_4.4.5-v2-intel-19.0.3.199-serial-static_ubuntu-18.04-amd64-64/lib -lnetcdff -L/lib -lnetcdf -lnetcdf -lhdf5_hl -lhdf5 -lz -lcurl -lm"
-preproc_compiler_options="-fpp -fpe0 -traceback -O0 -check all -fp-model precise -assume protect_parens -convert big_endian -r8"
-preproc_pam_compiler_options="-fpp -fpe0 -traceback -O0 -check all -fp-model precise -assume protect_parens -convert big_endian"
-scm_pam_compiler_options="-fpp -fpe0 -traceback -O0 -check all -init=zero -fp-model precise -assume protect_parens -convert big_endian"
-
-export LD_LIBRARY_PATH=/fs/ssm/hpco/exp/intelpsxe-cluster-19.0.3.199/intelpsxe-cluster_19.0.3.199_multi/compilers_and_libraries_2019.3.199/linux/compiler/lib/intel64_lin
-
 # Compile i/o list manager
-ifort ${preproc_compiler_options} configlist.f -o configlist 
+
+gfortran -o configlist configlist.f
 
 # Run i/o list manager
-./configlist T
+
+configlist T
+
+# Compile the PAM code library
+
+##gfortran -c -o pamlib -fdefault-real-8 -fbounds-check -ffree-form pamlib.f90
+gfortran -c -o pamlib -fcheck=all -ffree-form pamlib.f90
 
 # Compile the PAM/SCM preprocessor to generate tracer boundary conditions
-ifort ${preproc_pam_compiler_options} ./preproc_pam.f90 ${compiled_PAM_library} ${PAM_library} ${NETCDF_inc} ${NETCDF_lib}  -o preproc_pam
+
+gfortran -o preproc_pam -fdefault-real-8 -fbounds-check -ffree-form preproc_pam.f90 pamlib -I/HOME/opt/NETCDF-4.6.3/GCC/include -L/HOME/opt/NETCDF-4.6.3/GCC/lib -fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm
 
 # Compile the SCM meteorology preprocessor
-ifort ${preproc_compiler_options} ./preproc.f90 ${NETCDF_inc} ${NETCDF_lib}  -o preproc
+gfortran -o preproc -fdefault-real-8 -fbounds-check -ffree-form preproc.f90 -I/HOME/opt/NETCDF-4.6.3/GCC/include -L/HOME/opt/NETCDF-4.6.3/GCC/lib -fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm
 
 # Copy input files and run the preprocessors
+
 cp -r OUTPUT_PRE_PAM OUTPUT
 cp -r RESTART_PRE_PAM RESTART
 
-#echo -e "\n\n\n********************* Start preproc_pam *********************\n\n\n"
+export LD_LIBRARY_PATH=/HOME/opt/NETCDF-4.6.3/GCC/lib
 ./preproc_pam
-
+#env LD_LIBRARY_PATH=`/HOME/opt/package/bin/nf-config --prefix` ./preproc_pam
 cp -r OUTPUT_PRE OUTPUT
 cp -r RESTART_PRE RESTART
 rm -rf OUT1 OUT2 OUT3 OUT4 OUT4X SDPAR
 
-#echo -e "\n\n\n********************* Start preproc *********************\n\n\n"
 ./preproc
 
 # Clean up preprocessor files
 
 rm -rf PREPROC OUTPUT RESTART
+
 ncks -A ${runname}_pam_bnd.nc ${runname}_bnd.nc
 ncks -A ${runname}_pam_tini.nc ${runname}_tini.nc
 rm -rf ${runname}_pam_bnd.nc ${runname}_pam_tini.nc
 
 # Compile the SCM
 
-ifort ${scm_pam_compiler_options} ./scm_pam.f90 ${compiled_PAM_library} ${PAM_library} ${NETCDF_inc} ${NETCDF_lib} -o scmpam_ifort
+gfortran -o scm_pam -fbounds-check -ffree-form scm_pam.f90 pamlib -I/HOME/opt/NETCDF-4.6.3/GCC/include -L/HOME/opt/NETCDF-4.6.3/GCC/lib -fPIC -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lm
 
 # Copy SCM input files
 
@@ -296,11 +295,11 @@ cp -r OUTPUT_MOD OUTPUT
 cp -r RESTART_MOD RESTART
 
 # Run the SCM and restart, if necessary
-echo -e "\n\n\n********************* Start scm *********************\n\n\n"
+
 restarts=1
 rstrt=1
 while [ $rstrt -le $restarts ] ; do
-  ./scmpam_ifort
+  ./scm_pam
 #  env LD_LIBRARY_PATH=`/HOME/opt/package/bin/nf-config --prefix`/lib ./scm_pam
 #  cp ${runname}_tfin.nc ${runname}_tini.nc
   rstrt=`expr $rstrt + 1`
@@ -308,7 +307,7 @@ done
 
 # Final cleanup
 
-rm -rf PARAM SCMPRE OUTPUT INPUT RESTART SDPAR OUT?
+rm -rf PARAM SCMPRE OUTPUT INPUT RESTART
 rm -rf scm preproc
 rm -rf PROFDAT
 rm -rf *.mod
