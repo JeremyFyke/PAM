@@ -74,7 +74,7 @@
       ENDWHERE
       ANUM=0.
       AMASS=0.
-      WHERE ( ABS(ARG-YNA) <= YTINY )
+      WHERE ( ARG <= YTINY )
         ARG=1.
         ANUM=BNUM
         AMASS=BMASS

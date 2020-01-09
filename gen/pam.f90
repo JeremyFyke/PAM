@@ -522,49 +522,14 @@
       RHOA=PHA/(RGAS*TA)
       VITRM=DPA/GRAV
 !
-!     * EXTRACT PLA AEROSOL NUMBER AND MASS CONCENTRATIONS FROM BASIC
-!     * TRACER ARRAYS IN THE GCM.
+!-----------------------------------------------------------------------
+!     EXTRACT PLA AEROSOL NUMBER AND MASS CONCENTRATIONS FROM BASIC
+!     TRACER ARRAYS IN THE GCM. CALCULATE TOTAL MASS AND MASS FRACTIONS
+!     FOR INTERNALLY MIXED TYPES OF AEROSOL.
 !
-      IF ( ISAEXT > 0 ) THEN
-        PENUM=TRAC(:,:,INSEX:INFEX)
-        PEMAS=TRAC(:,:,IMSEX:IMFEX)
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        PINUM=TRAC(:,:,INSIN:INFIN)
-      ENDIF
+      CALL TRC2NM (TRAC,PENUM,PEMAS,PINUM,PIMAS,PIFRC,ILGA,LEVA)
 !
-!     * TOTAL MASS AND MASS FRACTIONS FOR INTERNALLY MIXED TYPES
-!     * OF AEROSOL.
-!
-      IF ( ISAINT > 0 ) PIMAS=0.
-      DO IS=1,ISAINT
-      DO IST=1,SINTF%ISAER(IS)%ITYPT
-        IMLIN=SINTF%ISAER(IS)%ISM(IST)
-        PIMAS(:,:,IS)=PIMAS(:,:,IS)+TRAC(:,:,IMLIN)
-      ENDDO
-      ENDDO
-      DO IS=1,ISAINT
-      DO IST=1,SINTF%ISAER(IS)%ITYPT
-        KX=SINTF%ISAER(IS)%ITYP(IST)
-        IMLIN=SINTF%ISAER(IS)%ISM(IST)
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          XRTMP=TRAC(IL,L,IMLIN)
-          IF ( 2+ABS(EXPONENT(XRTMP) - EXPONENT(PIMAS(IL,L,IS))) &
-               < MAXEXPONENT(XRTMP) .AND. PIMAS(IL,L,IS)/=0. ) THEN
-            IF ( XRTMP > YTINY ) THEN
-              PIFRC(IL,L,IS,KX)=MIN(MAX(XRTMP/PIMAS(IL,L,IS),0.),1.)
-            ELSE
-              PIFRC(IL,L,IS,KX)=0.
-            ENDIF
-          ELSE
-            PIFRC(IL,L,IS,KX)=1./REAL(SINTF%ISAER(IS)%ITYPT)
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDDO
-      ENDDO
-!
+!-----------------------------------------------------------------------
 !     * EXTRACT FRACTION OF CLOUDY-SKY/CLEAR-SKY FOR AEROSOL
 !     * CONCENTRATIONS.
 !
@@ -598,7 +563,7 @@
       H2O2=TRAC(:,:,JHPO)
 !
 !-----------------------------------------------------------------------
-!     * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
+!     UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
       IF ( KXTRA2 ) THEN
         CALL NM2PARX (PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &

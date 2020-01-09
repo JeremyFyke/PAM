@@ -1,0 +1,10 @@
+#ignore files from debugging
+*__genmod*
+*.lst
+
+#ignore compiled files
+*.mod
+*.o
+
+#ignore .swp files
+*.swp
