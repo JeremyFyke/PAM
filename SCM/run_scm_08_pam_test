@@ -9,10 +9,10 @@
 
 #batch mode output is in ~/listings/
 
-test_name=$1
-
 set -ex
-cd /fs/home/fs1/eccc/crd/ords/ccrn/$(whoami)/repos/pam/SCM_PAM/SCM/ 
+cd /fs/homeu1/eccc/crd/ccrn_shr/$(whoami)/repos/pam/SCM_PAM/SCM/ 
+
+test_name=$1
 
 # Copy meteorological input files
 rm -f EMISSIONS
