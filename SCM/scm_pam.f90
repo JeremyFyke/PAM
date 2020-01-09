@@ -763,17 +763,17 @@
 !
 !-----------------------------------------------------------------------
 !     * READ INITIAL PROGNOSTIC FIELDS FROM RESTART FILE.
-!
+!      
       CALL R0DFLDRS('tstep',AITS)
       INITS=AITS
       CALL R0DFLDRS('ustar',USTAR(1))
-      CALL R1DFLDRS('ua',UROW(1,:),ILEV)
-      CALL R1DFLDRS('ta',THROW(1,:),ILEV)
-      CALL R1DFLDRS('rv',QROW(1,:),ILEV)
-      CALL R1DFLDRS('rl',QLWC(1,:),ILEV)
-      CALL R1DFLDRS('clf',ZCLF(1,:),ILEV)
-      CALL R1DFLDRS('cldnc',ZCDNROW(1,:),ILEV)
-      CALL R1DFLDRS('ri',RI(1,:),ILEV)
+      CALL R1DFLDRS('ua',UROW(1,1),ILEV)
+      CALL R1DFLDRS('ta',THROW(1,1),ILEV)
+      CALL R1DFLDRS('rv',QROW(1,1),ILEV)
+      CALL R1DFLDRS('rl',QLWC(1,1),ILEV)
+      CALL R1DFLDRS('clf',ZCLF(1,1),ILEV)
+      CALL R1DFLDRS('cldnc',ZCDNROW(1,1),ILEV)
+      CALL R1DFLDRS('ri',RI(1,1),ILEV)
       CALL R0DFLDRS('indpbl',PBLTROW(1))
 !
 !-----------------------------------------------------------------------
@@ -832,6 +832,7 @@
 !>>>> * AEROSOL * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 !     * CHECK DIMENSIONS.
 !
+      print *, ISDUST, ISDUSTI
       IF ( KEXTT   /= KEXTTI ) CALL XIT('MAIN',-5)
       IF ( KINTT   /= KINTTI ) CALL XIT('MAIN',-6)
       IF ( NRMFLD  /= NRMFLDI ) CALL XIT('MAIN',-7)
@@ -1343,62 +1344,62 @@
 !
 !     * READ INITIAL PROGNOSTIC TRACER FIELDS FROM RESTART FILE.
 !
-      CALL R2DFLDRS('rtrac',XROW(1,:,:),ILEV,NTRAC)
-      CALL R2DFLDRS('strac',SFRCROL(1,:,:),ILEV,NTRAC)
+      CALL R2DFLDRS('rtrac',XROW(1,1,1),ILEV,NTRAC)
+      CALL R2DFLDRS('strac',SFRCROL(1,1,1),ILEV,NTRAC)
 !
 !     * PLA WORK FIELDS.
 !
-      CALL R1DFLDRS('oidn',OIDNROW(1,:),ILEV)
-      CALL R1DFLDRS('oirc',OIRCROW(1,:),ILEV)
-      CALL R1DFLDRS('svvb',SVVBROW(1,:),ILEV)
-      CALL R1DFLDRS('psvv',PSVVROW(1,:),ILEV)
-      CALL R1DFLDRS('qgvb',QGVBROW(1,:),ILEV)
-      CALL R1DFLDRS('qdvb',QDVBROW(1,:),ILEV)
-      CALL R1DFLDRS('ogvb',OGVBROW(1,:),ILEV)
-      CALL R1DFLDRS('divb',DIVBROW(1,:),ILEV)
-      CALL R1DFLDRS('pdiv',PDIVROW(1,:),ILEV)
-      CALL R1DFLDRS('rivb',RIVBROW(1,:),ILEV)
-      CALL R1DFLDRS('priv',PRIVROW(1,:),ILEV)
-      CALL R2DFLDRS('oedn',OEDNROW(1,:,:),ILEV,KEXTT)
-      CALL R2DFLDRS('oerc',OERCROW(1,:,:),ILEV,KEXTT)
-      CALL R2DFLDRS('devb',DEVBROW(1,:,:),ILEV,KEXTT)
-      CALL R2DFLDRS('pdev',PDEVROW(1,:,:),ILEV,KEXTT)
-      CALL R2DFLDRS('revb',REVBROW(1,:,:),ILEV,KEXTT)
-      CALL R2DFLDRS('prev',PREVROW(1,:,:),ILEV,KEXTT)
-      CALL R2DFLDRS('pnvb',PNVBROW(1,:,:),ILEV,ISAINTT)
-      CALL R2DFLDRS('qnvb',QNVBROW(1,:,:),ILEV,ISAINTT)
-      CALL R2DFLDRS('onvb',ONVBROW(1,:,:),ILEV,ISAINTT)
-      CALL R2DFLDRS('svmb',SVMBROW(1,:,:),ILEV,NRMFLD)
-      CALL R2DFLDRS('svcb',SVCBROW(1,:,:),ILEV,NRMFLD)
-      CALL R2DFLDRS('qgmb',QGMBROW(1,:,:),ILEV,NRMFLD)
-      CALL R2DFLDRS('qgcb',QGCBROW(1,:,:),ILEV,NRMFLD)
-      CALL R2DFLDRS('qdmb',QDMBROW(1,:,:),ILEV,NRMFLD)
-      CALL R2DFLDRS('qdcb',QDCBROW(1,:,:),ILEV,NRMFLD)
-      CALL R2DFLDRS('ogmb',OGMBROW(1,:,:),ILEV,NRMFLD)
-      CALL R2DFLDRS('ogcb',OGCBROW(1,:,:),ILEV,NRMFLD)
-      CALL R2DFLDRS('dimb',DIMBROW(1,:,:),ILEV,NRMFLD)
-      CALL R2DFLDRS('dicb',DICBROW(1,:,:),ILEV,NRMFLD)
-      CALL R2DFLDRS('rimb',RIMBROW(1,:,:),ILEV,NRMFLD)
-      CALL R2DFLDRS('ricb',RICBROW(1,:,:),ILEV,NRMFLD)
-      CALL R3DFLDRS('psvb',PSVBROW(1,:,:,:),ILEV,ISAINTT,KINTT)
-      CALL R3DFLDRS('qsvb',QSVBROW(1,:,:,:),ILEV,ISAINTT,KINTT)
-      CALL R3DFLDRS('osvb',OSVBROW(1,:,:,:),ILEV,ISAINTT,KINTT)
-      CALL R3DFLDRS('pnmb',PNMBROW(1,:,:,:),ILEV,ISAINTT,NRMFLD)
-      CALL R3DFLDRS('pncb',PNCBROW(1,:,:,:),ILEV,ISAINTT,NRMFLD)
-      CALL R3DFLDRS('qnmb',QNMBROW(1,:,:,:),ILEV,ISAINTT,NRMFLD)
-      CALL R3DFLDRS('qncb',QNCBROW(1,:,:,:),ILEV,ISAINTT,NRMFLD)
-      CALL R3DFLDRS('onmb',ONMBROW(1,:,:,:),ILEV,ISAINTT,NRMFLD)
-      CALL R3DFLDRS('oncb',ONCBROW(1,:,:,:),ILEV,ISAINTT,NRMFLD)
-      CALL R3DFLDRS('demb',DEMBROW(1,:,:,:),ILEV,KEXTT,NRMFLD)
-      CALL R3DFLDRS('decb',DECBROW(1,:,:,:),ILEV,KEXTT,NRMFLD)
-      CALL R3DFLDRS('remb',REMBROW(1,:,:,:),ILEV,KEXTT,NRMFLD)
-      CALL R3DFLDRS('recb',RECBROW(1,:,:,:),ILEV,KEXTT,NRMFLD)
-      CALL R4DFLDRS('psmb',PSMBROW(1,:,:,:,:),ILEV,ISAINTT,KINTT,NRMFLD)
-      CALL R4DFLDRS('pscb',PSCBROW(1,:,:,:,:),ILEV,ISAINTT,KINTT,NRMFLD)
-      CALL R4DFLDRS('qsmb',QSMBROW(1,:,:,:,:),ILEV,ISAINTT,KINTT,NRMFLD)
-      CALL R4DFLDRS('qscb',QSCBROW(1,:,:,:,:),ILEV,ISAINTT,KINTT,NRMFLD)
-      CALL R4DFLDRS('osmb',OSMBROW(1,:,:,:,:),ILEV,ISAINTT,KINTT,NRMFLD)
-      CALL R4DFLDRS('oscb',OSCBROW(1,:,:,:,:),ILEV,ISAINTT,KINTT,NRMFLD)
+      CALL R1DFLDRS('oidn',OIDNROW(1,1),ILEV)
+      CALL R1DFLDRS('oirc',OIRCROW(1,1),ILEV)
+      CALL R1DFLDRS('svvb',SVVBROW(1,1),ILEV)
+      CALL R1DFLDRS('psvv',PSVVROW(1,1),ILEV)
+      CALL R1DFLDRS('qgvb',QGVBROW(1,1),ILEV)
+      CALL R1DFLDRS('qdvb',QDVBROW(1,1),ILEV)
+      CALL R1DFLDRS('ogvb',OGVBROW(1,1),ILEV)
+      CALL R1DFLDRS('divb',DIVBROW(1,1),ILEV)
+      CALL R1DFLDRS('pdiv',PDIVROW(1,1),ILEV)
+      CALL R1DFLDRS('rivb',RIVBROW(1,1),ILEV)
+      CALL R1DFLDRS('priv',PRIVROW(1,1),ILEV)
+      CALL R2DFLDRS('oedn',OEDNROW(1,1,1),ILEV,KEXTT)
+      CALL R2DFLDRS('oerc',OERCROW(1,1,1),ILEV,KEXTT)
+      CALL R2DFLDRS('devb',DEVBROW(1,1,1),ILEV,KEXTT)
+      CALL R2DFLDRS('pdev',PDEVROW(1,1,1),ILEV,KEXTT)
+      CALL R2DFLDRS('revb',REVBROW(1,1,1),ILEV,KEXTT)
+      CALL R2DFLDRS('prev',PREVROW(1,1,1),ILEV,KEXTT)
+      CALL R2DFLDRS('pnvb',PNVBROW(1,1,1),ILEV,ISAINTT)
+      CALL R2DFLDRS('qnvb',QNVBROW(1,1,1),ILEV,ISAINTT)
+      CALL R2DFLDRS('onvb',ONVBROW(1,1,1),ILEV,ISAINTT)
+      CALL R2DFLDRS('svmb',SVMBROW(1,1,1),ILEV,NRMFLD)
+      CALL R2DFLDRS('svcb',SVCBROW(1,1,1),ILEV,NRMFLD)
+      CALL R2DFLDRS('qgmb',QGMBROW(1,1,1),ILEV,NRMFLD)
+      CALL R2DFLDRS('qgcb',QGCBROW(1,1,1),ILEV,NRMFLD)
+      CALL R2DFLDRS('qdmb',QDMBROW(1,1,1),ILEV,NRMFLD)
+      CALL R2DFLDRS('qdcb',QDCBROW(1,1,1),ILEV,NRMFLD)
+      CALL R2DFLDRS('ogmb',OGMBROW(1,1,1),ILEV,NRMFLD)
+      CALL R2DFLDRS('ogcb',OGCBROW(1,1,1),ILEV,NRMFLD)
+      CALL R2DFLDRS('dimb',DIMBROW(1,1,1),ILEV,NRMFLD)
+      CALL R2DFLDRS('dicb',DICBROW(1,1,1),ILEV,NRMFLD)
+      CALL R2DFLDRS('rimb',RIMBROW(1,1,1),ILEV,NRMFLD)
+      CALL R2DFLDRS('ricb',RICBROW(1,1,1),ILEV,NRMFLD)
+      CALL R3DFLDRS('psvb',PSVBROW(1,1,1,1),ILEV,ISAINTT,KINTT)
+      CALL R3DFLDRS('qsvb',QSVBROW(1,1,1,1),ILEV,ISAINTT,KINTT)
+      CALL R3DFLDRS('osvb',OSVBROW(1,1,1,1),ILEV,ISAINTT,KINTT)
+      CALL R3DFLDRS('pnmb',PNMBROW(1,1,1,1),ILEV,ISAINTT,NRMFLD)
+      CALL R3DFLDRS('pncb',PNCBROW(1,1,1,1),ILEV,ISAINTT,NRMFLD)
+      CALL R3DFLDRS('qnmb',QNMBROW(1,1,1,1),ILEV,ISAINTT,NRMFLD)
+      CALL R3DFLDRS('qncb',QNCBROW(1,1,1,1),ILEV,ISAINTT,NRMFLD)
+      CALL R3DFLDRS('onmb',ONMBROW(1,1,1,1),ILEV,ISAINTT,NRMFLD)
+      CALL R3DFLDRS('oncb',ONCBROW(1,1,1,1),ILEV,ISAINTT,NRMFLD)
+      CALL R3DFLDRS('demb',DEMBROW(1,1,1,1),ILEV,KEXTT,NRMFLD)
+      CALL R3DFLDRS('decb',DECBROW(1,1,1,1),ILEV,KEXTT,NRMFLD)
+      CALL R3DFLDRS('remb',REMBROW(1,1,1,1),ILEV,KEXTT,NRMFLD)
+      CALL R3DFLDRS('recb',RECBROW(1,1,1,1),ILEV,KEXTT,NRMFLD)
+      CALL R4DFLDRS('psmb',PSMBROW(1,1,1,1,1),ILEV,ISAINTT,KINTT,NRMFLD)
+      CALL R4DFLDRS('pscb',PSCBROW(1,1,1,1,1),ILEV,ISAINTT,KINTT,NRMFLD)
+      CALL R4DFLDRS('qsmb',QSMBROW(1,1,1,1,1),ILEV,ISAINTT,KINTT,NRMFLD)
+      CALL R4DFLDRS('qscb',QSCBROW(1,1,1,1,1),ILEV,ISAINTT,KINTT,NRMFLD)
+      CALL R4DFLDRS('osmb',OSMBROW(1,1,1,1,1),ILEV,ISAINTT,KINTT,NRMFLD)
+      CALL R4DFLDRS('oscb',OSCBROW(1,1,1,1,1),ILEV,ISAINTT,KINTT,NRMFLD)
 !
 !     * PLA EXTRA DIAGNOSTIC FIELDS.
 !
@@ -1433,29 +1434,29 @@
         CALL R0DFLDRS('vgppsa',VGSPROW(1))
         CALL R0DFLDRS('emimdacc',DEFAROW(1))
         CALL R0DFLDRS('emimdcoa',DEFCROW(1))
-        CALL R1DFLDRS('nuclas',SSUNROW(1,:),ILEV)
-        CALL R1DFLDRS('nucln',SNCNROW(1,:),ILEV)
-        CALL R1DFLDRS('condas',SCNDROW(1,:),ILEV)
-        CALL R1DFLDRS('gppsa',SGSPROW(1,:),ILEV)
-        CALL R1DFLDRS('concasd',ACASROW(1,:),ILEV)
-        CALL R1DFLDRS('concoad',ACOAROW(1,:),ILEV)
-        CALL R1DFLDRS('concbcd',ACBCROW(1,:),ILEV)
-        CALL R1DFLDRS('concssd',ACSSROW(1,:),ILEV)
-        CALL R1DFLDRS('concmdd',ACMDROW(1,:),ILEV)
-        CALL R1DFLDRS('cn0',NTROW(1,:),ILEV)
-        CALL R1DFLDRS('cn20',N20ROW(1,:),ILEV)
-        CALL R1DFLDRS('cn50',N50ROW(1,:),ILEV)
-        CALL R1DFLDRS('cn100',N100ROW(1,:),ILEV)
-        CALL R1DFLDRS('cn200',N200ROW(1,:),ILEV)
-        CALL R1DFLDRS('wcn0',WTROW(1,:),ILEV)
-        CALL R1DFLDRS('wcn20',W20ROW(1,:),ILEV)
-        CALL R1DFLDRS('wcn50',W50ROW(1,:),ILEV)
-        CALL R1DFLDRS('wcn100',W100ROW(1,:),ILEV)
-        CALL R1DFLDRS('wcn200',W200ROW(1,:),ILEV)
-        CALL R1DFLDRS('ccnc02',CC02ROW(1,:),ILEV)
-        CALL R1DFLDRS('ccnc04',CC04ROW(1,:),ILEV)
-        CALL R1DFLDRS('ccnc08',CC08ROW(1,:),ILEV)
-        CALL R1DFLDRS('ccnc16',CC16ROW(1,:),ILEV)
+        CALL R1DFLDRS('nuclas',SSUNROW(1,1),ILEV)
+        CALL R1DFLDRS('nucln',SNCNROW(1,1),ILEV)
+        CALL R1DFLDRS('condas',SCNDROW(1,1),ILEV)
+        CALL R1DFLDRS('gppsa',SGSPROW(1,1),ILEV)
+        CALL R1DFLDRS('concasd',ACASROW(1,1),ILEV)
+        CALL R1DFLDRS('concoad',ACOAROW(1,1),ILEV)
+        CALL R1DFLDRS('concbcd',ACBCROW(1,1),ILEV)
+        CALL R1DFLDRS('concssd',ACSSROW(1,1),ILEV)
+        CALL R1DFLDRS('concmdd',ACMDROW(1,1),ILEV)
+        CALL R1DFLDRS('cn0',NTROW(1,1),ILEV)
+        CALL R1DFLDRS('cn20',N20ROW(1,1),ILEV)
+        CALL R1DFLDRS('cn50',N50ROW(1,1),ILEV)
+        CALL R1DFLDRS('cn100',N100ROW(1,1),ILEV)
+        CALL R1DFLDRS('cn200',N200ROW(1,1),ILEV)
+        CALL R1DFLDRS('wcn0',WTROW(1,1),ILEV)
+        CALL R1DFLDRS('wcn20',W20ROW(1,1),ILEV)
+        CALL R1DFLDRS('wcn50',W50ROW(1,1),ILEV)
+        CALL R1DFLDRS('wcn100',W100ROW(1,1),ILEV)
+        CALL R1DFLDRS('wcn200',W200ROW(1,1),ILEV)
+        CALL R1DFLDRS('ccnc02',CC02ROW(1,1),ILEV)
+        CALL R1DFLDRS('ccnc04',CC04ROW(1,1),ILEV)
+        CALL R1DFLDRS('ccnc08',CC08ROW(1,1),ILEV)
+        CALL R1DFLDRS('ccnc16',CC16ROW(1,1),ILEV)
       ENDIF
       IF ( KXTRA2 ) THEN
         CALL R0DFLDRS('vresn1',VRN1ROW(1))
@@ -1464,21 +1465,21 @@
         CALL R0DFLDRS('vresm1',VRM1ROW(1))
         CALL R0DFLDRS('vresm2',VRM2ROW(1))
         CALL R0DFLDRS('vresm3',VRM3ROW(1))
-        CALL R1DFLDRS('resn',CORNROW(1,:),ILEV)
-        CALL R1DFLDRS('resm',CORMROW(1,:),ILEV)
-        CALL R1DFLDRS('resn1',RSN1ROW(1,:),ILEV)
-        CALL R1DFLDRS('resn2',RSN2ROW(1,:),ILEV)
-        CALL R1DFLDRS('resn3',RSN3ROW(1,:),ILEV)
-        CALL R1DFLDRS('resm1',RSM1ROW(1,:),ILEV)
-        CALL R1DFLDRS('resm2',RSM2ROW(1,:),ILEV)
-        CALL R1DFLDRS('resm3',RSM3ROW(1,:),ILEV)
-        CALL R1DFLDRS('vsdvl',SDVLROW(1,:),ISDIAG)
-        CALL R1DFLDRS('defxmd',DEFXROW(1,:),ISDIAG)
-        CALL R1DFLDRS('defnmd',DEFNROW(1,:),ISDIAG)
-        CALL R1DFLDRS('diagmd1',DMACROW(1,:),ISDUST)
-        CALL R1DFLDRS('diagmd2',DMCOROW(1,:),ISDUST)
-        CALL R1DFLDRS('diagmdn1',DNACROW(1,:),ISDUST)
-        CALL R1DFLDRS('diagmdn2',DNCOROW(1,:),ISDUST)
+        CALL R1DFLDRS('resn',CORNROW(1,1),ILEV)
+        CALL R1DFLDRS('resm',CORMROW(1,1),ILEV)
+        CALL R1DFLDRS('resn1',RSN1ROW(1,1),ILEV)
+        CALL R1DFLDRS('resn2',RSN2ROW(1,1),ILEV)
+        CALL R1DFLDRS('resn3',RSN3ROW(1,1),ILEV)
+        CALL R1DFLDRS('resm1',RSM1ROW(1,1),ILEV)
+        CALL R1DFLDRS('resm2',RSM2ROW(1,1),ILEV)
+        CALL R1DFLDRS('resm3',RSM3ROW(1,1),ILEV)
+        CALL R1DFLDRS('vsdvl',SDVLROW(1,1),ISDIAG)
+        CALL R1DFLDRS('defxmd',DEFXROW(1,1),ISDIAG)
+        CALL R1DFLDRS('defnmd',DEFNROW(1,1),ISDIAG)
+        CALL R1DFLDRS('diagmd1',DMACROW(1,1),ISDUST)
+        CALL R1DFLDRS('diagmd2',DMCOROW(1,1),ISDUST)
+        CALL R1DFLDRS('diagmdn1',DNACROW(1,1),ISDUST)
+        CALL R1DFLDRS('diagmdn2',DNCOROW(1,1),ISDUST)
       ENDIF
       IF ( ISVDUST > 0 ) THEN
         CALL R0DFLDRS('umd',DUWDROW(1))
@@ -1522,8 +1523,10 @@
                  /YSPMIN)
         NSEC=NINT(DIM(NDTIM)%VAL(ITX))-NDAY*YSPDAY-NHR*YSPHR &
                  -NMIN*YSPMIN
-        WRITE(6,'(A21,I3,A2,I2,A1,I2,A1,I2,A1)') &
-          'DAY (HOUR:MIN:SEC) = ',NDAY+1,' (',NHR,':',NMIN,':',NSEC,')'
+        WRITE(6,'(A,I4,A,I3,A2,I0.2,A1,I0.2,A1,I0.2,A1)') '================== Step:',IT, &
+        ' Time(DHMS):',NDAY+1,' (',NHR,':',NMIN,':',NSEC,') =================='
+!         WRITE(6,'(A21,I3,A2,I2,A1,I2,A1,I2,A1)') &
+!           'DAY (HOUR:MIN:SEC) = ',NDAY+1,' (',NHR,':',NMIN,':',NSEC,')'
 !
 !----------------------------------------------------------------------
 !       LOAD CURRENT BOUNDARY CONDITIONS FOR PAM AND OTHER ROUTINES.
@@ -1699,6 +1702,7 @@
 !       TO ADVECT TRACERS (XROW), WHICH IS CURRENTLY UNUSED.
 !----------------------------------------------------------------------
 !
+
         CALL VADV(DXDT,XROW,DTDT,THROW,DQDT,QROW,DQLDT,QLWC, &
                   DUDT,UROW,WG,ZF,ZH,PH,DP,ALMC,ALMX, &
                   DT,IL1,IL2,ILG,ILEV,ILEVP1,MSGP2,NTRAC)
@@ -1837,7 +1841,7 @@
         ZFOR=0.
         CALL DRYDEPG(XROW,FLND,GTROW,GTROW,PRESSG,DSHJ,THROW, &
                      SHJ,SICN,SNOROW,THLIQG,QROW,HMFNROW, &
-                     ZFOR,DD4ROW,ISO2,ILG,IL1,IL2,ILEV,NTRAC)
+                     ZFOR,DD4ROW,DT,ISO2,ILG,IL1,IL2,ILEV,NTRAC)
 !
 !----------------------------------------------------------------------
 !       INTERFACE WITH PLA AEROSOL MODEL (PAM).
@@ -2080,7 +2084,7 @@
                      IAIND,NTRAC,NTRACP,IL1,IL2,ILG,ILEV,ILEVP1,MSGT)
         CALL TRNUM (CSSN,CMDN,CINN,VSSN,VMDN,VINN,XROW,RHOA, &
                     IAIND,DSHJ,PRESSG,GRAV,NTRAC,NTRACP, &
-                    IL1,IL2,ILG,ILEV,ILEVP1,MSG)
+                    IL1,IL2,ILG,ILEV,ILEVP1,MSGT)
 !
 !<<<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 !
@@ -3355,6 +3359,7 @@
         PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
         CALL XIT('W1DFLD',-3)
       ENDIF
+      print '("W1DFLD: ", a10, "   [",i2,"]  [",i2,"-",i2,"]", es12.2)', CNAME,IDIM1,J1T,J2T, sum(avar)/size(avar)
 !
       END SUBROUTINE W1DFLD
       SUBROUTINE W2DFLD(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
@@ -3410,6 +3415,8 @@
         PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
         CALL XIT('W2DFLD',-3)
       ENDIF
+      print '("W2DFLD: ", a10, "   [",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', &
+       CNAME, IDIM1,IDIM2, J1T,J2T, K1T,K2T, sum(avar)/size(avar)
 !
       END SUBROUTINE W2DFLD
       SUBROUTINE W3DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
@@ -3507,6 +3514,8 @@
         PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
         CALL XIT('W3DFLD',-3)
       ENDIF
+      print '("W3DFLD: ", a10, "   [",i2,"x",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', &
+       CNAME,IDIM1,IDIM2,IDIM3,J1T,J2T,K1T,K2T,L1T,L2T, sum(avar)/size(avar)
 !
       END SUBROUTINE W3DFLD
       SUBROUTINE W4DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
@@ -3925,6 +3934,7 @@
         CALL XIT('R1DFLD',-3)
       ENDIF
 !
+!      print '("R1DFLD: ", a10, "   [",i2,"]  [",i2,"-",i2,"]", es12.2)', CNAME,IDIM1,J1T,J2T, sum(avar)/size(avar)
       END SUBROUTINE R1DFLD
       SUBROUTINE R2DFLD(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
 !
@@ -3980,6 +3990,8 @@
         CALL XIT('R2DFLD',-3)
       ENDIF
 !
+!      print '("R2DFLD: ", a10, "   [",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', &
+!       CNAME, IDIM1,IDIM2, J1T,J2T, K1T,K2T, sum(avar)/size(avar)
       END SUBROUTINE R2DFLD
       SUBROUTINE R3DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
                         J1,J2,K1,K2,L1,L2)
@@ -4077,6 +4089,8 @@
         CALL XIT('R3DFLD',-3)
       ENDIF
 !
+!      print '("R3DFLD: ", a10, "   [",i2,"x",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', &
+!       CNAME,IDIM1,IDIM2,IDIM3,J1T,J2T,K1T,K2T,L1T,L2T, sum(avar)/size(avar)
       END SUBROUTINE R3DFLD
       SUBROUTINE R4DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
                         J1,J2,K1,K2,L1,L2,M1,M2)
@@ -4119,6 +4133,7 @@
         M2T=IDIM4
       ENDIF
 !
+      print '(2a10,32i5)', 'R4DFLD: ', CNAME,IDIM1,IDIM2,IDIM3,IDIM4,J1T,J2T,K1T,K2T,L1T,L2T,M1T,M2T      
       ICHCK=0
       DO IT=1,ITOT
         IF ( ALLOCATED(IVARV(IT)%FLD4D) &
@@ -4165,6 +4180,7 @@
         CALL XIT('R0DFLDRS',-1)
       ENDIF
 !
+      print '(2a10,es12.2)', 'R0DFLDRS: ', CNAME, AVAR
       END SUBROUTINE R0DFLDRS
       SUBROUTINE R1DFLDRS(CNAME,AVAR,IDIM1,J1,J2)
 !
@@ -4179,6 +4195,7 @@
       INTEGER :: J1T,J2T
       INTEGER, DIMENSION(1) :: ISHAPE
 !
+!      print*, CNAME,AVAR,IDIM1,J1,J2
       IF ( PRESENT(J1) .AND. PRESENT(J2) ) THEN
         IF ( J1 < 1 .OR. J2 > IDIM1 ) CALL XIT('R1DFLDRS',-1)
         J1T=J1
@@ -4195,6 +4212,7 @@
           ICHCK=1
 !
           ISHAPE=SHAPE(RVARV(IT)%FLD1D)
+          print*, RVARV(IT)%FLD1D(J1T:J2T)
           IF ( ISHAPE(1) == IDIM1 ) THEN
             AVAR(J1T:J2T)=RVARV(IT)%FLD1D(J1T:J2T)
           ELSE
@@ -4209,6 +4227,8 @@
         CALL XIT('R1DFLDRS',-3)
       ENDIF
 !
+      print*, CNAME,AVAR
+      print '("R1DFLDRS: ", a10, "   [",i2,"]  [",i2,"-",i2,"]", es12.2)', CNAME,IDIM1,J1T,J2T, sum(avar)/size(avar)
       END SUBROUTINE R1DFLDRS
       SUBROUTINE R2DFLDRS(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
 !
@@ -4265,6 +4285,8 @@
         CALL XIT('R2DFLDRS',-3)
       ENDIF
 !
+      print '("R2DFLDRS: ", a10, "   [",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', &
+       CNAME, IDIM1,IDIM2, J1T,J2T, K1T,K2T, sum(avar)/size(avar)
       END SUBROUTINE R2DFLDRS
       SUBROUTINE R3DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
                           J1,J2,K1,K2,L1,L2)
@@ -4363,6 +4385,8 @@
         CALL XIT('R3DFLDRS',-3)
       ENDIF
 !
+      print '("R3DFLDRS: ", a10, "   [",i2,"x",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', &
+       CNAME,IDIM1,IDIM2,IDIM3,J1T,J2T,K1T,K2T,L1T,L2T, sum(avar)/size(avar)
       END SUBROUTINE R3DFLDRS
       SUBROUTINE R4DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
                           J1,J2,K1,K2,L1,L2,M1,M2)
@@ -4405,6 +4429,7 @@
         M2T=IDIM4
       ENDIF
 !
+      print '(2a10,32i5)', 'R4DFLDRS',CNAME,IDIM1,IDIM2,IDIM3,IDIM4,J1T,J2T,K1T,K2T,L1T,L2T,M1T,M2T
       ICHCK=0
       DO IT=1,ITOT
         IF ( ALLOCATED(RVARV(IT)%FLD4D) &
@@ -5360,6 +5385,7 @@
 !      * EVAPORATION OF RAIN BELOW CLOUDS (FROM LOHMANN).
 !
        ZEVP(IL)=0.
+       EPS2=1.-EPS1
        IF ( ZSR .GT. 0. .AND. ZRFLN(IL).GT.0. .AND. ZRCLR(IL).GT.0. &
           ) THEN
          ZRFLNL=ZRFLN(IL)/ZRNFT(IL)
@@ -7539,9 +7565,9 @@
       END
       SUBROUTINE DRYDEPG(XROW,FLNDROW,GTROWL,GTROWI,PRESSG,DSHJ,THROW, &
                          SHJ,SICNROW,SNOROW,ZSOI,QROW,HMFNROW, &
-                         ZFOR,DD4,ISO2,ILG,IL1,IL2,ILEV,NTRAC)
+                         ZFOR,DD4,ZTMST,ISO2,ILG,IL1,IL2,ILEV,NTRAC)
 !
-!     HIS ROUTINE CALCULATES THE  DRY DEPOSITION FLUX FOR SO2.
+!     THIS ROUTINE CALCULATES THE  DRY DEPOSITION FLUX FOR SO2.
 !
       USE SDPHYS
 !
@@ -7555,6 +7581,7 @@
       REAL   ZVWC2,ZVW02,ZVWC4,ZVW04,ZSNCRI,ALFA
       REAL   ZSOI(ILG)
       REAL   ZFOR(ILG),DD4(ILG)
+      REAL   T1S
 !
       DATA ZERO /0./
 !=====================================================================
@@ -7570,6 +7597,7 @@
 !
 !*      2.    DRY DEPOSITION.
 !             --- ----------
+      T1S=273.16
       DO 205 IL=IL1,IL2
        ZRHO0=SHJ(IL,ILEV)*PRESSG(IL)/(RGAS*THROW(IL,ILEV))
        ZZDP=ZRHO0*ZTMST*GRAV/(DSHJ(IL,ILEV)*PRESSG(IL))

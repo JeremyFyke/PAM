@@ -1,0 +1,25 @@
+#ignore netcdf files
+*.nc
+
+#ignore diagnostic txt files
+*.txt
+
+#ignore .swp files for files open in vim
+*.swp
+
+#ignore .mod files 
+*.mod
+
+#ignore .sha1 files in base directory 
+/*.sha1
+
+#ignore all executables
+configlist
+pamlib
+preproc
+preproc_pam
+scm_pam
+scmpam_ifort
+
+#ignore compiled library
+libpam_ifort.a
