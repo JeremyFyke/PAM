@@ -1,3 +1,8 @@
+!>    \file 
+!>    \brief Sea salt generation
+!>
+!>    @author K. von Salzen
+!      
       SUBROUTINE SSGEN (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PEMAS, &
                         PENUM,PIMAS,PINUM,PEDPHI0,PEPHIS0,PIDPHI0, &
                         PIPHIS0,PIFRC,PIDDN,ZSPD,FOCN, &
@@ -21,30 +26,61 @@
 !
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0,PEPHIS0
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0,PIPHIS0
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS,PINUM, &
-                                                        PIDDN
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS,PENUM
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-      REAL, INTENT(IN),  DIMENSION(ILGA) :: ZSPD,FOCN,SICN
-      REAL, INTENT(IN) :: DT,SICN_CRT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT,PEDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT,PIDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: AEPHI0,AEN0,AEPSI
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: AIPHI0,AIN0,AIPSI
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BEPHI0,BEN0,BEPSI,BEDDN, &
-                                             BEDPHI0,BEPHIS0,BENUM, &
-                                             BEMAS
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BIPHI0,BIN0,BIPSI,BIDDN, &
-                                             BIDPHI0,BIPHIS0,BINUM, &
-                                             BIMAS
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: CIMAST,CINUMT
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$ 
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size ln(Rp /R0 ) at the boundaries of the size sections for externally mixed aerosol
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Section size parameter (DPST) for internally mixed aerosol
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size ln(Rp /R0 ) at the boundaries of the size sections for internally mixed aerosol
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIDDN !< (Dry) density for internally mixed aerosol particles \f$[kg/m^3]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$ 
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type for internally mixed aerosol
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: ZSPD !< Surface wind speed \f$[m/s]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: FOCN !< Fraction of ocean
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: SICN !< Fraction of sea ice
+      REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$ 
+      REAL, INTENT(IN) :: SICN_CRT !< Critical sea ice fraction
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT !< Number tendency, external mixture \f$[1/kg/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDMDT !< Mass tendency, external mixture \f$[kg/kg/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT !< Number tendency, internal mixture \f$[1/kg/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDMDT !< Mass tendency, internal mixture \f$[kg/kg/sec]\f$ 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT !< Aerosol species mass fraction tendency internal mixture \f$[1/sec]\f$
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+!      
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: AEPHI0
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: AEN0
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: AEPSI
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: AIPHI0
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: AIN0
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: AIPSI
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BEPHI0
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BEN0 
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BEPSI
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BEDDN
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BEDPHI0
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BEPHIS0
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BENUM 
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BEMAS
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BIPHI0
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BIN0 
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BIPSI
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BIDDN
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BIDPHI0
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BIPHIS0
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BINUM
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BIMAS
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: CIMAST
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: CINUMT
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CIMAF
       REAL, ALLOCATABLE, DIMENSION(:) :: FWAT
+!
+!     INTERNAL WORK VARIABLES
+!
+      INTEGER :: IL, IS
 !
 !-----------------------------------------------------------------------
 !
@@ -94,6 +130,8 @@
 !
 !     * SEA SALT EQUILIBRIUM SIZE DISTRIBUTIONS.
 !
+      !> Find sea salt equilibrium size distributions
+!
       FWAT=0.
       DO IL=1,ILGA
         IF ( SICN(IL) .LT. SICN_CRT ) THEN
@@ -108,6 +146,8 @@
       ENDIF
 !
 !     * CONVERT RESULTS.
+!
+      !> Convert results
 !
       IF ( KEXTSS > 0 ) THEN
         BEN0   (:,1,:)=AEN0 (:,:)
@@ -132,6 +172,8 @@
 !
 !     * MASS AND NUMBER CONCENTRATIONS.
 !
+      !> Get mass and number concentrations
+!
       IF ( KEXTSS > 0 ) THEN
         CALL PLA2NM(BENUM,BEMAS,BEN0,BEPHI0,BEPSI,BEPHIS0,BEDPHI0, &
                     BEDDN,ILGA,1,ISEXTSS)
@@ -142,6 +184,8 @@
       ENDIF
 !
 !     * MASS AND NUMBER TENDENCIES FOR EXTERNALLY MIXED AEROSOL.
+!
+      !> Get mass and number tendencies for externally mixed aerosol.
 !
       DO IS=1,ISEXTSS
       DO IL=1,ILGA
@@ -160,6 +204,13 @@
 !     * SIZE DISTRIBUTIONS. THE IMPLICIT ASSUMPTION FOR THE CHANGE
 !     * IN AEROSOL NUMBER IS THAT THE AEROSOL NUMBER FOR EACH SPECIES
 !     * IS PROPORTIONAL TO THE VOLUME FRACTION OF THE SPECIES.
+!
+      !> Get total aerosol mass and number for internally mixed types of 
+      !> aerosol after extraction of sea salt for initial aerosol
+      !> size distributions.\n
+      !> The implicit assumption for the change in aerosol number is 
+      !> that the aerosol number for each species is proportional to 
+      !> the volume fraction of the species.
 !
       IF ( KINTSS > 0 ) THEN
         DO IS=1,ISINTSS
@@ -185,6 +236,9 @@
 !     * TOTAL AEROSOL MASS AND NUMBER AFTER ADDITION OF EQUILIBRIUM
 !     * SEA SALT AEROSOL CONCENTRATIONS.
 !
+      !> Get total aerosol mass and number after addition of equilibrium
+      !> sea salt aerosol concentrations.
+!
       IF ( KINTSS > 0 ) THEN
         DO IS=1,ISINTSS
         DO IL=1,ILGA
@@ -200,6 +254,9 @@
 !     * ADJUST TOTAL CONCENTRATIONS AFTER EMISSION OF SEA SALT TO
 !     * ACCOUNT FOR LACK OF EMISSIONS FROM NON-OCEAN FRACTION OF GRID CELL.
 !
+      !> Adjust total concentrations after emission of sea salt to
+      !> account for lack of emissions from non-ocean fraction of grid cell.
+!
       IF ( KINTSS > 0 ) THEN
         DO IS=1,ISINTSS
           CIMAST(:,IS)=(1.-FWAT(:))*PIMAS(:,LEVA,IINSS(IS)) + &
@@ -211,6 +268,9 @@
 !
 !     * NEW SEA SALT MASS FRACTION FOR INTERNALLY MIXED TYPES OF
 !     * AEROSOL.
+!
+      !> Get new sea salt mass fraction for internally mixed types of
+      !> aerosol.
 !
       IF ( KINT > 0 ) THEN
         CIMAF=PIFRC(:,LEVA,:,:)
@@ -235,6 +295,9 @@
 !
 !     * MASS, NUMBER, AND MASS FRACTION TENDENCIES FOR INTERNALLY
 !     * MIXED TYPES OF AEROSOL.
+!
+      !> Get mass, number, and mass fraction tendencies for internally
+      !> mixed types of aerosol.
 !
       IF ( KINT > 0 ) THEN
         PIDFDT(:,LEVA,:,:)=(CIMAF-PIFRC(:,LEVA,:,:))/DT
