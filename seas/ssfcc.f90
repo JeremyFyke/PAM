@@ -1,7 +1,7 @@
 !>    \file
 !>    \brief Calculates sea salt concentrations in the first model layer
-!!
-!!    @author M. Lazare, K. von Salzen, and X.Y. Ma
+!>
+!>    @authors M. Lazare, K. von Salzen, and X.Y. Ma
 !
       SUBROUTINE SSFCC (PN0,PHI0,PSI,ZSPD,FWAT,ILGA,ISEC)
 !-----------------------------------------------------------------------
@@ -25,13 +25,13 @@
 !
       IMPLICIT NONE 
 !
-      REAL, INTENT(IN),  DIMENSION(ILGA) :: ZSPD !< Surface wind speed \f$[m/s]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: ZSPD !< Surface wind speed \f$[m/sec]\f$
       REAL, INTENT(IN),  DIMENSION(ILGA) :: FWAT !< Fraction water 
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PN0 !< First PLA parameter \f$(n_{0,i})\f$ 
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PHI0 !< Second PLA parameter \f$(\phi_{0,i})\f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PSI !< Third PLA parameter \f$(\psi_{i})\f$
-      INTEGER, INTENT(IN) :: ILGA !< Size of the horizontal model coordinate
-      INTEGER, INTENT(IN) :: ISEC !< Number of size sections for sea salt aerosol
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PN0 !< First PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) 
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PHI0 !< Second PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PSI !< Third PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: ISEC !< Number of size sections 
 !
 !     INTERNAL WORK VARIABLES
 !
@@ -56,11 +56,11 @@
 !     * BY LEWIS AND SCHWARTZ. A GROWTH FACTOR OF 2.1859 IS ASSUMED
 !     * TO CONVERT THE PARTICLE SIZE AT 80% TO 0% RELATIVE HUMIDITY.
 !
-      !> <b>Wind-speed dependent calculation of PLA parameters based on 
-      !! parameterization by Lewis and Schwartz\n </b>
+      !> <b>Details about the wind-speed dependent calculation of PLA parameters</b>\n
+      !> Based on the parameterization by Lewis and Schwartz.\n
       !> A growth factor of 2.1859 is assumed to convert the particle size 
-      !!at 80% to 0% relative humidity.\n
-
+      !> at 80% to 0% relative humidity.
+!
       DO IL=1,ILGA
         IF (FWAT(IL).GT.0.) THEN
           PN0 (IL,:)=TUNESS*30400.*ZSPD(IL)**2
