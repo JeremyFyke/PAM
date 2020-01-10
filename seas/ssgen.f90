@@ -28,26 +28,37 @@
 !
       IMPLICIT NONE
 !
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$ 
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size ln(Rp /R0 ) at the boundaries of the size sections for externally mixed aerosol
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Section size parameter (DPST) for internally mixed aerosol
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size ln(Rp /R0 ) at the boundaries of the size sections for internally mixed aerosol
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIDDN !< (Dry) density for internally mixed aerosol particles \f$[kg/m^3]\f$
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$ 
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type for internally mixed aerosol
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Dry particle radius in the centres of the size
+                                                                !< sections for externally mixed aerosol \f$[m]\f$ 
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size ln(Rp /R0 ) at the boundaries of 
+                                                                !< the size sections for externally mixed aerosol
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Section size parameter (DPST) for internally mixed
+                                                                !< aerosol
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size ln(Rp /R0 ) at the boundaries of
+                                                                !< the size sections for internally mixed aerosol
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed
+                                                              !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed
+                                                              !< aerosol \f$[1/kg]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIDDN !< (Dry) density for internally mixed aerosol particles 
+                                                              !<\f$[kg/m^3]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS !< Aerosol (dry) mass concentration for externally mixed
+                                                              !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM !< Aerosol number concentration for externally mixed
+                                                              !< aerosol \f$[1/kg]\f$ 
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type
+                                                                   !< for internally mixed aerosol
       REAL, INTENT(IN),  DIMENSION(ILGA) :: ZSPD !< Surface wind speed \f$[m/s]\f$
       REAL, INTENT(IN),  DIMENSION(ILGA) :: FOCN !< Fraction of ocean
       REAL, INTENT(IN),  DIMENSION(ILGA) :: SICN !< Fraction of sea ice
       REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$ 
       REAL, INTENT(IN) :: SICN_CRT !< Critical sea ice fraction
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT !< Number tendency, external mixture \f$[1/kg/sec]\f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDMDT !< Mass tendency, external mixture \f$[kg/kg/sec]\f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT !< Number tendency, internal mixture \f$[1/kg/sec]\f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDMDT !< Mass tendency, internal mixture \f$[kg/kg/sec]\f$ 
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT !< Aerosol species mass fraction tendency internal mixture \f$[1/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT !< Number tendency, external mixture \f$[1/kg/s]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDMDT !< Mass tendency, external mixture \f$[kg/kg/s]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT !< Number tendency, internal mixture \f$[1/kg/s]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDMDT !< Mass tendency, internal mixture \f$[kg/kg/s]\f$ 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT !< Aerosol species mass fraction tendency internal
+                                                                    !< mixture \f$[1/s]\f$
       INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
       INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
 !      
@@ -113,9 +124,7 @@
         PIDFDT=0.
       ENDIF
 !
-!     * SEA SALT EQUILIBRIUM SIZE DISTRIBUTIONS.
-!
-      !> Find sea salt equilibrium size distributions
+!>    Sea salt equilibrium size distributions
 !
       FWAT=0.
       DO IL=1,ILGA
@@ -130,9 +139,7 @@
         CALL SSFCC(AIN0,AIPHI0,AIPSI,ZSPD,FWAT,ILGA,ISINTSS)
       ENDIF
 !
-!     * CONVERT RESULTS.
-!
-      !> Convert results
+!>    Convert results
 !
       IF ( KEXTSS > 0 ) THEN
         BEN0   (:,1,:)=AEN0 (:,:)
@@ -155,9 +162,7 @@
         ENDDO
       ENDIF
 !
-!     * MASS AND NUMBER CONCENTRATIONS.
-!
-      !> Get mass and number concentrations
+!>    Mass and number concentrations
 !
       IF ( KEXTSS > 0 ) THEN
         CALL PLA2NM(BENUM,BEMAS,BEN0,BEPHI0,BEPSI,BEPHIS0,BEDPHI0, &
@@ -168,9 +173,7 @@
                     BIDDN,ILGA,1,ISINTSS)
       ENDIF
 !
-!     * MASS AND NUMBER TENDENCIES FOR EXTERNALLY MIXED AEROSOL.
-!
-      !> Get mass and number tendencies for externally mixed aerosol.
+!>    Mass and number tendencies for externally mixed aerosol.
 !
       DO IS=1,ISEXTSS
       DO IL=1,ILGA
@@ -184,18 +187,12 @@
       ENDDO
       ENDDO
 !
-!     * TOTAL AEROSOL MASS AND NUMBER FOR INTERNALLY MIXED TYPES OF
-!     * AEROSOL AFTER EXTRACTION OF SEA SALT FOR INITIAL AEROSOL
-!     * SIZE DISTRIBUTIONS. THE IMPLICIT ASSUMPTION FOR THE CHANGE
-!     * IN AEROSOL NUMBER IS THAT THE AEROSOL NUMBER FOR EACH SPECIES
-!     * IS PROPORTIONAL TO THE VOLUME FRACTION OF THE SPECIES.
-!
-      !> Get total aerosol mass and number for internally mixed types of 
-      !> aerosol after extraction of sea salt for initial aerosol
-      !> size distributions.\n
-      !> The implicit assumption for the change in aerosol number is 
-      !> that the aerosol number for each species is proportional to 
-      !> the volume fraction of the species.
+!>    Total aerosol mass and number for internally mixed types of 
+!>    aerosol after extraction of sea salt for initial aerosol
+!>    size distributions.\n
+!>    The implicit assumption for the change in aerosol number is 
+!>    that the aerosol number for each species is proportional to 
+!>    the volume fraction of the species.
 !
       IF ( KINTSS > 0 ) THEN
         DO IS=1,ISINTSS
@@ -218,11 +215,8 @@
         ENDDO
       ENDIF
 !
-!     * TOTAL AEROSOL MASS AND NUMBER AFTER ADDITION OF EQUILIBRIUM
-!     * SEA SALT AEROSOL CONCENTRATIONS.
-!
-      !> Get total aerosol mass and number after addition of equilibrium
-      !> sea salt aerosol concentrations.
+!>    Get total aerosol mass and number after addition of equilibrium
+!>    sea salt aerosol concentrations.
 !
       IF ( KINTSS > 0 ) THEN
         DO IS=1,ISINTSS
@@ -236,11 +230,9 @@
         ENDDO
       ENDIF
 !
-!     * ADJUST TOTAL CONCENTRATIONS AFTER EMISSION OF SEA SALT TO
-!     * ACCOUNT FOR LACK OF EMISSIONS FROM NON-OCEAN FRACTION OF GRID CELL.
 !
-      !> Adjust total concentrations after emission of sea salt to
-      !> account for lack of emissions from non-ocean fraction of grid cell.
+!>    Adjust total concentrations after emission of sea salt to
+!>    account for lack of emissions from non-ocean fraction of grid cell.
 !
       IF ( KINTSS > 0 ) THEN
         DO IS=1,ISINTSS
@@ -251,11 +243,8 @@
         ENDDO
       ENDIF
 !
-!     * NEW SEA SALT MASS FRACTION FOR INTERNALLY MIXED TYPES OF
-!     * AEROSOL.
-!
-      !> Get new sea salt mass fraction for internally mixed types of
-      !> aerosol.
+!>    Get new sea salt mass fraction for internally mixed types of
+!>    aerosol.
 !
       IF ( KINT > 0 ) THEN
         CIMAF=PIFRC(:,LEVA,:,:)
@@ -278,11 +267,8 @@
         ENDDO
       ENDIF
 !
-!     * MASS, NUMBER, AND MASS FRACTION TENDENCIES FOR INTERNALLY
-!     * MIXED TYPES OF AEROSOL.
-!
-      !> Get mass, number, and mass fraction tendencies for internally
-      !> mixed types of aerosol.
+!>    Get mass, number, and mass fraction tendencies for internally
+!>    mixed types of aerosol.
 !
       IF ( KINT > 0 ) THEN
         PIDFDT(:,LEVA,:,:)=(CIMAF-PIFRC(:,LEVA,:,:))/DT
