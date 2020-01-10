@@ -20,7 +20,8 @@
       REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: RKBCH !< Coefficient in Dunne's parameterization
       REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: RKTN !< Coefficient in Dunne's parameterization
       REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: RKTCH !< Coefficient in Dunne's parameterization
-      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: DUALFA !< Ion-ion recombination rate (Brasseur and Chattel \cite Brasseur1983)
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: DUALFA !< Ion-ion recombination rate (Brasseur and Chattel
+                                                            !< \cite Brasseur1983)
       REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: PRION !< Ion production rate \f$[ion\:pairs/cm^3/sec]\f$)
       REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: SCLNCL !< Nucleation rate scaling parameter
       REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: H2SO4 !< Sulphuric acid concentration
