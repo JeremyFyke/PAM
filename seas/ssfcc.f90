@@ -52,14 +52,10 @@
       PHI0=YNA
       PSI =YNA
 !
-!     * WIND-SPEED DEPENDENT PLA PARAMETERS BASED ON PARAMETERIZATION
-!     * BY LEWIS AND SCHWARTZ. A GROWTH FACTOR OF 2.1859 IS ASSUMED
-!     * TO CONVERT THE PARTICLE SIZE AT 80% TO 0% RELATIVE HUMIDITY.
-!
-      !> <b>Details about the wind-speed dependent calculation of PLA parameters</b>\n
-      !> Based on the parameterization by Lewis and Schwartz.\n
-      !> A growth factor of 2.1859 is assumed to convert the particle size 
-      !> at 80% to 0% relative humidity.
+!>    Wind-speed dependent calculation of PLA parameters\n
+!>    Based on the parameterization by Lewis and Schwartz.\n
+!>    A growth factor of 2.1859 is assumed to convert the particle size 
+!>    at 80% to 0% relative humidity.
 !
       DO IL=1,ILGA
         IF (FWAT(IL).GT.0.) THEN
