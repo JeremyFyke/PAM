@@ -1,3 +1,8 @@
+!>    \file 
+!>    \brief Dunne's parameterization of nucleation
+!>
+!>    @author K. von Salzen
+!
       SUBROUTINE DUNUCL(GNUCL,H2SO4,SXP,ADU,CNH3N,CNH3CH,RKBN,RKBCH,RKTN, &
                         RKTCH,DUALFA,PRION,SCLNCL,ACND,DFSO4,TICGR1,TICGR2, &
                         TIDRYR,YSCALE,YM3TOCM3,YSDUNNE,PDIAM,PMASS,DT, &
@@ -21,19 +26,34 @@
       USE SDPHYS
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: GNUCL,SXP
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: H2SO4,ACND,DFSO4
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: CNH3N,CNH3CH,RKBN, &
-                                                    RKBCH,RKTN,RKTCH, &
-                                                    DUALFA,PRION,SCLNCL
-      REAL, INTENT(IN), DIMENSION(20) :: ADU
-      REAL, DIMENSION(ILGA,LEVA,ISINTSO4) :: TICGR1,TICGR2
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: GNUCL !< Nucleation coefficient
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: SXP !< Nucleation coefficient
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: H2SO4 !< Sulphuric acid concentration
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: ACND 
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: DFSO4 !< Diffusivity of H2SO4
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: CNH3N !< Coefficient in Dunne's parameterization
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: CNH3CH !< Coefficient in Dunne's parameterization
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: RKBN !< Coefficient in Dunne's parameterization
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: RKBCH !< Coefficient in Dunne's parameterization
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: RKTN !< Coefficient in Dunne's parameterization
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: RKTCH !< Coefficient in Dunne's parameterization
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: DUALFA !< Ion-ion recombination rate (Brasseur and Chattel
+                                                            !< \cite Brasseur1983)
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: PRION !< Ion production rate \f$[ion\:pairs/cm^3/sec]\f$)
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: SCLNCL !< Nucleation rate scaling parameter
+      REAL, INTENT(IN), DIMENSION(20) :: ADU !< Nucleation parameters
+      REAL, DIMENSION(ILGA,LEVA,ISINTSO4) :: TICGR1 !< Growth rate ******************************
+      REAL, DIMENSION(ILGA,LEVA,ISINTSO4) :: TICGR2 !< Growth rate ******************************
       REAL, DIMENSION(ISINTSO4+1) :: TIDRYR
 
       REAL, INTENT(IN) :: YSCALE,YM3TOCM3,YSDUNNE,PDIAM,PMASS,DT
-      INTEGER, INTENT(IN) :: ILGA,LEVA
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+!
+!     INTERNAL WORK VARIABLES
+!
       REAL(R8), ALLOCATABLE, DIMENSION(:,:) :: H2SO4P,CONDS,GRWTHR, &
                                                ETA,ARG,CGR,CGASC,SCALEF, &
                                                ATERM,SABN,SABI,SATN,SATI, &
@@ -222,3 +242,10 @@
       ENDIF
 !
       END SUBROUTINE DUNUCL
+!
+!>    \file
+!>    It is assumed that sufficient ammonia
+!     is available to form (NH4)2SO4 particles once the particles
+!     are produced by nucleation. Although the particles intially
+!     contain water they are injected as dry particles at the lower
+!     boundary of the size spectrum.
