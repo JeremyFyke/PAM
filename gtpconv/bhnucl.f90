@@ -64,9 +64,7 @@
       ALLOCATE(ACONCR(ILGA,LEVA))
       ALLOCATE(SXPT  (ILGA,LEVA))
 !
-!     * RESTRICT RANGE FOR TEMPERATURE AND RELATIVE HUMDITY.
-!
-      !> Restrict range for temperature and relative humdity.
+!>    Restrict range for temperature and relative humdity.
 !
       TB=T
       RHB=RH
@@ -77,9 +75,7 @@
       TB=MAX(MIN(TB,298._R8),233._R8)
       RHB=MAX(MIN(RHB,1.0_R8),0.01_R8)
 !
-!     * WATER VAPOUR CONCENTRATION (IN 1/CM3).
-!
-      !> Calculate water vapour concentration (in 1/cm3).
+!>    Calculate water vapour concentration (in 1/cm3).
 !
       TERM=LOG(TB)
       TERMX=77.34491296_R8-7235.42451_R8/TB-8.2_R8*TERM &
@@ -95,9 +91,7 @@
            +0.0016_R8*TB
       APARE=0.0102_R8
 !
-!     * THRESHOLD H2SO4 CONCENTRATION.
-!
-      !> Calculate threshold H2SO4 concentration.
+!>    Calculate threshold H2SO4 concentration.
 !
       TERMX=-14.5125_R8+0.1335_R8*TB-10.5462_R8*RHB+1958.4_R8*RHB/TB
       ACONCR=EXP(TERMX)
@@ -108,15 +102,10 @@
       SXPT=APARA+APARB*APARE
       SXP=SXPT
 !
-!     * FACTOR FOR NUCLEATION RATE IN MOLECULES/CM**3/SEC FOR
-!     * INPUT CONCENTRATIONS IN MOLECULES/CM**3. SCALE ACONCR
-!     * INSTEAD OF SCALING ANUCL IN THE FINAL RESULT FOR NUMERICAL
-!     * STABILITY.
-!
-      !> Get factor for nucleation rate in molecules/cm3/sec for
-      !> input concentrations in molecules/cm3. Scale ACONCR
-      !> instead of scaling ANUCL in the final result for numerical
-      !> stability.
+!>    Get factor for nucleation rate in molecules/cm3/sec for
+!>    input concentrations in molecules/cm3. Scale ACONCR
+!>    instead of scaling ANUCL in the final result for numerical
+!>    stability.
 !
       TERMY=YSCALE
       TERM=-1._R8/APARA
@@ -127,11 +116,8 @@
       TERM=TERM/TERMX
 !
 !-----------------------------------------------------------------------
-!     * CONVERT NUCLEATION RATE TO NMOL/M**3/SEC FOR INPUT
-!     * CONCENTRATIONS IN NMOL/M**3.
-!
-      !> Convert nucleation rate to nmol/m3/sec for input
-      !> concentrations in nmol/m3.
+!>    Convert nucleation rate to nmol/m3/sec for input
+!>    concentrations in nmol/m3.
 !
       TERMY=AVO/(YSCALE*YVOLC)
       TERMX=TERMY**SXPT
