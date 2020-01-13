@@ -33,22 +33,27 @@
       REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: H2SO4 !< Sulphuric acid concentration
       REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: ACND 
       REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: DFSO4 !< Diffusivity of H2SO4
-      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: CNH3N !< Coefficient in Dunne's parameterization
-      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: CNH3CH !< Coefficient in Dunne's parameterization
-      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: RKBN !< Coefficient in Dunne's parameterization
-      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: RKBCH !< Coefficient in Dunne's parameterization
-      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: RKTN !< Coefficient in Dunne's parameterization
-      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: RKTCH !< Coefficient in Dunne's parameterization
-      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: DUALFA !< Ion-ion recombination rate (Brasseur and Chattel
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: CNH3N !< Coefficient in Dunne's parameterization
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: CNH3CH !< Coefficient in Dunne's parameterization
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: RKBN !< Coefficient in Dunne's parameterization
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: RKBCH !< Coefficient in Dunne's parameterization
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: RKTN !< Coefficient in Dunne's parameterization
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: RKTCH !< Coefficient in Dunne's parameterization
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: DUALFA !< Ion-ion recombination rate (Brasseur and Chattel
                                                             !< \cite Brasseur1983)
-      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: PRION !< Ion production rate \f$[ion\:pairs/cm^3/sec]\f$)
-      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: SCLNCL !< Nucleation rate scaling parameter
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: PRION !< Ion production rate \f$[ion\:pairs/cm^3/sec]\f$)
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: SCLNCL !< Nucleation rate scaling parameter
       REAL, INTENT(IN), DIMENSION(20) :: ADU !< Nucleation parameters
-      REAL, DIMENSION(ILGA,LEVA,ISINTSO4) :: TICGR1 !< Growth rate ******************************
-      REAL, DIMENSION(ILGA,LEVA,ISINTSO4) :: TICGR2 !< Growth rate ******************************
-      REAL, DIMENSION(ISINTSO4+1) :: TIDRYR
-
-      REAL, INTENT(IN) :: YSCALE,YM3TOCM3,YSDUNNE,PDIAM,PMASS,DT
+      REAL, DIMENSION(ILGA,LEVA,ISINTSO4) :: TICGR1 !< Growth rate 
+      REAL, DIMENSION(ILGA,LEVA,ISINTSO4) :: TICGR2 !< Growth rate
+      REAL, DIMENSION(ISINTSO4+1) :: TIDRYR !< Temporary aerosol field for dry particle sizes for internally 
+                                            !< mixed aerosol type.
+      REAL, INTENT(IN) :: YSCALE !< Factor for conversion mol->fmol (1.e+15)
+      REAL, INTENT(IN) :: YM3TOCM3 !< Factor for conversion m3->cm3 (1.e+15)
+      REAL, INTENT(IN) :: YSDUNNE !< Scaling factor (1.e-06)
+      REAL, INTENT(IN) :: PDIAM !< Nucleation particle diameter
+      REAL, INTENT(IN) :: PMASS !< Nucleation particle mass
+      REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$
       INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
       INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
 !
@@ -63,6 +68,7 @@
       REAL, PARAMETER :: YDREF=1.7
       REAL, PARAMETER :: FTUNE=0.01
       LOGICAL, PARAMETER :: KERKU=.TRUE.
+      REAL :: FACT
 !
 !-----------------------------------------------------------------------
 !
@@ -93,8 +99,8 @@
         ALLOCATE(ETA   (ILGA,LEVA))
       ENDIF
 !
-!     * SCALE SULPHURIC ACID CONCENTRATION TO CONVERT FROM FMOL/M3
-!     * TO 10E6*MOLECULES/CM3
+!>    Scale sulphuric acid concentration to convert from fmol/m3
+!>    to 10e6*molecules/cm3
 !
       FACT=(AVO/(YSCALE*YM3TOCM3))*YSDUNNE
       WHERE (H2SO4 > YTINY/FACT)
@@ -103,9 +109,9 @@
         H2SO4P=0.
       ENDWHERE
 !
-!     * H2SO4-DEPENDENT TERMS IN PARAMETERIZATION. BN REFERS TO THE BINARY
-!     * NEUTRAL RATE, BI TO THE BINARY ION-INDUCED RATE, TN THE TERNARY
-!     * NEUTRAL RATE, AND TI THE TERNARY ION-INDUCED RATE.
+!>    H2SO4-dependent terms in parameterization. BN refers to the binary
+!>    neutral rate, BI to the binary ion-induced rate, TN the ternary
+!>    neutral rate, and TI the ternary ion-induced rate.
 !
       ARG=ADU(1)
       SABN=H2SO4P**ARG
@@ -117,10 +123,10 @@
       SATI=H2SO4P**ARG
       SABIC=RKBCH
 !
-!     * CONCENTRATION OF SMALL NEGATIVE IONS (1/CM3). LOSSES OF IONS DUE
-!     * TO STICKING TO PARTICLES AND DEPLETION VIA ION-INDUCED NUCLEATION.
-!     * CURRENTLY ASSUMES STEADY STATE ION BALANCE AND THAT ORGANIC-H2SO4
-!     * NUCLEATION IS NEUTRAL.
+!>    Concentration of small negative ions (1/cm3). Losses of ions due
+!>    to sticking to particles and depletion via ion-induced nucleation.
+!>    Currently assumes steady state ion balance and that organic-H2SO4
+!>    nucleation is neutral.
 !
       XD=ACND+SABI*SABIC+RKTCH*SATI
       ATERM=XD**2+4.*DUALFA*PRION
@@ -138,15 +144,15 @@
         ENDWHERE
       ENDWHERE
 !
-!     * NUCLEATION RATES FOR EACH PROCESS.
+!>    Nucleation rates for each process.
 !
       J1P7BNR =RKBN*SABN
       J1P7BCHR=CION*SABI*SABIC
       J1P7TNR =RKTN*SATN
       J1P7TCHR=RKTCH*CION*SATI
 !
-!     * KINETIC LIMIT FOR TERNARY NEUTRAL NUCLEATION, WHICH CAN IN
-!     * PRINCIPLE BE EXCEEDED AT VERY HIGH NH3 CONCENTRATIONS.
+!>    Kinetic limit for ternary neutral nucleation, which can in
+!>    principle be exceeded at very high NH3 concentrations.
 !
       WHERE ( H2SO4P > YTINY )
         AKINLIM=(49.19*H2SO4P**2.016)/(1.+3.126*H2SO4P**(-3.594))
@@ -160,41 +166,41 @@
         J1P7TCHR=AKINLIM
       ENDWHERE
 !
-!     * SUM OF ALL NUCLEATION RATES (PARTICLES/CM3/SEC).
+!>    Sum of all nucleation rates (particles/cm3/sec).
 !
       J1P7R=J1P7BNR+J1P7BCHR+J1P7TNR+J1P7TCHR
       ATERM=ADU(1)*J1P7BNR+ADU(14)*J1P7BCHR+ADU(10)*J1P7TNR+ &
             ADU(20)*J1P7TCHR
       SXP=ATERM/MAX(J1P7R,YTINY)
 !
-!     * H2SO4 DEPLETION RATE IN MOL/M3/SEC.
+!>    H2SO4 depletion rate in mol/m3/sec.
 !
       GNUCL=-PMASS*J1P7R*YM3TOCM3/WAMSUL
       GNUCL=SCLNCL*GNUCL
 !
 !-----------------------------------------------------------------------
-!     * PARAMETERIZATION TO CALCULATE NUCLEATION RATE AT SIZE OF THE
-!     * SMALLEST PARTICLES IN THE SIMULATED SIZE DISTRIBUTION, FOR A
-!     * PARAMETERIZED NUCLEATION RATE AT A PARTICLE DIAMETER OF YDREF
-!     * (IN NANOMETRES).
+!>    Parameterization to calculate nucleation rate at size of the
+!>    smallest particles in the simulated size distribution, for a
+!>    parameterized nucleation rate at a particle diameter of YDREF
+!>    (in nanometres).
 !
       IF ( KERKU ) THEN
 !
-!       * CONDENSATION SINK (1/M2).
+!>      Condensation sink (1/m2).
 !
         CONDS=ACND/(4.*YPI*DFSO4)
 !
-!       * NUCLEI GROWTH RATE (NM/HOUR), FROM PRODUCT OF PARTICLE GROWTH
-!       * FACTOR (M5/KG/SEC) AND CONDENSABLE GAS CONCENTRATION (H2SO4+2*NH3,
-!       * KG/M3), DIVIDED BY PARTICLE RADIUS (M), AND FINAL UNIT SCALING.
+!>      Nuclei growth rate (nm/hour), from product of particle growth
+!>      factor (m5/kg/sec) and condensable gas concentration (H2SO4+2*NH3,
+!>      kg/m3), divided by particle radius (m), and final unit scaling.
 !
         CGR=(TICGR1(:,:,1)+TICGR2(:,:,1)*TIDRYR(1))
         CGASC=H2SO4*WAMSUL/YSCALE
         GRWTHR=CGR/TIDRYR(1)*CGASC
         GRWTHR=GRWTHR*1.E+09*3600.
 !
-!       * ETA PARAMETER AND NUCLEATION RATE SCALING FACTOR ACCORDING TO
-!       * KERMINEN AND KULMALA (2002).
+!>      ETA parameter and nucleation rate scaling factor according to
+!>      Kerminen and Kulmala (2002) \cite Kerminen2002.
 !
         WHERE ( 2+ABS(EXPONENT(0.23*CONDS) - EXPONENT(GRWTHR) ) &
              < MAXEXPONENT(0.23*CONDS) .AND. GRWTHR/=0. )
@@ -210,7 +216,7 @@
       ENDIF
       GNUCL=GNUCL*SCALEF
 !
-!     * SCALE H2SO4 DEPLETION RATE TO CONVERT FROM MOL/M3/SEC TO FMOL/M3/SEC.
+!>    Scale H2SO4 depletion rate to convert from mol/m3/sec to fmol/m3/sec.
 !
       GNUCL=GNUCL*YSCALE*FTUNE
 !
@@ -245,7 +251,7 @@
 !
 !>    \file
 !>    It is assumed that sufficient ammonia
-!     is available to form (NH4)2SO4 particles once the particles
-!     are produced by nucleation. Although the particles intially
-!     contain water they are injected as dry particles at the lower
-!     boundary of the size spectrum.
+!>    is available to form (NH4)2SO4 particles once the particles
+!>    are produced by nucleation. Although the particles intially
+!>    contain water they are injected as dry particles at the lower
+!>    boundary of the size spectrum.
