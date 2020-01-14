@@ -1,21 +1,22 @@
-!>    \file 
-!>    \brief Dunne's parameterization of nucleation
+!>    \file
 !>
-!>    @author K. von Salzen
+!>    \brief Dunne's parameterization of nucleation.
+!>
+!>    \details
+!>    It is assumed that sufficient ammonia
+!>    is available to form (NH4)2SO4 particles once the particles
+!>    are produced by nucleation. Although the particles intially
+!>    contain water they are injected as dry particles at the lower
+!>    boundary of the size spectrum.
+!>    
+!>    \author
+!>    K. von Salzen
 !
       SUBROUTINE DUNUCL(GNUCL,H2SO4,SXP,ADU,CNH3N,CNH3CH,RKBN,RKBCH,RKTN, &
                         RKTCH,DUALFA,PRION,SCLNCL,ACND,DFSO4,TICGR1,TICGR2, &
                         TIDRYR,YSCALE,YM3TOCM3,YSDUNNE,PDIAM,PMASS,DT, &
                         ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     IT IS ASSUMED THAT SUFFICIENT AMMONIA
-!     IS AVAILABLE TO FORM (NH4)2S04 PARTICLES ONCE THE PARTICLES
-!     ARE PRODUCED BY NUCLEATION. ALTHOUGH THE PARTICLES INTIALLY
-!     CONTAIN WATER THEY ARE INJECTED AS DRY PARTICLES AT THE LOWER
-!     BOUNDARY OF THE SIZE SPECTRUM.
-!
 !     HISTORY:
 !     --------
 !     * DEC 11/200X - K.VONSALZEN   NEW.
@@ -248,10 +249,3 @@
       ENDIF
 !
       END SUBROUTINE DUNUCL
-!
-!>    \file
-!>    It is assumed that sufficient ammonia
-!>    is available to form (NH4)2SO4 particles once the particles
-!>    are produced by nucleation. Although the particles intially
-!>    contain water they are injected as dry particles at the lower
-!>    boundary of the size spectrum.
