@@ -1,14 +1,12 @@
 !>    \file
-!>    \brief Calculates sea salt concentrations in the first model layer
 !>
-!>    @authors M. Lazare, K. von Salzen, and X.Y. Ma
+!>    \brief Calculates sea salt concentrations in the first model layer
+!>    
+!>    \authors 
+!>    M. Lazare, K. von Salzen, and X.Y. Ma
 !
       SUBROUTINE SSFCC (PN0,PHI0,PSI,ZSPD,FWAT,ILGA,ISEC)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CALCULATION OF SEA SALT CONCENTRATIONS IN FIRST MODEL LAYER
-!
 !     HISTORY:
 !     --------
 !     * FEB 05/2015 - M.LAZARE/     NEW VERSION FOR GCM18:
@@ -28,8 +26,8 @@
       REAL, INTENT(IN),  DIMENSION(ILGA) :: ZSPD !< Surface wind speed \f$[m/sec]\f$
       REAL, INTENT(IN),  DIMENSION(ILGA) :: FWAT !< Fraction water 
       REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PN0 !< First PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) 
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PHI0 !< Second PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PSI !< Third PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PHI0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PSI !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
       INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
       INTEGER, INTENT(IN) :: ISEC !< Number of size sections 
 !
