@@ -1,3 +1,8 @@
+!>    \file
+!>    \brief Rate coefficient for condensation of H2SO4 onto pre-existing aerosol
+!>
+!>    @author K. von Salzen
+!
       SUBROUTINE GRWTRM(CNDGP,CGR1,CGR2,CT1,CT2,PN0,ANUM,WETRC, &
                         DRYRC,DRYR,DDN,PHI0,PSI,PHISS,DPHIS, &
                         FRP,DFSO4,WRAT,RHOA,LEVA,ILGA,ISEC)
@@ -18,21 +23,41 @@
       USE SDCODE
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: &
-                                                CNDGP,CT1,CT2
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: &
-                                                CGR1,CGR2
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: &
-                                                ANUM,WETRC,DDN,PHI0, &
-                                                PSI,PHISS,DPHIS,PN0
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: CNDGP !< Rate coefficient for 
+                                                                !< condensation of H2SO4 onto
+                                                                !< pre-existing aerosol \f$[1/sec]\f$
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: CT1 !< Term for calculation of section-mean 
+                                                              !< condensation rate. 
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: CT2 !< Term for calculation of section-mean
+                                                              !< condensation rate.
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: CGR1 !< Term for calculation of growth factor 
+                                                           !< (CG, m5/kg/sec)
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: CGR2 !< Term for calculation of growth factor
+                                                           !< (CG, m5/kg/sec)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: ANUM 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: WETRC
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DDN
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PSI
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHISS
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DPHIS
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PN0
       REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: DFSO4
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: FRP,RHOA
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: FRP
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA
       REAL, INTENT(IN), DIMENSION(ISEC) :: DRYRC
       REAL, INTENT(IN), DIMENSION(ISEC+1) :: DRYR
       REAL, INTENT(IN) :: WRAT
       REAL(R8), DIMENSION(ILGA,LEVA,ISEC) :: DBL
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+!
+!     INTERNAL WORK VARIABLES
+!
+      INTEGER :: IL, IS, ISEC, L
+      REAL :: AFL, RMOM1, RMOM2
       REAL(R8) :: FGR,WETRL,WETRR,AKNL,AKNR,FNL,FNR,ANL,ANR,DR,DAFDR, &
                   CTERM
 !
@@ -92,3 +117,7 @@
       CNDGP=MAX(0._R8,CNDGP)
 !
       END SUBROUTINE GRWTRM
+!
+!>    \file
+!>    Rate coefficient for condensation of H2SO4 onto pre-existing aerosol
+!>    (CNDGP, in 1/sec) 

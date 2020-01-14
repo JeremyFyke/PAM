@@ -1,20 +1,36 @@
+!> \file
+!> \brief 
+!>
+!> @author Knut von Salzen
+!
       SUBROUTINE DPLAOUT (DEN0,DEPHI0,DEPSI,DEDDN, &
                           ISDIAG,ILGA,DESIZE,DEFLUX,DEFNUM)
 !
       USE SDPARM
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      REAL(R8), PARAMETER :: Y2CM3=1.E-06_R8
+      REAL(R8), PARAMETER :: Y2CM3=1.E-06_R8 
       REAL(R8), PARAMETER :: Y2UG=1.E+15_R8
-      REAL, INTENT(IN), DIMENSION(ILGA,1,ISEXTMD) :: DEN0, &
-                                        DEPHI0,DEPSI,DEDDN
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: DESIZE, &
-                                             DEFLUX,DEFNUM
-!
-      REAL, DIMENSION(ISDIAG) :: ANSD,AMSD,APHIP
+      INTEGER, INTENT(IN) :: ISDIAG !< Number of diagnostic sections 
+      INTEGER, INTENT(IN) :: ILGA !< Size of the horizontal model coordinate
+      REAL, INTENT(IN), DIMENSION(ILGA,1,ISEXTMD) :: DEN0  !< First PLA parameter \f$(n_{0,i})\f$ for mineral dust 
+      REAL, INTENT(IN), DIMENSION(ILGA,1,ISEXTMD) :: DEPHI0 !< Second PLA parameter \f$(\phi_{0,i})\f$ for mineral dust 
+      REAL, INTENT(IN), DIMENSION(ILGA,1,ISEXTMD) :: DEPSI !< Third PLA parameter \f$(\psi_{i})\f$ for mineral dust 
+      REAL, INTENT(IN), DIMENSION(ILGA,1,ISEXTMD) :: DEDDN !< (Dry) density for mineral dust \f$[kg/m^3]\f$ 
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: DESIZE !< Mineral dust emissions size
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: DEFLUX !< Mineral dust emissions flux \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: DEFNUM !< Mineral dust emissions number
+      REAL, DIMENSION(ISDIAG) :: ANSD 
+      REAL, DIMENSION(ISDIAG) :: AMSD
+      REAL, DIMENSION(ISDIAG) :: APHIP
       REAL(R8) :: ATMP
+!
+!     * INTERNAL WORK VARIABLES
+!
+      INTEGER :: IL,IS,IP,ISEC,ISP,ISI
+      REAL :: RADB,RADE,PH0,PH1,DPH,PH,RAD
 !
       ISEC=ISEXTMD
       RADB=AEXTF%TP(KEXTMD)%RADB
