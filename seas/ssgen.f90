@@ -1,17 +1,14 @@
 !>    \file 
+!>
 !>    \brief Sea salt generation
 !>
-!>    @author K. von Salzen
+!>    \author K. von Salzen
 !      
       SUBROUTINE SSGEN (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PEMAS, &
                         PENUM,PIMAS,PINUM,PEDPHI0,PEPHIS0,PIDPHI0, &
                         PIPHIS0,PIFRC,PIDDN,ZSPD,FOCN, &
                         SICN,DT,SICN_CRT,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     SEA SALT GENERATION
-!
 !     HISTORY:
 !     --------
 !     * FEB 10/2015 - K.VONSALZEN   INTRODUCTION OF SUBGRID OCEAN FRACTION
@@ -30,18 +27,18 @@
 !
       REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Dry particle radius in the centres of the size
                                                                 !< sections for externally mixed aerosol \f$[m]\f$ 
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size ln(Rp /R0 ) at the boundaries of 
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
                                                                 !< the size sections for externally mixed aerosol
       REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Section size parameter (DPST) for internally mixed
                                                                 !< aerosol
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size ln(Rp /R0 ) at the boundaries of
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of
                                                                 !< the size sections for internally mixed aerosol
       REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed
                                                               !< aerosol \f$[kg/kg]\f$
       REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed
                                                               !< aerosol \f$[1/kg]\f$
       REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIDDN !< (Dry) density for internally mixed aerosol particles 
-                                                              !<\f$[kg/m^3]\f$
+                                                              !< \f$[kg/m^3]\f$
       REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS !< Aerosol (dry) mass concentration for externally mixed
                                                               !< aerosol \f$[kg/kg]\f$
       REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM !< Aerosol number concentration for externally mixed
