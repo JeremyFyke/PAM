@@ -1,7 +1,8 @@
 !>    \file       
+!>
 !>    \brief Dunne's parameterization of nucleation
 !>
-!>    @author K. von Salzen
+!>    \author K. von Salzen
 !
       SUBROUTINE DUNNEPAR(SCLNCL,ADU,CNH3N,CNH3CH,RKBN,RKBCH,RKTN,RKTCH, &
                           DUALFA,PRION,TA,RH,RHOA,H2SO4,NH3,YSCALE, &
