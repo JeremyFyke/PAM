@@ -9,8 +9,9 @@
 
 #batch mode output is in ~/listings/
 
-set -ex
-cd /fs/homeu1/eccc/crd/ccrn_shr/$(whoami)/repos/pam/SCM_PAM/SCM/ 
+if [ -n "$2" ]; then
+  cd /fs/homeu1/eccc/crd/ccrn_shr/$(whoami)/repos/pam/SCM_PAM/SCM/ 
+fi
 
 test_name=$1
 
