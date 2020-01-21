@@ -1,3 +1,11 @@
+!>    \file
+!>
+!>    \brief Purpose: Parameters for particle growth from condensation of sulphuric acid 
+!>
+!>    \author
+!>    K. von Salzen
+!>
+!-----------------------------------------------------------------------
       SUBROUTINE PGRPAR (DP0L,DP1L,DP2L,DP3L,DP4L,DP5L,DP6L, &
                          DM1L,DM2L,DM3L,DP0R,DP1R,DP2R,DP3R, &
                          DP4R,DP5R,DP6R,DM1R,DM2R,DM3R,DP0S, &
@@ -6,11 +14,6 @@
                          DRYR,PHIS,DPHIS,PHI0,PSI,ILGA,LEVA, &
                          ISEC,IERR,IMODC)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     PARAMETERS FOR PARTICLE GROWTH FROM CONDENSATION OF SULPHURIC
-!     ACID.
-!
 !     HISTORY:
 !     --------
 !     * JUN 12/2008 - K.VONSALZEN   ADD DIMENSIONS TO ARRAYS FOR PARICLE
@@ -18,31 +21,67 @@
 !     * FEB 20/2007 - K.VONSALZEN   MODIFIED FOR EXT./INT. MIXED
 !                                   AEROSOL, BASED ON PGRWTH
 !     * DEC 11/2005 - K.VONSALZEN   NEW.
-!
 !-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDCODE
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
-      INTEGER, INTENT(INOUT) :: IERR
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: CGR1,CGR2,PN0,PSI, &
-                                                     PHI0,PHIS,DPHIS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC+1) :: DRYR
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC,IMODC
-      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: &
-                                    DP0L,DP1L,DP2L,DP3L,DP4L,DP5L,DP6L, &
-                                    DM1L,DM2L,DM3L, &
-                                    DP0R,DP1R,DP2R,DP3R,DP4R,DP5R,DP6R, &
-                                    DM1R,DM2R,DM3R, &
-                                    DP0S,DP1S,DP2S,DP3S,DP4S,DP5S,DP6S, &
-                                    DM1S,DM2S,DM3S
-      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: I0L,I0R
+      INTEGER, INTENT(INOUT) :: IERR                       !< Warning code index
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: CGR1  !< Growth rate
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: CGR2  !< Growth rate
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PN0   !< 1st PLA size distribution parameter (\f$n_{0,i}\f$)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PSI   !< 2nd pla size distribution parameter (\f$\psi_{i}\f$)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0  !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHIS  !< Dry particle size
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DPHIS !< Section size parameter
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC+1) :: DRYR !< Dry particle radius \f$[m]\f$ 
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ISEC !< Number of size sections for each type of aerosol
+      INTEGER, INTENT(IN) :: IMODC!< Growth model index
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP0L 
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP1L
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP2L
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP3L
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP4L
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP5L
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP6L
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DM1L
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DM2L
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DM3L
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP0R
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP1R
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP2R
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP3R
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP4R
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP5R 
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP6R
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DM1R
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DM2R
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DM3R
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP0S
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP1S 
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP2S
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP3S
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP4S
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP5S
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP6S
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DM1S
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DM2S
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DM3S
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: I0L
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: I0R
+!
+!     INTERNAL WORK VARIABLES
+!
       REAL, DIMENSION(ILGA,LEVA,ISEC) :: DPHIL,DPHIR,PHISR,TMP1,TMP2, &
                                          TCR1,TCR2
       REAL, DIMENSION(ILGA,LEVA) :: TERM1,TERM2,TERM3,TERM4
+      INTEGER :: IL, IS, ISI, L
+      REAL :: ANPHIL, ANPHIR, CGRT, DPHI0, RMOM
       INTEGER, PARAMETER :: ISKIP = -1
 !
 !-----------------------------------------------------------------------
@@ -80,8 +119,8 @@
       DM3S=0.
 !
 !-----------------------------------------------------------------------
-!     * CRITICAL GROWTH FACTOR FOR COMPLETE SIZE SECTIONS OUTGROWING
-!     * THE PARTICLE SIZE DISTRIBUTION
+!>    Critical growth factor for complete size sections outgrowing
+!>    the particle size distribution
 !
       DO IS=1,ISEC
         TMP1(:,:,IS)=PHIS(:,:,1)-(PHIS(:,:,IS)+DPHIS(:,:,IS))
@@ -92,12 +131,12 @@
       TCR1=EXP(TMP1)
       TCR2=EXP(TMP2)
 !
-!     * CHANGE IN SIZE AT SECTION BOUNDARIES DUE TO CONDENSATION
-!     * OR CHEMICAL PRODUCTION. DIFFERENT GROWTH MODELS ARE AVAILABLE
-!     * FOR THE DRY PARTICLE RADIUS (R) AS A FUNCTION OF TIME (T):
-!     *   IMODC=1: R(T)=R(T=0)+C/R(T=0)
-!     *   IMODC=2: R(T)=C*R(T=0)
-!     * WITH C=CGR1+CGR2*R(T=0)
+!>    Change in size at section boundaries due to condensation
+!>    or chemical production. Different growth models are available
+!>    for the dry particle radius (R) as a function of time (T):
+!>      IMODC=1: R(T)=R(T=0)+C/R(T=0) or
+!>      IMODC=2: R(T)=C*R(T=0) 
+!>    With C=CGR1+CGR2*R(T=0)
 !
       IF ( IMODC==1 ) THEN
         DO IS=1,ISEC
@@ -138,8 +177,8 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * DETERMINE INDEX OF SECTION IN WHICH THE BOUNDARY OF
-!     * THE MODIFIED SECTION RESIDES AFTER CONDENSATION.
+!>    Determine index of section in which the boundary of
+!>    the modified section resides after condensation.
 !
       I0L=ISKIP
       I0R=ISKIP
@@ -172,7 +211,7 @@
       ENDDO
       ENDDO
 !
-!     * TEST WHETHER INDICES ARE WITHIN ALLOWED RANGE.
+!>    Test whether indices are within allowed range.
 !
       DO IS=1,ISEC
       DO L=1,LEVA
@@ -186,11 +225,11 @@
       ENDDO
 !
 !-----------------------------------------------------------------------
-!     * CALCULATE THE SIZE OF THE PARTICLE IN EACH SECTION THAT
-!     * CORRESPONDS TO THE BOUNDARY OF THE CORRESPONDING SECTION FOR
-!     * THE GROWN PARITCLES AT TIME T. RINIT IS THE INITIAL RADIUS OF
-!     * THE PARTICLE (R(T=0)) AND IS CALCULATED FROM THE INVERSE
-!     * OF R(T)=F(R(T=0)).
+!>    Calculate the size of the particle in each section that
+!>    corresponds to the boundary of the corresponding section for
+!>    the grown paritcles at time T. RINIT is the initial radius of
+!>    the particle (R(T=0)) and is calculated from the inverse
+!>    of R(T)=F(R(T=0)).
 !
       DO IS=1,ISEC
          PHISR(:,:,IS)=PHIS(:,:,IS)+DPHIS(:,:,IS)
@@ -302,8 +341,8 @@
         ENDDO
       ENDIF
 !
-!     * TEST WHETHER THE BOUNDARY FROM INVERSE TRANFORMATION LIES
-!     * WITHIN THE SECTION.
+!>    Test whether the boundary from inverse tranformation lies
+!>    within the section.
 !
       DO IS=1,ISEC
       DO L=1,LEVA
@@ -317,21 +356,21 @@
       ENDDO
 !
 !-----------------------------------------------------------------------
-!     * CALCULATE MOMENTS OF SIZE DISTRIBUTION.
+!>    Calculate moments of size distribution.
 !
       IF ( IMODC==1 ) THEN
         DO ISI=1,ISEC
         DO L=1,LEVA
         DO IL=1,ILGA
-!
-!          * CALCULATE CONTRIBUTION IN EACH SECTION FROM THE LEFT-HAND
-!          * SIDE PART OF THE MODIFIED SECTION.
+!      
+!>       Calculate contribution in each section from the left-hand
+!>       side part of the modified section.
 !
            IS=I0L(IL,L,ISI)
            IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
                                                                 )  THEN
 !
-!            * BOUNDARIES AND WIDTH OF ORIGINAL SECTION AT T=0.
+!>          Boundaries and width of original section at T=0.
 !
              ANPHIL=PHIS (IL,L,ISI)
              ANPHIR=PHISR(IL,L,ISI)
@@ -358,14 +397,14 @@
                                    ANPHIL,DPHI0)
            ENDIF
 !
-!          * CALCULATE CONTRIBUTION IN EACH SECTION FROM THE RIGHT-HAND
-!          * SIDE PART OF THE MODIFIED SECTION.
+!>        Calculate contribution in each section from the right-hand
+!>        side part of the modified section.
 !
            IS=I0R(IL,L,ISI)
            IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
              .AND. I0L(IL,L,ISI) /= IS                          )  THEN
 !
-!            * BOUNDARIES AND WIDTH OF ORIGINAL SECTION AT T=0.
+!>          Boundaries and width of original section at T=0.
 !
              ANPHIL=PHISR(IL,L,ISI)
              ANPHIR=PHIS(IL,L,ISI)+DPHIS(IL,L,ISI)
@@ -396,8 +435,8 @@
         ENDDO
 !
 !-----------------------------------------------------------------------
-!       * RESIDUUM DUE TO PARTICLES GROWING TO SIZES LARGER THAN
-!       * THE SPECTRUM CUTOFF.
+!>      Residuum due to particles growing to sizes larger than
+!>      the spectrum cutoff.
 !
         DO ISI=1,ISEC
         DO L=1,LEVA
@@ -406,7 +445,7 @@
            IF ( (IS == (ISEC+1) .OR. IS == 0) &
                                      .AND. PN0(IL,L,ISI) > YTINY ) THEN
 !
-!            * BOUNDARIES AND WIDTH OF ORIGINAL SECTION.
+!>         Boundaries and width of original section.
 !
              ANPHIL=PHISR(IL,L,ISI)
              ANPHIR=PHIS(IL,L,ISI)+DPHIS(IL,L,ISI)
@@ -436,7 +475,7 @@
            IF ( (IS == (ISEC+1) .OR. IS == 0) &
                                      .AND. PN0(IL,L,ISI) > YTINY ) THEN
 !
-!            * BOUNDARIES AND WIDTH OF ORIGINAL SECTION.
+!>          Boundaries and width of original section.
 !
              ANPHIL=PHIS (IL,L,ISI)
              ANPHIR=PHISR(IL,L,ISI)
@@ -470,14 +509,14 @@
         DO L=1,LEVA
         DO IL=1,ILGA
 !
-!          * CALCULATE CONTRIBUTION IN EACH SECTION FROM THE LEFT-HAND
-!          * SIDE PART OF THE MODIFIED SECTION.
+!>        Calculate contribution in each section from the left-hand
+!>        side part of the modified section.
 !
            IS=I0L(IL,L,ISI)
            IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
                                                                 )  THEN
 !
-!            * BOUNDARIES AND WIDTH OF ORIGINAL SECTION AT T=0.
+!>          Boundaries and width of original section at T=0.
 !
              ANPHIL=PHIS (IL,L,ISI)
              ANPHIR=PHISR(IL,L,ISI)
@@ -498,14 +537,14 @@
                                    ANPHIL,DPHI0)
            ENDIF
 !
-!          * CALCULATE CONTRIBUTION IN EACH SECTION FROM THE RIGHT-HAND
-!          * SIDE PART OF THE MODIFIED SECTION.
+!>        Calculate contribution in each section from the right-hand
+!>        side part of the modified section.
 !
            IS=I0R(IL,L,ISI)
            IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
              .AND. I0L(IL,L,ISI) /= IS                          )  THEN
 !
-!            * BOUNDARIES AND WIDTH OF ORIGINAL SECTION AT T=0.
+!>          Boundaries and width of original section at T=0.
 !
              ANPHIL=PHISR(IL,L,ISI)
              ANPHIR=PHIS(IL,L,ISI)+DPHIS(IL,L,ISI)
@@ -530,8 +569,8 @@
         ENDDO
 !
 !-----------------------------------------------------------------------
-!       * RESIDUUM DUE TO PARTICLES GROWING TO SIZES OUTSIDE
-!       * THE SPECTRUM CUTOFF.
+!>      Residuum due to particles growing to sizes outside
+!>      the spectrum cutoff.
 !
         DO ISI=1,ISEC
         DO L=1,LEVA
@@ -540,7 +579,7 @@
            IF ( (IS == (ISEC+1) .OR. IS == 0) &
                                      .AND. PN0(IL,L,ISI) > YTINY ) THEN
 !
-!            * BOUNDARIES AND WIDTH OF ORIGINAL SECTION.
+!>         Boundaries and width of original section.
 !
              ANPHIL=PHISR(IL,L,ISI)
              ANPHIR=PHIS(IL,L,ISI)+DPHIS(IL,L,ISI)
@@ -564,7 +603,7 @@
            IF ( (IS == (ISEC+1) .OR. IS == 0) &
                                      .AND. PN0(IL,L,ISI) > YTINY ) THEN
 !
-!            * BOUNDARIES AND WIDTH OF ORIGINAL SECTION.
+!>          Boundaries and width of original section.
 !
              ANPHIL=PHIS (IL,L,ISI)
              ANPHIR=PHISR(IL,L,ISI)
