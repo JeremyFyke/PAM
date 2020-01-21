@@ -1,10 +1,11 @@
 !>    \file
 !>
-!>    \brief Calculates sea salt concentrations in the first model layer
+!>    \brief Purpose: Calculates sea salt concentrations in the first model layer
 !>    
 !>    \authors 
 !>    M. Lazare, K. von Salzen, and X.Y. Ma
 !
+!-----------------------------------------------------------------------
       SUBROUTINE SSFCC (PN0,PHI0,PSI,ZSPD,FWAT,ILGA,ISEC)
 !-----------------------------------------------------------------------
 !     HISTORY:
@@ -16,7 +17,6 @@
 !     * NOV 14/2013 - M.LAZARE.     TUNESS CHANGED TO VALUE OF 6.
 !     * JUN 14/2007 - K.VONSALZEN   REVISED FOR NEW PLA FRAMEWORK.
 !     * APR 19/2005 - X.Y. MA       NEW
-!
 !-----------------------------------------------------------------------
 !
       USE SDPARM
