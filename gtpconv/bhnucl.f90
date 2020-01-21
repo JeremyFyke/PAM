@@ -1,6 +1,6 @@
 !>    \file
 !>
-!>    \brief Calculation of coefficients for nucleation rate using Kulmala's 
+!>    \brief Purpose: Calculation of coefficients for nucleation rate using Kulmala's 
 !>           parameterization
 !>
 !>    \details
@@ -16,21 +16,10 @@
 !      
       SUBROUTINE BHNUCL(SXP,ANUCL,T,RH,PMASS,YSCALE,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CALCULATION OF COEFFICIENTS FOR NUCLEATION RATE ANUCL*C**SXP
-!     ACCORDING TO VON SALZEN ET AL. (2000) USING THE PARAMETERIZATION
-!     OF KULMALA ET AL. (1998). IT IS ASSUMED THAT SUFFICIENT AMMONIA
-!     IS AVAILABLE TO FORM (NH4)2S04 PARTICLES ONCE THE PARTICLES
-!     ARE PRODUCED BY NUCLEATION. ALTHOUGH THE PATRICLES INTIALLY
-!     CONTAIN WATER THEY ARE INJECTED AS DRY PARTICLES AT THE LOWER
-!     BOUNDARY OF THE SIZE SPECTRUM.
-!
 !     HISTORY:
 !     --------
 !     * APR 17/2015 - K.VONSALZEN   CHANGES TO SUPPORT SINGLE PRECISION
 !     * DEC 11/2005 - K.VONSALZEN   NEW.
-!
 !-----------------------------------------------------------------------
 !
       USE SDPARM
