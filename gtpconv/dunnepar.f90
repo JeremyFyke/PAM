@@ -1,12 +1,14 @@
 !>    \file       
 !>
-!>    \brief Dunne's parameterization of nucleation
+!>    \brief Purpose: Dunne's parameterization of nucleation
 !>
 !>    \author K. von Salzen
-!
+!>
+!-----------------------------------------------------------------------
       SUBROUTINE DUNNEPAR(SCLNCL,ADU,CNH3N,CNH3CH,RKBN,RKBCH,RKTN,RKTCH, &
                           DUALFA,PRION,TA,RH,RHOA,H2SO4,NH3,YSCALE, &
                           YM3TOCM3,YSDUNNE,ILGA,LEVA)
+!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDPHYS
