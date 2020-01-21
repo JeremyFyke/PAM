@@ -1,3 +1,88 @@
+!>    \file 
+!>
+!>    \brief  purpose: Gas-to-particle converstion for secondary organic aerosol. 
+!>
+!>    \note
+!>    It is critical that the dry particle densities (PEDDN,
+!>    PIDDN) and mass fractions for internally mixed aerosol (PIFRC)
+!>    are consistent with the aerosol mass (PEMAS, PIMAS) and number
+!>    (PENUM, PINUM) concentrations. Make sure these are calculated 
+!>    before this subroutine.
+!>
+!>    \author
+!>    K. von Salzen 
+!>
+!>    \details PRIMARY INPUT/OUTPUT VARIABLES (ARGUMENT LIST):
+!>    |In/Out | Name   | Details                                                  |
+!>    |:------|:-------|:---------------------------------------------------------|
+!>    | O     | DGDT   |  GAS-PHASE SULPHURIC ACID (H2SO4) TENDENCY (KG/KG/SEC)|
+!>    | O     | DECND  |  (NH4)2SO4 CONDENSATION RATE (KG/KG/SEC), EXT. MIXTURE|
+!>    | O     | DERSM  |  MASS RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH CALCULATIONS (KG/KG), EXT. MIXTURE|
+!>    | O     | DERSN  |  NUMBER RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH CALCULATIONS (KG/KG), EXT. MIXTURE|
+!>    | O     | DICND  |  (NH4)2SO4 CONDENSATION RATE (KG/KG/SEC), INT. MIXTURE|
+!>    | O     | DINNCL |  (NH4)2SO4 NUMBER NUCLEATION RATE (1/KG/SEC), INT. MIXTURE|
+!>    | O     | DIRSMN |  MASS RESIDUUM FOR NON-(NH4)2SO4 AEROSOL SPECIES FROM NUM. TRUNCATION IN GROWTH CALCULATIONS (KG/KG), INT. MIXTURE|
+!>    | O     | DIRSN  |  NUMBER RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH CALCULATIONS (KG/KG), INT. MIXTURE|
+!>    | I     | DT     |  TIME STEP (SEC)|
+!>    | I     | H2SO4I |  INITIAL H2SO4 MIXING RATIO (KG/KG)|
+!>    | O     | IERR   |  WARNING CODE INDEX|
+!>    | I     | ILGA   |  NUMBER OF GRID POINTS IN HORIZONTAL DIRECTION|
+!>    | I     | LEVA   |  NUMBER OF GRID POINTA IN VERTICAL DIRECTION|
+!>    | I     | PEDDN  |  DENSITY OF DRY AEROSOL PARTICLE (KG/M3), EXT. MIXTURE|
+!>    | O     | PEDMDT |  MASS TENDENCY (KG/KG/SEC), EXT. MIXTURE|
+!>    | O     | PEDNDT |  NUMBER TENDENCY (1/KG/SEC), EXT. MIXTURE|
+!>    | I     | PEMAS  |  AEROSOL MASS CONCENTRATION (KG/KG), EXT. MIXTURE|
+!>    | I     | PEN0   |  1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), EXT. MIXTURE|
+!>    | I     | PENUM  |  AEROSOL NUMBER CONCENTRATION (1/KG), EXT. MIXTURE|
+!>    | I     | PEPHI0 |  3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), EXT. MIXTURE|
+!>    | I     | PEPSI  |  2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), EXT. MIXTURE|
+!>    | I     | PEWETRC|  TOTAL/WET PARICLE RADIUS (M), EXT. MIXTURE|
+!>    | I     | PIDDN  |  DENSITY OF DRY AEROSOL PARTICLE (KG/M3), INT. MIXTURE|
+!>    | O     | PIDFDT |  AEROSOL SPECIES MASS FRACTION TENDENCY (1/SEC), INT. MIXTURE|
+!>    | O     | PIDMDT |  MASS TENDENCY (KG/KG/SEC), INT. MIXTURE|
+!>    | O     | PIDNDT |  NUMBER TENDENCY (1/KG/SEC), INT. MIXTURE|
+!>    | I     | PIFRC  |  AEROSOL SPECIES MASS FRACTION|
+!>    | I     | PIMAS  |  AEROSOL MASS CONCENTRATION (KG/KG), INT. MIXTURE|
+!>    | I     | PIN0   |  1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), INT. MIXTURE|
+!>    | I     | PINUM  |  AEROSOL NUMBER CONCENTRATION (1/KG), INT. MIXTURE|
+!>    | I     | PIPHI0 |  3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), INT. MIXTURE|
+!>    | I     | PIPSI  |  2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), INT. MIXTURE|
+!>    | I     | PIWETRC|  TOTAL/WET PARICLE RADIUS (M), INT. MIXTURE|
+!>    | I     | RHOA   |  AIR DENSITY (KG/M3)|
+!>    | I     | SGPR   |  GAS-PHASE PRODUCTION RATE OF H2SO4 (KG/KG/SEC)|
+!>    | I     | SOAPI  |  INITIAL SOA PRECURSOR MIXING RATIO (KG/KG)|
+!>    | I     | T      |  AIR TEMPERATURE (K)|
+!>
+!>    SECONDARY INPUT/OUTPUT VARIABLES (VIA MODULES AND COMMON BLOCKS):
+!>    |In/Out | Name                  | Details                                                  |
+!>    |:------|:----------------------|:---------------------------------------------------------|
+!>    | I     | AEXTF%TP(:)%DRYRC(:)  | DRY PARTICLE RADIUS IN SECTION CENTRE (M), EXT. MIXTURE|
+!>    | I     | AEXTF%TP(:)%DRYR(:)%VL| LOWER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT. MIXTURE|
+!>    | I     | AEXTF%TP(:)%DRYR(:)%VR| UPPER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT. MIXTURE|
+!>    | I     | AINTF%DRYRC(:)        | DRY PARTICLE RADIUS IN SECTION CENTRE (M), INT. MIXTURE|
+!>    | I     | AINTF%DRYR(:)%VL      | LOWER DRY PARTICLE RADIUS FOR EACH SECTION (M), INT. MIXTURE|
+!>    | I     | AINTF%DRYR(:)%VR      | UPPER DRY PARTICLE RADIUS FOR EACH SECTION (M), INT. MIXTURE|
+!>    | I     | IEXOC                 | AEROSOL TRACER INDEX FOR ORGANIC CARBON, EXT. MIXTURE|
+!>    | I     | IINOC                 | AEROSOL TRACER INDEX FOR ORGANIC CARBON, INT. MIXTURE|
+!>    | I     | ISAEXT                | NUMBER OF AEROSOL TRACERS, EXT. MIXTURE|
+!>    | I     | ISAINT                | NUMBER OF AEROSOL TRACERS, INT. MIXTURE|
+!>    | I     | ISEXTOC               | NUMBER OF SECTIONS FOR OC, EXT. MIXTURE|
+!>    | I     | ISINTOC               | NUMBER OF SECTIONS FOR OC, INT. MIXTURE|
+!>    | I     | IOCS                  | NUMBER OF NON-OC AEROSOL SPECIES, INT. MIXTURE|
+!>    | I     | KEXTOC                | SPECIES INDEX FOR OC, EXT. MIXTURE|
+!>    | I     | KINT                  | NUMBER OF INTERNALLY MIXED AEROSOL TYPES, INT. MIXTURE|
+!>    | I     | KINTOC                | SPECIES INDEX FOR OC, INT. MIXTURE|
+!>    | I     | PEDPHIS               | SECTION WIDTH, EXT. MIXTURE|
+!>    | I     | PEPHISS               | LOWER DRY PARTICLE SIZE (=LOG(R/R0)), EXT. MIXTURE|
+!>    | I     | PIDPHIS               | SECTION WIDTH, INT. MIXTURE|
+!>    | I     | PIPHISS               | LOWER DRY PARTICLE SIZE (=LOG(R/R0)), INT. MIXTURE|
+!>    | I     | YLARGE                | LARGE NUMBER|
+!>    | I     | YSEC                  | SECURITY PARAMETER FOR ADJUSTMENT OF TIMESTEP|
+!>    | I     | YSMALL                | SMALL NUMBER|
+!>    | I     | YTINY                 | SMALLEST VALID NUMBER|
+!
+!-----------------------------------------------------------------------
+!
       SUBROUTINE GTSOA (DGDT,PEDNDT,PEDMDT,PIDNDT,PIDMDT,PIDFDT, &
                         PEDDN,PEMAS,PEN0,PENUM,PEPHI0,PEPSI,PEWETRC, &
                         PIFRC,PIDDN,PIMAS,PIN0,PINUM,PIPHI0,PIPSI, &
@@ -5,134 +90,76 @@
                         DERSN,DERSM,DIRSN,DIRSMN,DIRSMS,DECND, &
                         DICND,IERR)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     GAS-TO-PARTICLE CONVERSTION FOR SECONDARY ORGANIC AEROSOL.
-!
-!     NOTE: IT IS CRITICAL THAT THE DRY PARTICLE DENSITIES (PEDDN,
-!     PIDDN) AND MASS FRACTIONS FOR INTERNALLY MIXED AEROSOL (PIFRC)
-!     ARE CONSISTENT WITH THE AEROSOL MASS (PEMAS, PIMAS) AND NUMBER
-!     (PENUM, PINUM) CONCENTRATIONS. MAKE SURE THESE ARE CALCULATED
-!     BEFORE THIS SUBROUTINE.
-!
 !     HISTORY:
 !     --------
 !     * DEC  6/2017 - K.VONSALZEN   CORRECTION OF GROWTH TERM CALCULATION
 !     * APR 17/2015 - K.VONSALZEN   CHANGES TO SUPPORT SINGLE PRECISION
 !     * FEB 19/2010 - K.VONSALZEN   CORRECT PIDFDT
 !     * MAR 16/2009 - K.VONSALZEN   NEW, BASED ON GTPCNV.
-!
-!     ************************ INDEX OF VARIABLES **********************
-!
-!     PRIMARY INPUT/OUTPUT VARIABLES (ARGUMENT LIST):
-!
-! O   DGDT     GAS-PHASE SOA PRECURSOR TENDENCY (KG/KG/SEC)
-! O   DECND    SOA PRECURSOR CONDENSATION RATE (KG/KG/SEC), EXT. MIXTURE
-! O   DERSM    MASS RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH
-!              CALCULATIONS (KG/KG), EXT. MIXTURE
-! O   DERSN    NUMBER RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH
-!              CALCULATIONS (KG/KG), EXT. MIXTURE
-! O   DICND    SOA PRECURSOR CONDENSATION RATE (KG/KG/SEC), INT. MIXTURE
-! O   DIRSMN   MASS RESIDUUM FOR NON-SOA SPECIES FROM NUM.
-!              TRUNCATION IN GROWTH CALCULATIONS (KG/KG), INT. MIXTURE
-! O   DIRSMS   MASS RESIDUUM FOR SOA FROM NUM. TRUNCATION
-!              IN GROWTH CALCULATIONS (KG/KG), INT. MIXTURE
-! O   DIRSN    NUMBER RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH
-!              CALCULATIONS (KG/KG), INT. MIXTURE
-! I   DT       TIME STEP (SEC)
-! O   IERR     WARNING CODE INDEX
-! I   ILGA     NUMBER OF GRID POINTS IN HORIZONTAL DIRECTION
-! I   LEVA     NUMBER OF GRID POINTA IN VERTICAL DIRECTION
-! I   PEDDN    DENSITY OF DRY AEROSOL PARTICLE (KG/M3), EXT. MIXTURE
-! O   PEDMDT   MASS TENDENCY (KG/KG/SEC), EXT. MIXTURE
-! O   PEDNDT   NUMBER TENDENCY (1/KG/SEC), EXT. MIXTURE
-! I   PEMAS    AEROSOL MASS CONCENTRATION (KG/KG), EXT. MIXTURE
-! I   PEN0     1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), EXT.
-!              MIXTURE
-! I   PENUM    AEROSOL NUMBER CONCENTRATION (1/KG), EXT. MIXTURE
-! I   PEPHI0   3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), EXT.
-!              MIXTURE
-! I   PEPSI    2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), EXT. MIXTURE
-! I   PEWETRC  TOTAL/WET PARICLE RADIUS (M), EXT. MIXTURE
-! I   PIDDN    DENSITY OF DRY AEROSOL PARTICLE (KG/M3), INT. MIXTURE
-! O   PIDFDT   AEROSOL SPECIES MASS FRACTION TENDENCY (1/SEC), INT.
-!              MIXTURE
-! O   PIDMDT   MASS TENDENCY (KG/KG/SEC), INT. MIXTURE
-! O   PIDNDT   NUMBER TENDENCY (1/KG/SEC), INT. MIXTURE
-! I   PIFRC    AEROSOL SPECIES MASS FRACTION
-! I   PIMAS    AEROSOL MASS CONCENTRATION (KG/KG), INT. MIXTURE
-! I   PIN0     1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), INT.
-!              MIXTURE
-! I   PINUM    AEROSOL NUMBER CONCENTRATION (1/KG), INT. MIXTURE
-! I   PIPHI0   3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), INT.
-!              MIXTURE
-! I   PIPSI    2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), INT. MIXTURE
-! I   PIWETRC  TOTAL/WET PARICLE RADIUS (M), INT. MIXTURE
-! I   RHOA     AIR DENSITY (KG/M3)
-! I   SGPR     GAS-PHASE PRODUCTION RATE OF SOA PRECURSORS (KG/KG/SEC)
-! I   SOAPI    INITIAL SOA PRECURSOR MIXING RATIO (KG/KG)
-! I   T        AIR TEMPERATURE (K)
-!
-!     SECONDARY INPUT/OUTPUT VARIABLES (VIA MODULES AND COMMON BLOCKS):
-!
-! I   AEXTF%TP(:)%DRYRC(:)
-!              DRY PARTICLE RADIUS IN SECTION CENTRE (M), EXT. MIXTURE
-! I   AEXTF%TP(:)%DRYR(:)%VL
-!              LOWER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT.
-!              MIXTURE
-! I   AEXTF%TP(:)%DRYR(:)%VR
-!              UPPER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT.
-!              MIXTURE
-! I   AINTF%DRYRC(:)
-!              DRY PARTICLE RADIUS IN SECTION CENTRE (M), INT. MIXTURE
-! I   AINTF%DRYR(:)%VL
-!              LOWER DRY PARTICLE RADIUS FOR EACH SECTION (M), INT.
-!              MIXTURE
-! I   AINTF%DRYR(:)%VR
-!              UPPER DRY PARTICLE RADIUS FOR EACH SECTION (M), INT.
-!              MIXTURE
-! I   IEXOC    AEROSOL TRACER INDEX FOR ORGANIC CARBON, EXT. MIXTURE
-! I   IINOC    AEROSOL TRACER INDEX FOR ORGANIC CARBON, INT. MIXTURE
-! I   ISAEXT   NUMBER OF AEROSOL TRACERS, EXT. MIXTURE
-! I   ISAINT   NUMBER OF AEROSOL TRACERS, INT. MIXTURE
-! I   ISEXTOC  NUMBER OF SECTIONS FOR OC, EXT. MIXTURE
-! I   ISINTOC  NUMBER OF SECTIONS FOR OC, INT. MIXTURE
-! I   IOCS     NUMBER OF NON-OC AEROSOL SPECIES, INT. MIXTURE
-! I   KEXTOC   SPECIES INDEX FOR OC, EXT. MIXTURE
-! I   KINT     NUMBER OF INTERNALLY MIXED AEROSOL TYPES, INT. MIXTURE
-! I   KINTOC   SPECIES INDEX FOR OC, INT. MIXTURE
-! I   PEDPHIS  SECTION WIDTH, EXT. MIXTURE
-! I   PEPHISS  LOWER DRY PARTICLE SIZE (=LOG(R/R0)), EXT. MIXTURE
-! I   PIDPHIS  SECTION WIDTH, INT. MIXTURE
-! I   PIPHISS  LOWER DRY PARTICLE SIZE (=LOG(R/R0)), INT. MIXTURE
-! I   YLARGE   LARGE NUMBER
-! I   YSEC     SECURITY PARAMETER FOR ADJUSTMENT OF TIMESTEP
-! I   YSMALL   SMALL NUMBER
-! I   YTINY    SMALLEST VALID NUMBER
-!
 !-----------------------------------------------------------------------
 !
       USE SDPARM
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DGDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT,PEDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT,PIDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DERSN,DERSM,DECND
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DIRSMN,DIRSN,DIRSMS, &
-                                                 DICND
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SGPR,T,RHOA,SOAPI
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DGDT !< Gas-phase sulphuric acid (H2SO4) tendency \f$[kg/kg/sec]\f$ 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT !< Number tendency \f$[1/kg/sec]\f$, ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDMDT !< mass tendency \f$[kg/kg/sec]\f$, ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT !< Number tendency \f$[1/kg/sec]\f$, int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDMDT !< Mass tendency \f$[kg/kg/sec]\f$, int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT !< Aerosol species mass fraction tendency
+                                                                    !< \f$[1/sec]\f$, int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DERSN  !< Number residuum from numerical truncation in growth 
+                                                        !< calculations \f$[kg/kg]\f$, ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DERSM  !< Mass residuum from numerical truncation in growth 
+                                                        !< calculations \f$[kg/kg]\f$ ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DECND  !< (NH4)2SO4 condensation rate \f$[kg/kg/sec]\f$ ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DIRSMN !< Mass residuum for non-(NH4)2SO4 aerosol species from num. 
+                                                        !< truncation in growth calculations \f$[kg/kg]\f$ int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DIRSN  !< Number residuum from numerical truncation in growth 
+                                                        !< calculations \f$[kg/kg]\f$ int. mixture 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DIRSMS !< Mass residuum for (NH4)2SO4 aerosol from num. truncationin 
+                                                        !< growth calculations \f$[kg/kg]\f$ int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DICND  !< (NH4)2SO4 condensation rate \f$[kg/kg/sec]\f$ int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SGPR    !< Gas-phase production rate of H2SO4 \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: T       !< Air temperature \f$ [K]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA    !< Air density \f$[kg/m3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SOAPI   !< Initial SOA precursor mixing ratio \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDDN !< (Dry) density for externally mixed aerosol particles 
+                                                             !< \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS !< Aerosol (dry) mass concentration for externally mixed
+                                                             !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0  !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, 
+                                                             !< amplitude) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM !< Aerosol number concentration for externally mixed
+                                                             !< aerosol \f$[1/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHI0!< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,
+                                                             !< width), ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, 
+                                                             !< mode size) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEWETRC !< Total/wet paricle radius \f$[m]\f$, ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDDN !< (Dry) density for internally mixed aerosol particles
+                                                             !< \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed
+                                                             !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0  !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,
+                                                             !< amplitude) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed
+                                                             !< aerosol \f$[1/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0!< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,
+                                                             !< width), int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$,
+                                                             !< mode size) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIWETRC !< Total/wet paricle radius \f$[m\f$, int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type
+                                                                  !< for internally mixed aerosol
+      INTEGER, INTENT(OUT) :: IERR !< Warning code index
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
 !
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                            PEDDN,PEMAS,PEN0,PENUM,PEPHI0,PEPSI,PEWETRC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                            PIDDN,PIMAS,PIN0,PINUM,PIPHI0,PIPSI,PIWETRC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-      INTEGER, INTENT(OUT) :: IERR
-      INTEGER, INTENT(IN) :: ILGA,LEVA
+!     INTERNAL WORK VARIABLES
+!
       REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: TIMN,TIFRCN
       REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: TECNDGP,TECT1,TECT2
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
@@ -187,6 +214,8 @@
                                     TICORFS,TIDRYR,TIDRYRC
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: TEI0L,TEI0R
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: TII0L,TII0R
+      REAL :: CFM, CFN, CORFM, DT, TECORFM, TICORFM, TERM5, WRAT
+      INTEGER :: INDS, IL, IS, IT,  L
 !
 !     * NUMERICAL CONSTANTS.
 !
@@ -347,7 +376,7 @@
       ALLOCATE(DBL1   (ILGA,LEVA))
       ALLOCATE(DBL2   (ILGA,LEVA))
 !
-!     * INITIALIZATION.
+!>    Initialization.
 !
       IF ( ISAEXT > 0 ) THEN
         PEDNDT=0.
@@ -359,8 +388,8 @@
         PIDFDT=0.
       ENDIF
 !
-!     * TEMPORARY AEROSOL FIELDS FOR OC AEROSOL FOR DRY
-!     * AND WET PARTICLE SIZES FOR EXTERNALLY MIXED AEROSOL TYPE.
+!>    Temporary aerosol fields for OC aerosol for dry
+!>    and wet particle sizes for externally mixed aerosol type.
 !
       IF ( KEXTOC > 0 ) THEN
         DO IS=1,ISEXTOC
@@ -381,8 +410,8 @@
         TEDRYRT(:,:,ISEXTOC+1)=TEDRYR(ISEXTOC+1)
       ENDIF
 !
-!     * TEMPORARY AEROSOL FIELDS FOR OC AEROSOL FOR DRY
-!     * AND WET PARTICLE SIZES FOR INTERNALLY MIXED AEROSOL TYPE.
+!>    Temporary aerosol fields for OC aerosol for dry
+!>    and wet particle sizes for internally mixed aerosol type.
 !
       IF ( KINTOC > 0 ) THEN
         DO IS=1,ISINTOC
@@ -412,9 +441,9 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * DIFFUSIVITY OF SOA PRECURSORS, MEAN FREE PATH, AND RATE
-!     * COEFFICIENTS FOR CONDENSATION OF SOA PRECURSORS ONTO PRE-
-!     * EXISTING AEROSOL (CNDGP, IN 1/S).
+!>    Diffusivity of SOA precursors, mean free path, and rate
+!>    coefficients for condensation of SOA precursors onto pre-
+!>    existing aerosol (CNDGP, in 1/s).
 !
       TERM1=SQRT(T)
       TERM1=TERM1*T
@@ -438,8 +467,8 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * PARAMETERS FOR TIME-EVOLUTION OF SOA PRECURSOR CONCENTRATIONS
-!     * TO EQUILIBRIUM SOLUTION (CTMP).
+!>    Parameters for time-evolution of SOA precursor concentrations
+!>    to equilibrium solution (CTMP).
 !
       CTMP=SGPR/MAX(ACND,YTINY)
       PLAM=ACND
@@ -447,7 +476,7 @@
       DBL2=EXP(DBL1)
       EXPT=DBL2
 !
-!     * TIME-INTEGRATED SOA PRECURSOR CONCENTRATION (SADT).
+!>    Time-integrated soa precursor concentration (SADT).
 !
       PERTC=SOAPI-CTMP
       TERM2=PERTC*(EXPT-1.)
@@ -461,8 +490,8 @@
       ENDWHERE
       SADT=MAX(SADT,0.)
 !
-!     * GROWTH FACTOR FROM TIME-INTEGRATION OF R*DR/DT. UNITS: M**2.
-!     * YSEC IS THE THRESHOLD FOR THE ADJUSTMENT TO TIME STEP.
+!>    Growth factor from time-integration of r*dr/dt. units: \f$m^2\f$.
+!>    YSEC is the threshold for the adjustment to time step.
 !
       TECORFM=1./YSEC
       TECORFA=1./YSEC
@@ -506,9 +535,9 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * IF NECESSARY, ADJUST TIME STEP TO LIMIT AEROSOL GROWTH
-!     * IF GROWTH RATE EXCEEDS CRITICAL THRSHOLD FOR TREATMENT
-!     * OF CONDENSATION IN SUBROUTINE PGRWTH.
+!>    If necessary, adjust time step to limit aerosol growth
+!>    if growth rate exceeds critical thrshold for treatment
+!>    of condensation in subroutine PGRWTH.
 !
       DTC=DT
       CORFM=MIN(TECORFM,TICORFM)
@@ -530,7 +559,7 @@
           ENDDO
         ENDIF
 !
-!       * ITERATE TO OBTAIN REDUCED TIME STEP.
+!>      Iterate to obtain reduced time step.
 !
         TERMX=CTMP+PERTC*EXPT
         WHERE ( TERMX < YTINY .AND. CORFA < 1. ) DTC=0.
@@ -567,7 +596,7 @@
       IF ( MINVAL(DTC) < DT ) IERR=-3
 !
 !-----------------------------------------------------------------------
-!     * CHANGE IN SOA PRECURSOR CONCENTRATION FROM CONDENSATION.
+!>    Change in SOA precursor concentration from condensation.
 !
       IF ( ISEXTOC > 0 ) THEN
         DO IS=1,ISEXTOC
@@ -580,7 +609,7 @@
         ENDDO
       ENDIF
 !
-!     * DIAGNOSE CONDENSATION RATES.
+!>    Diagnose condensation rates.
 !
       DECND=0.
       DICND=0.
@@ -596,9 +625,9 @@
         DICND=DICND-TERMX/DT
       ENDIF
 !
-!     * ADJUST CONDENSATION RATES TO MAKE SURE THAT TRUNCATION ERRORS
-!     * IN CALCULATIONS OF CONDENSATION RATES DO NOT LEAD TO ANY
-!     * NEGATIVE SOA PRECURSOR CONCENTRATIONS.
+!>    Adjust condensation rates to make sure that truncation errors
+!>    in calculations of condensation rates do not lead to any
+!>    negative SOA precursor concentrations.
 !
       CNDMX=-SOAPI-SGPR*DT
       TERMX=1.
@@ -622,10 +651,10 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * PARTICLE GROWTH DUE TO CONDENSATION/EVAPORATION. THE FOLLOWING
-!     * CALCULATIONS PROVIDE THE UPDATED SIZE DISTRIBUTIONS FOR
-!     * PARTICLE NUMBER,OC AEROSOL MASS, AND MASS OF OTHER AEROSOL
-!     * SPECIES AFTER THE CONDENSATION STEP.
+!>    Particle growth due to condensation/evaporation. The following
+!>    calculations provide the updated size distributions for
+!>    particle number,oc aerosol mass, and mass of other aerosol
+!>    species after the condensation step.
 !
       DERSN=0.
       DERSM=0.
@@ -673,11 +702,11 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * NUMBER AND MASS FIXERS. THIS CORRECTS FOR ANY TRUNCATION
-!     * ERRORS THAT MAY HAVE OCCURRED PREVIOUSLY. THE APPROACH IS
-!     * TO SCALE THE TOTAL NUMBER AND MASS CONCENTRATIONS SO THAT THE
-!     * FINAL TOTAL MASS WILL BE CONSISTENT WITH THE CORRESPONDING
-!     * PHYSICO-CHEMICAL PRODUCTION AND LOSS RATES.
+!>    Number and mass fixers. This corrects for any truncation
+!>    errors that may have occurred previously. The approach is
+!>    to scale the total number and mass concentrations so that the
+!>    final total mass will be consistent with the corresponding
+!>    physico-chemical production and loss rates.
 !
       TERM1=0.
       TERM2=0.
@@ -707,7 +736,7 @@
       DO L=1,LEVA
       DO IL=1,ILGA
 !
-!       * CORRECT AEROSOL NUMBER CONCENTRATION.
+!>      Correct aerosol number concentration.
 !
         IF ( 2+ABS(EXPONENT(TERM4(IL,L)) - EXPONENT(TERM2(IL,L))) &
             < MAXEXPONENT(TERM4(IL,L)) .AND. TERM2(IL,L)/=0. ) THEN
@@ -716,7 +745,7 @@
           IF ( ISINTOC > 0 ) TINT(IL,L,:)=TINT(IL,L,:)*CFN
         ENDIF
 !
-!       * CORRECT SOA CONCENTRATION.
+!>      Correct soa concentration.
 !
         TERM5=TERM3(IL,L)-CNDM(IL,L)
         IF ( 2+ABS(EXPONENT(TERM5) - EXPONENT(TERM1(IL,L))) &
@@ -728,7 +757,7 @@
       ENDDO
       ENDDO
 !
-!     * CORRECT NON-SOA MASS CONCENTRATION.
+!>    Correct non-soa mass concentration.
 !
       IF ( ISINTOC > 0 ) THEN
         DO IT=1,IOCS
@@ -745,7 +774,7 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * TOTAL AEROSOL MASS FOR INTERNALLY MIXED AEROSOL SPECIES.
+!>    Total aerosol mass for internally mixed aerosol species.
 !
       IF ( KINTOC > 0 ) THEN
         TIMT=TIMST
@@ -755,12 +784,12 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * SOA PRECURSOR TENDENCY.
+!>    SOA precursor tendency.
 !
       DGDT=(SGPR*DT+CNDM)/DT
 !
 !-----------------------------------------------------------------------
-!     * TRACER TENDENCIES.
+!>    Tracer tendencies.
 !
       IF ( KEXTOC > 0 ) THEN
         DO IS=1,ISEXTOC
@@ -789,8 +818,8 @@
         ENDDO
       ENDIF
 !
-!     * RESET TENDENCIES IN CASE NO CONDENSATION OCCURS TO ACCOUNT
-!     * FOR NUMERICAL TRUNCATION ERRORS.
+!>    Reset tendencies in case no condensation occurs to account
+!>    for numerical truncation errors.
 !
       IF ( ISEXTOC > 0 ) THEN
         DO L=1,LEVA
