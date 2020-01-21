@@ -1,6 +1,6 @@
 !>    \file
 !>
-!>    \brief Dunne's parameterization of nucleation.
+!>    \brief Purpose: Dunne's parameterization of nucleation.
 !>
 !>    \details
 !>    It is assumed that sufficient ammonia
@@ -11,7 +11,8 @@
 !>    
 !>    \author
 !>    K. von Salzen
-!
+!>
+!-----------------------------------------------------------------------
       SUBROUTINE DUNUCL(GNUCL,H2SO4,SXP,ADU,CNH3N,CNH3CH,RKBN,RKBCH,RKTN, &
                         RKTCH,DUALFA,PRION,SCLNCL,ACND,DFSO4,TICGR1,TICGR2, &
                         TIDRYR,YSCALE,YM3TOCM3,YSDUNNE,PDIAM,PMASS,DT, &
