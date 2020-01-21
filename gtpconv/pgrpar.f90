@@ -40,7 +40,7 @@
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC+1) :: DRYR !< Dry particle radius \f$[m]\f$ 
       INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
       INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      INTEGER, INTENT(IN) :: ISEC !< Number of size sections for each type of aerosol
+      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers 
       INTEGER, INTENT(IN) :: IMODC!< Growth model index
       REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP0L 
       REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DP1L
@@ -72,8 +72,8 @@
       REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DM1S
       REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DM2S
       REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: DM3S
-      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: I0L
-      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: I0R
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: I0L !< Left-hand side part of the modified section
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: I0R !< Right-hand side part of the modified section
 !
 !     INTERNAL WORK VARIABLES
 !
