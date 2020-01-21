@@ -1,9 +1,10 @@
 !>    \file 
 !>
-!>    \brief Sea salt generation
+!>    \brief Purpose: Sea salt generation
 !>
 !>    \author K. von Salzen
 !      
+!-----------------------------------------------------------------------
       SUBROUTINE SSGEN (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PEMAS, &
                         PENUM,PIMAS,PINUM,PEDPHI0,PEPHIS0,PIDPHI0, &
                         PIPHIS0,PIFRC,PIDDN,ZSPD,FOCN, &
