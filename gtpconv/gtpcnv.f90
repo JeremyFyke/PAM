@@ -150,7 +150,7 @@
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: T       !< Air temperature \f$ [K]\f$ 
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RH      !< Relative Humidity \f$[dimensionless]\f$
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA    !< Air density \f$[kg/m3]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: H2SO4I  !< Initial H2SO4 mixing ratio \f$[kg/kg\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: H2SO4I  !< Initial H2SO4 mixing ratio \f$[kg/kg]\f$
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: CNH3    !< Gas-phase ammonia (NH3) volume mixing ratio
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: ZCLF    !< Fraction of grid cell in which liquid cloud water occurs
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDDN !< (Dry) density for externally mixed aerosol particles 
