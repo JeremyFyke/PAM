@@ -1,33 +1,50 @@
+!>    \file
+!>
+!>    \brief Purpose: Calculation of coefficients for nucleation rate ANUCL+BNUCL*(C-C0)
+!     using the parameterization of Merikanto in a system comprising
+!     water vapour, sulphuric acid, and ammonia.
+!>
+!>    \note
+!>    It is assumed that
+!>    sufficient ammonia is available to form (NH4)2S04 particles
+!>    once the particles are produced by nucleation. Although the
+!>    patricles intially contain water they are injected as dry
+!>    particles at the lower boundary of the size spectrum. Tabulated
+!>    results are used in order to reduce numerical overheads.
+!>
+!>    \author
+!>    K. von Salzen
+!>
+!-----------------------------------------------------------------------
       SUBROUTINE TBNUCL(ACOEF,BCOEF,CH2SO4,EPSC,T,CNH3I,PMASS, &
                         ILGA,LEVA,IDAI,IDAMI)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CALCULATION OF COEFFICIENTS FOR NUCLEATION RATE ANUCL+BNUCL*(C-C0)
-!     USING THE PARAMETERIZATION OF MERIKANTO IN A SYSTEM COMPRISING
-!     WATER VAPOUR, SULPHURIC ACID, AND AMMONIA. IT IS ASSUMED THAT
-!     SUFFICIENT AMMONIA IS AVAILABLE TO FORM (NH4)2S04 PARTICLES
-!     ONCE THE PARTICLES ARE PRODUCED BY NUCLEATION. ALTHOUGH THE
-!     PATRICLES INTIALLY CONTAIN WATER THEY ARE INJECTED AS DRY
-!     PARTICLES AT THE LOWER BOUNDARY OF THE SIZE SPECTRUM. TABULATED
-!     RESULTS ARE USED IN ORDER TO REDUCE NUMERICAL OVERHEADS.
-!
 !     HISTORY:
 !     --------
 !     * APR 17/2015 - K.VONSALZEN   CHANGES TO SUPPORT SINGLE PRECISION
 !     * JUL 07/2008 - K.VONSALZEN   NEW.
-!
 !-----------------------------------------------------------------------
 !
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,IDAMI) :: ACOEF,BCOEF
-      REAL, INTENT(OUT), DIMENSION(IDAI)  :: CH2SO4,EPSC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: T,CNH3I
-      REAL, INTENT(IN) :: PMASS
-      INTEGER, INTENT(IN) :: ILGA,LEVA,IDAI,IDAMI
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,IDAMI) :: ACOEF !< Coefficient for nucleation rate
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,IDAMI) :: BCOEF !< Coefficient for nucleation rate
+      REAL, INTENT(OUT), DIMENSION(IDAI)  :: CH2SO4 !<  H2SO4 concentrations \f$[nmol/m^3]\f$
+      REAL, INTENT(OUT), DIMENSION(IDAI)  :: EPSC !< SPACING(CH2SO4)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: T !< Air temperature \f$[K]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: CNH3I !< Gas-phase ammonia (NH3) volume mixing ratio
+      REAL, INTENT(IN) :: PMASS !< Particle mass
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: IDAI !<
+      INTEGER, INTENT(IN) :: IDAMI !<
+!
+!     INTERNAL WORK VARIABLES
+!
+      INTEGER :: IL, L
+      REAL :: DIFFT, N
       INTEGER, DIMENSION(ILGA,LEVA) :: ITEMP,INH3
       REAL, DIMENSION(ILGA,LEVA) :: ADIFFT,ADIFFN
 !
@@ -8721,17 +8738,17 @@
       /
 !
 !-----------------------------------------------------------------------
-!     * CHECK FIELD DIMENSIONS.
+!>    Check field dimensions.
 !
       IF ( IDAI/= IDA ) CALL XIT('TBNUCL',-1)
 !
-!     * COPY H2SO4 CONCENTRATIONS (IN NMOL/M3).
+!>    Copy H2SO4 concentrations (in nmol/m3).
 !
       CH2SO4=CSO4
       EPSC=SPACING(CH2SO4)
 !
-!     * FIND DATA THAT CORRESPONDS TO THE APPROPRIATE TEMPERATURE AND
-!     * AMMONIA MIXING RATIO.
+!>    Find data that corresponds to the appropriate temperature and
+!>    ammonia mixing ratio.
 !
       ADIFFT=YLARGE
       DO N=1,IDB
@@ -8758,7 +8775,7 @@
       ENDDO
       ENDDO
 !
-!     * SELECT AND COPY TABULATED COEFFICIENTS.
+!>    Select and copy tabulated coefficients.
 !
       DO L=1,LEVA
       DO IL=1,ILGA
