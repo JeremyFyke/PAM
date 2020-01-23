@@ -1,8 +1,8 @@
 !>    \file
 !>
 !>    \brief Purpose: Calculation of coefficients for nucleation rate ANUCL+BNUCL*(C-C0)
-!     using the parameterization of Merikanto in a system comprising
-!     water vapour, sulphuric acid, and ammonia.
+!>     using the parameterization of Merikanto in a system comprising
+!>     water vapour, sulphuric acid, and ammonia.
 !>
 !>    \note
 !>    It is assumed that
