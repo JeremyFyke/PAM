@@ -15,7 +15,7 @@
                              NHS = 11, NRS = 6, NVS = 3, &
                              IDIM2=NHS*NRS*NVS
 !
-      REAL, DIMENSION(IDIM2,5):: SGT2, SOMGT2
+      REAL, DIMENSION(IDIM2,5) :: SGT2, SOMGT2
       REAL, DIMENSION(IDIM2,6) :: SEXTT2
       REAL, DIMENSION(IDIM2,9) :: SABST2
 !
