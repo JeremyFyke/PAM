@@ -9,11 +9,15 @@
 
 #batch mode output is in ~/listings/
 
-if [ -n "$2" ]; then
-  cd /fs/homeu1/eccc/crd/ccrn_shr/$(whoami)/repos/pam/SCM_PAM/SCM/ 
-fi
 
 test_name=$1
+batch_job=$2
+
+if batch_job=="batch"
+then
+    echo "switching to SCM dir"
+    cd /fs/homeu1/eccc/crd/ccrn_shr/$(whoami)/repos/pam/SCM_PAM/SCM/
+fi
 
 # Copy meteorological input files
 rm -f EMISSIONS
