@@ -1,4 +1,4 @@
-      SUBROUTINE SDCONF(NUCOA)
+      SUBROUTINE SDCONF(NUPAR, NUCOA, MYNODE)
 !-----------------------------------------------------------------------
 !     PURPOSE:
 !     --------
@@ -25,10 +25,9 @@
 !
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 !
-      INTEGER, INTENT(IN) :: NUCOA
+      INTEGER, INTENT(IN) :: NUPAR, NUCOA
 !
-      INTEGER*4 MYNODE
-      COMMON /MPINFO/ MYNODE
+      INTEGER MYNODE
 !
       INTEGER, ALLOCATABLE, DIMENSION(:) :: IOK,IOKI
       INTEGER, PARAMETER :: NTAB=4    ! NUMBER OF TABLES FOR PLA CONVERSIONS
@@ -143,7 +142,7 @@
 !-----------------------------------------------------------------------
 !     * READ AND SAVE PARAMETERS FOR INDIVIDUAL AEROSOL CHEMICAL TYPES.
 !
-      CALL SDREAD
+      CALL SDREAD(NUPAR)
 !
 !-----------------------------------------------------------------------
 !     * DETERMINE NUMBER OF EXTERNALLY MIXED AEROSOL TRACERS.
@@ -556,33 +555,55 @@
 !
 !       * READ FOR COAGULATION COEFFICIENT.
 !
-        READ(NUCOA,'(4(1X,I3))') IDB,IDC,IDA,IDD
-        IF( ALLOCATED(CKER))  DEALLOCATE(CKER)
+        if (NUCOA>0) then
+            READ(NUCOA,'(4(1X,I3))') IDB,IDC,IDA,IDD
+        endif
+
+#ifdef GM_PAM
+        ! Broadcast read variables to all processes
+        call RPN_COMM_bcast(IDB, 1, "MPI_INTEGER", 0, "GRID", istatus)
+        call RPN_COMM_bcast(IDC, 1, "MPI_INTEGER", 0, "GRID", istatus)
+        call RPN_COMM_bcast(IDA, 1, "MPI_INTEGER", 0, "GRID", istatus)
+        call RPN_COMM_bcast(IDD, 1, "MPI_INTEGER", 0, "GRID", istatus)
+#endif
+
+        IF(ALLOCATED(CKER)) DEALLOCATE(CKER)
         ALLOCATE(CKER(IDB,IDC,IDA,IDD))
-        IF( ALLOCATED(CPRE)) DEALLOCATE(CPRE)
+        IF(ALLOCATED(CPRE)) DEALLOCATE(CPRE)
         ALLOCATE(CPRE(IDD))
-        IF( ALLOCATED(CTEM)) DEALLOCATE(CTEM)
+        IF(ALLOCATED(CTEM)) DEALLOCATE(CTEM)
         ALLOCATE(CTEM(IDA))
-        IF( ALLOCATED(CPHI)) DEALLOCATE(CPHI)
+        IF(ALLOCATED(CPHI)) DEALLOCATE(CPHI)
         ALLOCATE(CPHI(IDB))
-        DO I4=1,IDD
-        DO I3=1,IDA
-        DO I2=1,IDC
-        DO I1=1,IDB
-          READ(NUCOA,'(1X,E12.6)') CKER(I1,I2,I3,I4)
-        ENDDO
-        ENDDO
-        ENDDO
-        ENDDO
-        DO I4=1,IDD
-          READ(NUCOA,'(1X,E12.6)') CPRE(I4)
-        ENDDO
-        DO I3=1,IDA
-          READ(NUCOA,'(1X,E12.6)') CTEM(I3)
-        ENDDO
-        DO I1=1,IDB
-          READ(NUCOA,'(1X,E12.6)') CPHI(I1)
-        ENDDO
+        if (NUCOA>0) then
+            DO I4=1,IDD
+              DO I3=1,IDA
+                DO I2=1,IDC
+                  DO I1=1,IDB
+                    READ(NUCOA,'(1X,E14.6)') CKER(I1,I2,I3,I4)
+                  ENDDO
+                ENDDO
+              ENDDO
+            ENDDO
+            DO I4=1,IDD
+              READ(NUCOA,'(1X,E14.6)') CPRE(I4)
+            ENDDO
+            DO I3=1,IDA
+              READ(NUCOA,'(1X,E14.6)') CTEM(I3)
+            ENDDO
+            DO I1=1,IDB
+              READ(NUCOA,'(1X,E14.6)') CPHI(I1)
+            ENDDO
+        endif
+
+#ifdef GM_PAM
+        ! Broadcast read arrays to all processes
+        call RPN_COMM_bcast(CKER, IDB*IDC*IDA*IDD, "MPI_REAL", 0, "GRID", istatus)
+        call RPN_COMM_bcast(CPRE, IDD            , "MPI_REAL", 0, "GRID", istatus)
+        call RPN_COMM_bcast(CTEM, IDA            , "MPI_REAL", 0, "GRID", istatus)
+        call RPN_COMM_bcast(CPHI, IDB            , "MPI_REAL", 0, "GRID", istatus)
+#endif
+
       ELSE
         COAGP%DPSTAR=YNA
         COAGP%ISEC=INA
@@ -593,17 +614,13 @@
 !
       DO KX=1,KEXT
         IF( ALLOCATED(AEXTF%TP(KX)%FLG)) DEALLOCATE(AEXTF%TP(KX)%FLG)
-        ALLOCATE (AEXTF%TP(KX)%FLG  (AEXTF%TP(KX)%ISEC &
-                                                   ,AEXTF%TP(KX)%IDRB))
+        ALLOCATE (AEXTF%TP(KX)%FLG  (AEXTF%TP(KX)%ISEC,AEXTF%TP(KX)%IDRB))
         IF( ALLOCATED(AEXTF%TP(KX)%PSIB)) DEALLOCATE(AEXTF%TP(KX)%PSIB)
-        ALLOCATE (AEXTF%TP(KX)%PSIB (AEXTF%TP(KX)%ISEC &
-                                                   ,AEXTF%TP(KX)%IDRB))
+        ALLOCATE (AEXTF%TP(KX)%PSIB (AEXTF%TP(KX)%ISEC,AEXTF%TP(KX)%IDRB))
         IF( ALLOCATED(AEXTF%TP(KX)%PHIB)) DEALLOCATE(AEXTF%TP(KX)%PHIB)
-        ALLOCATE (AEXTF%TP(KX)%PHIB (AEXTF%TP(KX)%ISEC &
-                                                   ,AEXTF%TP(KX)%IDRB))
+        ALLOCATE (AEXTF%TP(KX)%PHIB (AEXTF%TP(KX)%ISEC,AEXTF%TP(KX)%IDRB))
         IF( ALLOCATED(AEXTF%TP(KX)%DPHIB)) DEALLOCATE(AEXTF%TP(KX)%DPHIB)
-        ALLOCATE (AEXTF%TP(KX)%DPHIB(AEXTF%TP(KX)%ISEC &
-                                                   ,AEXTF%TP(KX)%IDRB))
+        ALLOCATE (AEXTF%TP(KX)%DPHIB(AEXTF%TP(KX)%ISEC,AEXTF%TP(KX)%IDRB))
         DO IS=1,AEXTF%TP(KX)%ISEC
         DO IR=1,AEXTF%TP(KX)%IDRB
           AEXTF%TP(KX)%FLG(IS,IR)     =.FALSE.

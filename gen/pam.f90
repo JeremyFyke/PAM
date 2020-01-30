@@ -68,101 +68,56 @@
       REAL, PARAMETER :: DNREF=50.E+06
       REAL, PARAMETER :: RCREF=0.1E-06
       REAL, PARAMETER :: ZCTHR=0.99
-      INTEGER, PARAMETER :: ICFRQ=12     ! NUMBER OF TIME STEPS BETWEEN CALLS
-                                         ! OF ACTIVATION CODE
+      INTEGER, PARAMETER :: ICFRQ=12            ! NUMBER OF TIME STEPS BETWEEN CALLS OF ACTIVATION CODE
 !
 !     * PAM IN/OUTPUT VARIABLES AND PARAMETERS
 !
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)      :: &
-                                                                 QNCBIO
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD) :: &
-                                                                 QSCBIO
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)      :: &
-                                                                 ONCBIO
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD) :: &
-                                                                 OSCBIO
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)      :: &
-                                                                 PNCBIO
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD) :: &
-                                                                 PSCBIO
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)             :: &
-                                                                 QGCBIO
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)             :: &
-                                                                 QDCBIO
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)             :: &
-                                                                 OGCBIO
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)             :: &
-                                                                 SVCBIO
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT,NRMFLD)        :: &
-                                                                 DECBIO
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)             :: &
-                                                                 DICBIO
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT,NRMFLD)        :: &
-                                                                 RECBIO
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)             :: &
-                                                                 RICBIO
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)      :: QNCBIO
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD) :: QSCBIO
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)      :: ONCBIO
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD) :: OSCBIO
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)      :: PNCBIO
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD) :: PSCBIO
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)             :: QGCBIO
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)             :: QDCBIO
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)             :: OGCBIO
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)             :: SVCBIO
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT,NRMFLD)        :: DECBIO
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)             :: DICBIO
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT,NRMFLD)        :: RECBIO
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)             :: RICBIO
 !
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NTRACT)                :: &
-                                                             TRAC,TRRAT
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT)                  :: &
-                                                          OEDNIO,OERCIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA)                       :: &
-                                            OIDNIO,OIRCIO,SVVBIO,PSVVIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)                :: &
-                                                                 SVMBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT)                :: &
-                                                                 PNVBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)         :: &
-                                                                 PNMBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT)           :: &
-                                                                 PSVBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD)    :: &
-                                                                 PSMBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT)                :: &
-                                                                 QNVBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)         :: &
-                                                                 QNMBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT)           :: &
-                                                                 QSVBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD)    :: &
-                                                                 QSMBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA)                       :: &
-                                                                 QGVBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)                :: &
-                                                                 QGMBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA)                       :: &
-                                                                 QDVBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)                :: &
-                                                                 QDMBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT)                :: &
-                                                                 ONVBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)         :: &
-                                                                 ONMBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT)           :: &
-                                                                 OSVBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD)    :: &
-                                                                 OSMBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA)                       :: &
-                                                                 OGVBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)                :: &
-                                                                 OGMBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT)                  :: &
-                                                          DEVBIO,PDEVIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT,NRMFLD)           :: &
-                                                                 DEMBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA)                       :: &
-                                                          DIVBIO,PDIVIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)                :: &
-                                                                 DIMBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT)                  :: &
-                                                          REVBIO,PREVIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT,NRMFLD)           :: &
-                                                                 REMBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA)                       :: &
-                                                          RIVBIO,PRIVIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)                :: &
-                                                                 RIMBIO
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: SGPR,OGPR
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NTRACT)                :: TRAC,TRRAT
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT)                  :: OEDNIO,OERCIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA)                       :: OIDNIO,OIRCIO,SVVBIO,PSVVIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)                :: SVMBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT)                :: PNVBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)         :: PNMBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT)           :: PSVBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD)    :: PSMBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT)                :: QNVBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)         :: QNMBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT)           :: QSVBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD)    :: QSMBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA)                       :: QGVBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)                :: QGMBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA)                       :: QDVBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)                :: QDMBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT)                :: ONVBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)         :: ONMBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT)           :: OSVBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD)    :: OSMBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA)                       :: OGVBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)                :: OGMBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT)                  :: DEVBIO,PDEVIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT,NRMFLD)           :: DEMBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA)                       :: DIVBIO,PDIVIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)                :: DIMBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT)                  :: REVBIO,PREVIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT,NRMFLD)           :: REMBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA)                       :: RIVBIO,PRIVIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)                :: RIMBIO
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA)                       :: SGPR,OGPR
 !
 !     * PAM INPUT VARIABLES AND PARAMETERS.
 !
@@ -280,8 +235,7 @@
 !
 !     * FOR EXTRA OUTPUT.
 !
-      REAL, DIMENSION(ILGA)                    :: VOAT,VBCT,VAST,VMDT, &
-                                                  VSST
+      REAL, DIMENSION(ILGA)               :: VOAT,VBCT,VAST,VMDT,VSST
 !
 !-----------------------------------------------------------------------
 !     * SWITCHES.
@@ -594,7 +548,7 @@
 !-----------------------------------------------------------------------
 !     * DIAGNOSE CCN AND CDN CONCENTRATIONS.
 !
-      SVB=YNA
+      SVB   =YNA
       OEDNIO=YNA
       OERCIO=YNA
       OIDNIO=YNA
