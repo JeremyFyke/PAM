@@ -38,8 +38,9 @@
       USE SDPARM
       USE DUPARM1
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
+      INTEGER, INTENT(IN) :: ILGA,LEVA,ISVDUST,ISDUST,ISDIAG
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT,PEDMDT
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT,PIDMDT
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT
@@ -75,6 +76,7 @@
                                FALL,FA10,FA2,FA1, &
                                DUWD,DUST,DUTH,USMK
 !
+      INTEGER :: IS,IL
 !-----------------------------------------------------------------------
 !     * ALLOCATION OF WORK ARRAYS.
 !

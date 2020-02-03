@@ -19,6 +19,8 @@
 !
         USE DUPARM1
         USE SDPARM
+
+        IMPLICIT NONE
 !
 !      * INTERNAL WORK FIELDS.
 !
@@ -28,7 +30,7 @@
 !
 !      * AUXILIARY VARIABLES
 !
-        REAL AAA, BB, CCC, DDD, EE, FF
+        REAL BB, CCC, DDD, EE, FF
         REAL RDP, RSIZE(NCLASS), DLASTJ(NCLASS)
         REAL XKU, XK, XL, XM, XN, XNV
         REAL STOTAL,STOTALV,SU,SUV,SU_LOC,SU_LOCV
@@ -68,7 +70,7 @@
 !      ! SCALE THE WIND STRESS THRESHOLD
 !
        DO I=1, NCLASS
-        UTH(I)=UTH(I)*CUSCAL
+           UTH(I)=UTH(I)*CUSCAL
        END DO
 !
 !      ! LOOP OVER SOIL TYPES NS

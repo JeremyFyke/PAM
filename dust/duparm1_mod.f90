@@ -36,13 +36,13 @@
 !       * tuning parameter for pla dust
 !       * (scale factor for wind stress threshold).
 !
-        REAL :: CUSCPLA                                ! SET IN PHYSICS
+        REAL, PARAMETER :: CUSCPLA = 1.45               ! was 0.9 in SCM
 !
 !       * soil particle size parameters (cm) /midified for GCM16 and PLA (0.05~54.83um)
 !
-        REAL, PARAMETER :: DMIN = 0.00001              ! MINIMUM PARTICULES DIAMETER [CM]
-        REAL, PARAMETER :: DMAX = 0.011                ! MAXIMUM PARTICULES DIAMETER [CM]
-        REAL, PARAMETER :: DSTEP = 0.0365              ! DIAMETER INCREMENT [CM]
+        REAL, PARAMETER :: DMIN = 0.00001               ! MINIMUM PARTICULES DIAMETER [CM]
+        REAL, PARAMETER :: DMAX = 0.011                 ! MAXIMUM PARTICULES DIAMETER [CM]
+        REAL, PARAMETER :: DSTEP = 0.0365               ! DIAMETER INCREMENT [CM]
 !
 !       * Reynolds constants and threshold value
 !

@@ -39,17 +39,18 @@
 !
        USE DUPARM1
 !
-       IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+       IMPLICIT NONE
 !
 !      * I/O FIELDS.
 !
+       INTEGER, INTENT(IN) :: ILGA,ISEC,ISVDUST,ISDUST
        REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST*2) :: DIAGMAS,DIAGNUM
        REAL, INTENT(IN),  DIMENSION(ILGA) :: FLND,GT,SMFR,FN, &
                                              ZSPD,USTARD,SUZ0,SLAI, &
                                              SPOT,ST02,ST03,ST04,ST06, &
                                              ST13,ST14,ST15,ST16,ST17
 !
-       REAL, DIMENSION(ILGA,ISEC) :: TDFLX,TDSIZE,TDVAR
+       REAL, DIMENSION(ILGA,ISEC), INTENT(OUT) :: TDFLX,TDSIZE,TDVAR
        REAL, DIMENSION(ILGA) :: TDMASK
 !
        REAL, INTENT(OUT), DIMENSION(ILGA) :: DEFA,DEFC,FALL,FA10,FA2, &
@@ -86,7 +87,7 @@
         REAL FLUX_NUM(ILGA,ISEC)
         INTEGER INB(ISEC),INE(ISEC)
 !
-        REAL AAA, BB, CCC, DDD, EE, FF
+        REAL AAA, BB, CCC, DDD, EE, FF, CD, ST12346
         REAL D1, FEFF
         REAL RDP, DLAST
         REAL USTAR,UTHP(ILGA,NATS)
@@ -94,7 +95,7 @@
         REAL WAA(NATS),WBB(ILGA)
         REAL FDP1, FDP2
 !
-        INTEGER IL,J, KK, NN, I_SOIL
+        INTEGER IS,IL,J,KK,N,NN,I_SOIL,INO,ISF
         INTEGER KKMIN,KKK
         INTEGER DN(ILGA),DK(ILGA,NCLASS)
 !
@@ -516,10 +517,9 @@
          *FLUXDIAM1(IL,DK(IL,N))*SRELV(I_SOIL,KKK)/ &
          ((SU_SRELV(I_SOIL,DK(IL,N))-SU_SRELV(I_SOIL,KKMIN)))
              ELSE
-             FLUXTYP(IL,KKK) = FLUXTYP(IL,KKK)+(1.-SPOT(IL)) &
-         *(ST01(IL)-ST02(IL)-ST03(IL)-ST04(IL)-ST06(IL)) &
-         *FLUXDIAM1(IL,DK(IL,N))*SRELV(I_SOIL,KKK)/ &
-         ((SU_SRELV(I_SOIL,DK(IL,N))-SU_SRELV(I_SOIL,KKMIN)))
+                 FLUXTYP(IL,KKK) = FLUXTYP(IL,KKK) + &
+                     MAX(ST01(IL)-ST02(IL)-ST03(IL)-ST04(IL)-ST06(IL), 0.) * &              ! AR: could be negative, leads to fail in DUSTP: LOG(TDSIZE(IL,IS)/R0)
+                     FLUXDIAM1(IL,DK(IL,N))*SRELV(I_SOIL,KKK)/((SU_SRELV(I_SOIL,DK(IL,N))-SU_SRELV(I_SOIL,KKMIN)))
              ENDIF  ! Asian soil
 !
              I_SOIL=2
@@ -770,8 +770,8 @@
            ENDIF
 !
            IF (KK .GT. (INB(IS)-1)*NBIN .AND. KK .LE. INE(IS)*NBIN) THEN
-            FLUX_NUM(IL,IS) =FLUX_NUM(IL,IS) +FLUXNUM(IL,KK)
-            DRM(IS)=DRM(IS)+FLUXNUM(IL,KK)*DPC(KK)
+            FLUX_NUM(IL,IS) = FLUX_NUM(IL,IS) + FLUXNUM(IL,KK)
+            DRM(IS) = DRM(IS) + FLUXNUM(IL,KK)*DPC(KK)
            ENDIF
           ENDDO  ! KK
         ENDDO    ! IS

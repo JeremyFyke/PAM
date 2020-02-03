@@ -20,24 +20,17 @@
 !
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                                   PENUM,PEMAS
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PINUM,PIMAS
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                                   PEN0,PEPHI0,PEPSI
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PIN0,PIPHI0,PIPSI, &
-                                                   PIDDN
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                                   PEDDN,PEPHIS0,PEDPHI0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PIPHIS0,PIDPHI0
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM,PEMAS
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM,PIMAS
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0,PEPHI0,PEPSI
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0,PIPHI0,PIPSI, PIDDN
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDDN,PEPHIS0,PEDPHI0
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0,PIDPHI0
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-      REAL, DIMENSION(ILGA,LEVA) :: CORN,CORM,RESN,RESM,CORNT,CORMT, &
-                                    RESNT,RESMT
+      INTEGER, INTENT(IN) :: ILGA,LEVA
+      REAL, DIMENSION(ILGA,LEVA) :: CORN,CORM,RESN,RESM,CORNT,CORMT,RESNT,RESMT
 !
 !-----------------------------------------------------------------------
 !     * UPDATE DRY PARTICLE DENSITY (INTERNALLY MIXED AEROSOL).

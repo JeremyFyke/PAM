@@ -20,12 +20,14 @@
       USE CNPARMT
       USE SCPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: NUACT
       INTEGER, DIMENSION(IREG) :: IBTM,IBTT
       INTEGER, DIMENSION(3,IRD) :: IPL,IPU
       CHARACTER(LEN=15) :: CFORM
+      INTEGER :: ILIN,IRAT,IB,IR,IBTS,IRG,IRTS,istatus
+      REAL :: DUDX,ADST,ADSTT
 !
 !-----------------------------------------------------------------------
 !     * MATHEMATICAL CONSTANTS.
@@ -35,99 +37,124 @@
 !
 !     * READ IN TABULATED DATA.
 !
-      DO ILIN=1,4
-        READ(NUACT,'(1X)')
-      ENDDO
-      IF ( IRD < 100 ) THEN
-        WRITE(CFORM,'(A1,I2,A12)') '(',IRD,'(1X,E12.6)) '
-      ELSE
-        WRITE(CFORM,'(A1,I3,A11)') '(',IRD,'(1X,E12.6))'
-      ENDIF
+      IF (NUACT>0) THEN
+
+          DO ILIN=1,4
+            READ(NUACT,'(1X)')
+          ENDDO
+          IF ( IRD < 100 ) THEN
+            WRITE(CFORM,'(A1,I2,A12)') '(',IRD,'(1X,E12.6)) '
+          ELSE
+            WRITE(CFORM,'(A1,I3,A11)') '(',IRD,'(1X,E12.6))'
+          ENDIF
 !
 !     * CHEMICAL PARAMETER RATIOS AND SUPERSATURATION PARAMETER.
 !
-      READ(NUACT,CFORM) (RAT(IRAT),IRAT=1,IRD)
-      READ(NUACT,CFORM) (BSC(IRAT),IRAT=1,IRD)
+          READ(NUACT,CFORM) (RAT(IRAT),IRAT=1,IRD)
+          READ(NUACT,CFORM) (BSC(IRAT),IRAT=1,IRD)
 !
 !     * DATA FOR POSITIVE SUPERSATURATION REGMIE, REGION 1.
 !
-      DO IB=1,IB1P
-        READ(NUACT,CFORM) (BS1P(IB,IRAT),IRAT=1,IRD)
-      ENDDO
-      DO IB=1,IB1P
-      DO IR=1,IR1P
-        READ(NUACT,CFORM) (XP1P(IR,IB,IRAT),IRAT=1,IRD)
-      ENDDO
-      ENDDO
-      DO IB=1,IB1P
-      DO IR=1,IR1P
-        READ(NUACT,CFORM) (TP1P(IR,IB,IRAT),IRAT=1,IRD)
-      ENDDO
-      ENDDO
+          DO IB=1,IB1P
+            READ(NUACT,CFORM) (BS1P(IB,IRAT),IRAT=1,IRD)
+          ENDDO
+          DO IB=1,IB1P
+              DO IR=1,IR1P
+                  READ(NUACT,CFORM) (XP1P(IR,IB,IRAT),IRAT=1,IRD)
+              ENDDO
+          ENDDO
+          DO IB=1,IB1P
+              DO IR=1,IR1P
+                  READ(NUACT,CFORM) (TP1P(IR,IB,IRAT),IRAT=1,IRD)
+              ENDDO
+          ENDDO
 !
 !     * DATA FOR POSITIVE SUPERSATURATION REGMIE, REGION 2.
 !
-      DO IB=1,IB2P
-        READ(NUACT,CFORM) (BS2P(IB,IRAT),IRAT=1,IRD)
-      ENDDO
-      DO IB=1,IB2P
-      DO IR=1,IR2P
-        READ(NUACT,CFORM) (XP2P(IR,IB,IRAT),IRAT=1,IRD)
-      ENDDO
-      ENDDO
-      DO IB=1,IB2P
-      DO IR=1,IR2P
-        READ(NUACT,CFORM) (TP2P(IR,IB,IRAT),IRAT=1,IRD)
-      ENDDO
-      ENDDO
+          DO IB=1,IB2P
+            READ(NUACT,CFORM) (BS2P(IB,IRAT),IRAT=1,IRD)
+          ENDDO
+          DO IB=1,IB2P
+              DO IR=1,IR2P
+                  READ(NUACT,CFORM) (XP2P(IR,IB,IRAT),IRAT=1,IRD)
+              ENDDO
+          ENDDO
+          DO IB=1,IB2P
+              DO IR=1,IR2P
+                  READ(NUACT,CFORM) (TP2P(IR,IB,IRAT),IRAT=1,IRD)
+              ENDDO
+          ENDDO
 !
 !     * DATA FOR POSITIVE SUPERSATURATION REGMIE, REGION 3.
 !
-      DO IB=1,IB3P
-        READ(NUACT,CFORM) (BS3P(IB,IRAT),IRAT=1,IRD)
-      ENDDO
-      DO IB=1,IB3P
-      DO IR=1,IR3P
-        READ(NUACT,CFORM) (XP3P(IR,IB,IRAT),IRAT=1,IRD)
-      ENDDO
-      ENDDO
-      DO IB=1,IB3P
-      DO IR=1,IR3P
-        READ(NUACT,CFORM) (TP3P(IR,IB,IRAT),IRAT=1,IRD)
-      ENDDO
-      ENDDO
+          DO IB=1,IB3P
+            READ(NUACT,CFORM) (BS3P(IB,IRAT),IRAT=1,IRD)
+          ENDDO
+          DO IB=1,IB3P
+              DO IR=1,IR3P
+                  READ(NUACT,CFORM) (XP3P(IR,IB,IRAT),IRAT=1,IRD)
+              ENDDO
+          ENDDO
+          DO IB=1,IB3P
+              DO IR=1,IR3P
+                  READ(NUACT,CFORM) (TP3P(IR,IB,IRAT),IRAT=1,IRD)
+              ENDDO
+          ENDDO
 !
 !     * DATA FOR NEGATIVE SUPERSATURATION REGMIE, REGION 1.
 !
-      DO IB=1,IB1N
-        READ(NUACT,CFORM) (BS1N(IB,IRAT),IRAT=1,IRD)
-      ENDDO
-      DO IB=1,IB1N
-      DO IR=1,IR1N
-        READ(NUACT,CFORM) (XP1N(IR,IB,IRAT),IRAT=1,IRD)
-      ENDDO
-      ENDDO
-      DO IB=1,IB1N
-      DO IR=1,IR1N
-        READ(NUACT,CFORM) (TP1N(IR,IB,IRAT),IRAT=1,IRD)
-      ENDDO
-      ENDDO
+          DO IB=1,IB1N
+            READ(NUACT,CFORM) (BS1N(IB,IRAT),IRAT=1,IRD)
+          ENDDO
+          DO IB=1,IB1N
+              DO IR=1,IR1N
+                  READ(NUACT,CFORM) (XP1N(IR,IB,IRAT),IRAT=1,IRD)
+              ENDDO
+          ENDDO
+          DO IB=1,IB1N
+              DO IR=1,IR1N
+                  READ(NUACT,CFORM) (TP1N(IR,IB,IRAT),IRAT=1,IRD)
+              ENDDO
+          ENDDO
 !
 !     * DATA FOR NEGATIVE SUPERSATURATION REGMIE, REGION 2.
 !
-      DO IB=1,IB2N
-        READ(NUACT,CFORM) (BS2N(IB,IRAT),IRAT=1,IRD)
-      ENDDO
-      DO IB=1,IB2N
-      DO IR=1,IR2N
-        READ(NUACT,CFORM) (XP2N(IR,IB,IRAT),IRAT=1,IRD)
-      ENDDO
-      ENDDO
-      DO IB=1,IB2N
-      DO IR=1,IR2N
-        READ(NUACT,CFORM) (TP2N(IR,IB,IRAT),IRAT=1,IRD)
-      ENDDO
-      ENDDO
+          DO IB=1,IB2N
+            READ(NUACT,CFORM) (BS2N(IB,IRAT),IRAT=1,IRD)
+          ENDDO
+          DO IB=1,IB2N
+              DO IR=1,IR2N
+                  READ(NUACT,CFORM) (XP2N(IR,IB,IRAT),IRAT=1,IRD)
+              ENDDO
+          ENDDO
+          DO IB=1,IB2N
+              DO IR=1,IR2N
+                  READ(NUACT,CFORM) (TP2N(IR,IB,IRAT),IRAT=1,IRD)
+              ENDDO
+          ENDDO
+
+      ENDIF
+
+#ifdef GM_PAM
+      ! Broadcast read variables to all processes
+      call RPN_COMM_bcast(RAT ,       IRD      , "MPI_REAL", 0, "GRID", istatus)
+      call RPN_COMM_bcast(BSC ,       IRD      , "MPI_REAL", 0, "GRID", istatus)
+      call RPN_COMM_bcast(BS1P, (IB1P*IRD)     , "MPI_REAL", 0, "GRID", istatus)
+      call RPN_COMM_bcast(XP1P, (IR1P*IB1P*IRD), "MPI_REAL", 0, "GRID", istatus)
+      call RPN_COMM_bcast(TP1P, (IR1P*IB1P*IRD), "MPI_REAL", 0, "GRID", istatus)
+      call RPN_COMM_bcast(BS2P, (IB2P*IRD)     , "MPI_REAL", 0, "GRID", istatus)
+      call RPN_COMM_bcast(XP2P, (IR2P*IB2P*IRD), "MPI_REAL", 0, "GRID", istatus)
+      call RPN_COMM_bcast(TP2P, (IR2P*IB2P*IRD), "MPI_REAL", 0, "GRID", istatus)
+      call RPN_COMM_bcast(BS3P, (IB3P*IRD)     , "MPI_REAL", 0, "GRID", istatus)
+      call RPN_COMM_bcast(XP3P, (IR3P*IB3P*IRD), "MPI_REAL", 0, "GRID", istatus)
+      call RPN_COMM_bcast(TP3P, (IR3P*IB3P*IRD), "MPI_REAL", 0, "GRID", istatus)
+      call RPN_COMM_bcast(BS1N, (IB1N*IRD)     , "MPI_REAL", 0, "GRID", istatus)
+      call RPN_COMM_bcast(XP1N, (IR1N*IB1N*IRD), "MPI_REAL", 0, "GRID", istatus)
+      call RPN_COMM_bcast(TP1N, (IR1N*IB1N*IRD), "MPI_REAL", 0, "GRID", istatus)
+      call RPN_COMM_bcast(BS2N, (IB2N*IRD)     , "MPI_REAL", 0, "GRID", istatus)
+      call RPN_COMM_bcast(XP2N, (IR2N*IB2N*IRD), "MPI_REAL", 0, "GRID", istatus)
+      call RPN_COMM_bcast(TP2N, (IR2N*IB2N*IRD), "MPI_REAL", 0, "GRID", istatus)
+#endif
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE ARRAYS AND COPY TABULATED DATA INTO NEW ARRAYS.
