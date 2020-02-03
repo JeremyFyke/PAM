@@ -23,7 +23,7 @@
 !
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RESM,RESN,CORM,CORN
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEC) :: BNUM,BMASS
@@ -33,6 +33,8 @@
       INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: ANUM,AMASS,PHIHAT,ARG,TERM
       REAL, PARAMETER :: YSCAL=1.E+09
+      REAL :: ONETHIRD, R0P, ACNST, RAT0, AMASST, RATR, ANUMT, TERMT
+      INTEGER :: IS,I,K,L,IL,IBOFF
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE WORK ARRAYS.
@@ -85,9 +87,9 @@
         RESN(:,:)=RESN(:,:)+ANUM (:,:,IS)
         RESM(:,:)=RESM(:,:)+AMASS(:,:,IS)
       ENDDO
-      CORN=CORN+RESN
-      CORM=CORM+RESM
-      PHIHAT=ONETHIRD*LOG(ARG)
+      CORN = CORN+RESN
+      CORM = CORM+RESM
+      PHIHAT = LOG(ARG) / 3.0
 !
 !-----------------------------------------------------------------------
 !     * RESIDUALS.

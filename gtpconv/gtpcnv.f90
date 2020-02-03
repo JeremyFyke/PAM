@@ -95,13 +95,13 @@
       SUBROUTINE GTPCNV (DGDT,PEDNDT,PEDMDT,PIDNDT,PIDMDT,PIDFDT, &
                          PEDDN,PEMAS,PEN0,PENUM,PEPHI0,PEPSI,PEWETRC, &
                          PIFRC,PIDDN,PIMAS,PIN0,PINUM,PIPHI0,PIPSI, &
-                         PIWETRC,T,RH,RHOA,H2SO4I,CNH3,SGPR,ZCLF,PBLTS, &
+                         PIWETRC,T,RH,RHOA,H2SO4I,CNH3,SGPR,PBLTS, &
                          DT,ILGA,LEVA,DERSN,DERSM,DIRSN,DIRSMN,DIRSMS, &
                          DENNCL,DECNCL,DINNCL,DICNCL,DECND,DICND,IERR)
 !-----------------------------------------------------------------------
 !     HISTORY:
 !     --------
-!     * DEC  6/2017 - K.VONSALZEN   ADDITION OF DUNNE NUCLEATION 
+!     * DEC  6/2017 - K.VONSALZEN   ADDITION OF DUNNE NUCLEATION
 !                                   PARAMETERIZATION, CORRECTION
 !                                   OF GROWTH TERM CALCULATION,
 !                                   BUGFIX EFFECTIVE CONCENTRATION
@@ -241,26 +241,23 @@
                                     ACND,TERMX,TERMY,TERM1,TERM2, &
                                     TERM3,TERM4,TERM5,SGPRT,H2SO4T, &
                                     EXPT,SADT,CTMPX,CTMPY,CTMPMX, &
-                                    CTMP,FMULF,YSCALF,H2SO4A,H2SO4B, &
+                                    CTMP,FMULF,H2SO4A,H2SO4B, &                                 ! ,YSCALF
                                     H2SO4C,H2SO4L,H2SO4H,CNH3N,CNH3CH, &
                                     RKBN,RKBCH,RKTN,RKTCH,DUALFA,PRION, &
                                     SCLNCL
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: &
-                                    TECORFA,TEXNCL
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: &
-                                    TICORFA,TIXNCL
-      REAL, ALLOCATABLE, DIMENSION(:) :: &
-                                    TECORFS,TEDRYR,TEDRYRC
-      REAL, ALLOCATABLE, DIMENSION(:) :: &
-                                    TICORFS,TIDRYR,TIDRYRC
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: TECORFA,TEXNCL
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: TICORFA,TIXNCL
+      REAL, ALLOCATABLE, DIMENSION(:) :: TECORFS,TEDRYR,TEDRYRC
+      REAL, ALLOCATABLE, DIMENSION(:) :: TICORFS,TIDRYR,TIDRYRC
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: TEI0L,TEI0R
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: TII0L,TII0R
       REAL(R8) :: CCOEF,CCOEFB,CTMPXA,CTMPXB
-      REAL :: ATMN, ATMX, CFM, CFN, CORFM, DT, FMUL, PDIAMEX, PDIAM, PDIAMIN, PMASS, &
-              PMASSEX, PMASSIN, TECORFM, TERM6, TICORFM, WEIGHT, WRAT, YM3TOCM3,&
-              YSCLRF, YSDUNNE
+      REAL :: YM3TOCM3, YSDUNNE
       REAL, DIMENSION(20) :: ADU
-      INTEGER :: K, I, IL, INDS, IS, IT, ITER, L
+      INTEGER :: ITER, IS, IT, INDS, IL, L, I, K
+      REAL :: YSCALE, WEIGHT, WRAT, FMUL, PMASSEX, PMASSIN, PMASS, PDIAM, &
+              YSCLRF, DT, ATMN, ATMX, TECORFM, PDIAMEX, PDIAMIN, TICORFM, &
+              CORFM, CFN, CFM, TERM6
 !
 !>    Declare numerical constants.
 !
@@ -583,7 +580,7 @@
 !
       FMUL=WH2SO4/YSCALE
       SGPRT=SGPR*RHOA/FMUL
-      H2SO4T =MAX(H2SO4I*RHOA/FMUL,0.)
+      H2SO4T = MAX(H2SO4I*RHOA/FMUL,0.)
 !
 !-----------------------------------------------------------------------
 !>    Density and molecular weight for nucleation particle. Check if
@@ -645,7 +642,7 @@
         CALL DUNNEPAR(SCLNCL,ADU,CNH3N,CNH3CH,RKBN,RKBCH,RKTN,RKTCH, &
                       DUALFA,PRION,T,RH,RHOA,H2SO4A,CNH3,YSCALE, &
                       YM3TOCM3,YSDUNNE,ILGA,LEVA)
-        CALL DUNUCL(GNUCLA,H2SO4A,SXPT,ADU,CNH3N,CNH3CH,RKBN,RKBCH,RKTN, &
+        CALL DUNUCL(GNUCLA,H2SO4A,SXPT,ADU,RKBN,RKBCH,RKTN, &
                     RKTCH,DUALFA,PRION,SCLNCL,ACND,DFSO4,TICGR1,TICGR2, &
                     TIDRYR,YSCALE,YM3TOCM3,YSDUNNE,PDIAM,PMASS,DT, &
                     ILGA,LEVA)
@@ -689,7 +686,7 @@
 !
 !>      Dunne's parameterization of nucleation at upper/lower H2SO4 conc.
 !
-        CALL DUNUCL(GNUCLB,H2SO4B,SXPT,ADU,CNH3N,CNH3CH,RKBN,RKBCH,RKTN, &
+        CALL DUNUCL(GNUCLB,H2SO4B,SXPT,ADU,RKBN,RKBCH,RKTN, &
                     RKTCH,DUALFA,PRION,SCLNCL,ACND,DFSO4,TICGR1,TICGR2, &
                     TIDRYR,YSCALE,YM3TOCM3,YSDUNNE,PDIAM,PMASS,DT, &
                     ILGA,LEVA)
@@ -709,7 +706,7 @@
 !
 !>        Dunne's parameterization of nucleation at iteration points.
 !
-          CALL DUNUCL(GNUCLC,H2SO4C,SXPT,ADU,CNH3N,CNH3CH,RKBN,RKBCH,RKTN, &
+          CALL DUNUCL(GNUCLC,H2SO4C,SXPT,ADU,RKBN,RKBCH,RKTN, &
                       RKTCH,DUALFA,PRION,SCLNCL,ACND,DFSO4,TICGR1,TICGR2, &
                       TIDRYR,YSCALE,YM3TOCM3,YSDUNNE,PDIAM,PMASS,DT, &
                       ILGA,LEVA)
@@ -740,27 +737,26 @@
         GNUCLL=GNUCLB
         H2SO4H=H2SO4A
         H2SO4L=H2SO4B
-!
-        do i=1,ilga
-            do k=1,leva
-                if ( (2+ABS(EXPONENT(GNUCLH(i,k)) - EXPONENT(GNUCLL(i,k))) < MAXEXPONENT(GNUCLH(i,k))) .AND. (GNUCLL(i,k)/=0.) &
-               .AND. (2+ABS(EXPONENT(H2SO4H(i,k)) - EXPONENT(H2SO4L(i,k))) < MAXEXPONENT(H2SO4H(i,k))) .AND. (H2SO4L(i,k)/=0.) &
-               .AND. (2+ABS(EXPONENT(GNUCLH(i,k)) - EXPONENT(ANUCL (i,k))) < MAXEXPONENT(GNUCLH(i,k))) .AND. &
-                (H2SO4H(i,k)>YTINY8) ) then
-                    if ( (GNUCLH(i,k)/GNUCLL(i,k) > dble(ATMN)) .AND. (GNUCLH(i,k)/GNUCLL(i,k)) < dble(ATMX) .AND.  &
-                         (H2SO4H(i,k)/H2SO4L(i,k) > dble(ATMN)) .AND. (H2SO4H(i,k)/H2SO4L(i,k)) < dble(ATMX) ) then
+        DO i=1,ilga
+            DO k=1,leva
+                IF ( (2+ABS(EXPONENT(GNUCLH(i,k)) - EXPONENT(GNUCLL(i,k))) < MAXEXPONENT(GNUCLH(i,k))) .AND. (GNUCLL(i,k)>YTINY8)  &
+               .AND. (2+ABS(EXPONENT(H2SO4H(i,k)) - EXPONENT(H2SO4L(i,k))) < MAXEXPONENT(H2SO4H(i,k))) .AND. (H2SO4L(i,k)>YTINY8)  &
+               .AND. (2+ABS(EXPONENT(GNUCLH(i,k)) - EXPONENT(ANUCL (i,k))) < MAXEXPONENT(GNUCLH(i,k))) .AND. (H2SO4H(i,k)>YTINY8)) &
+                THEN
+                    IF ( (GNUCLH(i,k)/GNUCLL(i,k) > DBLE(ATMN)) .AND. (GNUCLH(i,k)/GNUCLL(i,k)) < DBLE(ATMX) .AND.  &
+                         (H2SO4H(i,k)/H2SO4L(i,k) > DBLE(ATMN)) .AND. (H2SO4H(i,k)/H2SO4L(i,k)) < DBLE(ATMX) ) THEN
                         SXP(i,k)   = DLOG(GNUCLH(i,k)/GNUCLL(i,k))/DLOG(H2SO4H(i,k)/H2SO4L(i,k))
                         ANUCL(i,k) = -GNUCLH(i,k)/H2SO4H(i,k)**SXP(i,k)
-                    else
+                    ELSE  
                         SXP  (i,k) = 1.
                         ANUCL(i,k) = 0.
-                    endif
-                else
+                    ENDIF
+                ELSE
                     SXP  (i,k) = 1.
                     ANUCL(i,k) = 0.
-                endif
-            enddo
-        enddo
+                ENDIF
+            ENDDO
+        ENDDO
 !
 !        WHERE ( 2+ABS(EXPONENT(GNUCLH) - EXPONENT(GNUCLL)) &
 !              < MAXEXPONENT(GNUCLH) .AND. GNUCLL/=0. &
@@ -1124,10 +1120,9 @@
         TERM2=0.
         DO INDS = 1,ITER
           TERM3=PERTC*(EXPT-1.)
-          WHERE ( CORFA < 1. .AND. 2+ABS(EXPONENT(TERM3) - EXPONENT(PLAM)) &
-               < MAXEXPONENT(TERM3) .AND. PLAM/=0. &
-               .AND. 2+ABS(EXPONENT(TERM2) - EXPONENT(TERMX)) &
-               < MAXEXPONENT(TERM2) .AND. TERMX/=0. )
+          WHERE ( CORFA < 1. .AND.  &
+               2+ABS(EXPONENT(TERM3) - EXPONENT(PLAM )) < MAXEXPONENT(TERM3) .AND. PLAM /=0. .AND.  &
+               2+ABS(EXPONENT(TERM2) - EXPONENT(TERMX)) < MAXEXPONENT(TERM2) .AND. TERMX/=0. )
             PLFN=TERM3/PLAM
             TERM2=(CTMP*DTC-PLFN)*FMULF-SADT
             DTC=MIN(MAX(DTC-TERM2/TERMX,0.),DT)
@@ -1138,16 +1133,14 @@
           TERMX=(CTMP+PERTC*EXPT)*FMULF
         ENDDO
         TERM3=ABS(TERM2)
-        WHERE ( 2+ABS(EXPONENT(TERM3) - EXPONENT(SADT)) &
-             < MAXEXPONENT(TERM3) .AND. SADT/=0. )
+        WHERE ( 2+ABS(EXPONENT(TERM3) - EXPONENT(SADT)) < MAXEXPONENT(TERM3) .AND. SADT/=0. )
           TERMX=TERM3/SADT
         ELSEWHERE
           TERMX=0.
         END WHERE
         IF ( MAXVAL(TERMX) > YEPS ) IERR=-2
         TERM3=PERTC*(EXPT-1.)
-        WHERE ( 2+ABS(EXPONENT(TERM3) - EXPONENT(PLAM)) &
-             < MAXEXPONENT(TERM3) .AND. PLAM/=0. )
+        WHERE ( 2+ABS(EXPONENT(TERM3) - EXPONENT(PLAM)) < MAXEXPONENT(TERM3) .AND. PLAM/=0. )
           PLFN=TERM3/PLAM
         ELSEWHERE
           PLFN=-PERTC*DTC
@@ -1226,7 +1219,7 @@
       CNDMX=-H2SO4I-SGPR*DT
       TERMX=1.
       WHERE ( CNDM < CNDMX .AND. 2+ABS(EXPONENT(CNDMX) - EXPONENT(CNDM)) &
-           < MAXEXPONENT(CNDMX) .AND. CNDM/=0. ) 
+           < MAXEXPONENT(CNDMX) .AND. CNDM/=0. )
         TERMX=CNDMX/CNDM
         CNDM=CNDMX
         DECND=DECND*TERMX

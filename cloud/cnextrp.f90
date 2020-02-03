@@ -20,7 +20,7 @@
 !
       USE CNPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
 !      LOGICAL, PARAMETER :: KBS=.FALSE.
       LOGICAL, PARAMETER :: KBS=.TRUE.
@@ -30,10 +30,8 @@
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SV,AK
       INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: IRDS
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: WETR,BK,RATP0
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEC) :: IMOD1,IMOD2, &
-                                                           IMOD3
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: WETRT,XP,BKT,BSP, &
-                                                      SVT,SC,RC
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEC) :: IMOD1,IMOD2,IMOD3
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: WETRT,XP,BKT,BSP,SVT,SC,RC
       INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: IRS,IRGS,IBS
       LOGICAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: KGR
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: AKT
@@ -43,6 +41,9 @@
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:,:) :: IRGT
       REAL, ALLOCATABLE, DIMENSION(:) :: BSPL
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: XC
+!
+      INTEGER :: I,L,IX,IL,IS,IRDST,IRG,IB,ID,IBSTT,IDL,IDU,IRSTMAX,IRGST,IRSTT
+      REAL :: ASP, XPL, XPU
 !
 !-----------------------------------------------------------------------
 !
@@ -114,9 +115,6 @@
 !         * MODULE CNEVDT) IN THAT CASE.
 !
           IF ( XP(IL,L,IS) < XPMIN(IRDST) ) THEN
-!            WRITE(6,*) 'IS,IRDST,XP,XP_MIN=',IS,IRDST,XP(IL,L,IS)
-!     1                                      ,XPMIN(IRDST)
-!            CALL XIT('CNEXTRP',-1)
             WETRT(IL,L,IS)=RPMIN(IRDST)
             XP(IL,L,IS)=XPMIN(IRDST)
             IMOD1(IL,L,IS)=1

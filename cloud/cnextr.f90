@@ -15,31 +15,22 @@
 !-----------------------------------------------------------------------
 !
       USE CNPARM
+!     USE IEEE_ARITHMETIC, ONLY: IEEE_IS_FINITE
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
-      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: IRDS,IRGS,IBS, &
-                                                        IRS
+      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC,IRSTMAX
+      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: IRDS,IRGS,IBS,IRS
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: BSP
       INTEGER, INTENT(IN), DIMENSION(LEVA,ISEC) :: IRSMAX
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEC) :: XP
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC,IRSTMAX) :: XPS,TPS
       LOGICAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: KOP
-      INTEGER, ALLOCATABLE, DIMENSION(:) :: IRDSL,IRGL,IBSL,IRSL
-      INTEGER, ALLOCATABLE, DIMENSION(:,:,:,:) :: IRGT
-      REAL, ALLOCATABLE, DIMENSION(:) :: BSPL
+      INTEGER, DIMENSION(ILGA) :: IRDSL,IRGL,IBSL,IRSL
+      REAL, DIMENSION(ILGA) :: BSPL
+      INTEGER :: L,IS,IL,IR,IRGST,IRDST,IBSTT,ID,IRST
 !
 !-----------------------------------------------------------------------
-!
-!     * ALLOCATE TEMPORARY ARRAYS.
-!
-      ALLOCATE(IRDSL (ILGA))
-      ALLOCATE(IRGL  (ILGA))
-      ALLOCATE(BSPL  (ILGA))
-      ALLOCATE(IBSL  (ILGA))
-      ALLOCATE(IRSL  (ILGA))
-!
       KOP(:,:,:)=.FALSE.
       DO IS=1,ISEC
       DO L=1,LEVA
@@ -53,10 +44,10 @@
 !       * SCALED B-PARAMETER IN THE KOEHLER EQUATION.
 !
         IRDSL(:)=IRDS(:,L,IS)
-        IRGL(:)=IRGS(:,L,IS)
-        BSPL(:)=BSP(:,L,IS)
-        IBSL(:)=IBS(:,L,IS)
-        IRSL(:)=IRS(:,L,IS)
+        IRGL (:)=IRGS(:,L,IS)
+        BSPL (:)=BSP (:,L,IS)
+        IBSL (:)=IBS (:,L,IS)
+        IRSL (:)=IRS (:,L,IS)
         DO IR=1,IRSMAX(L,IS)
         DO IL=1,ILGA
           IRGST=IRGL(IL)
@@ -65,6 +56,9 @@
             IBSTT=IBSL(IL)
             ID=IDPD(IRGST,IRDST,IBSTT,IR)
             XPS(IL,L,IS,IR)=XPPNT(ID)+BSPL(IL)*XPDER(ID)
+! if(.not. IEEE_IS_FINITE(XPS(IL,L,IS,IR)))then
+! print '("CNEXTR:XPS(IL,L,IS,IR):",4es12.4,4i4)', XPS(IL,L,IS,IR),XPPNT(ID),BSPL(IL),XPDER(ID), IL,L,IS,IR
+! endif
             TPS(IL,L,IS,IR)=TPPNT(ID)+BSPL(IL)*TPDER(ID)
           ENDIF
         ENDDO
@@ -94,14 +88,5 @@
         ENDDO
       ENDDO
       ENDDO
-!
-!-----------------------------------------------------------------------
-!     * DEALLOCATE TEMPORARY ARRAYS.
-!
-      DEALLOCATE(IRDSL)
-      DEALLOCATE(IRGL)
-      DEALLOCATE(BSPL)
-      DEALLOCATE(IBSL)
-      DEALLOCATE(IRSL)
-!
+!      
       END SUBROUTINE CNEXTR

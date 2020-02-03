@@ -13,7 +13,7 @@
 !>    K. von Salzen
 !>
 !-----------------------------------------------------------------------
-      SUBROUTINE DUNUCL(GNUCL,H2SO4,SXP,ADU,CNH3N,CNH3CH,RKBN,RKBCH,RKTN, &
+      SUBROUTINE DUNUCL(GNUCL,H2SO4,SXP,ADU,RKBN,RKBCH,RKTN, &
                         RKTCH,DUALFA,PRION,SCLNCL,ACND,DFSO4,TICGR1,TICGR2, &
                         TIDRYR,YSCALE,YM3TOCM3,YSDUNNE,PDIAM,PMASS,DT, &
                         ILGA,LEVA)
@@ -35,8 +35,6 @@
       REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: H2SO4 !< Sulphuric acid concentration
       REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: ACND 
       REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: DFSO4 !< Diffusivity of H2SO4
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: CNH3N !< Coefficient in Dunne's parameterization
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: CNH3CH !< Coefficient in Dunne's parameterization
       REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: RKBN !< Coefficient in Dunne's parameterization
       REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: RKBCH !< Coefficient in Dunne's parameterization
       REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: RKTN !< Coefficient in Dunne's parameterization
@@ -70,7 +68,7 @@
       REAL, PARAMETER :: YDREF=1.7
       REAL, PARAMETER :: FTUNE=0.01
       LOGICAL, PARAMETER :: KERKU=.TRUE.
-      REAL :: FACT
+      REAL(R8) :: FACT
 !
 !-----------------------------------------------------------------------
 !
@@ -92,7 +90,7 @@
       ALLOCATE(J1P7TCHR(ILGA,LEVA))
       ALLOCATE(AKINLIM (ILGA,LEVA))
       ALLOCATE(J1P7R   (ILGA,LEVA))
-      ALLOCATE(ARG   (ILGA,LEVA))
+      ALLOCATE(ARG     (ILGA,LEVA))
       IF ( KERKU ) THEN
         ALLOCATE(CONDS (ILGA,LEVA))
         ALLOCATE(GRWTHR(ILGA,LEVA))
@@ -105,7 +103,7 @@
 !>    to 10e6*molecules/cm3
 !
       FACT=(AVO/(YSCALE*YM3TOCM3))*YSDUNNE
-      WHERE (H2SO4 > YTINY/FACT)
+      WHERE (H2SO4 > dble(YTINY)/FACT)
         H2SO4P=H2SO4*FACT
       ELSEWHERE
         H2SO4P=0.
@@ -115,13 +113,13 @@
 !>    neutral rate, BI to the binary ion-induced rate, TN the ternary
 !>    neutral rate, and TI the ternary ion-induced rate.
 !
-      ARG=ADU(1)
+      ARG(:,:)=dble(ADU( 1))
       SABN=H2SO4P**ARG
-      ARG=ADU(14)
+      ARG(:,:)=dble(ADU(14))
       SABI=H2SO4P**ARG
-      ARG=ADU(10)
+      ARG(:,:)=dble(ADU(10))
       SATN=H2SO4P**ARG
-      ARG=ADU(20)
+      ARG(:,:)=dble(ADU(20))
       SATI=H2SO4P**ARG
       SABIC=RKBCH
 !
@@ -139,7 +137,7 @@
         CION=ARG/DUALFA
       ELSEWHERE
         WHERE ( 2+ABS(EXPONENT(PRION) - EXPONENT(XD)) &
-             < MAXEXPONENT(PRION) .AND. XD/=0. ) 
+             < MAXEXPONENT(PRION) .AND. XD/=0. )
           CION=PRION/XD
         ELSEWHERE
           CION=PRION*DT

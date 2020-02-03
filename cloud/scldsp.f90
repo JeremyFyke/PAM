@@ -29,7 +29,7 @@
       USE SDPARM
       USE SDCODE
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       REAL, PARAMETER :: ASRPHOB = 0.
       REAL, PARAMETER :: ASRPHIL = 1.
@@ -41,6 +41,9 @@
 !
       LOGICAL, PARAMETER :: KSCCN=.FALSE.
 !
+      INTEGER, INTENT(IN) :: ILGA, LEVA
+      REAL, INTENT(IN) :: ZCTHR, CO2_PPM, DT
+      REAL, INTENT(OUT) :: IERR
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: XBC
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DSIVDT,DHPDT
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DERSN,DERSM
@@ -112,7 +115,9 @@
                             DIWS1N,DIWS2N,DIWS3N,DIWS1M,DIWS2M,DIWS3M
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: PEICRIT
       INTEGER, ALLOCATABLE, DIMENSION(:,:) :: PIICRIT
-
+      REAL, PARAMETER :: YSMALL2 = 1.E-20
+      INTEGER :: KX, IS, IST, IT, L, IL, ISL, ISH, ISI, ISLP
+      REAL :: RMOM, ATMP2, AEXTSN, AEXTSM, WGTN, WGTM, AINTSN, AINTSM, FRCN
 !-----------------------------------------------------------------------
 !     * ALLOCATION.
 !
@@ -358,14 +363,10 @@
             PCENUM(:,:,IS) = PENUM(:,:,IS)
             PCEMAS(:,:,IS) = PEMAS(:,:,IS)
             WHERE ( ZCLF(:,:) < ZCTHR .AND. (1.-ZCLF(:,:)) < ZCTHR )
-              PAENUM(:,:,IS) = PAENUM(:,:,IS) &
-                                         +PENFRC(:,:,IS)/(1.-ZCLF(:,:))
-              PAEMAS(:,:,IS) = PAEMAS(:,:,IS) &
-                                         +PEMFRC(:,:,IS)/(1.-ZCLF(:,:))
-              PCENUM(:,:,IS) = PCENUM(:,:,IS) &
-                                         -PENFRC(:,:,IS)/ZCLF(:,:)
-              PCEMAS(:,:,IS) = PCEMAS(:,:,IS) &
-                                         -PEMFRC(:,:,IS)/ZCLF(:,:)
+              PAENUM(:,:,IS) = PAENUM(:,:,IS)+PENFRC(:,:,IS)/(1.-ZCLF(:,:))
+              PAEMAS(:,:,IS) = PAEMAS(:,:,IS)+PEMFRC(:,:,IS)/(1.-ZCLF(:,:))
+              PCENUM(:,:,IS) = PCENUM(:,:,IS)-PENFRC(:,:,IS)/ZCLF(:,:)
+              PCEMAS(:,:,IS) = PCEMAS(:,:,IS)-PEMFRC(:,:,IS)/ZCLF(:,:)
             ENDWHERE
           ENDWHERE
         ENDDO

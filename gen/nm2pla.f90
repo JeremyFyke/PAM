@@ -34,24 +34,13 @@
 ! I   PHISS    LOWER DRY PARTICLE SIZE (=LOG(R/R0))
 ! O   PN0      1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE)
 ! O   PSI      2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH)
-! I   PTRANS(:)%FLG(:)
-!              FLAG TO INDICATE VALID DATA IN PLA DATA TABLE
-! I   PTRANS(:)%IDRB
-!              NUMBER OF POINTS IN PLA DATA TABLE
-! I   PTRANS(:)%DPHIB(:)%VL
-!              TABULATED DERIVATIVE OF DELTA-PHI AT LOWER SECTION
-!              BOUNDARY
-! I   PTRANS(:)%DPHIB(:)%VR
-!              TABULATED DERIVATIVE OF DELTA-PHI AT UPPER SECTION
-!              BOUNDARY
-! I   PTRANS(:)%PHIB(:)%VL
-!              TABULATED RESULTS FOR DELTA-PHI AT LOWER SECTION
-!              BOUNDARY
-! I   PTRANS(:)%PHIB(:)%VR
-!              TABULATED RESULTS FOR DELTA-PHI AT UPPER SECTION
-!              BOUNDARY
-! I   PTRANS(:)%PSIB(:)%VL
-!              TABULATED RESULTS FOR PSI AT LOWER SECTION BOUNDARY
+! I   PTRANS(:)%FLG(:)          FLAG TO INDICATE VALID DATA IN PLA DATA TABLE
+! I   PTRANS(:)%IDRB            NUMBER OF POINTS IN PLA DATA TABLE
+! I   PTRANS(:)%DPHIB(:)%VL     TABULATED DERIVATIVE OF DELTA-PHI AT LOWER SECTION BOUNDARY
+! I   PTRANS(:)%DPHIB(:)%VR     TABULATED DERIVATIVE OF DELTA-PHI AT UPPER SECTION BOUNDARY
+! I   PTRANS(:)%PHIB(:)%VL      TABULATED RESULTS FOR DELTA-PHI AT LOWER SECTION BOUNDARY
+! I   PTRANS(:)%PHIB(:)%VR      TABULATED RESULTS FOR DELTA-PHI AT UPPER SECTION BOUNDARY
+! I   PTRANS(:)%PSIB(:)%VL      TABULATED RESULTS FOR PSI AT LOWER SECTION BOUNDARY
 ! O   RESM     MASS RESIDUUM FROM NUMERICAL TRUNCATION (KG/KG)
 ! O   RESN     NUMBER RESIDUUM FROM NUMERICAL TRUNCATION (KG/KG)
 !
@@ -70,7 +59,7 @@
       USE SDCODE
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       LOGICAL, INTENT(IN) :: KPT
       INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
@@ -86,17 +75,16 @@
 !
       REAL, PARAMETER :: ONETHIRD=1./3.
       REAL, PARAMETER :: YSCAL=1.E+09
-      REAL, PARAMETER :: RWEIGH=1.         ! WEIGHTING FACTOR
-      INTEGER, PARAMETER :: ITMAX=5        ! NUMBER OF ITERATIONS FOR
-                                           ! INCREASED ACCURACY
-      INTEGER, PARAMETER :: ICONSM=2       ! DETERMINES IF NUMERICAL
-                                           ! TRUNCATION WILL PRIMARILY
-                                           ! AFFECT MASS OR NUMBER RESULTS
-      LOGICAL, PARAMETER :: KITER=.FALSE.  ! ITERATIONS FOR INCREASED
-                                           ! ACCURACY
+      REAL, PARAMETER :: RWEIGH=1.              ! WEIGHTING FACTOR
+      INTEGER, PARAMETER :: ITMAX=5             ! NUMBER OF ITERATIONS FOR INCREASED ACCURACY
+      INTEGER, PARAMETER :: ICONSM=2            ! DETERMINES IF NUMERICAL TRUNCATION WILL 
+                                                ! PRIMARILY AFFECT MASS OR NUMBER RESULTS
+      LOGICAL, PARAMETER :: KITER=.FALSE.       ! ITERATIONS FOR INCREASED ACCURACY
+      INTEGER, PARAMETER :: IDEF=-1             ! wasn't defined ???
+      INTEGER :: I,IL,IS,L,IDRB,IR,IOK,IT
+      REAL :: R0P,ACNST,DRATB,RAT0,DRATX,WEIGF,PHILX,RMOM,PHIRX,SIGP,ATERM2,FRCM,FRCN
       REAL(R8) :: RMOM3,TRM1,TRM2,SQRTPSI,DPHI,ARG1,ARG2,ARG3,ARG4, &
-                  AERF1,AERF2,AERF3,AERF4,ATERM1,ADERF1,ADERF2, &
-                  ADERF3,ADERF4,ADFUN,AFUN
+                  AERF1,AERF2,AERF3,AERF4,ATERM1,ADERF1,ADERF2,ADERF3,ADERF4,ADFUN,AFUN
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE WORK ARRAYS.
@@ -173,12 +161,11 @@
         DRATB=1./REAL(IDRB)
         DO L=1,LEVA
         DO IL=1,ILGA
-          IF ( BNUM(IL,L,IS) > YTINY .AND. BMASS(IL,L,IS) > YTINY &
-                                                                ) THEN
+          IF ( BNUM(IL,L,IS) > YTINY .AND. BMASS(IL,L,IS) > YTINY ) THEN
 !
 !           * SIZE RATIO FROM MASS AND NUMBER IN EACH SECTION.
 !
-            RAT0=(PHIHAT(IL,L,IS)-PHISS(IS))/DPHIS(IS)
+            RAT0 = (PHIHAT(IL,L,IS) - PHISS(IS)) / DPHIS(IS)
             RAT0S(IL,L,IS)=MAX(0.,MIN(1.,RAT0))
             IR=MIN(NINT(RAT0*IDRB+0.5),IDRB)
 !
@@ -186,7 +173,10 @@
 !           * SUBROUTINE CORNM WILL PREVENT THIS FROM HAPPENING IF
 !           * CALLED BEFORE THIS SUBROUTINE.
 !
-            IF ( INT(RAT0) /= 0 .OR. RAT0 < 0. ) CALL XIT ('NM2PLA',-1)
+            IF ( RAT0>1 .OR. RAT0<0 ) THEN
+                print '("RAT0 error in NM2PLA:",3i4,4es16.8)', IS, L, IL,  RAT0, PHIHAT(IL,L,IS), PHISS(IS), DPHIS(IS)
+                CALL XIT ('NM2PLA',-1)
+            ENDIF
             IF ( PTRANS(IS)%FLG(IR) ) THEN
 !
 !             * USE TABULATED RESULTS TO CALCULATE PHI-PARAMETER FROM
@@ -195,17 +185,15 @@
               PSI(IL,L,IS)=PTRANS(IS)%PSIB(IR)%VL
               DRATX=RAT0-REAL(IR-1)*DRATB
               WEIGF=1.-DRATX/DRATB
-              PHILX=PTRANS(IS)%PHIB(IR)%VL &
-                                        +DRATX*PTRANS(IS)%DPHIB(IR)%VL
-              PHIRX=PTRANS(IS)%PHIB(IR)%VR &
-                                -(DRATB-DRATX)*PTRANS(IS)%DPHIB(IR)%VR
+              PHILX = PTRANS(IS)%PHIB(IR)%VL + DRATX*PTRANS(IS)%DPHIB(IR)%VL
+              PHIRX = PTRANS(IS)%PHIB(IR)%VR - (DRATB-DRATX)*PTRANS(IS)%DPHIB(IR)%VR
               PHI0(IL,L,IS)=PHISS(IS)+WEIGF*PHILX+(1.-WEIGF)*PHIRX
             ELSE
 !
 !             * SIZE DISTRIBUTION IS A DELTA-FUNCTION
 !
-              PSI(IL,L,IS)=YLARGE
-              PHI0(IL,L,IS)=PHIHAT(IL,L,IS)
+              PSI (IL,L,IS) = YLARGE
+              PHI0(IL,L,IS) = PHIHAT(IL,L,IS)
             ENDIF
           ENDIF
         ENDDO
@@ -229,8 +217,7 @@
         DO IS=1,ISEC
         DO L=1,LEVA
         DO IL=1,ILGA
-          IF ( PSI(IL,L,IS) < YLARGES &
-                             .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
+          IF ( PSI(IL,L,IS) < YLARGES .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
             SQRTPSI=SQRT(ABS(PSI(IL,L,IS)))
             DPHI=PHI0(IL,L,IS)-PHISS(IS)
             IOK=1
@@ -240,14 +227,10 @@
               IF ( PSI(IL,L,IS) > YTINY ) THEN
                 ARG1=ARG3-TRM1/SQRTPSI
                 ARG2=ARG4-TRM1/SQRTPSI
-                AERF1=                                                 &!PROC-DEPEND
-                      ERF(ARG1)
-                AERF2=                                                 &!PROC-DEPEND
-                      ERF(ARG2)
-                AERF3=                                                 &!PROC-DEPEND
-                      ERF(ARG3)
-                AERF4=                                                 &!PROC-DEPEND
-                      ERF(ARG4)
+                AERF1 = ERF(ARG1)               !PROC-DEPEND
+                AERF2 = ERF(ARG2)               !PROC-DEPEND
+                AERF3 = ERF(ARG3)               !PROC-DEPEND
+                AERF4 = ERF(ARG4)               !PROC-DEPEND
                 SIGP=1.
               ELSE
                 ARG1=ARG3+TRM1/SQRTPSI
@@ -261,10 +244,8 @@
 !
 !             * CRITICAL FUNCTION.
 !
-              ARG1=3.*(RAT0S(IL,L,IS)*DPHIS(IS)-DPHI) &
-                                                  -9./(4.*PSI(IL,L,IS))
-              ATERM1=                                                  &!PROC-DEPEND
-                     EXP(ARG1)
+              ARG1=3.*(RAT0S(IL,L,IS)*DPHIS(IS)-DPHI)-9./(4.*PSI(IL,L,IS))
+              ATERM1 = EXP(ARG1)                !PROC-DEPEND
               IF ( ABS(AERF3-AERF4) > YTINY ) THEN
                 ATERM2=(AERF1-AERF2)/(AERF3-AERF4)
                 AFUN=ATERM1-ATERM2
@@ -275,14 +256,10 @@
                 ARG2=-SIGP*ARG2**2
                 ARG3=-SIGP*ARG3**2
                 ARG4=-SIGP*ARG4**2
-                ADERF1=-2.*                                            &!PROC-DEPEND
-                           EXP(ARG1)*SQRTPSI/SQRTPI
-                ADERF2=-2.*                                            &!PROC-DEPEND
-                           EXP(ARG2)*SQRTPSI/SQRTPI
-                ADERF3=-2.*                                            &!PROC-DEPEND
-                           EXP(ARG3)*SQRTPSI/SQRTPI
-                ADERF4=-2.*                                            &!PROC-DEPEND
-                           EXP(ARG4)*SQRTPSI/SQRTPI
+                ADERF1=-2.*EXP(ARG1)*SQRTPSI/SQRTPI             !PROC-DEPEND
+                ADERF2=-2.*EXP(ARG2)*SQRTPSI/SQRTPI             !PROC-DEPEND
+                ADERF3=-2.*EXP(ARG3)*SQRTPSI/SQRTPI             !PROC-DEPEND
+                ADERF4=-2.*EXP(ARG4)*SQRTPSI/SQRTPI             !PROC-DEPEND
                 ADFUN=-3.*ATERM1-((ADERF1-ADERF2)*(AERF3-AERF4) &
                                  -(ADERF3-ADERF4)*(AERF1-AERF2)) &
                                 /(AERF3-AERF4)**2
@@ -350,8 +327,7 @@
         DO IS=1,ISEC
         DO L=1,LEVA
         DO IL=1,ILGA
-          IF ( BNUM(IL,L,IS) > YTINY .AND. BMASS(IL,L,IS) > YTINY &
-                                                                ) THEN
+          IF ( BNUM(IL,L,IS) > YTINY .AND. BMASS(IL,L,IS) > YTINY ) THEN
             FRCM=RWEIGH*BMASS(IL,L,IS)/TOTM(IL,L)
             FRCN=BNUM(IL,L,IS)/TOTN(IL,L)
             WEIGF=FRCN/(FRCN+FRCM)

@@ -33,8 +33,9 @@
       USE SDCODE
       USE DUPARM1
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
+      INTEGER, INTENT(IN) :: ILGA,ISEC,ISVDUST,ISDUST
       REAL, INTENT(IN),  DIMENSION(ILGA) :: FLND,GT,SMFR,FN, &
                                             ZSPD,USTARD,SUZ0,SLAI, &
                                             SPOT,ST02,ST03,ST04,ST06, &
@@ -50,6 +51,8 @@
       REAL, INTENT(OUT), DIMENSION(ILGA) :: DEFA,DEFC, &
                                FALL,FA10,FA2,FA1, &
                                DUWD,DUST,DUTH,USMK
+!
+      INTEGER :: IL,IS
 !-----------------------------------------------------------------------
 !     * DUST EMISSION FROM THE SURFACE
 !

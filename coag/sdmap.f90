@@ -16,26 +16,22 @@
       USE SDPARM
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PIDDN,PIWETRC,PIMAS, &
-                                                   PIPSI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: &
-                                                   PIFRC
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDDN,PIWETRC,PIMAS,PIPSI
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
       REAL(R8), INTENT(INOUT), DIMENSION(ILGA,LEVA,ISFINT) :: FIL1,FIL2
+      INTEGER, INTENT(IN) :: ILGA,LEVA
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) ::   VOLGF
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISFINT) :: &
-                                                   FIDDN,FIPHIC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISFINTB) :: &
-                                                   FIVOLW
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISFINT,KINT) :: &
-                                                   FIFRC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISFTRI) :: &
-                                                   FIVOLA
-      REAL, DIMENSION(ILGA,LEVA,ISFTRI) ::         TERM,FIPHIA0
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISFINT) :: FIDDN,FIPHIC
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISFINTB) :: FIVOLW
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISFINT,KINT) :: FIFRC
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISFTRI) :: FIVOLA
+      REAL, DIMENSION(ILGA,LEVA,ISFTRI) :: TERM,FIPHIA0
       REAL, DIMENSION(ILGA,LEVA) :: TOTM,TOTX,GRWTHF,DPHIT
       LOGICAL, DIMENSION(ILGA,LEVA) :: KOK
+      INTEGER :: IS,IST,ISC,ITRI,IK
+      REAL :: R03
 !
 !-----------------------------------------------------------------------
 !     * MASS-WEIGHTED PARTICLE SIZE GROWTH FACTOR. IN THE FOLLOWING,
