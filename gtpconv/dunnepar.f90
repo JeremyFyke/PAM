@@ -38,7 +38,7 @@
       INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
       INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
 !      
-      REAL, DIMENSION(:,:), ALLOCATABLE :: TEMP,AIRD,NH3P,H2SO4P
+      REAL(R8), DIMENSION(ILGA,LEVA) :: TEMP,AIRD,NH3P,H2SO4P
 !
 !-----------------------------------------------------------------------
 !
