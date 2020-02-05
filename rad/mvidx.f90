@@ -51,6 +51,8 @@
 !> There is no check on whether or not this vector is
 !> monotonic.
 !> This function returns 1 or N-1 if X is out of range.
-!>
-!> OUTPUT:
-!>   V(MVIDX) .LE/.GE. X .LE./.GE. V(MVIDX+1)
+!> \n
+!> \n
+!> Output:
+!>\n
+!>  \f$ V(MVIDX) \leq X \leq V(MVIDX+1)\f$
