@@ -1,36 +1,28 @@
+!>    \file
+!> 
+!>    \brief Given a monotonic vector V of length N and a value X,
+!>           return the index MVIDX such that X is between
+!>           V(MVIDX) and V(MVIDX+1).
+!>    
+!>    \author
+!>    L. Solheim
+!
       INTEGER FUNCTION MVIDX(V,N,X)
-
-!     * MAY 12/2004 - L.SOLHEIM
-!     *
-!     * GIVEN A MONOTONIC VECTOR V OF LENGTH N AND A VALUE X,
-!     * RETURN THE INDEX MVIDX SUCH THAT X IS BETWEEN
-!     * V(MVIDX) AND V(MVIDX+1).
-!     *
-!     * V MUST BE MONOTONIC, EITHER INCREASING OF DECREASING.
-!     * THERE IS NO CHECK ON WHETHER OR NOT THIS VECTOR IS
-!     * MONOTONIC.
-!     *
-!     * THIS FUNCTION RETURNS 1 OR N-1 IF X IS OUT OF RANGE.
-!     *
-!     * INPUT:
-!     *
-!     *   REAL    V(N) ...MONITONIC VECTOR (INCREASING OR DECREASING)
-!     *   INTEGER N    ...SIZE OF V
-!     *   REAL    X    ...SINGLE REAL VALUE
-!     *
-!     * OUTPUT:
-!     *
-!     *   V(MVIDX) .LE/.GE. X .LE./.GE. V(MVIDX+1)
 !
 !-----------------------------------------------------------------------
-      IMPLICIT REAL (A-H,O-Z), &
-      INTEGER (I-N)
-
-      REAL X,V(N)
-      INTEGER N
-      INTEGER JL,JM,JU
+!     HISTORY:
+!     --------
+!     * MAY 12/2004 - L.SOLHEIM
 !-----------------------------------------------------------------------
-
+!
+      IMPLICIT NONE
+      REAL :: X    !< Single real value
+      REAL :: V(N) !< Monitonic vector (increasing or decreasing)
+      INTEGER :: N !< Size of V
+      INTEGER :: JL,JM,JU
+!
+!-----------------------------------------------------------------------
+!
       IF(X.EQ.V(1)) THEN
         MVIDX=1
         RETURN
@@ -53,3 +45,12 @@
       MVIDX=JL
       RETURN
       END
+!
+!> \file
+!> V must be monotonic, either increasing of decreasing.
+!> There is no check on whether or not this vector is
+!> monotonic.
+!> This function returns 1 or N-1 if X is out of range.
+!>
+!> OUTPUT:
+!>   V(MVIDX) .LE/.GE. X .LE./.GE. V(MVIDX+1)
