@@ -1,6 +1,6 @@
 !>    \file
 !> 
-!>    \brief Purpose: Radiation parameters (load, effective radius, effective variance) 
+!>    \brief Radiation parameters (load, effective radius, effective variance) 
 !>           for externally mixed particles.
 !>    
 !>    \author
