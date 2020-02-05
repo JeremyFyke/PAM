@@ -1,54 +1,61 @@
+!>    \file
+!>
+!>    \brief Internal mixing of sulfate (NH4)2SO4, BC and OC and also consider
+!>    partial internal mixing effect, apply to bulk and PLA
+!>    new BC refractive index (following Bond) is used.
+!>
+!>    \authors 
+!>    J. Li and K. von Salzen
+!>
+!
       SUBROUTINE AEROMX3OP (EXTA, EXOMA, EXOMGA, FA, ABSA, TAUA055, &
                             ABSA055, TAUA086, RHIN, SO4LOAD, BCOLOAD, &
                             BCYLOAD, OCOLOAD, OCYLOAD, REAM3, VEAM3, &
                             RESO4, VESO4, REBCY, VEBCY, REOCY, VEOCY, &
                             REBCO, VEBCO, REOCO, VEOCO, &
                             IL1, IL2, ILG, LAY)
-!
+!-----------------------------------------------------------------------
+!     HISTORY:
+!     --------
 !     JULY. 2017, J. LI & K.VON SALZEN
-!----------------------------------------------------------------------C
-!     INTERNAL MIXING OF SULFATE (NH4)2SO4, BC AND OC AND ALSO CONSIDERC
-!     PARIAL INTERNAL MIXING EFFECT, APPLY TO BULK AND PLA             C
-!     NEW BC REFRACTIVE INDEX (FOLLOWING BOND) IS USED                 C
-!                                                                      C
-!     EXTA:    EXTINCTION COEFFICIENT                                  C
-!     EXOMA:   EXTINCTION COEFFICIENT TIMES SINGLE SCATTERING ALBEDO   C
-!     EXOMGA:  EXOMA TIMES ASYMMETRY FACTOR                            C
-!     FA:      SQUARE OF ASYMMETRY FACTOR                              C
-!     TAUA055: OPTICAL DEPTH AT 0.55/0.86 UM, 4: TOTAL OF THREE AS     C
-!        /086  MIXING + HYDROPHOBIC, 1, 2, 3: PURE SULFATE, BC, OC     C
-!     ABSA:    ABSORPTION COEFFICIENT                                  C
-!              WITH DP FACTOR                                          C
-!     RHIN:    INPUT RELATIVE HUMIDITY                                 C
-!     SO4LOAD, BCOLOAD, BCYLOAD, OCOLOAD, OCYLOAD,                     C
-!              Y/O: HYDROPHYLIC/HYDROPHOBIC                            C
-!     RE:      EFFECTIVE RADIUS, LIKE RESO4 IS THE EFFECTIVE R FOR SO4 C
-!     VE:      EFFECTIVE VARIANCE                                      C
-!     REAM3/VEAM3:   EFFECTIVE RADIUS FOR THE MIXED THREE              C
-!     RH:      RELATIVE HUMIDITY                                       C
-!                                                                      C
-!     SEXT:    AEROMX3S(1:17,IREC), 1 THE GROWTH FACTOR, 2-5 EXT FOR 4 C
-!              SOLAR BANDS, 6-7 FOR 0.55 AND 0.86 UM, 8-11 SINGLE SCATTC
-!              ALBEDO FOR 4 BANDS, 12 FOR 0.55 UM, 13-16 G FOR 4 BANDS C
-!              17 G FOR 0.55 UM                                        C
-!     LABS:    FIRST 9 ARE RESULTS FOR 9 LW BANDS                      C
-!----------------------------------------------------------------------C
+!----------------------------------------------------------------------
 !
-      IMPLICIT REAL (A-H,O-Z), &
-      INTEGER (I-N)
-      PARAMETER (NBS = 4, NBL = 9, NH = 6, NR = 4, NV = 3, NF1 = 6, &
-                 NF2 = 6)
-      REAL, DIMENSION(ILG,LAY,NBS):: EXTA, EXOMA, EXOMGA, FA
-      REAL, DIMENSION(ILG,LAY,NBL):: ABSA
-      REAL, DIMENSION(NBS,6):: SEXTA, SOMGA, SGA
-      REAL, DIMENSION(ILG,LAY):: RHIN, SO4LOAD, BCOLOAD, BCYLOAD, &
-                                 OCOLOAD, OCYLOAD, REAM3, VEAM3, RESO4, &
-                                 VESO4, REBCY, VEBCY, REOCY, VEOCY, &
-                                 REBCO, VEBCO, REOCO, VEOCO
-      REAL, DIMENSION(ILG,LAY,4):: TAUA055, ABSA055, TAUA086
-      REAL  RHNODE(NH), RENODE(NR), VENODE(NV), FR1NODE(NF1), &
-            FR2NODE(NF2), SEXT(6), SOMG(5), SG(5), LABS(9), SEXTA055(6), &
-            SABSA055(6), SEXTA086(6), LABSA(NBL,6), SS(17)
+      IMPLICIT NONE
+!
+      REAL, DIMENSION(ILG,LAY,NBS):: EXTA    !< Extinction coefficient
+      REAL, DIMENSION(ILG,LAY,NBS):: EXOMA   !< Extinction coefficient times single scattering albedo
+      REAL, DIMENSION(ILG,LAY,NBS):: EXOMGA  !< Exoma times asymmetry factor
+      REAL, DIMENSION(ILG,LAY,NBS):: FA      !< Square of asymmetry factor 
+      REAL, DIMENSION(ILG,LAY,NBL):: ABSA    !< Absorption coefficient with DP factor
+      REAL, DIMENSION(ILG,LAY):: RHIN        !< Input relative humidity
+      REAL, DIMENSION(ILG,LAY):: SO4LOAD     !< SO4 load
+      REAL, DIMENSION(ILG,LAY):: BCOLOAD     !< Hydrophobic BC load
+      REAL, DIMENSION(ILG,LAY):: BCYLOAD     !< Hydrophilic BC load
+      REAL, DIMENSION(ILG,LAY):: OCOLOAD     !< Hydrophobic OC load
+      REAL, DIMENSION(ILG,LAY):: OCYLOAD     !< Hydrophilic OC load
+      REAL, DIMENSION(ILG,LAY):: REAM3       !< Effective radius for the mixed three
+      REAL, DIMENSION(ILG,LAY):: VEAM3       !< Effective variance for the mixed three 
+      REAL, DIMENSION(ILG,LAY):: RESO4       !< Effective radius for SO4
+      REAL, DIMENSION(ILG,LAY):: VESO4       !< Effective variance for SO4
+      REAL, DIMENSION(ILG,LAY):: REBCY       !< Effective radius for hydrophilic BC
+      REAL, DIMENSION(ILG,LAY):: VEBCY       !< Effective variance for hydrophilic BC
+      REAL, DIMENSION(ILG,LAY):: REOCY       !< Effective radius for hydrophilic OC
+      REAL, DIMENSION(ILG,LAY):: VEOCY       !< Effective variance for hydrophilic OC
+      REAL, DIMENSION(ILG,LAY):: REBCO       !< Effective radius for hydrophobic BC
+      REAL, DIMENSION(ILG,LAY):: VEBCO       !< Effective variance for hydrophobic BC
+      REAL, DIMENSION(ILG,LAY):: REOCO       !< Effective radius for hydrophobic OC
+      REAL, DIMENSION(ILG,LAY):: VEOCO       !< Effective variance for hydrophobic OC
+      REAL, DIMENSION(ILG,LAY,4):: TAUA055   !< Optical depth at 0.55 um
+      REAL, DIMENSION(ILG,LAY,4):: ABSA055   !< Absorption coefficient with dp factor at 0.55 um
+      REAL, DIMENSION(ILG,LAY,4):: TAUA086   !< Optical depth at 0.86 um
+!     
+!     INTERNAL WORK VARIABLES 
+!
+      PARAMETER (NBS = 4, NBL = 9, NH = 6, NR = 4, NV = 3, NF1 = 6, NF2 = 6)
+      REAL, DIMENSION(NBS,6):: SOMGA, SEXTA, SGA         
+      REAL ::  RHNODE(NH), RENODE(NR), VENODE(NV), FR1NODE(NF1), &
+               FR2NODE(NF2), SEXT(6), SOMG(5), SG(5), LABS(9), SEXTA055(6), &
+               SABSA055(6), SEXTA086(6), LABSA(NBL,6), SS(17)
       REAL, DIMENSION(2):: TH, TR, TV, TF1, TF2
       REAL :: REA1
 !
@@ -60,18 +67,16 @@
 !
       COMMON /AMIX3OPT/AEROMX3S(17,2592), AEROMX3L(9,2592)
 !
-!----------------------------------------------------------------------C
-!     FACTOR 10000, BECAUSE THE UNIT OF SPECIFIC EXTINCTION FOR AEROSOLC
-!     IS M^2/GRAM, WHILE FOR GAS IS CM^2/GRAM, IN RADDRIV THE SAME DP  C
-!     (AIR DENSITY * LAYER THICKNESS) IS USED FOR BOTH GAS AND AEROSOL.C
-!     ALOAD IS DRY LOADING IN UNIT G (AEROSOL) / G(AIR).               C
-!----------------------------------------------------------------------C
+!>     Factor 10000, because the unit of specific extinction for aerosol
+!>     is m^2/gram, while for gas is cm^2/gram, in RADDRIV the same DP  
+!>     (air density * layer thickness) is used for both gas and aerosol.
+!>     ALOAD is dry loading in unit G(AEROSOL) / G(AIR).               
 !
       YTINY = 10. * TINY(REA1)
 !
-!     FRACSO4, FRACBCY, FRACOCY DETERMINE HOW MANY PERCENT (NH)4SO4,
-!     BCY, OCY JOIN THE MIXING, AS SO4M, BCYM, OCYM, AND HOW MANY ARE
-!     INTERNAL MIXING, AS SO4N, BCYN, OCYN
+!>     FRACSO4, FRACBCY, FRACOCY determine how many percent (NH)4SO4,
+!>     BCY, OCY join the mixing, as SO4M, BCYM, OCYM, and how many are
+!>     internal mixing, as SO4N, BCYN, OCYN
 !
       FRACSO4  = 1.
       FRACBCY  = 1.
@@ -165,7 +170,7 @@
             LABSA(1:9,1) =  LABSA(1:9,1) + LABS(1:9) * SS(1) * WTT
   101   CONTINUE
 !
-! PUR  SOLFATE, THE EXTERNAL MIXING PART, HYDROSCOPIC
+!>      Pure sulfate, the external mixing part, hydroscopic
 !
         IF (SO4M .GT. 1.E-10 .OR. SO4N .GT. 1.E-10)                 THEN
         RE               =  MAX(MIN (RESO4(I,K), 0.3), 0.06)
@@ -220,7 +225,7 @@
   102   CONTINUE
         ENDIF
 !
-! PUR  BCY EXTERNAL MIXING, HYDROSCPIC
+!>      Pure  BCY external mixing, hydroscopic
 !
         IF (BCYM .GT. 1.E-10 .OR. BCYN .GT. 1.E-10)                 THEN
         RE               =  MAX(MIN (REBCY(I,K), 0.3), 0.06)
@@ -273,7 +278,7 @@
   103   CONTINUE
         ENDIF
 !
-! PUR  BCO EXTERNAL MIXING, NON-HYDROSCPIC
+!       Pure  BCO external mixing, non-hydroscpic
 !
         IF (BCO .GT. 1.E-10)                                        THEN
         RE               =  MAX(MIN (REBCO(I,K), 0.3), 0.06)
@@ -329,7 +334,7 @@
   104   CONTINUE
         ENDIF
 !
-! PUR  OCY EXTERNAL MIXING, HYDROSCPIC
+!       Pure  OCY external mixing, hydroscpic
 !
         IF (OCYM .GT. 1.E-10 .OR. OCYN .GT. 1.E-10)                 THEN
         RE               =  MAX(MIN (REOCY(I,K), 0.3), 0.06)
@@ -387,7 +392,7 @@
   105   CONTINUE
         ENDIF
 !
-! PUR  OCO EXTERNAL MIXING, NON-HYDROSCPIC
+!       Pure  OCO external mixing, non-hydroscpic
 !
         IF (OCO .GT. 1.E-10)                                        THEN
         RE               =  MAX(MIN (REOCY(I,K), 0.3), 0.06)
@@ -444,10 +449,10 @@
   106   CONTINUE
         ENDIF
 !
-!----------------------------------------------------------------------C
-!     THE RESULTS OF EXTA, EXOMA, EXOMGA, FA, ABSA ARE ACCUMULATED     C
-!     WITH DUST & SSALT CALCULATED IN OTHER SUBROUTINES                C
-!----------------------------------------------------------------------C
+!----------------------------------------------------------------------
+!>    The results of EXTA, EXOMA, EXOMGA, FA, ABSA are accumulated     
+!>    with DUST & SSALT calculated in other subroutines                
+!----------------------------------------------------------------------
 !
         DO J  = 1, NBS
           EXT1           =  SEXTA(J,1) * SBO
@@ -483,9 +488,9 @@
                                         EXTOMG6 * SGA(J,6)
         ENDDO
 !
-!----------------------------------------------------------------------C
-!     4: THE TOTAL MIXED THREE; 1: SULFATE; 2: BC; 3: OC               C
-!----------------------------------------------------------------------C
+!----------------------------------------------------------------------
+!>     4: The total mixed three; 1: sulfate; 2: BC; 3: OC               
+!----------------------------------------------------------------------
 !
           XM             =  SEXTA055(1) * SBO
           XS             =  SEXTA055(2) * SO4M
@@ -538,3 +543,27 @@
   200 CONTINUE
       RETURN
       END SUBROUTINE AEROMX3OP
+!
+!>    \file
+!>    Variable details:    
+!>    | Name        | Details                                                  |
+!>    |:------------|:---------------------------------------------------------|
+!>    | EXTA        | EXTINCTION COEFFICIENT|
+!>    | EXOMA       | EXTINCTION COEFFICIENT TIMES SINGLE SCATTERING ALBEDO|
+!>    | EXOMGA      | EXOMA TIMES ASYMMETRY FACTOR|
+!>    | FA          | SQUARE OF ASYMMETRY FACTOR|
+!>    | TAUA055     | OPTICAL DEPTH AT 0.55 UM, 4: TOTAL OF THREE AS MIXING + HYDROPHOBIC, 1, 2, 3: PURE SULFATE, BC, OC|
+!>    | TAUA086     | OPTICAL DEPTH AT 0.86 UM, 4: TOTAL OF THREE AS MIXING + HYDROPHOBIC, 1, 2, 3: PURE SULFATE, BC, OC|
+!>    | ABSA        | ABSORPTION COEFFICIENT WITH DP FACTOR|
+!>    | RHIN        | INPUT RELATIVE HUMIDITY|
+!>    | SO4LOAD     | SO4 LOAD|
+!>    | BCOLOAD     | HYDROPHOBIC BC LOAD|
+!>    | BCYLOAD     | HYDROPHYLIC BC LOAD|
+!>    | OCOLOAD     | HYDROPHOBIC OC LOAD|
+!>    | OCYLOAD     | HYDROPHYLIC OC LOAD|
+!>    | RE          | EFFECTIVE RADIUS, LIKE RESO4 IS THE EFFECTIVE R FOR SO4|
+!>    | VE          | EFFECTIVE VARIANCE|
+!>    | REAM3/VEAM3 | EFFECTIVE RADIUS FOR THE MIXED THREE|
+!>    | RH          | RELATIVE HUMIDITY|
+!>    | SEXT        | AEROMX3S(1:17,IREC), 1 THE GROWTH FACTOR, 2-5 EXT FOR 4 SOLAR BANDS, 6-7 FOR 0.55 AND 0.86 UM, 8-11 SINGLE SCATT ALBEDO FOR 4 BANDS, 12 FOR 0.55 UM, 13-16 G FOR 4 BANDS 17 G FOR 0.55 UM|
+!>    | LABS        | FIRST 9 ARE RESULTS FOR 9 LW BANDS|
