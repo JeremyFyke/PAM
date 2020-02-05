@@ -1,9 +1,12 @@
+!>    \file
+!>
+!>    \brief Initialization of basic parameters for primary aerosol emissions.
+!>
+!>    \author K. von Salzen
+!      
+!-----------------------------------------------------------------------
       SUBROUTINE SDPEMI
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     INITIALIZATION OF BASIC PARAMETERS FOR PRIMARY AEROSOL EMISSIONS.
-!
 !     HISTORY:
 !     --------
 !     * FEB  4/2015 - K.VONSALZEN.  NEW VERSION FOR GCM18:
@@ -13,14 +16,23 @@
 !     *                               AND FROM 0.070E-06 TO 0.040E-06 FOR
 !     *                               FOR FOSSIL FUEL BURNING.
 !     * MAR  9/2009 - K.VONSALZEN   NEW. USED UP TO AND INCLUDING GCM17.
-!
 !-----------------------------------------------------------------------
 !
       USE SDCODE
       USE SDPARM
       USE SDEMI
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE    
+! 
+      REAL :: RMOM, OCDDN, &
+              PHIS0, DPHI0, BCDDN, SUDDN, &
+              PEOCM1T, PEOCM2T, PEOCM3T, PEOCM4T, &
+              PEBCM1T, PEBCM2T, PEBCM3T, PEBCM4T, &
+              PESUM1T, PESUM2T, PESUM3T, PESUM4T, &
+              PIOCM1T, PIOCM2T, PIOCM3T, PIOCM4T, &
+              PIBCM1T, PIBCM2T, PIBCM3T, PIBCM4T, &
+              PISUM1T, PISUM2T, PISUM3T, PISUM4T
+      INTEGER :: IS        
 !
 !     * WORK ARRAYS.
 !
@@ -39,20 +51,20 @@
 !
 !     * INTRINSIC FUNCTIONS.
 !
-      ZPSI(ARG)=1./(2.*LOG(ARG)**2)
-      ZPHI(ARG)=LOG(ARG/R0)
+      !ZPSI(ARG)=1./(2.*LOG(ARG)**2)
+      !ZPHI(ARG)=LOG(ARG/R0)
 !
 !-----------------------------------------------------------------------
-!     * SIZE DISTRIBUTION PARAMETERS (MODE RADIUS, VARIANCE)
-!     * FOR PRIMARY EMISSIONS OF ORGANIC CARBON. SOURCES: DENTENER
-!     * ET AL. (2006), BOND ET AL. (2013), KONDO ET AL. (2011),
-!     * PETZOLD ET AL. (1998), SHIRAIWA ET AL. (2008), SEINFELD.
+!>    Size distribution parameters (mode radius, variance)
+!>    for primary emissions of organic carbon. Sources: Dentener
+!>    et al. (2006)\cite Dentener2006, Bond et al. (2013)\cite Bond2013, Kondo et al. (2011)\cite Kondo2011,
+!>    Petzold et al. (1998)\cite Petzold1998, Shiraiwa et al. (2008)\cite Shiraiwa2008, Seinfeld\cite SeinfeldBook.
 !
-!     * NATURAL AND ANTHROPOGENIC EMISSIONS IN FOLLOWING ORDER:
-!     * 1 - OPEN VEGETATION AND BIOFUEL BURNING
-!     * 2 - FOSSIL FUEL BURNING
-!     * 3 - AIRCRAFT
-!     * 4 - SHIPPING
+!>    Natural and anthropogenic emissions in following order:
+!>    1 - Open vegetation and biofuel burning
+!>    2 - Fossil fuel burning
+!>    3 - Aircraft
+!>    4 - Shipping
 !
       OCE1%RADMS=0.050E-06
       OCE1%SIGMS=1.3
@@ -63,7 +75,7 @@
       OCE4%RADMS=0.250E-06
       OCE4%SIGMS=1.3
 !
-!     * THE SAME AS ABOVE FOR BLACK CARBON.
+!     THE SAME AS ABOVE FOR BLACK CARBON.
 !
       BCE1%RADMS=0.050E-06
       BCE1%SIGMS=1.3
@@ -74,7 +86,7 @@
       BCE4%RADMS=0.250E-06
       BCE4%SIGMS=1.3
 !
-!     * THE SAME AS ABOVE FOR SULPHATE.
+!     THE SAME AS ABOVE FOR SULPHATE.
 !
       SUE1%RADMS=0.050E-06
       SUE1%SIGMS=1.3
@@ -85,8 +97,8 @@
       SUE4%RADMS=0.250E-06
       SUE4%SIGMS=1.3
 !
-!     * FRACTION OF EMISSIONS THAT GO INTO PRIMARY PARTICLE EMISSIONS
-!     * VS. TOTAL (GAS-PHASE + PRIMARY) EMISSIONS.
+!>    Fraction of emissions that go into primary particle emissions
+!>    vs. total (gas-phase + primary) emissions.
 !
       OCE1%CNVEFF=1.
       OCE2%CNVEFF=1.
@@ -167,7 +179,7 @@
       RMOM=3.
 !
 !-----------------------------------------------------------------------
-!     * PLA PARAMETERS FOR PRIMARY EMISSIONS OF ORGANIC CARBON.
+!>    PLA parameters for primary emissions of organic carbon.
 !
       IF ( KEXTOC > 0 ) THEN
         PEOCT1%PHI0=ZPHI(OCE1%RADMS)
@@ -190,7 +202,7 @@
         PIOCT4%PSI =ZPSI(OCE4%SIGMS)
       ENDIF
 !
-!     * PLA PARAMETERS FOR PRIMARY EMISSIONS OF BLACK CARBON.
+!>    PLA parameters for primary emissions of black carbon.
 !
       IF ( KEXTBC > 0 ) THEN
         PEBCT1%PHI0=ZPHI(BCE1%RADMS)
@@ -213,7 +225,7 @@
         PIBCT4%PSI =ZPSI(BCE4%SIGMS)
       ENDIF
 !
-!     * PLA PARAMETERS FOR PRIMARY EMISSIONS OF SULPHATE.
+!>    PLA parameters for primary emissions of sulphate.
 !
       IF ( KEXTSO4 > 0 ) THEN
         PESUT1%PHI0=ZPHI(SUE1%RADMS)
@@ -237,9 +249,9 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * INTEGRATE OVER EMISSION SIZE DISTRIBUTIONS FOR NATURAL
-!     * AND ANTHROPOGENIC EMISSIONS OF ORGANIC AND BLACK CARBON.
-!     * FOR EXTERNALLY MIXED TYPES OF AEROSOL.
+!>    Integrate over emission size distributions for natural
+!>    and anthropogenic emissions of organic and black carbon.
+!>    For externally mixed types of aerosol.
 !
       IF ( KEXTOC > 0 ) THEN
         OCDDN=AEXTF%TP(KEXTOC)%DENS
@@ -323,7 +335,7 @@
         ENDDO
       ENDIF
 !
-!     * THE SAME AS ABOVE FOR INTERNALLY MIXED AEROSOL.
+!>     The same as above for internally mixed aerosol.
 !
       IF ( KINTOC > 0 ) THEN
         OCDDN=AINTF%TP(KINTOC)%DENS
@@ -408,7 +420,7 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * ALLOCATE EMISSION MASS FRACTIONS.
+!>    Allocate emission mass fractions.
 !
       IF ( ISEXTOC > 0 ) THEN
         IF(ALLOCATED(PEOCT1%EFMAS)) DEALLOCATE(PEOCT1%EFMAS)
@@ -520,10 +532,10 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * DETERMINE EMISSION MASS AND NUMBER FRACTIONS. MULTIPLICATION
-!     * WITH TOTAL MASS CONCENTRATION YIELDS THE MASS RESP. NUMBER
-!     * CONCENTRATION IN EACH AEROSOL SIZE SECTION. FIRST, FOR
-!     * EXTERNALLY MIXED TYPES OF AEROSOL.
+!>    Determine emission mass and number fractions. Multiplication
+!>    with total mass concentration yields the mass resp. number
+!>    concentration in each aerosol size section. First, for
+!>    externally mixed types of aerosol.
 !
       IF ( ISEXTOC > 0 ) THEN
         IF ( PEOCM1T > YTINY ) THEN
@@ -640,7 +652,7 @@
         ENDIF
       ENDIF
 !
-!     * THE SAME AS ABOVE FOR INTERNALLY MIXED TYPES OF AEROSOL.
+!>    The same as above for internally mixed types of aerosol.
 !
       IF ( ISINTOC > 0 ) THEN
         IF ( PIOCM1T > YTINY ) THEN
@@ -820,5 +832,15 @@
         DEALLOCATE(PISUM4)
         DEALLOCATE(PISUN4)
       ENDIF
+!
+      CONTAINS
+         FUNCTION ZPSI(ARG)
+            REAL :: ZPSI, ARG
+            ZPSI=1./(2.*LOG(ARG)**2)
+         END FUNCTION ZPSI
+         FUNCTION ZPHI(ARG)
+            REAL :: ZPHI, ARG
+            ZPHI=LOG(ARG/R0)
+         END FUNCTION ZPHI
 !
       END SUBROUTINE SDPEMI
