@@ -1,6 +1,6 @@
 !>    \file
 !>
-!>    \brief Purpose: Calculates sea salt concentrations in the first model layer
+!>    \brief Calculates sea salt concentrations in the first model layer
 !>    
 !>    \authors 
 !>    M. Lazare, K. von Salzen, and X.Y. Ma

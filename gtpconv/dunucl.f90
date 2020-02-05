@@ -1,13 +1,6 @@
 !>    \file
 !>
-!>    \brief Purpose: Dunne's parameterization of nucleation.
-!>
-!>    \details
-!>    It is assumed that sufficient ammonia
-!>    is available to form (NH4)2SO4 particles once the particles
-!>    are produced by nucleation. Although the particles intially
-!>    contain water they are injected as dry particles at the lower
-!>    boundary of the size spectrum.
+!>    \brief Dunne's parameterization of nucleation.
 !>    
 !>    \author
 !>    K. von Salzen
@@ -248,3 +241,10 @@
       ENDIF
 !
       END SUBROUTINE DUNUCL
+!
+!>    \file
+!>    It is assumed that sufficient ammonia
+!>    is available to form (NH4)2SO4 particles once the particles
+!>    are produced by nucleation. Although the particles intially
+!>    contain water they are injected as dry particles at the lower
+!>    boundary of the size spectrum.

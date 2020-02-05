@@ -1,6 +1,6 @@
 !>    \file 
 !>
-!>    \brief Purpose: Sea salt generation
+!>    \brief Sea salt generation
 !>
 !>    \author K. von Salzen
 !      

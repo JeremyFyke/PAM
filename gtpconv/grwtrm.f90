@@ -1,11 +1,12 @@
 !>    \file
 !>
-!>    \brief Purpose: Rate coefficient for condensation of H2SO4 onto 
+!>    \brief Rate coefficient for condensation of H2SO4 onto 
 !>    pre-existing aerosol (CNDGP, IN 1/S)
 !>    
 !>    \author
 !>    K. von Salzen
 !
+!-----------------------------------------------------------------------
       SUBROUTINE GRWTRM(CNDGP,CGR1,CGR2,CT1,CT2,PN0,ANUM,WETRC, &
                         DRYRC,DRYR,DDN,PHI0,PSI,PHISS,DPHIS, &
                         FRP,DFSO4,WRAT,RHOA,LEVA,ILGA,ISEC)

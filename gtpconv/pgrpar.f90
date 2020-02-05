@@ -1,6 +1,6 @@
 !>    \file
 !>
-!>    \brief Purpose: Parameters for particle growth from condensation of sulphuric acid 
+!>    \brief Parameters for particle growth from condensation of sulphuric acid 
 !>
 !>    \author
 !>    K. von Salzen

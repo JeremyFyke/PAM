@@ -1,7 +1,7 @@
 !>    \file
 !> 
-!>    \brief Purpose: Particle growth from condensation of aerosol mass for passive
-!>    aerosol species without change in species mass. 
+!>    \brief Particle growth from condensation of aerosol mass for passive
+!>           aerosol species without change in species mass. 
 !> 
 !>    \note
 !>    It is assumed that sections initially have the same size and that

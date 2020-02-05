@@ -1,6 +1,6 @@
 !>    \file 
 !>
-!>    \brief Purpose: Particle growth for particle number.
+!>    \brief Particle growth for particle number.
 !>
 !>    \note 
 !>    It is assumed that sections initially have the same size and that
@@ -12,7 +12,6 @@
 !>    K. von Salzen
 !
 !-----------------------------------------------------------------------
-! 
       SUBROUTINE PGRWTH0 (TNUM,RESN,I0L,I0R,DP0L,DP0R,DP0S, &
                           PN0,ILGA,LEVA,ISEC)
 !-----------------------------------------------------------------------

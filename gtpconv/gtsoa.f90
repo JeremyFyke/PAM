@@ -1,6 +1,6 @@
 !>    \file 
 !>
-!>    \brief  purpose: Gas-to-particle converstion for secondary organic aerosol. 
+!>    \brief Gas-to-particle converstion for secondary organic aerosol. 
 !>
 !>    \note
 !>    It is critical that the dry particle densities (PEDDN,
@@ -11,75 +11,6 @@
 !>
 !>    \author
 !>    K. von Salzen 
-!>
-!>    \details PRIMARY INPUT/OUTPUT VARIABLES (ARGUMENT LIST):
-!>    |In/Out | Name   | Details                                                  |
-!>    |:------|:-------|:---------------------------------------------------------|
-!>    | O     | DGDT   |  GAS-PHASE SULPHURIC ACID (H2SO4) TENDENCY (KG/KG/SEC)|
-!>    | O     | DECND  |  (NH4)2SO4 CONDENSATION RATE (KG/KG/SEC), EXT. MIXTURE|
-!>    | O     | DERSM  |  MASS RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH CALCULATIONS (KG/KG), EXT. MIXTURE|
-!>    | O     | DERSN  |  NUMBER RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH CALCULATIONS (KG/KG), EXT. MIXTURE|
-!>    | O     | DICND  |  (NH4)2SO4 CONDENSATION RATE (KG/KG/SEC), INT. MIXTURE|
-!>    | O     | DINNCL |  (NH4)2SO4 NUMBER NUCLEATION RATE (1/KG/SEC), INT. MIXTURE|
-!>    | O     | DIRSMN |  MASS RESIDUUM FOR NON-(NH4)2SO4 AEROSOL SPECIES FROM NUM. TRUNCATION IN GROWTH CALCULATIONS (KG/KG), INT. MIXTURE|
-!>    | O     | DIRSN  |  NUMBER RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH CALCULATIONS (KG/KG), INT. MIXTURE|
-!>    | I     | DT     |  TIME STEP (SEC)|
-!>    | I     | H2SO4I |  INITIAL H2SO4 MIXING RATIO (KG/KG)|
-!>    | O     | IERR   |  WARNING CODE INDEX|
-!>    | I     | ILGA   |  NUMBER OF GRID POINTS IN HORIZONTAL DIRECTION|
-!>    | I     | LEVA   |  NUMBER OF GRID POINTA IN VERTICAL DIRECTION|
-!>    | I     | PEDDN  |  DENSITY OF DRY AEROSOL PARTICLE (KG/M3), EXT. MIXTURE|
-!>    | O     | PEDMDT |  MASS TENDENCY (KG/KG/SEC), EXT. MIXTURE|
-!>    | O     | PEDNDT |  NUMBER TENDENCY (1/KG/SEC), EXT. MIXTURE|
-!>    | I     | PEMAS  |  AEROSOL MASS CONCENTRATION (KG/KG), EXT. MIXTURE|
-!>    | I     | PEN0   |  1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), EXT. MIXTURE|
-!>    | I     | PENUM  |  AEROSOL NUMBER CONCENTRATION (1/KG), EXT. MIXTURE|
-!>    | I     | PEPHI0 |  3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), EXT. MIXTURE|
-!>    | I     | PEPSI  |  2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), EXT. MIXTURE|
-!>    | I     | PEWETRC|  TOTAL/WET PARICLE RADIUS (M), EXT. MIXTURE|
-!>    | I     | PIDDN  |  DENSITY OF DRY AEROSOL PARTICLE (KG/M3), INT. MIXTURE|
-!>    | O     | PIDFDT |  AEROSOL SPECIES MASS FRACTION TENDENCY (1/SEC), INT. MIXTURE|
-!>    | O     | PIDMDT |  MASS TENDENCY (KG/KG/SEC), INT. MIXTURE|
-!>    | O     | PIDNDT |  NUMBER TENDENCY (1/KG/SEC), INT. MIXTURE|
-!>    | I     | PIFRC  |  AEROSOL SPECIES MASS FRACTION|
-!>    | I     | PIMAS  |  AEROSOL MASS CONCENTRATION (KG/KG), INT. MIXTURE|
-!>    | I     | PIN0   |  1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), INT. MIXTURE|
-!>    | I     | PINUM  |  AEROSOL NUMBER CONCENTRATION (1/KG), INT. MIXTURE|
-!>    | I     | PIPHI0 |  3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), INT. MIXTURE|
-!>    | I     | PIPSI  |  2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), INT. MIXTURE|
-!>    | I     | PIWETRC|  TOTAL/WET PARICLE RADIUS (M), INT. MIXTURE|
-!>    | I     | RHOA   |  AIR DENSITY (KG/M3)|
-!>    | I     | SGPR   |  GAS-PHASE PRODUCTION RATE OF H2SO4 (KG/KG/SEC)|
-!>    | I     | SOAPI  |  INITIAL SOA PRECURSOR MIXING RATIO (KG/KG)|
-!>    | I     | T      |  AIR TEMPERATURE (K)|
-!>
-!>    SECONDARY INPUT/OUTPUT VARIABLES (VIA MODULES AND COMMON BLOCKS):
-!>    |In/Out | Name                  | Details                                                  |
-!>    |:------|:----------------------|:---------------------------------------------------------|
-!>    | I     | AEXTF%TP(:)%DRYRC(:)  | DRY PARTICLE RADIUS IN SECTION CENTRE (M), EXT. MIXTURE|
-!>    | I     | AEXTF%TP(:)%DRYR(:)%VL| LOWER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT. MIXTURE|
-!>    | I     | AEXTF%TP(:)%DRYR(:)%VR| UPPER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT. MIXTURE|
-!>    | I     | AINTF%DRYRC(:)        | DRY PARTICLE RADIUS IN SECTION CENTRE (M), INT. MIXTURE|
-!>    | I     | AINTF%DRYR(:)%VL      | LOWER DRY PARTICLE RADIUS FOR EACH SECTION (M), INT. MIXTURE|
-!>    | I     | AINTF%DRYR(:)%VR      | UPPER DRY PARTICLE RADIUS FOR EACH SECTION (M), INT. MIXTURE|
-!>    | I     | IEXOC                 | AEROSOL TRACER INDEX FOR ORGANIC CARBON, EXT. MIXTURE|
-!>    | I     | IINOC                 | AEROSOL TRACER INDEX FOR ORGANIC CARBON, INT. MIXTURE|
-!>    | I     | ISAEXT                | NUMBER OF AEROSOL TRACERS, EXT. MIXTURE|
-!>    | I     | ISAINT                | NUMBER OF AEROSOL TRACERS, INT. MIXTURE|
-!>    | I     | ISEXTOC               | NUMBER OF SECTIONS FOR OC, EXT. MIXTURE|
-!>    | I     | ISINTOC               | NUMBER OF SECTIONS FOR OC, INT. MIXTURE|
-!>    | I     | IOCS                  | NUMBER OF NON-OC AEROSOL SPECIES, INT. MIXTURE|
-!>    | I     | KEXTOC                | SPECIES INDEX FOR OC, EXT. MIXTURE|
-!>    | I     | KINT                  | NUMBER OF INTERNALLY MIXED AEROSOL TYPES, INT. MIXTURE|
-!>    | I     | KINTOC                | SPECIES INDEX FOR OC, INT. MIXTURE|
-!>    | I     | PEDPHIS               | SECTION WIDTH, EXT. MIXTURE|
-!>    | I     | PEPHISS               | LOWER DRY PARTICLE SIZE (=LOG(R/R0)), EXT. MIXTURE|
-!>    | I     | PIDPHIS               | SECTION WIDTH, INT. MIXTURE|
-!>    | I     | PIPHISS               | LOWER DRY PARTICLE SIZE (=LOG(R/R0)), INT. MIXTURE|
-!>    | I     | YLARGE                | LARGE NUMBER|
-!>    | I     | YSEC                  | SECURITY PARAMETER FOR ADJUSTMENT OF TIMESTEP|
-!>    | I     | YSMALL                | SMALL NUMBER|
-!>    | I     | YTINY                 | SMALLEST VALID NUMBER|
 !
 !-----------------------------------------------------------------------
 !
@@ -992,3 +923,72 @@
       DEALLOCATE(DBL2   )
 !
       END SUBROUTINE GTSOA
+!
+!>    \file
+!>    PRIMARY INPUT/OUTPUT VARIABLES (ARGUMENT LIST):
+!>    |In/Out | Name   | Details                                                  |
+!>    |:------|:-------|:---------------------------------------------------------|
+!>    | O     | DGDT   |  GAS-PHASE SULPHURIC ACID (H2SO4) TENDENCY (KG/KG/SEC)|
+!>    | O     | DECND  |  (NH4)2SO4 CONDENSATION RATE (KG/KG/SEC), EXT. MIXTURE|
+!>    | O     | DERSM  |  MASS RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH CALCULATIONS (KG/KG), EXT. MIXTURE|
+!>    | O     | DERSN  |  NUMBER RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH CALCULATIONS (KG/KG), EXT. MIXTURE|
+!>    | O     | DICND  |  (NH4)2SO4 CONDENSATION RATE (KG/KG/SEC), INT. MIXTURE|
+!>    | O     | DINNCL |  (NH4)2SO4 NUMBER NUCLEATION RATE (1/KG/SEC), INT. MIXTURE|
+!>    | O     | DIRSMN |  MASS RESIDUUM FOR NON-(NH4)2SO4 AEROSOL SPECIES FROM NUM. TRUNCATION IN GROWTH CALCULATIONS (KG/KG), INT. MIXTURE|
+!>    | O     | DIRSN  |  NUMBER RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH CALCULATIONS (KG/KG), INT. MIXTURE|
+!>    | I     | DT     |  TIME STEP (SEC)|
+!>    | I     | H2SO4I |  INITIAL H2SO4 MIXING RATIO (KG/KG)|
+!>    | O     | IERR   |  WARNING CODE INDEX|
+!>    | I     | ILGA   |  NUMBER OF GRID POINTS IN HORIZONTAL DIRECTION|
+!>    | I     | LEVA   |  NUMBER OF GRID POINTA IN VERTICAL DIRECTION|
+!>    | I     | PEDDN  |  DENSITY OF DRY AEROSOL PARTICLE (KG/M3), EXT. MIXTURE|
+!>    | O     | PEDMDT |  MASS TENDENCY (KG/KG/SEC), EXT. MIXTURE|
+!>    | O     | PEDNDT |  NUMBER TENDENCY (1/KG/SEC), EXT. MIXTURE|
+!>    | I     | PEMAS  |  AEROSOL MASS CONCENTRATION (KG/KG), EXT. MIXTURE|
+!>    | I     | PEN0   |  1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), EXT. MIXTURE|
+!>    | I     | PENUM  |  AEROSOL NUMBER CONCENTRATION (1/KG), EXT. MIXTURE|
+!>    | I     | PEPHI0 |  3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), EXT. MIXTURE|
+!>    | I     | PEPSI  |  2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), EXT. MIXTURE|
+!>    | I     | PEWETRC|  TOTAL/WET PARICLE RADIUS (M), EXT. MIXTURE|
+!>    | I     | PIDDN  |  DENSITY OF DRY AEROSOL PARTICLE (KG/M3), INT. MIXTURE|
+!>    | O     | PIDFDT |  AEROSOL SPECIES MASS FRACTION TENDENCY (1/SEC), INT. MIXTURE|
+!>    | O     | PIDMDT |  MASS TENDENCY (KG/KG/SEC), INT. MIXTURE|
+!>    | O     | PIDNDT |  NUMBER TENDENCY (1/KG/SEC), INT. MIXTURE|
+!>    | I     | PIFRC  |  AEROSOL SPECIES MASS FRACTION|
+!>    | I     | PIMAS  |  AEROSOL MASS CONCENTRATION (KG/KG), INT. MIXTURE|
+!>    | I     | PIN0   |  1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), INT. MIXTURE|
+!>    | I     | PINUM  |  AEROSOL NUMBER CONCENTRATION (1/KG), INT. MIXTURE|
+!>    | I     | PIPHI0 |  3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), INT. MIXTURE|
+!>    | I     | PIPSI  |  2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), INT. MIXTURE|
+!>    | I     | PIWETRC|  TOTAL/WET PARICLE RADIUS (M), INT. MIXTURE|
+!>    | I     | RHOA   |  AIR DENSITY (KG/M3)|
+!>    | I     | SGPR   |  GAS-PHASE PRODUCTION RATE OF H2SO4 (KG/KG/SEC)|
+!>    | I     | SOAPI  |  INITIAL SOA PRECURSOR MIXING RATIO (KG/KG)|
+!>    | I     | T      |  AIR TEMPERATURE (K)|
+!>    SECONDARY INPUT/OUTPUT VARIABLES (VIA MODULES AND COMMON BLOCKS):
+!>    |In/Out | Name                  | Details                                                  |
+!>    |:------|:----------------------|:---------------------------------------------------------|
+!>    | I     | AEXTF%TP(:)%DRYRC(:)  | DRY PARTICLE RADIUS IN SECTION CENTRE (M), EXT. MIXTURE|
+!>    | I     | AEXTF%TP(:)%DRYR(:)%VL| LOWER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT. MIXTURE|
+!>    | I     | AEXTF%TP(:)%DRYR(:)%VR| UPPER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT. MIXTURE|
+!>    | I     | AINTF%DRYRC(:)        | DRY PARTICLE RADIUS IN SECTION CENTRE (M), INT. MIXTURE|
+!>    | I     | AINTF%DRYR(:)%VL      | LOWER DRY PARTICLE RADIUS FOR EACH SECTION (M), INT. MIXTURE|
+!>    | I     | AINTF%DRYR(:)%VR      | UPPER DRY PARTICLE RADIUS FOR EACH SECTION (M), INT. MIXTURE|
+!>    | I     | IEXOC                 | AEROSOL TRACER INDEX FOR ORGANIC CARBON, EXT. MIXTURE|
+!>    | I     | IINOC                 | AEROSOL TRACER INDEX FOR ORGANIC CARBON, INT. MIXTURE|
+!>    | I     | ISAEXT                | NUMBER OF AEROSOL TRACERS, EXT. MIXTURE|
+!>    | I     | ISAINT                | NUMBER OF AEROSOL TRACERS, INT. MIXTURE|
+!>    | I     | ISEXTOC               | NUMBER OF SECTIONS FOR OC, EXT. MIXTURE|
+!>    | I     | ISINTOC               | NUMBER OF SECTIONS FOR OC, INT. MIXTURE|
+!>    | I     | IOCS                  | NUMBER OF NON-OC AEROSOL SPECIES, INT. MIXTURE|
+!>    | I     | KEXTOC                | SPECIES INDEX FOR OC, EXT. MIXTURE|
+!>    | I     | KINT                  | NUMBER OF INTERNALLY MIXED AEROSOL TYPES, INT. MIXTURE|
+!>    | I     | KINTOC                | SPECIES INDEX FOR OC, INT. MIXTURE|
+!>    | I     | PEDPHIS               | SECTION WIDTH, EXT. MIXTURE|
+!>    | I     | PEPHISS               | LOWER DRY PARTICLE SIZE (=LOG(R/R0)), EXT. MIXTURE|
+!>    | I     | PIDPHIS               | SECTION WIDTH, INT. MIXTURE|
+!>    | I     | PIPHISS               | LOWER DRY PARTICLE SIZE (=LOG(R/R0)), INT. MIXTURE|
+!>    | I     | YLARGE                | LARGE NUMBER|
+!>    | I     | YSEC                  | SECURITY PARAMETER FOR ADJUSTMENT OF TIMESTEP|
+!>    | I     | YSMALL                | SMALL NUMBER|
+!>    | I     | YTINY                 | SMALLEST VALID NUMBER|

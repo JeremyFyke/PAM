@@ -1,16 +1,7 @@
 !>    \file
 !>
-!>    \brief Purpose: Calculation of coefficients for nucleation rate using Kulmala's 
+!>    \brief Calculation of coefficients for nucleation rate using Kulmala's 
 !>           parameterization
-!>
-!>    \details
-!>    This subroutine calculates the coefficients for the nucleation rate 
-!>    (ANUCL*C**SXP) according to von Salzen et al. \cite vonSalzen2000 using the
-!>    parameterization of Kulmala et al. \cite Kulmala1998. It is assumed that 
-!>    sufficient ammonia is available to form (NH4)2S04 particles once the 
-!>    particles are produced by nucleation. Although the patricles intially
-!>    contain water they are injected as dry particles at the lower
-!>    boundary of the size spectrum.
 !>
 !>    \author K. von Salzen
 !      
@@ -140,3 +131,12 @@
       DEALLOCATE(SXPT  )
 !
       END SUBROUTINE BHNUCL
+!
+!>    \file
+!>    This subroutine calculates the coefficients for the nucleation rate 
+!>    (ANUCL*C**SXP) according to von Salzen et al. \cite vonSalzen2000 using the
+!>    parameterization of Kulmala et al. \cite Kulmala1998. It is assumed that 
+!>    sufficient ammonia is available to form (NH4)2S04 particles once the 
+!>    particles are produced by nucleation. Although the patricles intially
+!>    contain water they are injected as dry particles at the lower
+!>    boundary of the size spectrum.

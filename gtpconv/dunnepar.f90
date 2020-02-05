@@ -1,6 +1,6 @@
 !>    \file       
 !>
-!>    \brief Purpose: Dunne's parameterization of nucleation
+!>    \brief  Dunne's parameterization of nucleation
 !>
 !>    \author K. von Salzen
 !>

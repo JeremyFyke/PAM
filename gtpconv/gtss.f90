@@ -1,53 +1,11 @@
 !>    \file
 !> 
-!>    \brief
-!>    Purpose: Gas-to-particle conversion for sea salt.
+!>    \brief Gas-to-particle conversion for sea salt.
 !> 
 !>    \author
 !>    K. von Salzen
-!>
-!>    \details PRIMARY INPUT/OUTPUT VARIABLES (ARGUMENT LIST):
-!>    |In/Out | Name   | Details                                                  |
-!>    |:------|:-------|:---------------------------------------------------------| 
-!>    | O     | DSO4DT |  GAS-PHASE SULPHURIC ACID (H2SO4) TENDENCY (KG/KG/SEC)|
-!>    | O     | DSOADT |  GAS-PHASE SOA AEROSOL PRRECURSOR (SOAP) TENDENCY (KG/KG/SEC)|
-!>    | O     | CNDO   |  SOA PRECURSOR GAS CONDENSATION RATE (KG/KG/SEC)|
-!>    | O     | CNDS   |  (NH4)2SO4 CONDENSATION RATE (KG/KG/SEC)|
-!>    | I     | DT     |  TIME STEP (SEC)|
-!>    | I     | H2SO4I |  INITIAL H2SO4 MIXING RATIO (KG/KG)|
-!>    | I     | ILGA   |  NUMBER OF GRID POINTS IN HORIZONTAL DIRECTION|
-!>    | I     | LEVA   |  NUMBER OF GRID POINTA IN VERTICAL DIRECTION|
-!>    | I     | OGPR   |  GAS-PHASE PRODUCTION RATE OF SOA PRECURSOR GASES (KG/KG/SEC)|
-!>    | I     | PEDDN  |  DENSITY OF DRY AEROSOL PARTICLE (KG/M3), EXT. MIXTURE|
-!>    | I     | PEN0   |  1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), EXT. MIXTURE|
-!>    | I     | PENUM  |  AEROSOL NUMBER CONCENTRATION (1/KG), EXT. MIXTURE|
-!>    | I     | PEPHI0 |  3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), EXT. MIXTURE|
-!>    | I     | PEPSI  |  2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), EXT. MIXTURE|
-!>    | I     | PEWETRC|  TOTAL/WET PARICLE RADIUS (M), EXT. MIXTURE|
-!>    | I     | RHOA   |  AIR DENSITY (KG/M3)|
-!>    | I     | SGPR   |  GAS-PHASE PRODUCTION RATE OF H2SO4 (KG/KG/SEC)|
-!>    | I     | SOAPI  |  INITIAL SOA PRECURSOR GAS MIXING RATIO (KG/KG)|
-!>    | I     | T      |  AIR TEMPERATURE (K)|
-!>
-!>    SECONDARY INPUT/OUTPUT VARIABLES (VIA MODULES AND COMMON BLOCKS):
-!>    |In/Out | Name                  | Details                                                  |
-!>    |:------|:----------------------|:---------------------------------------------------------|
-!>    | I     | AEXTF%TP(:)%DRYRC(:)  | DRY PARTICLE RADIUS IN SECTION CENTRE (M), EXT. MIXTURE|
-!>    | I     | AEXTF%TP(:)%DRYR(:)%VL| LOWER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT. MIXTURE|
-!>    | I     | AEXTF%TP(:)%DRYR(:)%VR| UPPER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT. MIXTURE|
-!>    | I     | IEXSS                 | AEROSOL TRACER INDEX FOR SEA SALT EXT. MIXTURE|
-!>    | I     | ISAEXT                | NUMBER OF AEROSOL TRACERS, EXT. MIXTURE|
-!>    | I     | ISEXTSS               | NUMBER OF SECTIONS FOR SEA SALT AEROSOL, EXT. MIXTURE|
-!>    | I     | KEXTSS                | SPECIES INDEX FOR SEA SALT AEROSOL, EXT. MIXTURE|
-!>    | I     | PEDPHIS               | SECTION WIDTH, EXT. MIXTURE|
-!>    | I     | PEPHISS               | LOWER DRY PARTICLE SIZE (=LOG(R/R0)), EXT. MIXTURE|
-!>    | I     | YLARGE                | LARGE NUMBER|
-!>    | I     | YSEC                  | SECURITY PARAMETER FOR ADJUSTMENT OF TIMESTEP|
-!>    | I     | YSMALL                | SMALL NUMBER|
-!>    | I     | YTINY                 | SMALLEST VALID NUMBER|
 !
 !-----------------------------------------------------------------------
-!
        SUBROUTINE GTSS (DSO4DT,DSOADT,PEDDN,PEN0,PENUM,PEPHI0,PEPSI, &
                        PEWETRC,T,RHOA,H2SO4I,SOAPI,SGPR,OGPR,DT, &
                        ILGA,LEVA,CNDS,CNDO)
@@ -319,3 +277,43 @@
       DEALLOCATE(DBL2   )
 !
       END SUBROUTINE GTSS
+!
+!>    \file
+!>    PRIMARY INPUT/OUTPUT VARIABLES (ARGUMENT LIST):
+!>    |In/Out | Name   | Details                                                  |
+!>    |:------|:-------|:---------------------------------------------------------| 
+!>    | O     | DSO4DT |  GAS-PHASE SULPHURIC ACID (H2SO4) TENDENCY (KG/KG/SEC)|
+!>    | O     | DSOADT |  GAS-PHASE SOA AEROSOL PRRECURSOR (SOAP) TENDENCY (KG/KG/SEC)|
+!>    | O     | CNDO   |  SOA PRECURSOR GAS CONDENSATION RATE (KG/KG/SEC)|
+!>    | O     | CNDS   |  (NH4)2SO4 CONDENSATION RATE (KG/KG/SEC)|
+!>    | I     | DT     |  TIME STEP (SEC)|
+!>    | I     | H2SO4I |  INITIAL H2SO4 MIXING RATIO (KG/KG)|
+!>    | I     | ILGA   |  NUMBER OF GRID POINTS IN HORIZONTAL DIRECTION|
+!>    | I     | LEVA   |  NUMBER OF GRID POINTA IN VERTICAL DIRECTION|
+!>    | I     | OGPR   |  GAS-PHASE PRODUCTION RATE OF SOA PRECURSOR GASES (KG/KG/SEC)|
+!>    | I     | PEDDN  |  DENSITY OF DRY AEROSOL PARTICLE (KG/M3), EXT. MIXTURE|
+!>    | I     | PEN0   |  1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), EXT. MIXTURE|
+!>    | I     | PENUM  |  AEROSOL NUMBER CONCENTRATION (1/KG), EXT. MIXTURE|
+!>    | I     | PEPHI0 |  3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), EXT. MIXTURE|
+!>    | I     | PEPSI  |  2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), EXT. MIXTURE|
+!>    | I     | PEWETRC|  TOTAL/WET PARICLE RADIUS (M), EXT. MIXTURE|
+!>    | I     | RHOA   |  AIR DENSITY (KG/M3)|
+!>    | I     | SGPR   |  GAS-PHASE PRODUCTION RATE OF H2SO4 (KG/KG/SEC)|
+!>    | I     | SOAPI  |  INITIAL SOA PRECURSOR GAS MIXING RATIO (KG/KG)|
+!>    | I     | T      |  AIR TEMPERATURE (K)|
+!>    SECONDARY INPUT/OUTPUT VARIABLES (VIA MODULES AND COMMON BLOCKS):
+!>    |In/Out | Name                  | Details                                                  |
+!>    |:------|:----------------------|:---------------------------------------------------------|
+!>    | I     | AEXTF%TP(:)%DRYRC(:)  | DRY PARTICLE RADIUS IN SECTION CENTRE (M), EXT. MIXTURE|
+!>    | I     | AEXTF%TP(:)%DRYR(:)%VL| LOWER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT. MIXTURE|
+!>    | I     | AEXTF%TP(:)%DRYR(:)%VR| UPPER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT. MIXTURE|
+!>    | I     | IEXSS                 | AEROSOL TRACER INDEX FOR SEA SALT EXT. MIXTURE|
+!>    | I     | ISAEXT                | NUMBER OF AEROSOL TRACERS, EXT. MIXTURE|
+!>    | I     | ISEXTSS               | NUMBER OF SECTIONS FOR SEA SALT AEROSOL, EXT. MIXTURE|
+!>    | I     | KEXTSS                | SPECIES INDEX FOR SEA SALT AEROSOL, EXT. MIXTURE|
+!>    | I     | PEDPHIS               | SECTION WIDTH, EXT. MIXTURE|
+!>    | I     | PEPHISS               | LOWER DRY PARTICLE SIZE (=LOG(R/R0)), EXT. MIXTURE|
+!>    | I     | YLARGE                | LARGE NUMBER|
+!>    | I     | YSEC                  | SECURITY PARAMETER FOR ADJUSTMENT OF TIMESTEP|
+!>    | I     | YSMALL                | SMALL NUMBER|
+!>    | I     | YTINY                 | SMALLEST VALID NUMBER|

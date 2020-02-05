@@ -1,7 +1,7 @@
 !>    \file 
 !>
-!>    \brief Purpose: Particle growth from condensation of aerosol mass with an
-!>                    associated change in particle radius R -> R+C/R. 
+!>    \brief Particle growth from condensation of aerosol mass with an
+!>           associated change in particle radius R -> R+C/R. 
 !>
 !>    \note 
 !>    It is assumed that sections initially have the same size and that
