@@ -5,6 +5,7 @@ stages:
   - build
   - run
   - test
+  - document
 
 
 ## compile 
@@ -311,3 +312,18 @@ test_clear_arctic:
     - echo "clear_arctic verification complete"  
   dependencies:
     - run_clear_arctic
+
+
+## Doxygen
+pages:
+  stage: document
+  image: alpine
+  script:
+    - apk update && apk add doxygen
+    - doxygen doxygen/Doxyfile
+    - mv doxygen/documentation/html/ public/
+  artifacts:
+    paths:
+      - public
+  only:
+    - doxygen_implicitNone
