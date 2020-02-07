@@ -321,7 +321,7 @@ pages:
   script:
     - apk update && apk add doxygen
     - doxygen Doxyfile
-    - mv documentation/html/ public/
+    - cp -r documentation/* public/
   artifacts:
     paths:
       - public
