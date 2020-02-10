@@ -317,10 +317,10 @@ test_clear_arctic:
 ## Doxygen
 pages:
   stage: document
-  image: alpine
+  image: ubuntu:latest
   script:
-  - apk update
-  - apk add doxygen
+  - apt update
+  - apt install doxygen -y
   - doxygen Doxyfile
   - mv documentation/html/ public/
   artifacts:
