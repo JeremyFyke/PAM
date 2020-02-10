@@ -320,7 +320,7 @@ pages:
   image: ubuntu:latest
   script:
   - apt update
-  - apt install doxygen -y
+  - apt install doxygen perl -y
   - doxygen Doxyfile
   - mv documentation/html/ public/
   artifacts:
