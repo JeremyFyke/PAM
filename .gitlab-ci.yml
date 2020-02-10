@@ -13,7 +13,7 @@ pages:
   image: ubuntu:latest
   script:
   - apt update
-  - apt install doxygen perl -y
+  - apt install doxygen perl texlive-latex-base -y -f -m
   - doxygen Doxyfile
   - mv documentation/html/ public/
   artifacts:
