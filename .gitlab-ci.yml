@@ -317,10 +317,10 @@ test_clear_arctic:
 ## Doxygen
 pages:
   stage: document
-  image: ubuntu
+  image: alpine
   script:
-  - apt update
-  - apt install doxygen perl texlive-latex-base -y -f -m
+  - apk update
+  - apk add doxygen
   - doxygen Doxyfile
   - mv documentation/html/ public/
   artifacts:
