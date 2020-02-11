@@ -1,5 +1,6 @@
 !> \file
-!> \brief 
+!>
+!> \brief Output dust PLA parameters
 !>
 !> @author Knut von Salzen
 !
@@ -14,7 +15,7 @@
       REAL(R8), PARAMETER :: Y2CM3=1.E-06_R8 
       REAL(R8), PARAMETER :: Y2UG=1.E+15_R8
       INTEGER, INTENT(IN) :: ISDIAG !< Number of diagnostic sections 
-      INTEGER, INTENT(IN) :: ILGA !< Size of the horizontal model coordinate
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
       REAL, INTENT(IN), DIMENSION(ILGA,1,ISEXTMD) :: DEN0  !< First PLA parameter \f$(n_{0,i})\f$ for mineral dust 
       REAL, INTENT(IN), DIMENSION(ILGA,1,ISEXTMD) :: DEPHI0 !< Second PLA parameter \f$(\phi_{0,i})\f$ for mineral dust 
       REAL, INTENT(IN), DIMENSION(ILGA,1,ISEXTMD) :: DEPSI !< Third PLA parameter \f$(\psi_{i})\f$ for mineral dust 
@@ -22,13 +23,13 @@
       REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: DESIZE !< Mineral dust emissions size
       REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: DEFLUX !< Mineral dust emissions flux \f$[kg/m^2/sec]\f$
       REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: DEFNUM !< Mineral dust emissions number
+!
+!     * INTERNAL WORK VARIABLES
+!
       REAL, DIMENSION(ISDIAG) :: ANSD 
       REAL, DIMENSION(ISDIAG) :: AMSD
       REAL, DIMENSION(ISDIAG) :: APHIP
       REAL(R8) :: ATMP
-!
-!     * INTERNAL WORK VARIABLES
-!
       INTEGER :: IL,IS,IP,ISEC,ISP,ISI
       REAL :: RADB,RADE,PH0,PH1,DPH,PH,RAD
 !
