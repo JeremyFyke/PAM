@@ -1,24 +1,30 @@
+!>    \file
+!>
+!>    \brief Parameters
+!>
+! 
       MODULE COMPAR
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      IMPLICIT NONE
 !
 !     * BASIC PARAMETERS.
 !
-      INTEGER, PARAMETER :: KEXTT   =  4         ! NUMBER OF EXTERNALLY MIXED SPECIES
-      INTEGER, PARAMETER :: KINTT   =  3         ! NUMBER OF INTERNALLY MIXED SPECIES
-      INTEGER, PARAMETER :: ISAINTT =  3         ! Internally mixed section index
-      INTEGER, PARAMETER :: NRMFLD  =  2         ! MAXIMUM NUMBER OF FIELDS FOR AVERAGING OF RESULTS
-      INTEGER, PARAMETER :: IAVGPRD = 24         ! NUMBER OF TIME STEPS IN AVERAGING TIME PERIOD
-      INTEGER, PARAMETER :: IUPDATP = 12         ! NUMBER OF TIME STEPS BETWEEN UPDATES OF AVERAGED RESULTS
+      INTEGER, PARAMETER :: KEXTT   =  4   !< Number of externally mixed species
+      INTEGER, PARAMETER :: KINTT   =  3   !< Number of internally mixed species
+      INTEGER, PARAMETER :: ISAINTT =  3   !< Internally mixed section index
+      INTEGER, PARAMETER :: NRMFLD  =  2   !< Maximum number of fields for averaging of results
+      INTEGER, PARAMETER :: IAVGPRD = 24   !< Number of time steps in averaging time period
+      INTEGER, PARAMETER :: IUPDATP = 12   !< Number of time steps between updates of averaged results
 !
 !     * EXTRA OUTPUT.
 !
-      INTEGER, PARAMETER :: ISDNUM  = 22
-      INTEGER, PARAMETER :: ISDIAG  = 22
-      LOGICAL :: KXTRA1, KXTRA2
+      INTEGER, PARAMETER :: ISDNUM  = 22         
+      INTEGER, PARAMETER :: ISDIAG  = 22   !< Number of diagnostic sections 
+      LOGICAL :: KXTRA1                    !< Switch for PLA extra output, type 1
+      LOGICAL :: KXTRA2                    !< Switch for PLA extra output, type 2
 !
 !     * EXTRA OUTPUT FOR MINERAL DUST.
 !
-      INTEGER, PARAMETER :: ISDUST  = 22
+      INTEGER, PARAMETER :: ISDUST  = 22   !< Extra output for mineral dust
 !
       END MODULE COMPAR
