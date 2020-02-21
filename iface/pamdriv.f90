@@ -42,7 +42,8 @@
                          VCCNROW,VCNEROW,DMACROW,DMCOROW,DNACROW, &
                          DNCOROW,DUWDROW,DUSTROW,DUTHROW,FALLROW, &
                          FA10ROW,FA2ROW ,FA1ROW ,USMKROW,DEFAROW, &
-                         DEFCROW,SICN_CRT,SAVERAD,ISVDUST,LEVA,MYNODE)
+                         DEFCROW,SICN_CRT,SAVERAD,ISVDUST,LEVA,MYNODE, &
+                         busvol, busvol_size)
 !-----------------------------------------------------------------------
 !     PURPOSE:
 !     --------
@@ -321,7 +322,7 @@
       USE COMPAR
       USE DUPARM1
 !
-      IMPLICIT NONE     !REAL (A-H,O-Z),INTEGER (I-N)
+      IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
 !     * INPUT VARIABLES.
@@ -339,7 +340,6 @@
                                                DOCEM1,DOCEM2,DOCEM3,DOCEM4, &
                                                DBCEM1,DBCEM2,DBCEM3,DBCEM4, &
                                                DSUEM1,DSUEM2,DSUEM3,DSUEM4
-
       REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: O3ROW,HNO3ROW,NH3ROW,NH4ROW
       REAL, INTENT(IN), DIMENSION(ILG,ICAN+1) :: FCANROW
       REAL, INTENT(IN), DIMENSION(ILG) :: SMFRAC,FCS,FGS,FC,FG,PBLTROW, &
@@ -349,6 +349,8 @@
       REAL, INTENT(IN), DIMENSION(ILG) :: SUZ0ROW,SPOTROW,ST02ROW,ST03ROW,ST04ROW,ST06ROW,ST13ROW,ST14ROW,ST15ROW,ST16ROW,ST17ROW, &
                                           BSFRAC,PDSFROW,ATAU,ZFS,PFS
       INTEGER, INTENT(IN) :: MYNODE
+      integer(kind=4), intent(in)    :: busvol_size
+      real(kind=4)   , intent(inout) :: busvol  (busvol_size)
 !
 !     * INPUT/OUTPUT VARIABLES.
 !
@@ -1042,7 +1044,8 @@
                VBCG,VASG,VMDG,VSSG,VASI,VAS1,VAS2,VAS3,HENR,O3FRC, &
                H2O2FRC,VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST, &
                DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT, &
-               SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST)
+               SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST, &
+               busvol, busvol_size)
 !
 !-----------------------------------------------------------------------
 !     * COPY AEROSOL TRACER FIELDS.
@@ -1059,10 +1062,10 @@
       XROW   (IL1:IL2,MSGP2A:ILEVP1,IGSP)=TRAC (1:ILGA,1:LEVA,JGSP)
       XROW   (IL1:IL2,MSGP2A:ILEVP1,ISO2)=TRAC (1:ILGA,1:LEVA,JSO2)
       XROW   (IL1:IL2,MSGP2A:ILEVP1,IHPO)=TRAC (1:ILGA,1:LEVA,JHPO)
-      SFRCROL(IL1:IL2,MSGP1A:ILEV,IGS6)=TRRAT(1:ILGA,1:LEVA,JGS6)
-      SFRCROL(IL1:IL2,MSGP1A:ILEV,IGSP)=TRRAT(1:ILGA,1:LEVA,JGSP)
-      SFRCROL(IL1:IL2,MSGP1A:ILEV,ISO2)=TRRAT(1:ILGA,1:LEVA,JSO2)
-      SFRCROL(IL1:IL2,MSGP1A:ILEV,IHPO)=TRRAT(1:ILGA,1:LEVA,JHPO)
+      SFRCROL(IL1:IL2,MSGP1A:ILEV  ,IGS6)=TRRAT(1:ILGA,1:LEVA,JGS6)
+      SFRCROL(IL1:IL2,MSGP1A:ILEV  ,IGSP)=TRRAT(1:ILGA,1:LEVA,JGSP)
+      SFRCROL(IL1:IL2,MSGP1A:ILEV  ,ISO2)=TRRAT(1:ILGA,1:LEVA,JSO2)
+      SFRCROL(IL1:IL2,MSGP1A:ILEV  ,IHPO)=TRRAT(1:ILGA,1:LEVA,JHPO)
 !
 !     * MAKE SURE CONCENTRATIONS ARE SUFFICIENTLY LARGE FOR FURTHER
 !     * CALCULATIONS (HYBRID VARIABLE).
