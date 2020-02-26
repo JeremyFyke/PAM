@@ -121,10 +121,10 @@
       REAL, INTENT(OUT), DIMENSION(ILG) :: TMOCROW !< Extra diagnostic output
       REAL, INTENT(OUT), DIMENSION(ILG) :: TMBCROW !< Extra diagnostic output
       REAL, INTENT(OUT), DIMENSION(ILG) :: TMSPROW !< Extra diagnostic output
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: PM25ROW
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: PM10ROW
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: DM25ROW
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: DM10ROW
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: PM25ROW !< PM2.5
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: PM10ROW !< PM10
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: DM25ROW 
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: DM10ROW 
 !
 !     * DIAGNOSTIC INPUT VARIABLES.
 !
@@ -138,75 +138,26 @@
 !
 !     * DIAGNOSTIC OUTPUT VARIABLES.
 !
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: SSLD    !< Sea salt load
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: RESS    !< Sea salt effective radius 
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: VESS    !< Sea salt effective variance
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: MDLD    !< Mineral dust load
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: REMD 
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: VEMD
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: BCLD 
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: REBC 
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: VEBC 
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: OCLD 
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: REOC 
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: VEOC 
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: AMLD 
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: REAM 
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: VEAM 
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: FR1 
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: FR2
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: SO4LDI
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: RESO4I
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: VESO4I
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: FR1SO4I
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: FR2SO4I 
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: BCLDI 
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: REBCI
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: VEBCI
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: FR1BCI
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: FR2BCI
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: OCLDI
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: REOCI
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: VEOCI
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: FR1OCI
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: FR2OCI
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: SSLD,RESS,VESS,MDLD, &
+                                           REMD,VEMD,BCLD,REBC,VEBC, &
+                                           OCLD,REOC,VEOC,AMLD,REAM, &
+                                           VEAM,FR1,FR2
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: SO4LDI,RESO4I,VESO4I,FR1SO4I, &
+                                           FR2SO4I,BCLDI,REBCI,VEBCI, &
+                                           FR1BCI,FR2BCI,OCLDI,REOCI, &
+                                           VEOCI,FR1OCI,FR2OCI
       REAL, ALLOCATABLE, DIMENSION(:,:) :: SDVL
-      REAL, ALLOCATABLE, DIMENSION(:) ::   TNSS
-      REAL, ALLOCATABLE, DIMENSION(:) ::   TNMD
-      REAL, ALLOCATABLE, DIMENSION(:) ::   TNIA
-      REAL, ALLOCATABLE, DIMENSION(:) ::   TMSS
-      REAL, ALLOCATABLE, DIMENSION(:) ::   TMMD 
-      REAL, ALLOCATABLE, DIMENSION(:) ::   TMOC
-      REAL, ALLOCATABLE, DIMENSION(:) ::   TMBC 
-      REAL, ALLOCATABLE, DIMENSION(:) ::   TMSP
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: SNSS
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: SNMD
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: SNIA
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: SMSS
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: SMMD 
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: SMOC 
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: SMBC
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: SMSP
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: SIWH
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: SEWH
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: SDNU 
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: SDMA
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: SDAC 
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: SDCO
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: SSSN
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: SMDN
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: SIAN
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: SSSM
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: SMDM
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: SEWM
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: SSUM
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: SOCM
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: SBCM
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: SIWM
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: PM2P5
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: PM10
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: PM2P5D
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: PM10D
+      REAL, ALLOCATABLE, DIMENSION(:) ::   TNSS,TNMD,TNIA,TMSS, &
+                                           TMMD,TMOC,TMBC,TMSP
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: SNSS,SNMD,SNIA,SMSS, &
+                                           SMMD,SMOC,SMBC,SMSP, &
+                                           SIWH,SEWH
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
+                                           SDNU,SDMA,SDAC,SDCO, &
+                                           SSSN,SMDN,SIAN,SSSM, &
+                                           SMDM,SEWM,SSUM,SOCM, &
+                                           SBCM,SIWM
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: PM2P5,PM10,PM2P5D,PM10D
 !
 !     INTERNAL WORK VARIABLES
 !
@@ -300,7 +251,7 @@
       ALLOCATE(CLDA(ILGA))
       ALLOCATE(RMUA(ILGA))
 !
-!     * COPY AEROSOL TRACER FIELDS.
+!>    Copy aerosol tracer fields.
 !
       MSGP2A=ILEVP1-LEVA+1
       MSGP1A=ILEV  -LEVA+1
@@ -309,7 +260,7 @@
         TRAC (1:ILGA,1:LEVA,NS)=XROW(IL1:IL2,MSGP2A:ILEVP1,N)
       ENDDO
 !
-!     * TEMPERATURE AND RELATIVE HUMIDITY.
+!>    Temperature and relative humidity.
 !
       TA  =THROW(IL1:IL2,MSGP2A:ILEVP1)
       RHA =RHC  (IL1:IL2,MSGP1A:ILEV)
@@ -318,8 +269,8 @@
       CLDA=CLDT (IL1:IL2)
       RMUA=RMU  (IL1:IL2)
 !
-!     * DIAGNOSIS OF RADIATION AND OTHER PARAMETERS BASED
-!     * ON SIZE DISTRIBUTIONS PREDICTED BY PAM.
+!>    Diagnosis of radiation and other parameters based
+!>    on size distributions predicted by PAM.
 !
       CALL PAMD(TRAC,TA,RHA,PHA,SSLD,RESS,VESS,MDLD,REMD,VEMD, &
                 BCLD,REBC,VEBC,OCLD,REOC,VEOC,AMLD,REAM,VEAM, &
@@ -332,8 +283,8 @@
                 SIAN,SSSM,SMDM,SEWM,SSUM,SOCM,SBCM,SIWM,SDVL, &
                 LEVA,ILGA,IRFRC)
 !
-!     * RESULTS THAT ARE USED FOR CALCULATIONS OF RADIATION
-!     * IN THE DRIVING MODEL.
+!>    Results that are used for calculations of radiation
+!>    in the driving model.
 !
       SSLDROW(IL1:IL2,MSGP1A:ILEV)=SSLD
       RESSROW(IL1:IL2,MSGP1A:ILEV)=RESS*1.E+06
@@ -353,7 +304,7 @@
       FR1ROW (IL1:IL2,MSGP1A:ILEV)=FR1
       FR2ROW (IL1:IL2,MSGP1A:ILEV)=FR2
 !
-!     * RESULTS THAT ARE USED FOR DIAGNOSIS OF RADIATIVE FORCINGS.
+!>    Results that are used for diagnosis of radiative forcings.
 !
       SULIFRC(IL1:IL2,MSGP1A:ILEV)=SO4LDI
       RSUIFRC(IL1:IL2,MSGP1A:ILEV)=RESO4I*1.E+06
@@ -371,7 +322,7 @@
       F1OCFRC(IL1:IL2,MSGP1A:ILEV)=FR1OCI
       F2OCFRC(IL1:IL2,MSGP1A:ILEV)=FR2OCI
 !
-!     * EXTRA DIAGNOSTIC OUTPUT.
+!>    Extra diagnostic output.
 !
       IF ( KXTRA1 ) THEN
         PM25ROW(IL1:IL2,MSGP1A:ILEV)=PM25ROW(IL1:IL2,MSGP1A:ILEV) &
@@ -435,8 +386,8 @@
         ENDIF
       ENDIF
 !
-!     * THE SAME FIELDS AS IN THE PREVIOUS SECTION BUT FOR THE
-!     * REGION THAT IS OUTSIDE OF THE PAM DOMAIN.
+!>    The same fields as in the previous section but for the
+!>    region that is outside of the PAM domain.
 !
       IF ( LEVA < ILEV ) THEN
         SSLDROW(IL1:IL2,1:MSGP1A-1)=0.
