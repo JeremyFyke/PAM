@@ -1014,7 +1014,7 @@
 !     * AEROSOL MICROPHYSICAL AND CHEMICAL CALCULATIONS.
 !
 #if defined (GM_PAM)
-call tmg_start(2,'PAM')
+call tmg_start(2,'PAM-')
 #endif
       CALL PAM(TRAC,TRRAT, &
                ZHA,ZFA,PHA,PFA,DPA,TA,RVA,QTNA,HMNA,RHA,RHTA,WCTA, &
