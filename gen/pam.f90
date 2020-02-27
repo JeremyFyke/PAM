@@ -1211,7 +1211,7 @@
                        PIPSI,PIPHIS0,PIDPHI0,PIDDN,PENUM,PEMAS,PEDDN, &
                        PINUM,PIMAS,PIFRC,ILGA,LEVA)
         ENDIF
-        call tmg_start (51, 'PAM-nm2par')
+        call tmg_stop (51)
       ENDIF
 !
 !-----------------------------------------------------------------------
