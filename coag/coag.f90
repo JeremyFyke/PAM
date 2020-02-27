@@ -48,18 +48,24 @@
       REAL, DIMENSION(ILGA,LEVA) ::                VOLGF,DTC,DNDTT
       REAL, DIMENSION(ILGA,LEVA) ::                ADIFF,ADT,TEMP,PRES, &
                                                    RATM,TOTM1,TOTM2
-      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) ::   FMOM0S,FMOM3S
-      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) ::   FMOM0I,FMOM0D, &
-                                                   FMOM3I,FMOM3D
-      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) ::   FIL1,FIL2,FINSD, &
-                                                   FIVOLL,FIVOLR,PAR1N, &
-                                                   PAR2N,PAR1M,PAR2M, &
-                                                   PISCL1,PISCL2
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) ::       FIPHIC,TERM,TERM1, &
-                                                   FIVOLA,FIVOLW
-      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) ::     DNDTS,DNDT,DMDTS
-      REAL, ALLOCATABLE, DIMENSION(:,:,:,:,:) ::   DMDT
-      LOGICAL, ALLOCATABLE, DIMENSION(:,:,:) ::    PITST
+      REAL(R8) :: FMOM0S (ILGA,LEVA,ISFTRI), FMOM3S (ILGA,LEVA,ISFTRI) 
+      REAL :: FIVOLA (ILGA,LEVA,ISFTRI)
+      REAL :: FIVOLW (ILGA,LEVA,ISFINTB)
+      REAL(R8) :: FIL1 (ILGA,LEVA,ISFINT), FIL2 (ILGA,LEVA,ISFINT) 
+      
+      REAL(R8) :: FMOM0I(ILGA,LEVA,ISFTRIM), FMOM0D(ILGA,LEVA,ISFTRIM), &
+                  FMOM3I(ILGA,LEVA,ISFTRIM), FMOM3D(ILGA,LEVA,ISFTRIM)
+      REAL(R8) :: FINSD(ILGA,LEVA,ISFINTB)
+      REAL(R8) :: FIVOLL(ILGA,LEVA,ISFINT), FIVOLR(ILGA,LEVA,ISFINT)
+      REAL(R8) :: PAR1N (ILGA,LEVA,ISAINT), PAR2N (ILGA,LEVA,ISAINT), &
+                  PAR1M (ILGA,LEVA,ISAINT), PAR2M (ILGA,LEVA,ISAINT), &
+                  PISCL1(ILGA,LEVA,ISAINT), PISCL2(ILGA,LEVA,ISAINT)
+      REAL :: FIPHIC (ILGA,LEVA,ISFINT)
+      REAL :: TERM (ILGA,LEVA,ISFINTB), TERM1 (ILGA,LEVA,ISFINTB)
+      REAL :: DNDTS(ILGA,LEVA,ISFINT,ISAINT), DNDT (ILGA,LEVA,ISAINT,ISAINT), &
+              DMDTS(ILGA,LEVA,ISFINT,ISAINT)
+      REAL :: DMDT (ILGA,LEVA,ISAINT,ISAINT,KINT)
+      LOGICAL ::  PITST (ILGA,LEVA,ISAINT)
       INTEGER, DIMENSION(ILGA,LEVA) :: IDT,IDP
       INTEGER, DIMENSION(ILGA,LEVA,ISFINT) :: IDR
       REAL(R8) :: AT1,AT2,AT3
@@ -78,13 +84,6 @@
 !
       IF ( KCOAG ) THEN
 !
-!       * ALLOCATE WORK ARRAYS.
-!
-        ALLOCATE (FINSD(ILGA,LEVA,ISFINTB))
-        ALLOCATE (TERM (ILGA,LEVA,ISFINTB))
-        ALLOCATE (TERM1(ILGA,LEVA,ISFINTB))
-        ALLOCATE (FIL1   (ILGA,LEVA,ISFINT))
-        ALLOCATE (FIL2   (ILGA,LEVA,ISFINT))
 !
 !-----------------------------------------------------------------------
 !       * PARAMETERS FOR PIECEWISE LINEAR REPRESENTATION OF SIZE
@@ -95,6 +94,7 @@
 !       * NUMBER SIZE DISTRIBUTION [D N/D R**3] FOR BOUNDARIES OF
 !       * COAGULATION SIZE SECTIONS FROM PLA SIZE DISTRIBUTION.
 !
+call tmg_start(174,'PAM_COAG-1')
         TERM=0.
         ISC=0
         DO IS=1,ISAINT
@@ -134,12 +134,14 @@
           FINSD(:,:,ISC)=PIN0(:,:,IS)*TERM1(:,:,ISC) &
                                                   /(3._R8*FIDRYVB(ISC))
         ENDWHERE
+call tmg_stop(174)
 !
 !       * PARAMETERS FOR PIECE-WISE LINEAR REPRESENTATION OF NUMBER
 !       * SIZE DISTRIBUTION [D N/D R**3 = FIL1 + FIL2 * R**3] FROM
 !       * LINEAR INTERPOLATION OF NUMBER SIZE DISTRIBUTION [FINSD]
 !       * BETWEEN SECTION BOUNDARIES.
 !
+call tmg_start(175,'PAM_COAG-2')
         FIL1=0._R8
         FIL2=0._R8
         ISC=0
@@ -154,19 +156,7 @@
           ENDWHERE
         ENDDO
         ENDDO
-!
-!       * DEALLOCATE AND ALLOCATE WORK ARRAYS.
-!
-        DEALLOCATE (FINSD)
-        DEALLOCATE (TERM )
-        DEALLOCATE (TERM1)
-        ALLOCATE (PAR1N (ILGA,LEVA,ISAINT))
-        ALLOCATE (PAR2N (ILGA,LEVA,ISAINT))
-        ALLOCATE (PAR1M (ILGA,LEVA,ISAINT))
-        ALLOCATE (PAR2M (ILGA,LEVA,ISAINT))
-        ALLOCATE (PISCL1(ILGA,LEVA,ISAINT))
-        ALLOCATE (PISCL2(ILGA,LEVA,ISAINT))
-        ALLOCATE (PITST (ILGA,LEVA,ISAINT))
+call tmg_stop(175)
 !
 !       * ADJUST PARAMETERS FOR INDIVIDUAL PIECES OF LINEAR DISTRIBUTIONS
 !       * SO THAT THE TOTAL NUMBER AND MASS IS CONSERVED WITHIN THE
@@ -175,6 +165,7 @@
 !       * PAR1N+PAR2N IS THE NUMBER AND PARM1+PARM2 IS THE MASS
 !       * CORESSPONDING TO THE LINEAR FIT.
 !
+call tmg_start(176,'PAM_COAG-3')
         PAR1N=0._R8
         PAR2N=0._R8
         PAR1M=0._R8
@@ -273,23 +264,7 @@
           FIL2(:,:,ISC)=FIL2(:,:,ISC)*PISCL2(:,:,IS)
         ENDDO
         ENDDO
-!
-!       * DEALLOCATE AND ALLOCATE WORK ARRAYS.
-!
-        DEALLOCATE (PAR1N )
-        DEALLOCATE (PAR2N )
-        DEALLOCATE (PAR1M )
-        DEALLOCATE (PAR2M )
-        DEALLOCATE (PISCL1)
-        DEALLOCATE (PISCL2)
-        DEALLOCATE (PITST )
-        ALLOCATE (FIPHIC (ILGA,LEVA,ISFINT))
-        ALLOCATE (FMOM0S (ILGA,LEVA,ISFTRI))
-        ALLOCATE (FMOM3S (ILGA,LEVA,ISFTRI))
-        ALLOCATE (FIVOLA (ILGA,LEVA,ISFTRI))
-        ALLOCATE (FIVOLW (ILGA,LEVA,ISFINTB))
-        ALLOCATE (FIVOLL (ILGA,LEVA,ISFINT))
-        ALLOCATE (FIVOLR (ILGA,LEVA,ISFINT))
+call tmg_stop(176)
 !
 !       * MAP PLA SIZE DISTRIBUTION ONTO APPROPRIATE SIZE DISTRIBUTION
 !       * FOR COAGULATION CALCULATIONS. IN THE FOLLOWING, THE SIZE
@@ -297,12 +272,15 @@
 !       * OF PARTICLE VOLUME BETWEEN SECTION BOUNDARIES AND FOR WET
 !       * PARTICLE SIZES.
 !
+call tmg_start(171,'PAM_COAG-sdmap')
         CALL SDMAP(FIL1,FIL2,FIDDN,FIFRC,FIVOLW,FIVOLA,FIPHIC,VOLGF, &
                    PIDDN,PIFRC,PIWETRC,PIMAS,PIPSI,ILGA,LEVA)
+call tmg_stop(171)
 !
 !       * TEMPERATURE, PRESSURE, AND PARTICLE SIZE CORRESPONDING
 !       * TO TABULATED COAGULATION DATA.
 !
+call tmg_start(177,'PAM_COAG-4')
         ADIFF=YLARGE
         DO ITT=1,IDA
           ADT=ABS(TA-CTEM(ITT))
@@ -329,9 +307,11 @@
             ENDWHERE
           ENDDO
         ENDDO
+call tmg_stop(177)
 !
 !       * COAGULATION COEFFICIENT (KERNEL).
 !
+call tmg_start(178,'PAM_COAG-5')
         ITRI=0
         DO IS=1,ISFINT
         DO IK=1,IS
@@ -344,17 +324,21 @@
           ENDDO
         ENDDO
         ENDDO
+call tmg_stop(178)
 !
 !       * MOMENTS OF SIZE DISTRIBUTION FOR COMPLETE SECTIONS.
 !
+call tmg_start(188,'PAM_COAG-5a')
         FIVOLL=FIVOLW(:,:,1:ISFINT )
         FIVOLR=FIVOLW(:,:,2:ISFINTB)
         FMOM0=SDINTL0(FIL1,FIL2,      FIVOLL,FIVOLR,ILGA,LEVA,ISFINT)
         FMOM3=SDINTL (FIL1,FIL2,IMOM3,FIVOLL,FIVOLR,ILGA,LEVA,ISFINT)
         FMOM6=SDINTL (FIL1,FIL2,IMOM6,FIVOLL,FIVOLR,ILGA,LEVA,ISFINT)
+call tmg_stop(188)
 !
 !       * MOMENTS OVER PARTS OF SECTIONS FOR CALCULATION OF MAIN TERMS.
 !
+call tmg_start(189,'PAM_COAG-5b')
         ITRI=0
         DO IS=1,ISFINT
         DO IK=1,IS
@@ -363,30 +347,23 @@
           VOLLS(:,:,ISS)=MIN(FIVOLA(:,:,ITRI),FIVOLW(:,:,IS+1))
           FIL1S(:,:,ISS)=FIL1(:,:,IS)
           FIL2S(:,:,ISS)=FIL2(:,:,IS)
+call tmg_start(181,'PAM_COAG-5sd0')
           SDTMP=SDINTL0(FIL1S,FIL2S,VOLLS,VOLRS,ILGA,LEVA,ISS)
+call tmg_stop(181)
           FMOM0S(:,:,ITRI)=SDTMP(:,:,ISS)
+call tmg_start(182,'PAM_COAG-5sd')
           SDTMP=SDINTL (FIL1S,FIL2S,IMOM3,VOLLS,VOLRS,ILGA,LEVA,ISS)
+call tmg_stop(182)
           FMOM3S(:,:,ITRI)=SDTMP(:,:,ISS)
         ENDDO
         ENDDO
 
-!
-!       * DEALLOCATE WORK ARRAYS.
-!
-        DEALLOCATE (FIL1   )
-        DEALLOCATE (FIL2   )
-        DEALLOCATE (FIPHIC )
-        DEALLOCATE (FIVOLL )
-        DEALLOCATE (FIVOLR )
-        DEALLOCATE (FIVOLA )
-        ALLOCATE (FMOM0I(ILGA,LEVA,ISFTRIM))
-        ALLOCATE (FMOM0D(ILGA,LEVA,ISFTRIM))
-        ALLOCATE (FMOM3I(ILGA,LEVA,ISFTRIM))
-        ALLOCATE (FMOM3D(ILGA,LEVA,ISFTRIM))
+call tmg_stop(189)
 !
 !       * COEFFICIENTS FOR LINEAR VOLUME INTERPOLATION OF PARTIAL MOMENTS
 !       * BETWEEN ADJACENT SECTION BOUNDARIES.
 !
+call tmg_start(179,'PAM_COAG-6')
         ITRI=0
         ITRIM=0
         DO IS=1,ISFINT
@@ -406,23 +383,19 @@
           ENDDO
           ITRI=ITRI+1
         ENDDO
-!
-!       * DEALLOCATE WORK ARRAYS.
-!
-        DEALLOCATE (FMOM0S)
-        DEALLOCATE (FMOM3S)
-        DEALLOCATE (FIVOLW)
-        ALLOCATE (DNDTS(ILGA,LEVA,ISFINT,ISAINT))
-        ALLOCATE (DNDT (ILGA,LEVA,ISAINT,ISAINT))
+call tmg_stop(179)
 !
 !-----------------------------------------------------------------------
 !       * NUMBER TENDENCY EQUATION.
 !
+call tmg_start(172,'PAM_COAG-coagn')
         CALL COAGN(DNDTS,KERN,FMOM0,FMOM3,FMOM0I,FMOM0D,ILGA,LEVA)
+call tmg_stop(172)
 !
 !-----------------------------------------------------------------------
 !       * SUM UP TENDENCIES TO MATCH PLA SECTIONS.
 !
+call tmg_start(181,'PAM_COAG-7')
         DNDT=0.
         ISC=0
         DO IS=1,ISAINT
@@ -433,12 +406,7 @@
           ENDWHERE
         ENDDO
         ENDDO
-!
-!       * DEALLOCATE AND ALLOCATE WORK ARRAYS.
-!
-        DEALLOCATE (DNDTS)
-        ALLOCATE (DMDT (ILGA,LEVA,ISAINT,ISAINT,KINT))
-        ALLOCATE (DMDTS(ILGA,LEVA,ISFINT,ISAINT))
+call tmg_stop(181)
 !
 !-----------------------------------------------------------------------
 !       * MASS TENDENCY EQUATION. SUM UP TENDENCIES TO MATCH
@@ -453,8 +421,10 @@
         DMDT=0.
         DO IT=1,KINT
           FIFRCS(:,:,:)=FIFRC(:,:,:,IT)
+call tmg_start(173,'PAM_COAG-coagm')
           CALL COAGM(DMDTS,CTM,KERN,FIFRCS,FIDDN,FMOM0,FMOM3,FMOM6, &
                      FMOM0I,FMOM0D,FMOM3I,FMOM3D,VOLGF,ILGA,LEVA)
+call tmg_stop(173)
           ISC=0
           DO IS=1,ISAINT
           DO IST=1,COAGP%ISEC
@@ -465,14 +435,6 @@
           ENDDO
           ENDDO
         ENDDO
-!
-!       * DEALLOCATE WORK ARRAYS.
-!
-        DEALLOCATE (DMDTS)
-        DEALLOCATE (FMOM0I)
-        DEALLOCATE (FMOM0D)
-        DEALLOCATE (FMOM3I)
-        DEALLOCATE (FMOM3D)
 !
 !-----------------------------------------------------------------------
 !       * INITIAL MASS SIZE DISTRIBUTION.
@@ -508,6 +470,7 @@
 !       * ADJUSTMENTS TO TIME STEPS FOR COAGULATION OF THE LARGER
 !       * PARTICLES.
 !
+call tmg_start(182,'PAM_COAG-8')
         TINUM=PINUM
         DO ISC=ISAINT,1,-1
           DTC=DT/YSEC
@@ -554,7 +517,9 @@
             ENDDO
           ENDDO
         ENDDO
+call tmg_stop(182)
 !
+call tmg_start(183,'PAM_COAG-9')
 !       * REJECT NEGATIVE SOLUTIONS FROM NUMERICAL TRUNCATION.
 !
         TINUM=MAX(TINUM,0.)
@@ -575,11 +540,6 @@
             TIMAS(:,:,IS,IT)=TIMAS(:,:,IS,IT)*RATM(:,:)
           ENDDO
         ENDDO
-!
-!       * DEALLOCATE WORK ARRAYS.
-!
-        DEALLOCATE (DNDT )
-        DEALLOCATE (DMDT )
 !
 !       * PARTICLE NUMBER COAGULATION TENDECY FROM DIFFERENCE
 !       * OF ADJUSTED NEW AND ORIGINAL PARTICLE NUMBER CONCENTRATION.
@@ -607,5 +567,6 @@
           PIDMDT=(TIMAST-PIMAS)/DT
         ENDWHERE
       ENDIF
+call tmg_stop(183)
 !
       END SUBROUTINE COAG
