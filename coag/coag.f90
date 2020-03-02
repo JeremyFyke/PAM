@@ -447,7 +447,7 @@ call tmg_stop(172)
 !-----------------------------------------------------------------------
 !       * SUM UP TENDENCIES TO MATCH PLA SECTIONS.
 !
-call tmg_start(181,'PAM_COAG-7')
+call tmg_start(186,'PAM_COAG-7')
         DNDT=0.
         ISC=0
         DO IS=1,ISAINT
@@ -464,7 +464,7 @@ call tmg_start(181,'PAM_COAG-7')
         DEALLOCATE (DNDTS)
         ALLOCATE (DMDT (ILGA,LEVA,ISAINT,ISAINT,KINT))
         ALLOCATE (DMDTS(ILGA,LEVA,ISFINT,ISAINT))
-call tmg_stop(181)
+call tmg_stop(186)
 !
 !-----------------------------------------------------------------------
 !       * MASS TENDENCY EQUATION. SUM UP TENDENCIES TO MATCH
@@ -536,7 +536,7 @@ call tmg_stop(173)
 !       * ADJUSTMENTS TO TIME STEPS FOR COAGULATION OF THE LARGER
 !       * PARTICLES.
 !
-call tmg_start(182,'PAM_COAG-8')
+call tmg_start(187,'PAM_COAG-8')
         TINUM=PINUM
         DO ISC=ISAINT,1,-1
           DTC=DT/YSEC
@@ -583,7 +583,7 @@ call tmg_start(182,'PAM_COAG-8')
             ENDDO
           ENDDO
         ENDDO
-call tmg_stop(182)
+call tmg_stop(187)
 !
 !       * REJECT NEGATIVE SOLUTIONS FROM NUMERICAL TRUNCATION.
 !
