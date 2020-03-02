@@ -379,7 +379,8 @@ call tmg_start(189,'PAM_COAG-5b')
 #if defined (GM_PAM)
 call tmg_start(181,'PAM_COAG-5sd0')
 #endif
-          SDTMP=SDINTL0(FIL1S,FIL2S,VOLLS,VOLRS,ILGA,LEVA,ISS)
+          SDTMP=FIL1S*(VOLRS-VOLLS) +.5_R8*FIL2S*(VOLRS**2-VOLLS**2)
+          !SDTMP=SDINTL0(FIL1S,FIL2S,VOLLS,VOLRS,ILGA,LEVA,ISS)
 #if defined (GM_PAM)
 call tmg_stop(181)
 #endif
@@ -387,7 +388,12 @@ call tmg_stop(181)
 #if defined (GM_PAM)
 call tmg_start(182,'PAM_COAG-5sd')
 #endif
-          SDTMP=SDINTL (FIL1S,FIL2S,IMOM3,VOLLS,VOLRS,ILGA,LEVA,ISS)
+          IREX =IMOM+1
+          IREXP=IMOM+2
+          AREX =IREX
+          AREXP=IREXP
+          SDTMP=(1._R8/AREX )*FIL1S*(VOLRS**IREX-VOLLS**IREX)+(1._R8/AREXP)*FIL2S*(VOLRS**IREXP-VOLLS**IREXP)
+          !SDTMP=SDINTL (FIL1S,FIL2S,IMOM3,VOLLS,VOLRS,ILGA,LEVA,ISS)
 #if defined (GM_PAM)
 call tmg_stop(182)
 #endif
@@ -443,7 +449,7 @@ call tmg_stop(172)
 !       * SUM UP TENDENCIES TO MATCH PLA SECTIONS.
 !
 #if defined (GM_PAM)
-call tmg_start(181,'PAM_COAG-7')
+call tmg_start(186,'PAM_COAG-7')
 #endif
         DNDT=0.
         ISC=0
@@ -456,7 +462,7 @@ call tmg_start(181,'PAM_COAG-7')
         ENDDO
         ENDDO
 #if defined (GM_PAM)
-call tmg_stop(181)
+call tmg_stop(186)
 #endif
 !
 !-----------------------------------------------------------------------
@@ -526,7 +532,7 @@ call tmg_stop(173)
 !       * PARTICLES.
 !
 #if defined (GM_PAM)
-call tmg_start(182,'PAM_COAG-8')
+call tmg_start(187,'PAM_COAG-8')
 #endif
         TINUM=PINUM
         DO ISC=ISAINT,1,-1
@@ -575,7 +581,7 @@ call tmg_start(182,'PAM_COAG-8')
           ENDDO
         ENDDO
 #if defined (GM_PAM)
-call tmg_stop(182)
+call tmg_stop(187)
 #endif
 !
 #if defined (GM_PAM)
