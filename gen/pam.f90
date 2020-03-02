@@ -486,7 +486,13 @@
 !     TRACER ARRAYS IN THE GCM. CALCULATE TOTAL MASS AND MASS FRACTIONS
 !     FOR INTERNALLY MIXED TYPES OF AEROSOL.
 !
+#if defined (GM_PAM)
+      call tmg_start (152, 'PAM-trc2nm')
+#endif
       CALL TRC2NM (TRAC,PENUM,PEMAS,PINUM,PIMAS,PIFRC,ILGA,LEVA)
+#if defined (GM_PAM)
+      call tmg_stop (152)
+#endif
 !
 !-----------------------------------------------------------------------
 !     * EXTRACT FRACTION OF CLOUDY-SKY/CLEAR-SKY FOR AEROSOL
@@ -598,12 +604,18 @@
 !       * CLOUD CONDENSATION NUCLEI CONCENTRATIONS AND CRITICAL DROPLET
 !       * RADIUS AT ACTUAL MAX. SUPERSATURATION IN THE CLOUD LAYERS.
 !
+#if defined (GM_PAM)
+       call tmg_start (151, 'PAM-ccnc')
+#endif
         CALL CCNC(CECDNC,CERCI,CICDNC,CIRCI,CEWETRB,CEDDNSL, &
                   CEDDNIS,CENUIO,CEMOLW,CEKAPPA,CIWETRB,CIDDNSL, &
                   CIDDNIS,CINUIO,CIMOLW,CIKAPPA,CIEPSM,PEN0, &
                   PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
                   PIPSI,PIPHIS0,PIDPHI0,SZCLF,SZMLWC,SVB,TA,ZCTHR, &
                   ILGA,LEVA)
+#if defined (GM_PAM)
+       call tmg_stop (151)
+#endif
 !
 !       * SAVE INSTANTANEOUS RESULTS FOR CCN CONCENTRATION
 !       * AND CRITICAL RADIUS.
@@ -1039,10 +1051,16 @@
 !-----------------------------------------------------------------------
 !     * SEA SALT CONCENTRATIONS IN FIRST MODEL LAYER.
 !
+#if defined (GM_PAM)
+      call tmg_start (155, 'PAM-ssgen')
+#endif
       CALL SSGEN (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PEMAS, &
                   PENUM,PIMAS,PINUM,PEDPHI0,PEPHIS0,PIDPHI0, &
                   PIPHIS0,PIFRC,PIDDN,ZSPDSS,FOCNDU, &
                   SICNDU,DT,SICN_CRT,ILGA,LEVA)
+#if defined (GM_PAM)
+      call tmg_stop (155)
+#endif
 !
 !     * DIAGNOSE TOTAL EMISSIONS FOR SEA SALT. FOR EXTERNALLY MIXED AEROSOL.
 !

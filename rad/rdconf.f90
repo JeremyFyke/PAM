@@ -18,10 +18,10 @@
 
 #ifdef GM_PAM
     ! Broadcast read variables to all processes
-    call RPN_COMM_bcast(SEXTT2, IDIM2*6, "MPI_REAL", 0, "GRID", istatus)
-    call RPN_COMM_bcast(SOMGT2, IDIM2*5, "MPI_REAL", 0, "GRID", istatus)
-    call RPN_COMM_bcast(  SGT2, IDIM2*5, "MPI_REAL", 0, "GRID", istatus)
-    call RPN_COMM_bcast(SABST2, IDIM2*9, "MPI_REAL", 0, "GRID", istatus)
+    !call RPN_COMM_bcast(SEXTT2, IDIM2*6, "MPI_REAL", 0, "GRID", istatus)
+    !call RPN_COMM_bcast(SOMGT2, IDIM2*5, "MPI_REAL", 0, "GRID", istatus)
+    !call RPN_COMM_bcast(  SGT2, IDIM2*5, "MPI_REAL", 0, "GRID", istatus)
+    !call RPN_COMM_bcast(SABST2, IDIM2*9, "MPI_REAL", 0, "GRID", istatus)
 #endif
 
     END SUBROUTINE RDCONF
