@@ -315,27 +315,39 @@ call tmg_start(177,'PAM_COAG-4')
         ADIFF=YLARGE
         DO ITT=1,IDA
           ADT=ABS(TA-CTEM(ITT))
-          WHERE ( ADT < ADIFF )
-            IDT=ITT
-            ADIFF=ADT
-          ENDWHERE
+          DO I=1,ILGA
+            DO K=1,LEVA
+              IF (ADT(I,K) < ADIFF(I,K) ) THEN
+                IDT(I,K)=ITT
+                ADIFF(I,K)=ADT(I,K)
+              ENDIF
+            ENDDO
+          ENDDO
         ENDDO
         ADIFF=YLARGE
         DO ITT=1,IDD
           ADT=ABS(PA-CPRE(ITT))
-          WHERE ( ADT < ADIFF )
-            IDP=ITT
-            ADIFF=ADT
-          ENDWHERE
+          DO I=1,ILGA
+            DO K=1,LEVA
+              IF (ADT(I,K) < ADIFF(I,K) ) THEN
+                IDP(I,K)=ITT
+                ADIFF(I,K)=ADT(I,K)
+              ENDIF
+            ENDDO
+          ENDDO
         ENDDO
         DO IS=1,ISFINT
           ADIFF=YLARGE
           DO ITT=1,IDB
             ADT=ABS(FIPHIC(:,:,IS)-CPHI(ITT))
-            WHERE ( ADT < ADIFF )
-              IDR(:,:,IS)=ITT
-              ADIFF=ADT
-            ENDWHERE
+            DO I=1,ILGA
+              DO K=1,LEVA
+                IF (ADT(I,K) < ADIFF(I,K) ) THEN
+                  IDR(I,K,IS)=ITT
+                  ADIFF(I,K)=ADT(I,K)
+                ENDIF
+              ENDDO
+            ENDDO
           ENDDO
         ENDDO
 call tmg_stop(177)
