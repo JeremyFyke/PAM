@@ -1,9 +1,14 @@
+!>    \file 
+!>
+!>    \brief Input and saving of initial aerosol size disitribution information.
+!>
+!>    \author
+!>    K. von Salzen 
+!
+!-----------------------------------------------------------------------
+!
       SUBROUTINE SDINIT(NSAMPL,ISMOD)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     INPUT AND SAVING OF INITIAL AEROSOL SIZE DISITRIBUTION INFORMATION.
-!
 !     HISTORY:
 !     --------
 !     * APR 10/2006 - K.VONSALZEN   NEW.
@@ -13,13 +18,14 @@
       USE SDI
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
+      INTEGER :: NSAMPL, ISMOD, IS, KX, NX, ICNTE, ICNTI1, ICNTI2, ICNTI2R
       NAMELIST /INIT/ BEXT,BINT,SDIMOD
 !
 !-----------------------------------------------------------------------
-!     * CHECK IF ARRAYS ARE SUFFICIENTLY LARGE. INCREASE ARRAY
-!     * DIMENSIONS IN MODULE SDI IF THIS ERROR OCCURS.
+!>    Check if arrays are sufficiently large. Increase array
+!>    dimensions in module SDI if this error occurs.
 !
       IF ( KMAX < KEXT .OR. KMAX < KINT ) THEN
         CALL XIT ('SDINIT',-1)
@@ -33,7 +39,7 @@
         ENDIF
       ENDDO
 !-----------------------------------------------------------------------
-!     * INITIALIZE WORK AND IO ARRAYS AND ALLOCATE MEMORY.
+!>    Initialize work and io arrays and allocate memory.
 !
       SDIMOD=INA
       DO NX=1,NMAX
@@ -72,21 +78,21 @@
       ENDDO
 !
 !-----------------------------------------------------------------------
-!     * READ NAMELIST.
+!>    Read namelist.
 !
       OPEN(10,FILE='OUT1')
       READ(10,NML=INIT)
       CLOSE(10)
 !
 !-----------------------------------------------------------------------
-!     * COPY INPUT DATA.
+!>    Copy input data.
 !
       NSAMPL=0
       IF ( SDIMOD == 1 ) THEN
         DO NX=1,NMAX
 !
-!         * CHECK INPUT DATA IF CONSISTENT WITH SPECIFICATION OF AEROSOL
-!         * TYPES AND SIZE DISTRIBUTION.
+!>        Check input data if consistent with specification of aerosol
+!>        types and size distribution.
 !
           ICNTE=0
           DO KX=1,KEXT
@@ -120,8 +126,8 @@
           IF (      ICNTE == 3*ISAEXT .AND. ICNTI1 == 3*ISAINT &
               .AND. ICNTI2 == ICNTI2R                            ) THEN
 !
-!           * REORDER INPUT DATA IN ORDER TO AVOID POTENTIAL HOLES IN THE
-!           * INPUT DATA.
+!>          Reorder input data in order to avoid potential holes in the
+!>          input data.
 !
             NSAMPL=NSAMPL+1
             DO KX=1,KEXT
@@ -146,8 +152,8 @@
       ELSE IF ( SDIMOD == 2 ) THEN
         DO NX=1,NMAX
 !
-!         * CHECK INPUT DATA IF CONSISTENT WITH SPECIFICATION OF AEROSOL
-!         * TYPES AND SIZE DISTRIBUTION.
+!>        Check input data if consistent with specification of aerosol
+!>        types and size distribution.
 !
           ICNTE=0
           DO KX=1,KEXT
@@ -174,8 +180,8 @@
           IF (      ICNTE == 2*ISAEXT .AND. ICNTI1 == ISAINT &
               .AND. ICNTI2 == ICNTI2R                            ) THEN
 !
-!           * REORDER INPUT DATA IN ORDER TO AVOID POTENTIAL HOLES IN THE
-!           * INPUT DATA.
+!>          Reorder input data in order to avoid potential holes in the
+!>          input data.
 !
             NSAMPL=NSAMPL+1
             DO KX=1,KEXT
@@ -199,7 +205,7 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * CHECK NUMBER OF AEROSOL SAMPLES.
+!>    Check number of aerosol samples.
 !
       IF ( NSAMPL==0 ) THEN
         CALL XIT('SDINIT',-5)
