@@ -91,8 +91,8 @@
       IF ( SDIMOD == 1 ) THEN
         DO NX=1,NMAX
 !
-!>        Check input data if consistent with specification of aerosol
-!>        types and size distribution.
+!>      Check input data if consistent with specification of aerosol
+!>      types and size distribution.
 !
           ICNTE=0
           DO KX=1,KEXT
@@ -126,8 +126,8 @@
           IF (      ICNTE == 3*ISAEXT .AND. ICNTI1 == 3*ISAINT &
               .AND. ICNTI2 == ICNTI2R                            ) THEN
 !
-!>          Reorder input data in order to avoid potential holes in the
-!>          input data.
+!>        Reorder input data in order to avoid potential holes in the
+!>        input data.
 !
             NSAMPL=NSAMPL+1
             DO KX=1,KEXT
@@ -152,8 +152,8 @@
       ELSE IF ( SDIMOD == 2 ) THEN
         DO NX=1,NMAX
 !
-!>        Check input data if consistent with specification of aerosol
-!>        types and size distribution.
+!>      Check input data if consistent with specification of aerosol
+!>      types and size distribution.
 !
           ICNTE=0
           DO KX=1,KEXT
@@ -180,8 +180,8 @@
           IF (      ICNTE == 2*ISAEXT .AND. ICNTI1 == ISAINT &
               .AND. ICNTI2 == ICNTI2R                            ) THEN
 !
-!>          Reorder input data in order to avoid potential holes in the
-!>          input data.
+!>        Reorder input data in order to avoid potential holes in the
+!>        input data.
 !
             NSAMPL=NSAMPL+1
             DO KX=1,KEXT
