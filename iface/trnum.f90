@@ -18,12 +18,12 @@
       REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: DSHJ !< Vertical depth of the grid cells (hybrid variable)
       REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: RHOA !< Air density \f$[kg/m^3]\f$
       REAL, INTENT(IN), DIMENSION(ILG,ILEVP1,NTRAC) :: XROW !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CMDN !< Number concentration of mineral dust aerosol in air \f$[cm^-3]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CSSN !< Number concentration of sea salt aerosol in air \f$[cm^-3]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CINN !< Number concentration of internally mixed aerosol in air \f$[cm^-3]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG) :: VMDN !< Number load mineral dust \f$[m^-2]\f$ 
-      REAL, INTENT(OUT), DIMENSION(ILG) :: VSSN !< Number load sea salt \f$[m^-2]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG) :: VINN !< Number load internally mixed aerosol \f$[m^-2]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CMDN !< Number concentration of mineral dust aerosol in air \f$[cm^{-3}]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CSSN !< Number concentration of sea salt aerosol in air \f$[cm^{-3}]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CINN !< Number concentration of internally mixed aerosol in air \f$[cm^{-3}]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG) :: VMDN !< Number load mineral dust \f$[m^{-2}]\f$ 
+      REAL, INTENT(OUT), DIMENSION(ILG) :: VSSN !< Number load sea salt \f$[m^{-2}]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG) :: VINN !< Number load internally mixed aerosol \f$[m^{-2}]\f$
       REAL, INTENT(IN) :: GRAV !<  Gravtiational accelaration \f$[m/s^2]\f$
       INTEGER, INTENT(IN) :: IL1 !< Start index of first horizontal grid cell
       INTEGER, INTENT(IN) :: IL2 !< Index of last horizontal grid cell  
