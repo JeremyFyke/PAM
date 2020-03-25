@@ -1,10 +1,23 @@
+!> \file
+!> \brief 
+!>
+!> \brief Size distribution data
+!>
+!> @author Knut von Salzen
+!
       SUBROUTINE SDINP(NPNT,KEXTT,KINTT,IMODEE,IMODEI)
 !
       USE SDINFO
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       INTEGER, PARAMETER :: NULST=77
+      INTEGER, INTENT(OUT) :: NPNT !< Total number of size distributions
+      INTEGER, INTENT(OUT) :: KEXTT !< Number of externally mixed species 
+      INTEGER, INTENT(OUT) :: KINTT !< Number of internally mixed species
+      INTEGER, INTENT(OUT) :: IMODEE !< Number of externally mixed log-normal modes 
+      INTEGER, INTENT(OUT) :: IMODEI !< Number of internally mixed log-normal modes
+      INTEGER :: IM, KX
       NAMELIST /SDINFB/ SD
       NAMELIST /SDINF/ SDINT,SDEXT
 !
