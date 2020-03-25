@@ -1,22 +1,24 @@
+!>    \file
+!>
+!>    \brief Arrays for model input/output of aerosol size distribution
+!            properties (i.e. shape and concentration).
+!>
+!>    \author K. von Salzen
+!      
+!-----------------------------------------------------------------------
+
       MODULE SDI
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     ARRAYS FOR MODEL INPUT/OUTPUT OF AEROSOL SIZE DISTRIBUTION
-!     PROPERTIES (I.E. SHAPE AND CONCENTRATION).
-!
 !     HISTORY:
 !     --------
 !     * AUG 11/2006 - K.VONSALZEN   NEW.
-!
 !-----------------------------------------------------------------------
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      INTEGER, PARAMETER :: ISMAX=20      ! MAXIMUM NUMBER OF SECTIONS
-      INTEGER, PARAMETER :: KMAX=4        ! MAXIMUM NUMBER OF AEROSOL TYPES
-      INTEGER, PARAMETER :: NMAX=100000   ! MAXIMUM NUMBER OF SEPARATE
-                                          ! INPUT SIZE DISTRIBUTIONS
+      INTEGER, PARAMETER :: ISMAX=20      !< Maximum number of sections
+      INTEGER, PARAMETER :: KMAX=4        !< Maximum number of aerosol types
+      INTEGER, PARAMETER :: NMAX=100000   !< Maximum number of separate input size distributions
       REAL, PARAMETER :: YNAI=-9999.
 !
       TYPE TEXTTIO
