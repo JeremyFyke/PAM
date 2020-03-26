@@ -17,11 +17,11 @@
       INTEGER, INTENT(IN), DIMENSION(NTRACP) :: IAIND !< Aerosol tracer index array
       REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: RHOA !< Air density \f$[kg/m^3]\f$
       REAL, INTENT(IN), DIMENSION(ILG,ILEVP1,NTRAC) :: XROW !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: COACNC !< Mass concentration of organic aerosol in air \f$[kg/m^{-3}]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CBCCNC !< Mass concentration of black carbon in air \f$[kg/m^{-3}]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CASCNC !< Mass concentration of ammonium sulphate in air \f$[kg/m^{-3}]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CMDCNC !< Mass concentration of mineral dust in air \f$[kg/m^{-3}]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CSSCNC !< Mass concentration of sea salt in air \f$[kg/m^{-3}]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: COACNC !< Mass concentration of organic aerosol in air \f$[kg/m^3]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CBCCNC !< Mass concentration of black carbon in air \f$[kg/m^3]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CASCNC !< Mass concentration of ammonium sulphate in air \f$[kg/m^3]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CMDCNC !< Mass concentration of mineral dust in air \f$[kg/m^3]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CSSCNC !< Mass concentration of sea salt in air \f$[kg/m^3]\f$
       INTEGER, INTENT(IN) :: IL1 !< Start index of first horizontal grid cell
       INTEGER, INTENT(IN) :: IL2 !< Index of last horizontal grid cell  
       INTEGER, INTENT(IN) :: ILG !< Horizontal (lat/lon) grid cell index
