@@ -24,7 +24,7 @@
       REAL, INTENT(OUT), DIMENSION(ILG) :: VMDN !< Number load mineral dust \f$[m^{-2}]\f$ 
       REAL, INTENT(OUT), DIMENSION(ILG) :: VSSN !< Number load sea salt \f$[m^{-2}]\f$
       REAL, INTENT(OUT), DIMENSION(ILG) :: VINN !< Number load internally mixed aerosol \f$[m^{-2}]\f$
-      REAL, INTENT(IN) :: GRAV !<  Gravtiational accelaration \f$[m/s^2]\f$
+      REAL, INTENT(IN) :: GRAV !<  Gravtiational acceleration \f$[m/s^2]\f$
       INTEGER, INTENT(IN) :: IL1 !< Start index of first horizontal grid cell
       INTEGER, INTENT(IN) :: IL2 !< Index of last horizontal grid cell  
       INTEGER, INTENT(IN) :: ILG !< Horizontal (lat/lon) grid cell index
