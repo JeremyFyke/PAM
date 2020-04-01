@@ -67,9 +67,9 @@
             ARG1=ARG1-TRM1/SQRTPSI
             ARG2=ARG2-TRM1/SQRTPSI
             AERF1=                                                     &!PROC-DEPEND
-                  ERF(ARG1)
+                 AERF(ARG1)
             AERF2=                                                     &!PROC-DEPEND
-                  ERF(ARG2)
+                 AERF(ARG2)
           ELSE
             ARG1=ARG1+TRM1/SQRTPSI
             ARG2=ARG2+TRM1/SQRTPSI
@@ -159,9 +159,9 @@
           ARG2=-SQRTPSI*DPHI(IL,L,IS)
           IF ( PSI(IL,L,IS) > YTINY ) THEN
             AERF1=                                                     &!PROC-DEPEND
-                  ERF(ARG1)
+                  AERF(ARG1)
             AERF2=                                                     &!PROC-DEPEND
-                  ERF(ARG2)
+                  AERF(ARG2)
           ELSE
             AERF1=ERFI(ARG1)
             AERF2=ERFI(ARG2)
@@ -229,9 +229,9 @@
           ARG1=ARG1-TRM1/SQRTPSI
           ARG2=ARG2-TRM1/SQRTPSI
           AERF1=                                                       &!PROC-DEPEND
-                ERF(ARG1)
+                AERF(ARG1)
           AERF2=                                                       &!PROC-DEPEND
-                ERF(ARG2)
+                AERF(ARG2)
         ELSE
           ARG1=ARG1+TRM1/SQRTPSI
           ARG2=ARG2+TRM1/SQRTPSI
@@ -294,9 +294,9 @@
         ARG2=-SQRTPSI*DPHI
         IF ( PSI > YTINY ) THEN
           AERF1=                                                       &!PROC-DEPEND
-                ERF(ARG1)
+                AERF(ARG1)
           AERF2=                                                       &!PROC-DEPEND
-                ERF(ARG2)
+                AERF(ARG2)
         ELSE
           AERF1=ERFI(ARG1)
           AERF2=ERFI(ARG2)
@@ -716,7 +716,7 @@
       END IF
       IF ( AIN.NE.0. ) THEN
         ERFI=(EPS+                                                     &!PROC-DEPEND
-                  ERF(ABSIN))*(                                        &!PROC-DEPEND
+                  AERF(ABSIN))*(                                        &!PROC-DEPEND
                                EXP(ABSIN**2)/(ASQTPI*ABSIN))
       ELSE
          ERFI=0.
@@ -725,5 +725,97 @@
 !
       RETURN
       END FUNCTION ERFI
+!
+      FUNCTION AERF(x)
+!-----------------------------------------------------------------------
+!     PURPOSE:
+!     --------
+!     Evaluates the error function using a piecewise approximation
+!     from CDFLIB (see: https://people.sc.fsu.edu/~jburkardt/f_src/cdflib/cdflib.f90)
+!
+!     HISTORY:
+!     --------
+!     * MARCH 2020  - S. HANNA   NEW
+!
+!-----------------------------------------------------------------------
+!
+      IMPLICIT NONE
+    
+      real ( kind = 8 ), parameter, dimension ( 5 ) :: a = (/ &
+        0.771058495001320D-04, &
+        -0.133733772997339D-02, &
+        0.323076579225834D-01, &
+        0.479137145607681D-01, &
+        0.128379167095513D+00 /)
+      real ( kind = 8 ) ax
+      real ( kind = 8 ), parameter, dimension ( 3 ) :: b = (/ &
+        0.301048631703895D-02, &
+        0.538971687740286D-01, &
+        0.375795757275549D+00 /)
+      real ( kind = 8 ) bot
+      real ( kind = 8 ), parameter :: c = 0.564189583547756D+00
+      real ( kind = 8 ) AERF
+      real ( kind = 8 ), dimension ( 8 ) :: p = (/   &
+       -1.36864857382717D-07, 5.64195517478974D-01, &
+        7.21175825088309D+00, 4.31622272220567D+01, &
+        1.52989285046940D+02, 3.39320816734344D+02, &
+        4.51918953711873D+02, 3.00459261020162D+02 /)
+      real ( kind = 8 ), dimension ( 8 ) :: q = (/ &
+        1.00000000000000D+00, 1.27827273196294D+01, &
+        7.70001529352295D+01, 2.77585444743988D+02, &
+        6.38980264465631D+02, 9.31354094850610D+02, &
+        7.90950925327898D+02, 3.00459260956983D+02 /)
+      real ( kind = 8 ), dimension ( 5 ) :: r = (/ &
+        2.10144126479064D+00, 2.62370141675169D+01, &
+        2.13688200555087D+01, 4.65807828718470D+00, &
+        2.82094791773523D-01 /)
+      real ( kind = 8 ), parameter, dimension ( 4 ) :: s = (/ &
+        9.41537750555460D+01, 1.87114811799590D+02, &
+        9.90191814623914D+01, 1.80124575948747D+02 /)
+      real ( kind = 8 ) t
+      real ( kind = 8 ) top
+      real ( kind = 8 ) x
+      real ( kind = 8 ) x2
+    !
+      ax = abs ( x )
+    !
+      if ( ax <= 0.5D+00 ) then
+        t = x * x
+        top = (((( a(1)   * t &
+                 + a(2) ) * t &
+                 + a(3) ) * t &
+                 + a(4) ) * t &
+                 + a(5) ) + 1.0D+00
+        bot = (( b(1) * t + b(2) ) * t + b(3) ) * t + 1.0D+00
+        AERF = ax * ( top / bot )
+      else if ( ax <= 4.0D+00 ) then
+        top = (((((( p(1)   * ax &
+                   + p(2) ) * ax &
+                   + p(3) ) * ax &
+                   + p(4) ) * ax &
+                   + p(5) ) * ax &
+                   + p(6) ) * ax &
+                   + p(7) ) * ax &
+                   + p(8)
+        bot = (((((( q(1) * ax + q(2) ) * ax + q(3) ) * ax + q(4) ) * ax &
+          + q(5) ) * ax + q(6) ) * ax + q(7) ) * ax + q(8)
+        AERF = 0.5D+00 &
+          + ( 0.5D+00 - exp ( - x * x ) * top / bot )
+      else if ( ax < 5.8D+00 ) then
+        x2 = x * x
+        t = 1.0D+00 / x2
+        top = ((( r(1) * t + r(2) ) * t + r(3) ) * t + r(4) ) * t + r(5)
+        bot = ((( s(1) * t + s(2) ) * t + s(3) ) * t + s(4) ) * t &
+          + 1.0D+00
+        AERF = ( c - top / ( x2 * bot )) / ax
+        AERF = 0.5D+00 &
+          + ( 0.5D+00 - exp ( - x2 ) * AERF )
+      else
+        AERF = 1.0D+00
+      end if
+      if ( x < 0.0D+00 ) then
+        AERF = -AERF
+      end if
+      END FUNCTION AERF
 !
       END MODULE SDCODE
