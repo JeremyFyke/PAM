@@ -4,6 +4,7 @@
                          ICASE)
 !
       USE SDPHYS
+      USE SDCODE
 !
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 !
@@ -717,10 +718,10 @@
 !
               IF (MACHINE.EQ.2) THEN
                 R4VAL=Q1M/SQRT2
-                AR=.5*(1.+ERF(R4VAL))
+                AR=.5*(1.+AERF(R4VAL))
               ELSE
                 R8VAL=Q1M/SQRT2
-                AR=.5*(1.+ERF(R8VAL))
+                AR=.5*(1.+AERF(R8VAL))
               ENDIF
 !
               AEXP=EXP(-.5*Q1M**2)
@@ -734,10 +735,10 @@
 !
               IF (MACHINE.EQ.2) THEN
                 R4VAL=Q1M/SQRT2
-                AR=.5*(1.+ERF(R4VAL))
+                AR=.5*(1.+AERF(R4VAL))
               ELSE
                 R8VAL=Q1M/SQRT2
-                AR=.5*(1.+ERF(R8VAL))
+                AR=.5*(1.+AERF(R8VAL))
               ENDIF
 !
               AEXP=EXP(-.5*Q1M**2)
