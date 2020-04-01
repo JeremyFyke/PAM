@@ -227,10 +227,10 @@
               IF ( PSI(IL,L,IS) > YTINY ) THEN
                 ARG1=ARG3-TRM1/SQRTPSI
                 ARG2=ARG4-TRM1/SQRTPSI
-                AERF1 = ERF(ARG1)               !PROC-DEPEND
-                AERF2 = ERF(ARG2)               !PROC-DEPEND
-                AERF3 = ERF(ARG3)               !PROC-DEPEND
-                AERF4 = ERF(ARG4)               !PROC-DEPEND
+                AERF1 = AERF(ARG1)               !PROC-DEPEND
+                AERF2 = AERF(ARG2)               !PROC-DEPEND
+                AERF3 = AERF(ARG3)               !PROC-DEPEND
+                AERF4 = AERF(ARG4)               !PROC-DEPEND
                 SIGP=1.
               ELSE
                 ARG1=ARG3+TRM1/SQRTPSI
