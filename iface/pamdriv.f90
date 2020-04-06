@@ -1013,6 +1013,9 @@
 !-----------------------------------------------------------------------
 !     * AEROSOL MICROPHYSICAL AND CHEMICAL CALCULATIONS.
 !
+#if defined (GM_PAM)
+call tmg_start(2,'PAM-')
+#endif
       CALL PAM(TRAC,TRRAT, &
                ZHA,ZFA,PHA,PFA,DPA,TA,RVA,QTNA,HMNA,RHA,RHTA,WCTA, &
                SPMREP,SZMLWC,SPFSNOW,SPFRAIN,SZCLF,SCLRFR,SCLRFS, &
@@ -1043,6 +1046,9 @@
                H2O2FRC,VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST, &
                DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT, &
                SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST)
+#if defined (GM_PAM)
+call tmg_stop(2)
+#endif
 !
 !-----------------------------------------------------------------------
 !     * COPY AEROSOL TRACER FIELDS.
