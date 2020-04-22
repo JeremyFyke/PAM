@@ -198,6 +198,10 @@
 !             * PARTICLE GROWTH.
 !
               IRT=IRXU(IL)
+              IF ( IRT<1 .OR. IRT>IRSTMAX-1 ) THEN
+                 print '("WARNING: IRT(",i4,") out of range: [1...",i4,"]. IS,L,IL=",3i4)', IRT,IRSTMAX-1,IS,L,IL
+                 IRT = 1
+              END IF
               DTIM=TPS(IL,L,IS,IRT+1)-TPS(IL,L,IS,IRT)
               IF ( ABS(DTIM) > YSMALL ) THEN
                 XPNN=XPS(IL,L,IS,IRT) &
