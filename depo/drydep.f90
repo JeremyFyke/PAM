@@ -47,17 +47,10 @@
                                          ASC
       REAL, DIMENSION(ILGA,ISEC) :: VDL,VDR
 !
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PEFN,PEFM,DVDN,DVDM
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: PESFN,PESFM
+      REAL, DIMENSION(ILGA,LEVA,ISEC) :: PEFN,PEFM,DVDN,DVDM
+      REAL, DIMENSION(ILGA,ISEC) :: PESFN,PESFM
 !
 !-----------------------------------------------------------------------
-!
-      ALLOCATE(PEFN   (ILGA,LEVA,ISEC))
-      ALLOCATE(PEFM   (ILGA,LEVA,ISEC))
-      ALLOCATE(PESFN  (ILGA,ISEC))
-      ALLOCATE(PESFM  (ILGA,ISEC))
-      ALLOCATE(DVDN   (ILGA,LEVA,ISEC))
-      ALLOCATE(DVDM   (ILGA,LEVA,ISEC))
 !
 !     * SIZE-RELATED PARAMETERS.
 !
@@ -65,19 +58,18 @@
       PHIS0W=PHIS0
       WETDN=DRYDN
       DO IS=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-        IF ( ANUM(IL,L,IS) > YTINY .AND. AMAS(IL,L,IS) > YTINY &
-                             .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
-          FGR=WETRC(IL,L,IS)/DRYRC(IS)
-          ALFGR=LOG(FGR)
-          PHI0W (IL,L,IS)=PHI0W (IL,L,IS)+ALFGR
-          PHIS0W(IL,L,IS)=PHIS0W(IL,L,IS)+ALFGR
-          FGR3I=1./FGR**3
-          WETDN(IL,L,IS)=DNH2O*(1.-FGR3I)+DRYDN(IL,L,IS)*FGR3I
-        ENDIF
-      ENDDO
-      ENDDO
+        DO L=1,LEVA
+            DO IL=1,ILGA
+                IF ( ANUM(IL,L,IS) > YTINY .AND. AMAS(IL,L,IS) > YTINY .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
+                    FGR=WETRC(IL,L,IS)/DRYRC(IS)
+                    ALFGR=LOG(FGR)
+                    PHI0W (IL,L,IS)=PHI0W (IL,L,IS)+ALFGR
+                    PHIS0W(IL,L,IS)=PHIS0W(IL,L,IS)+ALFGR
+                    FGR3I=1./FGR**3
+                    WETDN(IL,L,IS)=DNH2O*(1.-FGR3I)+DRYDN(IL,L,IS)*FGR3I
+                ENDIF
+            ENDDO
+        ENDDO
       ENDDO
 !
       AM0=SDINT0(PHI0W,PSI,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
@@ -121,8 +113,7 @@
       L=LEVA
       DO IS=1,ISEC
       DO IL=1,ILGA
-        IF ( AM0(IL,L,IS) > YTINY8 .AND. AM3(IL,L,IS) > YTINY8 &
-                             .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
+        IF ( AM0(IL,L,IS) > YTINY8 .AND. AM3(IL,L,IS) > YTINY8 .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
           DVDP=VDR(IL,IS)-VDL(IL,IS)
           DEPHI=EXP(PHIS0W(IL,L,IS)+DPHI0(IL,L,IS)) &
                -EXP(PHIS0W(IL,L,IS))
@@ -179,12 +170,5 @@
         VDN(:,IS)=DVDN(:,L,IS)
         VDM(:,IS)=DVDM(:,L,IS)
       ENDDO
-!
-      DEALLOCATE(PESFN  )
-      DEALLOCATE(PESFM  )
-      DEALLOCATE(PEFN   )
-      DEALLOCATE(PEFM   )
-      DEALLOCATE(DVDN   )
-      DEALLOCATE(DVDM   )
 !
       END SUBROUTINE DRYDEP
