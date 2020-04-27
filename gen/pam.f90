@@ -1,9 +1,10 @@
       SUBROUTINE PAM(TRAC,TRRAT, &
-                     ZHA,ZFA,PHA,PFA,DPA,TA,RVA,QTNA,HMNA,RHA,RHTA,WCTA, &
+                     ZHA,ZFA,PHA,PFA,DPA,TA,RVA,QTNA,HMNA,RHA,RHTA,WCTA,&
                      SPMREP,SZMLWC,SPFSNOW,SPFRAIN,SZCLF,SCLRFR,SCLRFS, &
-                     SPFEVAP,SPFSUBL,SGPR,OGPR,DOCEM1S,DOCEM2S,DOCEM3S, &
-                     DOCEM4S,DBCEM1S,DBCEM2S,DBCEM3S,DBCEM4S,DSUEM1S, &
-                     DSUEM2S,DSUEM3S,DSUEM4S, &
+                     SPFEVAP,SPFSUBL,SGPR,OGPR, &
+                     DOCEM1S,DOCEM2S,DOCEM3S,DOCEM4S, &
+                     DBCEM1S,DBCEM2S,DBCEM3S,DBCEM4S, &
+                     DSUEM1S,DSUEM2S,DSUEM3S,DSUEM4S, &
                      XO3,XNA,XAM,XNH3,FCANA,PBLTS,SMFRDU,FCSA,FGSA,FCA, &
                      FGA,ZSPDDD,ZSPDSS,ZSPDDU,CDMLA,CDMNLA,USTARD, &
                      FLNDDU,FOCNDU,SICNDU,GTRDU,FNDU, &
@@ -19,15 +20,15 @@
                      RIMBIO,RICBIO, &
                      CDNC,BCIC,ACAS,ACOA,ACBC,ACSS,ACMD, &
                      CORN,CORM,RSN1,RSM1,RSN2,RSM2,RSN3,RSM3,SNCN,SSUN, &
-                     SCND,SGSP,CCN,CCNE,CC02,CC04,CC08,CC16,CNT,CN20, &
-                     CN50,CN100,CN200,CNTW,CN20W,CN50W,CN100W,CN200W, &
+                     SCND,SGSP,CCN,CCNE,CC02,CC04,CC08,CC16,CNT,CN20,   &
+                     CN50,CN100,CN200,CNTW,CN20W,CN50W,CN100W,CN200W,   &
                      RCRI,SUPS,VRN1,VRM1,VRN2,VRM2,VRN3,VRM3,VNCN,VASN, &
                      VCND,VGSP,DEFX,DEFN,VOAE,VBCE,VASE,VMDE,VSSE,VOAW, &
                      VBCW,VASW,VMDW,VSSW,VOAD,VBCD,VASD,VMDD,VSSD,VOAG, &
-                     VBCG,VASG,VMDG,VSSG,VASI,VAS1,VAS2,VAS3,HENR,O3FRC, &
-                     H2O2FRC,VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST, &
-                     DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT, &
-                     SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST, &
+                     VBCG,VASG,VMDG,VSSG,VASI,VAS1,VAS2,VAS3,HENR,O3FRC,&
+                     H2O2FRC,VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST,   &
+                     DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT,    &
+                     SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST,          &
 #if defined(GM_PAM)
                      busvol, busvol_size &
 #endif
@@ -1023,14 +1024,21 @@
         busvol(sm(sp_SSN2)%vd_offset:sm(sp_SSN2)%vd_offset+chm_ni-1) = PEVDRN(:,2)
         busvol(sm(sp_SSM1)%vd_offset:sm(sp_SSM1)%vd_offset+chm_ni-1) = PEVDRM(:,1)
         busvol(sm(sp_SSM2)%vd_offset:sm(sp_SSM2)%vd_offset+chm_ni-1) = PEVDRM(:,2)
+        busvol(sm(sp_MDN1)%vd_offset:sm(sp_MDN1)%vd_offset+chm_ni-1) = PEVDRN(:,3)
+        busvol(sm(sp_MDN2)%vd_offset:sm(sp_MDN2)%vd_offset+chm_ni-1) = PEVDRN(:,4)
+        busvol(sm(sp_MDM1)%vd_offset:sm(sp_MDM1)%vd_offset+chm_ni-1) = PEVDRM(:,3)
+        busvol(sm(sp_MDM2)%vd_offset:sm(sp_MDM2)%vd_offset+chm_ni-1) = PEVDRM(:,4)
+        busvol(sm(sp_BCN )%vd_offset:sm(sp_BCN )%vd_offset+chm_ni-1) = PEVDRN(:,5)
+        busvol(sm(sp_BCM )%vd_offset:sm(sp_BCM )%vd_offset+chm_ni-1) = PEVDRM(:,5)
+        busvol(sm(sp_OCN )%vd_offset:sm(sp_OCN )%vd_offset+chm_ni-1) = PEVDRN(:,6)
+        busvol(sm(sp_OCM )%vd_offset:sm(sp_OCM )%vd_offset+chm_ni-1) = PEVDRM(:,6)
 #endif
       ENDIF
 #if defined(GM_PAM)
       call timing_stop (59)
 #endif
 !
-!     * DIAGNOSE DRY DEPOSITION OF AEROSOL (TOGETHER WITH GRAVITATIONAL
-!     * SETTLING).
+!     * DIAGNOSE DRY DEPOSITION OF AEROSOL (TOGETHER WITH GRAVITATIONAL SETTLING).
 !
 #if defined(GM_PAM)
       call timing_start2 (55, 'PAM-diagflx', 50)
@@ -1113,7 +1121,8 @@
       CALL PRIAEM (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PIMAS,PIFRC, &
                    DOCEM1S,DOCEM2S,DOCEM3S,DOCEM4S, &
                    DBCEM1S,DBCEM2S,DBCEM3S,DBCEM4S, &
-                   DSUEM1S,DSUEM2S,DSUEM3S,DSUEM4S,DT,ILGA,LEVA)
+                   DSUEM1S,DSUEM2S,DSUEM3S,DSUEM4S, &
+                   DT,ILGA,LEVA)
 #if defined(GM_PAM)
       call timing_stop (42)
 #endif
