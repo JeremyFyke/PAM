@@ -1,9 +1,7 @@
-!>    \file
-!>
-!>    \brief Calculates sea salt concentrations in the first model layer
-!>    
-!>    \authors 
-!>    M. Lazare, K. von Salzen, and X.Y. Ma
+!> \file
+!> \brief Calculates sea salt concentrations in the first model layer
+!!    
+!! @authors M. Lazare, K. von Salzen, and X.Y. Ma
 !
 !-----------------------------------------------------------------------
       SUBROUTINE SSFCC (PN0,PHI0,PSI,ZSPD,FWAT,ILGA,ISEC)
@@ -50,10 +48,10 @@
       PHI0=YNA
       PSI =YNA
 !
-!>    Wind-speed dependent calculation of PLA parameters\n
-!>    Based on the parameterization by Lewis and Schwartz.\n
-!>    A growth factor of 2.1859 is assumed to convert the particle size 
-!>    at 80% to 0% relative humidity.
+!    WIND-SPEED DEPENDENT CALCULATION OF PLA PARAMETERS
+!    BASED ON THE PARAMETERIZATION BY LEWIS AND SCHWARTZ.
+!    A GROWTH FACTOR OF 2.1859 IS ASSUMED TO CONVERT THE PARTICLE SIZE 
+!    AT 80% TO 0% RELATIVE HUMIDITY.
 !
       DO IL=1,ILGA
         IF (FWAT(IL).GT.0.) THEN
@@ -67,3 +65,9 @@
       ENDDO
 !
       END SUBROUTINE SSFCC
+!
+!> \file
+!! \subsection ssec_details Details 
+!! This routine performs a wind-speed dependent calculation of PLA parameters based 
+!! on the parameterization by Lewis and Schwartz. A growth factor of 2.1859 is assumed to convert the particle size
+!! at 80% to 0% relative humidity.

@@ -1,9 +1,8 @@
-!>    \file 
-!>
-!>    \brief Sea salt generation
-!>
-!>    \author K. von Salzen
-!      
+!>\file 
+!>\brief Sea salt generation
+!!
+!! @author K. von Salzen
+!     
 !-----------------------------------------------------------------------
       SUBROUTINE SSGEN (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PEMAS, &
                         PENUM,PIMAS,PINUM,PEDPHI0,PEPHIS0,PIDPHI0, &
@@ -26,13 +25,12 @@
 !
       IMPLICIT NONE
 !
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Dry particle radius in the centres of the size
-                                                                !< sections for externally mixed aerosol \f$[m]\f$ 
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Section size parameter for externally mixed aerosol
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size (\f$ln(R_p /R_0)\f$) at the boundaries of 
                                                                 !< the size sections for externally mixed aerosol
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Section size parameter (DPST) for internally mixed
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Section size parameter for internally mixed
                                                                 !< aerosol
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size (\f$ln(R_p /R_0)\f$) at the boundaries of
                                                                 !< the size sections for internally mixed aerosol
       REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed
                                                               !< aerosol \f$[kg/kg]\f$
@@ -122,7 +120,7 @@
         PIDFDT=0.
       ENDIF
 !
-!>    Sea salt equilibrium size distributions
+!     SEA SALT EQUILIBRIUM SIZE DISTRIBUTIONS
 !
       FWAT=0.
       DO IL=1,ILGA
@@ -137,7 +135,7 @@
         CALL SSFCC(AIN0,AIPHI0,AIPSI,ZSPD,FWAT,ILGA,ISINTSS)
       ENDIF
 !
-!>    Convert results
+!     CONVERT RESULTS
 !
       IF ( KEXTSS > 0 ) THEN
         BEN0   (:,1,:)=AEN0 (:,:)
@@ -160,7 +158,7 @@
         ENDDO
       ENDIF
 !
-!>    Mass and number concentrations
+!     MASS AND NUMBER CONCENTRATIONS
 !
       IF ( KEXTSS > 0 ) THEN
         CALL PLA2NM(BENUM,BEMAS,BEN0,BEPHI0,BEPSI,BEPHIS0,BEDPHI0, &
@@ -171,7 +169,7 @@
                     BIDDN,ILGA,1,ISINTSS)
       ENDIF
 !
-!>    Mass and number tendencies for externally mixed aerosol.
+!     MASS AND NUMBER TENDENCIES FOR EXTERNALLY MIXED AEROSOL.
 !
       DO IS=1,ISEXTSS
       DO IL=1,ILGA
@@ -185,12 +183,12 @@
       ENDDO
       ENDDO
 !
-!>    Total aerosol mass and number for internally mixed types of 
-!>    aerosol after extraction of sea salt for initial aerosol
-!>    size distributions.\n
-!>    The implicit assumption for the change in aerosol number is 
-!>    that the aerosol number for each species is proportional to 
-!>    the volume fraction of the species.
+!     TOTAL AEROSOL MASS AND NUMBER FOR INTERNALLY MIXED TYPES OF 
+!     AEROSOL AFTER EXTRACTION OF SEA SALT FOR INITIAL AEROSOL
+!     SIZE DISTRIBUTIONS.\N
+!     THE IMPLICIT ASSUMPTION FOR THE CHANGE IN AEROSOL NUMBER IS 
+!     THAT THE AEROSOL NUMBER FOR EACH SPECIES IS PROPORTIONAL TO 
+!     THE VOLUME FRACTION OF THE SPECIES.
 !
       IF ( KINTSS > 0 ) THEN
         DO IS=1,ISINTSS
@@ -213,8 +211,8 @@
         ENDDO
       ENDIF
 !
-!>    Get total aerosol mass and number after addition of equilibrium
-!>    sea salt aerosol concentrations.
+!     GET TOTAL AEROSOL MASS AND NUMBER AFTER ADDITION OF EQUILIBRIUM
+!     SEA SALT AEROSOL CONCENTRATIONS.
 !
       IF ( KINTSS > 0 ) THEN
         DO IS=1,ISINTSS
@@ -229,8 +227,8 @@
       ENDIF
 !
 !
-!>    Adjust total concentrations after emission of sea salt to
-!>    account for lack of emissions from non-ocean fraction of grid cell.
+!     ADJUST TOTAL CONCENTRATIONS AFTER EMISSION OF SEA SALT TO
+!     ACCOUNT FOR LACK OF EMISSIONS FROM NON-OCEAN FRACTION OF GRID CELL.
 !
       IF ( KINTSS > 0 ) THEN
         DO IS=1,ISINTSS
@@ -241,8 +239,8 @@
         ENDDO
       ENDIF
 !
-!>    Get new sea salt mass fraction for internally mixed types of
-!>    aerosol.
+!     GET NEW SEA SALT MASS FRACTION FOR INTERNALLY MIXED TYPES OF
+!     AEROSOL.
 !
       IF ( KINT > 0 ) THEN
         CIMAF=PIFRC(:,LEVA,:,:)
@@ -265,8 +263,8 @@
         ENDDO
       ENDIF
 !
-!>    Get mass, number, and mass fraction tendencies for internally
-!>    mixed types of aerosol.
+!     GET MASS, NUMBER, AND MASS FRACTION TENDENCIES FOR INTERNALLY
+!     MIXED TYPES OF AEROSOL.
 !
       IF ( KINT > 0 ) THEN
         PIDFDT(:,LEVA,:,:)=(CIMAF-PIFRC(:,LEVA,:,:))/DT
@@ -316,3 +314,31 @@
       ENDIF
 !
       END SUBROUTINE SSGEN
+!> \file
+!! \subsection ssec_details Details 
+!! PLA parameters are determined for sea salt equilibrium size distributions.
+!! These are converted to mass and number concentrations followed by calculation 
+!! of mass and number tendencies for externally mixed aerosol. 
+!! \n
+!! \n
+!! Total aerosol mass and number for internally mixed types of
+!! aerosol are determined after extraction of sea salt for initial aerosol
+!! size distributions. The implicit assumption for the change
+!! in aerosol number is that the aerosol number for each species
+!! is proportional to the volume fraction of the species.
+!! \n
+!! \n
+!! Total aerosol mass and number after addition of equilibrium
+!! sea salt aerosol concentrations are determined.
+!! \n
+!! \n
+!! Total concentrations are adjusted after emission of sea salt to
+!! account for lack of emissions from non-ocean fraction of grid cell.
+!! \n
+!! \n
+!! New sea salt mass fraction for internally mixed types of
+!! aerosol is determined
+!! \n
+!! \n
+!! Mass, number, and mass fraction tendencies are determined for internally
+!! mixed types of aerosol.
