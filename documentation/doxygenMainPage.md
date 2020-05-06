@@ -1,9 +1,25 @@
 PAM main page {#mainpage}
 ============
 
-# PLA Aerosol Model (PAM) {#main}
+# PLA Aerosol Model (PAM) 
 
-Piecewise log-normal approximation of size distributions for aerosol modelling
+The piecewise log-normal approximation aerosol model (PAM) is an efficient and accurate method for the representation of 
+particle size distributions in atmospheric models \cite vonSalzen2006.
 
-For more details see: 
-<em>von Salzen, K.: Piecewise log-normal approximation of size distributions for aerosol modelling, Atmos. Chem. Phys., 6, 1351–1372, <a href="https://doi.org/10.5194/acp-6-1351-2006" target="_blank" >https://doi.org/10.5194/acp-6-1351-2006</a>, 2006.</em>
+1. @subpage PAMoverview
+2. @subpage PAMtheory
+3. @subpage PAMcode
+    - @subpage codeIntro
+    - @subpage PLArep
+    - @subpage setupAndInit
+        - @subpage dataTables
+        - @subpage aerosolProperties 
+        - @subpage GCMinit
+        - @subpage errorsAndWarnings
+    - @subpage codingConventions
+        - @subpage dimAndAerosolTypeParams
+        - @subpage arraysOnModelGrid
+        - @subpage constantArrays
+        - @subpage otherParams
+        - @subpage subroutinesAndFunctions
+
