@@ -9,6 +9,22 @@ stages:
 
 
 ## compile 
+
+## Doxygen
+pages:
+  stage: document
+  image: ubuntu:latest
+  script:
+  - apt update
+  - apt install tzdata TZ="America/Vancouver" -y
+  - apt install doxygen perl texlive-latex-base -y -f -m
+  - doxygen Doxyfile
+  - mv documentation/html/ public/
+  artifacts:
+    paths:
+    - public
+  only:
+    - doxygen_implicitNone
 compile:
   stage: build
   image: climateimpactlab/gfortran-netcdf-notebook 
@@ -313,18 +329,3 @@ test_clear_arctic:
   dependencies:
     - run_clear_arctic
 
-
-## Doxygen
-pages:
-  stage: document
-  image: ubuntu:latest
-  script:
-  - apt update
-  - apt install doxygen perl texlive-latex-base -y -f -m
-  - doxygen Doxyfile
-  - mv documentation/html/ public/
-  artifacts:
-    paths:
-    - public
-  only:
-    - doxygen_implicitNone
