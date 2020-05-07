@@ -320,6 +320,7 @@ pages:
   image: ubuntu:latest
   script:
   - apt update
+  - RUN DEBIAN_FRONTEND="noninteractive" apt-get -y install tzdata TZ="America/Vancouver"  
   - apt install doxygen perl texlive-latex-base -y -f -m
   - doxygen Doxyfile
   - mv documentation/html/ public/
