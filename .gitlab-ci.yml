@@ -2,31 +2,13 @@ variables:
   GIT_SUBMODULE_STRATEGY: normal
 
 stages:
+  - document
   - build
   - run
   - test
-  - document
 
 
 ## compile 
-
-## Doxygen
-pages:
-  stage: document
-  image: ubuntu:latest
-  script:
-  - apt update
-  - apt install tzdata TZ="America/Vancouver" -y
-  - apt install doxygen perl texlive-latex-base -y -f -m
-  - doxygen Doxyfile
-  - mv documentation/html/ public/
-  artifacts:
-    paths:
-    - public
-  only:
-    - doxygen_implicitNone
-
-
 compile:
   stage: build
   image: climateimpactlab/gfortran-netcdf-notebook 
@@ -40,7 +22,6 @@ compile:
       - SCM/preproc_pam
       - SCM/preproc
       - SCM/scm_pam
-
 
 
 ### prof1f08
@@ -330,3 +311,20 @@ test_clear_arctic:
     - echo "clear_arctic verification complete"  
   dependencies:
     - run_clear_arctic
+
+
+## Doxygen
+pages:
+  stage: document
+  image: ubuntu:latest
+  script:
+  - apt update
+  - apt-get install -y tzdata
+  - apt install doxygen perl texlive-latex-base -y -f -m
+  - doxygen Doxyfile
+  - mv documentation/html/ public/
+  artifacts:
+    paths:
+    - public
+  only:
+    - doxygen_implicitNone
