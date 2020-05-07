@@ -25,6 +25,8 @@ pages:
     - public
   only:
     - doxygen_implicitNone
+
+
 compile:
   stage: build
   image: climateimpactlab/gfortran-netcdf-notebook 
@@ -328,4 +330,3 @@ test_clear_arctic:
     - echo "clear_arctic verification complete"  
   dependencies:
     - run_clear_arctic
-
