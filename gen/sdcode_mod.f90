@@ -833,20 +833,24 @@
             end if
         else
             z = x*x
-            AERF = x + x * ((pp0+z*(pp1+z*(pp2+z*(pp3+z*pp4)))) / (1.0d0+z*(qq1+z*(qq2+z*(qq3+z*(qq4+z*qq5))))))
+            AERF = x + x * ((pp0+z*(pp1+z*(pp2+z*(pp3+z*pp4)))) / &
+                   (1.0d0+z*(qq1+z*(qq2+z*(qq3+z*(qq4+z*qq5))))))
             return
         end if
     else if ((abs(x) >= 0.84375d0) .and. (abs(x) < 1.25d0)) then            ! [0.84375, 1.25]
         s = abs(x)-1.0d0
-        f = erx + (pa0+s*(pa1+s*(pa2+s*(pa3+s*(pa4+s*(pa5+s*pa6)))))) / (1.0d0+s*(qa1+s*(qa2+s*(qa3+s*(qa4+s*(qa5+s*qa6))))))
+        f = erx + (pa0+s*(pa1+s*(pa2+s*(pa3+s*(pa4+s*(pa5+s*pa6)))))) / &
+            (1.0d0+s*(qa1+s*(qa2+s*(qa3+s*(qa4+s*(qa5+s*qa6))))))
     else if (abs(x) >= 6d0) then                                            ! [6, inf]
         f = 1.0d0
     else
         s = 1.0d0 / (x*x)
         if (abs(x) < 1d0/0.35d0) then                                       ! [1.25, 1/0.35=2.(857142)]
-            r = (ra0+s*(ra1+s*(ra2+s*(ra3+s*(ra4+s*(ra5+s*(ra6+s*ra7))))))) / (1.0d0+s*(sa1+s*(sa2+s*(sa3+s*(sa4+s*(sa5+s*(sa6+s*(sa7+s*sa8))))))))
+            r = (ra0+s*(ra1+s*(ra2+s*(ra3+s*(ra4+s*(ra5+s*(ra6+s*ra7))))))) / & 
+                (1.0d0+s*(sa1+s*(sa2+s*(sa3+s*(sa4+s*(sa5+s*(sa6+s*(sa7+s*sa8))))))))
         else                                                                ! [1/0.35, 6]
-            r = (rb0+s*(rb1+s*(rb2+s*(rb3+s*(rb4+s*(rb5+s*rb6)))))) / (1.0d0+s*(sb1+s*(sb2+s*(sb3+s*(sb4+s*(sb5+s*(sb6+s*sb7)))))))
+            r = (rb0+s*(rb1+s*(rb2+s*(rb3+s*(rb4+s*(rb5+s*rb6)))))) / &
+                (1.0d0+s*(sb1+s*(sb2+s*(sb3+s*(sb4+s*(sb5+s*(sb6+s*sb7)))))))
         end if
         r = exp(-x*x-0.5625d0) * exp(r)
         f = 1.0d0 - r / abs(x)
