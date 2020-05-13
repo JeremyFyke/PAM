@@ -138,11 +138,10 @@ so that \f$n_{i}=0\f$ outside each section \f$i\f$ with the size range
  externally mixed aerosol. 2 different sets of PLA base parameters
  (\f$n_{0,i}\f$, \f$\psi_{i}\f$, and \f$\varphi_{0,i}\f$) are used for internally,
  respectively externally mixed aerosol in the model.
-\n 
+\n\n 
 
 
 # Model Setup and Initialization {#setupAndInit}
-
 \n 
  In order to be able to use the PLA code, the user will have to provide
  information about the aerosol chemical components that will be used in
@@ -210,6 +209,7 @@ so that \f$n_{i}=0\f$ outside each section \f$i\f$ with the size range
  be necessary to re-create the links to \f${\tt gcmparm}\f$ and
  \f${\tt gcmparm\_input}\f$ in that case.
 \n\n 
+
 
 ## PLA Data Tables {#dataTables}
 \n 
@@ -416,9 +416,9 @@ AINT%TP(2)%NUIO=2.
  names is provided via the subroutine \f${\tt SDCONF}\f$.
 \n\n
 
- 
+
 ## GCM Initialization Step {#GCMinit}
-\n\n 
+\n 
  In the GCM initialization step, the information that is contained
  in the file \f${\tt sdparam}\f$ is checked and used to allocate memory
  for arrays in the model. Any critical error that may occur during this
@@ -575,7 +575,7 @@ Aerosol number concentration
   Molecular weight (g/mol)  :   67.18
   Number of ions            :    2.00
 \endverbatim
-\n\n 
+\n 
  The third line indicates that the (dry) particle radius range for the
  size distribution for the \f${\tt SEASALT}\f$ tracer is from 0.500 to
  6.732 \f$\rm \mu m\f$. This is based on the input that was provided in the
@@ -614,7 +614,7 @@ Aerosol number concentration
  \verbatim
  Total number of aerosol tracers : 20 -> 19
  \endverbatim
-\n\n 
+\n 
  Generally, the number of tracers for externally mixed aerosol
  components, \f$N_{t,ext}\f$ can be calculated from the number of sections
  for the aerosol component:
@@ -657,7 +657,7 @@ Aerosol number concentration
   it31=A16;  it32=A17;  it33=A18;  it34=A19;  it35=A20;  
   it36=GS6;
 \endverbatim
-\n\n
+\n
 According to this list of tracer names, a total of 20 tracers (\f${\tt it16}\f$
  to \f${\tt it35}\f$) are used for the aerosol number and mass
  concentrations. However, the last tracer, \f$\tt it35\f$, is not used
@@ -703,7 +703,7 @@ According to this list of tracer names, a total of 20 tracers (\f${\tt it16}\f$
  Aerosol Index Aerosol Type Section Index GCM Tracer
  A12 SEASALT 1 27
  \endverbatim
-\n\n 
+\n 
  indicate that the aerosol number concentration for the first section
  for the externally mixed aerosol component \f${\tt SEASALT}\f$ is
  associated with tracer \f${\tt A12}\f$. In the GCM, the internal index for
@@ -713,6 +713,8 @@ According to this list of tracer names, a total of 20 tracers (\f${\tt it16}\f$
  component \f${\tt SEASALT}\f$ is associated with tracer \f${\tt A01}\f$ and
  GCM tracer index 16.
 \n\n 
+
+
 ## Error and Warning Codes {#errorsAndWarnings}
 \n
  During the GCM initialization step, a number of errors can
@@ -809,7 +811,7 @@ According to this list of tracer names, a total of 20 tracers (\f${\tt it16}\f$
 \n 
 <table>
 <tr class="header">
-<td style="text-align: left;"><span><code>WRN</code> Index in <span><code>SDCONF</code></td>
+<td style="text-align: left;"><code>WRN</code> Index in <code>SDCONF</code></td>
 <td style="text-align: left;">Cause and Potential Solution</td>
 </tr>
 <tr class="odd">
@@ -841,7 +843,7 @@ sdparam}\f$. Remove redundant aerosol tracers in the GCM submission job to incre
 \n 
 <table>
 <tr class="header">
-<td style="text-align: left;"><span><code>XIT</code> Index in <span><code>SDREAD</code></td>
+<td style="text-align: left;"><code>XIT</code> Index in <code>SDREAD</code></td>
 <td style="text-align: left;">Cause and Potential Solution</td>
 </tr>
 <tr class="odd">
@@ -891,21 +893,554 @@ sdparam}\f$. Check if this file is available.</td>
  in the model, submission job, an error message with the code number
  \f$\tt{-1}\f$ will be printed by \f${\tt SDTBL\it{NN}}\f$.
 \n\n
-#  PLA Coding Conventions {#codingConventions}
 
-idfhafdhj
+
+#  PLA Coding Conventions {#codingConventions}
+\n
+ Key physical, chemical, and numerical parameters for general PLA calculations
+ in the GCM are in the module \f${\tt SDPARM}\f$. Most of these parameters are
+ calculated in the subroutine \f${\tt SDCONF}\f$ based on the input that is
+ provided in the file \f${\tt sdparam}\f$. They are shared among several
+ different subroutines.
+\n\n 
+ Note that this module also includes basic chemical and physical parameters such as
+ molecular weights etc.
+\n\n 
+ Specialized information that is required by individual
+ parameterizations is contained in separate modules (e.g. module \f${\tt
+ DUPARM}\f$ for mineral dust calculations).
+\n\n 
+ In the following, basic parameters that are used by a
+ wide range of different PLA subroutines are described.
+\n\n 
+
 
 ## Dimension and Aerosol Type Parameters {#dimAndAerosolTypeParams}
+\n
+ The following list is a summary of basic dimension parameters in the model.
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>KEXT </code></td>
+<td style="text-align: left;">Number of externally mixed aerosol types</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>KINT </code></td>
+<td style="text-align: left;">Number of internally mixed aerosol types</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ISAERT </code></td>
+<td style="text-align: left;">Number of aerosol tracers for aerosol mass concentrations (for externally plus internally mixed aerosol species)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ISAEXT </code></td>
+<td style="text-align: left;">Number of aerosol tracers for aerosol number concentration for externally mixed aerosol species</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ISAEXTB </code></td>
+<td style="text-align: left;">Number of size section boundaries for aerosol number concentration for externally mixed aerosol species, <code>ISAEXTB = ISAEXT + KEXT</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ISAINT </code></td>
+<td style="text-align: left;">Number of aerosol tracers for aerosol number concentration for internally mixed aerosol species</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ISAINTB </code></td>
+<td style="text-align: left;">Number of size section boundaries for aerosol number concentration for internally mixed aerosol species, <code>ISAINTB = ISAINT + 1</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>NTRACX </code></td>
+<td style="text-align: left;">Total number of aerosol tracers (mass and number, externally and internally mixed), <code>NTRACX = ISAERT + ISAEXT + ISAINT</code></td>
+</tr>
+</table>
+\n 
+ In the model, \f${\tt ISAEXT}\f$ is calculated as the sum of the number
+ of size sections for each individual aerosol type. Similar, \f${\tt
+ ISAEXT}\f$ is the number of size sections that is required to save
+ information about the particle number size distribution for internally
+ mixed aerosol.
+\n\n 
+ The following list is for a subset of aerosol species which are
+ considered to be wettable in the code (\f${\tt NUIO} > 0\f$ or
+ \f${\tt KAPPA} > 0\f$), similar to the list above. These parameters
+ will be used in calculations of aerosol activation, for example.
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>KWEXT </code></td>
+<td style="text-align: left;">Number of wettable, externally mixed aerosol types</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>KWINT </code></td>
+<td style="text-align: left;">Number of wettable, internally mixed aerosol types</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ISWETT </code></td>
+<td style="text-align: left;">Number of aerosol tracers for mass concentrations for wettable aerosol (for externally plus internally mixed aerosol species)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ISWEXT </code></td>
+<td style="text-align: left;">Number of aerosol tracers for number concentration for wettable, externally mixed aerosol species</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ISWINT </code></td>
+<td style="text-align: left;">Number of aerosol tracers for number concentration for wettable, internally mixed aerosol species</td>
+</tr>
+</table>
+\n 
+ The following list shows aerosol-type specific dimension parameters.
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>KEXTSO4 </code></td>
+<td style="text-align: left;">Aerosol type index for externally mixed sulphate</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>KINTSO4 </code></td>
+<td style="text-align: left;">Aerosol type index for internally mixed sulphate</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ISEXTSO4 </code></td>
+<td style="text-align: left;">Number of size sections for externally mixed sulphate</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ISINTSO4 </code></td>
+<td style="text-align: left;">Number of size sections for internally mixed sulphate</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ISO4S </code></td>
+<td style="text-align: left;">Number of non-sulphate aerosol types in interally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>KEXTSS </code></td>
+<td style="text-align: left;">Aerosol type index for externally mixed sea salt</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>KINTSS </code></td>
+<td style="text-align: left;">Aerosol type index for internally mixed sea salt</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ISSS </code></td>
+<td style="text-align: left;">Number of non-sea salt aerosol types in interally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>KEXTNO3 </code></td>
+<td style="text-align: left;">Aerosol type index for externally mixed nitrate</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>KINTNO3 </code></td>
+<td style="text-align: left;">Aerosol type index for internally mixed nitrate</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>INO3S </code></td>
+<td style="text-align: left;">Number of non-nitrate aerosol types in interally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>KEXTOC </code></td>
+<td style="text-align: left;">Aerosol type index for externally mixed organic carbon</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>KINTOC </code></td>
+<td style="text-align: left;">Aerosol type index for internally mixed organic carbon</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>IOCS </code></td>
+<td style="text-align: left;">Number of non-organic carbon aerosol types in interally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>KEXTBC </code></td>
+<td style="text-align: left;">Aerosol type index for externally mixed black carbon</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>KINTBC </code></td>
+<td style="text-align: left;">Aerosol type index for internally mixed black carbon</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>IBCS </code></td>
+<td style="text-align: left;">Number of non-black carbon aerosol types in interally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>KEXTMD </code></td>
+<td style="text-align: left;">Aerosol type index for externally mixed mineral dust</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>KINTMD </code></td>
+<td style="text-align: left;">Aerosol type index for internally mixed mineral dust</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>IMDS </code></td>
+<td style="text-align: left;">Number of non-mineral dust aerosol types in interally mixed aerosol</td>
+</tr>
+</table>
+\n
 
-hh
 
 ## PLA Arrays on Model Grid {#arraysOnModelGrid}
+\n
+ Basic information about the aerosol number and mass size distributions
+ is provided in the following arrays: 
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>PENUM </code></td>
+<td style="text-align: left;">Aerosol number concentration for externally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PEMAS </code></td>
+<td style="text-align: left;">Aerosol (dry) mass concentration for externally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PINUM </code></td>
+<td style="text-align: left;">Aerosol number concentration for internally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PIMAS </code></td>
+<td style="text-align: left;">Aerosol (dry) mass concentration for internally mixed aerosol (Eq. 5)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PIFRC </code></td>
+<td style="text-align: left;">Aerosol (dry) mass fraction for each aerosol type for internally mixed aerosol (Eq. 4)</td>
+</tr>
+</table>
+\n 
+ These are multi-dimensional arrays. The first dimension of these
+ arrays corresponds to the horizontal model coordinate (with size \f${\tt
+ ILGA}\f$). The second dimension corresponds to the vertical model
+ corrdinate (with size \f${\tt LEVA}\f$). The third dimension is the
+ aerosol index (with size \f${\tt ISAEXT}\f$ resp. \f${\tt ISAINT}\f$.) The
+ aerosol information is stored similar to the order that is described in
+ section~\ref{sec:init}, i.e. for externally mixed aerosol, the first
+ array element refers to the first size section of the first aerosol
+ type and the last array element refers to the last size section
+ for the last aerosol type. For internally mixed aerosol, the first
+ array index refers to the size section with the smallest particle
+ sizes and the last index to the size section with the largest
+ particle sizes of the complete aerosol size distribution of all
+ internally mixed aerosol types. There are additional arrays
+ available that will useful for access and extraction of specific
+ aerosol information which will be described in subsequent sections.
+\n\n 
+ For internally mixed aerosol, the array \f${\tt PIFRC}\f$ is used to
+ save the mass fraction for each individual aerosol type in
+ each section of the aerosol. \f${\tt PIFRC}\f$ is a 4-dimensional array
+ with the corresponding size \f${\tt KINT}\f$ for the last dimension.
+\n\n 
+ In the GCM, mass mixing ratios (mass of tracer over mass of total air)
+ are used for \f${\tt PEMAS}\f$ and \f${\tt PIMAS}\f$. The units for the arrays
+ \f${\tt PENUM}\f$ and \f${\tt PIUM}\f$ are number of particles per kg of total
+ air.
+\n\n 
+ The PLA parameter that correspond to the above aerosol number and mass
+ concentrations are shown in the following table. These dimensions
+ of these arrays correspond to the dimensions of the aerosol number
+ and mass concentrations arrays in the previous table.
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>PEN0 </code></td>
+<td style="text-align: left;">First PLA parameter (\f$n_{0,i}\f$ in Eq. 2) for externally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PEPHI0 </code></td>
+<td style="text-align: left;">Third PLA parameter (\f$\varphi_{0,i}\f$ in Eq. 2) for externally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PEPSI </code></td>
+<td style="text-align: left;">Second PLA parameter (\f$\psi_{i}\f$ in Eq. 2) for externally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PIN0 </code></td>
+<td style="text-align: left;">First PLA parameter (\f$n_{0,i}\f$ in Eq. 2) for internally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PIPHI0 </code></td>
+<td style="text-align: left;">Third PLA parameter (\f$\varphi_{0,i}\f$ in Eq. 2) for internally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PIPSI </code></td>
+<td style="text-align: left;">Second PLA parameter (\f$\psi_{i}\f$ in Eq. 2) for internally mixed aerosol</td>
+</tr>
+</table>
+\n 
+ Additional parameters are listed in the following table. The dimension
+ and sizes of these arrays are corresponding to the arrays for
+ aerosol number and mass concentrations in the first table in this
+ section.
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>PEDDN </code></td>
+<td style="text-align: left;">(Dry) density for externally mixed aerosol particles</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PEDPHI0 </code></td>
+<td style="text-align: left;"><code>= PEDPHIS</code> (section 4.3)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PEPHIS0 </code></td>
+<td style="text-align: left;"><code>= PEPHISS</code> (section 4.3)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PEWETRB </code></td>
+<td style="text-align: left;">Particle radius for total (wet), externally mixed aerosol particles at size section boundaries</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PEWETRC </code></td>
+<td style="text-align: left;">Particle radius for total (wet), externally mixed aerosol particles for section centres</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PIDDN </code></td>
+<td style="text-align: left;">(Dry) density for internally mixed aerosol particles</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PIDPHI0 </code></td>
+<td style="text-align: left;"><code>= PIDPHIS</code> (section 4.3)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PIPHIS0 </code></td>
+<td style="text-align: left;"><code>= PIPHISS</code> (section 4.3)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PIWETRB </code></td>
+<td style="text-align: left;">Particle radius for total (wet), internally mixed aerosol particles at size section boundaries</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PIWETRC </code></td>
+<td style="text-align: left;">Particle radius for total (wet), internally mixed aerosol particles for section centres</td>
+</tr>
+</table>
+\n 
+ SI-units are used for these variables, as is the case with any
+ other variables that are used in the basic PLA calculations.
+\n\n 
+ Because PLA code often contains references to aerosol number and mass
+ concentrations and to PLA parameters it is often necessary
+ that these parameters and any of the additionally used parameters
+ (e.g. particle densities) are consistent with each other. Use the tools that
+ are described in section 4.5, if necessary.
+\n\n 
 
-hh
 
 ## Constant PLA Arrays {#constantArrays}
+\n 
+ The boundaries of the size sections and information relevant to the
+ aerosol types are saved in the following arrays. These arrays are
+ generated in the subroutine \f${\tt SDCONF}\f$ during the model
+ initialization. The arrays and their components are provided via
+ the module \f${\tt SDPARM}\f$.
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>PEDPHIS </code></td>
+<td style="text-align: left;">Section size parameter (\f${\tt DPST}\f$) for externally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PEDRYRB </code></td>
+<td style="text-align: left;">Dry particle radius at the boundaries of the size sections for externally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PEDRYRC </code></td>
+<td style="text-align: left;">Dry particle radius in the centres of the size sections for externally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PEISMAX </code></td>
+<td style="text-align: left;">Aerosol index corresponding to the last size section for the current aerosol type for externally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PEISMIN </code></td>
+<td style="text-align: left;">Aerosol index corresponding to the first size section for the current aerosol type for externally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PEISMNK </code></td>
+<td style="text-align: left;">Aerosol index corresponding to the first size section for the current aerosol type for externally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PEISMXK </code></td>
+<td style="text-align: left;">Aerosol index corresponding to the last size section for the current aerosol type for externally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PEPHISS </code></td>
+<td style="text-align: left;">Dry particle size \f$\ln (R_{p}/R_{0})\f$ at the boundaries of the size sections for externally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PETYPE </code></td>
+<td style="text-align: left;">Aerosol type index for pre-determined aerosol types (1 for sea salt, 2 for sulphate, 3 for nitrate, 4 for organic carbon, -1 for black carbon, -2 for mineral dust) for externally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PIDPHIS </code></td>
+<td style="text-align: left;">Section size parameter (\f${\tt DPST}\f$) for internally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PIDRYRB </code></td>
+<td style="text-align: left;">Dry particle radius at the boundaries of the size sections for internally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PIDRYRC </code></td>
+<td style="text-align: left;">Dry particle radius in the centres of the size sections for internally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PIISMAX </code></td>
+<td style="text-align: left;">Aerosol index corresponding to the last size section for the current aerosol type for internally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PIISMIN </code></td>
+<td style="text-align: left;">Aerosol index corresponding to the first size section for the current aerosol type for internally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PIPHISS </code></td>
+<td style="text-align: left;">Dry particle size \f$\ln (R_{p}/R_{0})\f$ at the boundaries of the size sections for internally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PITYPE </code></td>
+<td style="text-align: left;">Aerosol type index for pre-determined aerosol types (1 for sea salt, 2 for sulphate, 3 for nitrate, 4 for organic carbon, -1 for black carbon, -2 for mineral dust) for internally mixed aerosol</td>
+</tr>
+</table>
+\n 
+ The arrays in the table above a 1-dimensional arrays which
+ have the size \f${\tt ISAEXT}\f$, resp. \f${\tt ISAINT}\f$. The indices
+ of these arrays correspond to the aerosol indices that were introduced
+ in section 4.2.
+\n\n 
+ In addition, indices are provided for specific types of
+ aerosol. These arrays are useful for parameterizations that calculate
+ processes that depend on the type of aerosol (e.g. as for sulphate
+ in subroutine \f${\tt GTPCNV}\f$):
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>IEXBC </code></td>
+<td style="text-align: left;">Section index for black carbon for externally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>IEXMD </code></td>
+<td style="text-align: left;">Section index for mineral dust for externally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>IEXOC </code></td>
+<td style="text-align: left;">Section index for organic carbon for externally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>IEXSO4 </code></td>
+<td style="text-align: left;">Section index for sulphate for externally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>IEXSS </code></td>
+<td style="text-align: left;">Section index for sea salt for externally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>IINBC </code></td>
+<td style="text-align: left;">Section index for black carbon for internally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>IINMD </code></td>
+<td style="text-align: left;">Section index for mineral dust for internally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>IINOC </code></td>
+<td style="text-align: left;">Section index for organic carbon for internally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>IINSO4 </code></td>
+<td style="text-align: left;">Section index for sulphate for internally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>IINSS </code></td>
+<td style="text-align: left;">Section index for sea salt for internally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ITBC </code></td>
+<td style="text-align: left;">Aerosol type index for black carbon for internally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ITMD </code></td>
+<td style="text-align: left;">Aerosol type index for mineral dust for internally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ITOC </code></td>
+<td style="text-align: left;">Aerosol type index for organic carbon for internally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ITSO4 </code></td>
+<td style="text-align: left;">Aerosol type index for sulphate for internally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ITSS </code></td>
+<td style="text-align: left;">Aerosol type index for sea salt for internally mixed aerosol</td>
+</tr>
+</table>
+\n 
+ Fortran 90 derived-data types are used for some parameters. For
+ example, the particle dry radius is saved in the following arrays:
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>PEDRYR </code></td>
+<td style="text-align: left;">(Dry) particle radius for externally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PIDRYR </code></td>
+<td style="text-align: left;">(Dry) particle radius for internally mixed aerosol</td>
+</tr>
+</table>
+\n 
+ The structure components of these arrays are:
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>VL </code></td>
+<td style="text-align: left;">Value at the lower boundaries of the size sections</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>VR </code></td>
+<td style="text-align: left;">Value at the upper boundaries of the size sections</td>
+</tr>
+</table>
+\n 
+ For example, the particle radius at the lower boundary for the size
+ section that corresponds to the aerosol index \f$i\f$ for externally
+ mixed aerosol is saved in \f${\tt PEDRYR(\mbox{\it i})\%VL}\f$.
+\n\n
+ Information that is relevant to the transformation of aerosol number
+ and mass concentrations into the basic PLA parameters is saved in the
+ following parameters:
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>PEXT </code></td>
+<td style="text-align: left;">PLA basic transformation parameters for externally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PINT </code></td>
+<td style="text-align: left;">PLA basic transformation parameters for internally mixed aerosol</td>
+</tr>
+</table>
+\n 
+ The size of \f${\tt PEXT}\f$ and \f${\tt PINT}\f$ is \f${\tt ISAEXT}\f$,
+ resp. \f${\tt ISAINT}\f$. \f${\tt PEXT}\f$ and \f${\tt PINT}\f$ have the following
+ structure components:
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>IRDB </code></td>
+<td style="text-align: left;">Number of points in the PLA data table for variable \f$r_{i}\f$ [Eq. (6), von Salzen, 2006)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>FLG </code></td>
+<td style="text-align: left;">Flag to indicate whether valid data exists for a point in a PLA data table</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PSIB </code></td>
+<td style="text-align: left;">Tabulated values of \f$\psi_{i}\f$ [Eq. (8), von Salzen, 2006]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PHIB </code></td>
+<td style="text-align: left;">Tabulated values of \f$\Delta\varphi_{i}\f$ [Eq. (3), von Salzen, 2006]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>DPHIB </code></td>
+<td style="text-align: left;">Tabulated derivatives \f$\partial \Delta\varphi_{i}/\partial r_{i}\f$</td>
+</tr>
+</table>
 
-hh
 
 ## Other parameters {#otherParams}
 
