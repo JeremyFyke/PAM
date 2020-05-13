@@ -45,8 +45,8 @@ under development.
 # PLA Representation of Aerosol Size Distributions {#PLArep}
 
  The basic numerical approach for the representation of aerosol size
- distributions was described by von Salzen (2006) and Ma et
- al. (2008). According to the PLA method, the aerosol number
+ distributions was described by von Salzen (2006) \cite vonSalzen2006 and Ma et
+ al. (2008) \cite Ma2008. According to the PLA method, the aerosol number
  distribution for a given soluble or insoluble aerosol species is
  expressed as a series of orthogonal functions, i.e.,
 \n
@@ -104,7 +104,7 @@ so that \f$n_{i}=0\f$ outside each section \f$i\f$ with the size range
 \n 
  Once the basic PLA parameters \f$n_{0,i}\f$, \f$\psi_{i}\f$, and
  \f$\varphi_{0,i}\f$ are known, the number size distribution is fully
- constrained in the model. The method that was described by von Salzen (2006) is
+ constrained in the model. The method that was described by von Salzen (2006) \cite vonSalzen2006 is
  used in the model to determine these parameters from the aerosol number and
  mass concentrations, \f$N_{i}\f$, resp. \f$M_{i}\f$. Vice versa, \f$N_{i}\f$,
  resp. \f$M_{i}\f$ can be determined once the basic PLA parameters and the
@@ -216,11 +216,11 @@ so that \f$n_{i}=0\f$ outside each section \f$i\f$ with the size range
  As described in the previous section, the basic PLA parameters
  (\f$n_{0,i}\f$, \f$\psi_{i}\f$, and \f$\varphi_{0,i}\f$) can be determined
  from the aerosol number and mass concentrations (\f$N_{i}\f$ and \f$M_{i}\f$).
- As described by von Salzen (2006), the calculation of these parameters
+ As described by von Salzen (2006) \cite vonSalzen2006, the calculation of these parameters
  depends on the size of the sections, \f$\Delta
  \varphi_{\star}\f$. In particular, coefficients that are used in the
  transformations from number and mass concentrations to the basic PLA
- parameters depend on the size of the sections (von Salzen, 2006). In
+ parameters depend on the size of the sections \cite vonSalzen2006. In
  the GCM, tabulated results are used to calculate these coefficients
  at each time step. The necessary PLA data tables for these calculations are
  provided as external model input files.
@@ -316,7 +316,7 @@ so that \f$n_{i}=0\f$ outside each section \f$i\f$ with the size range
  <tr><td> \f${\tt MOLW}\f$ </td><td> Molecular weight (\f$\rm kg/mol\f$) </td></tr>
  <tr><td> \f${\tt NAME}\f$ </td><td> Name of the aerosol species </td></tr>
  <tr><td> \f${\tt NUIO}\f$ </td><td> Number of ions from dissociation of the species (=0 for insoluble species) </td></tr>
- <tr><td> \f${\tt PSIM}\f$ </td><td> Reference value of the basic PLA width parameter \f$\psi_{i,m}\f$ [von Salzen, 2006; Eq.~(8)] </td></tr>
+ <tr><td> \f${\tt PSIM}\f$ </td><td> Reference value of the basic PLA width parameter \f$\psi_{i,m}\f$ [von Salzen, 2006 \cite vonSalzen2006; Eq.~(8)] </td></tr>
  <tr><td> \f${\tt RADB}\f$ </td><td> Radius (dry) of the smallest particle of the distribution (m) </td></tr>
 </table>
 \n 
@@ -597,13 +597,13 @@ Aerosol number concentration
  parameter for each section (parameter \f${\tt PSIM}\f$), i.e. \f$\psi_{i,m}
  = 2.50\f$. However, the specified values may differ from any of the
  values for the PLA section width parameter \f$\psi_{i}\f$ in the PLA data
- table [von Salzen, 2006; Eq.~(8)]. The PLA data tables contain
+ table [von Salzen, 2006 \cite vonSalzen2006; Eq.~(8)]. The PLA data tables contain
  discrete values for the PLA section width parameter. In the above example, the range of the
  tabulated values that will be used is from \f$\psi_{i} =2.50\f$ to
  \f$\psi_{i} =200.00\f$. It may be possible to select a different range
  by providing a PLA data table with a different set of discrete values
  for \f$\psi_{i}\f$ (however, a certain section size-dependent lower limit
- exists, as discussed by von Salzen, 2006).
+ exists, as discussed by von Salzen, 2006 \cite vonSalzen2006).
 \n\n 
  In the section with the title \f${\tt*** Aerosol Tracers}\f$, the
  following line indicates that a total of 19 tracers are required in
@@ -1421,7 +1421,7 @@ sdparam}\f$. Check if this file is available.</td>
 <table>
 <tr class="odd">
 <td style="text-align: left;"><code>IRDB </code></td>
-<td style="text-align: left;">Number of points in the PLA data table for variable \f$r_{i}\f$ [Eq. (6), von Salzen, 2006)</td>
+<td style="text-align: left;">Number of points in the PLA data table for variable \f$r_{i}\f$ [Eq. (6), von Salzen, 2006 \cite vonSalzen2006 )</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>FLG </code></td>
@@ -1429,23 +1429,531 @@ sdparam}\f$. Check if this file is available.</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>PSIB </code></td>
-<td style="text-align: left;">Tabulated values of \f$\psi_{i}\f$ [Eq. (8), von Salzen, 2006]</td>
+<td style="text-align: left;">Tabulated values of \f$\psi_{i}\f$ [Eq. (8), von Salzen, 2006 \cite vonSalzen2006 ]</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>PHIB </code></td>
-<td style="text-align: left;">Tabulated values of \f$\Delta\varphi_{i}\f$ [Eq. (3), von Salzen, 2006]</td>
+<td style="text-align: left;">Tabulated values of \f$\Delta\varphi_{i}\f$ [Eq. (3), von Salzen, 2006 \cite vonSalzen2006 ]</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>DPHIB </code></td>
 <td style="text-align: left;">Tabulated derivatives \f$\partial \Delta\varphi_{i}/\partial r_{i}\f$</td>
 </tr>
 </table>
+\n 
+ The structure components \f${\tt PSIB}\f$, \f${\tt PHIB}\f$, and \f${\tt DPHIB}\f$
+ have structure sub-components \f${\tt VL}\f$ and \f${\tt VR}\f$ in
+ order to provide values at the upper and lower boundaries in the PLA data tables.
+\n\n 
+ There are different types of parameters for basic aerosol tracer, chemical, and
+ physical parameters which will be described in the following. The
+ first set of parameters links GCM tracer to PLA information.
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>SEXTF </code></td>
+<td style="text-align: left;">Tracer information for externally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>SINTF </code></td>
+<td style="text-align: left;">Tracer information for internally mixed aerosol</td>
+</tr>
+</table>
+\n 
+ \f${\tt SEXT}\f$ has the following structure components:
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>ISAER </code></td>
+<td style="text-align: left;">Tracer information for all aerosol types</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ISWET </code></td>
+<td style="text-align: left;">Tracer information for wettable aerosol types</td>
+</tr>
+</table>
+\n 
+ The size of these structure component arrays is \f${\tt ISAEXT}\f$,
+ respectively \f${\tt ISWEXT}\f$. Each of them has the following
+ structure sub-components (which are scalars):
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>ISI </code></td>
+<td style="text-align: left;">Size section index</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ISM </code></td>
+<td style="text-align: left;">Tracer index for aerosol mass</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ISMT </code></td>
+<td style="text-align: left;">GCM tracer index for aerosol mass</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ISN </code></td>
+<td style="text-align: left;">Tracer index for aerosol number</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ISNT </code></td>
+<td style="text-align: left;">GCM tracer index for aerosol number</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ITYP </code></td>
+<td style="text-align: left;">Aerosol type index</td>
+</tr>
+</table>
+\n 
+ Similar, for internally mixed aerosol, \f${\tt SINT}\f$ also has structure
+ components \f${\tt ISAER}\f$ and \f${\tt ISWET}\f$. However, the structure
+ sub-components are different for internally mixed aerosol:
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>ISI </code></td>
+<td style="text-align: left;">Size section index</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ISM </code></td>
+<td style="text-align: left;">Tracer index for aerosol mass</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ISMT </code></td>
+<td style="text-align: left;">GCM tracer index for aerosol mass</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ISN </code></td>
+<td style="text-align: left;">Tracer index for aerosol number</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ISNT </code></td>
+<td style="text-align: left;">GCM tracer index for aerosol number</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ITYP </code></td>
+<td style="text-align: left;">Aerosol type index</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ITYPT </code></td>
+<td style="text-align: left;">Number of aerosol types</td>
+</tr>
+</table>
+\n 
+ For internally mixed aerosol, \f${\tt ITYP}\f$, \f${\tt ISM}\f$, and \f${\tt
+ ISMT}\f$ are arrays of size \f${\tt ITYPT}\f$.
+\n 
+ The tracer information structures are, for example, extensively used
+ in the subroutine \f${\tt SDSUM}\f$. This subroutine may provide some
+ useful examples to illustrate the use of the tracer information
+ parameters.
+\n 
+ In addition to tracer information, aerosol chemical and physical
+ properties are saved in the following structures:
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>AEXTF </code></td>
+<td style="text-align: left;">Basic properties for externally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>AINTF </code></td>
+<td style="text-align: left;">Basic properties for internally mixed aerosol</td>
+</tr>
+</table>
+\n 
+ In contrast to the previously introduced structures \f${\tt PEXT}\f$
+ and \f${\tt PINT}\f$, these structures provide aerosol information
+ according to aerosol type.
+\n 
+ The following table shows the sub-component for \f${\tt AEXTF}\f$ and
+ \f${\tt AINTF}\f$:
+\n 
+<table>
+<tr class="header">
+<td style="text-align: left;"><code>TP </code></td>
+<td style="text-align: left;">Aerosol type</td>
+</tr>
+</table>
+\n 
+ \f${\tt TP}\f$ is an array with size \f${\tt KEXT}\f$, respectively \f${\tt KINT}\f$.
+ Different sub-components are used for externally and internally mixed
+ aerosol for \f${\tt TP}\f$.
+\n 
+ The following table contains the sub-components for \f${\tt AEXTF\%TP}\f$.
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>DENS </code></td>
+<td style="text-align: left;">(Dry) density</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>DPHIB </code></td>
+<td style="text-align: left;">Tabulated derivatives \f$\partial \Delta\varphi_{i} /
+\partial r_{i}\f$</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>DPST </code></td>
+<td style="text-align: left;">PLA section size \f$\Delta \varphi_{\star}\f$ from input (file \f${\tt sdparam}\f$)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>DPSTAR </code></td>
+<td style="text-align: left;">PLA section size \f$\Delta \varphi_{\star}\f$ from PLA data tables</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>DRYR </code></td>
+<td style="text-align: left;">Dry particle radius at the boundaries of the size sections</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>DRYRC </code></td>
+<td style="text-align: left;">Dry particle radius in the centres of the size sections</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>FLG </code></td>
+<td style="text-align: left;">Flag to indicate whether valid data exists for a point in a PLA data table</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>IDRB </code></td>
+<td style="text-align: left;">Number of points in the PLA data table for variable \f$r_{i}\f$</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ISEC </code></td>
+<td style="text-align: left;">Number of size sections for each type of aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>KAPPA </code></td>
+<td style="text-align: left;">Kappa aerosol microphysical parameter</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>MOLW </code></td>
+<td style="text-align: left;">Molecular weight</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>NAME </code></td>
+<td style="text-align: left;">Name of the aerosol species</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>NTBL </code></td>
+<td style="text-align: left;">Index of PLA data table which is used for each type of aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>NUIO </code></td>
+<td style="text-align: left;">Number of ions from dissociation of the species</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PHI </code></td>
+<td style="text-align: left;">Dry particle size \f$\ln (R_{p}/R_{0}))\f$ at the boundaries of the size sections</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PHIB </code></td>
+<td style="text-align: left;">Tabulated values of \f$\Delta\varphi_{i}\f$</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PSIB </code></td>
+<td style="text-align: left;">Tabulated values of \f$\psi_{i}\f$</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PSIM </code></td>
+<td style="text-align: left;">Reference value of the basic PLA width parameter \f$\psi_{i,m}\f$</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>RADB </code></td>
+<td style="text-align: left;">Dry particle radius at the lower boundary of the size spectrum</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>RADE </code></td>
+<td style="text-align: left;">Dry particle radius at the upper boundary of the size spectrum</td>
+</tr>
+</table>
+\n 
+ Structure components \f${\tt PHI}\f$, \f${\tt DRYR}\f$, \f${\tt PSIB}\f$, \f${\tt PHIB}\f$,
+ and \f${\tt DPHIB}\f$ have structure sub-components \f${\tt VL}\f$ and \f${\tt VR}\f$.
+\n 
+ The following table contains the sub-components for \f${\tt AINTF\%TP}\f$.\\
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>DENS </code></td>
+<td style="text-align: left;">(Dry) density</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ISCB </code></td>
+<td style="text-align: left;">Index of first size section</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ISCE </code></td>
+<td style="text-align: left;">Index of last size section</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>KAPPA </code></td>
+<td style="text-align: left;">Kappa aerosol microphysical parameter</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>MOLW </code></td>
+<td style="text-align: left;">Molecular weight</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>NAME </code></td>
+<td style="text-align: left;">Name of the aerosol species</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>NUIO </code></td>
+<td style="text-align: left;">Number of ions from dissociation of the species</td>
+</tr>
+</table>
+\n 
+ In addition to \f${\tt TP}\f$, \f${\tt AINTF}\f$ also has the following
+ structure sub-components:\\
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>DPHIB </code></td>
+<td style="text-align: left;">Tabulated derivatives \f$\partial \Delta\varphi_{i} /
+\partial r_{i}\f$</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>DPST </code></td>
+<td style="text-align: left;">PLA section size \f$\Delta \varphi_{\star}\f$ from input (file \f${\tt sdparam}\f$)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>DPSTAR </code></td>
+<td style="text-align: left;">PLA section size \f$\Delta \varphi_{\star}\f$ from PLA data tables</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>DRYR </code></td>
+<td style="text-align: left;">Dry particle radius at the boundaries of the size sections</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>DRYRC </code></td>
+<td style="text-align: left;">Dry particle radius in the centres of the size sections</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>FLG </code></td>
+<td style="text-align: left;">Flag to indicate whether valid data exists for a point in a PLA data table</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>IDRB </code></td>
+<td style="text-align: left;">Number of points in the PLA data table for variable \f$r_{i}\f$</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ISEC </code></td>
+<td style="text-align: left;">Number of size sections for each type of aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>NTBL </code></td>
+<td style="text-align: left;">Index of PLA data table which is used for each type of aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PHI </code></td>
+<td style="text-align: left;">Dry particle size \f$\ln (R_{p}/R_{0}))\f$ at the boundaries of the size sections</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PHIB </code></td>
+<td style="text-align: left;">Tabulated values of \f$\Delta\varphi_{i}\f$</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PSIB </code></td>
+<td style="text-align: left;">Tabulated values of \f$\psi_{i}\f$</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PSIM </code></td>
+<td style="text-align: left;">Reference value of the basic PLA width parameter \f$\psi_{i,m}\f$</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>RADB </code></td>
+<td style="text-align: left;">Dry particle radius at the lower boundary of the size spectrum</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>RADE </code></td>
+<td style="text-align: left;">Dry particle radius at the upper boundary of the size spectrum</td>
+</tr>
+</table>
+\n 
+ Similar to externally mixed aerosol, structure components \f${\tt PHI}\f$,
+ \f${\tt DRYR}\f$, \f${\tt PSIB}\f$, \f${\tt PHIB}\f$, and \f${\tt DPHIB}\f$ have
+ structure sub-components \f${\tt VL}\f$ and \f${\tt VR}\f$.
+\n 
+
 
 
 ## Other parameters {#otherParams}
+\n 
+ The module \f${\tt SDPARM}\f$ contains other physical, chemical, and
+ numerical parameters that are used in different PLA subroutines and
+ functions. Generally relevant parameters should be included in this module.
+\n 
 
-hh
+
 
 ## PLA Subroutines and Functions {#subroutinesAndFunctions}
 
-hh
+\n 
+ Subroutines related to initialization of PLA parameters and basic
+ model input and output are:
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>SDCONF </code></td>
+<td style="text-align: left;">Configuration and initialization of constant PLA arrays</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>SDPEMI </code></td>
+<td style="text-align: left;">Configuration of arrays for primary aerosol emissions</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>SDREAD </code></td>
+<td style="text-align: left;">Input of aerosol information from parameter file</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>SDSUM </code></td>
+<td style="text-align: left;">Control output of aerosol information</td>
+</tr>
+</table>
+\n 
+ The input of basic aerosol information and allocation of memory for
+ PLA arrays occurs in the subroutine \f${\tt SDCONF}\f$. This subroutines
+ calls the subroutine \f${\tt SDREAD}\f$ for the input of the information
+ that provided via the file \f${\tt sdparam}\f$. A summary of basic results
+ is provided at the end of \f${\tt SDCONF}\f$ via the subroutine \f${\tt SDSUM}\f$.
+\n 
+ Basic PLA functions are available via the module \f${\tt SDCODE}\f$. The
+ following functions are currently available:
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>ERFI </code></td>
+<td style="text-align: left;">Imaginary error function.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>SDINT </code></td>
+<td style="text-align: left;">Calculates integrals over the size distribution for any given moment for multi-dimensional data</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>SDINT0 </code></td>
+<td style="text-align: left;">Calculates integrals over the size distribution for the \f$0^{\tt th}\f$ moment for multi-dimensional data</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>SDINTB </code></td>
+<td style="text-align: left;">Calculates integrals over the size distribution for any given moment for a single size distribution</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>SDINTB0 </code></td>
+<td style="text-align: left;">Calculates integrals over the size distribution for the \f$0^{\tt th}\f$ moment for a single size distribution</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>SDINTL </code></td>
+<td style="text-align: left;">Calculates integrals over the size distribution for any moment for multi-dimensional data using piecewise linear representation of size distribution</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>SDINTL0 </code></td>
+<td style="text-align: left;">Calculates integrals over the size distribution for \f$0^{\tt th}\f$ moment for multi-dimensional data using piecewise linear representation of size distribution</td>
+</tr>
+</table>
+\n 
+ \f${\tt ERFI}\f$ may be used if the imaginary error function is not otherwise
+ available. A Taylor expansion is used in this function to approximate
+ the imaginary error function. The approach is not optimal and may
+ cause considerable round-off errors. Normally, this function would not
+ be used in the code as long as only positive values for \f${\tt PSIM}\f$ are used.
+\n 
+ The following basic PLA subroutines are currently available for
+ numerical purposes:
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>CORNME </code></td>
+<td style="text-align: left;">Checks and, if necessary, corrects number and mass concentrations in order to avoid unphysical inputs to PLA calculations. For externally mixed aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>CORNMI </code></td>
+<td style="text-align: left;">Checks and, if necessary, corrects number and mass concentrations in order to avoid unphysical inputs to PLA calculations. For internally mixed aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>NM2PLA </code></td>
+<td style="text-align: left;">Converts aerosol number and mass concentrations to basic PLA parameters \f$n_{0,i}\f$, \f$\psi_{i}\f$, and \f$\varphi_{0,i}\f$</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>NM2PARX </code></td>
+<td style="text-align: left;">Converts aerosol number and mass concentrations to basic PLA parameters \f$n_{0,i}\f$, \f$\psi_{i}\f$, and \f$\varphi_{0,i}\f$ after updating aerosol density and checking/correcting number and mass concentrations</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PLA2NM </code></td>
+<td style="text-align: left;">Converts basic PLA parameters \f$n_{0,i}\f$, \f$\psi_{i}\f$, and \f$\varphi_{0,i}\f$ to aerosol number and mass concentrations</td>
+</tr>
+</table>
+\n 
+ Note that \f${\tt CORNME}\f$, resp. \f${\tt CORNMI}\f$, need to be called
+ before \f${\tt NM2PLA}\f$. These subroutines may produce adjustments to
+ the aerosol number and mass concentrations in order to avoid
+ numerical problems in \f${\tt NM2PLA}\f$ and other subroutines which may,
+ for example, result from numerical round-off errors from tracer advection
+ calculations in the model. These adjustments may in principle cause
+ non-conservation. Information is available about the magnitude of
+ the corrections from these subroutines.
+\n 
+ In addition, subroutines are available to calculate basic physical and
+ chemical properties of the aerosol:
+\n 
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>SDAPROP </code></td>
+<td style="text-align: left;">Calculation of wet aerosol particle radius</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>SDDENS </code></td>
+<td style="text-align: left;">Calculation of dry particle density for internally mixed aerosol</td>
+</tr>
+</table>
+\n 
+ Developers should be aware that any changes to aerosol number and mass
+ concentrations in the code (i.e. from parameterizations) will
+ generally be associated with changes in the basic PLA parameters and dry particle
+ densities (for internally mixed aerosol) and vice versa. Developers
+ are therefore advised to make sure that the aerosol properties are
+ updated accordingly (i.e. through calling \f${\tt NM2PLA}\f$ respectively
+ \f${\tt PLA2NM}\f$) before subroutines that require information about the
+ aerosol size distribution.
+\n 
+ The following additional subroutines are currently available:
+\n
+<table>
+<tr class="odd">
+<td style="text-align: left;"><code>COAG </code></td>
+<td style="text-align: left;">Coagulation (for internally mixed aerosol)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>GRVSTL </code></td>
+<td style="text-align: left;">Gravitational settling</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>GTPCNV </code></td>
+<td style="text-align: left;">Gas-to-particle conversion (nucleation and condensation) for sulphate aerosol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>GTSOA </code></td>
+<td style="text-align: left;">Gas-to-particle conversion (condensation) for secondary organic aerosol</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>DYDEP </code></td>
+<td style="text-align: left;">Dry deposition</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>DUSTEM </code></td>
+<td style="text-align: left;">Mineral dust emissions</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>PRIAEM </code></td>
+<td style="text-align: left;">Insertion of primary aerosol emissions</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>SCLDSP </code></td>
+<td style="text-align: left;">Wet removal and in-cloud sulphate production</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>SSGEN </code></td>
+<td style="text-align: left;">Sea salt aerosol generation</td>
+</tr>
+</table>
+\n 
+ Subroutines related to diagnosis of results, cloud microphyiscal
+ parameterizations, and radiative calculations are not included in this document.
+\n
