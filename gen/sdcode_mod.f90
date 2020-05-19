@@ -28,11 +28,9 @@
 !
       INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
       REAL(R8), DIMENSION(ILGA,LEVA,ISEC) :: SDINT
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0,PSI,DPHI0, &
-                                                     PHIS0
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0,PSI,DPHI0,PHIS0
       REAL, INTENT(IN) :: RMOM
-      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: SDARG1,SDARG2,SDARG3, &
-                                                 DPHI
+      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: SDARG1,SDARG2,SDARG3,DPHI
       REAL(R8) :: R0P,TRM1,TRM2,SQRTPSI,ARG1,ARG2,AERF1,AERF2
 !
 !-----------------------------------------------------------------------
@@ -51,48 +49,48 @@
         DPHI(:,:,IS)=PHI0(:,:,IS)-PHIS0(:,:,IS)
       ENDDO
       R0P=R0**RMOM
-      TRM1=.5_R8*RMOM
-      TRM2=0.25_R8*RMOM**2
+      TRM1=0.50_R8*DBLE(RMOM)
+      TRM2=0.25_R8*DBLE(RMOM)**2
       SDARG1=YNA
       SDARG2=0._R8
       DO IS=1,ISEC
       DO L=1,LEVA
       DO IL=1,ILGA
-        IF ( PSI(IL,L,IS) < YLARGES &
-                             .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
+        IF ( PSI(IL,L,IS) < YLARGES .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
           SQRTPSI=SQRT(ABS(PSI(IL,L,IS)))
           ARG1= SQRTPSI*(DPHI0(IL,L,IS)-DPHI(IL,L,IS))
           ARG2=-SQRTPSI*DPHI(IL,L,IS)
           IF ( PSI(IL,L,IS) > YTINY ) THEN
             ARG1=ARG1-TRM1/SQRTPSI
             ARG2=ARG2-TRM1/SQRTPSI
-            AERF1=                                                     &!PROC-DEPEND
-                  ERF(ARG1)
-            AERF2=                                                     &!PROC-DEPEND
-                  ERF(ARG2)
+            AERF1=ERF(ARG1)
+            AERF2=ERF(ARG2)
           ELSE
             ARG1=ARG1+TRM1/SQRTPSI
             ARG2=ARG2+TRM1/SQRTPSI
             AERF1=ERFI(ARG1)
             AERF2=ERFI(ARG2)
           ENDIF
-          SDARG1(IL,L,IS)=.5_R8*SQRTPI/SQRTPSI*(AERF1-AERF2)*R0P
+          SDARG1(IL,L,IS)=0.5_R8*SQRTPI/SQRTPSI*(AERF1-AERF2)*R0P
           SDARG2(IL,L,IS)=RMOM*PHI0(IL,L,IS)+TRM2/PSI(IL,L,IS)
         ELSE IF ( PSI(IL,L,IS) >= YLARGES ) THEN
-          IF ( DPHI(IL,L,IS) >= 0._R8 &
-                            .AND. DPHI(IL,L,IS) < DPHI0(IL,L,IS) ) THEN
+          IF ( DPHI(IL,L,IS) >= 0._R8 .AND. DPHI(IL,L,IS) < DPHI0(IL,L,IS) ) THEN
             SDARG1(IL,L,IS)=R0P
             SDARG2(IL,L,IS)=RMOM*PHI0(IL,L,IS)
           ELSE
             SDARG1(IL,L,IS)=0._R8
           ENDIF
         ENDIF
+        IF (SDARG2(IL,L,IS) > 100._R8) THEN
+            SDARG2(IL,L,IS) = 100._R8
+            IF (SDARG2(IL,L,IS) > YTINY) PRINT '("WARNING: large exp arg in SDINT: ", 3i4, 7es10.2)', IL,L,IS,&
+                PHI0(IL,L,IS), PSI(IL,L,IS), DPHI0(IL,L,IS), PHIS0(IL,L,IS), RMOM, SDARG1(IL,L,IS), SDARG2(IL,L,IS)
+        ENDIF
       ENDDO
       ENDDO
       ENDDO
-      SDARG3=EXP(SDARG2)
       WHERE ( SDARG1 > YTINY )
-        SDINT=SDARG3*SDARG1
+        SDINT=EXP(SDARG2)*SDARG1
       ELSEWHERE
         SDINT=0._R8
       ENDWHERE
