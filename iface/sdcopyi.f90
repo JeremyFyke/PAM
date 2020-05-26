@@ -1,9 +1,8 @@
 !> \file
-!>
 !> \brief Copy size distribution information from input into corresponding
 !>        PLA arrays.
-!>
-!> @author Knut von Salzen
+!!
+!!  @author Knut von Salzen
 !
 !-----------------------------------------------------------------------
       SUBROUTINE SDCOPYI(PINUM,PIMAS,PIN0,PIPHI0,PIPSI,PIFRC, &
@@ -44,7 +43,7 @@
       INTEGER :: NX, IL, L, IS, ISI, KX 
 !
 !-----------------------------------------------------------------------
-!>    Initialize work and io arrays and allocate memory.
+!     Initialize work and io arrays and allocate memory.
 !
       IF ( ISAINT > 0 ) THEN
         ALLOCATE(FRC(AINTF%ISEC))
@@ -52,8 +51,8 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!>    Copy results for externally mixed aerosol into corresponding
-!>    PLA arrays.
+!     Copy results for externally mixed aerosol into corresponding
+!     PLA arrays.
 !
       IF ( ISAINT > 0 ) THEN
         PIN0  =YNA
@@ -117,8 +116,8 @@
       ENDDO
 !
 !-----------------------------------------------------------------------
-!>    Mass fraction of each externally mixed aerosol type relative
-!>    to the total mass of the externally mixed aerosol.
+!     Mass fraction of each externally mixed aerosol type relative
+!     to the total mass of the externally mixed aerosol.
 !
       DO NX=NS0,NSAMPL
         IL=INDH(NX)

@@ -1,12 +1,9 @@
 !>    \file 
-!>
 !>    \brief Arrays for model input/output of basic aerosol properties.
-!>
-!>    \author
-!>    K. von Salzen 
+!!
+!!    @author K. von Salzen 
 !
 !-----------------------------------------------------------------------
-!
       MODULE SDINFO
 !-----------------------------------------------------------------------
 !     HISTORY:

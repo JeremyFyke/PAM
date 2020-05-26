@@ -1,8 +1,7 @@
 !> \file
-!>
 !> \brief Aerosol mass burden
-!> 
-!> @author Knut von Salzen
+!! 
+!! @author Knut von Salzen
 !
 !-----------------------------------------------------------------------
       SUBROUTINE TRBURD (VOABRD,VBCBRD,VASBRD,VMDBRD,VSSBRD,XROW,IAIND, &
@@ -50,7 +49,7 @@
       VMDBRD=0.
       VSSBRD=0.
 !
-!>    Organic carbon burden.
+!     Organic carbon burden.
 !
       IF ( ISEXTOC > 0 ) THEN
         DO ISX=1,ISEXTOC
@@ -82,7 +81,7 @@
         ENDDO
       ENDIF
 !
-!>    Black carbon burden.
+!     Black carbon burden.
 !
       IF ( ISEXTBC > 0 ) THEN
         DO ISX=1,ISEXTBC
@@ -114,7 +113,7 @@
         ENDDO
       ENDIF
 !
-!>    Sulphate burden.
+!     Sulphate burden.
 !
       IF ( ISEXTSO4 > 0 ) THEN
         DO ISX=1,ISEXTSO4
@@ -146,7 +145,7 @@
         ENDDO
       ENDIF
 !
-!>    Mineral dust burden.
+!     Mineral dust burden.
 !
       IF ( ISEXTMD > 0 ) THEN
         DO ISX=1,ISEXTMD
@@ -178,7 +177,7 @@
         ENDDO
       ENDIF
 !
-!>    Sea salt burden.
+!     Sea salt burden.
 !
       IF ( ISEXTSS > 0 ) THEN
         DO ISX=1,ISEXTSS

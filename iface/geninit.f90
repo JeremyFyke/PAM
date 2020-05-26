@@ -1,5 +1,4 @@
 !>    \file
-!> 
 !>    \brief Generates aerosol size distribution information for initialization  
 !>           of PLA calculations based on specified lognormal size disribution 
 !>           information as input
@@ -58,7 +57,7 @@
 !
       CALL SDINP(NPNT,KEXTT,KINTT,IMODEE,IMODEI)
 !
-!>    Check input information.
+!    Check input information.
 !
       IF ( KINTT /= KINT .OR. KEXTT /= KEXT ) THEN
         CALL XIT('MAIN',-1)
@@ -116,7 +115,7 @@
       ALLOCATE(TMPSDN(NPNT))
 !
 !-----------------------------------------------------------------------
-!>    Aerosol size information.
+!     Aerosol size information.
 !
       DO IS=1,ISAEXT
         PEDPHI0(:,:,IS)=PEDPHIS(IS)
@@ -131,23 +130,23 @@
         PIPHIS0T(:,:,IS)=PIPHISS(IS)
       ENDDO
 !
-!>    Dry particle densities for externally mixed aerosol types.
+!     Dry particle densities for externally mixed aerosol types.
 !
       DO IS=1,ISAEXT
         KX=SEXTF%ISAER(IS)%ITYP
         PEDDN  (:,:,IS)=AEXTF%TP(KX)%DENS
       ENDDO
 !
-!>    Initialize dry particle densities for internally mixed
-!>    aerosol types. the densities are later calculated as a
-!>    function of aerosol mass.
+!     Initialize dry particle densities for internally mixed
+!     aerosol types. the densities are later calculated as a
+!     function of aerosol mass.
 !
       DO IS=1,ISAINT
         PIDDN  (:,:,IS)=YNA
       ENDDO
 !
 !-----------------------------------------------------------------------
-!>    PLA size distribution parameters.
+!     PLA size distribution parameters.
 !
       IF ( KEXT > 0 ) THEN
         DO IS=1,ISAEXT
@@ -170,7 +169,7 @@
         ENDDO
       ENDIF
 !
-!>    Write PLA parameters for each mode.
+!     Write PLA parameters for each mode.
 !
       OPEN(NUOUT1,FILE='OUT1')
       WRITE(NUOUT1,'(A5)') '&INIT'
@@ -270,11 +269,11 @@
       CLOSE(NUOUT1)
 !
 !-----------------------------------------------------------------------
-!>    Get dry particle density (internally mixed aerosol).
+!     Get dry particle density (internally mixed aerosol).
 !
       IF ( ISAINT > 0 ) CALL SDDENS(PIDDN,PIFRC,NPNT,IMODEI)
 !
-!>    Convert PLA parameters to mass and number.
+!     Convert PLA parameters to mass and number.
 !
       IF ( ISAEXT > 0 ) &
         CALL PLA2NM(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
@@ -283,7 +282,7 @@
         CALL PLA2NM(PINUM,PIMAS,PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0, &
                     PIDDN,NPNT,IMODEI,ISAINT)
 !
-!>    Add size distributions from each mode.
+!     Add size distributions from each mode.
 !
       IF ( KEXT > 0 ) THEN
         PENUMT=0.
@@ -324,7 +323,7 @@
       PRINT*,' '
       IF ( ISAINT > 0 ) CALL SDDENS(PIDDNT,PIFRCT,NPNT,1)
 !
-!>    Write mass and number size distributions for all modes.
+!     Write mass and number size distributions for all modes.
 !
       OPEN(NUOUT2,FILE='OUT2')
       WRITE(NUOUT2,'(A5)') '&INIT'
@@ -408,7 +407,7 @@
       CLOSE(NUOUT2)
 !
 !-----------------------------------------------------------------------
-!>    Make aerosol number and mass adjustments.
+!     Make aerosol number and mass adjustments.
 !
       ALLOCATE(RESMT(NPNT,1))
       ALLOCATE(RESNT(NPNT,1))
@@ -424,8 +423,8 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!>    Convert input number and mass mixing ratios to PLA
-!>    parameters.
+!     Convert input number and mass mixing ratios to PLA
+!     parameters.
 !
       IF ( ISAEXT > 0 ) THEN
         CALL NM2PLA(PEN0T,PEPHI0T,PEPSIT,RESNT,RESMT,PENUMT,PEMAST, &
@@ -438,7 +437,7 @@
                     NPNT,1,ISAINT,KPINT)
       ENDIF
 !
-!>    Write PLA parameters for all modes.
+!     Write PLA parameters for all modes.
 !
       OPEN(NUOUT3,FILE='OUT3')
       WRITE(NUOUT3,'(A5)') '&INIT'
@@ -530,11 +529,11 @@
       CLOSE(NUOUT3)
 !
 !-----------------------------------------------------------------------
-!>    Get dry particle density (internally mixed aerosol).
+!     Get dry particle density (internally mixed aerosol).
 !
       IF ( ISAINT > 0 ) CALL SDDENS(PIDDNT,PIFRCT,NPNT,1)
 !
-!>    Convert PLA parameters to mass and number.
+!     Convert PLA parameters to mass and number.
 !
       IF ( ISAEXT > 0 ) &
         CALL PLA2NM(PENUMT,PEMAST,PEN0T,PEPHI0T,PEPSIT,PEPHIS0T, &
@@ -543,7 +542,7 @@
         CALL PLA2NM(PINUMT,PIMAST,PIN0T,PIPHI0T,PIPSIT,PIPHIS0T, &
                     PIDPHI0T,PIDDNT,NPNT,1,ISAINT)
 !
-!>    Write mass and number size distributions for all modes.
+!     Write mass and number size distributions for all modes.
 !
       OPEN(NUOUT4,FILE='OUT4')
       WRITE(NUOUT4,'(A5)') '&INIT'
@@ -627,10 +626,10 @@
       CLOSE(NUOUT4)
 !
 !-----------------------------------------------------------------------
-!>    Width of diagnostic sections. The size range covered
-!>    by the diagnostic size distribution spans the range from
-!>    the smallest to the largest simulated particle size for
-!>    internally and externally mixed aerosol.
+!     Width of diagnostic sections. The size range covered
+!     by the diagnostic size distribution spans the range from
+!     the smallest to the largest simulated particle size for
+!     internally and externally mixed aerosol.
 !
       FPHIS= YLARGE
       FPHIE=-YLARGE
@@ -649,14 +648,14 @@
       FDPHI0S=(FPHIE-FPHIS)/REAL(ISDBIN)
       FDPHI0=FDPHI0S
 !
-!>    Get particle sizes corresponding to section boundaries.
+!     Get particle sizes corresponding to section boundaries.
 !
       FPHIS0(1)=FPHIS
       DO IS=2,ISDBIN
         FPHIS0(IS)=FPHIS0(1)+REAL(IS-1)*FDPHI0(IS-1)
       ENDDO
 !
-!>    Get diagnostic size distribution for input data.
+!     Get diagnostic size distribution for input data.
 !
       IF ( KEXT > 0 ) THEN
         PENUMR=0.
@@ -699,7 +698,7 @@
         ENDDO
       ENDIF
 !
-!>    Get diagnostic size distribution for model data.
+!     Get diagnostic size distribution for model data.
 !
       IF ( KEXT > 0 ) THEN
         PENUMD=0.
@@ -740,7 +739,7 @@
         ENDDO
       ENDIF
 !
-!>    Get RMS error.
+!     Get RMS error.
 !
       IF ( KEXT > 0 ) THEN
         RMSEE=0.

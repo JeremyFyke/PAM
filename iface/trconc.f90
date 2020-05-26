@@ -1,9 +1,7 @@
 !>    \file 
-!>
 !>    \brief Aerosol concentration
-!>
-!>    \authors
-!>    K. von Salzen 
+!!
+!!    @authors K. von Salzen 
 !
 !-----------------------------------------------------------------------
       SUBROUTINE TRCONC (COACNC,CBCCNC,CASCNC,CMDCNC,CSSCNC,XROW,RHOA, &
@@ -45,7 +43,7 @@
       CMDCNC=0.
       CSSCNC=0.
 !
-!>    Organic carbon concentration.
+!     Organic carbon concentration.
 !
       IF ( ISEXTOC > 0 ) THEN
         DO ISX=1,ISEXTOC
@@ -75,7 +73,7 @@
         ENDDO
       ENDIF
 !
-!>    Black carbon concentration.
+!     Black carbon concentration.
 !
       IF ( ISEXTBC > 0 ) THEN
         DO ISX=1,ISEXTBC
@@ -105,7 +103,7 @@
         ENDDO
       ENDIF
 !
-!>    Sulphate concentration.
+!     Sulphate concentration.
 !
       IF ( ISEXTSO4 > 0 ) THEN
         DO ISX=1,ISEXTSO4
@@ -135,7 +133,7 @@
         ENDDO
       ENDIF
 !
-!>    Mineral dust concentration.
+!     Mineral dust concentration.
 !
       IF ( ISEXTMD > 0 ) THEN
         DO ISX=1,ISEXTMD
@@ -165,7 +163,7 @@
         ENDDO
       ENDIF
 !
-!>    Sea salt concentration.
+!     Sea salt concentration.
 !
       IF ( ISEXTSS > 0 ) THEN
         DO ISX=1,ISEXTSS
@@ -195,7 +193,7 @@
         ENDDO
       ENDIF
 !
-!>    Convert units from mass mixing ratios to concentrations.
+!     Convert units from mass mixing ratios to concentrations.
 !
       COACNC=COACNC*RHOA
       CBCCNC=CBCCNC*RHOA

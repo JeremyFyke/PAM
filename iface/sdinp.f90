@@ -1,11 +1,11 @@
 !> \file
-!> \brief 
-!>
 !> \brief Size distribution data
-!>
-!> @author Knut von Salzen
+!!
+!! @author Knut von Salzen
 !
+!-----------------------------------------------------------------------
       SUBROUTINE SDINP(NPNT,KEXTT,KINTT,IMODEE,IMODEI)
+!-----------------------------------------------------------------------
 !
       USE SDINFO
 !

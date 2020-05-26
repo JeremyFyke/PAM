@@ -1,8 +1,8 @@
 !>    \file
-!>
 !>    \brief PAM diagnostic calcuations 
-!>
-!>    \authors K. von Salzen 
+!!
+!!    @authors K. von Salzen
+!
 !-----------------------------------------------------------------------
       SUBROUTINE PAMDIAG(XROW,IAIND,ILG,ILEVP1,NTRAC,IL1,IL2,NTRACP, &
                          ILEV,DP,THROW,RHC,PH,CLDT,RMU, &
@@ -251,7 +251,7 @@
       ALLOCATE(CLDA(ILGA))
       ALLOCATE(RMUA(ILGA))
 !
-!>    Copy aerosol tracer fields.
+!     Copy aerosol tracer fields.
 !
       MSGP2A=ILEVP1-LEVA+1
       MSGP1A=ILEV  -LEVA+1
@@ -260,7 +260,7 @@
         TRAC (1:ILGA,1:LEVA,NS)=XROW(IL1:IL2,MSGP2A:ILEVP1,N)
       ENDDO
 !
-!>    Temperature and relative humidity.
+!     Temperature and relative humidity.
 !
       TA  =THROW(IL1:IL2,MSGP2A:ILEVP1)
       RHA =RHC  (IL1:IL2,MSGP1A:ILEV)
@@ -269,8 +269,8 @@
       CLDA=CLDT (IL1:IL2)
       RMUA=RMU  (IL1:IL2)
 !
-!>    Diagnosis of radiation and other parameters based
-!>    on size distributions predicted by PAM.
+!     Diagnosis of radiation and other parameters based
+!     on size distributions predicted by PAM.
 !
       CALL PAMD(TRAC,TA,RHA,PHA,SSLD,RESS,VESS,MDLD,REMD,VEMD, &
                 BCLD,REBC,VEBC,OCLD,REOC,VEOC,AMLD,REAM,VEAM, &
@@ -283,8 +283,8 @@
                 SIAN,SSSM,SMDM,SEWM,SSUM,SOCM,SBCM,SIWM,SDVL, &
                 LEVA,ILGA,IRFRC)
 !
-!>    Results that are used for calculations of radiation
-!>    in the driving model.
+!     Results that are used for calculations of radiation
+!     in the driving model.
 !
       SSLDROW(IL1:IL2,MSGP1A:ILEV)=SSLD
       RESSROW(IL1:IL2,MSGP1A:ILEV)=RESS*1.E+06
@@ -304,7 +304,7 @@
       FR1ROW (IL1:IL2,MSGP1A:ILEV)=FR1
       FR2ROW (IL1:IL2,MSGP1A:ILEV)=FR2
 !
-!>    Results that are used for diagnosis of radiative forcings.
+!     Results that are used for diagnosis of radiative forcings.
 !
       SULIFRC(IL1:IL2,MSGP1A:ILEV)=SO4LDI
       RSUIFRC(IL1:IL2,MSGP1A:ILEV)=RESO4I*1.E+06
@@ -322,7 +322,7 @@
       F1OCFRC(IL1:IL2,MSGP1A:ILEV)=FR1OCI
       F2OCFRC(IL1:IL2,MSGP1A:ILEV)=FR2OCI
 !
-!>    Extra diagnostic output.
+!     Extra diagnostic output.
 !
       IF ( KXTRA1 ) THEN
         PM25ROW(IL1:IL2,MSGP1A:ILEV)=PM25ROW(IL1:IL2,MSGP1A:ILEV) &
@@ -386,8 +386,8 @@
         ENDIF
       ENDIF
 !
-!>    The same fields as in the previous section but for the
-!>    region that is outside of the PAM domain.
+!     The same fields as in the previous section but for the
+!     region that is outside of the PAM domain.
 !
       IF ( LEVA < ILEV ) THEN
         SSLDROW(IL1:IL2,1:MSGP1A-1)=0.

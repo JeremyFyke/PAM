@@ -1,9 +1,8 @@
 !>    \file
-!>
 !>    \brief Arrays for model input/output of aerosol size distribution
-!            properties (i.e. shape and concentration).
-!>
-!>    \author K. von Salzen
+!>           properties (i.e. shape and concentration).
+!!
+!!    @author K. von Salzen
 !      
 !-----------------------------------------------------------------------
 

@@ -1,8 +1,7 @@
 !> \file
-!>
 !> \brief Aerosol number concentration and burden
-!>
-!> @author Knut von Salzen
+!!
+!! @author Knut von Salzen
 !
 !-----------------------------------------------------------------------
       SUBROUTINE TRNUM (CSSN,CMDN,CINN,VSSN,VMDN,VINN,XROW,RHOA, &
@@ -49,7 +48,7 @@
       VSSN=0.
       VINN=0.
 !
-!>    Externally mixed sea salt number concentration and burden.
+!     Externally mixed sea salt number concentration and burden.
 !
       IF ( ISEXTSS > 0 ) THEN
         DO ISX=1,ISEXTSS
@@ -65,7 +64,7 @@
         ENDDO
       ENDIF
 !
-!>    Externally mixed mineral dust number concentration and burden.
+!     Externally mixed mineral dust number concentration and burden.
 !
       IF ( ISEXTMD > 0 ) THEN
         DO ISX=1,ISEXTMD
@@ -81,7 +80,7 @@
         ENDDO
       ENDIF
 !
-!>    Internally mixed aerosol number concentration and burden.
+!     Internally mixed aerosol number concentration and burden.
 !
       IF ( ISAINT > 0 ) THEN
         INLINS=IAIND(INSIN)
@@ -97,7 +96,7 @@
         ENDDO
       ENDIF
 !
-!>    Convert units from mass mixing ratios to concentrations per cm3.
+!     Convert units from mass mixing ratios to concentrations per cm3.
 !
       CMDN=CMDN*RHOA*1.E-06
       CSSN=CSSN*RHOA*1.E-06

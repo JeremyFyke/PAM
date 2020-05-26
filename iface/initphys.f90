@@ -1,8 +1,7 @@
 !>    \file
-!> 
 !>    \brief Initialization of aerosol size disribution  
-!>
-!>    \author K. von Salzen
+!!
+!!    @author K. von Salzen
 !
 !-----------------------------------------------------------------------
       SUBROUTINE INITPHYS(XROW,SFRC,IAIND,NTRACP,ILG,IL1,IL2,ILEV, &
@@ -100,7 +99,7 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!>    Aerosol size information.
+!     Aerosol size information.
 !
       DO IS=1,ISAEXT
         PEDPHI0(:,:,IS)=PEDPHIS(IS)
@@ -112,8 +111,8 @@
       ENDDO
 !
 !-----------------------------------------------------------------------
-!>    Input of parameters for initial size distributions
-!>    (from input file 'INIT').
+!     Input of parameters for initial size distributions
+!     (from input file 'INIT').
 !
       CALL SDINIT(NSAMPL,ISMOD)
       NS0=1
@@ -135,8 +134,8 @@
         CALL XIT('INITPHYS',-3)
       ENDIF
 !
-!>    Check if sufficient number of data points are available to
-!>    initalize concentrations in model.
+!     Check if sufficient number of data points are available to
+!     initalize concentrations in model.
 !
       ILEVI=NSAMPL-NS0+1
       IF ( IMODE == 0 ) THEN
@@ -148,13 +147,13 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!>    Copy initial size distributions into PLA arrays. It is assumed
-!>    that the first size disrtibution (index 1 in input file) is
-!>    the size distribution at cloud base, which is used if IMODE=1.
-!>    Otherwise, IMODE=0 means that indices > 1 are used to select
-!>    the atmospheric profile, and IMODE=2 means that all indices
-!>    are used to initialize the profiles. NS0 is the first index
-!>    to be selected and NSAMPL the number of points in the file.
+!     Copy initial size distributions into PLA arrays. It is assumed
+!     that the first size disrtibution (index 1 in input file) is
+!     the size distribution at cloud base, which is used if IMODE=1.
+!     Otherwise, IMODE=0 means that indices > 1 are used to select
+!     the atmospheric profile, and IMODE=2 means that all indices
+!     are used to initialize the profiles. NS0 is the first index
+!     to be selected and NSAMPL the number of points in the file.
 !
       ALLOCATE(INDH(NS0:NSAMPL))
       ALLOCATE(INDV(NS0:NSAMPL))
@@ -193,22 +192,22 @@
       DEALLOCATE(INDH)
       DEALLOCATE(INDV)
 !
-!>    Dry particle densities for externally mixed aerosol types.
+!     Dry particle densities for externally mixed aerosol types.
 !
       DO IS=1,ISAEXT
         KX=SEXTF%ISAER(IS)%ITYP
         PEDDN(:,:,IS)=AEXTF%TP(KX)%DENS
       ENDDO
 !
-!>    Density for internally mixed aerosol.
+!     Density for internally mixed aerosol.
 !
       IF ( ISAINT > 0 ) CALL SDDENS(PIDDN,PIFRC,ILGA,LEVA)
 !
-!>    Convert input PLA parameters to number and mass concentrations
-!>    for externally mixed types of aerosols. This ensures that the
-!>    PLA variance parameter is consistent with the specified
-!>    variance. In the following, it is assumed that the input is
-!>    for dry air mass mixing ratios.
+!     Convert input PLA parameters to number and mass concentrations
+!     for externally mixed types of aerosols. This ensures that the
+!     PLA variance parameter is consistent with the specified
+!     variance. In the following, it is assumed that the input is
+!     for dry air mass mixing ratios.
 !
       IF ( ISMOD == 1 ) THEN
         IF ( ISAEXT > 0 ) &
@@ -220,8 +219,8 @@
       ENDIF
       IF ( KRSPSI .OR. ISMOD==2 ) THEN
 !
-!>      Check aerosol number and mass concentrations and correct,
-!>      if necessary.
+!       Check aerosol number and mass concentrations and correct,
+!       if necessary.
 !
         IF ( ISAEXT > 0 ) THEN
           CALL CORNMI(RESMT,RESNT,CORMT,CORNT,PENUM,PEMAS,PEDDN, &
@@ -234,7 +233,7 @@
                       ISAINT)
         ENDIF
 !
-!>      Retrieve basic PLA parameters.
+!       Retrieve basic PLA parameters.
 !
         IF ( ISAEXT > 0 ) &
              CALL NM2PLA(PEN0,PEPHI0,PEPSI,RESNT,RESMT,PENUM,PEMAS, &
@@ -246,7 +245,7 @@
                          ILGA,LEVA,ISAINT,KPINT)
       ENDIF
 !
-!>    Set concentrations to zero for undefined values.
+!     Set concentrations to zero for undefined values.
 !
       IF ( ISAEXT > 0 ) THEN
         WHERE ( PEN0(:,:,:) <= YSMALL )
@@ -261,7 +260,7 @@
         ENDWHERE
       ENDIF
 !
-!>    Write mass and number size distributions for all modes.
+!     Write mass and number size distributions for all modes.
 !
       NUOUT4=33
       OPEN(NUOUT4,FILE='OUT4X')
@@ -346,7 +345,7 @@
       CLOSE(NUOUT4)
 !
 !-----------------------------------------------------------------------
-!>    Copy results into tracer fields.
+!     Copy results into tracer fields.
 !
       IF ( ISAEXT > 0 ) THEN
         TRAC(:,:,INSEX:INFEX)=PENUM
@@ -364,7 +363,7 @@
       ENDDO
       TRRAT=YNA
 !
-!>    Pass information to atmospheric model.
+!     Pass information to atmospheric model.
 !
       DO NS=1,NTRACS
         N=IAIND(NS)

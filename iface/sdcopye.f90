@@ -1,9 +1,7 @@
 !>    \file 
-!>
 !>    \brief Copy size distribution information from input into corresponding PLA arrays.
-!>
-!>    \author
-!>    K. von Salzen 
+!!
+!!    @author K. von Salzen 
 !
 !-----------------------------------------------------------------------
 !
@@ -36,8 +34,8 @@
       INTEGER :: ISI, NSAMPL, IL, IS, L, NX, KX, NS0
 !
 !-----------------------------------------------------------------------
-!>    Copy results for externally mixed aerosol into corresponding
-!>    PLA arrays.
+!     Copy results for externally mixed aerosol into corresponding
+!     PLA arrays.
 !
       IF ( ISAEXT > 0 ) THEN
         PEN0  =YNA
