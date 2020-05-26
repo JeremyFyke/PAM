@@ -1,11 +1,12 @@
 !>    \file
-!> 
 !>    \brief 
-!>    Optical properties of the mixed aerosols of sulfate, BC and OC.
-!>    Solar weight using the intensity at TOA, lognormal dis
-!>    
-
+!!
+!!    Optical properties of the mixed aerosols of sulfate, BC and OC.
+!!    Solar weight using the intensity at TOA, lognormal dis
+!
+!-----------------------------------------------------------------------
       SUBROUTINE AEROMX3DATA
+!-----------------------------------------------------------------------
 !
       IMPLICIT REAL (A-H,O-Z), &
       INTEGER (I-N)

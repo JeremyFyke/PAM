@@ -1,10 +1,8 @@
 !>    \file
-!> 
 !>    \brief Calculation of optical properties for sea salt aerosol
 !>           based on wet SSALT concentration, with log norm distribution 
-!>    
-!>    \authors
-!>    K. von Salzen, J. Li, and X. Ma
+!!    
+!!    @authors K. von Salzen, J. Li, and X. Ma
 !
 !-----------------------------------------------------------------------	
       SUBROUTINE SSALTAEROP(EXTA, EXOMA, EXOMGA, FA, ABSA, EXTA055, &
@@ -56,10 +54,10 @@
       DATA VENODE  /0.4, 0.6, 0.8/
 !
 !----------------------------------------------------------------------
-!>    Factor 10000, because the unit of specific extinction for aerosol
-!>    is m^2/gram, while for gas is cm^2/gram, in RADDRIV the same DP  
-!>    (air density * layer thickness) is used for both gas and aerosol.
-!>    ALOAD is dry loading in unit G(aerosol) / G(air).               
+!     Factor 10000, because the unit of specific extinction for aerosol
+!     is m^2/gram, while for gas is cm^2/gram, in RADDRIV the same DP  
+!     (air density * layer thickness) is used for both gas and aerosol.
+!     ALOAD is dry loading in unit G(aerosol) / G(air).               
 !----------------------------------------------------------------------
 !
       DO 200 K = 1, LAY
@@ -131,8 +129,8 @@
   100   CONTINUE
 !
 !----------------------------------------------------------------------
-!>    The results of EXTA, EXOMA, EXOMGA, FA, ABSA are accumulated     
-!>    with DUST & SSALT calculated in other subroutines                
+!     The results of EXTA, EXOMA, EXOMGA, FA, ABSA are accumulated     
+!     with DUST & SSALT calculated in other subroutines                
 !----------------------------------------------------------------------
 !
         DO J = 1, NBS
@@ -165,21 +163,23 @@
       END SUBROUTINE SSALTAEROP
 !
 !>    \file
-!>    | Name        | Details                                                  |
-!>    |:------------|:---------------------------------------------------------|
-!>    | EXTA        | EXTINCTION COEFFICIENT * ALOAD|  
-!>    | EXOMA       | EXTA TIMES SINGLE SCATTERING ALBEDO|
-!>    | EXOMGA      | EXOMA TIMES ASYMMETRY FACTOR|       
-!>    | FA          | SQUARE OF ASYMMETRY FACTOR|
-!>    | ABSA        | ABSORPTION COEFFICIENT * ALBEDO|
-!>    | EXTA055     | EXTINCTION COEFFICIENT AT 0.55 UM * ALOAD|
-!>    | EXTA086     | EXTINCTION COEFFICIENT AT 0.865 UM * ALOAD|
-!>    | SSA055      | SINGLE SCATTERING ALBEDO AT 0.55 UM|
-!>    | GA055       | ASYMMETRY FACTOR AT 0.55 UM|
-!>    | RHIN        | INPUT RELATIVE HUMIDITY| 
-!>    | ALOAD       | SEA SALT AEROSOL MASS RATIO FOR EACH LAYER (KG/KG)|
-!>    | RE          | EFFECTIVE RADIUS|
-!>    | RH          | RELATIVE HUMIDITY|
-!>    | SEXT        | FIRST 4 ARE RESULTS FOR 4 SOLAR BANDS, THE FIFTH IS FOR 0.55 UM, THE LAST IS FOR 0.865 UM|
-!>    | SOMG/SG     | FOR 4 ARE FOR 4 SOLAR BANDS, THE LAST FOR 0.55 UM|
-!>    | SABS        | FIRST 9 ARE RESULTS FOR 9 LW BANDS|
+!!    \subsection ssec_details Details
+!!    Variable details:
+!!    | Name        | Details                                                  |
+!!    |:------------|:---------------------------------------------------------|
+!!    | EXTA        | EXTINCTION COEFFICIENT * ALOAD|  
+!!    | EXOMA       | EXTA TIMES SINGLE SCATTERING ALBEDO|
+!!    | EXOMGA      | EXOMA TIMES ASYMMETRY FACTOR|       
+!!    | FA          | SQUARE OF ASYMMETRY FACTOR|
+!!    | ABSA        | ABSORPTION COEFFICIENT * ALBEDO|
+!!    | EXTA055     | EXTINCTION COEFFICIENT AT 0.55 UM * ALOAD|
+!!    | EXTA086     | EXTINCTION COEFFICIENT AT 0.865 UM * ALOAD|
+!!    | SSA055      | SINGLE SCATTERING ALBEDO AT 0.55 UM|
+!!    | GA055       | ASYMMETRY FACTOR AT 0.55 UM|
+!!    | RHIN        | INPUT RELATIVE HUMIDITY| 
+!!    | ALOAD       | SEA SALT AEROSOL MASS RATIO FOR EACH LAYER (KG/KG)|
+!!    | RE          | EFFECTIVE RADIUS|
+!!    | RH          | RELATIVE HUMIDITY|
+!!    | SEXT        | FIRST 4 ARE RESULTS FOR 4 SOLAR BANDS, THE FIFTH IS FOR 0.55 UM, THE LAST IS FOR 0.865 UM|
+!!    | SOMG/SG     | FOR 4 ARE FOR 4 SOLAR BANDS, THE LAST FOR 0.55 UM|
+!!    | SABS        | FIRST 9 ARE RESULTS FOR 9 LW BANDS|

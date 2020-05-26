@@ -1,10 +1,9 @@
 !>    \file
-!> 
 !>    \brief Radiation parameters for externally mixed types of aerosols.
-!>    
-!>    \author
-!>    K. von Salzen
+!!    
+!!    @author K. von Salzen
 !
+!-----------------------------------------------------------------------
       SUBROUTINE EFFRVE(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
                         PEWETRC,PEDDN,TRE,TVE,TLOAD,ILGA,LEVA,IEXTP, &
                         KEXTTP,ISEXTTP)
@@ -67,7 +66,7 @@
         ALLOCATE (SEDRYRC(ISEXTTP))
       ENDIF
 !
-!>    Type-specific aerosol size distribution parameters.
+!     Type-specific aerosol size distribution parameters.
 !
       IF ( KEXTTP > 0 ) THEN
         DO IS=1,ISEXTTP
@@ -84,7 +83,7 @@
         ENDDO
       ENDIF
 !
-!>    Effective radius and variance for wet aerosol.
+!     Effective radius and variance for wet aerosol.
 !
       IF ( KEXTTP > 0 ) THEN
         CALL EFFRV(SENUM,SEMAS,SEN0,SEPHI0,SEPSI,SEPHIS0,SEDPHI0, &

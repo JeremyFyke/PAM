@@ -1,10 +1,9 @@
 !>    \file
-!> 
 !>    \brief Calculation of effective radius and variance using moments.  
 !>    
-!>    \authors
-!>    K. von Salzen and X.Ma
+!!    @authors K. von Salzen and X.Ma
 !      
+!-----------------------------------------------------------------------
       SUBROUTINE EFFRV(ANUM,AMAS,PN0,PHI0,PSI,PHIS0,DPHI0, &
                        WETRC,DRYRC,DRYDN,ALD,RE,VE,ILGA,LEVA,ISEC)
 !-----------------------------------------------------------------------
@@ -60,7 +59,7 @@
       ALLOCATE(TAM3 (ILGA,LEVA))
       ALLOCATE(TAM4 (ILGA,LEVA))
 !
-!>    Hygroscopic growth effects on radius and particle density.
+!     Hygroscopic growth effects on radius and particle density.
 !
       PHI0W =PHI0
       PHIS0W=PHIS0
@@ -80,7 +79,7 @@
       ENDDO
       ENDDO
 !
-!>    Moments of the size distribution.
+!     Moments of the size distribution.
 !
       AM0=PN0*SDINT0(PHI0W,PSI,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
       RMOM=1.
@@ -92,7 +91,7 @@
       RMOM=4.
       AM4=PN0*SDINT (PHI0W,PSI,RMOM,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
 !
-!>    Integrate moments over size distribution.
+!     Integrate moments over size distribution.
 !
       TAM0=0.
       TAM2=0.
@@ -107,7 +106,7 @@
         ALD=ALD+YCNST*WETDN(:,:,IS)*AM3(:,:,IS)
       ENDDO
 !
-!>    Effective radius and variance.
+!     Effective radius and variance.
 !
       WHERE ( TAM0 > 100. )
         WHERE ( TAM3 > YTINY .AND. TAM2 > YTINY )

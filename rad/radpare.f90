@@ -1,11 +1,10 @@
 !>    \file
-!> 
 !>    \brief Radiation parameters (load, effective radius, effective variance) 
 !>           for externally mixed particles.
-!>    
-!>    \author
-!>    K. von Salzen
+!!    
+!!    @author K. von Salzen
 !    
+!-----------------------------------------------------------------------
       SUBROUTINE RADPARE(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
                          PEWETRC,PEDDN,PERE,PEVE,PELOAD, &
                          ILGA,LEVA)
@@ -59,7 +58,7 @@
         PEVE=0.
       ENDIF
 !
-!>    Externally mixed sea salt aerosol.
+!     Externally mixed sea salt aerosol.
 !
       IF ( KEXTSS > 0 ) THEN
         CALL EFFRVE(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
@@ -70,8 +69,8 @@
         PEVE(:,:,KEXTSS)=TVE
       ENDIF
 !
-!>    Externally mixed mineral dust aerosol. Only consider
-!>    dry size distribution (for consistency with radiation).
+!     Externally mixed mineral dust aerosol. Only consider
+!     dry size distribution (for consistency with radiation).
 !
       IF ( KEXTMD > 0 ) THEN
         DO IS=1,ISEXTMD
@@ -86,7 +85,7 @@
         PEVE(:,:,KEXTMD)=TVE
       ENDIF
 !
-!>    Externally mixed black carbon aerosol.
+!     Externally mixed black carbon aerosol.
 !
       IF ( KEXTBC > 0 ) THEN
         DO IS=1,ISEXTBC
@@ -101,7 +100,7 @@
         PEVE(:,:,KEXTBC)=TVE
       ENDIF
 !
-!>    Externally mixed organic carbon aerosol.
+!     Externally mixed organic carbon aerosol.
 !
       IF ( KEXTOC > 0 ) THEN
         DO IS=1,ISEXTOC

@@ -1,12 +1,11 @@
 !>    \file
-!> 
 !>    \brief Given a monotonic vector V of length N and a value X,
 !>           return the index MVIDX such that X is between
 !>           V(MVIDX) and V(MVIDX+1).
-!>    
-!>    \author
-!>    L. Solheim
+!!    
+!!    @author L. Solheim
 !
+!-----------------------------------------------------------------------
       INTEGER FUNCTION MVIDX(V,N,X)
 !
 !-----------------------------------------------------------------------
@@ -47,12 +46,13 @@
       END
 !
 !> \file
-!> V must be monotonic, either increasing of decreasing.
-!> There is no check on whether or not this vector is
-!> monotonic.
-!> This function returns 1 or N-1 if X is out of range.
-!> \n
-!> \n
-!> Output:
-!>\n
-!>  \f$ V(MVIDX) \leq X \leq V(MVIDX+1)\f$
+!! \subsection ssec_details Details
+!! V must be monotonic, either increasing of decreasing.
+!! There is no check on whether or not this vector is
+!! monotonic.
+!! This function returns 1 or N-1 if X is out of range.
+!! \n
+!! \n
+!! Output:
+!!\n
+!!  \f$ V(MVIDX) \leq X \leq V(MVIDX+1)\f$

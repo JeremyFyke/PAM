@@ -1,10 +1,9 @@
 !>    \file
-!> 
 !>    \brief Calculation of optical properties for dust aerosol
-!>    
-!>    \authors
-!>    J. Li and Y.Peng
+!!    
+!!     @authors J. Li and Y.Peng
 !
+!-----------------------------------------------------------------------
       SUBROUTINE DUSTAEROP(EXTA, EXOMA, EXOMGA, FA, ABSA, EXTA055, &
                            EXTA086, SSA055, ALOAD, RE, VE, &
                            IL1, IL2, ILG, LAY)
@@ -255,18 +254,18 @@
                    2.7, 3.025/
 !
 !----------------------------------------------------------------------
-!>     Solar, DE55: specific extinction, OMAS: single scattering albedo,
-!>     GAS: asymmetry factor, EXTAS: extinction coefficient
-!>     10000, because the unit of specific extinction for aerosol
-!>     is m^2/gram, while for gas is cm^2/gram, in RADDRIV the same
-!>     DP (air density * layer thickness) is used for both gas and
-!>     aerosol. ALOAD sea salt aerosol loading in unit G(aerosol) / G(air).
-!>     TAU = ALOAD * specific extinction * air density *
-!>     layer thickness
+!     Solar, DE55: specific extinction, OMAS: single scattering albedo,
+!     GAS: asymmetry factor, EXTAS: extinction coefficient
+!     10000, because the unit of specific extinction for aerosol
+!     is m^2/gram, while for gas is cm^2/gram, in RADDRIV the same
+!     DP (air density * layer thickness) is used for both gas and
+!     aerosol. ALOAD sea salt aerosol loading in unit G(aerosol) / G(air).
+!     TAU = ALOAD * specific extinction * air density *
+!     layer thickness
 !
-!>     Linear interpolation for REFF and Lagrange interpolation for
-!>     VEFFC, data based on 10 REFF points from 0.1 to 3.25 with
-!>     interval 0.325, 3 VEFF points 0.1, 0.4 and 0.7
+!     Linear interpolation for REFF and Lagrange interpolation for
+!     VEFFC, data based on 10 REFF points from 0.1 to 3.25 with
+!     interval 0.325, 3 VEFF points 0.1, 0.4 and 0.7
 !
 !----------------------------------------------------------------------
 !
@@ -323,7 +322,7 @@
 !
         IF (J .EQ. 1)                                               THEN
 !----------------------------------------------------------------------
-!>     Calculation of 0.55 um
+!     Calculation of 0.55 um
 !----------------------------------------------------------------------
 !
           EXT1        =  DE551(L) + DELTA(I,K) * (DE551(LP1) - DE551(L))
@@ -346,9 +345,9 @@
                          CG3 * FR3(I,K)
 !
 !----------------------------------------------------------------------
-!>    Calculation of 0.865 um 
+!    Calculation of 0.865 um 
 ! 
-!>    ANGSTROM = LAMBDA1/LAMBDA2 LOG (AOD_2/AOD_1), 1: 0.55, 2: 0.865
+!    ANGSTROM = LAMBDA1/LAMBDA2 LOG (AOD_2/AOD_1), 1: 0.55, 2: 0.865
 !----------------------------------------------------------------------
 !
           EXT1        =  DE861(L) + DELTA(I,K) * (DE861(LP1) - DE861(L))
@@ -361,7 +360,7 @@
  200  CONTINUE
 !
 !----------------------------------------------------------------------
-!>    INFRARED, SA: specific absorptance, ABSAS: absorption
+!    INFRARED, SA: specific absorptance, ABSAS: absorption
 !----------------------------------------------------------------------
 !
       DO 400 J = 1, NBL
@@ -382,20 +381,21 @@
       RETURN
       END SUBROUTINE DUSTAEROP
 !
-!>    \file 
-!>    Variable details:
-!>    | Name        | Details                                                  |  
-!>    |:------------|:---------------------------------------------------------| 
-!>    | EXTA        | EXTINCTION COEFFICIENT * ALOAD| 
-!>    | EXOMA       | EXTA TIMES SINGLE SCATTERING ALBEDO|
-!>    | EXOMGA      | EXOMA TIMES ASYMMETRY FACTOR|
-!>    | FA          | SQUARE OF ASYMMETRY FACTOR|
-!>    | ABSA        | ABSORPTION COEFFICIENT * ALBEDO|
-!>    | EXTA055     | EXTINCTION COEFFICIENT AT 0.55 UM * ALOAD|
-!>    | EXTA086     | EXTINCTION COEFFICIENT AT 0.865 UM * ALOAD|
-!>    | SSA055      | SINGLE SCATTERING ALBEDO AT 0.55 UM|
-!>    | G055        | ASYMMETRY FACTOR AT 0.55 UM|
-!>    | ALOAD       | SEA SALT AEROSOL MASS RATIO FOR EACH LAYER (KG/KG)|
-!>    | RE          | EFFECTIVE RADIUS|
-!>    | VE          | EFFECTIVE VARIANCE|
-!>    | FV1-3       | INTERPOLATION FACTORS FOR VE|
+!>    \file
+!!    \subsection ssec_details Details 
+!!    Variable details:
+!!    | Name        | Details                                                  |  
+!!    |:------------|:---------------------------------------------------------| 
+!!    | EXTA        | EXTINCTION COEFFICIENT * ALOAD| 
+!!    | EXOMA       | EXTA TIMES SINGLE SCATTERING ALBEDO|
+!!    | EXOMGA      | EXOMA TIMES ASYMMETRY FACTOR|
+!!    | FA          | SQUARE OF ASYMMETRY FACTOR|
+!!    | ABSA        | ABSORPTION COEFFICIENT * ALBEDO|
+!!    | EXTA055     | EXTINCTION COEFFICIENT AT 0.55 UM * ALOAD|
+!!    | EXTA086     | EXTINCTION COEFFICIENT AT 0.865 UM * ALOAD|
+!!    | SSA055      | SINGLE SCATTERING ALBEDO AT 0.55 UM|
+!!    | G055        | ASYMMETRY FACTOR AT 0.55 UM|
+!!    | ALOAD       | SEA SALT AEROSOL MASS RATIO FOR EACH LAYER (KG/KG)|
+!!    | RE          | EFFECTIVE RADIUS|
+!!    | VE          | EFFECTIVE VARIANCE|
+!!    | FV1-3       | INTERPOLATION FACTORS FOR VE|

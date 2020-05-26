@@ -1,10 +1,9 @@
 !>    \file
-!> 
 !>    \brief Radiative properties
-!>    
-!>    \authors
-!>    K. von Salzen and J. Li
+!!    
+!!    @authors K. von Salzen and J. Li
 !
+!-----------------------------------------------------------------------
       MODULE RDMOD
 !-----------------------------------------------------------------------
 !     HISTORY:

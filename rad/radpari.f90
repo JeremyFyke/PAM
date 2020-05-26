@@ -1,11 +1,10 @@
 !>    \file
-!>
 !>    \brief Radiation parameters (load, effective radius, effective variance) 
 !>           for internally mixed particles
-!> 
-!>    \author
-!>     K. von Salzen
+!! 
+!!    @author K. von Salzen
 !
+!-----------------------------------------------------------------------
       SUBROUTINE RADPARI(PINUM,PIMAS,PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0, &
                          PIWETRC,PIDDN,PIRE,PIVE,PILOAD, &
                          PIFRC,FR1,FR2,ILGA,LEVA)
@@ -63,7 +62,7 @@
         PIVE=0.
       ENDIF
 !
-!>    Internally mixed aerosol.
+!     Internally mixed aerosol.
 !
       IF ( KINT > 0 ) THEN
         CALL EFFRV(PINUM,PIMAS,PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0, &
@@ -73,7 +72,7 @@
         PIRE=TRE
         PIVE=TVE
 !
-!>      Mass fractions for ammonium sulphate and black carbon.
+!       Mass fractions for ammonium sulphate and black carbon.
 !
         ATMP1=0.
         ATMP2=0.
