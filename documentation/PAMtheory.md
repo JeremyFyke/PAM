@@ -54,7 +54,7 @@
  development of parameterizations in models.
 \n 
  Note that similar to the single-moment bin approach (e.g., which can be
- obtained for \f$\psi_{i}=0\f$), the approach in Eq.~\ref{eq:pla2}
+ obtained for \f$\psi_{i}=0\f$), the approach in Eq. (2)
  ensures that \f$n \left(\varphi \right) \ge 0\f$ for any given value of
  \f$\varphi\f$. This is not necessarily the case for other potential prescriptions,
  e.g. a representation of the basis functions in terms of polynomials.
@@ -198,7 +198,6 @@
  An example for \f$\Delta \varphi_{i}\f$ from the solution of
  Eq. (7) is shown in Fig.~\ref{fig:fig1} for a section size
  \f$\Delta \varphi_{\star} = \frac{1}{3}[\ln (1.75) - \ln (0.05)]\f$
- (i.e. similar to the application in Section~\ref{sec:test1}).
 
 
 \image html Fig1.png "Fig. 1. ∆φi [Eq. (3)] according to Eq. (7). No solution exists in the shaded area. " width=500px
@@ -251,7 +250,7 @@
 \n 
  While the accuracy of the approximation of a size distribution in
  terms of log-normal size distributions according to
- Eq.~2 depends on the values of \f$\psi_{m,i}\f$, no attempt
+ Eq. (2) depends on the values of \f$\psi_{m,i}\f$, no attempt
  is made here to calculate \f$\psi_{m,i}\f$ as part of the algorithm.
  Tests with the method under various conditions give evidence for
  a relatively weak dependency of the errors of the method
