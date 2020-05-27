@@ -196,7 +196,7 @@
  parameter \f$\varphi_{0,i}\f$.
 \n
  An example for \f$\Delta \varphi_{i}\f$ from the solution of
- Eq. (7) is shown in Fig.~\ref{fig:fig1} for a section size
+ Eq. (7) is shown in Fig.1 for a section size
  \f$\Delta \varphi_{\star} = \frac{1}{3}[\ln (1.75) - \ln (0.05)]\f$
 
 
