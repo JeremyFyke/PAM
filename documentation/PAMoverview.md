@@ -21,12 +21,13 @@
  approximated by a series of overlapping modes, with the size
  distribution for each mode represented by the log-normal distribution,
  i.e.,
- \f{equation} n (R_{p}) = \frac{d N}{d \ln \left( R_{p}/R_{0} \right)} \\
+
+\f{equation*} n (R_{p}) = \frac{d N}{d \ln \left( R_{p}/R_{0} \right)} \\
  = \frac{N}{\sqrt{2 \pi} \ln \sigma} \exp \left\{ -
  \frac{\left[ \ln \left( R_{p}/R_{0} \right)
  - \ln \left( R_{g}/R_{0} \right)
  \right]^{2}}{2 \ln^{2} \sigma} \right\}
- \f}
+\f}
  
  with particle radius \f$R_{p}\f$, mode mean particle radius \f$R_{g}\f$,
  total number of particles per unit

@@ -4,7 +4,6 @@
 2. @ref DeterFitParams
 3. @ref Cost
 
-
 # Approximation of the aerosol number distribution {#ApproxDistr}
 \n\n 
  Without any loss of generality, an approximation of an aerosol number

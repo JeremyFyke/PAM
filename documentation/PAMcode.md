@@ -43,18 +43,19 @@ necessary in the future owing to the fact that the approach is still
 under development. 
 
 # PLA Representation of Aerosol Size Distributions {#PLArep}
-
+\n
  The basic numerical approach for the representation of aerosol size
  distributions was described by von Salzen (2006) \cite vonSalzen2006 and Ma et
  al. (2008) \cite Ma2008. According to the PLA method, the aerosol number
  distribution for a given soluble or insoluble aerosol species is
  expressed as a series of orthogonal functions, i.e.,
 \n
- \f{equation}{
+
+\f{equation}{
  \label{eq:pla1}
  n (\varphi) = \sum_{i} n_{i} (\varphi)
- \hspace{12em}(1) 
- \f}
+\f}
+
 \n
  for the dimensionless size parameter \f$\varphi \equiv \ln (
  R_{p}/R_{0})\f$. \f$R_{0}\f$ is an arbitrary reference radius
@@ -62,43 +63,46 @@ under development.
  formulation. In the basic implementation of the method, \f$R_{p}\f$ is
  the particle radius for dry particles.
 \n\n 
- The following set of functions in Eq.(1) is used:
+ The following set of functions in Eq.(\f$\ref{eq:pla1}\f$) is used:
 \n
- \f{equation}{
+
+\f{equation}{
  \label{eq:pla2}
  n_{i}(\varphi) = n_{0,i} \exp\left[{- \psi_{i} \left(\varphi - \varphi_{0,i}\right)^{2}}\right]
  H \left( \varphi - \varphi_{i-1/2} \right) H \left( \varphi_{i+1/2} - \varphi \right)
- \hspace{12em}(2)
- \f}
+\f}
+
 \n
  where \f$n_{0,i}\f$, \f$\psi_{i}\f$, and \f$\varphi_{0,i}\f$ are basic
  parameters that determine the magnitude, width, respectively mean of
  the distribution. \f$H (x)\f$ denotes the Heaviside step function, i.e.
 \n
- \f{equation}{
+
+\f{equation*}{
  H (x) = \begin{cases}
  0 & \text{if {x<0}}  \\
  \frac{1}{2} & \text{if {x=0}}  \\
  1 & \text{if {x>0} } 
  \end{cases}
- \f}
+\f}
+
 \n 
 so that \f$n_{i}=0\f$ outside each section \f$i\f$ with the size range
  \f$\varphi_{i-1/2}\leq\varphi\leq\varphi_{i+1/2}\f$, where
  \f$\varphi_{i+1/2} = \varphi_{i-1/2} + \Delta \varphi_{\star}\f$.
  The properties of the size distribution are allowed to vary between
- different sections in Eq.(2) but are constant within
+ different sections in Eq.(\f$\ref{eq:pla2}\f$) but are constant within
  each section.
 \n 
  Consequently, the aerosol mass size distribution is given by
 \n
- \f{equation}{
+
+\f{equation}{
  \label{eq:pla3}
  m (\varphi) = \frac{4 \pi}{3} \rho_{p} \exp(3
  \varphi) \sum_{i} n_{i} (\varphi)
- \hspace{12em}(3)
- \f}
-\n
+\f}
+
 \n 
  Other moments of the aerosol size distribution can be expressed accordingly.
 \n 
@@ -109,7 +113,7 @@ so that \f$n_{i}=0\f$ outside each section \f$i\f$ with the size range
  mass concentrations, \f$N_{i}\f$, resp. \f$M_{i}\f$. Vice versa, \f$N_{i}\f$,
  resp. \f$M_{i}\f$ can be determined once the basic PLA parameters and the
  density of the (dry) aerosol particles (\f$\rho_{p}\f$) are known.
-\n\n 
+\n 
  In the GCM, the PLA method is used for completely internally (i.e. all
  aerosol particles of a given size have the same chemical composition)
  and externally (i.e. a given particle contains only one individual
@@ -118,22 +122,24 @@ so that \f$n_{i}=0\f$ outside each section \f$i\f$ with the size range
  to occupy a fraction \f$f_{m,ik}\f$ of the total (dry) aerosol mass in each
  section \f$i\f$, where
 \n
- \f{equation}{
+
+\f{equation}{
  \label{eq:plafrac}
  f_{m,ik} = \frac{M_{ik}}{M_{i}}
- \hspace{12em}(4)
- \f}
+\f}
+
 \n
  and where \f$M_{ik}\f$ is the mass of the aerosol species, with
 \n
- \f{equation}{
+
+\f{equation}{
  \label{eq:plamass}
  M_{i} = \sum_{k=1}^{K} M_{ik}
- \hspace{12em}(5)
- \f}
+\f}
+
 \n
  The total number of aerosol species in each section is denoted by \f$K\f$. Similar
- to internally mixed aerosol, Eqs.(1) and (3)
+ to internally mixed aerosol, Eqs.(\f$\ref{eq:pla1}\f$) and (\f$\ref{eq:pla3}\f$)
  represent the number, respectively mass size distributions of the total
  externally mixed aerosol. 2 different sets of PLA base parameters
  (\f$n_{0,i}\f$, \f$\psi_{i}\f$, and \f$\varphi_{0,i}\f$) are used for internally,
@@ -154,7 +160,7 @@ so that \f$n_{i}=0\f$ outside each section \f$i\f$ with the size range
  If the model code will be compiled (\f${\tt samerun=off}\f$ in the GCM
  submission job) The following switches are available in the section
  with the title \f${\tt \#\#\#\mbox{ }update\mbox{ }model\mbox{ }\#\#\#}\f$
- in the GCM submission job:\\
+ in the GCM submission job:
 \n
 <table> 
  <tr><td>\f${\tt \%df \enspace pla}\f$</td><td>      Enables source code for PLA calculations in the GCM (mandatory)</td></tr>
@@ -189,7 +195,7 @@ so that \f$n_{i}=0\f$ outside each section \f$i\f$ with the size range
 \n\n 
  It is also necessary to install modified versions of \f${\tt gcmparm}\f$
  and \f${\tt gcmparm\_input}\f$ in \f${\tt bin\_aix}\f$ and \f${\tt bin\_irix}\f$ so that the critical
- parameters \f${\tt sdn}\f$ (section @ref dataTables) can be used. Note
+ parameters \f${\tt sdn}\f$ (@ref dataTables) can be used. Note
  that all GCM submission jobs that are submitted
  after the installation of the modified version of \f${\tt gcmparm}\f$
  need at least to include a statement such as sdn="		0". The scripts
@@ -316,7 +322,7 @@ so that \f$n_{i}=0\f$ outside each section \f$i\f$ with the size range
  <tr><td> \f${\tt MOLW}\f$ </td><td> Molecular weight (\f$\rm kg/mol\f$) </td></tr>
  <tr><td> \f${\tt NAME}\f$ </td><td> Name of the aerosol species </td></tr>
  <tr><td> \f${\tt NUIO}\f$ </td><td> Number of ions from dissociation of the species (=0 for insoluble species) </td></tr>
- <tr><td> \f${\tt PSIM}\f$ </td><td> Reference value of the basic PLA width parameter \f$\psi_{i,m}\f$ [von Salzen, 2006 \cite vonSalzen2006; Eq.~(8)] </td></tr>
+ <tr><td> \f${\tt PSIM}\f$ </td><td> Reference value of the basic PLA width parameter \f$\psi_{i,m}\f$ [von Salzen, 2006 \cite vonSalzen2006; Eq.(8)] </td></tr>
  <tr><td> \f${\tt RADB}\f$ </td><td> Radius (dry) of the smallest particle of the distribution (m) </td></tr>
 </table>
 \n 
@@ -597,7 +603,7 @@ Aerosol number concentration
  parameter for each section (parameter \f${\tt PSIM}\f$), i.e. \f$\psi_{i,m}
  = 2.50\f$. However, the specified values may differ from any of the
  values for the PLA section width parameter \f$\psi_{i}\f$ in the PLA data
- table [von Salzen, 2006 \cite vonSalzen2006; Eq.~(8)]. The PLA data tables contain
+ table [von Salzen, 2006 \cite vonSalzen2006; Eq.(8)]. The PLA data tables contain
  discrete values for the PLA section width parameter. In the above example, the range of the
  tabulated values that will be used is from \f$\psi_{i} =2.50\f$ to
  \f$\psi_{i} =200.00\f$. It may be possible to select a different range
@@ -618,18 +624,22 @@ Aerosol number concentration
  Generally, the number of tracers for externally mixed aerosol
  components, \f$N_{t,ext}\f$ can be calculated from the number of sections
  for the aerosol component:
-\f{equation}{
+
+\f{equation*}{
  N_{t,ext} = 2 * {\tt ISEC}
- \f}
+\f}
+
  owing to the fact that aerosol number and mass concentrations need to
  be provided for each individual section.
 \n\n 
  For externally mixed aerosol components, the number of tracers, \f$N_{t,int}\f$, can
  be calculated from
-\f{equation}{ 
+
+\f{equation*}{ 
  N_{t,int} = {\tt ISEC} + \sum_{k=1}^{K_{int}} \left( {\tt ISCE}_{k} -
  {\tt ISCB}_{k} + 1 \right)
- \f}
+\f}
+
  where \f$K_{int}\f$ is the number of internally mixed aerosol components
  (= 2 in the above example), \f${\tt ISCE}_{k}\f$ the index of the last
  section for the aerosol component \f$k\f$ (= \f${\tt ISEC}\f$, if not explicitly
@@ -757,19 +767,19 @@ According to this list of tracer names, a total of 20 tracers (\f${\tt it16}\f$
 </tr>
 <tr class="even">
 <td style="text-align: right;"><code>-6 </code></td>
-<td style="text-align: left;">Insufficient number of tabulated results in the PLA data table for PLA variable \f$\psi_{i}\f$ for \f$\psi_{i} &gt; 0\) for externally mixed aerosol components. Check PLA data table format.</td>
+<td style="text-align: left;">Insufficient number of tabulated results in the PLA data table for PLA variable \f$\psi_{i}\f$ for \f$\psi_{i} &gt; 0\f$ for externally mixed aerosol components. Check PLA data table format.</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;"><code>-7 </code></td>
-<td style="text-align: left;">Insufficient number of tabulated results in the PLA data table for PLA variable \f$\psi_{i}\f$ for \f$\psi_{i} &lt; 0\) for externally mixed aerosol components. Check PLA data table format.</td>
+<td style="text-align: left;">Insufficient number of tabulated results in the PLA data table for PLA variable \f$\psi_{i}\f$ for \f$\psi_{i} &lt; 0\f$ for externally mixed aerosol components. Check PLA data table format.</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;"><code>-8 </code></td>
-<td style="text-align: left;">Insufficient number of tabulated results in the PLA data table for PLA variable \f$\psi_{i}\f$ for \f$\psi_{i} &gt; 0\) for internally mixed aerosol components. Check PLA data table format.</td>
+<td style="text-align: left;">Insufficient number of tabulated results in the PLA data table for PLA variable \f$\psi_{i}\f$ for \f$\psi_{i} &gt; 0\f$ for internally mixed aerosol components. Check PLA data table format.</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;"><code>-9 </code></td>
-<td style="text-align: left;">Insufficient number of tabulated results in the PLA data table for PLA variable \f$\psi_{i}\f$ for \f$\psi_{i} &lt; 0\) for internally mixed aerosol components. Check PLA data table format.</td>
+<td style="text-align: left;">Insufficient number of tabulated results in the PLA data table for PLA variable \f$\psi_{i}\f$ for \f$\psi_{i} &lt; 0\f$ for internally mixed aerosol components. Check PLA data table format.</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;"><code>-10 </code></td>
@@ -839,7 +849,7 @@ sdparam}\f$. Remove redundant aerosol tracers in the GCM submission job to incre
 \n 
  The following is a list of critical problems that may occur in the
  main PLA initialization subroutine \f${\tt SDREAD}\f$, including
- suggestions for solutions:\\
+ suggestions for solutions:
 \n 
 <table>
 <tr class="header">
@@ -1094,11 +1104,11 @@ sdparam}\f$. Check if this file is available.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>PIMAS </code></td>
-<td style="text-align: left;">Aerosol (dry) mass concentration for internally mixed aerosol (Eq. 5)</td>
+<td style="text-align: left;">Aerosol (dry) mass concentration for internally mixed aerosol (Eq. \f$\ref{eq:plamass}\f$)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>PIFRC </code></td>
-<td style="text-align: left;">Aerosol (dry) mass fraction for each aerosol type for internally mixed aerosol (Eq. 4)</td>
+<td style="text-align: left;">Aerosol (dry) mass fraction for each aerosol type for internally mixed aerosol (Eq. \f$\ref{eq:plafrac}\f$)</td>
 </tr>
 </table>
 \n 
@@ -1137,27 +1147,27 @@ sdparam}\f$. Check if this file is available.</td>
 <table>
 <tr class="odd">
 <td style="text-align: left;"><code>PEN0 </code></td>
-<td style="text-align: left;">First PLA parameter (\f$n_{0,i}\f$ in Eq. 2) for externally mixed aerosol</td>
+<td style="text-align: left;">First PLA parameter (\f$n_{0,i}\f$ in Eq. \f$\ref{eq:pla2}\f$) for externally mixed aerosol</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>PEPHI0 </code></td>
-<td style="text-align: left;">Third PLA parameter (\f$\varphi_{0,i}\f$ in Eq. 2) for externally mixed aerosol</td>
+<td style="text-align: left;">Third PLA parameter (\f$\varphi_{0,i}\f$ in Eq. \f$\ref{eq:pla2}\f$) for externally mixed aerosol</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>PEPSI </code></td>
-<td style="text-align: left;">Second PLA parameter (\f$\psi_{i}\f$ in Eq. 2) for externally mixed aerosol</td>
+<td style="text-align: left;">Second PLA parameter (\f$\psi_{i}\f$ in Eq. \f$\ref{eq:pla2}\f$) for externally mixed aerosol</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>PIN0 </code></td>
-<td style="text-align: left;">First PLA parameter (\f$n_{0,i}\f$ in Eq. 2) for internally mixed aerosol</td>
+<td style="text-align: left;">First PLA parameter (\f$n_{0,i}\f$ in Eq. \f$\ref{eq:pla2}\f$) for internally mixed aerosol</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>PIPHI0 </code></td>
-<td style="text-align: left;">Third PLA parameter (\f$\varphi_{0,i}\f$ in Eq. 2) for internally mixed aerosol</td>
+<td style="text-align: left;">Third PLA parameter (\f$\varphi_{0,i}\f$ in Eq. \f$\ref{eq:pla2}\f$) for internally mixed aerosol</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>PIPSI </code></td>
-<td style="text-align: left;">Second PLA parameter (\f$\psi_{i}\f$ in Eq. 2) for internally mixed aerosol</td>
+<td style="text-align: left;">Second PLA parameter (\f$\psi_{i}\f$ in Eq. \f$\ref{eq:pla2}\f$) for internally mixed aerosol</td>
 </tr>
 </table>
 \n 
@@ -1173,11 +1183,11 @@ sdparam}\f$. Check if this file is available.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>PEDPHI0 </code></td>
-<td style="text-align: left;"><code>= PEDPHIS</code> (section 4.3)</td>
+<td style="text-align: left;"><code>= PEDPHIS</code> (@ref constantArrays)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>PEPHIS0 </code></td>
-<td style="text-align: left;"><code>= PEPHISS</code> (section 4.3)</td>
+<td style="text-align: left;"><code>= PEPHISS</code> (@ref constantArrays)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>PEWETRB </code></td>
@@ -1193,11 +1203,11 @@ sdparam}\f$. Check if this file is available.</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>PIDPHI0 </code></td>
-<td style="text-align: left;"><code>= PIDPHIS</code> (section 4.3)</td>
+<td style="text-align: left;"><code>= PIDPHIS</code> (@ref constantArrays)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>PIPHIS0 </code></td>
-<td style="text-align: left;"><code>= PIPHISS</code> (section 4.3)</td>
+<td style="text-align: left;"><code>= PIPHISS</code> (@ref constantArrays)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>PIWETRB </code></td>
@@ -1216,7 +1226,7 @@ sdparam}\f$. Check if this file is available.</td>
  concentrations and to PLA parameters it is often necessary
  that these parameters and any of the additionally used parameters
  (e.g. particle densities) are consistent with each other. Use the tools that
- are described in section 4.5, if necessary.
+ are described in @ref subroutinesAndFunctions, if necessary.
 \n\n 
 
 
@@ -1298,7 +1308,7 @@ sdparam}\f$. Check if this file is available.</td>
  The arrays in the table above a 1-dimensional arrays which
  have the size \f${\tt ISAEXT}\f$, resp. \f${\tt ISAINT}\f$. The indices
  of these arrays correspond to the aerosol indices that were introduced
- in section 4.2.
+ in @ref arraysOnModelGrid.
 \n\n 
  In addition, indices are provided for specific types of
  aerosol. These arrays are useful for parameterizations that calculate
@@ -1668,7 +1678,7 @@ sdparam}\f$. Check if this file is available.</td>
  Structure components \f${\tt PHI}\f$, \f${\tt DRYR}\f$, \f${\tt PSIB}\f$, \f${\tt PHIB}\f$,
  and \f${\tt DPHIB}\f$ have structure sub-components \f${\tt VL}\f$ and \f${\tt VR}\f$.
 \n 
- The following table contains the sub-components for \f${\tt AINTF\%TP}\f$.\\
+ The following table contains the sub-components for \f${\tt AINTF\%TP}\f$.
 \n 
 <table>
 <tr class="odd">
@@ -1702,7 +1712,7 @@ sdparam}\f$. Check if this file is available.</td>
 </table>
 \n 
  In addition to \f${\tt TP}\f$, \f${\tt AINTF}\f$ also has the following
- structure sub-components:\\
+ structure sub-components:
 \n 
 <table>
 <tr class="odd">
