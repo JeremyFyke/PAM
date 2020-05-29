@@ -13,6 +13,7 @@
     - @ref constantArrays
     - @ref otherParams
     - @ref subroutinesAndFunctions
+5. @ref callGraph
 
 # Introduction {#codeIntro}
 
@@ -1966,4 +1967,9 @@ sdparam}\f$. Check if this file is available.</td>
 \n 
  Subroutines related to diagnosis of results, cloud microphyiscal
  parameterizations, and radiative calculations are not included in this document.
-\n
+\n\n
+
+
+# PAM Call Graph {#callGraph}
+
+\image html main_pam.gv-1.png 
