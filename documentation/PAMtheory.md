@@ -19,7 +19,7 @@
  for the dimensionless size parameter \f$\varphi \equiv \ln (
  R_{p}/R_{0})\f$.
 \n 
- The following set of functions in Eq. (1) is proposed:
+ The following set of functions in Eq. (\f$\ref{eq:pla1}\f$) is proposed:
 \n
 
 \f{equation}{
@@ -52,7 +52,7 @@
  approximation (PLA) of the aerosol number distribution.
 \n 
  As will be demonstrated in the following sections,
- Eqs. (\f$\ref{eq:pla1}\f$) and (\f$\ref{eq:pla1}\f$) can be
+ Eqs. (\f$\ref{eq:pla1}\f$) and (\f$\ref{eq:pla2}\f$) can be
  directly used for the approximation of observed size distributions and
  development of parameterizations in models.
 \n 
@@ -216,17 +216,17 @@ and section size \f$\Delta \varphi_{\star} \equiv \varphi_{i+1/2} - \varphi_{i-1
  parameter \f$\varphi_{0,i}\f$.
 \n
  An example for \f$\Delta \varphi_{i}\f$ from the solution of
- Eq. (\f$\ref{eq:plamain}\f$) is shown in Fig.1 for a section size
+ Eq. (\f$\ref{eq:plamain}\f$) is shown in Fig.\ref I for a section size
  \f$\Delta \varphi_{\star} = \frac{1}{3}[\ln (1.75) - \ln (0.05)]\f$
 
-
-\image html Fig1.png "Fig. 1. ∆φi [Eq. (3)] according to Eq. (7). No solution exists in the shaded area. " width=500px
+\anchor I
+\image html Fig1.png "Fig.I ∆φi [Eq. (3)] according to Eq. (7). No solution exists in the shaded area. " width=500px
 
  Note that Eq. (\f$\ref{eq:plamain}\f$) does not have any solution for
  \f$\Delta \varphi_{i}\f$ within a certain range of values of \f$\psi_{i}\f$
  and \f$r_{i}\f$. Therefore, \f$\psi_{i}\f$ is selected such that \f$\psi_{i}\f$
  is equal to an arbitrarily prescribed value \f$\psi_{m,i}\f$ inside the region for
- which a solution of Eq. (7) exists. Outside that
+ which a solution of Eq. (\f$\ref{eq:plamain}\f$) exists. Outside that
  region, a different value than that is selected in order to
  ensure that a solution exists. In that case, \f$\psi_{i}\f$ should be as
  close as possible to \f$\psi_{m,i}\f$. Therefore,
@@ -242,8 +242,8 @@ and section size \f$\Delta \varphi_{\star} \equiv \varphi_{i+1/2} - \varphi_{i-1
 
 \n
  where \f$\psi_{l}\f$ represents a threshold for which a solution of
- Eq. (7) can be found (i.e. as indicated by the green
- line in Fig. 1. This algorithm can be applied to
+ Eq. (\f$\ref{eq:plamain}\f$) can be found (i.e. as indicated by the green
+ line in Fig.\ref I This algorithm can be applied to
  \f$0 \leq r_{i} \leq 1\f$ and \f$-\infty \leq \psi_{m,i} \leq \infty\f$ for
 
 \f{equation*}{
@@ -262,13 +262,13 @@ and section size \f$\Delta \varphi_{\star} \equiv \varphi_{i+1/2} - \varphi_{i-1
  Although not necessary, it is convenient to assume that all sections have the
  same size so that only one look-up table is required.
 \n 
- The algorithm described above is summarized in Fig. 2. It
+ The algorithm described above is summarized in Fig.\ref II  It
  provides the fitting parameters for each section in
  Eq. (\f$\ref{eq:pla2}\f$) for given values of the number and mass
  concentrations in the same section.
  
-
-\image html Fig2.png "Fig. 2. Summary of the algorithm to determine the fitting parameters in Summary of the algorithm to determine the fitting parameters in Eq.~2. In applications of the algorithm in models, the steps in the box at the top should be part of the pre-processing stage in the model. The inputs for the other steps may change at each time step in the model and will generally have to be repeated once size distributions are updated in the model." width=400px
+\anchor II
+\image html Fig2.png "Fig.II  Summary of the algorithm to determine the fitting parameters in Summary of the algorithm to determine the fitting parameters in Eq.(2). In applications of the algorithm in models, the steps in the box at the top should be part of the pre-processing stage in the model. The inputs for the other steps may change at each time step in the model and will generally have to be repeated once size distributions are updated in the model." width=400px
 
 \n 
  While the accuracy of the approximation of a size distribution in
@@ -281,7 +281,7 @@ and section size \f$\Delta \varphi_{\star} \equiv \varphi_{i+1/2} - \varphi_{i-1
 \n 
  The accuracy of the transformations from \f$N_{i}\f$ and \f$M_{i}\f$ to
  log-normal size distributions according to the algorithm
- (Fig. 2) and vice versa [Eqs. (\f$\ref{eq:plani}\f$) and
+ (Fig.\ref II ) and vice versa [Eqs. (\f$\ref{eq:plani}\f$) and
  (\f$\ref{eq:plami}\f$)] depends on the accuracy of the tabulated
  data for \f$\Delta \varphi_{i}\f$. However, for typical applications,
  (e.g. in the examples presented in the following sections) sufficient
@@ -313,7 +313,7 @@ and section size \f$\Delta \varphi_{\star} \equiv \varphi_{i+1/2} - \varphi_{i-1
  For applications of the PLA method in numerical models it is useful to
  consider the computational costs that are potentially associated with
  the method. In a model, the calculations of \f$r_{i}\f$ and \f$n_{0,i}\f$
- in Fig. 2 would likely be the most expensive steps
+ in Fig.\ref II would likely be the most expensive steps
  because of the need to evaluate the functions \f$\ln (x)\f$ and \f$\text{erf} (x)\f$
  [respectively \f$\text{erfi} (x)\f$] for each section according to Eqs. (\f$\ref{eq:ri}\f$) and
  (\f$\ref{eq:plani}\f$). In comparison, the costs associated with the table look-up are
