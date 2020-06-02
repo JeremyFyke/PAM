@@ -58,6 +58,7 @@
       USE SDPARM
       USE SDCODE
       USE FPDEF
+      USE SPLINE
 !
       IMPLICIT NONE
 !
@@ -85,6 +86,12 @@
       REAL :: R0P,ACNST,DRATB,RAT0,DRATX,WEIGF,PHILX,RMOM,PHIRX,ATERM2,FRCM,FRCN
       REAL(R8) :: RMOM3,TRM1,TRM2,SQRTPSI,DPHI,ARG4(4),AERF(4),ADERF(4),ATERM1,ADFUN,AFUN,NRINC
       REAL(R8) :: PID = 3.141592653589793238_R8, SQRTPID = 1.7724538509055160273_8, NREPS = 1.D-8
+!      
+      REAL, DIMENSION(ILGA,LEVA,ISEC) :: PHI0b
+      REAL :: TT
+      TYPE(SPLFIT) :: SPLPHIB
+      ALLOCATE(SPLPHIB%T(944))
+      ALLOCATE(SPLPHIB%C(944))
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE WORK ARRAYS.
@@ -116,6 +123,15 @@
       PHI0=YNA
       R0P=R0**3
       ACNST=YCNST*R0P*YSCAL
+      OPEN(15,FILE='SPLINE_FITS',STATUS='OLD')
+      read (15, *)
+      read (15, *)
+      read (15, *) SPLPHIB%T
+      read (15, *)
+      read (15, *) SPLPHIB%C
+      read (15, *)
+      read (15, *) SPLPHIB%K
+      close(15)
 !
 !     * COPY PARAMETERS SPECIFIC TO INTERNALLY RESP. EXTERNALLY
 !     * MIXED TYPES OF AEROSOL FROM PERMANENT TO TEMPORARY MEMORY.
@@ -183,11 +199,30 @@
 !             * LINEAR INTERPOLATION AND TO SET PSI-PARAMETER.
 !
               PSI(IL,L,IS)=PTRANS(IS)%PSIB(IR)%VL
-              DRATX=RAT0-REAL(IR-1)*DRATB
-              WEIGF=1.-DRATX/DRATB
-              PHILX = PTRANS(IS)%PHIB(IR)%VL + DRATX*PTRANS(IS)%DPHIB(IR)%VL
-              PHIRX = PTRANS(IS)%PHIB(IR)%VR - (DRATB-DRATX)*PTRANS(IS)%DPHIB(IR)%VR
-              PHI0(IL,L,IS)=PHISS(IS)+WEIGF*PHILX+(1.-WEIGF)*PHIRX
+              IF (PSI(IL,L,IS) /= 1.8) THEN
+                print*, PSI(IL,L,IS), 'nooooooooooooooooooooooooooo'
+              ENDIF
+              IF (PSI(IL,L,IS) == 1.8 .AND. DPHIS(IS) == 2.79999995 .AND. KPT == .TRUE.) THEN
+                CALL SPLEV(SPLPHIB%T, SIZE(SPLPHIB%T), SPLPHIB%C, SPLPHIB%K, RAT0, PHI0(IL,L,IS))
+              ELSE
+               DRATX=RAT0-REAL(IR-1)*DRATB
+               WEIGF=1.-DRATX/DRATB
+               PHILX = PTRANS(IS)%PHIB(IR)%VL + DRATX*PTRANS(IS)%DPHIB(IR)%VL
+               PHIRX = PTRANS(IS)%PHIB(IR)%VR - (DRATB-DRATX)*PTRANS(IS)%DPHIB(IR)%VR
+               PHI0(IL,L,IS)=PHISS(IS)+WEIGF*PHILX+(1.-WEIGF)*PHIRX
+              ENDIF
+              IF (KPT == .FALSE.) THEN
+                DO TT=0.01, 1.0, 0.01
+                  RAT0 = TT
+                  IR=MIN(NINT(RAT0*IDRB+0.5),IDRB)
+                  DRATX=RAT0-REAL(IR-1)*DRATB
+                  WEIGF=1.-DRATX/DRATB
+                  PHILX = PTRANS(IS)%PHIB(IR)%VL + DRATX*PTRANS(IS)%DPHIB(IR)%VL
+                  PHIRX = PTRANS(IS)%PHIB(IR)%VR - (DRATB-DRATX)*PTRANS(IS)%DPHIB(IR)%VR
+                  PHI0b(IL,L,IS)=PHISS(IS)+WEIGF*PHILX+(1.-WEIGF)*PHIRX
+                  print*, PSI(IL,L,IS), DPHIS(IS), RAT0, PHI0b(IL,L,IS),'@@@@@@@@@@@@@@@@@@'
+                ENDDO
+              ENDIF
             ELSE
 !
 !             * SIZE DISTRIBUTION IS A DELTA-FUNCTION
@@ -199,6 +234,7 @@
         ENDDO
         ENDDO
       ENDDO
+!      print*, PHI0, '%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%'
 !
 !-----------------------------------------------------------------------
 !     * DEALLOCATE WORK ARRAYS.
