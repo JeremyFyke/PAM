@@ -324,3 +324,7 @@ and section size \f$\Delta \varphi_{\star} \equiv \varphi_{i+1/2} - \varphi_{i-1
  typically be associated with parameterizations of bulk aerosol processes in
  atmospheric models.
 \n
+
+---
+
+This material is adapted from "von Salzen, K.: Piecewise log-normal approximation of size distributions for aerosol modelling, Atmos. Chem. Phys., 6, 1351–1372, https://doi.org/10.5194/acp-6-1351-2006, 2006." \cite vonSalzen2006

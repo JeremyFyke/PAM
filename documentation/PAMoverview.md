@@ -1,4 +1,5 @@
 # Overview of the PLA Aerosol Model (PAM)  {#PAMoverview}
+
 \n 
  Models such as atmospheric general circulation models (AGCMs) and air quality
  models often lack the ability to predict aerosol size
@@ -8,10 +9,10 @@
  are commonly based on highly idealized size distributions, for example, with
  constant size parameters. However, aerosol size distributions are
  considerably variable over a wide range of spatial and temporal scales
- in the atmosphere \citep{Gilliani95,vonSalzen00,Birmili01}. Unaccounted for
+ in the atmosphere \cite Gillani1995 \cite vonSalzen2005 \cite Birmili2001. Unaccounted for
  variability in size distributions is a primary source of uncertainty
  in studies of aerosol effects on clouds and climate
- \citep{Feingold03}.
+ \cite Feingold2006.
 \n 
  Consequently, accurate and computationally efficient numerical methods
  are required for the representation of aerosol size distributions
@@ -32,20 +33,20 @@
  with particle radius \f$R_{p}\f$, mode mean particle radius \f$R_{g}\f$,
  total number of particles per unit
  volume (or mass) \f$N\f$, and geometric standard deviation \f$\sigma\f$
- \cite Whitby78,Seinfeld98,Remer99. \f$R_{0}\f$ is
- an arbitrary reference radius (e.g. 1~\f$\mu\f$) that is required for a
+ \cite Whitby1978 \cite Seinfeld1998 \cite Remer1999. \f$R_{0}\f$ is
+ an arbitrary reference radius (e.g. 1~\f$\mu\f$m) that is required for a
  dimensionally correct formulation.
 \n\n
  The so-called modal approach in aerosol modelling is based on the idea
  that aerosol size distributions can be approximated using
  statistical moments with idealized properties
- \citep{Whitby81,Binkowski95,Whitby97,Wilck97,Ackermann98,Harrington98,Wilson01}.
+ \cite Whitby1981 \cite Binkowski1995 \cite Whitby1997 \cite Wilck1997 \cite Ackermann1998 \cite Harrington1998 \cite Wilson2001.
  Typically, a number of overlapping log-normally distributed modes
  (e.g. for nucleation, accumulation and coarse mode) are assumed to
  account for different types of aerosols and processes in the
  atmosphere. An important variant of the modal
  approach is the quadrature method of moments, QMOM
- \citep{McGraw97,Wright01,Yu03}, which is not necessarily constrained to
+ \cite McGraw1997 \cite Wright2001 \cite Yu2003, which is not necessarily constrained to
  log-normally distributed modes.
 \n\n 
  In practice, the log-normal distribution often yields good approximations of size
@@ -146,4 +147,9 @@
  development of a hybrid method with considerably improved performance.
 \n\n 
  The mathematical framework of PAM is described in @ref PAMtheory.
+
+---
+
+This material is adapted from "von Salzen, K.: Piecewise log-normal approximation of size distributions for aerosol modelling, Atmos. Chem. Phys., 6, 1351–1372, https://doi.org/10.5194/acp-6-1351-2006, 2006." \cite vonSalzen2006
+
 
