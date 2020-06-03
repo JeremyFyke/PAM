@@ -89,9 +89,7 @@
 !      
       REAL, DIMENSION(ILGA,LEVA,ISEC) :: PHI0b
       REAL :: TT
-      TYPE(SPLFIT) :: SPLPHIB
-      ALLOCATE(SPLPHIB%T(944))
-      ALLOCATE(SPLPHIB%C(944))
+      
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE WORK ARRAYS.
@@ -123,15 +121,6 @@
       PHI0=YNA
       R0P=R0**3
       ACNST=YCNST*R0P*YSCAL
-      OPEN(15,FILE='SPLINE_FITS',STATUS='OLD')
-      read (15, *)
-      read (15, *)
-      read (15, *) SPLPHIB%T
-      read (15, *)
-      read (15, *) SPLPHIB%C
-      read (15, *)
-      read (15, *) SPLPHIB%K
-      close(15)
 !
 !     * COPY PARAMETERS SPECIFIC TO INTERNALLY RESP. EXTERNALLY
 !     * MIXED TYPES OF AEROSOL FROM PERMANENT TO TEMPORARY MEMORY.
@@ -202,27 +191,34 @@
               IF (PSI(IL,L,IS) /= 1.8) THEN
                 print*, PSI(IL,L,IS), 'nooooooooooooooooooooooooooo'
               ENDIF
-              IF (PSI(IL,L,IS) == 1.8 .AND. DPHIS(IS) == 2.79999995 .AND. KPT == .TRUE.) THEN
-                CALL SPLEV(SPLPHIB%T, SIZE(SPLPHIB%T), SPLPHIB%C, SPLPHIB%K, RAT0, PHI0(IL,L,IS))
-              ELSE
-               DRATX=RAT0-REAL(IR-1)*DRATB
-               WEIGF=1.-DRATX/DRATB
-               PHILX = PTRANS(IS)%PHIB(IR)%VL + DRATX*PTRANS(IS)%DPHIB(IR)%VL
-               PHIRX = PTRANS(IS)%PHIB(IR)%VR - (DRATB-DRATX)*PTRANS(IS)%DPHIB(IR)%VR
-               PHI0(IL,L,IS)=PHISS(IS)+WEIGF*PHILX+(1.-WEIGF)*PHIRX
+              IF (ANY([1,2,3,4] == IS) .AND. KPT == .TRUE. .AND. PSI(IL,L,IS) == 1.8) THEN
+                CALL SPLEV(SPLPH28%T, SIZE(SPLPH28%T), SPLPH28%C, SPLPH28%K, RAT0, PHI0(IL,L,IS))
+              ELSE IF (ANY([5,6] == IS) .AND. KPT == .TRUE. .AND. PSI(IL,L,IS) == 1.8) THEN
+                CALL SPLEV(SPLPH49%T, SIZE(SPLPH49%T), SPLPH49%C, SPLPH49%K, RAT0, PHI0(IL,L,IS))
+              ELSE IF (ANY([1,2,3] == IS) .AND. KPT == .FALSE. .AND. PSI(IL,L,IS) == 1.8) THEN
+                CALL SPLEV(SPLPH16%T, SIZE(SPLPH16%T), SPLPH16%C, SPLPH16%K, RAT0, PHI0(IL,L,IS))
+!
+!               DRATX=RAT0-REAL(IR-1)*DRATB
+!               WEIGF=1.-DRATX/DRATB
+!               PHILX = PTRANS(IS)%PHIB(IR)%VL + DRATX*PTRANS(IS)%DPHIB(IR)%VL
+!               PHIRX = PTRANS(IS)%PHIB(IR)%VR - (DRATB-DRATX)*PTRANS(IS)%DPHIB(IR)%VR
+!               PHI0(IL,L,IS)=PHISS(IS)+WEIGF*PHILX+(1.-WEIGF)*PHIRX
               ENDIF
-              IF (KPT == .FALSE.) THEN
-                DO TT=0.01, 1.0, 0.01
-                  RAT0 = TT
-                  IR=MIN(NINT(RAT0*IDRB+0.5),IDRB)
-                  DRATX=RAT0-REAL(IR-1)*DRATB
-                  WEIGF=1.-DRATX/DRATB
-                  PHILX = PTRANS(IS)%PHIB(IR)%VL + DRATX*PTRANS(IS)%DPHIB(IR)%VL
-                  PHIRX = PTRANS(IS)%PHIB(IR)%VR - (DRATB-DRATX)*PTRANS(IS)%DPHIB(IR)%VR
-                  PHI0b(IL,L,IS)=PHISS(IS)+WEIGF*PHILX+(1.-WEIGF)*PHIRX
-                  print*, PSI(IL,L,IS), DPHIS(IS), RAT0, PHI0b(IL,L,IS),'@@@@@@@@@@@@@@@@@@'
-                ENDDO
-              ENDIF
+!              IF (KPT == .TRUE. .AND. DPHIS(IS) == 2.79999995) THEN
+!                print*, 'wowowowowowowowowwo'
+!                DO TT=0.01, 1.0, 0.01
+!                  RAT0 = TT
+!                  IR=MIN(NINT(RAT0*IDRB+0.5),IDRB)
+!                  DRATX=RAT0-REAL(IR-1)*DRATB
+!                  WEIGF=1.-DRATX/DRATB
+!                  PHILX = PTRANS(IS)%PHIB(IR)%VL + DRATX*PTRANS(IS)%DPHIB(IR)%VL
+!                  PHIRX = PTRANS(IS)%PHIB(IR)%VR - (DRATB-DRATX)*PTRANS(IS)%DPHIB(IR)%VR
+!                  PHI0b(IL,L,IS)=PHISS(IS)+WEIGF*PHILX+(1.-WEIGF)*PHIRX
+!                  print '(F6.4,",",F6.4,",",F10.6,",",F10.6,",",F10.6,",",F10.6)', &
+!                          RAT0,PSI(IL,L,IS),PHISS(IS),DPHIS(IS),PHI0b(IL,L,IS),PHI0b(IL,L,IS)
+!                ENDDO
+!                print*, 'done--------------------------'
+!              ENDIF
             ELSE
 !
 !             * SIZE DISTRIBUTION IS A DELTA-FUNCTION

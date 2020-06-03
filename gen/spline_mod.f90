@@ -5,15 +5,65 @@
 !
       IMPLICIT NONE
 !
-!
       TYPE SPLFIT
         CHARACTER(LEN=7) :: FITPARAM
         REAL, ALLOCATABLE, DIMENSION(:) :: T
         REAL, ALLOCATABLE, DIMENSION(:) :: C 
         INTEGER :: K
       END TYPE SPLFIT
-! 
+!
+      TYPE(SPLFIT) :: SPLPH28
+      TYPE(SPLFIT) :: SPLPH49
+      TYPE(SPLFIT) :: SPLPH16
+!
       CONTAINS
+!
+      SUBROUTINE READFITS(SPLFIT1, SPLFIT2, SPLFIT3)
+!
+       IMPLICIT NONE
+       TYPE(SPLFIT) :: SPLFIT1
+       TYPE(SPLFIT) :: SPLFIT2
+       TYPE(SPLFIT) :: SPLFIT3
+       ALLOCATE(SPLFIT1%T(944))
+       ALLOCATE(SPLFIT1%C(944))
+       ALLOCATE(SPLFIT2%T(968))
+       ALLOCATE(SPLFIT2%C(968)) 
+       ALLOCATE(SPLFIT3%T(103))
+       ALLOCATE(SPLFIT3%C(103)) 
+!
+!
+       OPEN(18,FILE='SPLINE_FITS_DPHI28',STATUS='OLD')
+       read (18, *)
+       read (18, *)
+       read (18, *) SPLFIT1%T
+       read (18, *)
+       read (18, *) SPLFIT1%C
+       read (18, *)
+       read (18, *) SPLFIT1%K
+       CLOSE(18)
+!
+       OPEN(16,FILE='SPLINE_FITS_DPHI49',STATUS='OLD')
+       read (16, *)
+       read (16, *)
+       read (16, *) SPLFIT2%T
+       read (16, *)
+       read (16, *) SPLFIT2%C
+       read (16, *)
+       read (16, *) SPLFIT2%K
+       CLOSE(16)
+!
+       OPEN(17,FILE='SPLINE_FITS_DPHI16',STATUS='OLD')
+       read (17, *)
+       read (17, *)
+       read (17, *) SPLFIT3%T
+       read (17, *)
+       read (17, *) SPLFIT3%C
+       read (17, *)
+       read (17, *) SPLFIT3%K
+       CLOSE(17)
+!     
+      END SUBROUTINE READFITS
+!
 !
       SUBROUTINE SPLEV(t,n,c,k,x,y)
 !   
