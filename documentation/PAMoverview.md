@@ -136,14 +136,13 @@
  been proposed to allow distinct modes to merge into a single mode, for
  example \citep[e.g.][]{Harrington98,Whitby02}.
 \n\n 
- %Similar to the modal- and single-moment bin approaches, the mathematical
- %representation of aerosol size distributions in PAM
- %is based on a compromise between the need for accuracy and flexibility
- %of the approach on one hand and numerical efficiency on the other hand.
- It is argued here that certain advantages offered by the
- modal approach (e.g. observed aerosols are often nearly log-normally
- distributed in parts of the size spectrum) and the single-moment bin approach
- (e.g. flexibility and simplicity) can be exploited for the
+ Similar to the modal- and single-moment bin approaches, the mathematical
+ representation of aerosol size distributions in PAM
+ is based on a compromise between the need for accuracy and flexibility
+ of the approach on one hand and numerical efficiency on the other hand.
+ Certain advantages offered by the  modal approach (e.g. observed aerosols are
+ often nearly log-normally distributed in parts of the size spectrum) and the 
+ single-moment bin approach (e.g. flexibility and simplicity) can be exploited for the
  development of a hybrid method with considerably improved performance.
 \n\n 
  The mathematical framework of PAM is described in @ref PAMtheory.
