@@ -156,8 +156,10 @@
                                                 ST14,ST15,ST16,ST17
       REAL, INTENT(IN), DIMENSION(ILGA)      :: ATAUS,ZFSA,PFSA
       INTEGER, INTENT(IN), DIMENSION(ILGA)   :: PBLTS
+#if defined (GM_PAM)
       integer(kind=4), intent(in)    :: busvol_size
       real(kind=4)   , intent(inout) :: busvol  (busvol_size)
+#endif
 !
 !     * PAM OUTPUT VARIABLES.
 !
