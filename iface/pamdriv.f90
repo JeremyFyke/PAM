@@ -42,9 +42,9 @@
                          VCCNROW,VCNEROW,DMACROW,DMCOROW,DNACROW, &
                          DNCOROW,DUWDROW,DUSTROW,DUTHROW,FALLROW, &
                          FA10ROW,FA2ROW ,FA1ROW ,USMKROW,DEFAROW, &
-                         DEFCROW,SICN_CRT,SAVERAD,ISVDUST,LEVA,MYNODE, &
+                         DEFCROW,SICN_CRT,SAVERAD,ISVDUST,LEVA,MYNODE &
 #if defined(GM_PAM)
-                         busper, busvol, busper_size, busvol_size &
+                         ,busper, busvol, busper_size, busvol_size &
 #endif
                          )
 !-----------------------------------------------------------------------
