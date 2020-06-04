@@ -1055,8 +1055,11 @@
                VBCG,VASG,VMDG,VSSG,VASI,VAS1,VAS2,VAS3,HENR,O3FRC, &
                H2O2FRC,VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST, &
                DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT, &
-               SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST, &
-               busvol, busvol_size)
+               SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST &
+#if defined (GM_PAM)
+               busvol, busvol_size
+#endif
+)
 !
 !-----------------------------------------------------------------------
 !     * COPY AEROSOL TRACER FIELDS.
