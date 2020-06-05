@@ -55,9 +55,6 @@
 !-----------------------------------------------------------------------
 !     * READ NAMELISTS.
 !
-!      READ(5,NML=SDBPAR,END=1001)
-!       if (NUPAR>0) READ(NUPAR, NML=SDBPAR, END=1001)
-!       call RPN_COMM_bcast(SDBPAR, SDBPAR, "MPI_REAL", 0, "GRID", istatus)
 ! *** PROPERTIES OF THE AEROSOL ***
 !
 ! PARAMETER DICTIONARY:
@@ -82,6 +79,7 @@
 !
 ! NOTE: SI-UNITS ARE REQUIRED.
 
+#if defined(GM_PAM)
     ! INTERNALLY MIXED AEROSOL
     AINT%ISEC=3
     AINT%RADB=0.008E-06
@@ -144,6 +142,10 @@
     AEXT%TP(4)%DENS=1400.
     AEXT%TP(4)%KAPPA=0.
     AEXT%TP(4)%STICK=0.1
+!
+#else
+     if (NUPAR>0) READ(NUPAR, NML=SDBPAR, END=1001)
+#endif
 !
 !-----------------------------------------------------------------------
 !     * CHECK INPUT FOR EXTERNALLY MIXED AEROSOL.
