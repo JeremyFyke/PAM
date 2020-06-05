@@ -1057,9 +1057,9 @@
                DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT, &
                SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST &
 #if defined (GM_PAM)
-               busvol, busvol_size
+               ,busvol, busvol_size &
 #endif
-)
+               )
 !
 !-----------------------------------------------------------------------
 !     * COPY AEROSOL TRACER FIELDS.
