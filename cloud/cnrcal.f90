@@ -198,6 +198,10 @@
 !             * PARTICLE GROWTH.
 !
               IRT=IRXU(IL)
+              IF ( IRT<1 .OR. IRT>IRSTMAX-1 ) THEN                                              ! AR: to avoid IRT=-1
+                 print '("WARNING: IRT(",i4,") out of range: [1...",i4,"]. IS,L,IL=",3i4)', IRT,IRSTMAX-1,IS,L,IL
+                 IRT = 1
+              END IF
               DTIM=TPS(IL,L,IS,IRT+1)-TPS(IL,L,IS,IRT)
               IF ( ABS(DTIM) > YSMALL ) THEN
                 XPNN=XPS(IL,L,IS,IRT) &
@@ -215,14 +219,12 @@
             ELSE
               IF ( KGR(IL,L,IS) ) THEN
 !
-!               * CONTINUE PARTICLE GROWTH UNDER ASSUMPTION OF VANISHING
-!               * PARTICLE SURFACE SUPERSATURATION.
+!               * CONTINUE PARTICLE GROWTH UNDER ASSUMPTION OF VANISHING PARTICLE SURFACE SUPERSATURATION.
 !
                 XPN(IL,L,IS)=XPS(IL,L,IS,IRST)+DUT(IL)
               ELSE
 !
-!               * PARTICLE GROWTH UNDER ASSUMPTION OF VANISHING PARTICLE
-!               * SURFACE CONCENTRATION.
+!               * PARTICLE GROWTH UNDER ASSUMPTION OF VANISHING PARTICLE SURFACE CONCENTRATION.
 !
                 XPN(IL,L,IS)=XP(IL,L,IS)-DUT(IL)
               ENDIF
