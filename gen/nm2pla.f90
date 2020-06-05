@@ -226,7 +226,7 @@
               ARG4(4)=-SQRTPSI*DPHI
               ARG4(1)=ARG4(3)-TRM1/SQRTPSI
               ARG4(2)=ARG4(4)-TRM1/SQRTPSI
-              AIERF(1:4) = AERF(ARG4(1:4))
+              AIERF(1:4) = ERF(ARG4(1:4))
 !              AERF1 = ERF(ARG1)               !PROC-DEPEND
 !              AERF2 = ERF(ARG2)               !PROC-DEPEND
 !              AERF3 = ERF(ARG3)               !PROC-DEPEND
