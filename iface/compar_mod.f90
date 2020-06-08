@@ -18,13 +18,26 @@
 !
 !     * EXTRA OUTPUT.
 !
-      INTEGER, PARAMETER :: ISDNUM  = 22         
-      INTEGER, PARAMETER :: ISDIAG  = 22   !< Number of diagnostic sections 
-      LOGICAL :: KXTRA1                    !< Switch for PLA extra output, type 1
-      LOGICAL :: KXTRA2                    !< Switch for PLA extra output, type 2
+#if defined(GM_PAM)
+      INTEGER, PARAMETER :: ISDNUM  = 30
+#else
+      INTEGER, PARAMETER :: ISDNUM  = 22
+#endif
+
+#if defined(GM_PAM)
+      INTEGER, PARAMETER :: ISDIAG  = 30
+#else
+      INTEGER, PARAMETER :: ISDIAG  = 22
+#endif
+
+      LOGICAL :: KXTRA1, KXTRA2
 !
 !     * EXTRA OUTPUT FOR MINERAL DUST.
 !
-      INTEGER, PARAMETER :: ISDUST  = 22   !< Extra output for mineral dust
+#if defined(GM_PAM)
+      INTEGER, PARAMETER :: ISDUST  = 96
+#else
+      INTEGER, PARAMETER :: ISDUST  = 22
+#endif
 !
       END MODULE COMPAR

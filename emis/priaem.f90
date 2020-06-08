@@ -55,10 +55,8 @@
 !
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CIMAST
       REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: CIMAF
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CEOCN,CEOCM,CEBCN,CEBCM, &
-                                             CESUN,CESUM
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CIOCN,CIOCM,CIBCN,CIBCM, &
-                                             CISUN,CISUM
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CEOCN,CEOCM,CEBCN,CEBCM,CESUN,CESUM
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CIOCN,CIOCM,CIBCN,CIBCM,CISUN,CISUM
       INTEGER :: IS, IL, L
 !
 !>     Fraction of emissions assigned to internally mixed aerosol mode:
