@@ -1,15 +1,17 @@
+!>    \file
+!>    \brief Diagnosis of aerosol number concentration based on dry size
+!>     distribution and threshold droplet size. The CN concentration is
+!>     calculated as the cumulative droplet concentration for all
+!>     droplets bigger than the threshold size.
+!!
+!!    @author K. von Salzen
+!
+!-----------------------------------------------------------------------
       SUBROUTINE CNDIAG (CNT,CN20,CN50,CN100,CN200,PERADC,PIRADC, &
                          PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
                          PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0, &
                          PEINDS,PEINDE,NCAT,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     DIAGNOSIS OF AEROSOL NUMBER CONCENTRATION BASED ON DRY SIZE
-!     DISTRIBUTION AND THRESHOLD DROPLET SIZE. THE CN CONCENTRATION IS
-!     CALCULATED AS THE CUMULATIVE DROPLET CONCENTRATION FOR ALL
-!     DROPLETS BIGGER THAN THE THRESHOLD SIZE.
-!
 !     HISTORY:
 !     --------
 !     * FEB 26/2015 - K.VONSALZEN   NEW, BASED ON CNCDNCB
@@ -20,29 +22,57 @@
       USE SDCODE
       USE SCPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
-      INTEGER, INTENT(IN) :: ILGA,LEVA,NCAT
-      INTEGER, INTENT(IN), DIMENSION(KEXT) :: PEINDS,PEINDE
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,KEXT,NCAT) :: PERADC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,NCAT) :: PIRADC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                               PEN0,PEPHI0,PEPSI, &
-                                               PEPHIS0,PEDPHI0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                               PIN0,PIPHI0,PIPSI, &
-                                               PIPHIS0,PIDPHI0
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CNT,CN20,CN50,CN100, &
-                                                 CN200
-      INTEGER, ALLOCATABLE, DIMENSION(:,:) :: CIISI
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: NCAT !< Number of diagnosed CN categories
+      INTEGER, INTENT(IN), DIMENSION(KEXT) :: PEINDS !< For externally mixed aerosol, size section range for each individual type
+      INTEGER, INTENT(IN), DIMENSION(KEXT) :: PEINDE !< For externally mixed aerosol, size section range for each individual type
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,KEXT,NCAT) :: PERADC !< Externally mixed aerosol number concentration for dry droplet size thresholds
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,NCAT) :: PIRADC !< Internally mixed aerosol number concentration for dry droplet size thresholds
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
+                                                               !<the size sections for externally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Dry particle radius in the centres of the size
+                                                               !< sections for externally mixed aerosol \f$[m]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
+                                                               !< the size sections for internally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Dry particle radius in the centres of the size
+                                                               !< sections for internally mixed aerosol \f$[m]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CNT !< Total aerosol number concentration
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CN20 !< Aerosol number concentration, particle diameter > 20nm
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CN50 !< Aerosol number concentration, particle diameter > 50nm
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CN100 !< Aerosol number concentration, particle diameter > 100nm
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CN200 !< Aerosol number concentration, particle diameter > 200nm
+!
+!     INTERNAL WORK VARIABLES
+!
+      INTEGER, ALLOCATABLE, DIMENSION(:,:) :: CIISI 
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: CEISI
       REAL, ALLOCATABLE, DIMENSION(:,:) :: CIRCI
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TIDPHIS,TIPHISS, &
-                                             TISDF,TINUM,TIPN0,TIPHI0, &
-                                             TIPSI, &
-                                             CERCI,TEDPHIS,TEPHISS, &
-                                             TESDF,TENUM,TEPN0,TEPHI0, &
-                                             TEPSI
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TIDPHIS
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TIPHISS
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TISDF
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TINUM
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TIPN0
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TIPHI0 
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TIPSI
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CERCI
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TEDPHIS
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TEPHISS
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TESDF
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TENUM
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TEPN0
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TEPHI0
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TEPSI
+      INTEGER :: IL, IS, L, KX, NC, ISX
+      REAL :: APX, DPHIST, PHISRT, PHISST
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE WORK ARRAYS.
