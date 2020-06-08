@@ -306,27 +306,39 @@
         ADIFF=YLARGE
         DO ITT=1,IDA
           ADT=ABS(TA-CTEM(ITT))
-          WHERE ( ADT < ADIFF )
-            IDT=ITT
-            ADIFF=ADT
-          ENDWHERE
+          DO I=1,ILGA
+            DO K=1,LEVA
+              IF (ADT(I,K) < ADIFF(I,K) ) THEN
+                IDT(I,K)=ITT
+                ADIFF(I,K)=ADT(I,K)
+              ENDIF
+            ENDDO
+          ENDDO
         ENDDO
         ADIFF=YLARGE
         DO ITT=1,IDD
           ADT=ABS(PA-CPRE(ITT))
-          WHERE ( ADT < ADIFF )
-            IDP=ITT
-            ADIFF=ADT
-          ENDWHERE
+          DO I=1,ILGA
+            DO K=1,LEVA
+              IF (ADT(I,K) < ADIFF(I,K) ) THEN
+                IDP(I,K)=ITT
+                ADIFF(I,K)=ADT(I,K)
+              ENDIF
+            ENDDO
+          ENDDO
         ENDDO
         DO IS=1,ISFINT
           ADIFF=YLARGE
           DO ITT=1,IDB
             ADT=ABS(FIPHIC(:,:,IS)-CPHI(ITT))
-            WHERE ( ADT < ADIFF )
-              IDR(:,:,IS)=ITT
-              ADIFF=ADT
-            ENDWHERE
+            DO I=1,ILGA
+              DO K=1,LEVA
+                IF (ADT(I,K) < ADIFF(I,K) ) THEN
+                  IDR(I,K,IS)=ITT
+                  ADIFF(I,K)=ADT(I,K)
+                ENDIF
+              ENDDO
+            ENDDO
           ENDDO
         ENDDO
 !
@@ -349,9 +361,13 @@
 !
         FIVOLL=FIVOLW(:,:,1:ISFINT )
         FIVOLR=FIVOLW(:,:,2:ISFINTB)
-        FMOM0=SDINTL0(FIL1,FIL2,      FIVOLL,FIVOLR,ILGA,LEVA,ISFINT)
-        FMOM3=SDINTL (FIL1,FIL2,IMOM3,FIVOLL,FIVOLR,ILGA,LEVA,ISFINT)
-        FMOM6=SDINTL (FIL1,FIL2,IMOM6,FIVOLL,FIVOLR,ILGA,LEVA,ISFINT)
+!       CALCULATE THE INTEGRAL OF FIL1+FIL2*VOL
+        FMOM0=FIL1*(FIVOLR-FIVOLL)+.5_R8*FIL2*(FIVOLR**2-FIVOLL**2)
+!       CALCULATE THE INTEGRAL OF VOL**IMOM*(FIL1+FIL2*VOL)
+        FMOM3=(1._R8/(IMOM3+1))*FIL1*(FIVOLR**(IMOM3+1)-FIVOLL**(IMOM3+1))+ &
+              (1._R8/(IMOM3+2))*FIL2*(FIVOLR**(IMOM3+2)-FIVOLL**(IMOM3+2))
+        FMOM6=(1._R8/(IMOM6+1))*FIL1*(FIVOLR**(IMOM6+1)-FIVOLL**(IMOM6+1))+ &
+              (1._R8/(IMOM6+2))*FIL2*(FIVOLR**(IMOM6+2)-FIVOLL**(IMOM6+2))
 !
 !       * MOMENTS OVER PARTS OF SECTIONS FOR CALCULATION OF MAIN TERMS.
 !
@@ -363,9 +379,12 @@
           VOLLS(:,:,ISS)=MIN(FIVOLA(:,:,ITRI),FIVOLW(:,:,IS+1))
           FIL1S(:,:,ISS)=FIL1(:,:,IS)
           FIL2S(:,:,ISS)=FIL2(:,:,IS)
-          SDTMP=SDINTL0(FIL1S,FIL2S,VOLLS,VOLRS,ILGA,LEVA,ISS)
+!         CALCULATE THE INTEGRAL OF FIL1+FIL2*VOL
+          SDTMP=FIL1S*(VOLRS-VOLLS)+.5_R8*FIL2S*(VOLRS**2-VOLLS**2)
           FMOM0S(:,:,ITRI)=SDTMP(:,:,ISS)
-          SDTMP=SDINTL (FIL1S,FIL2S,IMOM3,VOLLS,VOLRS,ILGA,LEVA,ISS)
+!         CALCULATE THE INTEGRAL OF VOL**IMOM*(FIL1+FIL2*VOL)
+          SDTMP=(1._R8/(IMOM3+1))*FIL1S*(VOLRS**(IMOM3+1)-VOLLS**(IMOM3+1))+ &
+                (1._R8/(IMOM3+2))*FIL2S*(VOLRS**(IMOM3+2)-VOLLS**(IMOM3+2))
           FMOM3S(:,:,ITRI)=SDTMP(:,:,ISS)
         ENDDO
         ENDDO
