@@ -449,7 +449,7 @@
       DO IND=1,1000
         AX=AX+AINCR
         AY=                                                            &!PROC-DEPEND
-           ERF(AX)
+           AERF(AX)
         IF ( ABS(AY-1.) <= EPSILON(AY) .AND. ABS(YTHR1-YNA) <= YTINY &
                                                                 ) THEN
           YTHR1=AX-AINCR

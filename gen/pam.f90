@@ -1,9 +1,10 @@
       SUBROUTINE PAM(TRAC,TRRAT, &
-                     ZHA,ZFA,PHA,PFA,DPA,TA,RVA,QTNA,HMNA,RHA,RHTA,WCTA, &
+                     ZHA,ZFA,PHA,PFA,DPA,TA,RVA,QTNA,HMNA,RHA,RHTA,WCTA,&
                      SPMREP,SZMLWC,SPFSNOW,SPFRAIN,SZCLF,SCLRFR,SCLRFS, &
-                     SPFEVAP,SPFSUBL,SGPR,OGPR,DOCEM1S,DOCEM2S,DOCEM3S, &
-                     DOCEM4S,DBCEM1S,DBCEM2S,DBCEM3S,DBCEM4S,DSUEM1S, &
-                     DSUEM2S,DSUEM3S,DSUEM4S, &
+                     SPFEVAP,SPFSUBL,SGPR,OGPR, &
+                     DOCEM1S,DOCEM2S,DOCEM3S,DOCEM4S, &
+                     DBCEM1S,DBCEM2S,DBCEM3S,DBCEM4S, &
+                     DSUEM1S,DSUEM2S,DSUEM3S,DSUEM4S, &
                      XO3,XNA,XAM,XNH3,FCANA,PBLTS,SMFRDU,FCSA,FGSA,FCA, &
                      FGA,ZSPDDD,ZSPDSS,ZSPDDU,CDMLA,CDMNLA,USTARD, &
                      FLNDDU,FOCNDU,SICNDU,GTRDU,FNDU, &
@@ -19,15 +20,18 @@
                      RIMBIO,RICBIO, &
                      CDNC,BCIC,ACAS,ACOA,ACBC,ACSS,ACMD, &
                      CORN,CORM,RSN1,RSM1,RSN2,RSM2,RSN3,RSM3,SNCN,SSUN, &
-                     SCND,SGSP,CCN,CCNE,CC02,CC04,CC08,CC16,CNT,CN20, &
-                     CN50,CN100,CN200,CNTW,CN20W,CN50W,CN100W,CN200W, &
+                     SCND,SGSP,CCN,CCNE,CC02,CC04,CC08,CC16,CNT,CN20,   &
+                     CN50,CN100,CN200,CNTW,CN20W,CN50W,CN100W,CN200W,   &
                      RCRI,SUPS,VRN1,VRM1,VRN2,VRM2,VRN3,VRM3,VNCN,VASN, &
                      VCND,VGSP,DEFX,DEFN,VOAE,VBCE,VASE,VMDE,VSSE,VOAW, &
                      VBCW,VASW,VMDW,VSSW,VOAD,VBCD,VASD,VMDD,VSSD,VOAG, &
-                     VBCG,VASG,VMDG,VSSG,VASI,VAS1,VAS2,VAS3,HENR,O3FRC, &
-                     H2O2FRC,VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST, &
-                     DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT, &
-                     SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST & 
+                     VBCG,VASG,VMDG,VSSG,VASI,VAS1,VAS2,VAS3,HENR,O3FRC,&
+                     H2O2FRC,VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST,   &
+                     DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT,    &
+                     SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST           &
+#if defined(GM_PAM)
+                     ,busvol, busvol_size &
+#endif
                      )
 !-----------------------------------------------------------------------
 !     PURPOSE:
@@ -59,6 +63,11 @@
       USE SDEMI
       USE SCPARM
       USE SDPHYS
+#if defined(GM_PAM)
+      use chm_species_info_mod, only: sm
+      use chm_species_idx_mod
+      use chm_ptopo_grid_mod,   only: chm_ni
+#endif
 !
       IMPLICIT NONE
 !
@@ -147,6 +156,10 @@
                                                 ST14,ST15,ST16,ST17
       REAL, INTENT(IN), DIMENSION(ILGA)      :: ATAUS,ZFSA,PFSA
       INTEGER, INTENT(IN), DIMENSION(ILGA)   :: PBLTS
+#if defined (GM_PAM)
+      integer(kind=4), intent(in)    :: busvol_size
+      real(kind=4)   , intent(inout) :: busvol  (busvol_size)
+#endif
 !
 !     * PAM OUTPUT VARIABLES.
 !
@@ -486,13 +499,7 @@
 !     TRACER ARRAYS IN THE GCM. CALCULATE TOTAL MASS AND MASS FRACTIONS
 !     FOR INTERNALLY MIXED TYPES OF AEROSOL.
 !
-#if defined (GM_PAM)
-      call tmg_start (152, 'PAM-trc2nm')
-#endif
       CALL TRC2NM (TRAC,PENUM,PEMAS,PINUM,PIMAS,PIFRC,ILGA,LEVA)
-#if defined (GM_PAM)
-      call tmg_stop (152)
-#endif
 !
 !-----------------------------------------------------------------------
 !     * EXTRACT FRACTION OF CLOUDY-SKY/CLEAR-SKY FOR AEROSOL
@@ -530,8 +537,8 @@
 !-----------------------------------------------------------------------
 !     UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
-#if defined (GM_PAM)
-      call tmg_start (51, 'PAM-nm2par')
+#if defined(GM_PAM)
+      call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
       IF ( KXTRA2 ) THEN
         CALL NM2PARX (PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
@@ -544,35 +551,34 @@
                      PIPSI,PIPHIS0,PIDPHI0,PIDDN,PENUM,PEMAS,PEDDN, &
                      PINUM,PIMAS,PIFRC,ILGA,LEVA)
       ENDIF
-#if defined (GM_PAM)
-      call tmg_stop (51)
+#if defined(GM_PAM)
+      call timing_stop (51)
 #endif
 !
 !-----------------------------------------------------------------------
 !     * WET PARTICLE SIZES.
 !
-#if defined (GM_PAM)
-      call tmg_start (52, 'PAM-sdaprop')
+#if defined(GM_PAM)
+      call timing_start2 (52, 'PAM-sdaprop', 50)
 #endif
       CALL SDAPROP (PEWETRC,PIWETRC,PEN0,PEPHI0,PEPSI,PEDDN, &
                     PIN0,PIPHI0,PIPSI,PIFRC,PIDDN,TA,RHTA, &
                     ILGA,LEVA)
-!
-#if defined (GM_PAM)
-      call tmg_stop (52)
+#if defined(GM_PAM)
+      call timing_stop (52)
 #endif
 !
 !-----------------------------------------------------------------------
 !     * AEROSOL MICROPHYSICAL PARAMETERS FOR CCN CALCULATIONS.
 !
-#if defined (GM_PAM)
-      call tmg_start (53, 'PAM-scmicp')
+#if defined(GM_PAM)
+      call timing_start2 (53, 'PAM-scmicp', 50)
 #endif
       CALL SCMICP(CIDDNC,CIDDNSL,CIDDNIS,CINUIO,CIKAPPA,CIEPSM, &
                   CIMOLW,CIWETRB,CEWETRB,PIFRC,PEWETRC,PIWETRC, &
                   ILGA,LEVA)
-#if defined (GM_PAM)
-      call tmg_stop (53)
+#if defined(GM_PAM)
+      call timing_stop (53)
 #endif
 !
 !-----------------------------------------------------------------------
@@ -587,8 +593,8 @@
 !
 !       * DROPLET GROWTH CALCULATIONS TO OBTAIN SUPERSATURATION.
 !
-#if defined (GM_PAM)
-       call tmg_start (54, 'PAM-ccnact')
+#if defined(GM_PAM)
+       call timing_start2 (54, 'PAM-ccnact', 50)
 #endif
        CALL CCNACT(SVB,SV,CECDNC,CICDNC,QTNA,HMNA,TA, &
                     ZHA,ZFA,PHA,PFA,RHOA,WCTA,PEN0,PEPHI0,PEPSI, &
@@ -597,25 +603,19 @@
                     CEMOLW,CEPHIS0,CEDPHI0,CIWETRB,CIDDNSL,CIDDNIS, &
                     CINUIO,CIKAPPA,CIMOLW,CIEPSM,CIPHIS0,CIDPHI0, &
                     ZFSA,PFSA,SZCLF,SZMLWC,ZCTHR,ILGA,LEVA)
-#if defined (GM_PAM)
-       call tmg_stop (54)
+#if defined(GM_PAM)
+       call timing_stop (54)
 #endif
 !
 !       * CLOUD CONDENSATION NUCLEI CONCENTRATIONS AND CRITICAL DROPLET
 !       * RADIUS AT ACTUAL MAX. SUPERSATURATION IN THE CLOUD LAYERS.
 !
-#if defined (GM_PAM)
-       call tmg_start (151, 'PAM-ccnc')
-#endif
         CALL CCNC(CECDNC,CERCI,CICDNC,CIRCI,CEWETRB,CEDDNSL, &
                   CEDDNIS,CENUIO,CEMOLW,CEKAPPA,CIWETRB,CIDDNSL, &
                   CIDDNIS,CINUIO,CIMOLW,CIKAPPA,CIEPSM,PEN0, &
                   PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
                   PIPSI,PIPHIS0,PIDPHI0,SZCLF,SZMLWC,SVB,TA,ZCTHR, &
                   ILGA,LEVA)
-#if defined (GM_PAM)
-       call tmg_stop (151)
-#endif
 !
 !       * SAVE INSTANTANEOUS RESULTS FOR CCN CONCENTRATION
 !       * AND CRITICAL RADIUS.
@@ -818,8 +818,8 @@
 !     * CCN CONCENTRATIONS.
 !
       IF ( KXTRA1 ) THEN
-#if defined (GM_PAM)
-        call tmg_start (56, 'PAM-di')
+#if defined(GM_PAM)
+        call timing_start2 (56, 'PAM-di', 50)
 #endif
         CALL PAMDI(CNT,CN20,CN50,CN100,CN200,CNTW,CN20W,CN50W, &
                    CN100W,CN200W,CC02,CC04,CC08,CC16,ACAS,ACOA, &
@@ -831,16 +831,16 @@
                    CEKAPPA,CEEPSM,CEWETRB,CIDDNIS,CIDDNSL,CINUIO, &
                    CIMOLW,CIKAPPA,CIEPSM,CIWETRB,TA,RHOA,SZCLF, &
                    SZMLWC,SVF,VITRM,ZCTHR,SVREF,ILGA,LEVA)
-#if defined (GM_PAM)
-        call tmg_stop (56)
+#if defined(GM_PAM)
+        call timing_stop (56)
 #endif
       ENDIF
 !
 !-----------------------------------------------------------------------
 !     * IN-CLOUD OXIDATION AND WET REMOVAL FOR AEROSOL.
 !
-#if defined (GM_PAM)
-      call tmg_start (57, 'PAM-cldsp')
+#if defined(GM_PAM)
+      call timing_start2 (57, 'PAM-cldsp', 50)
 #endif
       CALL SCLDSP(PEDNDT,PEDMDT,PIDNDT,PIDMDT,PIDFDT,DSIVDT, &
                   DHPDT,DERSN,DERSM,DIRSMN,DIRSN,DIRSMS,DSICP, &
@@ -853,8 +853,8 @@
                   SPMREP,SZMLWC,SPFSNOW,SPFRAIN,SZCLF,SCLRFR,SCLRFS, &
                   SPFEVAP,SPFSUBL,SO2,H2O2,XO3,XNA,XAM,CO2,DT, &
                   ZCTHR,ILGA,LEVA,IERRSD)
-#if defined (GM_PAM)
-      call tmg_stop (57)
+#if defined(GM_PAM)
+      call timing_stop (57)
 #endif
 !
 !     * DIAGNOSE SULPHUR IN-CLOUD PRODUCTION AND WET REMOVAL TERMS.
@@ -872,14 +872,14 @@
 !
 !     * DIAGNOSE WET DEPOSITION FROM NET CLOUD TENDENCIES.
 !
-#if defined (GM_PAM)
-      call tmg_start (55, 'PAM-diagflx')
+#if defined(GM_PAM)
+      call timing_start2 (55, 'PAM-diagflx', 50)
 #endif
       CALL DIAGFLX(VOAW,VBCW,VASW,VMDW,VSSW, &
                    PEDMDT,PIDMDT,PIDFDT,PEMAS,PIMAS,PIFRC, &
                    VITRM,DT,ILGA,LEVA)
-#if defined (GM_PAM)
-      call tmg_stop (55)
+#if defined(GM_PAM)
+      call timing_stop (55)
 #endif
       VASW=VASW-VASI
       IF ( KXTRA1 ) THEN
@@ -916,8 +916,8 @@
 !
 !     * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
-#if defined (GM_PAM)
-      call tmg_start (51, 'PAM-nm2par')
+#if defined(GM_PAM)
+      call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
       IF ( KXTRA2 ) THEN
         CALL NM2PARX (PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
@@ -930,35 +930,35 @@
                      PIPSI,PIPHIS0,PIDPHI0,PIDDN,PENUM,PEMAS,PEDDN, &
                      PINUM,PIMAS,PIFRC,ILGA,LEVA)
       ENDIF
-#if defined (GM_PAM)
-      call tmg_stop (51)
+#if defined(GM_PAM)
+      call timing_stop (51)
 #endif
 !
 !-----------------------------------------------------------------------
 !     * GRAVITATIONAL SETTLING.
 !
-#if defined (GM_PAM)
-      call tmg_start (58, 'PAM-grvstl')
+#if defined(GM_PAM)
+      call timing_start2 (58, 'PAM-grvstl', 50)
 #endif
       CALL GRVSTL(PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PENUM,PEMAS, &
                   PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PEDDN, &
                   PEWETRC,PIFRC,PINUM,PIMAS,PIN0,PIPHI0, &
                   PIPSI,PIPHIS0,PIDPHI0,PIDDN,PIWETRC, &
                   TA,PHA,DPA,RHOA,GRAV,DT,ILGA,LEVA)
-#if defined (GM_PAM)
-      call tmg_stop (58)
+#if defined(GM_PAM)
+      call timing_stop (58)
 #endif
 !
 !     * DIAGNOSE AEROSOL REMOVAL BY GRAVITATIONAL SETTLING.
 !
-#if defined (GM_PAM)
-      call tmg_start (55, 'PAM-diagflx')
+#if defined(GM_PAM)
+      call timing_start2 (55, 'PAM-diagflx', 50)
 #endif
       CALL DIAGFLX(VOAD,VBCD,VASD,VMDD,VSSD, &
                    PEDMDT,PIDMDT,PIDFDT,PEMAS,PIMAS,PIFRC, &
                    VITRM,DT,ILGA,LEVA)
-#if defined (GM_PAM)
-      call tmg_stop (55)
+#if defined(GM_PAM)
+      call timing_stop (55)
 #endif
 !
 !     * UPDATE AEROSOL NUMBER AND MASS.
@@ -975,8 +975,8 @@
 !
 !     * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
-#if defined (GM_PAM)
-      call tmg_start (51, 'PAM-nm2par')
+#if defined(GM_PAM)
+      call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
       IF ( KXTRA2 ) THEN
         CALL NM2PARX (PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
@@ -989,15 +989,15 @@
                      PIPSI,PIPHIS0,PIDPHI0,PIDDN,PENUM,PEMAS,PEDDN, &
                      PINUM,PIMAS,PIFRC,ILGA,LEVA)
       ENDIF
-#if defined (GM_PAM)
-      call tmg_stop (51)
+#if defined(GM_PAM)
+      call timing_stop (51)
 #endif
 !
 !-----------------------------------------------------------------------
 !     * DRY DEPOSITION.
 !
-#if defined (GM_PAM)
-      call tmg_start (59, 'PAM-drydep')
+#if defined(GM_PAM)
+      call timing_start2 (59, 'PAM-drydep', 50)
 #endif
       IF ( ISAINT > 0 ) THEN
         CALL DRYDEP(ILGA,LEVA,ZSPDDD,FCANA,CDMLA,CDMNLA,FLNDDU,ICANA, &
@@ -1006,6 +1006,14 @@
                     PIPHI0,PIPHIS0,PIDPHI0,PIPSI,ISAINT, &
                     PIDNDT,PIDMDT,PIFLXN,PIFLXM,PIVDRN,PIVDRM)
         PIDFDT=0.
+#if defined(GM_PAM)
+        busvol(sm(sp_IMX1)%vd_offset:sm(sp_IMX1)%vd_offset+chm_ni-1) = PIVDRN(:,1)
+        busvol(sm(sp_IMX2)%vd_offset:sm(sp_IMX2)%vd_offset+chm_ni-1) = PIVDRN(:,2)
+        busvol(sm(sp_IMX3)%vd_offset:sm(sp_IMX3)%vd_offset+chm_ni-1) = PIVDRN(:,3)
+        busvol(sm(sp_OM1 )%vd_offset:sm(sp_OM1 )%vd_offset+chm_ni-1) = PIVDRM(:,1)
+        busvol(sm(sp_OM2 )%vd_offset:sm(sp_OM2 )%vd_offset+chm_ni-1) = PIVDRM(:,2)
+        busvol(sm(sp_OM3 )%vd_offset:sm(sp_OM3 )%vd_offset+chm_ni-1) = PIVDRM(:,3)
+#endif
       ENDIF
       IF ( ISAEXT > 0 ) THEN
         CALL DRYDEP(ILGA,LEVA,ZSPDDD,FCANA,CDMLA,CDMNLA,FLNDDU,ICANA, &
@@ -1013,22 +1021,35 @@
                     PENUM,PEMAS,PEDDN,PESTICK,PEWETRC,PEDRYRC, &
                     PEPHI0,PEPHIS0,PEDPHI0,PEPSI,ISAEXT, &
                     PEDNDT,PEDMDT,PEFLXN,PEFLXM,PEVDRN,PEVDRM)
+#if defined(GM_PAM)
+        busvol(sm(sp_SSN1)%vd_offset:sm(sp_SSN1)%vd_offset+chm_ni-1) = PEVDRN(:,1)
+        busvol(sm(sp_SSN2)%vd_offset:sm(sp_SSN2)%vd_offset+chm_ni-1) = PEVDRN(:,2)
+        busvol(sm(sp_SSM1)%vd_offset:sm(sp_SSM1)%vd_offset+chm_ni-1) = PEVDRM(:,1)
+        busvol(sm(sp_SSM2)%vd_offset:sm(sp_SSM2)%vd_offset+chm_ni-1) = PEVDRM(:,2)
+        busvol(sm(sp_MDN1)%vd_offset:sm(sp_MDN1)%vd_offset+chm_ni-1) = PEVDRN(:,3)
+        busvol(sm(sp_MDN2)%vd_offset:sm(sp_MDN2)%vd_offset+chm_ni-1) = PEVDRN(:,4)
+        busvol(sm(sp_MDM1)%vd_offset:sm(sp_MDM1)%vd_offset+chm_ni-1) = PEVDRM(:,3)
+        busvol(sm(sp_MDM2)%vd_offset:sm(sp_MDM2)%vd_offset+chm_ni-1) = PEVDRM(:,4)
+        busvol(sm(sp_BCN )%vd_offset:sm(sp_BCN )%vd_offset+chm_ni-1) = PEVDRN(:,5)
+        busvol(sm(sp_BCM )%vd_offset:sm(sp_BCM )%vd_offset+chm_ni-1) = PEVDRM(:,5)
+        busvol(sm(sp_OCN )%vd_offset:sm(sp_OCN )%vd_offset+chm_ni-1) = PEVDRN(:,6)
+        busvol(sm(sp_OCM )%vd_offset:sm(sp_OCM )%vd_offset+chm_ni-1) = PEVDRM(:,6)
+#endif
       ENDIF
-#if defined (GM_PAM)
-      call tmg_stop (59)
+#if defined(GM_PAM)
+      call timing_stop (59)
 #endif
 !
-!     * DIAGNOSE DRY DEPOSITION OF AEROSOL (TOGETHER WITH GRAVITATIONAL
-!     * SETTLING).
+!     * DIAGNOSE DRY DEPOSITION OF AEROSOL (TOGETHER WITH GRAVITATIONAL SETTLING).
 !
-#if defined (GM_PAM)
-      call tmg_start (55, 'PAM-diagflx')
+#if defined(GM_PAM)
+      call timing_start2 (55, 'PAM-diagflx', 50)
 #endif
       CALL DIAGFLX(VOAT,VBCT,VAST,VMDT,VSST, &
                    PEDMDT,PIDMDT,PIDFDT,PEMAS,PIMAS,PIFRC, &
                    VITRM,DT,ILGA,LEVA)
-#if defined (GM_PAM)
-      call tmg_stop (55)
+#if defined(GM_PAM)
+      call timing_stop (55)
 #endif
       VOAD=VOAD+VOAT
       VBCD=VBCD+VBCT
@@ -1051,16 +1072,10 @@
 !-----------------------------------------------------------------------
 !     * SEA SALT CONCENTRATIONS IN FIRST MODEL LAYER.
 !
-#if defined (GM_PAM)
-      call tmg_start (155, 'PAM-ssgen')
-#endif
       CALL SSGEN (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PEMAS, &
                   PENUM,PIMAS,PINUM,PEDPHI0,PEPHIS0,PIDPHI0, &
                   PIPHIS0,PIFRC,PIDDN,ZSPDSS,FOCNDU, &
                   SICNDU,DT,SICN_CRT,ILGA,LEVA)
-#if defined (GM_PAM)
-      call tmg_stop (155)
-#endif
 !
 !     * DIAGNOSE TOTAL EMISSIONS FOR SEA SALT. FOR EXTERNALLY MIXED AEROSOL.
 !
@@ -1102,27 +1117,28 @@
 !-----------------------------------------------------------------------
 !     * PRIMARY EMISSIONS OF AEROSOL.
 !
-#if defined (GM_PAM)
-      call tmg_start (42, 'PAM-priaem')
+#if defined(GM_PAM)
+      call timing_start2 (42, 'PAM-priaem', 50)
 #endif
       CALL PRIAEM (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PIMAS,PIFRC, &
                    DOCEM1S,DOCEM2S,DOCEM3S,DOCEM4S, &
                    DBCEM1S,DBCEM2S,DBCEM3S,DBCEM4S, &
-                   DSUEM1S,DSUEM2S,DSUEM3S,DSUEM4S,DT,ILGA,LEVA)
-#if defined (GM_PAM)
-      call tmg_stop (42)
+                   DSUEM1S,DSUEM2S,DSUEM3S,DSUEM4S, &
+                   DT,ILGA,LEVA)
+#if defined(GM_PAM)
+      call timing_stop (42)
 #endif
 !
 !     * DIAGNOSE EMISSIONS FOR PRIMARY OC, BC, AND SULPHATE.
 !
-#if defined (GM_PAM)
-      call tmg_start (55, 'PAM-diagflx')
+#if defined(GM_PAM)
+      call timing_start2 (55, 'PAM-diagflx', 50)
 #endif
       CALL DIAGFLX(VOAE,VBCE,VASE,VMDE,VSST, &
                    PEDMDT,PIDMDT,PIDFDT,PEMAS,PIMAS,PIFRC, &
                    VITRM,DT,ILGA,LEVA)
-#if defined (GM_PAM)
-      call tmg_stop (55)
+#if defined(GM_PAM)
+      call timing_stop (55)
 #endif
 !
 !     * UPDATE AEROSOL NUMBER AND MASS.
@@ -1139,8 +1155,8 @@
 !
 !     * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
-#if defined (GM_PAM)
-      call tmg_start (51, 'PAM-nm2par')
+#if defined(GM_PAM)
+      call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
       IF ( KXTRA2 ) THEN
         CALL NM2PARX (PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
@@ -1153,8 +1169,8 @@
                      PIPSI,PIPHIS0,PIDPHI0,PIDDN,PENUM,PEMAS,PEDDN, &
                      PINUM,PIMAS,PIFRC,ILGA,LEVA)
       ENDIF
-#if defined (GM_PAM)
-      call tmg_stop (51)
+#if defined(GM_PAM)
+      call timing_stop (51)
 #endif
 !
 !-----------------------------------------------------------------------
@@ -1165,8 +1181,8 @@
         ALLOCATE (DEFLUX(ILGA,ISDIAG))
         ALLOCATE (DEFNUM(ILGA,ISDIAG))
 !
-#if defined (GM_PAM)
-        call tmg_start (43, 'PAM-dustem')
+#if defined(GM_PAM)
+        call timing_start2 (43, 'PAM-dustem', 50)
 #endif
         CALL DUSTEM (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PIMAS, &
                      PEDPHI0,PEPHIS0,PIDPHI0,PIPHIS0, &
@@ -1179,8 +1195,8 @@
                      DUWD,DUST,DUTH,USMK, &
                      DIAGMAS,DIAGNUM,ISDUST,DESIZE,DEFLUX,DEFNUM, &
                      ISDIAG)
-#if defined (GM_PAM)
-        call tmg_stop (43)
+#if defined(GM_PAM)
+        call timing_stop (43)
 #endif
 !
 !       * WRITE TO DUST EMISSION SIZE DISTRIBUTION DIAGNOSTICS
@@ -1240,8 +1256,8 @@
 !
 !       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
-#if defined (GM_PAM)
-        call tmg_start (51, 'PAM-nm2par')
+#if defined(GM_PAM)
+        call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
         IF ( KXTRA2 ) THEN
           CALL NM2PARX (PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
@@ -1254,8 +1270,8 @@
                        PIPSI,PIPHIS0,PIDPHI0,PIDDN,PENUM,PEMAS,PEDDN, &
                        PINUM,PIMAS,PIFRC,ILGA,LEVA)
         ENDIF
-#if defined (GM_PAM)
-        call tmg_stop (51)
+#if defined(GM_PAM)
+        call timing_stop (51)
 #endif
       ENDIF
 !
@@ -1265,13 +1281,13 @@
 !
       IF ( (KEXTBC>0 .AND. KINTBC>0) .OR. (KEXTOC>0 .AND. KINTOC>0) &
                                                                  ) THEN
-#if defined (GM_PAM)
-        call tmg_start (44, 'PAM-agebc')
+#if defined(GM_PAM)
+        call timing_start2 (44, 'PAM-agebc', 50)
 #endif
         CALL AGEBC(PEDNDT,PEDMDT,PIDNDT,PIDMDT,PIDFDT,PEDDN,PEN0, &
                    PEPHI0,PEPSI,PIFRC,PIMAS,ATAUS,DT,ILGA,LEVA)
-#if defined (GM_PAM)
-        call tmg_stop (44)
+#if defined(GM_PAM)
+        call timing_stop (44)
 #endif
 !
 !       * UPDATE AEROSOL NUMBER AND MASS.
@@ -1288,8 +1304,8 @@
 !
 !       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
-#if defined (GM_PAM)
-        call tmg_start (51, 'PAM-nm2par')
+#if defined(GM_PAM)
+        call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
         IF ( KXTRA2 ) THEN
           CALL NM2PARX (PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
@@ -1302,8 +1318,8 @@
                        PIPSI,PIPHIS0,PIDPHI0,PIDDN,PENUM,PEMAS,PEDDN, &
                        PINUM,PIMAS,PIFRC,ILGA,LEVA)
         ENDIF
-#if defined (GM_PAM)
-        call tmg_stop (51)
+#if defined(GM_PAM)
+        call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
       ENDIF
 !
@@ -1326,8 +1342,8 @@
 !
 !         * NUCLEATION AND CONDENSATION.
 !
-#if defined (GM_PAM)
-          call tmg_start (62, 'PAM-gtpcnv')
+#if defined(GM_PAM)
+          call timing_start2 (62, 'PAM-gtpcnv', 50)
 #endif
           CALL GTPCNV(DGDT,PEDNDT,PEDMDT,PIDNDT,PIDMDT,PIDFDT, &
                       PEDDN,PEMAS,PEN0,PENUM,PEPHI0,PEPSI,PEWETRC, &
@@ -1335,15 +1351,15 @@
                       PIWETRC,TA,RHTA,RHOA,H2SO4,XNH3,SGPR,PBLTS, &
                       DT,ILGA,LEVA,DERSN,DERSM,DIRSN,DIRSMN,DIRSMS, &
                       DENNCL,DECNCL,DINNCL,DICNCL,DECND,DICND,IERRSD)
-#if defined (GM_PAM)
-          call tmg_stop (62)
+#if defined(GM_PAM)
+          call timing_stop (62)
 #endif
           DNCLDT=DECNCL+DICNCL
         ENDIF
         IF ( KAVGS ) THEN
           SCF=1.
-#if defined (GM_PAM)
-          call tmg_start (49, 'PAM-avgtn')
+#if defined(GM_PAM)
+          call timing_start2 (49, 'PAM-avgtn', 50)
 #endif
           CALL AVGTNDG(SCF,DGDT,SGPR,QGVBIO,QGCBIO,QGMBIO,H2SO4,DT, &
                        KNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
@@ -1358,21 +1374,21 @@
           CALL AVGTNDD(DNCLDT,QDVBIO,QDCBIO,QDMBIO, &
                        KNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
           DNCLDT=DNCLDT*SCF
-#if defined (GM_PAM)
-          call tmg_stop (49)
+#if defined(GM_PAM)
+          call timing_stop (49)
 #endif
         ENDIF
 !
 !       * DIAGNOSE GAS-TO-PARTICLE TRANSFER FOR OC, BC, AND SULPHATE.
 !
-#if defined (GM_PAM)
-        call tmg_start (55, 'PAM-diagflx')
+#if defined(GM_PAM)
+        call timing_start2 (55, 'PAM-diagflx', 50)
 #endif
         CALL DIAGFLX(VOAG,VBCG,VASG,VMDG,VSSG, &
                      PEDMDT,PIDMDT,PIDFDT,PEMAS,PIMAS,PIFRC, &
                      VITRM,DT,ILGA,LEVA)
-#if defined (GM_PAM)
-        call tmg_stop (55)
+#if defined(GM_PAM)
+        call timing_stop (55)
 #endif
         IF ( KXTRA1 ) THEN
           SSUN=DNCLDT*RHOA
@@ -1433,8 +1449,8 @@
 !
 !       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
-#if defined (GM_PAM)
-        call tmg_start (51, 'PAM-nm2par')
+#if defined(GM_PAM)
+        call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
         IF ( KXTRA2 ) THEN
           CALL NM2PARX (PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
@@ -1447,8 +1463,8 @@
                        PIPSI,PIPHIS0,PIDPHI0,PIDDN,PENUM,PEMAS,PEDDN, &
                        PINUM,PIMAS,PIFRC,ILGA,LEVA)
         ENDIF
-#if defined (GM_PAM)
-        call tmg_stop (51)
+#if defined(GM_PAM)
+        call timing_stop (51)
 #endif
       ENDIF
 !
@@ -1458,8 +1474,8 @@
       IF ( KEXTOC>0 .OR. KINTOC>0 ) THEN
         OGPRT=0.
         IF ( MOD(KNT,ICFRQ) == 0 .OR. .NOT.KAVGO ) THEN
-#if defined (GM_PAM)
-          call tmg_start (63, 'PAM-gtsoa')
+#if defined(GM_PAM)
+          call timing_start2 (63, 'PAM-gtsoa', 50)
 #endif
           CALL GTSOA (DGDT,PEDNDT,PEDMDT,PIDNDT,PIDMDT,PIDFDT, &
                       PEDDN,PEMAS,PEN0,PENUM,PEPHI0,PEPSI,PEWETRC, &
@@ -1467,22 +1483,22 @@
                       PIWETRC,TA,RHOA,SOAP,OGPRT,DT,ILGA,LEVA, &
                       DERSN,DERSM,DIRSN,DIRSMN,DIRSMS,DECND,DICND, &
                       IERR)
-#if defined (GM_PAM)
-          call tmg_stop (63)
+#if defined(GM_PAM)
+          call timing_stop (63)
 #endif
         ENDIF
         IF ( KAVGO ) THEN
           SCF=1.
-#if defined (GM_PAM)
-          call tmg_start (49, 'PAM-avgtn')
+#if defined(GM_PAM)
+          call timing_start2 (49, 'PAM-avgtn', 50)
 #endif
           CALL AVGTNDG(SCF,DGDT,OGPRT,OGVBIO,OGCBIO,OGMBIO,OGAS,DT, &
                        KNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
           CALL AVGTND(SCF,PIDNDT,PIDMDT,PIDFDT,ONVBIO,OSVBIO,ONCBIO, &
                       OSCBIO,ONMBIO,OSMBIO,PINUM,PIMAS,PIFRC,DT, &
                       KNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
-#if defined (GM_PAM)
-          call tmg_stop (49)
+#if defined(GM_PAM)
+          call timing_stop (49)
 #endif
           DGDT=DGDT*SCF+OGPRT*(1.-SCF)
           IF ( ISAEXT > 0 ) THEN
@@ -1493,14 +1509,14 @@
 !
 !       * DIAGNOSE GAS-TO-PARTICLE TRANSFER FOR OC, BC, AND SULPHATE.
 !
-#if defined (GM_PAM)
-        call tmg_start (55, 'PAM-diagflx')
+#if defined(GM_PAM)
+        call timing_start2 (55, 'PAM-diagflx', 50)
 #endif
         CALL DIAGFLX(VOAT,VBCT,VAST,VMDT,VSST, &
                      PEDMDT,PIDMDT,PIDFDT,PEMAS,PIMAS,PIFRC, &
                      VITRM,DT,ILGA,LEVA)
-#if defined (GM_PAM)
-        call tmg_stop (55)
+#if defined(GM_PAM)
+        call timing_stop (55)
 #endif
         VOAG=VOAG+VOAT
         VBCG=VBCG+VBCT
@@ -1523,8 +1539,8 @@
 !
 !       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
-#if defined (GM_PAM)
-        call tmg_start (51, 'PAM-nm2par')
+#if defined(GM_PAM)
+        call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
         IF ( KXTRA2 ) THEN
           CALL NM2PARX (PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
@@ -1537,8 +1553,8 @@
                        PIPSI,PIPHIS0,PIDPHI0,PIDDN,PENUM,PEMAS,PEDDN, &
                        PINUM,PIMAS,PIFRC,ILGA,LEVA)
         ENDIF
-#if defined (GM_PAM)
-        call tmg_stop (51)
+#if defined(GM_PAM)
+        call timing_stop (51)
 #endif
       ENDIF
 !
@@ -1552,14 +1568,14 @@
       IF ( KEXTSS>0 ) THEN
         SGPR=0.
         OGPRT=0.
-#if defined (GM_PAM)
-        call tmg_start (66, 'PAM-gtss')
+#if defined(GM_PAM)
+        call timing_start2 (66, 'PAM-gtss', 50)
 #endif
         CALL GTSS (DGDT,DGDTX,PEDDN,PEN0,PENUM,PEPHI0,PEPSI, &
                    PEWETRC,TA,RHOA,H2SO4,SOAP,SGPR,OGPRT,DT, &
                    ILGA,LEVA,DECND,DECNDX)
-#if defined (GM_PAM)
-        call tmg_stop (66)
+#if defined(GM_PAM)
+        call timing_stop (66)
 #endif
 !
 !       * DIAGNOSE GAS-TO-PARTICLE TRANSFER AND DEPOSITION RATES.
@@ -1588,25 +1604,25 @@
 !
       IF ( ISAINT > 0 ) THEN
         IF ( MOD(KNT,ICFRQ) == 0 .OR. .NOT.KAVG ) THEN
-#if defined (GM_PAM)
-          call tmg_start (68, 'PAM-coag')
+#if defined(GM_PAM)
+          call timing_start2 (68, 'PAM-coag', 50)
 #endif
           CALL COAG(PIDNDT,PIDMDT,PIDFDT,PINUM,PIMAS,PIFRC,PIN0, &
                     PIPHI0,PIPSI,PIDDN,PIWETRC,TA,PHA,DT,ILGA,LEVA)
-#if defined (GM_PAM)
-          call tmg_stop (68)
+#if defined(GM_PAM)
+          call timing_stop (68)
 #endif
         ENDIF
         IF ( KAVG ) THEN
           SCF=1.
-#if defined (GM_PAM)
-          call tmg_start (49, 'PAM-avgtn')
+#if defined(GM_PAM)
+          call timing_start2 (49, 'PAM-avgtn', 50)
 #endif
           CALL AVGTND(SCF,PIDNDT,PIDMDT,PIDFDT,PNVBIO,PSVBIO,PNCBIO, &
                       PSCBIO,PNMBIO,PSMBIO,PINUM,PIMAS,PIFRC,DT, &
                       KNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
-#if defined (GM_PAM)
-          call tmg_stop (49)
+#if defined(GM_PAM)
+          call timing_stop (49)
 #endif
         ENDIF
 !
@@ -1618,8 +1634,8 @@
 !
 !       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
-#if defined (GM_PAM)
-        call tmg_start (51, 'PAM-nm2par')
+#if defined(GM_PAM)
+        call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
         IF ( KXTRA2 ) THEN
           CALL NM2PARX (PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
@@ -1632,8 +1648,8 @@
                        PIPSI,PIPHIS0,PIDPHI0,PIDDN,PENUM,PEMAS,PEDDN, &
                        PINUM,PIMAS,PIFRC,ILGA,LEVA)
         ENDIF
-#if defined (GM_PAM)
-        call tmg_stop (51)
+#if defined(GM_PAM)
+        call timing_stop (51)
 #endif
       ENDIF
 !
@@ -1779,4 +1795,3 @@
       ENDIF
 !
       END SUBROUTINE PAM
-

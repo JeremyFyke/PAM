@@ -76,15 +76,15 @@
       REAL, PARAMETER :: ONETHIRD=1./3.
       REAL, PARAMETER :: YSCAL=1.E+09
       REAL, PARAMETER :: RWEIGH=1.              ! WEIGHTING FACTOR
-      INTEGER, PARAMETER :: ITMAX=5             ! NUMBER OF ITERATIONS FOR INCREASED ACCURACY
+      INTEGER, PARAMETER :: ITMAX=8  !5         ! NUMBER OF ITERATIONS FOR INCREASED ACCURACY
       INTEGER, PARAMETER :: ICONSM=2            ! DETERMINES IF NUMERICAL TRUNCATION WILL 
                                                 ! PRIMARILY AFFECT MASS OR NUMBER RESULTS
       LOGICAL, PARAMETER :: KITER=.FALSE.       ! ITERATIONS FOR INCREASED ACCURACY
-      INTEGER, PARAMETER :: IDEF=-1             ! wasn't defined ???
+      INTEGER, PARAMETER :: IDEF=-1             
       INTEGER :: I,IL,IS,L,IDRB,IR,IOK,IT
-      REAL :: R0P,ACNST,DRATB,RAT0,DRATX,WEIGF,PHILX,RMOM,PHIRX,SIGP,ATERM2,FRCM,FRCN
-      REAL(R8) :: RMOM3,TRM1,TRM2,SQRTPSI,DPHI,ARG1,ARG2,ARG3,ARG4, &
-                  AERF1,AERF2,AERF3,AERF4,ATERM1,ADERF1,ADERF2,ADERF3,ADERF4,ADFUN,AFUN
+      REAL :: R0P,ACNST,DRATB,RAT0,DRATX,WEIGF,PHILX,RMOM,PHIRX,ATERM2,FRCM,FRCN
+      REAL(R8) :: RMOM3,TRM1,TRM2,SQRTPSI,DPHI,ARG4(4),AIERF(4),ADERF(4),ATERM1,ADFUN,AFUN,NRINC
+      REAL(R8) :: PID = 3.141592653589793238_R8, SQRTPID = 1.7724538509055160273_8, NREPS = 1.D-8
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE WORK ARRAYS.
@@ -211,72 +211,71 @@
 !     * ITERATIONS TO INCREASE ACCURACY.
 !
       IF ( KITER ) THEN
-        RMOM=3.
-        TRM1=.5*RMOM
-        TRM2=0.25*RMOM**2
+        RMOM=3.0
+        TRM1=0.50_R8*DBLE(RMOM)
+        TRM2=0.25_R8*DBLE(RMOM)**2._R8
         DO IS=1,ISEC
         DO L=1,LEVA
         DO IL=1,ILGA
           IF ( PSI(IL,L,IS) < YLARGES .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
-            SQRTPSI=SQRT(ABS(PSI(IL,L,IS)))
-            DPHI=PHI0(IL,L,IS)-PHISS(IS)
+            SQRTPSI=SQRT(ABS(DBLE(PSI(IL,L,IS))))
+            DPHI=DBLE(PHI0(IL,L,IS))-DBLE(PHISS(IS))
             IOK=1
             DO IT=1,ITMAX
-              ARG3= SQRTPSI*(DPHIS(IS)-DPHI)
-              ARG4=-SQRTPSI*DPHI
-              IF ( PSI(IL,L,IS) > YTINY ) THEN
-                ARG1=ARG3-TRM1/SQRTPSI
-                ARG2=ARG4-TRM1/SQRTPSI
-                AERF1 = ERF(ARG1)               !PROC-DEPEND
-                AERF2 = ERF(ARG2)               !PROC-DEPEND
-                AERF3 = ERF(ARG3)               !PROC-DEPEND
-                AERF4 = ERF(ARG4)               !PROC-DEPEND
-                SIGP=1.
-              ELSE
-                ARG1=ARG3+TRM1/SQRTPSI
-                ARG2=ARG4+TRM1/SQRTPSI
-                AERF1=ERFI(ARG1)
-                AERF2=ERFI(ARG2)
-                AERF3=ERFI(ARG3)
-                AERF4=ERFI(ARG4)
-                SIGP=-1.
-              ENDIF
+              ARG4(3)= SQRTPSI*(DBLE(DPHIS(IS))-DBLE(DPHI))
+              ARG4(4)=-SQRTPSI*DPHI
+              ARG4(1)=ARG4(3)-TRM1/SQRTPSI
+              ARG4(2)=ARG4(4)-TRM1/SQRTPSI
+              AIERF(1:4) = ERF(ARG4(1:4))
+!              AERF1 = ERF(ARG1)               !PROC-DEPEND
+!              AERF2 = ERF(ARG2)               !PROC-DEPEND
+!              AERF3 = ERF(ARG3)               !PROC-DEPEND
+!              AERF4 = ERF(ARG4)               !PROC-DEPEND
 !
 !             * CRITICAL FUNCTION.
 !
-              ARG1=3.*(RAT0S(IL,L,IS)*DPHIS(IS)-DPHI)-9./(4.*PSI(IL,L,IS))
-              ATERM1 = EXP(ARG1)                !PROC-DEPEND
-              IF ( ABS(AERF3-AERF4) > YTINY ) THEN
-                ATERM2=(AERF1-AERF2)/(AERF3-AERF4)
+              ARG4(1)=3._R8*(DBLE(RAT0S(IL,L,IS))*DBLE(DPHIS(IS))-DPHI)-9._R8/(4._R8*DBLE(PSI(IL,L,IS)))
+              IF (ARG4(1)>100._R8) THEN
+                  PRINT '("WARNING: large exp arg in nm2pla: ", 4i3, 7es10.2)', is,l,il,it, RAT0S(IL,L,IS), DPHIS(IS),&
+                          DPHI, PSI(IL,L,IS), ARG4(1), PHI0(IL,L,IS), PHISS(IS)
+                  EXIT
+              END IF
+              ATERM1 = EXP(ARG4(1))                !PROC-DEPEND
+              IF ( ABS(AIERF(3)-AIERF(4)) > YTINY ) THEN
+                ATERM2=(AIERF(1)-AIERF(2))/(AIERF(3)-AIERF(4))
                 AFUN=ATERM1-ATERM2
 !
 !               * DERIVATIVE.
 !
-                ARG1=-SIGP*ARG1**2
-                ARG2=-SIGP*ARG2**2
-                ARG3=-SIGP*ARG3**2
-                ARG4=-SIGP*ARG4**2
-                ADERF1=-2.*EXP(ARG1)*SQRTPSI/SQRTPI             !PROC-DEPEND
-                ADERF2=-2.*EXP(ARG2)*SQRTPSI/SQRTPI             !PROC-DEPEND
-                ADERF3=-2.*EXP(ARG3)*SQRTPSI/SQRTPI             !PROC-DEPEND
-                ADERF4=-2.*EXP(ARG4)*SQRTPSI/SQRTPI             !PROC-DEPEND
-                ADFUN=-3.*ATERM1-((ADERF1-ADERF2)*(AERF3-AERF4) &
-                                 -(ADERF3-ADERF4)*(AERF1-AERF2)) &
-                                /(AERF3-AERF4)**2
+                ARG4(1:4)=-ARG4(1:4)**2._R8
+                ADERF(1:4)=-2._R8*EXP(ARG4(1:4))*SQRTPSI/SQRTPID
+!                ARG1=-ARG1**2._R8
+!                ARG2=-ARG2**2._R8
+!                ARG3=-ARG3**2._R8
+!                ARG4=-ARG4**2._R8
+!                ADERF1=-2._R8*EXP(ARG1)*SQRTPSI/SQRTPID             !PROC-DEPEND
+!                ADERF2=-2._R8*EXP(ARG2)*SQRTPSI/SQRTPID             !PROC-DEPEND
+!                ADERF3=-2._R8*EXP(ARG3)*SQRTPSI/SQRTPID             !PROC-DEPEND
+!                ADERF4=-2._R8*EXP(ARG4)*SQRTPSI/SQRTPID             !PROC-DEPEND
+                ADFUN =-3._R8*ATERM1-( (ADERF(1)-ADERF(2))*(AIERF(3)-AIERF(4))   &
+                                      -(ADERF(3)-ADERF(4))*(AIERF(1)-AIERF(2)) ) &
+                                     / (AIERF(3)-AIERF(4))**2._R8
 !
 !               * UPDATE DPHI
 !
-                DPHI=DPHI-AFUN/ADFUN
+                NRINC = AFUN / ADFUN
+                DPHI = DPHI - NRINC
+                IF ( ABS(NRINC) < NREPS ) EXIT
               ELSE
                 IOK=IDEF
               ENDIF
-            ENDDO
-            IF ( IOK /= IDEF ) PHI0(IL,L,IS)=PHISS(IS)+DPHI
+            ENDDO   ! ITMAX
+            IF ( IOK /= IDEF ) PHI0(IL,L,IS) = PHISS(IS) + REAL(DPHI)
           ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-      ENDIF
+        ENDDO ! IL
+        ENDDO ! L
+        ENDDO ! IS
+      ENDIF   ! KITER
 !
 !-----------------------------------------------------------------------
 !     * DEALLOCATE WORK ARRAY.

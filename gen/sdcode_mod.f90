@@ -28,11 +28,9 @@
 !
       INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
       REAL(R8), DIMENSION(ILGA,LEVA,ISEC) :: SDINT
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0,PSI,DPHI0, &
-                                                     PHIS0
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0,PSI,DPHI0,PHIS0
       REAL, INTENT(IN) :: RMOM
-      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: SDARG1,SDARG2,SDARG3, &
-                                                 DPHI
+      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: SDARG1,SDARG2,SDARG3,DPHI
       REAL(R8) :: R0P,TRM1,TRM2,SQRTPSI,ARG1,ARG2,AERF1,AERF2
 !
 !-----------------------------------------------------------------------
@@ -51,15 +49,14 @@
         DPHI(:,:,IS)=PHI0(:,:,IS)-PHIS0(:,:,IS)
       ENDDO
       R0P=R0**RMOM
-      TRM1=.5_R8*RMOM
-      TRM2=0.25_R8*RMOM**2
+      TRM1=0.50_R8*DBLE(RMOM)
+      TRM2=0.25_R8*DBLE(RMOM)**2
       SDARG1=YNA
       SDARG2=0._R8
       DO IS=1,ISEC
       DO L=1,LEVA
       DO IL=1,ILGA
-        IF ( PSI(IL,L,IS) < YLARGES &
-                             .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
+        IF ( PSI(IL,L,IS) < YLARGES .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
           SQRTPSI=SQRT(ABS(PSI(IL,L,IS)))
           ARG1= SQRTPSI*(DPHI0(IL,L,IS)-DPHI(IL,L,IS))
           ARG2=-SQRTPSI*DPHI(IL,L,IS)
@@ -67,32 +64,35 @@
             ARG1=ARG1-TRM1/SQRTPSI
             ARG2=ARG2-TRM1/SQRTPSI
             AERF1=                                                     &!PROC-DEPEND
-                  ERF(ARG1)
+                 AERF(ARG1)
             AERF2=                                                     &!PROC-DEPEND
-                  ERF(ARG2)
+                 AERF(ARG2)
           ELSE
             ARG1=ARG1+TRM1/SQRTPSI
             ARG2=ARG2+TRM1/SQRTPSI
             AERF1=ERFI(ARG1)
             AERF2=ERFI(ARG2)
           ENDIF
-          SDARG1(IL,L,IS)=.5_R8*SQRTPI/SQRTPSI*(AERF1-AERF2)*R0P
+          SDARG1(IL,L,IS)=0.5_R8*SQRTPI/SQRTPSI*(AERF1-AERF2)*R0P
           SDARG2(IL,L,IS)=RMOM*PHI0(IL,L,IS)+TRM2/PSI(IL,L,IS)
         ELSE IF ( PSI(IL,L,IS) >= YLARGES ) THEN
-          IF ( DPHI(IL,L,IS) >= 0._R8 &
-                            .AND. DPHI(IL,L,IS) < DPHI0(IL,L,IS) ) THEN
+          IF ( DPHI(IL,L,IS) >= 0._R8 .AND. DPHI(IL,L,IS) < DPHI0(IL,L,IS) ) THEN
             SDARG1(IL,L,IS)=R0P
             SDARG2(IL,L,IS)=RMOM*PHI0(IL,L,IS)
           ELSE
             SDARG1(IL,L,IS)=0._R8
           ENDIF
         ENDIF
+        IF (SDARG2(IL,L,IS) > 100._R8) THEN
+            SDARG2(IL,L,IS) = 100._R8
+            IF (SDARG2(IL,L,IS) > YTINY) PRINT '("WARNING: large exp arg in SDINT: ", 3i4, 7es10.2)', IL,L,IS,&
+                PHI0(IL,L,IS), PSI(IL,L,IS), DPHI0(IL,L,IS), PHIS0(IL,L,IS), RMOM, SDARG1(IL,L,IS), SDARG2(IL,L,IS)
+        ENDIF
       ENDDO
       ENDDO
       ENDDO
-      SDARG3=EXP(SDARG2)
       WHERE ( SDARG1 > YTINY )
-        SDINT=SDARG3*SDARG1
+        SDINT=EXP(SDARG2)*SDARG1
       ELSEWHERE
         SDINT=0._R8
       ENDWHERE
@@ -159,9 +159,9 @@
           ARG2=-SQRTPSI*DPHI(IL,L,IS)
           IF ( PSI(IL,L,IS) > YTINY ) THEN
             AERF1=                                                     &!PROC-DEPEND
-                  ERF(ARG1)
+                  AERF(ARG1)
             AERF2=                                                     &!PROC-DEPEND
-                  ERF(ARG2)
+                  AERF(ARG2)
           ELSE
             AERF1=ERFI(ARG1)
             AERF2=ERFI(ARG2)
@@ -229,9 +229,9 @@
           ARG1=ARG1-TRM1/SQRTPSI
           ARG2=ARG2-TRM1/SQRTPSI
           AERF1=                                                       &!PROC-DEPEND
-                ERF(ARG1)
+                AERF(ARG1)
           AERF2=                                                       &!PROC-DEPEND
-                ERF(ARG2)
+                AERF(ARG2)
         ELSE
           ARG1=ARG1+TRM1/SQRTPSI
           ARG2=ARG2+TRM1/SQRTPSI
@@ -294,9 +294,9 @@
         ARG2=-SQRTPSI*DPHI
         IF ( PSI > YTINY ) THEN
           AERF1=                                                       &!PROC-DEPEND
-                ERF(ARG1)
+                AERF(ARG1)
           AERF2=                                                       &!PROC-DEPEND
-                ERF(ARG2)
+                AERF(ARG2)
         ELSE
           AERF1=ERFI(ARG1)
           AERF2=ERFI(ARG2)
@@ -716,7 +716,7 @@
       END IF
       IF ( AIN.NE.0. ) THEN
         ERFI=(EPS+                                                     &!PROC-DEPEND
-                  ERF(ABSIN))*(                                        &!PROC-DEPEND
+                  AERF(ABSIN))*(                                        &!PROC-DEPEND
                                EXP(ABSIN**2)/(ASQTPI*ABSIN))
       ELSE
          ERFI=0.
@@ -725,5 +725,129 @@
 !
       RETURN
       END FUNCTION ERFI
+!
+      FUNCTION AERF(x)
+!
+! * ====================================================
+! * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+! *
+! * Developed at SunSoft, a Sun Microsystems, Inc. business.
+! * Permission to use, copy, modify, and distribute this
+! * software is freely granted, provided that this notice 
+! * is preserved.
+! * ====================================================
+
+      implicit none
+    
+      real*8 :: AERF
+      real*8, intent(in) :: x
+      real*8 :: f, z, r, s, erx, efx, efx8, pp0, pp1, pp2, pp3, pp4, pp5, qq1, qq2, qq3, qq4, qq5
+      real*8 :: pa0, pa1, pa2, pa3, pa4, pa5, pa6, qa1, qa2, qa3, qa4, qa5, qa6, ra0, ra1, ra2, ra3, ra4, ra5, ra6, ra7
+      real*8 :: sa1, sa2, sa3, sa4, sa5, sa6, sa7, sa8, rb0, rb1, rb2, rb3, rb4, rb5, rb6, sb1, sb2, sb3, sb4, sb5, sb6, sb7
+
+      erx =  8.45062911510467529297d-01
+
+      ! Coefficients for approximation to erf on [0, 0.84375]
+      efx  =  1.28379167095512586316d-01
+      efx8 =  1.02703333676410069053d+00
+      pp0  =  1.28379167095512558561d-01
+      pp1  = -3.25042107247001499370d-01
+      pp2  = -2.84817495755985104766d-02
+      pp3  = -5.77027029648944159157d-03
+      pp4  = -2.37630166566501626084d-05
+      qq1  =  3.97917223959155352819d-01
+      qq2  =  6.50222499887672944485d-02
+      qq3  =  5.08130628187576562776d-03
+      qq4  =  1.32494738004321644526d-04
+      qq5  = -3.96022827877536812320d-06
+
+      ! Coefficients for approximation to erf in [0.84375, 1.25] 
+      pa0  = -2.36211856075265944077d-03
+      pa1  =  4.14856118683748331666d-01
+      pa2  = -3.72207876035701323847d-01
+      pa3  =  3.18346619901161753674d-01
+      pa4  = -1.10894694282396677476d-01
+      pa5  =  3.54783043256182359371d-02
+      pa6  = -2.16637559486879084300d-03
+      qa1  =  1.06420880400844228286d-01
+      qa2  =  5.40397917702171048937d-01
+      qa3  =  7.18286544141962662868d-02
+      qa4  =  1.26171219808761642112d-01
+      qa5  =  1.36370839120290507362d-02
+      qa6  =  1.19844998467991074170d-02
+
+      ! Coefficients for approximation to erfc in [1.25, 1/0.35]
+      ra0  = -9.86494403484714822705d-03
+      ra1  = -6.93858572707181764372d-01
+      ra2  = -1.05586262253232909814d+01
+      ra3  = -6.23753324503260060396d+01
+      ra4  = -1.62396669462573470355d+02
+      ra5  = -1.84605092906711035994d+02
+      ra6  = -8.12874355063065934246d+01
+      ra7  = -9.81432934416914548592d+00
+      sa1  =  1.96512716674392571292d+01
+      sa2  =  1.37657754143519042600d+02
+      sa3  =  4.34565877475229228821d+02
+      sa4  =  6.45387271733267880336d+02
+      sa5  =  4.29008140027567833386d+02
+      sa6  =  1.08635005541779435134d+02
+      sa7  =  6.57024977031928170135d+00
+      sa8  = -6.04244152148580987438d-02
+
+      ! Coefficients for approximation to erfc in [1/0.35,2.8]
+      rb0  = -9.86494292470009928597d-03
+      rb1  = -7.99283237680523006574d-01
+      rb2  = -1.77579549177547519889d+01
+      rb3  = -1.60636384855821916062d+02
+      rb4  = -6.37566443368389627722d+02
+      rb5  = -1.02509513161107724954d+03
+      rb6  = -4.83519191608651397019d+02
+      sb1  =  3.03380607434824582924d+01
+      sb2  =  3.25792512996573918826d+02
+      sb3  =  1.53672958608443695994d+03
+      sb4  =  3.19985821950859553908d+03
+      sb5  =  2.55305040643316442583d+03
+      sb6  =  4.74528541206955367215d+02
+      sb7  = -2.24409524465858183362d+01
+
+      if (abs(x) < 0.84375d0) then                                            ! [0, 0.84375]
+          if (abs(x) < 2.d0**(-28)) then
+              if (abs(x) < 2.d0**(-126)) then
+                  AERF = 0.125d0*(8.0d0*x+efx8*x)
+                  return
+              else
+                  AERF = x + efx*x
+                  return
+              end if
+          else
+              z = x*x
+              AERF = x + x * ((pp0+z*(pp1+z*(pp2+z*(pp3+z*pp4)))) / &
+                     (1.0d0+z*(qq1+z*(qq2+z*(qq3+z*(qq4+z*qq5))))))
+              return
+          end if
+      else if ((abs(x) >= 0.84375d0) .and. (abs(x) < 1.25d0)) then            ! [0.84375, 1.25]
+          s = abs(x)-1.0d0
+          f = erx + (pa0+s*(pa1+s*(pa2+s*(pa3+s*(pa4+s*(pa5+s*pa6)))))) / &
+               (1.0d0+s*(qa1+s*(qa2+s*(qa3+s*(qa4+s*(qa5+s*qa6))))))
+      else if (abs(x) >= 6d0) then                                            ! [6, inf]
+          f = 1.0d0
+      else
+          s = 1.0d0 / (x*x)
+          if (abs(x) < 1d0/0.35d0) then                                       ! [1.25, 1/0.35=2.(857142)]
+              r = (ra0+s*(ra1+s*(ra2+s*(ra3+s*(ra4+s*(ra5+s*(ra6+s*ra7))))))) / & 
+                  (1.0d0+s*(sa1+s*(sa2+s*(sa3+s*(sa4+s*(sa5+s*(sa6+s*(sa7+s*sa8))))))))
+          else                                                                ! [1/0.35, 6]
+              r = (rb0+s*(rb1+s*(rb2+s*(rb3+s*(rb4+s*(rb5+s*rb6)))))) / &
+                  (1.0d0+s*(sb1+s*(sb2+s*(sb3+s*(sb4+s*(sb5+s*(sb6+s*sb7)))))))
+          end if
+          r = exp(-x*x-0.5625d0) * exp(r)
+          f = 1.0d0 - r / abs(x)
+      end if
+      if (x >= 0) then
+          AERF =  f
+      else
+          AERF = -f
+      end if
+      END FUNCTION AERF
 !
       END MODULE SDCODE
