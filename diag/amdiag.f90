@@ -1,9 +1,7 @@
 !>    \file 
-!>
-!>    \brief Aerosol mass concentrations.
-!>
-!>    \author
-!>    K. von Salzen 
+!>    \brief Aerosol mass concentrations
+!!
+!!    @author K. von Salzen 
 !
 !-----------------------------------------------------------------------
 !
@@ -34,7 +32,7 @@
 !
       INTEGER :: IS
 !
-!>    Calculate ammonium sulphate mass concentration
+!     Calculate ammonium sulphate mass concentration
 !
       ACAS=0.
       IF ( KEXTSO4 > 0 ) THEN
@@ -49,7 +47,7 @@
       ENDIF
       ACAS=ACAS*RHOA
 !
-!>    Calculate organic aerosol mass concentration
+!     Calculate organic aerosol mass concentration
 !
       ACOA=0.
       IF ( KEXTOC > 0 ) THEN
@@ -64,7 +62,7 @@
       ENDIF
       ACOA=ACOA*RHOA
 !
-!>    Calculate black carbon mass concentration.
+!     Calculate black carbon mass concentration.
 !
       ACBC=0.
       IF ( KEXTBC > 0 ) THEN
@@ -79,7 +77,7 @@
       ENDIF
       ACBC=ACBC*RHOA
 !
-!>    Calculate sea salt mass concentration.
+!     Calculate sea salt mass concentration.
 !
       ACSS=0.
       IF ( KEXTSS > 0 ) THEN
@@ -94,7 +92,7 @@
       ENDIF
       ACSS=ACSS*RHOA
 !
-!>    Calculate mineral dust mass concentration.
+!     Calculate mineral dust mass concentration.
 !
       ACMD=0.
       IF ( KEXTMD > 0 ) THEN
