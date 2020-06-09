@@ -561,10 +561,10 @@
 
 #ifdef GM_PAM
         ! Broadcast read variables to all processes
-!        call RPN_COMM_bcast(IDB, 1, "MPI_INTEGER", 0, "GRID", istatus)
-!        call RPN_COMM_bcast(IDC, 1, "MPI_INTEGER", 0, "GRID", istatus)
-!        call RPN_COMM_bcast(IDA, 1, "MPI_INTEGER", 0, "GRID", istatus)
-!        call RPN_COMM_bcast(IDD, 1, "MPI_INTEGER", 0, "GRID", istatus)
+        call RPN_COMM_bcast(IDB, 1, "MPI_INTEGER", 0, "GRID", istatus)
+        call RPN_COMM_bcast(IDC, 1, "MPI_INTEGER", 0, "GRID", istatus)
+        call RPN_COMM_bcast(IDA, 1, "MPI_INTEGER", 0, "GRID", istatus)
+        call RPN_COMM_bcast(IDD, 1, "MPI_INTEGER", 0, "GRID", istatus)
 #endif
 
         IF(ALLOCATED(CKER)) DEALLOCATE(CKER)
@@ -598,10 +598,10 @@
 
 #ifdef GM_PAM
         ! Broadcast read arrays to all processes
-!        call RPN_COMM_bcast(CKER, IDB*IDC*IDA*IDD, "MPI_REAL", 0, "GRID", istatus)
-!        call RPN_COMM_bcast(CPRE, IDD            , "MPI_REAL", 0, "GRID", istatus)
-!        call RPN_COMM_bcast(CTEM, IDA            , "MPI_REAL", 0, "GRID", istatus)
-!        call RPN_COMM_bcast(CPHI, IDB            , "MPI_REAL", 0, "GRID", istatus)
+        call RPN_COMM_bcast(CKER, IDB*IDC*IDA*IDD, "MPI_REAL", 0, "GRID", istatus)
+        call RPN_COMM_bcast(CPRE, IDD            , "MPI_REAL", 0, "GRID", istatus)
+        call RPN_COMM_bcast(CTEM, IDA            , "MPI_REAL", 0, "GRID", istatus)
+        call RPN_COMM_bcast(CPHI, IDB            , "MPI_REAL", 0, "GRID", istatus)
 #endif
 
       ELSE
