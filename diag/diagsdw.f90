@@ -1,11 +1,26 @@
+!>\file 
+!>\brief Get width of diagnostic sections
+!!
+!! @author K. von Salzen
+!
+!-------------------------------------------------------------------
       SUBROUTINE DIAGSDW(FPHIS,FDPHI0S)
+!-------------------------------------------------------------------
 !
 !     * FEB 05/2015 - K. VONSALZEN. NEW SUBROUTINE FOR GCM18.
 !
       USE SDPARM
       USE COMPAR
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
+!
+      REAL, INTENT(OUT) :: FPHIS !< Dry particle size at the lower boundary of the size sections
+      REAL, INTENT(OUT) :: FDPHI0S !< Diagnostic section width
+!
+!     INTERNAL WORK VARIABLES
+!
+      REAL :: FPHIE, FPHIT, RADS, RADE 
+      INTEGER :: KX
 !
       INTEGER, PARAMETER :: IMETH=2
 !-------------------------------------------------------------------
