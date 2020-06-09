@@ -13,12 +13,26 @@
 !
 !     * EXTRA OUTPUT.
 !
+#if defined(GM_PAM)
+      INTEGER, PARAMETER :: ISDNUM  = 30
+#else
       INTEGER, PARAMETER :: ISDNUM  = 22
+#endif
+
+#if defined(GM_PAM)
+      INTEGER, PARAMETER :: ISDIAG  = 30
+#else
       INTEGER, PARAMETER :: ISDIAG  = 22
+#endif
+
       LOGICAL :: KXTRA1, KXTRA2
 !
 !     * EXTRA OUTPUT FOR MINERAL DUST.
 !
+#if defined(GM_PAM)
+      INTEGER, PARAMETER :: ISDUST  = 96
+#else
       INTEGER, PARAMETER :: ISDUST  = 22
+#endif
 !
       END MODULE COMPAR

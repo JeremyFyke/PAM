@@ -84,7 +84,7 @@
       INTEGER, PARAMETER :: IDEF=-1             
       INTEGER :: I,IL,IS,L,IDRB,IR,IOK,IT
       REAL :: R0P,ACNST,DRATB,RAT0,DRATX,WEIGF,PHILX,RMOM,PHIRX,ATERM2,FRCM,FRCN
-      REAL(R8) :: RMOM3,TRM1,TRM2,SQRTPSI,DPHI,ARG4(4),AERF(4),ADERF(4),ATERM1,ADFUN,AFUN,NRINC
+      REAL(R8) :: RMOM3,TRM1,TRM2,SQRTPSI,DPHI,ARG4(4),AIERF(4),ADERF(4),ATERM1,ADFUN,AFUN,NRINC
       REAL(R8) :: PID = 3.141592653589793238_R8, SQRTPID = 1.7724538509055160273_8, NREPS = 1.D-8
 !      
       REAL, DIMENSION(ILGA,LEVA,ISEC) :: PHI0b
@@ -258,7 +258,7 @@
               ARG4(4)=-SQRTPSI*DPHI
               ARG4(1)=ARG4(3)-TRM1/SQRTPSI
               ARG4(2)=ARG4(4)-TRM1/SQRTPSI
-              AERF(1:4) = ERF(ARG4(1:4))
+              AIERF(1:4) = ERF(ARG4(1:4))
 !              AERF1 = ERF(ARG1)               !PROC-DEPEND
 !              AERF2 = ERF(ARG2)               !PROC-DEPEND
 !              AERF3 = ERF(ARG3)               !PROC-DEPEND
@@ -273,8 +273,8 @@
                   EXIT
               END IF
               ATERM1 = EXP(ARG4(1))                !PROC-DEPEND
-              IF ( ABS(AERF(3)-AERF(4)) > YTINY ) THEN
-                ATERM2=(AERF(1)-AERF(2))/(AERF(3)-AERF(4))
+              IF ( ABS(AIERF(3)-AIERF(4)) > YTINY ) THEN
+                ATERM2=(AIERF(1)-AIERF(2))/(AIERF(3)-AIERF(4))
                 AFUN=ATERM1-ATERM2
 !
 !               * DERIVATIVE.
@@ -289,9 +289,9 @@
 !                ADERF2=-2._R8*EXP(ARG2)*SQRTPSI/SQRTPID             !PROC-DEPEND
 !                ADERF3=-2._R8*EXP(ARG3)*SQRTPSI/SQRTPID             !PROC-DEPEND
 !                ADERF4=-2._R8*EXP(ARG4)*SQRTPSI/SQRTPID             !PROC-DEPEND
-                ADFUN =-3._R8*ATERM1-( (ADERF(1)-ADERF(2))*(AERF(3)-AERF(4))   &
-                                      -(ADERF(3)-ADERF(4))*(AERF(1)-AERF(2)) ) &
-                                     / (AERF (3)-AERF (4))**2._R8
+                ADFUN =-3._R8*ATERM1-( (ADERF(1)-ADERF(2))*(AIERF(3)-AIERF(4))   &
+                                      -(ADERF(3)-ADERF(4))*(AIERF(1)-AIERF(2)) ) &
+                                     / (AIERF(3)-AIERF(4))**2._R8
 !
 !               * UPDATE DPHI
 !
