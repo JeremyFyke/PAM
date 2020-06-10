@@ -12,9 +12,9 @@
         INTEGER :: K
       END TYPE SPLFIT
 !
-      TYPE(SPLFIT) :: SPLPH28
-      TYPE(SPLFIT) :: SPLPH49
-      TYPE(SPLFIT) :: SPLPH16
+      TYPE(SPLFIT) :: SPL_E123
+      TYPE(SPLFIT) :: SPL_E45
+      TYPE(SPLFIT) :: SPL_I
 !
       CONTAINS
 !
@@ -24,15 +24,15 @@
        TYPE(SPLFIT) :: SPLFIT1
        TYPE(SPLFIT) :: SPLFIT2
        TYPE(SPLFIT) :: SPLFIT3
-       ALLOCATE(SPLFIT1%T(944))
-       ALLOCATE(SPLFIT1%C(944))
-       ALLOCATE(SPLFIT2%T(968))
-       ALLOCATE(SPLFIT2%C(968)) 
+       ALLOCATE(SPLFIT1%T(192))
+       ALLOCATE(SPLFIT1%C(192))
+       ALLOCATE(SPLFIT2%T(197))
+       ALLOCATE(SPLFIT2%C(197)) 
        ALLOCATE(SPLFIT3%T(103))
        ALLOCATE(SPLFIT3%C(103)) 
 !
 !
-       OPEN(18,FILE='SPLINE_FITS_DPHI28',STATUS='OLD')
+       OPEN(18,FILE='SPLINE_FITS_DPHI_E123',STATUS='OLD')
        read (18, *)
        read (18, *)
        read (18, *) SPLFIT1%T
@@ -42,7 +42,7 @@
        read (18, *) SPLFIT1%K
        CLOSE(18)
 !
-       OPEN(16,FILE='SPLINE_FITS_DPHI49',STATUS='OLD')
+       OPEN(16,FILE='SPLINE_FITS_DPHI_E45',STATUS='OLD')
        read (16, *)
        read (16, *)
        read (16, *) SPLFIT2%T
@@ -52,7 +52,7 @@
        read (16, *) SPLFIT2%K
        CLOSE(16)
 !
-       OPEN(17,FILE='SPLINE_FITS_DPHI16',STATUS='OLD')
+       OPEN(17,FILE='SPLINE_FITS_DPHI_I',STATUS='OLD')
        read (17, *)
        read (17, *)
        read (17, *) SPLFIT3%T

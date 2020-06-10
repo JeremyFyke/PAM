@@ -1026,6 +1026,7 @@
 !     * AEROSOL MICROPHYSICAL AND CHEMICAL CALCULATIONS.
 !
 #if defined (SCM_PAM)
+print*, 'arrrrrrrrghhhhhh'
 call tmg_start(2,'PAM-')
 #endif
       CALL PAM(TRAC,TRRAT, &

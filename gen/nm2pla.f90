@@ -67,6 +67,7 @@
       REAL, INTENT(IN), DIMENSION(ISEC) :: PHISS,DPHIS
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: BNUM,BMASS,DRYDN, &
                                                      PHIS0,DPHI0
+      REAL, DIMENSION(ILGA,LEVA,ISEC) :: DPHIT 
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RESN,RESM
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: PN0,PHI0,PSI
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PN0N,PN0M,SDFN,SDFM,RAT0S, &
@@ -86,10 +87,9 @@
       REAL :: R0P,ACNST,DRATB,RAT0,DRATX,WEIGF,PHILX,RMOM,PHIRX,ATERM2,FRCM,FRCN
       REAL(R8) :: RMOM3,TRM1,TRM2,SQRTPSI,DPHI,ARG4(4),AIERF(4),ADERF(4),ATERM1,ADFUN,AFUN,NRINC
       REAL(R8) :: PID = 3.141592653589793238_R8, SQRTPID = 1.7724538509055160273_8, NREPS = 1.D-8
-!      
+!
       REAL, DIMENSION(ILGA,LEVA,ISEC) :: PHI0b
       REAL :: TT
-      
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE WORK ARRAYS.
@@ -188,22 +188,27 @@
 !             * LINEAR INTERPOLATION AND TO SET PSI-PARAMETER.
 !
               PSI(IL,L,IS)=PTRANS(IS)%PSIB(IR)%VL
-              IF (PSI(IL,L,IS) /= 1.8) THEN
-                print*, PSI(IL,L,IS), 'nooooooooooooooooooooooooooo'
-              ENDIF
+              !IF (PSI(IL,L,IS) /= 1.8) THEN
+              !  print*, PSI(IL,L,IS), 'nooooooooooooooooooooooooooo'
+              !ENDIF
               IF (ANY([1,2,3,4] == IS) .AND. KPT == .TRUE. .AND. PSI(IL,L,IS) == 1.8) THEN
-                CALL SPLEV(SPLPH28%T, SIZE(SPLPH28%T), SPLPH28%C, SPLPH28%K, RAT0, PHI0(IL,L,IS))
+                CALL SPLEV(SPL_E123%T, SIZE(SPL_E123%T), SPL_E123%C, SPL_E123%K, RAT0, DPHIT(IL,L,IS))
+                PHI0(IL,L,IS) = PHISS(IS) + DPHIT(IL,L,IS)
               ELSE IF (ANY([5,6] == IS) .AND. KPT == .TRUE. .AND. PSI(IL,L,IS) == 1.8) THEN
-                CALL SPLEV(SPLPH49%T, SIZE(SPLPH49%T), SPLPH49%C, SPLPH49%K, RAT0, PHI0(IL,L,IS))
+                CALL SPLEV(SPL_E45%T, SIZE(SPL_E45%T), SPL_E45%C, SPL_E45%K, RAT0, DPHIT(IL,L,IS))
+                PHI0(IL,L,IS) = PHISS(IS) + DPHIT(IL,L,IS)
               ELSE IF (ANY([1,2,3] == IS) .AND. KPT == .FALSE. .AND. PSI(IL,L,IS) == 1.8) THEN
-                CALL SPLEV(SPLPH16%T, SIZE(SPLPH16%T), SPLPH16%C, SPLPH16%K, RAT0, PHI0(IL,L,IS))
+                CALL SPLEV(SPL_I%T, SIZE(SPL_I%T), SPL_I%C, SPL_I%K, RAT0, DPHIT(IL,L,IS))
+                PHI0(IL,L,IS) = PHISS(IS) + DPHIT(IL,L,IS)
+              ENDIF
+!               print*, IS, KPT,PSI(IL,L,IS), DPHIS(IS),RAT0, PHI0(IL,L,IS), '11111'
 !
 !               DRATX=RAT0-REAL(IR-1)*DRATB
 !               WEIGF=1.-DRATX/DRATB
 !               PHILX = PTRANS(IS)%PHIB(IR)%VL + DRATX*PTRANS(IS)%DPHIB(IR)%VL
 !               PHIRX = PTRANS(IS)%PHIB(IR)%VR - (DRATB-DRATX)*PTRANS(IS)%DPHIB(IR)%VR
 !               PHI0(IL,L,IS)=PHISS(IS)+WEIGF*PHILX+(1.-WEIGF)*PHIRX
-              ENDIF
+!               print*, IS, KPT,PSI(IL,L,IS),DPHIS(IS),RAT0, PHI0(IL,L,IS), '22222'
 !              IF (KPT == .TRUE. .AND. DPHIS(IS) == 2.79999995) THEN
 !                print*, 'wowowowowowowowowwo'
 !                DO TT=0.01, 1.0, 0.01
@@ -215,7 +220,7 @@
 !                  PHIRX = PTRANS(IS)%PHIB(IR)%VR - (DRATB-DRATX)*PTRANS(IS)%DPHIB(IR)%VR
 !                  PHI0b(IL,L,IS)=PHISS(IS)+WEIGF*PHILX+(1.-WEIGF)*PHIRX
 !                  print '(F6.4,",",F6.4,",",F10.6,",",F10.6,",",F10.6,",",F10.6)', &
-!                          RAT0,PSI(IL,L,IS),PHISS(IS),DPHIS(IS),PHI0b(IL,L,IS),PHI0b(IL,L,IS)
+!                          RAT0,PSI(IL,L,IS),PHISS(IS),DPHIS(IS),PHI0b(IL,L,IS),PHI0b(IL,L,IS),WEIGF*PHILX+(1.-WEIGF)*PHIRX
 !                ENDDO
 !                print*, 'done--------------------------'
 !              ENDIF
