@@ -1,9 +1,7 @@
 !>    \file
-!> 
 !>    \brief Calculation of size-dependent dust flux.
-!> 
-!>    \authors
-!>    K. von Salzen and M. Lazare
+!! 
+!!    @authors K. von Salzen and M. Lazare
 !
 !-----------------------------------------------------------------------
       SUBROUTINE DUSTP (PN0,PHI0,PSI,ILGA,ISEC, &
@@ -62,7 +60,7 @@
       REAL, INTENT(IN),  DIMENSION(ILGA) :: ST17   !< Compositional fraction of soil type 17 (Asian other mixture soil)
       REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PN0 !< First PLA size distribution parameter (\f$n_{0,i}\f$, amplitude)
       REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PHI0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PSI !< !< 2nd PLA size distribution parameter (\f$\psi_{i}\f$)
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PSI !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
       REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST*2) :: DIAGMAS !< Diagnostic calculation for model output of mass \f$[kg/m^2/sec]\f$
       REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST*2) :: DIAGNUM !< Diagnostic calculation for model output of number \f$[1/m^2/sec]\f$
       REAL, INTENT(OUT), DIMENSION(ILGA) :: DEFA !< Emission flux of mineral dust mass for accumulation mode \f$[kg/m^2/sec]\f$
