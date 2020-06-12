@@ -53,6 +53,8 @@
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: REMD !< Dust effective radius
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: VEMD !< Dust effective variance
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: AMLD !< Sulfate aerosol mass loading for each layer
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: REAM !< Sulfate effective radius
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: VEAM !< Sulfate carbon effective variance
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: BCLD !< Black carbon aerosol mass loading for each layer
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: REBC !< Black carbon effective radius
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: VEBC !< Black carbon effective variance
