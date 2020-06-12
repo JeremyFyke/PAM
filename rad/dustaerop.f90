@@ -28,7 +28,7 @@
       REAL, DIMENSION(ILG,LAY):: SSA055     !< Single Scattering Albedo At 0.55 um
       REAL, DIMENSION(ILG,LAY):: G055       !< Asymmetry Factor At 0.55 Um
       REAL, DIMENSION(ILG,LAY):: EXTA086    !< Extinction Coefficient At 0.865 um * ALOAD
-      REAL, DIMENSION(ILG,LAY):: ALOAD      !< Sea Salt Aerosol Mass Ratio For Each Layer (Kg/Kg)
+      REAL, DIMENSION(ILG,LAY):: ALOAD      !< Aerosol Mass Ratio For Each Layer (Kg/Kg)
       REAL, DIMENSION(ILG,LAY):: RE         !< Effective Radius
       REAL, DIMENSION(ILG,LAY):: VE         !< Effective Variance
       INTEGER, INTENT(IN) :: ILG            !< Number of grid points in the horizontal direction
@@ -259,7 +259,7 @@
 !     10000, because the unit of specific extinction for aerosol
 !     is m^2/gram, while for gas is cm^2/gram, in RADDRIV the same
 !     DP (air density * layer thickness) is used for both gas and
-!     aerosol. ALOAD sea salt aerosol loading in unit G(aerosol) / G(air).
+!     aerosol. ALOAD is dry loading in unit G(aerosol) / G(air).
 !     TAU = ALOAD * specific extinction * air density *
 !     layer thickness
 !
@@ -395,7 +395,7 @@
 !!    | EXTA086     | EXTINCTION COEFFICIENT AT 0.865 UM * ALOAD|
 !!    | SSA055      | SINGLE SCATTERING ALBEDO AT 0.55 UM|
 !!    | G055        | ASYMMETRY FACTOR AT 0.55 UM|
-!!    | ALOAD       | SEA SALT AEROSOL MASS RATIO FOR EACH LAYER (KG/KG)|
+!!    | ALOAD       | AEROSOL MASS RATIO FOR EACH LAYER (KG/KG)|
 !!    | RE          | EFFECTIVE RADIUS|
 !!    | VE          | EFFECTIVE VARIANCE|
 !!    | FV1-3       | INTERPOLATION FACTORS FOR VE|
