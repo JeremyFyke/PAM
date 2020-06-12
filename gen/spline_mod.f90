@@ -2,6 +2,7 @@
 !-----------------------------------------------------------------------
 !     
       USE FPDEF
+      USE SDPARM
 !
       IMPLICIT NONE
 !
@@ -18,6 +19,58 @@
 !
       CONTAINS
 !
+      SUBROUTINE TEST(IS,KPT)
+! 
+        IMPLICIT NONE
+!
+        INTEGER, INTENT(IN) :: IS
+        LOGICAL, INTENT(IN) :: KPT
+        REAL :: TT, RAT0, DRATB, DRATX, RATB, PHILX, PHIRX, DPHI, WEIGF
+        INTEGER :: IDRB, IR
+        TYPE(PTRANT), ALLOCATABLE, DIMENSION(:) :: PTRANS
+        INTEGER, PARAMETER :: I = 1
+
+        ALLOCATE(PTRANS(I)) 
+        ALLOCATE(PTRANS(I)%PHIB (IDRBM))
+        ALLOCATE(PTRANS(I)%DPHIB(IDRBM))
+!
+!       * COPY PARAMETERS SPECIFIC TO INTERNALLY RESP. EXTERNALLY
+!       * MIXED TYPES OF AEROSOL FROM PERMANENT TO TEMPORARY MEMORY.
+!
+        IF ( KPT .EQV. .TRUE.) THEN
+            PTRANS(I)%IDRB       =PEXT(IS)%IDRB
+            PTRANS(I)%PHIB (:)%VL=PEXT(IS)%PHIB (:)%VL
+            PTRANS(I)%PHIB (:)%VR=PEXT(IS)%PHIB (:)%VR
+            PTRANS(I)%DPHIB(:)%VL=PEXT(IS)%DPHIB(:)%VL
+            PTRANS(I)%DPHIB(:)%VR=PEXT(IS)%DPHIB(:)%VR
+        ELSE
+            PTRANS(I)%IDRB       =PINT(IS)%IDRB
+            PTRANS(I)%PHIB (:)%VL=PINT(IS)%PHIB (:)%VL
+            PTRANS(I)%PHIB (:)%VR=PINT(IS)%PHIB (:)%VR
+            PTRANS(I)%DPHIB(:)%VL=PINT(IS)%DPHIB(:)%VL
+            PTRANS(I)%DPHIB(:)%VR=PINT(IS)%DPHIB(:)%VR
+        ENDIF
+        
+        IDRB=PTRANS(I)%IDRB
+        RATB=1./REAL(IDRB)
+        DRATB=1./REAL(IDRB)
+        DO TT=0.01, 0.99, 0.01
+          RAT0 = TT
+          IR=MIN(NINT(RAT0*IDRB+0.5),IDRB)
+          DRATX=RAT0-REAL(IR-1)*DRATB
+          WEIGF=1.-DRATX/DRATB
+          PHILX = PTRANS(I)%PHIB(IR)%VL + DRATX*PTRANS(I)%DPHIB(IR)%VL
+          PHIRX = PTRANS(I)%PHIB(IR)%VR - (DRATB-DRATX)*PTRANS(I)%DPHIB(IR)%VR
+          DPHI  = WEIGF*PHILX+(1.-WEIGF)*PHIRX
+          print '(F6.4,",",F10.6)', RAT0,DPHI
+        ENDDO
+        print*, 'endooooo'
+!
+        DEALLOCATE(PTRANS)
+!
+      END SUBROUTINE TEST
+
+
       SUBROUTINE READFITS(SPLFIT1, SPLFIT2, SPLFIT3)
 !
        IMPLICIT NONE

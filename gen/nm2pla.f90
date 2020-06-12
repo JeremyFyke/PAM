@@ -191,23 +191,23 @@
               !IF (PSI(IL,L,IS) /= 1.8) THEN
               !  print*, PSI(IL,L,IS), 'nooooooooooooooooooooooooooo'
               !ENDIF
-              IF (ANY([1,2,3,4] == IS) .AND. KPT == .TRUE. .AND. PSI(IL,L,IS) == 1.8) THEN
-                CALL SPLEV(SPL_E123%T, SIZE(SPL_E123%T), SPL_E123%C, SPL_E123%K, RAT0, DPHIT(IL,L,IS))
-                PHI0(IL,L,IS) = PHISS(IS) + DPHIT(IL,L,IS)
-              ELSE IF (ANY([5,6] == IS) .AND. KPT == .TRUE. .AND. PSI(IL,L,IS) == 1.8) THEN
-                CALL SPLEV(SPL_E45%T, SIZE(SPL_E45%T), SPL_E45%C, SPL_E45%K, RAT0, DPHIT(IL,L,IS))
-                PHI0(IL,L,IS) = PHISS(IS) + DPHIT(IL,L,IS)
-              ELSE IF (ANY([1,2,3] == IS) .AND. KPT == .FALSE. .AND. PSI(IL,L,IS) == 1.8) THEN
-                CALL SPLEV(SPL_I%T, SIZE(SPL_I%T), SPL_I%C, SPL_I%K, RAT0, DPHIT(IL,L,IS))
-                PHI0(IL,L,IS) = PHISS(IS) + DPHIT(IL,L,IS)
-              ENDIF
+!              IF (ANY([1,2,3,4] == IS) .AND. KPT == .TRUE. .AND. PSI(IL,L,IS) == 1.8) THEN
+!                CALL SPLEV(SPL_E123%T, SIZE(SPL_E123%T), SPL_E123%C, SPL_E123%K, RAT0, DPHIT(IL,L,IS))
+!                PHI0(IL,L,IS) = PHISS(IS) + DPHIT(IL,L,IS)
+!              ELSE IF (ANY([5,6] == IS) .AND. KPT == .TRUE. .AND. PSI(IL,L,IS) == 1.8) THEN
+!                CALL SPLEV(SPL_E45%T, SIZE(SPL_E45%T), SPL_E45%C, SPL_E45%K, RAT0, DPHIT(IL,L,IS))
+!                PHI0(IL,L,IS) = PHISS(IS) + DPHIT(IL,L,IS)
+!              ELSE IF (ANY([1,2,3] == IS) .AND. KPT == .FALSE. .AND. PSI(IL,L,IS) == 1.8) THEN
+!                CALL SPLEV(SPL_I%T, SIZE(SPL_I%T), SPL_I%C, SPL_I%K, RAT0, DPHIT(IL,L,IS))
+!                PHI0(IL,L,IS) = PHISS(IS) + DPHIT(IL,L,IS)
+!              ENDIF
 !               print*, IS, KPT,PSI(IL,L,IS), DPHIS(IS),RAT0, PHI0(IL,L,IS), '11111'
 !
-!               DRATX=RAT0-REAL(IR-1)*DRATB
-!               WEIGF=1.-DRATX/DRATB
-!               PHILX = PTRANS(IS)%PHIB(IR)%VL + DRATX*PTRANS(IS)%DPHIB(IR)%VL
-!               PHIRX = PTRANS(IS)%PHIB(IR)%VR - (DRATB-DRATX)*PTRANS(IS)%DPHIB(IR)%VR
-!               PHI0(IL,L,IS)=PHISS(IS)+WEIGF*PHILX+(1.-WEIGF)*PHIRX
+               DRATX=RAT0-REAL(IR-1)*DRATB
+               WEIGF=1.-DRATX/DRATB
+               PHILX = PTRANS(IS)%PHIB(IR)%VL + DRATX*PTRANS(IS)%DPHIB(IR)%VL
+               PHIRX = PTRANS(IS)%PHIB(IR)%VR - (DRATB-DRATX)*PTRANS(IS)%DPHIB(IR)%VR
+               PHI0(IL,L,IS)=PHISS(IS)+WEIGF*PHILX+(1.-WEIGF)*PHIRX
 !               print*, IS, KPT,PSI(IL,L,IS),DPHIS(IS),RAT0, PHI0(IL,L,IS), '22222'
 !              IF (KPT == .TRUE. .AND. DPHIS(IS) == 2.79999995) THEN
 !                print*, 'wowowowowowowowowwo'

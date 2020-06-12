@@ -574,9 +574,6 @@
       call tmg_stop (52)
 #endif
 !
-#if defined (SCM_PAM)
-      call tmg_stop (52)
-#endif
 !
 !-----------------------------------------------------------------------
 !     * AEROSOL MICROPHYSICAL PARAMETERS FOR CCN CALCULATIONS.
