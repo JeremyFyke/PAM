@@ -56,19 +56,19 @@
 !
 !     * OUTPUT VARIABLES.
 !
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: SSLDROW !< Sea salt aerosol mass ratio for each layer \f$[kg/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: SSLDROW !< Sea salt aerosol mass loading for each layer
       REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: VESSROW !< Sea salt effective variance
       REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: RESSROW !< Sea salt effective radius
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: DSLDROW !< Dust mass ratio for each layer \f$[kg/kg]\f$  
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: DSLDROW !< Dust mass loading for each layer
       REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: VEDSROW !< Dust effective variance
       REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: REDSROW !< Dust effective radius
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: BCLDROW !< Black carbon mass ratio for each layer \f$[kg/kg]\f$  
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: BCLDROW !< Black carbon mass loading for each layer
       REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: VEBCROW !< Black carbon effective variance
       REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: REBCROW !< Black carbon effective radius
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: OCLDROW !< Organic carbon mass ratio for each layer \f$[kg/kg]\f$  
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: OCLDROW !< Organic carbon mass loading for each layer
       REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: VEOCROW !< Organic carbon effective variance
       REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: REOCROW !< Organic carbon effective radius
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: AMLDROW !< Sulfate mass ratio for each layer \f$[kg/kg]\f$  
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: AMLDROW !< Sulfate mass loading for each layer 
       REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: VEAMROW !< Sulfate effective variance
       REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: REAMROW !< Sulfate effective radius
       REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: FR1ROW  !< Used for calculations of radiation in the driving model
