@@ -1,15 +1,15 @@
+!>\file 
+!>\brief Dry deposition velocities for aerosol number and mass concentrations.
+!!
+!! @authors X. Ma, K. von Salzen, and M. Lazare 
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE DRYDEP(ILGA,LEVA,ZSPD,FCAN,CDML,CDMNL,FLND,ICAN, &
                         FCS,FGS,FC,FG,T,P,DP,DT,RHOA,GRAV, &
                         ANUM,AMAS,DRYDN,STICK,WETRC,DRYRC, &
                         PHI0,PHIS0,DPHI0,PSI,ISEC, &
                         ADNDT,ADMDT,FLXN,FLXM,VDN,VDM)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     DRY DEPOSITION VELOCITIES FOR AEROSOL NUMBER AND MASS
-!     CONCENTRATIONS. THE PARAMETERIZATION SCHME OF ZHANG ET AL.
-!     REFERENCE: ZHANG L. (2001), ATMOSPHERIC ENVIORMENT,35,549-560
-!
 !     HISTORY:
 !     --------
 !     * APR 17/2015 - K.VONSALZEN   CHANGES TO SUPPORT SINGLE PRECISION
@@ -26,20 +26,44 @@
       USE SDPARM
       USE SDCODE
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      REAL, INTENT(IN), DIMENSION(ILGA) :: CDML,CDMNL,FLND,ZSPD, &
-                                           FCS,FGS,FC,FG
-      REAL, INTENT(IN), DIMENSION(ILGA,ICAN+1) :: FCAN
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: T,RHOA,DP,P
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(IN), DIMENSION(ILGA) :: CDML !< Surface drag coefficient over land \f$[m^2/s^2]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: CDMNL !< Surface drag coefficient over water, ice, and open ocean \f$[m^2/s^2]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FLND !< Fraction of land in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ZSPD !< Surface wind speed \f$[m/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FCS !< Fraction of canopy over snow on ground in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FGS !< Fraction of snow on bare ground in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FC !< Fraction of snow-free canopy in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FG !< Fraction of snow-free bare ground in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA,ICAN+1) :: FCAN !<  Fraction of canopy type
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: T !< Air temperature \f$[K]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA !< Air density \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DP !< Depth of grid cells \f$[Pa]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: P !< Air pressure \f$[Pa]\f$
+      REAL, INTENT(IN) :: GRAV !< Gravtiational accelaration \f$[m/s^2]\f$
 !
-      REAL, INTENT(IN), DIMENSION(ISEC) :: DRYRC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) ::DRYDN,WETRC, &
-                                         PHI0,PHIS0,DPHI0,PSI, &
-                                         ANUM,AMAS,STICK
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: ADNDT,ADMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: FLXN,FLXM
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: VDN,VDM
+      REAL, INTENT(IN), DIMENSION(ISEC) :: DRYRC !< Dry particle radius in the centres of the size sections \f$[m]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DRYDN !< Density of dry aerosol particle \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: WETRC !< Radius for total (wet), externally mixed aerosol particles \f$[m]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0  !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DPHI0 !< Section width 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: ANUM !< Number 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: AMAS !< Mass
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: STICK !< Sticking probability
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: ADNDT !< Surface removal number
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: ADMDT !< Surface removal mass
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: FLXN !< Dry deposition flux number
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: FLXM !< Dry deposition flux mass
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: VDN !< Dry deposition velocity number \f$[m/s]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: VDM !< Dry deposition velocity mass \f$[m/s]\f$
+!
+!     INTERNAL WORK VARIABLES
+!
       REAL(R8), DIMENSION(ILGA,LEVA,ISEC) :: AM0,AM1,AM2,AM3,AM4,AM5
       REAL, DIMENSION(ILGA,LEVA,ISEC) :: PHI0W,PHIS0W,WETDN
       REAL, DIMENSION(ILGA) :: VCFL
@@ -49,6 +73,8 @@
 !
       REAL, DIMENSION(ILGA,LEVA,ISEC) :: PEFN,PEFM,DVDN,DVDM
       REAL, DIMENSION(ILGA,ISEC) :: PESFN,PESFM
+      INTEGER :: IS, IL, ICAN, ISEC, L
+      REAL :: DVDP, DEPHI, DT, FGR, ALFGR, FGR3I, RMOM
 !
 !-----------------------------------------------------------------------
 !
@@ -172,3 +198,7 @@
       ENDDO
 !
       END SUBROUTINE DRYDEP
+!> \file
+!! \subsection ssec_details Details 
+!! The parameterization scheme of Zhang at al. 
+!! Reference: Zhang L. (2001), Atmospheric Enviorment,35,549-560 \cite Zhang2001
