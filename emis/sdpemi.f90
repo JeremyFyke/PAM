@@ -58,7 +58,7 @@
 !>    Size distribution parameters (mode radius, variance)
 !>    for primary emissions of organic carbon. Sources: Dentener
 !>    et al. (2006)\cite Dentener2006, Bond et al. (2013)\cite Bond2013, Kondo et al. (2011)\cite Kondo2011,
-!>    Petzold et al. (1998)\cite Petzold1998, Shiraiwa et al. (2008)\cite Shiraiwa2008, Seinfeld\cite SeinfeldBook.
+!>    Petzold et al. (1998)\cite Petzold1998, Shiraiwa et al. (2008)\cite Shiraiwa2008, Seinfeld\cite Seinfeld1998.
 !
 !>    Natural and anthropogenic emissions in following order:
 !>    1 - Open vegetation and biofuel burning
