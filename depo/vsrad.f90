@@ -1,13 +1,13 @@
+!>\file 
+!>\brief Dry deposition velocity 
+!!
+!! @authors X. Ma, K. von Salzen, and M. Lazare
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE VSRAD(RADW,RADD,STICK,T,P,RHOA,FLND,FCAN, &
                        FCS,FGS,FC,FG,ZSPD,CDML,CDMNL, &
                        VDP,GRAV,ILGA,LEVA,ISEC,ICAN)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!
-!             1
-!     * Vs=--------
-!           Ra+Rs
-!     -------
 !     HISTORY:
 !     --------
 !     * APR 17/2015 - K.VONSALZEN   CHANGES TO SUPPORT SINGLE PRECISION
@@ -24,16 +24,31 @@
       USE SDPARM
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: T,RHOA,P
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: RADW,RADD,STICK
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: T !< Air temperature \f$[K]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA !< Air density \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: P !< Air pressure \f$[Pa]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: STICK !< Sticking probability
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: RADW !< Dry radius 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: RADD !< Wet radius
+      REAL, INTENT(IN) :: GRAV !< Gravtiational accelaration \f$[m/s^2]\f$
 !
-      REAL, INTENT(IN), DIMENSION(ILGA) :: FCS,FGS,FC,FG
-      REAL, INTENT(IN), DIMENSION(ILGA) :: FLND,ZSPD,CDML,CDMNL
-      REAL, INTENT(IN), DIMENSION(ILGA,ICAN+1) :: FCAN
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FCS !< Fraction of canopy over snow on ground in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FGS !< Fraction of snow on bare ground in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FC !< Fraction of snow-free canopy in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FG !< Fraction of snow-free bare ground in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: CDML !< Surface drag coefficient over land \f$[m^2/s^2]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: CDMNL !< Surface drag coefficient over water, ice, and open ocean \f$[m^2/s^2]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FLND !< Fraction of land in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ZSPD !< Surface wind speed \f$[m/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,ICAN+1) :: FCAN !<  Fraction of canopy type
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: VDP !< Dry deposition velocity
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: VDP
+!     INTERNAL WORK VARIABLES
 !
       REAL, ALLOCATABLE, DIMENSION(:,:) :: AMU,AMFP,TERM1,ANU
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: WDN,DDN
@@ -41,6 +56,12 @@
                   CFAC,TMP1,TMP2,FGR,FGR3I,PDEPV, &
                   RSSNL,R1NL,REBNL,REIMNL,REINNL,USTANL,StNL,ALFANL, &
                   RAANL
+      INTEGER :: IS, IL, ICAN, L
+      REAL :: A1, A2, A3, A4, &
+              AL1, AL2, AL3, AL4, & 
+              C1, C2, C3, C4, &
+              CL1, CL2, CL3, CL4, &
+              AMOB, PDIFF, VDPL, VDPNL
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE WORK ARRAYS.
@@ -62,7 +83,7 @@
       TERM1=TERM1*T
       AMU=145.8*1.E-8*TERM1/(T+110.4)
 !
-!     * KINEMATIS VISCOSITY OF AIR
+!     * KINEMATIC VISCOSITY OF AIR
 !
       ANU=AMU/RHOA
 !
@@ -90,10 +111,10 @@
       A3 = 5.0*1E-3                    !! canopy
       A4 = 8.0*1E-3                    !! ground
 !
-!     ANOPY 1: TALL CONIFEROUS. &
-!     ANOPY 2: TALL BROADLEAF. &
-!     ANOPY 3: ARABLE AND CROPS. &
-!     ANOPY 4: GRASS, SWAMP AND TUNDRA (I.E. OTHER).
+!     CANOPY 1: TALL CONIFEROUS. &
+!     CANOPY 2: TALL BROADLEAF. &
+!     CANOPY 3: ARABLE AND CROPS. &
+!     CANOPY 4: GRASS, SWAMP AND TUNDRA (I.E. OTHER).
 !
       C1 = 2.6*1E-3                    !! TALL CONIFEROUS
       C2 = 6.0*1E-3                    !! TALL BROADLEAF
@@ -189,3 +210,7 @@
       DEALLOCATE(DDN )
 !
       END SUBROUTINE VSRAD
+!> \file
+!! \subsection ssec_details Details 
+!! Dry deposition velocity :
+!! \f{equation*}{V_{s} = 1/(R_{a} + R_{s})\f}
