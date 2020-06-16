@@ -6,6 +6,8 @@
 !
 !     HISTORY:
 !     --------
+!     * JUN 15/2020 - S. HANNA      ADD CALCULATION OF CHEBYSHEV COEFFS
+!     *                             FOR DPHI FITTING
 !     * OCT 31/2011 - K.VONSALZEN   REMOVE PETYPE/PITYPE, ADD TEST
 !     *                             PARTICLES FOR HYGROSCOPIC GROWTH
 !     *                             CALCULATIONS.
@@ -22,6 +24,7 @@
       USE SDTBLF
       USE COADAT
       USE FPDEF
+      USE CHBYSHV
 !
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 !
@@ -2311,4 +2314,17 @@
 !
       IF ( MYNODE.EQ.0 ) CALL SDSUM
 !
+!-----------------------------------------------------------------------
+!     * GET CHEBYSHEV COEFFICIENTS FOR DPHI FITTING
+!
+      ALLOCATE(CHBYCE(ISAEXT))
+      ALLOCATE(CHBYCI(ISAINT))
+      DO IS=1, ISAEXT
+        CALL DPHI_CHBYSHV(IS,.TRUE.,CHBYCE(IS))
+      ENDDO
+      DO IS=1, ISAINT
+        CALL DPHI_CHBYSHV(IS,.FALSE.,CHBYCI(IS))
+      ENDDO
+      print*, 'hallooooooooooo'
+
       END SUBROUTINE SDCONF
