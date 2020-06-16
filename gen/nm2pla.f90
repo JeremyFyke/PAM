@@ -58,7 +58,7 @@
       USE SDPARM
       USE SDCODE
       USE FPDEF
-      USE SPLINE
+      USE CHBYSHV
 !
       IMPLICIT NONE
 !
@@ -67,7 +67,6 @@
       REAL, INTENT(IN), DIMENSION(ISEC) :: PHISS,DPHIS
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: BNUM,BMASS,DRYDN, &
                                                      PHIS0,DPHI0
-      REAL, DIMENSION(ILGA,LEVA,ISEC) :: DPHIT 
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RESN,RESM
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: PN0,PHI0,PSI
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PN0N,PN0M,SDFN,SDFM,RAT0S, &
@@ -84,12 +83,11 @@
       LOGICAL, PARAMETER :: KITER=.FALSE.       ! ITERATIONS FOR INCREASED ACCURACY
       INTEGER, PARAMETER :: IDEF=-1             
       INTEGER :: I,IL,IS,L,IDRB,IR,IOK,IT
-      REAL :: R0P,ACNST,DRATB,RAT0,DRATX,WEIGF,PHILX,RMOM,PHIRX,ATERM2,FRCM,FRCN
+      REAL :: R0P, ACNST, RAT0, RMOM, ATERM2, FRCM, FRCN, DRATB, WEIGF
       REAL(R8) :: RMOM3,TRM1,TRM2,SQRTPSI,DPHI,ARG4(4),AIERF(4),ADERF(4),ATERM1,ADFUN,AFUN,NRINC
+      REAL(R8), DIMENSION(1) ::  FDPHI, DRAT0
       REAL(R8) :: PID = 3.141592653589793238_R8, SQRTPID = 1.7724538509055160273_8, NREPS = 1.D-8
 !
-      REAL, DIMENSION(ILGA,LEVA,ISEC) :: PHI0b
-      REAL :: TT
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE WORK ARRAYS.
@@ -107,8 +105,6 @@
       DO IS=1,ISATR
         ALLOCATE(PTRANS(IS)%FLG  (IDRBM))
         ALLOCATE(PTRANS(IS)%PSIB (IDRBM))
-        ALLOCATE(PTRANS(IS)%PHIB (IDRBM))
-        ALLOCATE(PTRANS(IS)%DPHIB(IDRBM))
       ENDDO
 !
 !-----------------------------------------------------------------------
@@ -130,22 +126,12 @@
           PTRANS(IS)%IDRB       =PEXT(IS)%IDRB
           PTRANS(IS)%FLG  (:)   =PEXT(IS)%FLG  (:)
           PTRANS(IS)%PSIB (:)%VL=PEXT(IS)%PSIB (:)%VL
-          PTRANS(IS)%PSIB (:)%VR=PEXT(IS)%PSIB (:)%VR
-          PTRANS(IS)%PHIB (:)%VL=PEXT(IS)%PHIB (:)%VL
-          PTRANS(IS)%PHIB (:)%VR=PEXT(IS)%PHIB (:)%VR
-          PTRANS(IS)%DPHIB(:)%VL=PEXT(IS)%DPHIB(:)%VL
-          PTRANS(IS)%DPHIB(:)%VR=PEXT(IS)%DPHIB(:)%VR
         ENDDO
       ELSE
         DO IS=1,ISATR
           PTRANS(IS)%IDRB       =PINT(IS)%IDRB
           PTRANS(IS)%FLG  (:)   =PINT(IS)%FLG  (:)
           PTRANS(IS)%PSIB (:)%VL=PINT(IS)%PSIB (:)%VL
-          PTRANS(IS)%PSIB (:)%VR=PINT(IS)%PSIB (:)%VR
-          PTRANS(IS)%PHIB (:)%VL=PINT(IS)%PHIB (:)%VL
-          PTRANS(IS)%PHIB (:)%VR=PINT(IS)%PHIB (:)%VR
-          PTRANS(IS)%DPHIB(:)%VL=PINT(IS)%DPHIB(:)%VL
-          PTRANS(IS)%DPHIB(:)%VR=PINT(IS)%DPHIB(:)%VR
         ENDDO
       ENDIF
 !
@@ -184,46 +170,19 @@
             ENDIF
             IF ( PTRANS(IS)%FLG(IR) ) THEN
 !
-!             * USE TABULATED RESULTS TO CALCULATE PHI-PARAMETER FROM
-!             * LINEAR INTERPOLATION AND TO SET PSI-PARAMETER.
+!             * USE TABULATED RESULTS TO SET PSI-PARAMETER.
 !
               PSI(IL,L,IS)=PTRANS(IS)%PSIB(IR)%VL
-              !IF (PSI(IL,L,IS) /= 1.8) THEN
-              !  print*, PSI(IL,L,IS), 'nooooooooooooooooooooooooooo'
-              !ENDIF
-!              IF (ANY([1,2,3,4] == IS) .AND. KPT == .TRUE. .AND. PSI(IL,L,IS) == 1.8) THEN
-!                CALL SPLEV(SPL_E123%T, SIZE(SPL_E123%T), SPL_E123%C, SPL_E123%K, RAT0, DPHIT(IL,L,IS))
-!                PHI0(IL,L,IS) = PHISS(IS) + DPHIT(IL,L,IS)
-!              ELSE IF (ANY([5,6] == IS) .AND. KPT == .TRUE. .AND. PSI(IL,L,IS) == 1.8) THEN
-!                CALL SPLEV(SPL_E45%T, SIZE(SPL_E45%T), SPL_E45%C, SPL_E45%K, RAT0, DPHIT(IL,L,IS))
-!                PHI0(IL,L,IS) = PHISS(IS) + DPHIT(IL,L,IS)
-!              ELSE IF (ANY([1,2,3] == IS) .AND. KPT == .FALSE. .AND. PSI(IL,L,IS) == 1.8) THEN
-!                CALL SPLEV(SPL_I%T, SIZE(SPL_I%T), SPL_I%C, SPL_I%K, RAT0, DPHIT(IL,L,IS))
-!                PHI0(IL,L,IS) = PHISS(IS) + DPHIT(IL,L,IS)
-!              ENDIF
-!               print*, IS, KPT,PSI(IL,L,IS), DPHIS(IS),RAT0, PHI0(IL,L,IS), '11111'
 !
-               DRATX=RAT0-REAL(IR-1)*DRATB
-               WEIGF=1.-DRATX/DRATB
-               PHILX = PTRANS(IS)%PHIB(IR)%VL + DRATX*PTRANS(IS)%DPHIB(IR)%VL
-               PHIRX = PTRANS(IS)%PHIB(IR)%VR - (DRATB-DRATX)*PTRANS(IS)%DPHIB(IR)%VR
-               PHI0(IL,L,IS)=PHISS(IS)+WEIGF*PHILX+(1.-WEIGF)*PHIRX
-!               print*, IS, KPT,PSI(IL,L,IS),DPHIS(IS),RAT0, PHI0(IL,L,IS), '22222'
-!              IF (KPT == .TRUE. .AND. DPHIS(IS) == 2.79999995) THEN
-!                print*, 'wowowowowowowowowwo'
-!                DO TT=0.01, 1.0, 0.01
-!                  RAT0 = TT
-!                  IR=MIN(NINT(RAT0*IDRB+0.5),IDRB)
-!                  DRATX=RAT0-REAL(IR-1)*DRATB
-!                  WEIGF=1.-DRATX/DRATB
-!                  PHILX = PTRANS(IS)%PHIB(IR)%VL + DRATX*PTRANS(IS)%DPHIB(IR)%VL
-!                  PHIRX = PTRANS(IS)%PHIB(IR)%VR - (DRATB-DRATX)*PTRANS(IS)%DPHIB(IR)%VR
-!                  PHI0b(IL,L,IS)=PHISS(IS)+WEIGF*PHILX+(1.-WEIGF)*PHIRX
-!                  print '(F6.4,",",F6.4,",",F10.6,",",F10.6,",",F10.6,",",F10.6)', &
-!                          RAT0,PSI(IL,L,IS),PHISS(IS),DPHIS(IS),PHI0b(IL,L,IS),PHI0b(IL,L,IS),WEIGF*PHILX+(1.-WEIGF)*PHIRX
-!                ENDDO
-!                print*, 'done--------------------------'
-!              ENDIF
+!             * USE CHEBYSHEV FITS TO CALCULATE PHI-PARAMETER 
+!
+              DRAT0 = (/ DBLE(RAT0) /)
+              IF ( KPT .EQV. KPEXT ) THEN
+                call chebyshev_value_1d (CHBYCE(IS)%ND, CHBYCE(IS)%C, CHBYCE(IS)%XMIN, CHBYCE(IS)%XMAX, 1, DRAT0, FDPHI )
+              ELSE
+                call chebyshev_value_1d (CHBYCI(IS)%ND, CHBYCI(IS)%C, CHBYCI(IS)%XMIN, CHBYCI(IS)%XMAX, 1, DRAT0, FDPHI )
+              ENDIF
+              PHI0(IL,L,IS)=PHISS(IS)+FDPHI(1)
             ELSE
 !
 !             * SIZE DISTRIBUTION IS A DELTA-FUNCTION

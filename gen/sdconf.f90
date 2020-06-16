@@ -2325,6 +2325,5 @@
       DO IS=1, ISAINT
         CALL DPHI_CHBYSHV(IS,.FALSE.,CHBYCI(IS))
       ENDDO
-      print*, 'hallooooooooooo'
 
       END SUBROUTINE SDCONF
