@@ -25,6 +25,7 @@
       USE COADAT
       USE FPDEF
       USE CHBYSHV
+      USE SPLINE
 !
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 !
@@ -2324,6 +2325,18 @@
       ENDDO
       DO IS=1, ISAINT
         CALL DPHI_CHBYSHV(IS,.FALSE.,CHBYCI(IS))
+      ENDDO
+
+!-----------------------------------------------------------------------
+!     * GET SPLINE COEFFICIENTS FOR DPHI FITTING
+!
+      ALLOCATE(SPLFITE(ISAEXT))
+      ALLOCATE(SPLFITI(ISAINT))
+      DO IS=1, ISAEXT
+        CALL DPHI_SPLINE(IS,.TRUE.,SPLFITE(IS))
+      ENDDO
+      DO IS=1, ISAINT
+        CALL DPHI_SPLINE(IS,.FALSE.,SPLFITI(IS))
       ENDDO
 
       END SUBROUTINE SDCONF

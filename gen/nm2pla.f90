@@ -59,6 +59,7 @@
       USE SDCODE
       USE FPDEF
       USE CHBYSHV
+      USE SPLINE
 !
       IMPLICIT NONE
 !
@@ -83,9 +84,10 @@
       LOGICAL, PARAMETER :: KITER=.FALSE.       ! ITERATIONS FOR INCREASED ACCURACY
       INTEGER, PARAMETER :: IDEF=-1             
       INTEGER :: I,IL,IS,L,IDRB,IR,IOK,IT
-      REAL :: R0P, ACNST, RAT0, RMOM, ATERM2, FRCM, FRCN, DRATB, WEIGF
+      REAL :: R0P, ACNST, RAT0, RMOM, ATERM2, FRCM, FRCN, DRATB, WEIGF, DRATX, PHILX, PHIRX
       REAL(R8) :: RMOM3,TRM1,TRM2,SQRTPSI,DPHI,ARG4(4),AIERF(4),ADERF(4),ATERM1,ADFUN,AFUN,NRINC
-      REAL(R8), DIMENSION(1) ::  FDPHI, DRAT0
+      REAL(R8), DIMENSION(1) ::  FDPHI, DRAT0   ! used in Chebyshev interpolatios
+      REAL(R8) :: SFDPHI, SDRAT0, YPVAL, YPPVAL ! used in spline interpolation
       REAL(R8) :: PID = 3.141592653589793238_R8, SQRTPID = 1.7724538509055160273_8, NREPS = 1.D-8
 !
 !
@@ -105,6 +107,8 @@
       DO IS=1,ISATR
         ALLOCATE(PTRANS(IS)%FLG  (IDRBM))
         ALLOCATE(PTRANS(IS)%PSIB (IDRBM))
+        ALLOCATE(PTRANS(IS)%PHIB (IDRBM))
+        ALLOCATE(PTRANS(IS)%DPHIB(IDRBM))
       ENDDO
 !
 !-----------------------------------------------------------------------
@@ -126,12 +130,22 @@
           PTRANS(IS)%IDRB       =PEXT(IS)%IDRB
           PTRANS(IS)%FLG  (:)   =PEXT(IS)%FLG  (:)
           PTRANS(IS)%PSIB (:)%VL=PEXT(IS)%PSIB (:)%VL
+          PTRANS(IS)%PSIB (:)%VR=PEXT(IS)%PSIB (:)%VR
+          PTRANS(IS)%PHIB (:)%VL=PEXT(IS)%PHIB (:)%VL
+          PTRANS(IS)%PHIB (:)%VR=PEXT(IS)%PHIB (:)%VR
+          PTRANS(IS)%DPHIB(:)%VL=PEXT(IS)%DPHIB(:)%VL
+          PTRANS(IS)%DPHIB(:)%VR=PEXT(IS)%DPHIB(:)%VR
         ENDDO
       ELSE
         DO IS=1,ISATR
           PTRANS(IS)%IDRB       =PINT(IS)%IDRB
           PTRANS(IS)%FLG  (:)   =PINT(IS)%FLG  (:)
           PTRANS(IS)%PSIB (:)%VL=PINT(IS)%PSIB (:)%VL
+          PTRANS(IS)%PSIB (:)%VR=PINT(IS)%PSIB (:)%VR
+          PTRANS(IS)%PHIB (:)%VL=PINT(IS)%PHIB (:)%VL
+          PTRANS(IS)%PHIB (:)%VR=PINT(IS)%PHIB (:)%VR
+          PTRANS(IS)%DPHIB(:)%VL=PINT(IS)%DPHIB(:)%VL
+          PTRANS(IS)%DPHIB(:)%VR=PINT(IS)%DPHIB(:)%VR
         ENDDO
       ENDIF
 !
@@ -174,15 +188,27 @@
 !
               PSI(IL,L,IS)=PTRANS(IS)%PSIB(IR)%VL
 !
-!             * USE CHEBYSHEV FITS TO CALCULATE PHI-PARAMETER 
+!             * USE FITS TO CALCULATE PHI-PARAMETER 
 !
               DRAT0 = (/ DBLE(RAT0) /)
+              SDRAT0 = DBLE(RAT0)
               IF ( KPT .EQV. KPEXT ) THEN
-                call chebyshev_value_1d (CHBYCE(IS)%ND, CHBYCE(IS)%C, CHBYCE(IS)%XMIN, CHBYCE(IS)%XMAX, 1, DRAT0, FDPHI )
+                !call chebyshev_value_1d (CHBYCE(IS)%ND, CHBYCE(IS)%C, CHBYCE(IS)%XMIN, CHBYCE(IS)%XMAX, 1, DRAT0, FDPHI )
+                call spline_cubic_val(SPLFITE(IS)%ND, SPLFITE(IS)%T, SPLFITE(IS)%Y, SPLFITE(IS)%YPP, SDRAT0, SFDPHI, YPVAL, YPPVAL)
               ELSE
-                call chebyshev_value_1d (CHBYCI(IS)%ND, CHBYCI(IS)%C, CHBYCI(IS)%XMIN, CHBYCI(IS)%XMAX, 1, DRAT0, FDPHI )
+                !call chebyshev_value_1d (CHBYCI(IS)%ND, CHBYCI(IS)%C, CHBYCI(IS)%XMIN, CHBYCI(IS)%XMAX, 1, DRAT0, FDPHI )
+                call spline_cubic_val(SPLFITI(IS)%ND, SPLFITI(IS)%T, SPLFITI(IS)%Y, SPLFITI(IS)%YPP, SDRAT0, SFDPHI, YPVAL, YPPVAL)
               ENDIF
-              PHI0(IL,L,IS)=PHISS(IS)+FDPHI(1)
+              !PHI0(IL,L,IS)=PHISS(IS)+FDPHI(1)
+              PHI0(IL,L,IS)=PHISS(IS)+SFDPHI
+
+!              DRATX=RAT0-REAL(IR-1)*DRATB
+!              WEIGF=1.-DRATX/DRATB
+!              PHILX = PTRANS(IS)%PHIB(IR)%VL + DRATX*PTRANS(IS)%DPHIB(IR)%VL
+!              PHIRX = PTRANS(IS)%PHIB(IR)%VR - (DRATB-DRATX)*PTRANS(IS)%DPHIB(IR)%VR
+!              PHI0(IL,L,IS)=PHISS(IS)+WEIGF*PHILX+(1.-WEIGF)*PHIRX
+
+
             ELSE
 !
 !             * SIZE DISTRIBUTION IS A DELTA-FUNCTION
