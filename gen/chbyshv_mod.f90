@@ -1,5 +1,6 @@
 MODULE CHBYSHV
 
+
  USE FPDEF
  USE SDPARM
 
@@ -31,8 +32,6 @@ SUBROUTINE DPHI_CHBYSHV(IS,KPT,CHBYCX)
   REAL, PARAMETER    :: RAT0_MIN = 0.01  ! Minimum mass/number ratio
   REAL, PARAMETER    :: RAT0_MAX = 0.99 ! Maximum mass/number ratio
   INTEGER, PARAMETER :: NSTEPS   = 99   ! Number of steps for mass/number ratio 
-  real(kind=8), dimension(3) :: xi, yi
-  xi = (/ 0.25,0.5,0.75 /)
 
   ALLOCATE(PTRANS%PHIB (IDRBM))
   ALLOCATE(PTRANS%DPHIB(IDRBM))
