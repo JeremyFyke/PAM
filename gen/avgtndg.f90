@@ -1,13 +1,15 @@
+!>\file
+!>\brief Time-averaged tendencies for aerosol uptake of gas-phase species.
+!>       Instantaneously calculated tendencies are averaged and saved.
+!>       Results are subsequently scaled to allow updates to PAM tracers
+!>       on a per-time-step basis.
+!!
+!! @author K. von Salzen
+!
+!-----------------------------------------------------------------------  
       SUBROUTINE AVGTNDG(SCF,DGDT,SGPR,PGVB,PGCB,PGMB,GCNC,DT, &
                          KOUNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     TIME-AVERAGED TENDENCIES FOR AEROSOL UPTAKE OF GAS-PHASE SPECIES.
-!     INSTANTANEOUSLY CALCULATED TENDENCIES ARE AVERAGED AND SAVED.
-!     RESULTS ARE SUBSEQUENTLY SCALED TO ALLOW UPDATES TO PAM TRACERS
-!     ON A PER-TIME-STEP BASIS.
-!
 !     HISTORY:
 !     --------
 !     * DEC 29/2010 - K.VONSALZEN   NEW.

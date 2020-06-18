@@ -34,7 +34,7 @@
                                                              !< aerosol \f$[kg/kg]\f$
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed
                                                              !< aerosol \f$[1/kg]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIWETRC !< Total/wet paricle radius \f$[m\f$, int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIWETRC !< Total/wet paricle radius \f$[m]\f$, int. mixture
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDDN !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol species mass fraction
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA) ::    TA !< Air temperature \f$[K]\f$ 
