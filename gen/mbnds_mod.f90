@@ -1,17 +1,19 @@
+!>\file 
+!>\brief Basic arrays for characterization of left and right boundaries
+!>       for some data structures.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       MODULE MBNDS
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     BASIC ARRAYS FOR CHARACTERIZATION OF LEFT AND RIGHT BOUNDARIES
-!     FOR SOME DATA STRUCTURES.
-!
 !     HISTORY:
 !     --------
 !     * AUG 10/2006 - K.VONSALZEN   NEW.
 !
 !-----------------------------------------------------------------------
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
       TYPE BNDS
         REAL :: VL,VR
