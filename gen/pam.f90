@@ -1,3 +1,9 @@
+!>\file 
+!>\brief PLA aerosol model (PAM).
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE PAM(TRAC,TRRAT, &
                      ZHA,ZFA,PHA,PFA,DPA,TA,RVA,QTNA,HMNA,RHA,RHTA,WCTA,&
                      SPMREP,SZMLWC,SPFSNOW,SPFRAIN,SZCLF,SCLRFR,SCLRFS, &
@@ -34,10 +40,6 @@
 #endif
                      )
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     PLA AEROSOL MODEL (PAM).
-!
 !     HISTORY:
 !     --------
 !     * DEC  6/2017 - K.VONSALZEN   CONDENSATION OF SULPHURIC ACID
@@ -97,7 +99,8 @@
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT,NRMFLD)        :: RECBIO
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)             :: RICBIO
 !
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NTRACT)                :: TRAC,TRRAT
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NTRACT)                :: TRAC !< Tracer array
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NTRACT)                :: TRRAT 
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT)                  :: OEDNIO,OERCIO
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA)                       :: OIDNIO,OIRCIO,SVVBIO,PSVVIO
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)                :: SVMBIO
@@ -131,31 +134,87 @@
 !
 !     * PAM INPUT VARIABLES AND PARAMETERS.
 !
-      INTEGER, INTENT(IN) :: ICANA,LEVA,ILGA,KNT
-      REAL, INTENT(IN) :: DT,SICN_CRT,CO2
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: ZHA,ZFA,PHA,PFA,DPA,TA, &
-                                                RVA,QTNA,HMNA,RHA,RHTA, &
-                                                WCTA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SPMREP,SZMLWC,SPFSNOW, &
-                                                SPFRAIN,SZCLF,SCLRFR, &
-                                                SCLRFS,SPFEVAP,SPFSUBL
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DOCEM1S,DOCEM2S,DOCEM3S, &
-                                                DOCEM4S,DBCEM1S,DBCEM2S, &
-                                                DBCEM3S,DBCEM4S,DSUEM1S, &
-                                                DSUEM2S,DSUEM3S,DSUEM4S
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: XO3,XNA,XAM,XNH3
-      REAL, INTENT(IN), DIMENSION(ILGA,ICANA+1) :: FCANA
-      REAL, INTENT(IN), DIMENSION(ILGA)     ::  SMFRDU,FCSA,FGSA,FCA, &
-                                                FGA,ZSPDDD,ZSPDSS, &
-                                                ZSPDDU,CDMLA,CDMNLA, &
-                                                USTARD
-      REAL, INTENT(IN), DIMENSION(ILGA)     ::  FLNDDU,FOCNDU, &
-                                                SICNDU,GTRDU,FNDU
-      REAL, INTENT(IN), DIMENSION(ILGA)      :: SUZ0,SLAI,SPOT,ST02, &
-                                                ST03,ST04,ST06,ST13, &
-                                                ST14,ST15,ST16,ST17
-      REAL, INTENT(IN), DIMENSION(ILGA)      :: ATAUS,ZFSA,PFSA
-      INTEGER, INTENT(IN), DIMENSION(ILGA)   :: PBLTS
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ICANA !< Number of distinct canopy types in class
+      INTEGER, INTENT(IN) :: KNT !< Time step number
+      REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$
+      REAL, INTENT(IN) :: SICN_CRT !< Critical sea ice fraction
+      REAL, INTENT(IN) :: CO2 !< Carbon dioxide mixing ratio
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: ZHA !< Height of grid cell centres
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: ZFA !< Height of grid cell interfaces \f$[m]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: PHA !< Pressure of grid cell centres \f$[Pa]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: PFA !< Pressure of grid cell interfaces \f$[Pa]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DPA !< Depth of grid cells \f$[Pa]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: TA !< Air temperature \f$[K]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RVA !< Grid-cell mean water vapour mass mixing ratio \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: QTNA !< Total water mass mixing ratio in cloud updraft \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: HMNA !< Cloud water static energy in cloud updraft \f$[J/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHA !< Relative humidity for clear sky portion of grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHTA !< Grid-cell mean relative humidity
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: WCTA !< Grid-cell mean vertical velocity plus subgrid-scale component 
+                                                     !< of vertical velocity in cloud updraft \f$[m/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SPMREP !< Autoconversion + accretion rate in cloudy portion of grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SZMLWC !<Cloud liquid water mass mixing ratio in cloudy portion of grid cell \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SPFSNOW !< Grid-cell mean snowfall rate \f$[kg/m2/sec]\f$, at bottom of each grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SPFRAIN !< Grid-cell mean rainfall rate \f$[kg/m2/sec]\f$, at bottom of each grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SZCLF !< Cloud fraction
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SCLRFR !< Rain fraction (clear-sky part of grid cell that contains rain)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SCLRFS !< Snow fraction (clear-sky part of grid cell that contains snow)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SPFEVAP !< Fraction of rain that evaporates in a model time step
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SPFSUBL !< Fraction of snow that sublimates in a model time step
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DOCEM1S !< Organic aerosol emission rate for open vegetation and biofuel 
+                                                        !< burning \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DOCEM2S !< Organic aerosol emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DOCEM3S !< Organic aerosol emission rate for aircraft \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DOCEM4S !< Organic aerosol emission rate for shipping \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DBCEM1S !< Black aerosol emission rate for open vegetation and biofuel 
+                                                        !< burning \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DBCEM2S !< Black aerosol emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DBCEM3S !< Black aerosol emission rate for aircraft \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DBCEM4S !< Black aerosol emission rate for shipping \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DSUEM1S !< Ammonium sulphate emission rate for open vegetation and biofuel 
+                                                        !< burning \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DSUEM2S !< Ammonium sulphate emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DSUEM3S !< Ammonium sulphate emission rate for aircraft \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DSUEM4S !< Ammonium sulphate emission rate for shipping \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: XO3 !< Ozone volume mixing ratio \f$[m^3/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: XNA !< Nitric acid volume mixing ratio \f$[m^3/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: XAM !< Ammonia volume mixing ratio plus ammonium volume mixing ratio \f$[m^3/m^3]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: XNH3 !< Ammonia volume mixing ratio \f$[m^3/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,ICANA+1) :: FCANA !< Fraction of canopy
+      REAL, INTENT(IN), DIMENSION(ILGA) :: SMFRDU !< Soil moisture fraction 
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FCSA !< Fraction of canopy over snow on ground in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FGSA !< Fraction of snow on bare ground in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FCA !< Fraction of snow-free canopy in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FGA !< Fraction of snow-free bare ground in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ZSPDDD !< Model surface horizontal wind speed \f$[m/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ZSPDSS !< Model surface horizontal wind speed over open ocean \f$[m/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ZSPDDU !< Model surface horizontal wind speed over bare ground \f$[m/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: CDMLA !< Surface drag coefficient over land \f$[m^2/sec^2]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: CDMNLA !< Surface drag coefficient over water, ice, and open ocean \f$[m^2/sec^2]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA) :: USTARD !< Friction velocity over bare ground \f$[m/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FLNDDU !< Fraction of land in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FOCNDU !< Fraction of open ocean in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: SICNDU !< Sea ice fraction
+      REAL, INTENT(IN), DIMENSION(ILGA) :: GTRDU !< Temperature in bare ground \f$[K]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FNDU !< Fraction of snow on ground
+      REAL, INTENT(IN), DIMENSION(ILGA) :: SUZ0 !< Aerodynamic roughness length for bare ground
+      REAL, INTENT(IN), DIMENSION(ILGA) :: SLAI !< Bare soil fraction
+      REAL, INTENT(IN), DIMENSION(ILGA) :: SPOT !< Fraction of paleo lake beds
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ST02 !< Fraction of bare ground with medium grain size
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ST03 !< Fraction of bare ground with fine grain size
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ST04 !< Fraction of bare ground with coarse to medium grain size
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ST06 !< Fraction of bare ground with fine to medium grain size
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ST13 !< Fraction of bare ground for asian taklimakan
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ST14 !< Fraction of bare ground for asian loess
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ST15 !< Fraction of bare ground for asian gobi
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ST16 !< Fraction of bare ground for asian desert and sandland
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ST17 !< Fraction of bare ground for asian other mixture soil
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ATAUS !< Aging time scale of hydrophobic black carbon \f$[sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ZFSA !< Height of surface (bottom of atmosphere) \f$[m]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: PFSA !< Pressure at surface (bottom of atmosphere) \f$[pa]\f$
+      INTEGER, INTENT(IN), DIMENSION(ILGA) :: PBLTS !< Vertical index of grid cell immediately below the planetary boundary layer
 #if defined (GM_PAM)
       integer(kind=4), intent(in)    :: busvol_size
       real(kind=4)   , intent(inout) :: busvol  (busvol_size)
