@@ -1,13 +1,13 @@
+!>\file 
+!>\brief Initialization of parameters for droplet growth calculations
+!>       based on tabulated data. Also initializes diagnostic parameters
+!>       for subroutines that calculate droplet growth.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE CNCONF(NUACT)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     INITIALIZATION OF PARAMETERS FOR DROPLET GROWTH CALCULATIONS
-!     BASED ON TABULATED DATA. ALSO INITIALIZES DIAGNOSTIC PARAMETERS
-!     FOR SUBROUTINES THAT CALCULATE DROPLET GROWTH.
-!
-!     THIS SUBROUTINE NEEDS TO BE CALLED AFTER SCCONF.
-!
 !     HISTORY:
 !     --------
 !     * MAY 26/2010 - K.VONSALZEN   REMOVE PSIZES
@@ -22,7 +22,10 @@
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) :: NUACT
+      INTEGER, INTENT(IN) :: NUACT !< Input file number
+!
+!     INTERNAL WORK VARIABLES
+!
       INTEGER, DIMENSION(IREG) :: IBTM,IBTT
       INTEGER, DIMENSION(3,IRD) :: IPL,IPU
       CHARACTER(LEN=15) :: CFORM
@@ -361,3 +364,6 @@
       DEALLOCATE (RGPNO)
 !
       END SUBROUTINE CNCONF
+!> \file
+!! \subsection ssec_details Details 
+!! This subroutine needs to be called after scconf.
