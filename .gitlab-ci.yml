@@ -319,6 +319,7 @@ pages:
   image: ubuntu:latest
   script:
   - apt update
+  - apt-get install -y graphviz
   - apt-get install -y tzdata
   - apt install doxygen perl texlive-latex-base -y -f -m
   - doxygen Doxyfile
