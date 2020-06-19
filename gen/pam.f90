@@ -275,52 +275,52 @@
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CN200W !< Wet aerosol number concentration, particle diameter > 200nm
       REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: DEFX !< PLA diagnostic array (emission size distribution for mineral dust mass) \f$[ug/m^3]\f$
       REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: DEFN !< PLA diagnostic array (emission size distribution for mineral dust number) \f$[/cm^3]\f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VOAE !< PLA diagnostic array (vertically integrated emission flux of organic aerosol) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VBCE !< PLA diagnostic array (vertically integrated emission flux of black carbon) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VASE !< PLA diagnostic array (vertically integrated emission flux of ammonium sulphate) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VMDE !< PLA diagnostic array (vertically integrated emission flux of mineral dust) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VSSE !< PLA diagnostic array (vertically integrated emission flux of sea salt) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VOAW !< PLA diagnostic array (vertically integrated wet deposition flux of organic aerosol) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VBCW !< PLA diagnostic array (vertically integrated wet deposition flux of black carbon) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VASW !< PLA diagnostic array (vertically integrated wet deposition flux of ammonium sulphate) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VMDW !< PLA diagnostic array (vertically integrated wet deposition flux of mineral dust) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VSSW !< PLA diagnostic array (vertically integrated wet deposition flux of sea salt) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VOAD !< PLA diagnostic array (vertically integrated dry deposition flux of organic aerosol) f$[kg/m^2/sec]f$ 
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VBCD !< PLA diagnostic array (vertically integrated dry deposition flux of black carbon) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VASD !< PLA diagnostic array (vertically integrated dry deposition flux of ammonium sulphate) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VMDD !< PLA diagnostic array (vertically integrated dry deposition flux of mineral dust) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VSSD !< PLA diagnostic array (vertically integrated dry deposition flux of sea salt) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VOAG !< PLA diagnostic array (vertically integrated gas-to-particle conversion flux of organic aerosol) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VBCG !< PLA diagnostic array (vertically integrated gas-to-particle conversion flux of black carbon) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VASG !< PLA diagnostic array (vertically integrated gas-to-particle conversion flux of ammonium sulphate) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VMDG !< PLA diagnostic array (vertically integrated gas-to-particle conversion flux of mineral dust) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VSSG !< PLA diagnostic array (vertically integrated gas-to-particle conversion flux of sea salt) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VASI !< PLA diagnostic array (vertically integrated in-cloud oxidation flux of ammonium sulphate) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VAS1 !< PLA diagnostic array (vertically integrated in-cloud scavenging flux of ammonium sulphate) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VAS2 !< PLA diagnostic array (vertically integrated below-cloud scavenging flux of ammonium sulphate) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VAS3 !< PLA diagnostic array (vertically integrated re-evaporation of ammonium sulphate in rain) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VCCN !< PLA diagnostic array (vertically integrated instantaneous cloud droplet number concentration) f$[/m^2]f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VOAE !< PLA diagnostic array (vertically integrated emission flux of organic aerosol) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VBCE !< PLA diagnostic array (vertically integrated emission flux of black carbon) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VASE !< PLA diagnostic array (vertically integrated emission flux of ammonium sulphate) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VMDE !< PLA diagnostic array (vertically integrated emission flux of mineral dust) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VSSE !< PLA diagnostic array (vertically integrated emission flux of sea salt) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VOAW !< PLA diagnostic array (vertically integrated wet deposition flux of organic aerosol) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VBCW !< PLA diagnostic array (vertically integrated wet deposition flux of black carbon) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VASW !< PLA diagnostic array (vertically integrated wet deposition flux of ammonium sulphate) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VMDW !< PLA diagnostic array (vertically integrated wet deposition flux of mineral dust) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VSSW !< PLA diagnostic array (vertically integrated wet deposition flux of sea salt) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VOAD !< PLA diagnostic array (vertically integrated dry deposition flux of organic aerosol) \f$[kg/m^2/sec]\f$ 
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VBCD !< PLA diagnostic array (vertically integrated dry deposition flux of black carbon) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VASD !< PLA diagnostic array (vertically integrated dry deposition flux of ammonium sulphate) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VMDD !< PLA diagnostic array (vertically integrated dry deposition flux of mineral dust) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VSSD !< PLA diagnostic array (vertically integrated dry deposition flux of sea salt) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VOAG !< PLA diagnostic array (vertically integrated gas-to-particle conversion flux of organic aerosol) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VBCG !< PLA diagnostic array (vertically integrated gas-to-particle conversion flux of black carbon) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VASG !< PLA diagnostic array (vertically integrated gas-to-particle conversion flux of ammonium sulphate) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VMDG !< PLA diagnostic array (vertically integrated gas-to-particle conversion flux of mineral dust) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VSSG !< PLA diagnostic array (vertically integrated gas-to-particle conversion flux of sea salt) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VASI !< PLA diagnostic array (vertically integrated in-cloud oxidation flux of ammonium sulphate) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VAS1 !< PLA diagnostic array (vertically integrated in-cloud scavenging flux of ammonium sulphate) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VAS2 !< PLA diagnostic array (vertically integrated below-cloud scavenging flux of ammonium sulphate) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VAS3 !< PLA diagnostic array (vertically integrated re-evaporation of ammonium sulphate in rain) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VCCN !< PLA diagnostic array (vertically integrated instantaneous cloud droplet number concentration) \f$[/m^2]\f$
       REAL, INTENT(OUT), DIMENSION(ILGA) :: VCNE !< PLA diagnostic array (vertically integrated instantaneous cloud droplet number concentration, 
-                                                 !< empirical approach) f$[/m^2]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST) :: DMAC !< PLA diagnostic array (emission mass size distribution flux for mineral dust 1) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST) :: DMCO !< PLA diagnostic array (emission mass size distribution flux for mineral dust 2) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST) :: DNAC !< PLA diagnostic array (emission number size distribution flux for mineral dust 1) f$[/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST) :: DNCO !< PLA diagnostic array (emission number size distribution flux for mineral dust 2) f$[/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: DUWD !< PLA diagnostic array (wind speed in mineral dust calculation) f$[m/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: DUST !< PLA diagnostic array (friction velocity in mineral dust calculation f$[m/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: DUTH !< PLA diagnostic array (friction velocity threshold in mineral dust calculation) f$[m/sec]f$
+                                                 !< empirical approach) \f$[/m^2]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST) :: DMAC !< PLA diagnostic array (emission mass size distribution flux for mineral dust 1) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST) :: DMCO !< PLA diagnostic array (emission mass size distribution flux for mineral dust 2) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST) :: DNAC !< PLA diagnostic array (emission number size distribution flux for mineral dust 1) \f$[/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST) :: DNCO !< PLA diagnostic array (emission number size distribution flux for mineral dust 2) \f$[/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: DUWD !< PLA diagnostic array (wind speed in mineral dust calculation) \f$[m/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: DUST !< PLA diagnostic array (friction velocity in mineral dust calculation \f$[m/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: DUTH !< PLA diagnostic array (friction velocity threshold in mineral dust calculation) \f$[m/sec]\f$
       REAL, INTENT(OUT), DIMENSION(ILGA) :: FALL !< PLA diagnostic array (fluxall array in mineral dust calculation)
       REAL, INTENT(OUT), DIMENSION(ILGA) :: FA10 !< PLA diagnostic array (FA10 array in mineral dust calculation)
       REAL, INTENT(OUT), DIMENSION(ILGA) :: FA2 !< PLA diagnostic array (FA2 array in mineral dust calculation)
       REAL, INTENT(OUT), DIMENSION(ILGA) :: FA1 !< PLA diagnostic array (FA1 array in mineral dust calculation)
       REAL, INTENT(OUT), DIMENSION(ILGA) :: USMK !< PLA diagnostic array (time fraction of threshold exceedence in mineral dust calculation)
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: DEFA !< PLA diagnostic array (emission flux of mineral dust mass for accumulation mode) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: DEFC !< PLA diagnostic array (emission flux of mineral dust mass for coarse mode) f$[kg/m^2/sec]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACAS !< PLA diagnostic array (ammonium sulphate mass mixing ratio) f$[kg/kg]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACOA !< PLA diagnostic array (organic aerosol mass mixing ratio) f$[kg/kg]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACBC !< PLA diagnostic array (black carbon mass mixing ratio) f$[kg/kg]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACSS !< PLA diagnostic array (sea salt mass mixing ratio) f$[kg/kg]f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACMD !< PLA diagnostic array (mineral dust mass mixing ratio) f$[kg/kg]f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: DEFA !< PLA diagnostic array (emission flux of mineral dust mass for accumulation mode) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: DEFC !< PLA diagnostic array (emission flux of mineral dust mass for coarse mode) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACAS !< PLA diagnostic array (ammonium sulphate mass mixing ratio) \f$[kg/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACOA !< PLA diagnostic array (organic aerosol mass mixing ratio) \f$[kg/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACBC !< PLA diagnostic array (black carbon mass mixing ratio) \f$[kg/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACSS !< PLA diagnostic array (sea salt mass mixing ratio) \f$[kg/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACMD !< PLA diagnostic array (mineral dust mass mixing ratio) \f$[kg/kg]\f$
 !
 !     * GENERAL PLA VARIABLES.
 !
