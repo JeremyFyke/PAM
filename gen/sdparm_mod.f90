@@ -1,9 +1,11 @@
+!>\file 
+!>\brief Basic constants and arrays for PLA method.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       MODULE SDPARM
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     BASIC CONSTANTS AND ARRAYS FOR PLA METHOD.
-!
 !     HISTORY:
 !     --------
 !     * AUG 10/2006 - K.VONSALZEN   NEW.
@@ -13,7 +15,7 @@
       USE MBNDS
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
       SAVE
 !
 !     * NUMERICAL AND MATHEMATICAL CONSTANTS.
@@ -50,7 +52,7 @@
 !
 !     * KEY ARRAY SIZE PARAMETERS AND OTHER NUMERICAL PARAMETERS.
 !
-      REAL :: YLARGE,YLARGES,YTINY,YNA,R0,YPI,SQRTPI,YCNST
+      REAL :: YLARGE,YLARGES,YTINY,YNA,R0,YPI,SQRTPI,YCNST,DRYDN0
       REAL(R8) :: YLARGE8,YTINY8
       LOGICAL, PARAMETER :: KPEXT=.TRUE.
       LOGICAL, PARAMETER :: KPINT=.FALSE.
