@@ -1,7 +1,7 @@
 !>\file 
 !>\brief Extract PLA aerosol number and mass concentrations from basic
 !>       tracer arrays in the GCM. Calculate total mass and mass fractions 
-!>       for internally mixed types of aerosol.   
+!>       for internally mixed types of aerosol.
 !!
 !! @author S. Hanna 
 !     

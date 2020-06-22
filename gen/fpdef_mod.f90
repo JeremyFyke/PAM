@@ -1,5 +1,5 @@
 !>\file 
-!>\brief Integer kind types and KDBL
+!>\brief Integer kind types
 !     
 !-----------------------------------------------------------------------
       MODULE FPDEF
