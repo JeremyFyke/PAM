@@ -1,15 +1,16 @@
+!>\file 
+!>\brief Calculation of wet particle radius and hygroscopic aerosol
+!>       properties for humidity growth.
+!>       Make sure that dry aerosol density is up-to-date before
+!>       the call of this subroutine.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE SDAPROP (PEWETRC,PIWETRC,PEN0,PEPHI0,PEPSI,PEDDN, &
                           PIN0,PIPHI0,PIPSI,PIFRC,PIDDN,TA,RHA, &
                           ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CALCULATION OF WET PARTICLE RADIUS AND HYGROSCOPIC AEROSOL
-!     PROPERTIES FOR HUMIDITY GROWTH.
-!
-!     MAKE SURE THAT DRY AEROSOL DENSITY IS UP-TO-DATE BEFORE
-!     THE CALL OF THIS SUBROUTINE.
-!
 !     HISTORY:
 !     --------
 !     * APR 17/2015 - K.VONSALZEN  CHANGES TO SUPPORT SINGLE PRECISION
@@ -21,20 +22,26 @@
       USE SDPHYS
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEWETRC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIWETRC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHA,TA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                                   PEN0,PEPHI0,PEPSI, &
-                                                   PEDDN
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PIN0,PIPHI0,PIPSI, &
-                                                   PIDDN
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-      INTEGER, INTENT(IN) :: ILGA,LEVA
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEWETRC !< Total/wet paricle radius \f$[m]\f$, external mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIWETRC !< Total/wet paricle radius \f$[m]\f$, internal mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHA !< Relative humidity for clear sky portion of grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: TA !< Air temperature \f$[K]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDDN !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PIDDN !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol species mass fraction
 !
+      INTEGER :: IL, IT, IS, ISI, ITX, ITOX, L, KX, KXT, NTX
+      REAL :: APHI, WGTX, PKAOC, PKABC, PKAMD, DDRY, VDRY
       REAL, PARAMETER :: YOTRD = 1./3.
       INTEGER, PARAMETER :: NPNT=20   ! NUMBER OF REFERENCE POINTS
       INTEGER, PARAMETER :: NTPT=5    ! NUMBER OF AEROSOL SPECIES
