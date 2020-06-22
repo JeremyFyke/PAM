@@ -1,5 +1,5 @@
 !>\file 
-!>\brief Transformation of pla-parameters to number and mass.
+!>\brief Transformation of PLA-parameters to number and mass.
 !!
 !! @author K. von Salzen
 !     
