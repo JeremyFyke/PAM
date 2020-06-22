@@ -29,24 +29,48 @@
       USE SDPHYS
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) ::   SVB,SV
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,KEXT) :: CECDNC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) ::   CICDNC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) ::    ZCLF,CLWC, &
-                                                   TA,ZHA,RHOA,PHA, &
-                                                   WCTA,ZFA,QTNA, &
-                                                   HMNA,PFA
-      REAL, INTENT(IN), DIMENSION(ILGA) ::         ZFSA,PFSA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                                   PEN0,PEPHI0,PEPSI, &
-                                                   PEPHIS0,PEDPHI0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PIN0,PIPHI0,PIPSI, &
-                                                   PIPHIS0,PIDPHI0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEPHIS0,CEDPHI0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIPHIS0,CIDPHI0
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: SVB !< Vertical profile of supersaturation
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: SV !< Vertical profile of supersaturation
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,KEXT) :: CECDNC !< Cloud droplet number concentration from integration of number
+                                                             !< size distribution. For externally mixed aerosols.
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CICDNC !< Cloud droplet number concentration from integration of number
+                                                        !< size distribution. For internally mixed aerosols.
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: ZCLF !< Cloud fraction
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: CLWC !< Cloud liquid water content
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: TA !< Air temperature \f$[K]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: ZHA !< Height of grid cell centres
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA !< Air density \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: PHA !< Pressure of grid cell centres \f$[Pa]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: WCTA !< Grid-cell mean vertical velocity plus subgrid-scale component
+                                                     !< of vertical velocity in cloud updraft \f$[m/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: ZFA !< Height of grid cell interfaces \f$[m]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: QTNA !< Total water mass mixing ratio in cloud updraft \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: HMNA !< Cloud water static energy in cloud updraft \f$[J/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: PFA !< Pressure of grid cell interfaces \f$[Pa]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ZFSA !< Height of surface (bottom of atmosphere) \f$[m]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: PFSA !< Pressure at surface (bottom of atmosphere) \f$[Pa]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
+                                                               !< the size sections for externally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Dry particle radius in the centres of the size
+                                                               !< sections for externally mixed aerosol \f$[m]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
+                                                               !< the size sections for internally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Dry particle radius in the centres of the size
+                                                               !< sections for internally mixed aerosol \f$[m]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEPHIS0 !< Externally mixed aerosol dry particle size [ln(Rp /R0)] for CCN-related calculations
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEDPHI0 !< Externally mixed aerosol dry particle radius for CCN-related calculations
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIPHIS0 !< Internally mixed aerosol dry particle size [ln(Rp /R0)] for CCN-related calculations
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIDPHI0 !< Internally mixed aerosol dry particle radius for CCN-related calculations
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: &
                                                    CEWETRB,CEDDNSL, &
                                                    CEDDNIS,CENUIO, &
@@ -65,6 +89,8 @@
       INTEGER, DIMENSION(ILGA) :: IACT,IACTTO,LEVB
       INTEGER, DIMENSION(LEVA) :: LACTI
       LOGICAL, DIMENSION(ILGA) :: KFCO
+!
+!     INTERNAL WORK VARIABLES
 !
       REAL, ALLOCATABLE, DIMENSION(:,:) ::   SVT,QRVT,RST,RHOAT, &
                                              PAT,TAT,QRTT,QRCT,DRDTT, &
@@ -124,6 +150,9 @@
       INTEGER, ALLOCATABLE, DIMENSION(:) :: IACTIO
       LOGICAL, ALLOCATABLE, DIMENSION(:,:) :: LMSK
       LOGICAL :: FLG
+      INTEGER :: IL, L, LTI, LX, LBI, LACT, ILL, KX, LEVT, LTMP, LM, & 
+                 LU, LT, ILO, NS, JYES, JNO
+      REAL :: WGT, ZCTHR, DZ, WHT, WLT, ZHTT, WH, WL
 !
 !     * PARAMETERS.
 !
