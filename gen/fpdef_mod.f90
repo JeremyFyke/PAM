@@ -1,3 +1,7 @@
+!>\file 
+!>\brief Integer kind types and KDBL
+!     
+!-----------------------------------------------------------------------
       MODULE FPDEF
 !
       INTEGER, PARAMETER :: R8 = selected_real_kind(12) ! 8 byte real
