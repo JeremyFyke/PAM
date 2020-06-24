@@ -2321,10 +2321,10 @@
       ALLOCATE(CHBYCE(ISAEXT))
       ALLOCATE(CHBYCI(ISAINT))
       DO IS=1, ISAEXT
-        CALL DPHI_CHBYSHV(IS,.TRUE.,CHBYCE(IS))
+        CALL DPHI_CHBYSHV(CHBYCE(IS))
       ENDDO
       DO IS=1, ISAINT
-        CALL DPHI_CHBYSHV(IS,.FALSE.,CHBYCI(IS))
+        CALL DPHI_CHBYSHV(CHBYCI(IS))
       ENDDO
 
 !-----------------------------------------------------------------------
