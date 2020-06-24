@@ -290,7 +290,7 @@ and section size \f$\Delta \varphi_{\star} \equiv \varphi_{i+1/2} - \varphi_{i-1
  solving Eq. (\f$\ref{eq:plamain}\f$) instead of (or in addition to) the table
  look-up step.
 \n 
- It should be noted here that similar to the approach proposed here, \cite Zender03
+ It should be noted here that similar to the approach proposed here, \cite Zender2003
  proposed a piecewise-analytical representation of the aerosol size
  distribution. Specifically, they assumed that the aerosol mass is log-normally
  distributed in each section. However, their approach is quite similar to the

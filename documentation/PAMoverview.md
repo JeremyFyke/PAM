@@ -9,7 +9,7 @@
  are commonly based on highly idealized size distributions, for example, with
  constant size parameters. However, aerosol size distributions are
  considerably variable over a wide range of spatial and temporal scales
- in the atmosphere \cite Gillani1995 \cite vonSalzen2005 \cite Birmili2001. Unaccounted for
+ in the atmosphere \cite Gilliani1995 \cite vonSalzen2005 \cite Birmili2001. Unaccounted for
  variability in size distributions is a primary source of uncertainty
  in studies of aerosol effects on clouds and climate
  \cite Feingold2006.
@@ -54,15 +54,15 @@
  it has been recognized that transport and non-linear dynamical processes, such
  as aerosol activation, condensation, and chemical production
  can lead to substantially skewed or even discontinuous size distributions
- \citep[e.g.][]{Kerminen95,Gilliani95,vonSalzen99b,Zhang02}. Skewed
+ [e.g. \cite Kerminen1995 \cite Gilliani1995 \cite vonSalzen1999b \cite Zhang2002. Skewed
  size distributions are often related to cloud processes so that an
  incomplete accounting of skewness in aerosol size distributions
  is a substantial concern for studies of the indirect effects of aerosols on climate.
 \n\n 
  Size distributions with non-ideal features can be well
  approximated with the bin approach, also often called ''sectional'' or
- ''discrete'' approach \citep{Gelbard80,Warren85,Gelbard90,Seigneur82,
- Jacobson97,Lurmann97,Russell98,Meng98,vonSalzen99a,Pilinis00,Gong03}.
+ ''discrete'' approach \cite Gelbard1980 \cite Warren1985 \cite Gelbard1990 \cite Seigneur1982
+ \cite Jacobson1997 \cite Lurmann1997 \cite Russell1998 \cite Meng1998 \cite vonSalzen1999a \cite Pilinis2000 \cite Gong2003.
  According to the bin approach, a range of particle sizes is
  subdivided into a number of bins, or sections, with discrete values
  of the size distribution in each bin.
@@ -72,10 +72,10 @@
  distribution that are predicted.
 \n\n 
  In its original form with size-independent sub-bin particle
- size distributions \citep[e.g.][]{Gelbard80}, the single-moment approach is
+ size distributions [e.g. \cite Gelbard1980], the single-moment approach is
  subject to significant numerical diffusion when applied to
  simulations of aerosol dynamical processes
- \citep[e.g.][]{Seigneur86}. However, an even more substantial disadvantage of the
+ [e.g. \cite Seigneur1986]. However, an even more substantial disadvantage of the
  method is that the application of the method to the continuity
  equation for a single moment (e.g. particle mass) is not sufficient to
  ensure conservation of other moments (e.g. particle number). Other
@@ -83,16 +83,16 @@
  relationships that are based on the predicted mass size distribution.
  Owing to the lack of a prognostic treatment, the diagnosed quantities
  can violate fundamental mathematical constraints, such as
- inequality relations and positive definiteness \citep{Feller71}. These can be
+ inequality relations and positive definiteness \cite Feller1971. These can be
  significant problems if an insufficient number of bins is
  used. Despite these limitations, single-moment schemes are still
  widely used in aerosol models.
 \n\n 
  Numerous multi-moment schemes have been suggested as improvements of
- the basic single-moment bin approach. For example, \cite{Tzivion87} used
+ the basic single-moment bin approach. For example, \cite Tzivion1987 used
  bin-integrated aerosol number and mass concentrations to obtain
  sub-bin aerosol number and size distributions as linear functions of
- particle mass. In another example, \cite{Jacobson97} assigned the
+ particle mass. In another example, \cite Jacobson1997 assigned the
  bin-integrated aerosol number and mass concentrations to a single particle size in
  each bin. According to this approach, parameterizations of aerosol
  dynamical processes are applied to the single-particle representation
@@ -102,7 +102,7 @@
 \n\n 
  Several studies compared results of the modal and bin approaches based
  on a limited number of simulations of aerosol dynamical processes
- \citep[e.g.][]{Seigneur86,Zhang99,Wilson01,Zhang02,Korhonen03}.
+ [e.g. \cite Seigneur1986 \cite Zhang1999 \cite Wilson2001 \cite Zhang2002 \cite Korhonen2003.
  According to the studies, the modal approach performed well in terms
  of computationally efficiency and is able to reproduce important
  features of the size distributions. However, results with
@@ -121,10 +121,7 @@
  of advection and horizontal diffusion cause an overhead of about 4\%
  in CPU time for each additional prognostic tracer in the current
  operational version of the Canadian Centre for Climate Modelling and
- Analysis (CCCma) AGCM3 (McFarlane et al, 2005\footnote{McFarlane,
- N. A., Scinocca, J. F., Lazare, M., Verseghy, D., Li, J., and Harvey,
- R.: The CCCma third generation atmospheric general circulation model
- (AGCM3), Atmosphere-Ocean, in preparation, 2005.}). Parameterizations
+ Analysis (CCCma) AGCM3. Parameterizations
  of aerosol dynamical processes may lead to further and disproportional
  increases in CPU time.
 \n\n 
@@ -134,7 +131,7 @@
  often lead to changes in overlap and shape of modes. Relatively
  complicated treatments of aerosol dynamical processes have
  been proposed to allow distinct modes to merge into a single mode, for
- example \citep[e.g.][]{Harrington98,Whitby02}.
+ example [e.g. \cite Harrington1998 \cite Whitby2002.
 \n\n 
  Similar to the modal- and single-moment bin approaches, the mathematical
  representation of aerosol size distributions in PAM
