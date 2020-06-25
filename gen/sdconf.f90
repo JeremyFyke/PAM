@@ -2321,10 +2321,11 @@
       ALLOCATE(CHBYCE(ISAEXT))
       ALLOCATE(CHBYCI(ISAINT))
       DO IS=1, ISAEXT
-        CALL DPHI_CHBYSHV(CHBYCE(IS))
+        !print*, PEDPHIS(IS), PEXT(IS)%PSIB
+        CALL DPHI_CHBYSHV(PEDPHIS(IS),CHBYCE(IS))  !PEDPHIS(IS)==DPSTAR
       ENDDO
       DO IS=1, ISAINT
-        CALL DPHI_CHBYSHV(CHBYCI(IS))
+        CALL DPHI_CHBYSHV(PEDPHIS(IS),CHBYCI(IS))
       ENDDO
 
 !-----------------------------------------------------------------------

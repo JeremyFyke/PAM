@@ -8,8 +8,8 @@ MODULE CHBYSHV
 
  TYPE CHBYC
    INTEGER(kind = 4) :: ORD
-   REAL(kind=8) :: ERR 
-   REAL(kind=8), ALLOCATABLE, DIMENSION(:) ::  C
+   REAL(R8) :: ERR 
+   REAL(R8), ALLOCATABLE, DIMENSION(:) ::  C
  END TYPE CHBYC
 
  TYPE(CHBYC), ALLOCATABLE, DIMENSION(:) :: CHBYCE
@@ -17,52 +17,67 @@ MODULE CHBYSHV
  
 CONTAINS
 
-SUBROUTINE DPHI_CHBYSHV(CHBYCX)
+SUBROUTINE DPHI_CHBYSHV(DPSTAR,CHBYCX)
 
   IMPLICIT NONE
 
   TYPE(CHBYC), INTENT(INOUT) :: CHBYCX
-  REAL(kind=8), PARAMETER    :: RAT0_MIN = 0.045  ! Minimum mass/number ratio
-  REAL(kind=8), PARAMETER    :: RAT0_MAX = 0.94  ! Maximum mass/number ratio
-  INTEGER(kind=4), PARAMETER :: POLY_ORDER  = 20   ! Order of polynomial
-  INTEGER, PARAMETER :: m = 2
-  REAL(kind=8), DIMENSION(2) :: TEST, CF
+  REAL, INTENT(IN) :: DPSTAR
 
-  CHBYCX%ORD = POLY_ORDER
+  REAL(R8), PARAMETER        :: RAT_MIN = 0.05  ! Minimum mass/number ratio
+  REAL(R8), PARAMETER        :: RAT_MAX = 0.95  ! Maximum mass/number ratio
+  INTEGER(kind=4), PARAMETER :: POLY_ORDER = 10 ! Order of polynomial
+  REAL(R8) :: DPHI, RAT
+
+  !testing
+  INTEGER, PARAMETER :: m = 2
+  REAL(R8), DIMENSION(2) :: TEST, CF
+
+  ! eventually will pass in PSI (see PEXT(IS)%PSIB) it differs with ratio
+  REAL :: PSI  
+  PSI = 1.8 
+  
   ALLOCATE(CHBYCX%C(POLY_ORDER))
+  CHBYCX%ORD = POLY_ORDER
+
+  TEST = (/ 0.25, 0.75  /)
 
 ! Get Chebyshev interpolant coefficients 
 
-  call chebyshev_coefficients(RAT0_MIN, RAT0_MAX, POLY_ORDER, FUNC, CHBYCX%C,CHBYCX%ERR)
-  call chebyshev_interpolant (RAT0_MIN, RAT0_MAX, POLY_ORDER, CHBYCX%C, m, test, CF )
-  print*, CHBYCX%C,CHBYCX%ERR,CF, 'heallloooooo'
+  call chebyshev_coefficients(RAT_MIN, RAT_MAX, POLY_ORDER, FUNC, CHBYCX%C,CHBYCX%ERR)
+  call chebyshev_interpolant (RAT_MIN, RAT_MAX, POLY_ORDER, CHBYCX%C, m, TEST, CF ) !for testing here, eventually will call 
+                                                                                    !this in nm2pla instead of using lookup tables
+  print*, CHBYCX%C, 'hhhhhhhhhhhhhhh'
+  print*, CHBYCX%ERR, 'oooooo'
+  print*, CF, 'llllllllllllll'
   call xit('argh',9)
+
+  CONTAINS
+
+  FUNCTION FUNC(RAT)
+
+    IMPLICIT NONE
+
+    REAL(R8) :: FUNC,RAT,DPHI
+    
+    CALL GETSD(DPHI,PSI,DPSTAR,RAT)
+    FUNC = DPHI
+
+  END FUNCTION FUNC
 
 END SUBROUTINE DPHI_CHBYSHV
 
-FUNCTION FUNC(RAT0)
-
-  implicit none
-
-  real(kind=8) :: FUNC,RAT0,DPHI,PSI,DPSTAR
-  
-  PSI = 1.8
-  DPSTAR = 1.617343
-
-  CALL GETSD(DPHI,PSI,DPSTAR,RAT0)
-  print*, RAT0, DPHI
-  FUNC = DPHI
-
-END FUNCTION FUNC
 
 SUBROUTINE GETSD(DPHI,PSI,DPSTAR,RAT)
 
    USE SDCODE
-
+!
    IMPLICIT NONE
-
+!
    REAL(R8), INTENT(OUT) :: DPHI
-   REAL(R8), INTENT(IN)  :: PSI,DPSTAR,RAT
+   REAL(R8), INTENT(IN)  :: RAT
+   REAL, INTENT(IN)      :: PSI,DPSTAR
+!
    REAL(R8) :: AX,AY,YTHR1,YTHR2,SQTPSI,SIGP,AFUN,AFUNO,ADFUN,DPHIS,AF1,ADF1,AF2,ADF2
    REAL :: AINCR,DPHIMIN,DPHIMAX,DDPHI
    INTEGER :: IND,IOKAY,IOKAYO,IOKAY1,IOKAY2,IIT,ICON
@@ -139,40 +154,46 @@ END SUBROUTINE GETSD
 
 SUBROUTINE GETF(AFUN,ADFUN,RAT,PSI,DPHI,DPSTAR,SQTPSI,SQRTPI,SIGP,YTHR1,YTHR2,YNA,YLARGE,IOKAY)
 !
+   USE SDCODE
+!
    IMPLICIT NONE
 !
    REAL(R8), INTENT(INOUT) :: AFUN, ADFUN
-   REAL(R8), INTENT(IN)  :: DPHI,PSI,DPSTAR,RAT,SQTPSI,SQRTPI,SIGP,YTHR1,YTHR2
-   REAL, INTENT(IN)  :: YNA,YLARGE
+   REAL(R8), INTENT(IN)  :: DPHI,SQTPSI,SQRTPI,SIGP,YTHR1,YTHR2,RAT
+   REAL, INTENT(IN)  :: YNA,YLARGE,PSI,DPSTAR
    INTEGER, INTENT(INOUT) :: IOKAY
-
+!
    REAL(R8) :: ASQMIN, ASQMAX, ASQMIN1, ASQMIN2, ASQMAX1, ASQMAX2, &
                ARG1, ARG2, ARG3, ARG4, &
                AERF1, AERF2, AERF3, AERF4, &
                ATERM1, ATERM2, &
                ADERF1, ADERF2, ADERF3, ADERF4
+
+!  * CALCULATE POSSIBLE RANGE FOR SQRT(ABS(PSI)) SO THAT
+!  * THE ERROR FUNCTION CALLS DO NOT CAUSE ANY FLOATING POINT
+!  * ERRORS.
 !
-!     * CALCULATE CRITICAL FUNCTION AND DERIVATIVE.
+   CALL CHKB(ASQMAX1,ASQMIN1,PSI,DPHI,DPSTAR,SQTPSI,YTHR1,YNA,YLARGE)
+   CALL CHKB(ASQMAX2,ASQMIN2,PSI,DPHI,    0.,SQTPSI,YTHR1,YNA,YLARGE)
+   ASQMIN=MIN(ASQMIN1,ASQMIN2)
+   ASQMAX=MAX(ASQMAX1,ASQMAX2)
+!
+!  * CALCULATE CRITICAL FUNCTION AND DERIVATIVE.
 !
    AFUN=YNA
    ADFUN=YNA
    IOKAY=0
-   IF ( PSI < YLARGES .AND. ABS(PSI-YNA) > YTINY ) THEN
+   IF ( SQTPSI.GE.ASQMIN .AND. SQTPSI.LE.ASQMAX ) THEN
       IOKAY=1
       ARG1= SQTPSI*(DPSTAR-DPHI)-SIGP*3./(2.*SQTPSI)
       ARG2=-SQTPSI*DPHI-SIGP*3./(2.*SQTPSI)
       ARG3= SQTPSI*(DPSTAR-DPHI)
       ARG4=-SQTPSI*DPHI
       IF ( PSI.GT.0. ) THEN
-        AERF1=ERF(ARG1)
-        AERF2=ERF(ARG2)
-        AERF3=ERF(ARG3)
-        AERF4=ERF(ARG4)
-!      ELSE
-!        AERF1=ERFI(ARG1)
-!        AERF2=ERFI(ARG2)
-!        AERF3=ERFI(ARG3)
-!        AERF4=ERFI(ARG4)
+        AERF1=AERF(ARG1)
+        AERF2=AERF(ARG2)
+        AERF3=AERF(ARG3)
+        AERF4=AERF(ARG4)
       ENDIF
 !
 !      * CRITICAL FUNCTION.
@@ -192,7 +213,63 @@ SUBROUTINE GETF(AFUN,ADFUN,RAT,PSI,DPHI,DPSTAR,SQTPSI,SQRTPI,SIGP,YTHR1,YTHR2,YN
                       /(AERF3-AERF4)**2
    ENDIF
 !
-      END SUBROUTINE GETF
+   END SUBROUTINE GETF
+
+   SUBROUTINE CHKB(ASQMAX,ASQMIN,PSI,DPHI,DPSTAR,SQTPSI,YTHR1,YNA,YLARGE)
+!
+   IMPLICIT NONE
+!
+   REAL(R8), INTENT(OUT) :: ASQMAX,ASQMIN
+   REAL(R8), INTENT(IN)  :: DPHI,SQTPSI,YTHR1
+   REAL, INTENT(IN)  :: YNA, YLARGE, PSI, DPSTAR
+   REAL(R8) :: YTHRES, YTHCRIT 
+!
+!
+   YTHRES=YTHR1
+   IF ( DPSTAR.EQ.DPHI ) THEN
+        ASQMIN=MAX(3./(2.*YTHRES),SQTPSI)
+        ASQMAX=YLARGE
+   ELSE
+     IF ( PSI.GE.0. ) THEN
+       IF ( DPSTAR.LT.DPHI ) THEN
+         YTHCRIT=-3.*SQRT(-2.*(DPSTAR-DPHI)/3.)
+         IF ( -YTHRES.LE.YTHCRIT ) THEN
+           ASQMAX=(-YTHRES-SQRT(YTHRES**2+6.*(DPSTAR-DPHI)))/(2.*(DPSTAR-DPHI))                
+           ASQMIN=(-YTHRES+SQRT(YTHRES**2+6.*(DPSTAR-DPHI)))/(2.*(DPSTAR-DPHI))                
+         ELSE
+           ASQMAX=-ABS(YNA)
+           ASQMIN=ABS(YNA)
+         ENDIF
+       ELSE
+         ASQMAX=YTHRES/(DPSTAR-DPHI)
+         ASQMIN=(-YTHRES+SQRT(YTHRES**2+6.*(DPSTAR-DPHI)))/(2.*(DPSTAR-DPHI))                
+       END IF
+     ELSE
+       IF ( DPSTAR.GT.DPHI ) THEN
+         YTHCRIT=3.*SQRT(2.*(DPSTAR-DPHI)/3.)
+         IF ( YTHRES.GE.YTHCRIT ) THEN
+           ASQMAX=(YTHRES+SQRT(YTHRES**2-6.*(DPSTAR-DPHI)))/(2.*(DPSTAR-DPHI))                
+           ASQMIN=(YTHRES-SQRT(YTHRES**2-6.*(DPSTAR-DPHI)))/(2.*(DPSTAR-DPHI))                
+         ELSE
+           ASQMAX=-ABS(YNA)
+           ASQMIN=ABS(YNA)
+         ENDIF
+       ELSE
+         ASQMAX=-YTHRES/(DPSTAR-DPHI)
+         ASQMIN=(YTHRES-SQRT(YTHRES**2-6.*(DPSTAR-DPHI)))/(2.*(DPSTAR-DPHI))                
+       END IF
+     END IF
+   END IF
+
+   END SUBROUTINE CHKB
+!
+!
+!
+!*********************************************************************************
+!
+!  Following is Chebyshev code from https://people.sc.fsu.edu/~jburkardt/f_src/chebyshev/chebyshev.html
+!
+!*********************************************************************************
 
 subroutine chebyshev_coefficients ( a, b, n, f, c, e )
 
