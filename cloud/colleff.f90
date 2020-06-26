@@ -1,19 +1,42 @@
+!>\file 
+!>\brief Collection efficiencies for number and mass. 
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
+
       SUBROUTINE COLLEFF (PNCEF,PMCEF,ANUM,AMAS,PN0,PHI0, &
                           PSI,PHIS0,DPHI0,WETRC,DRYRC,DRYDN, &
                           ILGA,LEVA,ISEC)
       USE SDPARM
       USE SDCODE
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: PNCEF,PMCEF
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: &
-                                         ANUM,AMAS,PN0,PHI0,PSI,WETRC, &
-                                         DRYDN,PHIS0,DPHI0
-      REAL, INTENT(IN), DIMENSION(ISEC) :: DRYRC
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: ANUM !< Number 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: AMAS !< Mass
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PN0  !< 1st PLA size distribution parameter (\f$n_{0,i}\f$)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PSI  !< 2nd pla size distribution parameter (\f$\psi_{i}\f$)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: WETRC !< Radius for total (wet), externally mixed aerosol particles \f$[m]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DRYDN !< Density of dry aerosol particle \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DPHI0 !< Section width 
+      REAL, INTENT(IN), DIMENSION(ISEC) :: DRYRC !< Dry particle radius in the centres of the size sections \f$[m]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: PNCEF !< Collection efficiencies for number
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: PMCEF !< Collection efficiencies for mass.
+!
+!     INTERNAL WORK VARIABLES
+!
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: AM0,AM3,AM0N,AM3N, &
                                              PHI0W,PHIS0W,WETDN
+      REAL :: PHIS, PHIE, PSIT, PHI0T, PHILI, PHIHI, RCUTL, & 
+              AM0T1, AM0T2, AM0T3, AM3T1, AM3T2, AM3T3, DPHIT1, DPHIT2, DPHIT3, &
+              TMOM, RMOM, RCUTH, PHIL, PHIH, FGR, ALFGR, FGR3I, SLOPE, OFFS
+      INTEGER :: IL, L, IS
 !
 !---------------------------------------------------------------------
 !     * ALLOCATE MEMORY.
