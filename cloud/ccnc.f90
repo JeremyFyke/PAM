@@ -1,8 +1,10 @@
 !> \file
-!> \brief Calculates cloud condensation number nuclei concentration for given maximum supersaturation in cloud layer.
+!> \brief Calculates cloud condensation number nuclei concentration for 
+!>        given maximum supersaturation in cloud layer.
 !!
-!!!! @author Knut von Salzen
-
+!! @author K. von Salzen
+!
+!-----------------------------------------------------------------------
       SUBROUTINE CCNC(CECDNC,CERCI,CICDNC,CIRCI,CEWETRB,CEDDNSL, &
                       CEDDNIS,CENUIO,CEMOLW,CEKAPPA,CIWETRB,CIDDNSL, &
                       CIDDNIS,CINUIO,CIMOLW,CIKAPPA,CIEPSM,PEN0, &
@@ -10,11 +12,6 @@
                       PIPSI,PIPHIS0,PIDPHI0,ZCLF,CLWC,SV,TA,ZCTHR, &
                       ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CLOUD CONDENSATION NUMBER NUCLEI CONCENTRATION FOR GIVEN
-!     MAXIMUM SUPERSATURATION IN CLOUD LAYER.
-!
 !     HISTORY:
 !     --------
 !     * JUN 10/2014 - K.VONSALZEN   CODE CLEAN-UP: EXTERNAL CLOUD
@@ -30,27 +27,51 @@
       USE SDPARM
       USE SCPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT) :: CECDNC,CERCI
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA)      :: CICDNC,CIRCI
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: SV
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) ::    ZCLF,CLWC,TA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                                   PEN0,PEPHI0,PEPSI, &
-                                                   PEPHIS0,PEDPHI0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PIN0,PIPHI0,PIPSI, &
-                                                   PIPHIS0,PIDPHI0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: &
-                                                   CEWETRB,CEDDNSL, &
-                                                   CEDDNIS,CENUIO, &
-                                                   CEMOLW,CEKAPPA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: &
-                                                   CIWETRB,CIDDNSL, &
-                                                   CIDDNIS,CINUIO, &
-                                                   CIMOLW,CIKAPPA, &
-                                                   CIEPSM
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT) :: CECDNC !< Cloud droplet number concentration from integration of number
+                                                               !< size distribution. For externally mixed aerosols.
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT) :: CERCI !< Critical droplet radius for externally mixed aerosols
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA)      :: CICDNC !< Cloud droplet number concentration from integration of number
+                                                               !< size distribution. For internally mixed aerosols.
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA)      :: CIRCI !< Critical droplet radius for internally mixed aerosols
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: SV !< Vertical profile of supersaturation
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) ::    ZCLF !< Cloud fraction
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) ::    CLWC !< Cloud liquid water content
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) ::    TA !< Air temperature \f$[K]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
+                                                               !< the size sections for externally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Dry particle radius in the centres of the size
+                                                               !< sections for externally mixed aerosol \f$[m]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
+                                                               !< the size sections for internally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Dry particle radius in the centres of the size
+                                                               !< sections for internally mixed aerosol \f$[m]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEWETRB !< Radius for wet externally mixed aerosol particles
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEDDNSL !< Dry particle densities (externally mixed aerosols) for soluble aerosol 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEDDNIS !< Density of insoluble material for externally mixed aerosol types 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CENUIO !< Number of ions in solution for externally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEMOLW !< Molecular weight of ions in solution for externally mixed aerosol types
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEKAPPA !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIWETRB !< Radius for wet internally mixed aerosol particles
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIDDNSL !< Dry particle densities (internally mixed aerosols) for soluble aerosol fractions 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIDDNIS !< Dry particle densities (internally mixed aerosols) for insoluble aerosol fractions
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CINUIO !< Number of ions in solution for internally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIMOLW !< Molecular weight of ions in solution for internally mixed aerosol types
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIKAPPA !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIEPSM
+      REAL, INTENT(IN) :: ZCTHR !< Fraction threshold (parameter) 
+!
+!     INTERNAL WORK VARIABLES
+!
       REAL, ALLOCATABLE, DIMENSION(:,:,:) ::       TEN0,TEPHI0,TEPSI, &
                                                    TEPHIS0,TEDPHI0
       REAL, ALLOCATABLE, DIMENSION(:,:,:) ::       TERCI,TECDNC
@@ -69,6 +90,8 @@
       REAL, ALLOCATABLE, DIMENSION(:,:) :: SVT,TAT
       INTEGER, ALLOCATABLE, DIMENSION(:) :: ILGAT,LB,LT,L0
       LOGICAL, ALLOCATABLE, DIMENSION(:,:) :: KLCLC
+      INTEGER :: ILGATT, ILGT, IL, ILO, KX, L, ISMIN, ISMAX
+      REAL :: RMIN, RMAX
 !
 !     * PARAMETERS.
 !
