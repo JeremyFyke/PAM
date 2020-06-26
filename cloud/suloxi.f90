@@ -1,11 +1,13 @@
+!>\file 
+!>\brief Chemical in-cloud oxidation calculations (for bulk aerosol).
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE SULOXI (DXSIV,DXSVI,DXHP,ZHENRY,O3FRC,H2O2FRC,XSIV, &
                          XSVI,XO3,XHP,XNA,XAM,XSS,ZCLF,ZMLWC,TA,RHOA, &
                          CO2_PPM,DT,ILGA,LEVA,NEQP)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CHEMICAL IN-CLOUD OXIDATION CALCULATIONS (FOR BULK AEROSOL).
-!
 !     HISTORY:
 !     --------
 !     * DEC  6/2017 - K.VONSALZEN  CORRECTION UNITS FOR SULPHATE
@@ -19,9 +21,11 @@
       USE SDPHYS
       USE FPDEF
 !
-      IMPLICIT REAL   (A-H,O-Z), &
-      INTEGER (I-N)
+      IMPLICIT NONE
 !
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: NEQP
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA):: DXSIV,DXSVI,DXHP, &
                                                 ZHENRY,O3FRC,H2O2FRC
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: TA,RHOA,XSIV,XSVI,XO3, &
@@ -53,6 +57,8 @@
       REAL(R8), PARAMETER :: AMHMAX = 1.E-01_R8
       INTEGER, PARAMETER :: YSUB=2
       REAL, PARAMETER :: ATUNEX=1.
+      INTEGER :: ILGAS, INDTI, LEVI
+      REAL :: ATIMST
 !
 !-----------------------------------------------------------------------
 !     * INITIALIZATIONS OF PARAMETERS.
