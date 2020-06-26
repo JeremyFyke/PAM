@@ -1,3 +1,9 @@
+!>\file 
+!>\brief Cloud processes: wet removal and sulphate in-cloud production.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE SCLDSP(PEDNDT,PEDMDT,PIDNDT,PIDMDT,PIDFDT,DSIVDT, &
                         DHPDT,DERSN,DERSM,DIRSMN,DIRSN,DIRSMS,DSICP, &
                         DWR1N,DWR2N,DWR3N,DWR1M,DWR2M,DWR3M,DWS1N, &
@@ -10,10 +16,6 @@
                         PFEVAP,PFSUBL,XSIV,XHP,XO3,XNA,XAM,CO2_PPM,DT, &
                         ZCTHR,ILGA,LEVA,IERR)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CLOUD PROCESSES: WET REMOVAL AND SULPHATE IN-CLOUD PRODUCTION.
-!
 !     HISTORY:
 !     --------
 !     * JUN 10/2014 - K.VONSALZEN   SUBGRID TRACER PERTURBATION CONCENTRATION
