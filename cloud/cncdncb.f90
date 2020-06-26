@@ -1,14 +1,16 @@
+!>\file 
+!>\brief Diagnosis of cloud droplet concentration (CDNC) based on wet size
+!>       distribution and threshold droplet size. The CDNC is calculated
+!>       as the cumulative droplet concentration for all droplets bigger
+!>       than the threshold size.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE CNCDNCB(CECDNC,CICDNC,CEWETRB,CIWETRB,PEN0,PEPHI0, &
                          PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0,PIPSI, &
                          PIPHIS0,PIDPHI0,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     DIAGNOSIS OF CLOUD DROPLET CONCENTRATION (CDNC) BASED ON WET SIZE
-!     DISTRIBUTION AND THRESHOLD DROPLET SIZE. THE CDNC IS CALCULATED
-!     AS THE CUMULATIVE DROPLET CONCENTRATION FOR ALL DROPLETS BIGGER
-!     THAN THE THRESHOLD SIZE.
-!
 !     HISTORY:
 !     --------
 !     * NOV 13/2008 - K.VONSALZEN   INTERPOLATION OF SIZE DISTRIBUTION
@@ -24,7 +26,7 @@
       USE SDCODE
       USE SCPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       REAL, PARAMETER :: RCLDD=1.0E-06        ! DROPLET SIZE THRESHOLD
       REAL, PARAMETER :: ALPHA=2.             ! SHAPE PARAMETER FOR
@@ -53,6 +55,12 @@
                                              CERCI,TEDPHIS,TEPHISS, &
                                              TESDF,TENUM,TEPN0,TEPHI0, &
                                              TEPSI
+!
+!     INTERNAL WORK VARIABLES
+!
+      INTEGER :: IL, IS, ISI, ISM, ISX, ISC, L, KX
+      REAL :: PHISRT, PHISST, DPHIST, APX
+   
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE WORK ARRAYS.
