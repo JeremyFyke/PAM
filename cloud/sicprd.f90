@@ -1,3 +1,9 @@
+!>\file 
+!>\brief In-cloud production of sulphate for stratiform clouds.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE SICPRD (PEDNDT,PEDMDT,PIDNDT,PIDMDT,PIDFDT, &
                          DERSN,DERSM,DIRSMN,DIRSN,DIRSMS, &
                          TEXSVI,TEXSVIP,TEXSVIA,TIMASS,TIMASSP, &
@@ -6,10 +12,6 @@
                          PISMAS,PIMAS,PINUM,PIN0,PIPHI0,PIPSI, &
                          PIDDN,PIFRC,DT,ILGA,LEVA,IERR)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     IN-CLOUD PRODUCTION OF SULPHATE FOR STRATIFORM CLOUDS.
-!
 !     HISTORY:
 !     --------
 !     * JUN 12/2008 - K.VONSALZEN   INCLUDE CRITICAL PARTICLE SIZE
@@ -21,9 +23,12 @@
       USE SDCODE
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       INTEGER, PARAMETER :: IMODC=2
+      REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
       INTEGER, INTENT(OUT) :: IERR
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DERSN,DERSM
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DIRSMN,DIRSN,DIRSMS
@@ -41,6 +46,9 @@
                                                 TEXSVIA,TIMASSA
       INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,KEXT) :: TEICRIT
       INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA) :: TIICRIT
+!
+!     INTERNAL WORK VARIABLES
+!
       REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: TIMN,TIFRCN
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
                                     TEN0,TEPHI0,TEPSI,TEDDN,TEFRC, &
@@ -77,6 +85,8 @@
       REAL, ALLOCATABLE, DIMENSION(:,:) :: TERM1,TERM2,TERM3,TERM4
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: TEI0L,TEI0R
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: TII0L,TII0R
+      INTEGER :: IL, IS, IT, L, ISL
+      REAL :: CFN, CFM, TERM5, TERM6
 !
 !-----------------------------------------------------------------------
 !     * INITIALIZATION.
