@@ -1,8 +1,11 @@
 !> \file
-!> \brief Calculates aerosol activation and vertical profiles of supersaturation.
+!> \brief Maximum supersaturation in cloud layer. A parcel model is
+!>        used to calculate aerosol activation and vertical profiles
+!>        of supersaturation based on droplet growth equation.
 !!
-!! @author Knut von Salzen
-      
+!! @author K. von Salzen
+!
+!-----------------------------------------------------------------------      
       SUBROUTINE CCNACT(SVB,SV,CECDNC,CICDNC,QTNA,HMNA,TA, &
                         ZHA,ZFA,PHA,PFA,RHOA,WCTA,PEN0,PEPHI0,PEPSI, &
                         PEPHIS0,PEDPHI0,PIN0,PIPHI0,PIPSI,PIPHIS0, &
@@ -11,12 +14,6 @@
                         CINUIO,CIKAPPA,CIMOLW,CIEPSM,CIPHIS0,CIDPHI0, &
                         ZFSA,PFSA,ZCLF,CLWC,ZCTHR,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     MAXIMUM SUPERSATURATION IN CLOUD LAYER. A PARCEL MODEL IS
-!     USED TO CALCULATE AEROSOL ACTIVATION AND VERTICAL PROFILES
-!     OF SUPERSATURATION BASED ON DROPLET GROWTH EQUATION.
-!
 !     HISTORY:
 !     --------
 !     * JUN 10/2014 - K.VONSALZEN   EXTERNAL CLOUD THRESHOLD
@@ -71,15 +68,22 @@
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEDPHI0 !< Externally mixed aerosol dry particle radius for CCN-related calculations
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIPHIS0 !< Internally mixed aerosol dry particle size [ln(Rp /R0)] for CCN-related calculations
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIDPHI0 !< Internally mixed aerosol dry particle radius for CCN-related calculations
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: &
-                                                   CEWETRB,CEDDNSL, &
-                                                   CEDDNIS,CENUIO, &
-                                                   CEMOLW,CEKAPPA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: &
-                                                   CIWETRB,CIDDNSL, &
-                                                   CIDDNIS,CINUIO, &
-                                                   CIMOLW,CIKAPPA, &
-                                                   CIEPSM
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEWETRB !< Radius for wet externally mixed aerosol particles
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEDDNSL !< Dry particle densities (externally mixed aerosols) for soluble aerosol 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEDDNIS !< Density of insoluble material for externally mixed aerosol types 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CENUIO !< Number of ions in solution for externally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEMOLW !< Molecular weight of ions in solution for externally mixed aerosol types
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEKAPPA !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIWETRB !< Radius for wet internally mixed aerosol particles
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIDDNSL !< Dry particle densities (internally mixed aerosols) for soluble aerosol fractions 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIDDNIS !< Dry particle densities (internally mixed aerosols) for insoluble aerosol fractions
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CINUIO !< Number of ions in solution for internally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIMOLW !< Molecular weight of ions in solution for internally mixed aerosol types
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIKAPPA !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIEPSM 
+      REAL, INTENT(IN) :: ZCTHR !< Fraction threshold (parameter)
+!
+!     INTERNAL WORK VARIABLES
 !
       REAL, DIMENSION(ILGA,LEVA+1) :: ZFAT,PFAT,RFA,TFA,WCF, &
                                       HLSTF,QRTF
@@ -89,8 +93,6 @@
       INTEGER, DIMENSION(ILGA) :: IACT,IACTTO,LEVB
       INTEGER, DIMENSION(LEVA) :: LACTI
       LOGICAL, DIMENSION(ILGA) :: KFCO
-!
-!     INTERNAL WORK VARIABLES
 !
       REAL, ALLOCATABLE, DIMENSION(:,:) ::   SVT,QRVT,RST,RHOAT, &
                                              PAT,TAT,QRTT,QRCT,DRDTT, &
@@ -152,7 +154,7 @@
       LOGICAL :: FLG
       INTEGER :: IL, L, LTI, LX, LBI, LACT, ILL, KX, LEVT, LTMP, LM, & 
                  LU, LT, ILO, NS, JYES, JNO
-      REAL :: WGT, ZCTHR, DZ, WHT, WLT, ZHTT, WH, WL
+      REAL :: WGT, DZ, WHT, WLT, ZHTT, WH, WL
 !
 !     * PARAMETERS.
 !
