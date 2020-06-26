@@ -1,11 +1,13 @@
+!>\file 
+!>\brief Extraction of internal boundaries for different growth regimes
+!>       from tabulated growth data. This will provide the tabulated in
+!>       the necessary format for subsequent calculations.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE CNBNDS (IBTM,IRD,YNDEF)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     EXTRACTION OF INTERNAL BOUNDARIES FOR DIFFERENT GROWTH REGIMES
-!     FROM TABULATED GROWTH DATA. THIS WILL PROVIDE THE TABULATED IN
-!     THE NECESSARY FORMAT FOR SUBSEQUENT CALCULATIONS.
-!
 !     HISTORY:
 !     --------
 !     * AUG 11/2006 - K.VONSALZEN   NEW.
@@ -15,9 +17,16 @@
       USE CNPARM
       USE CNPARMT
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       INTEGER, DIMENSION(IREG) :: IBTM
+      INTEGER :: IRD
+      REAL :: YNDEF
+!
+!     INTERNAL WORK VARIABLES
+!
+      INTEGER :: IRG, IRAT, IDBSBT, IB, IDL, IDU, IDPLT, IDPUT, ID, IR, IBM
+      REAL :: BSMIN, BSMAX
 !
 !     * ALLOCATE AND INITIALIZE TEMPORARY ARRAYS.
 !
