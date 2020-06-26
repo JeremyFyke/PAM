@@ -1,15 +1,17 @@
-      SUBROUTINE SCMICP(CIDDNC,CIDDNSL,CIDDNIS,CINUIO,CIKAPPA,CIEPSM, &
+!>\file 
+!>\brief Calculation of dry aerosol densities, number of dissolved ions,
+!>       their molecular weight, and mass fraction of soluble material
+!>       for internally mixed aerosol for purpose of aerosol activation
+!>       calculations. Only sub-sections with potentially at least one
+!>       soluble species are considered.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
+     SUBROUTINE SCMICP(CIDDNC,CIDDNSL,CIDDNIS,CINUIO,CIKAPPA,CIEPSM, &
                         CIMOLW,CIWETRB,CEWETRB,PIFRC,PEWETRC,PIWETRC, &
                         ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CALCULATION OF DRY AEROSOL DENSITIES, NUMBER OF DISSOLVED IONS,
-!     THEIR MOLECULAR WEIGHT, AND MASS FRACTION OF SOLUBLE MATERIAL
-!     FOR INTERNALLY MIXED AEROSOL FOR PURPOSE OF AEROSOL ACTIVATION
-!     CALCULATIONS. ONLY SUB-SECTIONS WITH POTENTIALLY AT LEAST ONE
-!     SOLUBLE SPECIES ARE CONSIDERED.
-!
 !     HISTORY:
 !     --------
 !     * NOV 03,2011 - K.VONSALZEN   MODIFY MIXING RULES
@@ -22,8 +24,10 @@
       USE SCPARM
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
                                                PEWETRC
@@ -35,11 +39,16 @@
                                            CIEPSM,CIMOLW,CIWETRB
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: &
                                            CEWETRB
+!
+!     INTERNAL WORK VARIABLES
+!
       REAL, ALLOCATABLE, DIMENSION(:,:) :: AMSL,AVSL,AMIS,AVIS,ANUIO, &
                                            KAPPA,AMOLW,DVOL
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: DM,DV,DMSL0,DVSL0,DMIS0, &
                                              DVIS0,NUIO0,KAPPA0,MOLW0
       REAL, DIMENSION(ILGA,LEVA) :: GRWTHF
+      INTEGER :: IL, IS, ISC, L, IST, KXP, KX, KXT, ISI, ISM
+      REAL :: AFAC, DPRAT
 !
 !-----------------------------------------------------------------------
 !
