@@ -1,11 +1,13 @@
+!>\file 
+!>\brief Calculates supersaturation for given cloud water content based
+!>       on conservation of energy and water.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE CNSBND(SVI,QRVN,RSN,TEMPN,QRC,HLST,DHDT,QR, &
                         DRDT,ZH,PRES,DT,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CALCULATES SUPERSATURATION FOR GIVEN CLOUD WATER CONTENT BASED
-!     ON CONSERVATION OF ENERGY AND WATER.
-!
 !     HISTORY:
 !     --------
 !     * JUN 20/2008 - K.VONSALZEN   ADD OPTION TO USE LIQUID WATER
@@ -21,9 +23,23 @@
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) :: ILGA,LEVA
-      REAL, INTENT(IN ), DIMENSION(ILGA,LEVA) :: QR,DRDT,HLST,DHDT,ZH,PRES,QRC,DT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RSN,TEMPN,QRVN,SVI
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(IN ), DIMENSION(ILGA,LEVA) :: QR !< Total water mixing ratio
+      REAL, INTENT(IN ), DIMENSION(ILGA,LEVA) :: DRDT !< Total water mass mixing ratio tendency
+      REAL, INTENT(IN ), DIMENSION(ILGA,LEVA) :: HLST !< Liquid water static energy
+      REAL, INTENT(IN ), DIMENSION(ILGA,LEVA) :: DHDT !< Total energy
+      REAL, INTENT(IN ), DIMENSION(ILGA,LEVA) :: ZH !< Height of grid cell centres
+      REAL, INTENT(IN ), DIMENSION(ILGA,LEVA) :: PRES !< Pressure
+      REAL, INTENT(IN ), DIMENSION(ILGA,LEVA) :: QRC !< Cloud water mixing ratio
+      REAL, INTENT(IN ), DIMENSION(ILGA,LEVA) :: DT !< Model time step \f$[s]\f$ 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RSN !< Updated saturated mixing ratio
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: TEMPN !< Updated temperature
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: QRVN !< Updated water vapour mixing ratio
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: SVI !< Supersaturation
+!
+!     INTERNAL WORK VARIABLES
+!
       REAL, DIMENSION(ILGA,LEVA) :: RELH,TMP1,TMP2,TMP3,ESW,QRCT
       REAL, PARAMETER :: YEPSM=0.999
       INTEGER :: L,IL,I,K
