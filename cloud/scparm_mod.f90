@@ -1,11 +1,13 @@
+!>\file 
+!>\brief Arrays for characterisation of properties of internally and
+!>       externally mixed aerosols. These arrays use a different (i.e.
+!>       generally higher) number of sections than the basic PLA arrays.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       MODULE SCPARM
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     ARRAYS FOR CHARACTERISATION OF PROPERTIES OF INTERNALLY AND
-!     EXTERNALLY MIXED AEROSOLS. THESE ARRAYS USE A DIFFERENT (I.E.
-!     GENERALLY HIGHER) NUMBER OF SECTIONS THAN THE BASIC PLA ARRAYS.
-!
 !     HISTORY:
 !     --------
 !     * AUG 10/2006 - K.VONSALZEN   NEW.
@@ -14,7 +16,7 @@
 !
       USE MBNDS
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       INTEGER, PARAMETER :: ISESCB=3
 !      INTEGER, PARAMETER :: ISESCB=1
