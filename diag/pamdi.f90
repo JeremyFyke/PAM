@@ -28,8 +28,8 @@
 !
       INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
       INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      INTEGER :: SVREF 
-      INTEGER :: ZCTHR
+      INTEGER, INTENT(IN) :: SVREF 
+      INTEGER, INTENT(IN) :: ZCTHR
       REAL, INTENT(OUT), DIMENSION(ILGA) ::        VCCN,VCNE
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA)   :: CNT,CN20,CN50,CN100, &
                                                    CN200,CNTW,CN20W, &
