@@ -1,7 +1,8 @@
 !>\file 
 !>\brief Calculation of the amount of water in the aerosol or cloud
 !>       droplet. The necessary moments from the input are calculated
-!>       in SCMOM.
+!>       in SCMOM. Make sure that the moments are consistent with the
+!>       wet aerosol sizes that are used in this in this subroutine.
 !!
 !! @author K. von Salzen
 !     
@@ -236,6 +237,3 @@
       ENDIF
 !
       END SUBROUTINE SCWATM
-!> \file
-!! \subsection ssec_details Details 
-!! Make sure that the moments are consistent with the wet aerosol sizes that are used in this in this subroutine.
