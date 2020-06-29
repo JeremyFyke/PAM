@@ -8,8 +8,11 @@
       SUBROUTINE AEROMX3DATA
 !-----------------------------------------------------------------------
 !
-      IMPLICIT REAL (A-H,O-Z), &
-      INTEGER (I-N)
+      IMPLICIT NONE
+!
+      INTEGER :: I,J
+      REAL :: AEROMX3S, AEROMX3L 
+!
       COMMON /AMIX3OPT/AEROMX3S(17,2592), AEROMX3L(9,2592)
       DATA ((AEROMX3S(I,J),I=1,17),J=1,250)                            / &
         1.000,2.2241,0.4648,0.0904,0.1273,1.552,0.437,0.999999,0.999992, &
