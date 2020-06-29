@@ -1,11 +1,13 @@
+!>\file 
+!>\brief Parameters relevant to droplet growth, i.e. droplet growth time
+!>       scale, diffusivity, and thermal conductivity.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE CNTSCL(TSCL,DVP,TKP,WETRB,DVX,TKX,ESW,TEMP,DV,TK, &
                         ILGA,LEVA,ISEC)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     PARAMETERS RELEVANT TO DROPLET GROWTH, I.E. DROPLET GROWTH TIME
-!     SCALE, DIFFUSIVITY, AND THERMAL CONDUCTIVITY.
-!
 !     HISTORY:
 !     --------
 !     * AUG 11/2006 - K.VONSALZEN   NEW.
@@ -14,13 +16,14 @@
 !
       USE SDPHYS
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: ESW,TEMP,DV,DVX,TK,TKX
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: WETRB
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: TSCL,DVP,TKP
       REAL, ALLOCATABLE, DIMENSION(:,:) :: TERM1,TERM2
+      INTEGER :: IS
 !
 !-----------------------------------------------------------------------
 !

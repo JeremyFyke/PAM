@@ -1,9 +1,13 @@
+!>    \file
+!> 
+!>    \brief Basic constants and arrays for dust emission.
+!> 
+!>    \authors
+!>    K. von Salzen, M. Lazare, and Y. Peng
+!
+!-----------------------------------------------------------------------
       MODULE DUPARM1
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     BASIC CONSTANTS AND ARRAYS FOR DUST EMISSION.
-!
 !     HISTORY:
 !     --------
 !
@@ -19,88 +23,91 @@
 !
 !       * array dimensions
 !
-        INTEGER, PARAMETER :: NTRACE=8            ! NUMBER OF TRACERS
-        INTEGER, PARAMETER :: NBIN=24             ! NUMBER OF BINS PER TRACER
-        INTEGER, PARAMETER :: NCLASS=NTRACE*NBIN  ! NUMBER OF PARTICLE CLASSES
-        INTEGER, PARAMETER :: NATS=17             ! NUMBER OF SOIL TYPES
-        INTEGER, PARAMETER :: NMODE=4             ! NUMBER OF SOIL POPULATION MODE
-        INTEGER, PARAMETER :: NSPE=NMODE*3+2
+        INTEGER, PARAMETER :: NTRACE=8            !< Number of tracers
+        INTEGER, PARAMETER :: NBIN=24             !< Number of bins per tracer
+        INTEGER, PARAMETER :: NCLASS=NTRACE*NBIN  !< Number of particle classes
+        INTEGER, PARAMETER :: NATS=17             !< Number of soil types
+        INTEGER, PARAMETER :: NMODE=4             !< Number of soil population modes
+        INTEGER, PARAMETER :: NSPE=NMODE*3+2      !< NMODE*3+2
 !
-!       * size indices for accu. and coarse modes /cutoff radius between AI and CI is 0.68um, cutoff
+!       Size indices for accumulations and coarse modes /cutoff radius between AI and CI is 0.68um, cutoff
 !
-        INTEGER, PARAMETER :: MINAI = 1
-        INTEGER, PARAMETER :: MAXAI = 3
-        INTEGER, PARAMETER :: MINCI = 4
-        INTEGER, PARAMETER :: MAXCI = 6
+        INTEGER, PARAMETER :: MINAI = 1 !< Min size index for accumulation mode
+        INTEGER, PARAMETER :: MAXAI = 3 !< Max size index for accumulation mode 
+        INTEGER, PARAMETER :: MINCI = 4 !< Min size index for coarse mode 
+        INTEGER, PARAMETER :: MAXCI = 6 !< Max size index for coarse mode
 !
-!       * tuning parameter for pla dust
-!       * (scale factor for wind stress threshold).
+!==================================================================
+! PHYSICAL (ADJUSTABLE) PARAMETERS
 !
-        REAL, PARAMETER :: CUSCPLA = 1.45               ! was 0.9 in SCM
+        REAL, PARAMETER :: CUSCPLA = 1.45 !< tuning parameter for pla dust (scale factor for wind stress threshold)
+                                          !< was 0.9 in SCM
 !
-!       * soil particle size parameters (cm) /midified for GCM16 and PLA (0.05~54.83um)
+!==================================================================
+!       Soil particle size parameters (cm) /midified for GCM16 and PLA (0.05~54.83um)
 !
-        REAL, PARAMETER :: DMIN = 0.00001               ! MINIMUM PARTICULES DIAMETER [CM]
-        REAL, PARAMETER :: DMAX = 0.011                 ! MAXIMUM PARTICULES DIAMETER [CM]
-        REAL, PARAMETER :: DSTEP = 0.0365               ! DIAMETER INCREMENT [CM]
+        REAL, PARAMETER :: DMIN = 0.00001 !< Minimum particules diameter \f$[cm]\f$
+        REAL, PARAMETER :: DMAX = 0.011   !< Maximum particules diameter \f$[cm]\f$
+        REAL, PARAMETER :: DSTEP = 0.0365 !< Diameter increment \f$[cm]\f$
 !
 !       * Reynolds constants and threshold value
 !
-        REAL, PARAMETER :: A_RNOLDS = 1331.647
-        REAL, PARAMETER :: B_RNOLDS = 0.38194
-        REAL, PARAMETER :: X_RNOLDS = 1.561228
-        REAL, PARAMETER :: D_THRSLD = 0.00000231
+        REAL, PARAMETER :: A_RNOLDS = 1331.647   !< Reynolds A constant
+        REAL, PARAMETER :: B_RNOLDS = 0.38194    !< Reynolds B constant
+        REAL, PARAMETER :: X_RNOLDS = 1.561228   !< Reynolds X constant
+        REAL, PARAMETER :: D_THRSLD = 0.00000231 !< Reynolds threshold
 !
 !       * air and soil particle density (g/cm3)
 !
-        REAL, PARAMETER :: ROA = 0.001227
-        REAL, PARAMETER :: ROP = 2.65
+        REAL, PARAMETER :: ROA = 0.001227 !< Air density \f$[g/cm^3]\f$
+        REAL, PARAMETER :: ROP = 2.65     !< Soil particle density \f$[g/cm^3]\f$
 !
-        REAL, PARAMETER :: UMIN = 55.       ! MINIMUM THRESHOLD FRICTION WIND SPEED [CM/S]
+        REAL, PARAMETER :: UMIN = 55.     !< Minimum threshold friction wind speed \f$[cm/sec]\f$
 !
-        REAL, PARAMETER :: VK = 0.4         ! VON KARMAN CONSTANT
+        REAL, PARAMETER :: VK = 0.4       !< von Karman constant
 !
 !       * efficient fraction
 !
-        REAL, PARAMETER :: AEFF = 0.35
-        REAL, PARAMETER :: XEFF = 10.
+        REAL, PARAMETER :: AEFF = 0.35    !< Efficient fraction  
+        REAL, PARAMETER :: XEFF = 10.     !< Efficient fraction
 !
-        REAL, PARAMETER :: ZZ = 1000.       ! WIND MEASURE HEIGHT [CM]
+        REAL, PARAMETER :: ZZ = 1000.     !< Wind measureiment height \f$[cm]\f$
 !
 !       * surface roughness related parameters
 !
-        REAL, PARAMETER :: Z0S = 0.001
-        REAL, PARAMETER :: Z01 = 0.001
-        REAL, PARAMETER :: Z02 = 0.001
+        REAL, PARAMETER :: Z0S = 0.001 !< Surface roughness related parameter
+        REAL, PARAMETER :: Z01 = 0.001 !< Surface roughness related parameter
+        REAL, PARAMETER :: Z02 = 0.001 !< Surface roughness related parameter
 !
-        REAL, PARAMETER :: PI = 3.141592653589793
-        REAL, PARAMETER :: GRAVI = 9.8*100. ! GRAVITY ACCELERATION IN [CM/S2]
+        REAL, PARAMETER :: PI = 3.141592653589793 !< Pi
+        REAL, PARAMETER :: GRAVI = 9.8*100. !< Gravitational acceleration in \f$[cm/s^2]\f$
 !
-        REAL, PARAMETER :: W0 = 0.25        ! SOIL MOISTURE THRESHOLD FOR CCCMABF=.TRUE.
+        REAL, PARAMETER :: W0 = 0.25        !< Soil moisture threshold for CCCMABF=.TRUE.
 !        REAL, PARAMETER :: W0 = 0.99        ! SOIL MOISTURE THRESHOLD FOR CCCMABF=.FALSE.
-        LOGICAL         :: CCCMABF = .TRUE. ! USE CCCMA BARE SOIL FRACTION OR NOT
+        LOGICAL         :: CCCMABF = .TRUE. !< Use CCCma bare soil fraction or not
 !
-!      * SOIL TYPE DATA
-!
-!      SOLSPE --> SOIL CARACTERISTICS:
-!      ZOBLER texture classes
-!      SOLSPE: for 4 populations : values = 3*(Dmed sig p);
-!                                          ratio of fluxes;
-!                                          residual moisture
-!      Populations: Coarse sand, medium/fine sand, Silt, Clay
-!
-!       soil type 1 : Coarse
-!       soil type 2 : Medium
-!       soil type 3 : Fine
-!       soil type 4 : Coarse Medium
-!       soil type 5 : Coarse Fine
-!       soil type 6 : Medium Fine
-!       soil type 7 : Coarse_dp, Medium_dp, Fine
-!       soil type 8 : Organic
-!       soil type 9 : Ice
-!       soil type 10 : Potential Lakes (additional)
-!       soil type 11 : Potential Lakes (clay)
-!       soil type 12 : Potential Lakes Australia
+!>      SOIL TYPE DATA
+!>
+!>      SOLSPE --> SOIL CARACTERISTICS:\n
+!>      ZOBLER texture classes\n
+!>      SOLSPE: for 4 populations : values = 3*(Dmed sig p);\n
+!>                                         ratio of fluxes;\n
+!>                                         residual moisture\n
+!>      \n
+!>      Populations: Coarse sand, medium/fine sand, Silt, Clay\n
+!>      \n
+!>      soil type 1 : Coarse\n
+!>      soil type 2 : Medium\n
+!>      soil type 3 : Fine\n
+!>      soil type 4 : Coarse Medium\n
+!>      soil type 5 : Coarse Fine\n
+!>      soil type 6 : Medium Fine\n
+!>      soil type 7 : Coarse_dp, Medium_dp, Fine\n
+!>      soil type 8 : Organic\n
+!>      soil type 9 : Ice\n
+!>      soil type 10 : Potential Lakes (additional)\n
+!>      soil type 11 : Potential Lakes (clay)\n
+!>      soil type 12 : Potential Lakes Australia\n
 !
         REAL,  DIMENSION(NSPE,NATS) :: SOLSPE
 !

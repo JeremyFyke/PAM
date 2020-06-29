@@ -1,9 +1,11 @@
+!>\file 
+!>\brief Basic array dimensions.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       MODULE PSIZES
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     BASIC ARRAY DIMENSIONS.
-!
 !     HISTORY:
 !     --------
 !     * FEB 10/2010 - K.VONSALZEN   NEW.
@@ -12,7 +14,7 @@
 !
 !       USE RUNINFO
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
 !     * Number of grid points in horizontal direction

@@ -1,15 +1,20 @@
-      MODULE COMPAR
+!>    \file
+!>    \brief Initial aerosol information
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+!----------------------------------------------------------------------- 
+      MODULE COMPAR
+!-----------------------------------------------------------------------
+!
+      IMPLICIT NONE
 !
 !     * BASIC PARAMETERS.
 !
-      INTEGER, PARAMETER :: KEXTT   =  4         ! NUMBER OF EXTERNALLY MIXED SPECIES
-      INTEGER, PARAMETER :: KINTT   =  3         ! NUMBER OF INTERNALLY MIXED SPECIES
-      INTEGER, PARAMETER :: ISAINTT =  3         ! Internally mixed section index
-      INTEGER, PARAMETER :: NRMFLD  =  2         ! MAXIMUM NUMBER OF FIELDS FOR AVERAGING OF RESULTS
-      INTEGER, PARAMETER :: IAVGPRD = 24         ! NUMBER OF TIME STEPS IN AVERAGING TIME PERIOD
-      INTEGER, PARAMETER :: IUPDATP = 12         ! NUMBER OF TIME STEPS BETWEEN UPDATES OF AVERAGED RESULTS
+      INTEGER, PARAMETER :: KEXTT   =  4   !< Number of externally mixed species
+      INTEGER, PARAMETER :: KINTT   =  3   !< Number of internally mixed species
+      INTEGER, PARAMETER :: ISAINTT =  3   !< Internally mixed section index
+      INTEGER, PARAMETER :: NRMFLD  =  2   !< Maximum number of fields for averaging of results
+      INTEGER, PARAMETER :: IAVGPRD = 24   !< Number of time steps in averaging time period
+      INTEGER, PARAMETER :: IUPDATP = 12   !< Number of time steps between updates of averaged results
 !
 !     * EXTRA OUTPUT.
 !

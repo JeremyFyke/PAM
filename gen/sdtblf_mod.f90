@@ -1,12 +1,14 @@
+!>\file 
+!>\brief Contains data tables for different section widths. Each subroutine
+!>       in 'SDTBLF' contains a single table for a certain section width.
+!>       'SDTBLF' is created by the preprocessor that is called from the
+!>       model submission job.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       MODULE SDTBLF
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CONTAINS DATA TABLES FOR DIFFERENT SECTION WIDTHS. EACH SUBROUTINE
-!     IN 'SDTBLF' CONTAINS A SINGLE TABLE FOR A CERTAIN SECTION WIDTH.
-!     'SDTBLF' IS CREATED BY THE PREPROCESSOR THAT IS CALLED FROM THE
-!     MODEL SUBMISSION JOB.
-!
 !     HISTORY:
 !     --------
 !     * OCT 20/2006 - K.VONSALZEN   NEW.
@@ -14,26 +16,29 @@
 !-----------------------------------------------------------------------
 !
       CONTAINS
+!!    @{
+!>    Input and saving of tabulated results for tranformation
+!>    of aerosol number and mass concentrations to PLA parameters.
+!!
+!!    @author K. von Salzen
+!
+!-----------------------------------------------------------------------
       SUBROUTINE SDTBL0(ICNT,YTHR1T,YTHR2T,NTAB)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     INPUT AND SAVING OF TABULATED RESULTS FOR TRANFORMATION
-!     OF AEROSOL NUMBER AND MASS CONCENTRATIONS TO PLA PARAMETERS.
-!
 !     HISTORY:
 !     --------
 !     * MAR 29/2006 - K.VONSALZEN   NEW.
-!
 !-----------------------------------------------------------------------
 !
       USE SDTMP
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-      INTEGER, INTENT(INOUT) :: ICNT
-      INTEGER, INTENT(IN) :: NTAB
-      REAL(R8), INTENT(INOUT) :: YTHR1T,YTHR2T
+      IMPLICIT NONE
+! 
+      INTEGER, INTENT(INOUT) :: ICNT !< Counter
+      INTEGER, INTENT(IN) :: NTAB !< Number of tables
+      REAL(R8), INTENT(INOUT) :: YTHR1T !< Accuracy to prevent floating point over/underflow in calculations involving ERF()
+      REAL(R8), INTENT(INOUT) :: YTHR2T !< Accuracy to prevent floating point over/underflow in calculations involving ERFI()
 !
 !-----------------------------------------------------------------------
 !     PRE-PROCESSED DATA FROM PROGRAM PRESD12 (DO NOT CHANGE!)
@@ -17264,13 +17269,15 @@
       ENDIF
 !
       END SUBROUTINE SDTBL0
+!!    @}
+!!    @{
+!>    Input and saving of tabulated results for tranformation
+!>    of aerosol number and mass concentrations to PLA parameters.
+!!
+!!    @author K. von Salzen
+!
       SUBROUTINE SDTBL1(ICNT,YTHR1T,YTHR2T,NTAB)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     INPUT AND SAVING OF TABULATED RESULTS FOR TRANFORMATION
-!     OF AEROSOL NUMBER AND MASS CONCENTRATIONS TO PLA PARAMETERS.
-!
 !     HISTORY:
 !     --------
 !     * MAR 29/2006 - K.VONSALZEN   NEW.
@@ -17280,10 +17287,12 @@
       USE SDTMP
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-      INTEGER, INTENT(INOUT) :: ICNT
-      INTEGER, INTENT(IN) :: NTAB
-      REAL(R8), INTENT(INOUT) :: YTHR1T,YTHR2T
+      IMPLICIT NONE
+! 
+      INTEGER, INTENT(INOUT) :: ICNT !< Counter
+      INTEGER, INTENT(IN) :: NTAB !< Number of tables
+      REAL(R8), INTENT(INOUT) :: YTHR1T !< Accuracy to prevent floating point over/underflow in calculations involving ERF()
+      REAL(R8), INTENT(INOUT) :: YTHR2T !< Accuracy to prevent floating point over/underflow in calculations involving ERFI()
 !
 !-----------------------------------------------------------------------
 !     PRE-PROCESSED DATA FROM PROGRAM PRESD12 (DO NOT CHANGE!)
@@ -34514,13 +34523,15 @@
       ENDIF
 !
       END SUBROUTINE SDTBL1
+!!    @}
+!!    @{
+!>    Input and saving of tabulated results for tranformation
+!>    of aerosol number and mass concentrations to PLA parameters.
+!!
+!!    @author K. von Salzen
+!
       SUBROUTINE SDTBL2(ICNT,YTHR1T,YTHR2T,NTAB)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     INPUT AND SAVING OF TABULATED RESULTS FOR TRANFORMATION
-!     OF AEROSOL NUMBER AND MASS CONCENTRATIONS TO PLA PARAMETERS.
-!
 !     HISTORY:
 !     --------
 !     * MAR 29/2006 - K.VONSALZEN   NEW.
@@ -34530,10 +34541,12 @@
       USE SDTMP
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-      INTEGER, INTENT(INOUT) :: ICNT
-      INTEGER, INTENT(IN) :: NTAB
-      REAL(R8), INTENT(INOUT) :: YTHR1T,YTHR2T
+      IMPLICIT NONE
+! 
+      INTEGER, INTENT(INOUT) :: ICNT !< Counter
+      INTEGER, INTENT(IN) :: NTAB !< Number of tables
+      REAL(R8), INTENT(INOUT) :: YTHR1T !< Accuracy to prevent floating point over/underflow in calculations involving ERF()
+      REAL(R8), INTENT(INOUT) :: YTHR2T !< Accuracy to prevent floating point over/underflow in calculations involving ERFI()
 !
 !-----------------------------------------------------------------------
 !     PRE-PROCESSED DATA FROM PROGRAM PRESD12 (DO NOT CHANGE!)
@@ -51764,13 +51777,15 @@
       ENDIF
 !
       END SUBROUTINE SDTBL2
+!!    @}
+!!    @{
+!>    Input and saving of tabulated results for tranformation
+!>    of aerosol number and mass concentrations to PLA parameters.
+!!
+!!    @author K. von Salzen
+!
       SUBROUTINE SDTBL3(ICNT,YTHR1T,YTHR2T,NTAB)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     INPUT AND SAVING OF TABULATED RESULTS FOR TRANFORMATION
-!     OF AEROSOL NUMBER AND MASS CONCENTRATIONS TO PLA PARAMETERS.
-!
 !     HISTORY:
 !     --------
 !     * MAR 29/2006 - K.VONSALZEN   NEW.
@@ -51780,10 +51795,12 @@
       USE SDTMP
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-      INTEGER, INTENT(INOUT) :: ICNT
-      INTEGER, INTENT(IN) :: NTAB
-      REAL(R8), INTENT(INOUT) :: YTHR1T,YTHR2T
+      IMPLICIT NONE
+! 
+      INTEGER, INTENT(INOUT) :: ICNT !< Counter
+      INTEGER, INTENT(IN) :: NTAB !< Number of tables
+      REAL(R8), INTENT(INOUT) :: YTHR1T !< Accuracy to prevent floating point over/underflow in calculations involving ERF()
+      REAL(R8), INTENT(INOUT) :: YTHR2T !< Accuracy to prevent floating point over/underflow in calculations involving ERFI()
 !
 !-----------------------------------------------------------------------
 !     PRE-PROCESSED DATA FROM PROGRAM PRESD12 (DO NOT CHANGE!)
@@ -69014,4 +69031,5 @@
       ENDIF
 !
       END SUBROUTINE SDTBL3
+!!    @}
       END MODULE SDTBLF

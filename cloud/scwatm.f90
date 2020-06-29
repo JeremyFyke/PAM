@@ -1,15 +1,17 @@
+!>\file 
+!>\brief Calculation of the amount of water in the aerosol or cloud
+!>       droplet. The necessary moments from the input are calculated
+!>       in SCMOM. Make sure that the moments are consistent with the
+!>       wet aerosol sizes that are used in this in this subroutine.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE SCWATM(QRC,CEWMASS,CIWMASS,CEN0,CEPSI,CEWETRB,CEMOM2, &
                         CEMOM3,CEMOM4,CEMOM5,CEMOM6,CEMOM7,CEMOM8, &
                         CIN0,CIPSI,CIWETRB,CIMOM2,CIMOM3,CIMOM4,CIMOM5, &
                         CIMOM6,CIMOM7,CIMOM8,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CALCULATION OF THE AMOUNT OF WATER IN THE AEROSOL OR CLOUD
-!     DROPLET. THE NECESSARY MOMENTS FROM THE INPUT ARE CALCULATED
-!     IN SCMOM. MAKE SURE THAT THE MOMENTS ARE CONSISTENT WITH THE
-!     WET AEROSOL SIZES THAT ARE USED IN THIS IN THIS SUBROUTINE.
-!
 !     HISTORY:
 !     --------
 !     * APR 12/2006 - K.VONSALZEN   NEW.
@@ -21,7 +23,7 @@
       USE SDPHYS
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: ILGA,LEVA
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEWETRB
@@ -37,6 +39,9 @@
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: QRC
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEWMASS
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIWMASS
+!
+!     INTERNAL WORK VARIABLES
+!
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CETMPB
       REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: CEA1,CEA2,CEAA,CEAB, &
                                                  CEAC,CEAD,CEWT,CEWLOW, &
@@ -45,6 +50,8 @@
       REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: CIA1,CIA2,CIAA,CIAB, &
                                                  CIAC,CIAD,CIWT,CIWLOW, &
                                                  CIWHIG
+      INTEGER :: IS, IL, L
+      REAL :: AFACT, AFLOW, AFHIG
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE WORK ARRAYS.

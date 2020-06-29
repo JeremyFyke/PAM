@@ -1,10 +1,15 @@
+!>\file 
+!>\brief Scaled particle size from non-dimensionalized particle growth
+!>       curves after scaled time interval.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE CNRCAL (XPN,XP,DU,XPS,TPS,KOP,KGR,IRS,IRSMAX,ILGA, &
                          LEVA,ISEC,IRSTMAX)
 !-----------------------------------------------------------------------
 !     PURPOSE:
 !     --------
-!     SCALED PARTICLE SIZE FROM NON-DIMENSIONALIZED PARTICLE GROWTH
-!     CURVES AFTER SCALED TIME INTERVAL.
 !
 !     HISTORY:
 !     --------
@@ -16,13 +21,23 @@
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC,IRSTMAX
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC,IRSTMAX) :: XPS,TPS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: XP,DU
-      LOGICAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: KOP,KGR
-      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: IRS
-      INTEGER, INTENT(IN), DIMENSION(LEVA,ISEC) :: IRSMAX
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: XPN
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
+      INTEGER, INTENT(IN) :: IRSTMAX !< Number of points in tabulated data
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC,IRSTMAX) :: XPS !< Scaled particle sizes
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC,IRSTMAX) :: TPS !< Scaled particle growth times
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: XP !< Particle sizes
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DU !< Normalized time interval for paricle growth
+      LOGICAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: KOP !< Flag to indicate whether the upper boundary of the 
+                                                            !< domain is open to further particle growth
+      LOGICAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: KGR !< Flag for positive or negative growth
+      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: IRS !< Indices of Koehler parameter ratio in tabulated data
+      INTEGER, INTENT(IN), DIMENSION(LEVA,ISEC) :: IRSMAX 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: XPN !< New scaled particle size
+!
+!     INTERNAL WORK VARIABLES
+!
       LOGICAL, DIMENSION(ILGA) :: KGRL
       INTEGER, DIMENSION(ILGA) :: IRXL,IRXU,IRSL
       REAL, DIMENSION(ILGA) :: DUT,UPN,XPL,DUL

@@ -1,9 +1,11 @@
+!>    \file
+!>
+!>    \brief Initialize soil fields for dust emission
+!>
+!>    \authors Y. Peng and M. Lazare
+!-----------------------------------------------------------------------
       SUBROUTINE DUINIT1(UTH,SREL,SRELV,SU_SRELV,CUSCAL)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     INITIALIZE SOIL FIELDS FOR DUST EMISSION.
-!
 !     HISTORY:
 !     --------
 !     * MAY 28/2013 - M. LAZARE. NEW VERSION FOR GCM17:
@@ -24,28 +26,35 @@
 !
 !      * INTERNAL WORK FIELDS.
 !
-        REAL UTH(NCLASS)
-        REAL SREL(NATS,NCLASS),SRELV(NATS,NCLASS)
-        REAL SU_SRELV(NATS,NCLASS)
+        REAL, DIMENSION(NCLASS) :: UTH           !< Threshold friction velocity
+        REAL, DIMENSION(NATS,NCLASS) :: SREL     !< Related surface 
+        REAL, DIMENSION(NATS,NCLASS) :: SRELV    !< Related surface
+        REAL, DIMENSION(NATS,NCLASS) :: SU_SRELV !< Related surface
+!==================================================================
+! PHYSICAL (ADJUSTABLE) PARAMETERS
+!
+        REAL :: CUSCAL !< tuning parameter for dust (scale factor for wind stress threshold).
+!                      !< its minimum/default/maximum is (0.9/1.45/??).
+!==================================================================
 !
 !      * AUXILIARY VARIABLES
 !
-        REAL BB, CCC, DDD, EE, FF
-        REAL RDP, RSIZE(NCLASS), DLASTJ(NCLASS)
-        REAL XKU, XK, XL, XM, XN, XNV
-        REAL STOTAL,STOTALV,SU,SUV,SU_LOC,SU_LOCV
-        REAL SU_CLASS(NCLASS),SU_CLASSV(NCLASS)
-        REAL UTEST(NATS)
-        REAL CUSCAL
+        REAL, DIMENSION(NCLASS) :: RSIZE, DLASTJ
+        REAL, DIMENSION(NCLASS) :: SU_CLASS,SU_CLASSV
+        REAL, DIMENSION(NATS) :: UTEST
+        REAL :: XKU, XK, XL, XM, XN, XNV
+        REAL :: STOTAL,STOTALV,SU,SUV,SU_LOC,SU_LOCV
+        REAL :: BB, CCC, DDD, EE, FF
+        REAL :: RDP
 !
-        INTEGER I,J,KK
-        INTEGER NS
-        INTEGER ND,NSI,NP
+        INTEGER :: I,J,KK
+        INTEGER :: NS
+        INTEGER :: ND,NSI,NP
 !
 !     * INITIALIZATION
 !
-!      ! THRESHOLD FRICTION VELOCITY UTH
-!      ! MARTICORENA AND BERGAMETTI 1995 EQUATIONS (3) and (4)
+!>     Threshold friction velocity UTH
+!>     Marticorena and Bergametti 1995 equations (3) and (4) \cite Marticorena1995
 !
        I=0
 !
@@ -67,14 +76,14 @@
         RDP = RDP * EXP(DSTEP)
        END DO
 !
-!      ! SCALE THE WIND STRESS THRESHOLD
+!>     Scale the wind stress threshold
 !
        DO I=1, NCLASS
            UTH(I)=UTH(I)*CUSCAL
        END DO
 !
-!      ! LOOP OVER SOIL TYPES NS
-!      ! CALCULATE SOIL DISTRIBUTION AND RELATED SURFACES
+!>     Loop over soil types NS
+!>     Calculate soil distribution and related surfaces
 !
        DO NS=1,NATS
         UTEST(NS)=0.

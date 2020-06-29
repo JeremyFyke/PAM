@@ -1,11 +1,17 @@
+!>    \file
+!>    \brief Read in PAM configuration data
+!!    
+!
+!-----------------------------------------------------------------------
     SUBROUTINE RDCONF(NURAD)
+!-----------------------------------------------------------------------
 !
     USE RDMOD
 !
     IMPLICIT NONE
-
-    INTEGER, INTENT(IN) :: NURAD
-    INTEGER :: ISTATUS, IREC
+!
+    INTEGER, INTENT(IN) :: NURAD !< File unit number
+    INTEGER :: ISTATUS, IREC 
 !
      IF (NURAD>0) THEN
         DO IREC=1,IDIM2

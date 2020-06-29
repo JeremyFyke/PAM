@@ -1,13 +1,15 @@
+!>\file 
+!>\brief Extracts characteristic non-dimensionalized paricle growth curves
+!>       and limits for given initial particle size, supersaturation, and
+!>       Koehler parameters.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE CNEXTRP (WETRT,SVT,AKT,BKT,XP,RC,SC,KGR,BSP,IRS,IRSMAX, &
                           WETR,SV,AK,BK,RATP0,IRDS,IRGS,IBS,ILGA,LEVA, &
                           ISEC,IRSTMAX,IMOD1,IMOD2,IMOD3)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     EXTRACTS CHARACTERISTIC NON-DIMENSIONALIZED PARICLE GROWTH CURVES
-!     AND LIMITS FOR GIVEN INITIAL PARTICLE SIZE, SUPERSATURATION, AND
-!     KOEHLER PARAMETERS.
-!
 !     HISTORY:
 !     --------
 !     * SEP 19/2008 - K.VONSALZEN   CALCULATION OF IBTL SUBJECT

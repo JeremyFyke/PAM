@@ -1,10 +1,12 @@
+!>\file 
+!>\brief Various terms in coagulation equation for aerosol mass.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE COAGM(DMDTS,CTM,KERN,FIFRCS,FIDDN,FMOM0,FMOM3,FMOM6, &
                        FMOM0I,FMOM0D,FMOM3I,FMOM3D,VOLGF,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     VARIOUS TERMS IN COAGULATION EQUATION FOR AEROSOL MASS.
-!
 !     HISTORY:
 !     --------
 !     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED.
@@ -14,18 +16,33 @@
       USE SDPARM
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISFINT,ISAINT) :: DMDTS
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFINT) :: FMOM0,FMOM3, &
-                                                           FMOM6
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISFINT) ::  FIFRCS,FIDDN
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRIM) :: &
-                                                        FMOM0I,FMOM0D, &
-                                                        FMOM3I,FMOM3D
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRI) :: KERN,CTM
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) ::  VOLGF
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISFINT,ISAINT) :: DMDTS !< Mass tendency
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFINT) :: FMOM0 !< Moment of size distribution
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFINT) :: FMOM3 !< Moment of size distribution
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFINT) :: FMOM6 !< Moment of size distribution
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISFINT) ::  FIFRCS !< Aerosol species mass fraction for coagulation calculations
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISFINT) ::  FIDDN !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture
+                                                              !< for coagulation calculations
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRIM) :: FMOM0I !< Coefficient for linear volume interpolation of
+                                                                   !< partial moments between adjacent section boundaries
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRIM) :: FMOM0D !< Coefficient for linear volume interpolation of
+                                                                   !< partial moments between adjacent section boundaries
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRIM) :: FMOM3I !< Coefficient for linear volume interpolation of
+                                                                   !< partial moments between adjacent section boundaries
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRIM) :: FMOM3D !< Coefficient for linear volume interpolation of
+                                                                   !< partial moments between adjacent section boundaries
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRI) :: KERN !< Coagulation coefficient (kernel)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRI) :: CTM !< 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) ::  VOLGF !< Volume growth factor
+!
+!     INTERNAL WORK VARIABLES
+!
       REAL(R8), DIMENSION(ILGA,LEVA) ::          DMDTT
+      INTEGER :: IS, IK, ITSM, IRX, ITS, IR1, IR2
 !
 !-----------------------------------------------------------------------
 !

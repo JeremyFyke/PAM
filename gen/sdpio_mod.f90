@@ -1,16 +1,18 @@
+!>\file 
+!>\brief Arrays for model input/output of basic aerosol properties.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       MODULE SDPIO
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     ARRAYS FOR MODEL INPUT/OUTPUT OF BASIC AEROSOL PROPERTIES.
-!
 !     HISTORY:
 !     --------
 !     * AUG 11/2006 - K.VONSALZEN   NEW.
 !
 !-----------------------------------------------------------------------
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
       INTEGER, PARAMETER :: ISMAX = 16     ! MAXIMUM NUMBER OF SECTIONS
       INTEGER, PARAMETER :: KMAX  = 16     ! MAXIMUM NUMBER OF AEROSOL TYPES

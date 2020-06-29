@@ -1,16 +1,18 @@
+!>\file 
+!>\brief Basic phyiscal constants.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       MODULE SDPHYS
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     BASIC PHYISCAL CONSTANTS.
-!
 !     HISTORY:
 !     --------
 !     * AUG 10/2006 - K.VONSALZEN   NEW.
 !
 !-----------------------------------------------------------------------
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
 !     * BASIC PHYSICAL CONSTANTS.
 !

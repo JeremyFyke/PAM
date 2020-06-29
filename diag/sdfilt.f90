@@ -1,13 +1,15 @@
+!>    \file
+!>    \brief Diagnose and filter size distributions for mass and number
+!>           using bin scheme 
+!!
+!!    @authors K. von Salzen
+!
+!-----------------------------------------------------------------------
       SUBROUTINE SDFILT(FNUMO,FMASO,PEN0,PEPHI0,PEPSI,PEDDN,PEDPHI0, &
                         PEPHIS0,PEWETRC,PENUM,PEMAS,PIN0,PIPHI0,PIPSI, &
                         PIDDN,PIDPHI0,PIPHIS0,PIFRC,PIWETRC,PINUM, &
                         PIMAS,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     DIAGNOSE AND FILTER SIZE DISTRIBUTIONS FOR MASS AND NUMBER
-!     USING BIN SCHEME.
-!
 !     HISTORY:
 !     --------
 !     * AUG 18/2014 - K.VONSALZEN  INTRODUCTION OF SUBROUTINE DIAGSDW
@@ -19,24 +21,45 @@
       USE SDCODE
       USE COMPAR
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                                   PEN0,PEPHI0,PEPSI, &
-                                                   PEDDN,PEDPHI0, &
-                                                   PEPHIS0,PEWETRC, &
-                                                   PENUM,PEMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PIN0,PIPHI0,PIPSI, &
-                                                   PIDDN,PIDPHI0, &
-                                                   PIPHIS0,PIWETRC, &
-                                                   PINUM,PIMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: &
-                                                   PIFRC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM,KEXT+1) :: &
-                                                   FNUMO
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM,KINT+KEXT+2) :: &
-                                                   FMASO
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDDN !< (Dry) density for externally mixed aerosol particles 
+                                                             !< \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM !< Aerosol number concentration for externally mixed
+                                                             !< aerosol \f$[1/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS !< Aerosol (dry) mass concentration for externally mixed
+                                                             !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Dry particle radius in the centres of the size
+                                                               !< sections for externally mixed aerosol \f$[m]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
+                                                               !<the size sections for externally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEWETRC !< Total/wet paricle radius \f$[m]\f$, ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
+                                                               !< the size sections for internally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Dry particle radius in the centres of the size
+                                                               !< sections for internally mixed aerosol \f$[m]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDDN !< (Dry) density for internally mixed aerosol particles
+                                                             !< \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed
+                                                             !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed
+                                                             !< aerosol \f$[1/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type
+                                                                  !< for internally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIWETRC !< Total/wet paricle radius \f$[m\f$, int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM,KEXT+1) :: FNUMO !< Filtered number size distribution 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM,KINT+KEXT+2) :: FMASO !< Filtered mass size distribution 
+!
+!     INTERNAL WORK VARIABLES
+!
       REAL, DIMENSION(ILGA,LEVA,ISDNUM) ::         FIMOM0,FIMOM3, &
                                                    FEMOM0,FEMOM3, &
                                                    FPHIS0,FDPHI0
@@ -44,6 +67,8 @@
       REAL, DIMENSION(ILGA,LEVA,ISDNUM,KEXT) ::    FENUMI
       REAL, DIMENSION(ILGA,LEVA,ISDNUM,KINT+1) ::  FIMASI
       REAL, DIMENSION(ILGA,LEVA,ISDNUM,KEXT+1) ::  FEMASI
+      INTEGER :: IL, IK, IKF, IS, ISC, ISD, IST, ISX, KX, L, NSUB, NFILT
+      REAL :: FRAC, FGR, FPHIS, FDPHI0S, FPH1, FPH2, FPHIS1, FPHIE1, FDPHI1, RMOM3
 !
 !-----------------------------------------------------------------------
 !     * PARTICLE SIZES CORRESPONDING TO SECTION BOUNDARIES.

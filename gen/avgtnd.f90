@@ -1,14 +1,16 @@
+!>\file 
+!>\brief Time-averaged tendencies for internally mixed aerosol species.
+!>       Instantaneously calculated tendencies are averaged and saved.
+!>       Results are subsequently scaled to allow updates to pam tracers
+!>       on a per-time-step basis.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE AVGTND(SCF,PIDNDT,PIDMDT,PIDFDT,PNVB,PSVB,PNCB, &
                         PSCB,PNMB,PSMB,PINUM,PIMAS,PIFRC,DT, &
                         KOUNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     TIME-AVERAGED TENDENCIES FOR INTERNALLY MIXED AEROSOL SPECIES.
-!     INSTANTANEOUSLY CALCULATED TENDENCIES ARE AVERAGED AND SAVED.
-!     RESULTS ARE SUBSEQUENTLY SCALED TO ALLOW UPDATES TO PAM TRACERS
-!     ON A PER-TIME-STEP BASIS.
-!
 !     HISTORY:
 !     --------
 !     * DEC 29/2010 - K.VONSALZEN   NEW.
@@ -17,26 +19,29 @@
 !
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: SCF
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PIDNDT,PIDMDT
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: &
-                                                   PIDFDT
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PNVB
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD) :: &
-                                                          PNMB
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PSVB
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD) :: &
-                                                          PSMB
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD) :: &
-                                                          PNCB
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD):: &
-                                                          PSCB
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM,PIMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: &
-                                                   PIFRC
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$ 
+      INTEGER, INTENT(IN) :: KOUNT !< Time step number
+      INTEGER, INTENT(IN) :: ICFRQ !< Number of time steps between calls of activation code
+      INTEGER, INTENT(IN) :: IAVGPRD !< Number of time steps in averaging time period
+      INTEGER, INTENT(IN) :: IUPDATP !< Number of time steps between updates of averaged results
+      INTEGER, INTENT(IN) :: NRMFLD !< Maximum number of fields for averaging of results
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: SCF !< Scaling factor
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDMDT !< Particle mass coagulation tendency \f$[kg/kg/sec]\f$, internal mixture
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT !< Particle number coagulation tendency \f$[kg/kg/sec]\f$, internal mixture
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT !< Aerosol species mass fraction tendency \f$[1/sec]\f$, internal mixture
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PNVB !< PLA internal array
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD) :: PNMB !< PLA internal array
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PSVB !< PLA internal array
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD) ::  PSMB !< PLA internal array
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD) :: PNCB !< PLA internal array
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD):: PSCB !< PLA internal array
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type
 !
       REAL, DIMENSION(ILGA,LEVA,ISAINT) :: PNVM
       REAL, DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PSVM
@@ -46,6 +51,7 @@
       REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: PIFRCT,PIDSDT,PISAST
       INTEGER, DIMENSION(ILGA,LEVA,ISAINT,NRMFLD) :: PNCM
       INTEGER, DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD) :: PSCM
+      INTEGER :: IND, IS, K, IOFF, NRMFLDL 
 !
 !-----------------------------------------------------------------------
 !

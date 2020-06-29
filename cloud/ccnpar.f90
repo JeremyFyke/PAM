@@ -1,13 +1,15 @@
+!>\file 
+!>\brief Critical particle sizes and supersaturation of CCN's from
+!>       Koehler theory.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE CCNPAR(CERC,CESC,CIRC,CISC,TEMP,CEDDNSL,CEDDNIS, &
                         CENUIO,CEKAPPA,CEMOLW,CIDDNSL,CIDDNIS,CINUIO, &
                         CIKAPPA,CIMOLW,CIEPSM,SV,ILGA,LEVA, &
                         IEXKAP,IINKAP)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CRITICAL PARTICLE SIZES AND SUPERSATURATION OF CCN'S FROM
-!     KOEHLER THEORY.
-!
 !     HISTORY:
 !     --------
 !     * DEC 08/2010 - K.VONSALZEN   CORRECT KAPPA APPROACH (TREATMENT
@@ -23,7 +25,7 @@
       USE SDPHYS
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: ILGA,LEVA
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: &
@@ -38,7 +40,12 @@
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: &
                                                CIRC,CISC
       REAL, DIMENSION(ILGA,LEVA) :: SFCTW,AK,SVT
+!
+!     INTERNAL WORK VARIABLES
+!
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CIBK,CEBK,CITMP,CETMP
+      INTEGER :: IL, IS, L, IINKAP, IEXKAP
+      REAL :: ARAT, AMSL, ANS, CORU
 !
 !-----------------------------------------------------------------------
 !

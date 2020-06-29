@@ -1,3 +1,9 @@
+!>\file 
+!>\brief PLA aerosol model (PAM).
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE PAM(TRAC,TRRAT, &
                      ZHA,ZFA,PHA,PFA,DPA,TA,RVA,QTNA,HMNA,RHA,RHTA,WCTA,&
                      SPMREP,SZMLWC,SPFSNOW,SPFRAIN,SZCLF,SCLRFR,SCLRFS, &
@@ -34,10 +40,6 @@
 #endif
                      )
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     PLA AEROSOL MODEL (PAM).
-!
 !     HISTORY:
 !     --------
 !     * DEC  6/2017 - K.VONSALZEN   CONDENSATION OF SULPHURIC ACID
@@ -97,7 +99,8 @@
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT,NRMFLD)        :: RECBIO
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)             :: RICBIO
 !
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NTRACT)                :: TRAC,TRRAT
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NTRACT)                :: TRAC !< Tracer array
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NTRACT)                :: TRRAT 
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT)                  :: OEDNIO,OERCIO
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA)                       :: OIDNIO,OIRCIO,SVVBIO,PSVVIO
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD)                :: SVMBIO
@@ -131,31 +134,87 @@
 !
 !     * PAM INPUT VARIABLES AND PARAMETERS.
 !
-      INTEGER, INTENT(IN) :: ICANA,LEVA,ILGA,KNT
-      REAL, INTENT(IN) :: DT,SICN_CRT,CO2
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: ZHA,ZFA,PHA,PFA,DPA,TA, &
-                                                RVA,QTNA,HMNA,RHA,RHTA, &
-                                                WCTA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SPMREP,SZMLWC,SPFSNOW, &
-                                                SPFRAIN,SZCLF,SCLRFR, &
-                                                SCLRFS,SPFEVAP,SPFSUBL
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DOCEM1S,DOCEM2S,DOCEM3S, &
-                                                DOCEM4S,DBCEM1S,DBCEM2S, &
-                                                DBCEM3S,DBCEM4S,DSUEM1S, &
-                                                DSUEM2S,DSUEM3S,DSUEM4S
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: XO3,XNA,XAM,XNH3
-      REAL, INTENT(IN), DIMENSION(ILGA,ICANA+1) :: FCANA
-      REAL, INTENT(IN), DIMENSION(ILGA)     ::  SMFRDU,FCSA,FGSA,FCA, &
-                                                FGA,ZSPDDD,ZSPDSS, &
-                                                ZSPDDU,CDMLA,CDMNLA, &
-                                                USTARD
-      REAL, INTENT(IN), DIMENSION(ILGA)     ::  FLNDDU,FOCNDU, &
-                                                SICNDU,GTRDU,FNDU
-      REAL, INTENT(IN), DIMENSION(ILGA)      :: SUZ0,SLAI,SPOT,ST02, &
-                                                ST03,ST04,ST06,ST13, &
-                                                ST14,ST15,ST16,ST17
-      REAL, INTENT(IN), DIMENSION(ILGA)      :: ATAUS,ZFSA,PFSA
-      INTEGER, INTENT(IN), DIMENSION(ILGA)   :: PBLTS
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ICANA !< Number of distinct canopy types in class
+      INTEGER, INTENT(IN) :: KNT !< Time step number
+      REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$
+      REAL, INTENT(IN) :: SICN_CRT !< Critical sea ice fraction
+      REAL, INTENT(IN) :: CO2 !< Carbon dioxide mixing ratio
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: ZHA !< Height of grid cell centres
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: ZFA !< Height of grid cell interfaces \f$[m]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: PHA !< Pressure of grid cell centres \f$[Pa]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: PFA !< Pressure of grid cell interfaces \f$[Pa]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DPA !< Depth of grid cells \f$[Pa]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: TA !< Air temperature \f$[K]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RVA !< Grid-cell mean water vapour mass mixing ratio \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: QTNA !< Total water mass mixing ratio in cloud updraft \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: HMNA !< Cloud water static energy in cloud updraft \f$[J/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHA !< Relative humidity for clear sky portion of grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHTA !< Grid-cell mean relative humidity
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: WCTA !< Grid-cell mean vertical velocity plus subgrid-scale component 
+                                                     !< of vertical velocity in cloud updraft \f$[m/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SPMREP !< Autoconversion + accretion rate in cloudy portion of grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SZMLWC !<Cloud liquid water mass mixing ratio in cloudy portion of grid cell \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SPFSNOW !< Grid-cell mean snowfall rate \f$[kg/m2/sec]\f$, at bottom of each grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SPFRAIN !< Grid-cell mean rainfall rate \f$[kg/m2/sec]\f$, at bottom of each grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SZCLF !< Cloud fraction
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SCLRFR !< Rain fraction (clear-sky part of grid cell that contains rain)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SCLRFS !< Snow fraction (clear-sky part of grid cell that contains snow)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SPFEVAP !< Fraction of rain that evaporates in a model time step
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SPFSUBL !< Fraction of snow that sublimates in a model time step
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DOCEM1S !< Organic aerosol emission rate for open vegetation and biofuel 
+                                                        !< burning \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DOCEM2S !< Organic aerosol emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DOCEM3S !< Organic aerosol emission rate for aircraft \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DOCEM4S !< Organic aerosol emission rate for shipping \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DBCEM1S !< Black aerosol emission rate for open vegetation and biofuel 
+                                                        !< burning \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DBCEM2S !< Black aerosol emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DBCEM3S !< Black aerosol emission rate for aircraft \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DBCEM4S !< Black aerosol emission rate for shipping \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DSUEM1S !< Ammonium sulphate emission rate for open vegetation and biofuel 
+                                                        !< burning \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DSUEM2S !< Ammonium sulphate emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DSUEM3S !< Ammonium sulphate emission rate for aircraft \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DSUEM4S !< Ammonium sulphate emission rate for shipping \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: XO3 !< Ozone volume mixing ratio \f$[m^3/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: XNA !< Nitric acid volume mixing ratio \f$[m^3/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: XAM !< Ammonia volume mixing ratio plus ammonium volume mixing ratio \f$[m^3/m^3]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: XNH3 !< Ammonia volume mixing ratio \f$[m^3/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,ICANA+1) :: FCANA !< Fraction of canopy
+      REAL, INTENT(IN), DIMENSION(ILGA) :: SMFRDU !< Soil moisture fraction 
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FCSA !< Fraction of canopy over snow on ground in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FGSA !< Fraction of snow on bare ground in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FCA !< Fraction of snow-free canopy in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FGA !< Fraction of snow-free bare ground in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ZSPDDD !< Model surface horizontal wind speed \f$[m/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ZSPDSS !< Model surface horizontal wind speed over open ocean \f$[m/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ZSPDDU !< Model surface horizontal wind speed over bare ground \f$[m/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: CDMLA !< Surface drag coefficient over land \f$[m^2/sec^2]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: CDMNLA !< Surface drag coefficient over water, ice, and open ocean \f$[m^2/sec^2]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA) :: USTARD !< Friction velocity over bare ground \f$[m/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FLNDDU !< Fraction of land in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FOCNDU !< Fraction of open ocean in a grid cell
+      REAL, INTENT(IN), DIMENSION(ILGA) :: SICNDU !< Sea ice fraction
+      REAL, INTENT(IN), DIMENSION(ILGA) :: GTRDU !< Temperature in bare ground \f$[K]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: FNDU !< Fraction of snow on ground
+      REAL, INTENT(IN), DIMENSION(ILGA) :: SUZ0 !< Aerodynamic roughness length for bare ground
+      REAL, INTENT(IN), DIMENSION(ILGA) :: SLAI !< Bare soil fraction
+      REAL, INTENT(IN), DIMENSION(ILGA) :: SPOT !< Fraction of paleo lake beds
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ST02 !< Fraction of bare ground with medium grain size
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ST03 !< Fraction of bare ground with fine grain size
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ST04 !< Fraction of bare ground with coarse to medium grain size
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ST06 !< Fraction of bare ground with fine to medium grain size
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ST13 !< Fraction of bare ground for asian taklimakan
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ST14 !< Fraction of bare ground for asian loess
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ST15 !< Fraction of bare ground for asian gobi
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ST16 !< Fraction of bare ground for asian desert and sandland
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ST17 !< Fraction of bare ground for asian other mixture soil
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ATAUS !< Aging time scale of hydrophobic black carbon \f$[sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ZFSA !< Height of surface (bottom of atmosphere) \f$[m]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA) :: PFSA !< Pressure at surface (bottom of atmosphere) \f$[Pa]\f$
+      INTEGER, INTENT(IN), DIMENSION(ILGA) :: PBLTS !< Vertical index of grid cell immediately below the planetary boundary layer
 #if defined (GM_PAM)
       integer(kind=4), intent(in)    :: busvol_size
       real(kind=4)   , intent(inout) :: busvol  (busvol_size)
@@ -164,33 +223,104 @@
 !     * PAM OUTPUT VARIABLES.
 !
       LOGICAL, INTENT(OUT) :: KAVGS
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA)   :: CORN,CORM,RSN1,RSM1, &
-                                                   RSN2,RSM2,RSN3,RSM3, &
-                                                   CDNC,BCIC
-      REAL, INTENT(OUT), DIMENSION(ILGA)        :: VRN1,VRM1,VRN2,VRM2, &
-                                                   VRN3,VRM3
-      REAL, INTENT(OUT), DIMENSION(ILGA)        :: VNCN,VASN,VCND,VGSP
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA)   :: SNCN,SSUN,SCND,SGSP, &
-                                                   CCN,CCNE,CC02,CC04, &
-                                                   CC08,CC16,RCRI,SUPS, &
-                                                   HENR,O3FRC,H2O2FRC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA)   :: CNT,CN20,CN50,CN100, &
-                                                   CN200,CNTW,CN20W, &
-                                                   CN50W,CN100W,CN200W
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: DEFX,DEFN
-      REAL, INTENT(OUT), DIMENSION(ILGA)        :: VOAE,VBCE,VASE,VMDE, &
-                                                   VSSE,VOAW,VBCW,VASW, &
-                                                   VMDW,VSSW,VOAD,VBCD, &
-                                                   VASD,VMDD,VSSD,VOAG, &
-                                                   VBCG,VASG,VMDG,VSSG, &
-                                                   VCCN,VCNE,VASI,VAS1, &
-                                                   VAS2,VAS3
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST) :: DMAC,DMCO,DNAC,DNCO
-      REAL, INTENT(OUT), DIMENSION(ILGA) ::        DUWD,DUST,DUTH,FALL, &
-                                                   FA10,FA2,FA1,USMK, &
-                                                   DEFA,DEFC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) ::   ACAS,ACOA,ACBC,ACSS, &
-                                                   ACMD
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CORM !< Corrected mass 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CORN !< Corrected number
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RSN1 !< PLA numerical diagnostic array (number residuum 1)
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RSM1 !< PLA numerical diagnostic array (mass residuum 1)
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RSN2 !< PLA numerical diagnostic array (number residuum 2)
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RSM2 !< PLA numerical diagnostic array (mass residuum 2) 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RSN3 !< PLA numerical diagnostic array (number residuum 3)
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RSM3 !< PLA numerical diagnostic array (mass residuum 3) 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA)   :: CDNC !< Cloud droplet number concentration, hole-filled and time intepolated \f$[1/m^3]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA)   :: BCIC !< Activated black carbon mass mixing ratio in cloudy portion of grid cell \f$[kg/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VRN1 !< PLA numerical diagnostic array (vertically integrated number residuum 1) 
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VRM1 !< PLA numerical diagnostic array (vertically integrated mass residuum 1)
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VRN2 !< PLA numerical diagnostic array (vertically integrated number residuum 2)
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VRM2 !< PLA numerical diagnostic array (vertically integrated mass residuum 2)
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VRN3 !< PLA numerical diagnostic array (vertically integrated number residuum 3)
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VRM3 !< PLA numerical diagnostic array (vertically integrated mass residuum 3)
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VNCN !< PLA diagnostic array (vertically integrated nucleation rate for ammonium 
+                                                 !< sulphate number) \f$[/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VASN !< PLA diagnostic array (vertically integrated nucleation rate for ammoinum 
+                                                 !< sulphate mass) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VCND !< PLA diagnostic array (vertically integrated condensation rate for ammonium 
+                                                 !< sulphate mass) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VGSP !< PLA diagnostic array (vertically integrated gas-phase production rate of 
+                                                 !< sulphuric acid) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: SNCN !< PLA diagnostic array (nucleation rate for ammonium sulphate number) \f$[/m^3/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: SSUN !< PLA diagnostic array (nucleation rate for ammonium sulphate mass) \f$[kg/m^3/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: SCND !< PLA diagnostic array (condensation rate for ammonium sulphate mass) \f$[kg/m^3/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: SGSP !< PLA diagnostic array (gas-phase production rate of sulphuric acid) \f$[kg/m^3/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CCN !< PLA diagnostic array (instantaneous cloud droplet number concentration) \f$[/cm^3]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CCNE !< PLA diagnostic array (cloud droplet number concentration, empirical approach) \f$[/cm^3]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CC02 !< PLA diagnostic array (cloud condensation nuclei concentration at 0.2% supersaturation) \f$[/cm^3]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CC04 !< PLA diagnostic array (cloud condensation nuclei concentration at 0.4% supersaturation) \f$[/cm^3]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CC08 !< PLA diagnostic array (cloud condensation nuclei concentration at 0.8% supersaturation) \f$[/cm^3]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CC16 !< PLA diagnostic array (cloud condensation nuclei concentration at 1.6% supersaturation) \f$[/cm^3]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RCRI !< PLA diagnostic array (critical aerosol radius for cloud activation) \f$[m]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: SUPS !< PLA diagnostic array (maximum water vapour supersaturation in cloud) \f$[%]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: HENR !< PLA diagnostic array (henrys law constant for sulphur dioxide)
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: O3FRC !< PLA diagnostic array (ammonium sulphate production rate due to in-cloud ozone oxidation) \f$[kg/kg/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: H2O2FRC !< PLA diagnostic array (ammonium sulphate production rate due to in-cloud
+                                                         !< hydrogen peroxide oxidation) \f$[kg/kg/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CNT !< Total aerosol number concentration
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CN20 !< Aerosol number concentration, particle diameter > 20nm
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CN50 !< Aerosol number concentration, particle diameter > 50nm
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CN100 !< Aerosol number concentration, particle diameter > 100nm
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CN200 !< Aerosol number concentration, particle diameter > 200nm
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CNTW !< Wet aerosol number concentration
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CN20W !< Wet aerosol number concentration, particle diameter > 20nm
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CN50W !< Wet aerosol number concentration, particle diameter > 50nm
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CN100W !< Wet aerosol number concentration, particle diameter > 100nm
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CN200W !< Wet aerosol number concentration, particle diameter > 200nm
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: DEFX !< PLA diagnostic array (emission size distribution for mineral dust mass) \f$[ug/m^3]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: DEFN !< PLA diagnostic array (emission size distribution for mineral dust number) \f$[/cm^3]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VOAE !< PLA diagnostic array (vertically integrated emission flux of organic aerosol) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VBCE !< PLA diagnostic array (vertically integrated emission flux of black carbon) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VASE !< PLA diagnostic array (vertically integrated emission flux of ammonium sulphate) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VMDE !< PLA diagnostic array (vertically integrated emission flux of mineral dust) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VSSE !< PLA diagnostic array (vertically integrated emission flux of sea salt) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VOAW !< PLA diagnostic array (vertically integrated wet deposition flux of organic aerosol) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VBCW !< PLA diagnostic array (vertically integrated wet deposition flux of black carbon) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VASW !< PLA diagnostic array (vertically integrated wet deposition flux of ammonium sulphate) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VMDW !< PLA diagnostic array (vertically integrated wet deposition flux of mineral dust) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VSSW !< PLA diagnostic array (vertically integrated wet deposition flux of sea salt) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VOAD !< PLA diagnostic array (vertically integrated dry deposition flux of organic aerosol) \f$[kg/m^2/sec]\f$ 
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VBCD !< PLA diagnostic array (vertically integrated dry deposition flux of black carbon) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VASD !< PLA diagnostic array (vertically integrated dry deposition flux of ammonium sulphate) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VMDD !< PLA diagnostic array (vertically integrated dry deposition flux of mineral dust) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VSSD !< PLA diagnostic array (vertically integrated dry deposition flux of sea salt) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VOAG !< PLA diagnostic array (vertically integrated gas-to-particle conversion flux of organic aerosol) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VBCG !< PLA diagnostic array (vertically integrated gas-to-particle conversion flux of black carbon) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VASG !< PLA diagnostic array (vertically integrated gas-to-particle conversion flux of ammonium sulphate) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VMDG !< PLA diagnostic array (vertically integrated gas-to-particle conversion flux of mineral dust) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VSSG !< PLA diagnostic array (vertically integrated gas-to-particle conversion flux of sea salt) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VASI !< PLA diagnostic array (vertically integrated in-cloud oxidation flux of ammonium sulphate) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VAS1 !< PLA diagnostic array (vertically integrated in-cloud scavenging flux of ammonium sulphate) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VAS2 !< PLA diagnostic array (vertically integrated below-cloud scavenging flux of ammonium sulphate) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VAS3 !< PLA diagnostic array (vertically integrated re-evaporation of ammonium sulphate in rain) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VCCN !< PLA diagnostic array (vertically integrated instantaneous cloud droplet number concentration) \f$[/m^2]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VCNE !< PLA diagnostic array (vertically integrated instantaneous cloud droplet number concentration, 
+                                                 !< empirical approach) \f$[/m^2]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST) :: DMAC !< PLA diagnostic array (emission mass size distribution flux for mineral dust 1) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST) :: DMCO !< PLA diagnostic array (emission mass size distribution flux for mineral dust 2) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST) :: DNAC !< PLA diagnostic array (emission number size distribution flux for mineral dust 1) \f$[/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST) :: DNCO !< PLA diagnostic array (emission number size distribution flux for mineral dust 2) \f$[/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: DUWD !< PLA diagnostic array (wind speed in mineral dust calculation) \f$[m/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: DUST !< PLA diagnostic array (friction velocity in mineral dust calculation \f$[m/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: DUTH !< PLA diagnostic array (friction velocity threshold in mineral dust calculation) \f$[m/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: FALL !< PLA diagnostic array (fluxall array in mineral dust calculation)
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: FA10 !< PLA diagnostic array (FA10 array in mineral dust calculation)
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: FA2 !< PLA diagnostic array (FA2 array in mineral dust calculation)
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: FA1 !< PLA diagnostic array (FA1 array in mineral dust calculation)
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: USMK !< PLA diagnostic array (time fraction of threshold exceedence in mineral dust calculation)
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: DEFA !< PLA diagnostic array (emission flux of mineral dust mass for accumulation mode) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: DEFC !< PLA diagnostic array (emission flux of mineral dust mass for coarse mode) \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACAS !< PLA diagnostic array (ammonium sulphate mass mixing ratio) \f$[kg/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACOA !< PLA diagnostic array (organic aerosol mass mixing ratio) \f$[kg/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACBC !< PLA diagnostic array (black carbon mass mixing ratio) \f$[kg/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACSS !< PLA diagnostic array (sea salt mass mixing ratio) \f$[kg/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACMD !< PLA diagnostic array (mineral dust mass mixing ratio) \f$[kg/kg]\f$
 !
 !     * GENERAL PLA VARIABLES.
 !

@@ -1,12 +1,14 @@
-      SUBROUTINE CNEXTR (BSP,XP,XPS,TPS,KOP,IRS,IRSMAX,IRDS,IRGS,IBS, &
+!>\file 
+!>\brief Extracts characteristic non-dimensionalized paricle growth curves
+!>       and limits for given initial particle size, supersaturation, and
+!>       Koehler parameters.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
+      SUBROUTINE CNEXTR (BSP,XP,XPS,TPS,KOP,IRS,IRSMAX,IRDS,IRGS,IBS,&
                          ILGA,LEVA,ISEC,IRSTMAX)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     EXTRACTS CHARACTERISTIC NON-DIMENSIONALIZED PARICLE GROWTH CURVES
-!     AND LIMITS FOR GIVEN INITIAL PARTICLE SIZE, SUPERSATURATION, AND
-!     KOEHLER PARAMETERS.
-!
 !     HISTORY:
 !     --------
 !     * JUN 20/2008 - K.VONSAKZEN   BUG FIX FOR XP

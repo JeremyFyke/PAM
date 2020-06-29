@@ -1,13 +1,15 @@
+!>\file 
+!>\brief Adjust aerosol size distribution for internally mixed aerosol
+!>       in response to complete removal of black carbon.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE EXTAC (PIDN,PIDM,PIDF,DIRSMN,DIRSN,DIRSMS, &
                         PIMAS,PINUM,PIN0,PIPHI0,PIPSI,PIDDN,PIFRC, &
                         IINA,ITA,KINTA,ISINTA,IAS,ILGA,LEVA, &
                         IERR)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     ADJUST AEROSOL SIZE DISTRIBUTION FOR INTERNALLY MIXED AEROSOL
-!     IN RESPONSE TO COMPLETE REMOVAL OF BLACK CARBON.
-!
 !     HISTORY:
 !     --------
 !     * JUL 21/2015 - K.VONSALZEN   NEW, BASED ON SICPRD.
@@ -17,18 +19,37 @@
       USE SDPARM
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(OUT) :: IERR !< Warning code index
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DIRSMN !< Mass residuum for non-(NH4)2SO4 aerosol species from num.
+                                                        !< truncation in growth calculations \f$[kg/kg]\f$, Int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DIRSN !< Number residuum from numerical truncation in growth
+                                                       !< calculations \f$[kg/kg]\f$, Int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DIRSMS !< Mass residuum for (NH4)2SO4 aerosol from num. truncation
+                                                        !< in growth calculations \f$[kg/kg]\f$, Int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDN !< Tracer number concentration
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDM !< Tracer mass concentratioon
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDF !< Tracer mass fraction
+      INTEGER, INTENT(IN), DIMENSION(ISINTA) :: IINA !< Index of aerosol tracers in aerosol mass and number arrays.
+      INTEGER, INTENT(IN), DIMENSION(IAS) :: ITA !< Aerosol tracer index for additional chemical species
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed
+                                                             !< aerosol \f$[1/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< !< Aerosol (dry) mass concentration for internally mixed
+                                                             !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDDN !< (Dry) density for internally mixed aerosol particles
+                                                             !< \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type
+                                                                  !< for internally mixed aerosol
       INTEGER, PARAMETER :: IMODC=2
-      INTEGER, INTENT(OUT) :: IERR
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DIRSMN,DIRSN,DIRSMS
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDN,PIDM
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDF
-      INTEGER, INTENT(IN), DIMENSION(ISINTA) :: IINA
-      INTEGER, INTENT(IN), DIMENSION(IAS) :: ITA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                            PINUM,PIMAS,PIN0,PIPHI0,PIPSI,PIDDN
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
+!
+!     INTERNAL WORK VARIABLES
+!
       REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: TIMN,TIFRCN
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
                                     TIN0,TIPHI0,TIPSI,TIDDN,TIFRCS, &
@@ -49,6 +70,10 @@
                                              TIDRYR,TIDPHIS,TIPHISS
       REAL, ALLOCATABLE, DIMENSION(:,:) :: TERM1,TERM2,TERM3,TERM4
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: TII0L,TII0R
+      INTEGER :: IAS, IL, IS, IT, ISINTA, L, KINTA
+      REAL :: CFN, CFM
+
+
 !
 !-----------------------------------------------------------------------
 !     * INITIALIZATION.

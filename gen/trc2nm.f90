@@ -1,27 +1,39 @@
+!>\file 
+!>\brief Extract PLA aerosol number and mass concentrations from basic
+!>       tracer arrays in the GCM. Calculate total mass and mass fractions 
+!>       for internally mixed types of aerosol.
+!!
+!! @author S. Hanna 
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE TRC2NM (TRAC,PENUM,PEMAS,PINUM,PIMAS,PIFRC,ILGA,LEVA) 
 !
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     EXTRACT PLA AEROSOL NUMBER AND MASS CONCENTRATIONS FROM BASIC
-!     TRACER ARRAYS IN THE GCM. CALCULATE TOTAL MASS AND MASS FRACTIONS 
-!     FOR INTERNALLY MIXED TYPES OF AEROSOL.   
-!
 !     HISTORY:
 !     --------
 !     * DEC 02/2019 - S. HANNA  CONSOLIDATED CODE FROM SUBROUTINES PAM 
 !                               AND PAMD
-!
 !-----------------------------------------------------------------------
 !
       USE SDPARM
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) :: ILGA,LEVA
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM,PEMAS
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM,PIMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,NTRACT) :: TRAC
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed
+                                                                !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed
+                                                                !< aerosol \f$[1/kg]\f$
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS !< Aerosol (dry) mass concentration for externally mixed
+                                                                !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM !< Aerosol number concentration for externally mixed
+                                                                !< aerosol \f$[1/kg]\f$ 
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type
+                                                                     !< for internally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,NTRACT) :: TRAC !< Tracer array
+!
+!     INTERNAL WORK VARIABLES
+!
       INTEGER :: KX, IMLIN, IL, L, IS, IST
       REAL :: XRTMP
 !      

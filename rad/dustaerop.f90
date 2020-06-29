@@ -1,44 +1,48 @@
+!>    \file
+!>    \brief Calculation of optical properties for dust aerosol
+!!    
+!!     @authors J. Li and Y.Peng
+!
+!-----------------------------------------------------------------------
       SUBROUTINE DUSTAEROP(EXTA, EXOMA, EXOMGA, FA, ABSA, EXTA055, &
                            EXTA086, SSA055, ALOAD, RE, VE, &
                            IL1, IL2, ILG, LAY)
 !
-!     MARCH 2012 J. Li & Y.PENG. PLA VERSION BASED ON THE NEW
+!-----------------------------------------------------------------------
+!     HISTORY:
+!     --------
+!     MARCH 2012 J. Li & Y.Peng. PLA VERSION BASED ON THE NEW
 !                                DUST REFRACTIVE INDEX.
 !                                DATA FROM ACP 2011.
-!----------------------------------------------------------------------C
-!     CALCULATION OF OPTICAL PROPERTIES FOR DUST AEROSOL               C
-!                                                                      C
-!     EXTA:    EXTINCTION COEFFICIENT * ALOAD                          C
-!     EXOMA:   EXTA TIMES SINGLE SCATTERING ALBEDO                     C
-!     EXOMGA:  EXOMA TIMES ASYMMETRY FACTOR                            C
-!     FA:      SQUARE OF ASYMMETRY FACTOR                              C
-!     ABSA:    ABSORPTION COEFFICIENT * ALBEDO                         C
-!                                                                      C
-!     EXTA055: EXTINCTION COEFFICIENT AT 0.55 UM * ALOAD               C
-!     EXTA086: EXTINCTION COEFFICIENT AT 0.865 UM * ALOAD              C
-!     SSA055:  SINGLE SCATTERING ALBEDO AT 0.55 UM                     C
-!     GA055:   ASYMMETRY FACTOR AT 0.55 UM                             C
-!                                                                      C
-!     ALOAD:   SEA SALT AEROSOL MASS RATIO FOR EACH LAYER (KG/KG)      C
-!     RE:      EFFECTIVE RADIUS                                        C
-!     VE:      EFFECTIVE VARIANCE                                      C
-!     FV1-3:   INTERPOLATION FACTORS FOR VE                            C
-!----------------------------------------------------------------------C
+!-----------------------------------------------------------------------
+!
+      IMPLICIT NONE
 !
       PARAMETER (NBS = 4, NBL = 9)
-!
-      REAL, DIMENSION(ILG,LAY,NBS):: EXTA, EXOMA, EXOMGA, FA
-      REAL, DIMENSION(ILG,LAY,NBL):: ABSA
-      REAL, DIMENSION(ILG,LAY):: EXTA055, SSA055, G055, EXTA086, ALOAD, &
-                                 RE, VE, DELTA, FR1, FR2, FR3, SLOAD
-      INTEGER RE_NUM(ILG,LAY)
-!
+      REAL, DIMENSION(ILG,LAY,NBS):: EXTA   !< Extinction Coefficient * ALOAD
+      REAL, DIMENSION(ILG,LAY,NBS):: EXOMA  !< EXTA Times Single Scattering Albedo
+      REAL, DIMENSION(ILG,LAY,NBS):: EXOMGA !< EXOMA Times Asymmetry Factor
+      REAL, DIMENSION(ILG,LAY,NBS):: FA     !< Square Of Asymmetry Factor
+      REAL, DIMENSION(ILG,LAY,NBL):: ABSA   !< Absorption Coefficient * Albedo 
+      REAL, DIMENSION(ILG,LAY):: EXTA055    !< Extinction Coefficient At 0.55 um * ALOAD
+      REAL, DIMENSION(ILG,LAY):: SSA055     !< Single Scattering Albedo At 0.55 um
+      REAL, DIMENSION(ILG,LAY):: G055       !< Asymmetry Factor At 0.55 Um
+      REAL, DIMENSION(ILG,LAY):: EXTA086    !< Extinction Coefficient At 0.865 um * ALOAD
+      REAL, DIMENSION(ILG,LAY):: ALOAD      !< Aerosol Mass Ratio For Each Layer (Kg/Kg)
+      REAL, DIMENSION(ILG,LAY):: RE         !< Effective Radius
+      REAL, DIMENSION(ILG,LAY):: VE         !< Effective Variance
+      INTEGER, INTENT(IN) :: ILG            !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LAY            !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: IL1, IL2
+!      
+      REAL, DIMENSION(ILG,LAY):: DELTA, FR1, FR2, FR3, SLOAD
+      INTEGER :: RE_NUM(ILG,LAY)
       REAL, DIMENSION(NBS,10):: DE1, DE2, DE3, DW1, DW2, DW3, &
                                 DG1, DG2, DG3
       REAL, DIMENSION(NBL,10):: DA1, DA2, DA3
       REAL, DIMENSION(10):: DE551, DE552, DE553, DW551, DW552, DW553, &
                             DG551, DG552, DG553, DE861, DE862, DE863
-      REAL RE_TAB(10)
+      REAL :: RE_TAB(10)
 !
       DATA ((DE1(I,J), I = 1, NBS), J = 1, 10)                         / &
        1.6963E+00, 2.9425E-01, 4.3955E-02, 4.7091E-03, &
@@ -249,20 +253,21 @@
       DATA RE_TAB /0.1, 0.425, 0.75, 1.075, 1.4, 1.725, 2.05, 2.375, &
                    2.7, 3.025/
 !
-!----------------------------------------------------------------------C
-!     SOLAR, DE55: SPECIFIC EXTINCTION, OMAS: SINGLE SCATTERING ALBEDO,C
-!     GAS: ASYMMETRY FACTOR, EXTAS: EXTINCTION COEFFICIENT             C
-!     10000, BECAUSE THE UNIT OF SPECIFIC EXTINCTION FOR AEROSOL       C
-!     IS M^2/GRAM, WHILE FOR GAS IS CM^2/GRAM, IN RADDRIV WE SAME      C
-!     DP (AIR DENSITY * LAYER THICKNESS) IS USD FOR BOTH GAS AND       C
-!     AEROSOL. ALOAD SEA SALT AEROSOL LOADING IN UNIT G (AEROSOL) / G  C
-!     (AIR). TAU = ALOAD * SPECIFIC EXTINCTION * AIR DENSITY *         C
-!     LAYER THICKNESS                                                  C
-!                                                                      C
-!     LINEAR INTERPOLATION FOR REFF AND LAGRANGE INTERPOLATION FOR     C
-!     VEFFC, DATA BASED ON 10 REFF POINTS FROM 0.1 TO 3.25 WITH        C
-!     INTERVAL 0.325, 3 VEFF POINTS 0.1, 0.4 AND 0.7                   C
-!----------------------------------------------------------------------C
+!----------------------------------------------------------------------
+!     Solar, DE55: specific extinction, OMAS: single scattering albedo,
+!     GAS: asymmetry factor, EXTAS: extinction coefficient
+!     10000, because the unit of specific extinction for aerosol
+!     is m^2/gram, while for gas is cm^2/gram, in RADDRIV the same
+!     DP (air density * layer thickness) is used for both gas and
+!     aerosol. ALOAD is dry loading in unit G(aerosol) / G(air).
+!     TAU = ALOAD * specific extinction * air density *
+!     layer thickness
+!
+!     Linear interpolation for REFF and Lagrange interpolation for
+!     VEFFC, data based on 10 REFF points from 0.1 to 3.25 with
+!     interval 0.325, 3 VEFF points 0.1, 0.4 and 0.7
+!
+!----------------------------------------------------------------------
 !
       DO 100 K = 1, LAY
       DO 100 I = IL1, IL2
@@ -316,9 +321,9 @@
         FA(I,K,J)     =  FA(I,K,J) + EXOMG * G
 !
         IF (J .EQ. 1)                                               THEN
-!----------------------------------------------------------------------C
-!     CALCULATION OF 0.55 UM                                           C
-!----------------------------------------------------------------------C
+!----------------------------------------------------------------------
+!     Calculation of 0.55 um
+!----------------------------------------------------------------------
 !
           EXT1        =  DE551(L) + DELTA(I,K) * (DE551(LP1) - DE551(L))
           EXT2        =  DE552(L) + DELTA(I,K) * (DE552(LP1) - DE552(L))
@@ -339,10 +344,11 @@
           G055(I,K)   =  CG1 * FR1(I,K) + CG2 * FR2(I,K) + &
                          CG3 * FR3(I,K)
 !
-!----------------------------------------------------------------------C
-!     CALCULATION OF 0.865 UM                                          C
-!     ANGSTROM = LAMBDA1/LAMBDA2 LOG (AOD_2/AOD_1), 1: 0.55, 2: 0.865  C
-!----------------------------------------------------------------------C
+!----------------------------------------------------------------------
+!    Calculation of 0.865 um 
+! 
+!    ANGSTROM = LAMBDA1/LAMBDA2 LOG (AOD_2/AOD_1), 1: 0.55, 2: 0.865
+!----------------------------------------------------------------------
 !
           EXT1        =  DE861(L) + DELTA(I,K) * (DE861(LP1) - DE861(L))
           EXT2        =  DE862(L) + DELTA(I,K) * (DE862(LP1) - DE862(L))
@@ -353,9 +359,9 @@
         ENDIF
  200  CONTINUE
 !
-!----------------------------------------------------------------------C
-!     INFRARED, SA: SPECIFIC ABSORPTANCE, ABSAS: ABSORPTION            C
-!----------------------------------------------------------------------C
+!----------------------------------------------------------------------
+!    INFRARED, SA: specific absorptance, ABSAS: absorption
+!----------------------------------------------------------------------
 !
       DO 400 J = 1, NBL
       DO 400 K = 1, LAY
@@ -374,3 +380,22 @@
 !
       RETURN
       END SUBROUTINE DUSTAEROP
+!
+!>    \file
+!!    \subsection ssec_details Details 
+!!    Variable details:
+!!    | Name        | Details                                                  |  
+!!    |:------------|:---------------------------------------------------------| 
+!!    | EXTA        | EXTINCTION COEFFICIENT * ALOAD| 
+!!    | EXOMA       | EXTA TIMES SINGLE SCATTERING ALBEDO|
+!!    | EXOMGA      | EXOMA TIMES ASYMMETRY FACTOR|
+!!    | FA          | SQUARE OF ASYMMETRY FACTOR|
+!!    | ABSA        | ABSORPTION COEFFICIENT * ALBEDO|
+!!    | EXTA055     | EXTINCTION COEFFICIENT AT 0.55 UM * ALOAD|
+!!    | EXTA086     | EXTINCTION COEFFICIENT AT 0.865 UM * ALOAD|
+!!    | SSA055      | SINGLE SCATTERING ALBEDO AT 0.55 UM|
+!!    | G055        | ASYMMETRY FACTOR AT 0.55 UM|
+!!    | ALOAD       | AEROSOL MASS RATIO FOR EACH LAYER (KG/KG)|
+!!    | RE          | EFFECTIVE RADIUS|
+!!    | VE          | EFFECTIVE VARIANCE|
+!!    | FV1-3       | INTERPOLATION FACTORS FOR VE|

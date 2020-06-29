@@ -1,9 +1,15 @@
+!>\file 
+!>\brief Chemical parameters required for in-cloud oxidation of S(IV).
+!        This subroutine provides Henry's law constant and reaction rates.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE EQUIP (ILG,ILEV,NEQP,ILEVI,IL1,IL2,ACHPA,ATEMP)
 !-------------------------------------------------------------------------
+!
 !     * MAY 26/2010 - K. VONSALZEN     NEW SUBROUTINE CREATED FROM OEQUIP2
 !
-!     * CHEMICAL PARAMETERS REQUIRED FOR IN-CLOUD OXIDATION OF S(IV).
-!     * THIS SUBROUTINE PROVIDES HENRY'S LAW CONSTANT AND REACTION RATES.
 !-----------------------------------------------------------------------
       USE FPDEF
 !

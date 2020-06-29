@@ -1,30 +1,49 @@
+!> \file
+!> \brief Copy size distribution information from input into corresponding
+!>        PLA arrays.
+!!
+!!  @author Knut von Salzen
+!
+!-----------------------------------------------------------------------
       SUBROUTINE SDCOPYI(PINUM,PIMAS,PIN0,PIPHI0,PIPSI,PIFRC, &
                          INDH,INDV,NSAMPL,NS0,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     COPY SIZE DISTRIBUTION INFORMATION FROM INPUT INTO CORRESPONDING
-!     PLA ARRAYS.
-!
 !     HISTORY:
 !     --------
 !     * APR 11/2006 - K.VONSALZEN   NEW.
-!
 !-----------------------------------------------------------------------
 !
       USE SDI
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM,PIMAS, &
-                                                     PIN0,PIPHI0,PIPSI
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-      INTEGER, INTENT(IN), DIMENSION(NS0:NSAMPL) :: INDH,INDV
-      REAL, ALLOCATABLE, DIMENSION(:) :: FRC
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed
+                                                              !< aerosol \f$[1/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed
+                                                              !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,
+                                                             !< amplitude) int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,
+                                                               !< width), int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$,
+                                                              !< mode size) int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type
+                                                                   !< for internally mixed aerosol
+      INTEGER, INTENT(IN), DIMENSION(NS0:NSAMPL) :: INDH 
+      INTEGER, INTENT(IN), DIMENSION(NS0:NSAMPL) :: INDV
+      INTEGER, INTENT(IN)  :: NS0 !< First index to be selected
+      INTEGER, INTENT(IN)  :: NSAMPL !< Number of points in the file
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, ALLOCATABLE, DIMENSION(:) :: FRC !< Fraction
+!
+!      * INTERNAL WORK FIELDS.
+!
+      INTEGER :: NX, IL, L, IS, ISI, KX 
 !
 !-----------------------------------------------------------------------
-!     * INITIALIZE WORK AND IO ARRAYS AND ALLOCATE MEMORY.
+!     Initialize work and io arrays and allocate memory.
 !
       IF ( ISAINT > 0 ) THEN
         ALLOCATE(FRC(AINTF%ISEC))
@@ -32,8 +51,8 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * COPY RESULTS FOR EXTERNALLY MIXED AEROSOL INTO CORRESPONDING
-!     * PLA ARRAYS.
+!     Copy results for externally mixed aerosol into corresponding
+!     PLA arrays.
 !
       IF ( ISAINT > 0 ) THEN
         PIN0  =YNA
@@ -97,8 +116,8 @@
       ENDDO
 !
 !-----------------------------------------------------------------------
-!     * MASS FRACTION OF EACH EXTERNALLY MIXED AEROSOL TYPE RELATIVE
-!     * TO THE TOTAL MASS OF THE EXTERNALLY MIXED AEROSOL.
+!     Mass fraction of each externally mixed aerosol type relative
+!     to the total mass of the externally mixed aerosol.
 !
       DO NX=NS0,NSAMPL
         IL=INDH(NX)

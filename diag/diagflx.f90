@@ -1,13 +1,15 @@
+!>\file
+!>\brief Diagnosis of vertically integrated sources and sinks of aerosol
+!>       (OC, BC, sulphate, mineral dust, and sea salt) based on 3D
+!>       tendencies.
+!!
+!! @author K. von Salzen
+!
+!-----------------------------------------------------------------------
       SUBROUTINE DIAGFLX(VOA,VBC,VSU,VMD,VSS, &
                          PEDMDT,PIDMDT,PIDFDT,PEMAS,PIMAS,PIFRC, &
                          VITRM,DT,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     DIAGNOSIS OF VERICALLY INTEGRATED SOURCES AND SINKS OF AEROSOL
-!     (OC, BC, SULPHATE, MINERAL DUST, AND SEA SALT) BASED ON 3D
-!     TENDENCIES.
-!
 !     HISTORY:
 !     --------
 !     * FEB 11/2010 - K.VONSALZEN   NEW
@@ -16,18 +18,33 @@
 !
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      IMPLICIT NONE 
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: VOA,VBC,VSU,VMD,VSS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: VITRM
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDMDT,PEMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDMDT,PIMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT, &
-                                                            PIFRC
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VOA !< vertically integrated sources and sinks of OC aerosol
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VBC !< vertically integrated sources and sinks of BC aerosol
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VSU !< vertically integrated sources and sinks of sulfate aerosol
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VMD !< vertically integrated sources and sinks of mineral dust aerosol
+      REAL, INTENT(OUT), DIMENSION(ILGA) :: VSS !< vertically integrated sources and sinks of sea salt aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: VITRM !< Pressure in \f$kg/m^2\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDMDT !< Mass tendency \f$[kg/kg/sec]\f$, ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS  !< Aerosol (dry) mass concentration for externally mixed 
+                                                              !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDMDT !< Mass tendency \f$[kg/kg/sec]\f$, int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS  !< Aerosol (dry) mass concentration for internally mixed
+                                                              !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT !< Aerosol species mass fraction tendency \f$[1/sec]\f$, int mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type
       REAL, DIMENSION(ILGA) :: TMP
+!
+!     INTERNAL WORK VARIABLES
+!
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PEMAST
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PIMAST
       REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: PIFRCT
+      INTEGER :: IS, ISX, L 
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE WORK SPACE.

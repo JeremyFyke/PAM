@@ -1,3 +1,9 @@
+!>    \file
+!>
+!>    \brief Mineral dust emissions
+!>
+!>    \authors K. von Salzen and M. Lazare
+!-----------------------------------------------------------------------
       SUBROUTINE DUSTEM (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PIMAS, &
                          PEDPHI0,PEPHIS0,PIDPHI0,PIPHIS0, &
                          PIFRC,DPA,DT,GRAV,ILGA,LEVA, &
@@ -9,12 +15,7 @@
                          DUWD,DUST,DUTH,USMK, &
                          DIAGMAS,DIAGNUM,ISDUST,DESIZE,DEFLUX,DEFNUM, &
                          ISDIAG)
-
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     MINERAL DUST EMISSIONS.
-!
 !     HISTORY:
 !     --------
 !     * FEB 05/2015 - M.LAZARE/     NEW VERSION FOR GCM18:
@@ -32,7 +33,6 @@
 !     * AUG 25/2009 - K.VONSALZEN   MODIFIED FOR AEROCOM SIZE PARAMETERS
 !                                   AND EMISSION FLUX FROM BULK SCHEME.
 !     * JUN 14/2007 - K.VONSALZEN   NEW
-!
 !-----------------------------------------------------------------------
 !
       USE SDPARM
@@ -40,25 +40,57 @@
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISVDUST,ISDUST,ISDIAG
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT,PEDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT,PIDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST*2) :: DIAGMAS,DIAGNUM
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: DESIZE,DEFLUX, &
-                                                   DEFNUM
-      REAL, INTENT(IN) :: DT,GRAV
-      REAL, INTENT(IN),  DIMENSION(ILGA) :: FLND,GT,SMFR,FN, &
-                                            ZSPD,USTARD,SUZ0,SLAI, &
-                                            SPOT,ST02,ST03,ST04,ST06, &
-                                            ST13,ST14,ST15,ST16,ST17
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA) :: DPA
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                                 PEDPHI0,PEPHIS0
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                 PIDPHI0,PIPHIS0
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ISVDUST !< Switch for turning on/off extra diagnostic calculations for mineral dust processes
+      INTEGER, INTENT(IN) :: ISDUST  !< Extra output for mineral dust
+      INTEGER, INTENT(IN) :: ISDIAG  !< Number of diagnostic sections
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT !< Number tendency \f$[1/kg/sec]\f$, ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDMDT !< Mass tendency \f$[kg/kg/sec]\f$, ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT !< Number tendency \f$[1/kg/sec]\f$, ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDMDT !< Mass tendency \f$[1/kg/sec]\f$, int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT !< Aerosol species mass fraction tendency \f$[1/sec]\f$, int mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST*2) :: DIAGMAS !< Diagnostic calculation for model output of mass \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST*2) :: DIAGNUM !< Diagnostic calculation for model output of number \f$[1/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: DESIZE !< Mineral dust emissions size
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: DEFLUX !< Mineral dust emissions flux \f$[kg/m^2/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: DEFNUM !< Mineral dust emissions number
+      REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$
+      REAL, INTENT(IN) :: GRAV !< Gravtiational accelaration \f$[m/s^2]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: FLND   !< Fraction of land
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: GT     !< Surface temperature, \f$[K]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: SMFR   !< Soil moisture fraction
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: FN     !< Fraction 
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: ZSPD   !< Model surface horizontal wind speed \f$[m/sec]\f$ 
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: USTARD !< Friction velocity \f$[m/sec]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: SUZ0   !< Aerodynamic roughness length for bare ground
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: SLAI   !< 
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: SPOT   !< Compositional fraction of preferential soil type 1 (paleo lake bed).
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: ST02   !< Compositional fraction of soil type 2 (medium)
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: ST03   !< Compositional fraction of soil type 3 (fine)
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: ST04   !< Compositional fraction of soil type 4 (coarse medium)
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: ST06   !< Compositional fraction of soil type 6 (medium fine)
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: ST13   !< Compositional fraction of soil type 13 (Asian taklimakan)
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: ST14   !< Compositional fraction of soil type 14 (Asian loess)
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: ST15   !< Compositional fraction of soil type 15 (Asian gobi)
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: ST16   !< Compositional fraction of soil type 16 (Asian desert and sandland)
+      REAL, INTENT(IN),  DIMENSION(ILGA) :: ST17   !< Compositional fraction of soil type 17 (Asian other mixture soil)
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA) :: DPA !< Difference in air pressure between bottom and top of grid cell \f$[Pa]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Dry particle radius in the centres of the size
+                                                                !< sections for externally mixed aerosol \f$[m]\f$ 
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of
+                                                                !< the size sections for externally mixed aerosol
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Dry particle radius in the centres of the size
+                                                                !< sections for internally mixed aerosol \f$[m]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
+                                                                !< the size sections for internally mixed aerosol
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type
+                                                                   !< for internally mixed aerosol
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed
+                                                              !< aerosol \f$[kg/kg]\f$
+!
+!      * INTERNAL WORK FIELDS.
+!
       REAL, ALLOCATABLE, DIMENSION(:) :: FEDPHIS,FEPHISS,FEDDNS
       REAL, ALLOCATABLE, DIMENSION(:) :: FIDPHIS,FIPHISS,FIDDNS
       REAL, ALLOCATABLE, DIMENSION(:,:) :: AEPHI0,AEN0,AEPSI
@@ -121,7 +153,7 @@
         ALLOCATE (CIMAF  (ILGA,ISAINT,KINT))
       ENDIF
 !
-!     * PLA SECTION INFORMATION.
+!>    PLA section information.
 !
       IF ( KEXTMD > 0 ) THEN
         DO IS=1,ISEXTMD
@@ -143,7 +175,7 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * MINERAL DUST FLUX IN TERMS OF PLA PARAMETERS.
+!>    Mineral dust flux in terms of PLA parameters.
 !
       IF ( KEXTMD > 0 ) THEN
        CALL DUSTP(AEN0,AEPHI0,AEPSI,ILGA,ISEXTMD, &
@@ -167,7 +199,7 @@
                   DIAGMAS,DIAGNUM,ISDUST)
       ENDIF
 !
-!     * SCALE DIAGNOSTIC OUTPUT ARRAYS BY FRACTION OF LAND.
+!>    Scale diagnostic output arrays by fraction of land.
 !
       DO IL=1,ILGA
         DIAGMAS(IL,:)=FLND(IL)*DIAGMAS(IL,:)
@@ -175,8 +207,8 @@
       ENDDO
 !
 !-----------------------------------------------------------------------
-!     * CONVERT RESULTS IN PREPARATION OF CONVERSION FROM
-!     * PLA PARAMETERS TO AEROSOL NUMBER AND MASS CONCENTRATIONS.
+!>    Convert results in preparation of conversion from
+!>    PLA parameters to aerosol number and mass concentrations.
 !
       IF ( KEXTMD > 0 ) THEN
         FEN0   (:,1,:)=AEN0 (:,:)
@@ -201,7 +233,7 @@
         ENDDO
       ENDIF
 !
-!     * MASS AND NUMBER FLUXES (KG/M2/SEC, RESP. 1/M2/SEC).
+!>    Mass and number fluxes (kg/m2/sec, resp. 1/m2/sec).
 !
       IF ( KEXTMD > 0 ) THEN
         CALL PLA2NM(FENUM,FEMAS,FEN0,FEPHI0,FEPSI,FEPHIS0,FEDPHI0, &
@@ -212,8 +244,8 @@
                     FIDDN,ILGA,1,ISINTMD)
       ENDIF
 !
-!     * CONVERT FLUXES TO CHANGE IN CONCENTRATIONS IN FIRST MODEL
-!     * LAYER.
+!>    Convert fluxes to change in concentrations in first model
+!>    layer.
 !
       IF ( KEXTMD > 0 ) THEN
         DO IS=1,ISEXTMD
@@ -241,7 +273,7 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * MASS AND NUMBER TENDENCIES FOR EXTERNALLY MIXED AEROSOL.
+!>    Mass and number tendencies for externally mixed aerosol.
 !
       IF ( ISAEXT > 0 ) THEN
         PEDNDT=0.
@@ -252,8 +284,8 @@
         PEDMDT(:,LEVA,IEXMD(IS))=CEMAS(:,1,IS)/DT
       ENDDO
 !
-!     * SCALE OUTPUT ARRAYS FOR EXTERNALLY MIXED AEROSOLS
-!     * BY FRACTION OF LAND.
+!>    Scale output arrays for externally mixed aerosols
+!>    by fraction of land.
 !
       DO IL=1,ILGA
         PEDNDT(IL,:,:)=FLND(IL)*PEDNDT(IL,:,:)
@@ -262,8 +294,8 @@
 !
 !-----------------------------------------------------------------------
 !
-!     * ADJUST TOTAL CONCENTRATIONS AFTER EMISSION OF MIN. DUST TO
-!     * ACCOUNT FOR LACK OF EMISSIONS FROM NON-LAND FRACTION OF GRID CELL.
+!>    Adjust total concentrations after emission of min. dust to
+!>    account for lack of emissions from non-land fraction of grid cell.
 !
       IF ( KINTMD > 0 ) THEN
         DO IS=1,ISINTMD
@@ -271,8 +303,8 @@
         ENDDO
       ENDIF
 !
-!     * NEW MINERAL DUST FRACTION FOR INTERNALLY MIXED TYPES OF
-!     * AEROSOL.
+!>    New mineral dust fraction for internally mixed types of
+!>    aerosol.
 !
       IF ( KINT > 0 ) THEN
         CIMAF=PIFRC(:,LEVA,:,:)
@@ -292,8 +324,8 @@
         ENDDO
       ENDIF
 !
-!     * MASS, NUMBER, AND MASS FRACTION TENDENCIES FOR INTERNALLY
-!     * MIXED TYPES OF AEROSOL.
+!>    Mass, number, and mass fraction tendencies for internally
+!>    mixed types of aerosol.
 !
       IF ( ISAINT > 0 ) THEN
         PIDNDT=0.
@@ -310,8 +342,8 @@
         ENDDO
       ENDIF
 !
-!     * SCALE OUTPUT ARRAYS FOR INERNALLY MIXED AEROSOLS
-!     * BY FRACTION OF LAND.
+!>    Scale output arrays for internally mixed aerosols
+!>    by fraction of land.
 !
       DO IL=1,ILGA
         PIDNDT(IL,:,:)=FLND(IL)*PIDNDT(IL,:,:)

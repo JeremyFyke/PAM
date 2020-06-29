@@ -1,17 +1,19 @@
+!>\file 
+!>\brief Basic parameters for CCN calculations, relevant to tabulated
+!>       growth data.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       MODULE CNPARMB
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     BASIC PARAMETERS FOR CCN CALCULATIONS, RELEVANT TO TABULATED
-!     GROWTH DATA.
-!
 !     HISTORY:
 !     --------
 !     * AUG 10/2006 - K.VONSALZEN   NEW.
 !
 !-----------------------------------------------------------------------
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       TYPE PNTDP
         INTEGER :: IBT

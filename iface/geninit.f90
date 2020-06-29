@@ -1,13 +1,16 @@
-      SUBROUTINE GENINIT
+!>    \file
+!>    \brief Generates aerosol size distribution information for initialization  
+!>           of PLA calculations based on specified lognormal size disribution 
+!>           information as input
 !
-!     * GENERATES AEROSOL SIZE DISTRIBUTION INFORMATION
-!     * FOR INITIALIZATION OF PLA CALCULATIONS BASED ON
-!     * SPECIFIED LOGNORMAL SIZE DISRIBUTION INFORMATION AS INPUT.
+!-----------------------------------------------------------------------
+      SUBROUTINE GENINIT
+!-----------------------------------------------------------------------
 !
       USE SDINFO
       USE SDPARM          ! NUMERICAL PARAMETERS FOR PLA MODEL.
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
 !     * PLA PARAMETERS
 !
@@ -35,6 +38,12 @@
       INTEGER, PARAMETER :: ISDBIN=300
       INTEGER, PARAMETER :: ISDBINM=ISDBIN-1 ! NUMBER OF DIAGNOSTIC BINS
       REAL, DIMENSION(ISDBIN) :: FPHIS0,FDPHI0
+      INTEGER :: NUOUT1, NUOUT2, NUOUT3, NUOUT4, &
+                 NPNT, KEXTT, KINTT, IMODEE, IMODEI
+      INTEGER :: IM, IS, ISD, KX, NP, NX
+      REAL :: RMSEE, RMSEI, &
+              FPH, FPH1, FPH2, &
+              FPHIE, FPHIT, FPHIS, FDPHI0S 
 !
 !     * INPUT/OUTPUT FILE UNIT NUMBERS.
 !
@@ -48,7 +57,7 @@
 !
       CALL SDINP(NPNT,KEXTT,KINTT,IMODEE,IMODEI)
 !
-!     * CHECK INPUT INFORMATION.
+!    Check input information.
 !
       IF ( KINTT /= KINT .OR. KEXTT /= KEXT ) THEN
         CALL XIT('MAIN',-1)
@@ -106,7 +115,7 @@
       ALLOCATE(TMPSDN(NPNT))
 !
 !-----------------------------------------------------------------------
-!     * AEROSOL SIZE INFORMATION.
+!     Aerosol size information.
 !
       DO IS=1,ISAEXT
         PEDPHI0(:,:,IS)=PEDPHIS(IS)
@@ -121,23 +130,23 @@
         PIPHIS0T(:,:,IS)=PIPHISS(IS)
       ENDDO
 !
-!     * DRY PARTICLE DENSITIES FOR EXTERNALLY MIXED AEROSOL TYPES.
+!     Dry particle densities for externally mixed aerosol types.
 !
       DO IS=1,ISAEXT
         KX=SEXTF%ISAER(IS)%ITYP
         PEDDN  (:,:,IS)=AEXTF%TP(KX)%DENS
       ENDDO
 !
-!     * INITIALIZE DRY PARTICLE DENSITIES FOR INTERNALLY MIXED
-!     * AEROSOL TYPES. THE DENSITIES ARE LATER CALCULATED AS A
-!     * FUNCTION OF AEROSOL MASS.
+!     Initialize dry particle densities for internally mixed
+!     aerosol types. the densities are later calculated as a
+!     function of aerosol mass.
 !
       DO IS=1,ISAINT
         PIDDN  (:,:,IS)=YNA
       ENDDO
 !
 !-----------------------------------------------------------------------
-!     * PLA SIZE DISTRIBUTION PARAMETERS.
+!     PLA size distribution parameters.
 !
       IF ( KEXT > 0 ) THEN
         DO IS=1,ISAEXT
@@ -160,7 +169,7 @@
         ENDDO
       ENDIF
 !
-!     * WRITE PLA PARAMETERS FOR EACH MODE.
+!     Write PLA parameters for each mode.
 !
       OPEN(NUOUT1,FILE='OUT1')
       WRITE(NUOUT1,'(A5)') '&INIT'
@@ -260,11 +269,11 @@
       CLOSE(NUOUT1)
 !
 !-----------------------------------------------------------------------
-!     * DRY PARTICLE DENSITY (INTERNALLY MIXED AEROSOL).
+!     Get dry particle density (internally mixed aerosol).
 !
       IF ( ISAINT > 0 ) CALL SDDENS(PIDDN,PIFRC,NPNT,IMODEI)
 !
-!     * CONVERT PLA PARAMETERS TO MASS AND NUMBER.
+!     Convert PLA parameters to mass and number.
 !
       IF ( ISAEXT > 0 ) &
         CALL PLA2NM(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
@@ -273,7 +282,7 @@
         CALL PLA2NM(PINUM,PIMAS,PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0, &
                     PIDDN,NPNT,IMODEI,ISAINT)
 !
-!     * ADD SIZE DISTRIBUTIONS FROM EACH MODE.
+!     Add size distributions from each mode.
 !
       IF ( KEXT > 0 ) THEN
         PENUMT=0.
@@ -314,7 +323,7 @@
       PRINT*,' '
       IF ( ISAINT > 0 ) CALL SDDENS(PIDDNT,PIFRCT,NPNT,1)
 !
-!     * WRITE MASS AND NUMBER SIZE DISTRIBUTIONS FOR ALL MODES.
+!     Write mass and number size distributions for all modes.
 !
       OPEN(NUOUT2,FILE='OUT2')
       WRITE(NUOUT2,'(A5)') '&INIT'
@@ -398,7 +407,7 @@
       CLOSE(NUOUT2)
 !
 !-----------------------------------------------------------------------
-!     * AEROSOL NUMBER AND MASS ADJUSTMENTS.
+!     Make aerosol number and mass adjustments.
 !
       ALLOCATE(RESMT(NPNT,1))
       ALLOCATE(RESNT(NPNT,1))
@@ -414,8 +423,8 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * CONVERT INPUT NUMBER AND MASS MIXING RATIOS TO PLA
-!     * PARAMETERS.
+!     Convert input number and mass mixing ratios to PLA
+!     parameters.
 !
       IF ( ISAEXT > 0 ) THEN
         CALL NM2PLA(PEN0T,PEPHI0T,PEPSIT,RESNT,RESMT,PENUMT,PEMAST, &
@@ -428,7 +437,7 @@
                     NPNT,1,ISAINT,KPINT)
       ENDIF
 !
-!     * WRITE PLA PARAMETERS FOR ALL MODES.
+!     Write PLA parameters for all modes.
 !
       OPEN(NUOUT3,FILE='OUT3')
       WRITE(NUOUT3,'(A5)') '&INIT'
@@ -520,11 +529,11 @@
       CLOSE(NUOUT3)
 !
 !-----------------------------------------------------------------------
-!     * DRY PARTICLE DENSITY (INTERNALLY MIXED AEROSOL).
+!     Get dry particle density (internally mixed aerosol).
 !
       IF ( ISAINT > 0 ) CALL SDDENS(PIDDNT,PIFRCT,NPNT,1)
 !
-!     * CONVERT PLA PARAMETERS TO MASS AND NUMBER.
+!     Convert PLA parameters to mass and number.
 !
       IF ( ISAEXT > 0 ) &
         CALL PLA2NM(PENUMT,PEMAST,PEN0T,PEPHI0T,PEPSIT,PEPHIS0T, &
@@ -533,7 +542,7 @@
         CALL PLA2NM(PINUMT,PIMAST,PIN0T,PIPHI0T,PIPSIT,PIPHIS0T, &
                     PIDPHI0T,PIDDNT,NPNT,1,ISAINT)
 !
-!     * WRITE MASS AND NUMBER SIZE DISTRIBUTIONS FOR ALL MODES.
+!     Write mass and number size distributions for all modes.
 !
       OPEN(NUOUT4,FILE='OUT4')
       WRITE(NUOUT4,'(A5)') '&INIT'
@@ -617,10 +626,10 @@
       CLOSE(NUOUT4)
 !
 !-----------------------------------------------------------------------
-!     * WIDTH OF DIAGNOSTIC SECTIONS. THE SIZE RANGE COVERED
-!     * BY THE DIAGNOSTIC SIZE DISTRIBUTION SPANS THE RANGE FROM
-!     * THE SMALLEST TO THE LARGEST SIMULATED PARTICLE SIZE FOR
-!     * INTERNALLY AND EXTERNALLY MIXED AEROSOL.
+!     Width of diagnostic sections. The size range covered
+!     by the diagnostic size distribution spans the range from
+!     the smallest to the largest simulated particle size for
+!     internally and externally mixed aerosol.
 !
       FPHIS= YLARGE
       FPHIE=-YLARGE
@@ -639,14 +648,14 @@
       FDPHI0S=(FPHIE-FPHIS)/REAL(ISDBIN)
       FDPHI0=FDPHI0S
 !
-!     * PARTICLE SIZES CORRESPONDING TO SECTION BOUNDARIES.
+!     Get particle sizes corresponding to section boundaries.
 !
       FPHIS0(1)=FPHIS
       DO IS=2,ISDBIN
         FPHIS0(IS)=FPHIS0(1)+REAL(IS-1)*FDPHI0(IS-1)
       ENDDO
 !
-!     * DIAGNOSTIC SIZE DISTRIBUTION FOR INPUT DATA.
+!     Get diagnostic size distribution for input data.
 !
       IF ( KEXT > 0 ) THEN
         PENUMR=0.
@@ -689,7 +698,7 @@
         ENDDO
       ENDIF
 !
-!     * DIAGNOSTIC SIZE DISTRIBUTION FOR MODEL DATA.
+!     Get diagnostic size distribution for model data.
 !
       IF ( KEXT > 0 ) THEN
         PENUMD=0.
@@ -730,7 +739,7 @@
         ENDDO
       ENDIF
 !
-!     * RMS ERROR.
+!     Get RMS error.
 !
       IF ( KEXT > 0 ) THEN
         RMSEE=0.

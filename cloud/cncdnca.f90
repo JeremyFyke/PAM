@@ -1,13 +1,15 @@
+!>\file 
+!>\brief Diagnosis of cloud-condensation nuclei (CCN) concentration based
+!>       on dry size distribution and supersaturation.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE CNCDNCA(CECDNC,CERCI,CICDNC,CIRCI,CEWETRB,CERC,CESC, &
                          CIWETRB,CIRC,CISC,PEN0,PEPHI0,PEPSI,PEPHIS0, &
                          PEDPHI0,PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0,SV, &
                          ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     DIAGNOSIS OF CLOUD-CONDENSATION NUCLEI (CCN) CONCENTRATION BASED
-!     ON DRY SIZE DISTRIBUTION AND SUPERSATURATION.
-!
 !     HISTORY:
 !     --------
 !     * JUN 20/2008 - K.VONSALZEW   BUG FIX FOR KAPPA MODEL FOR
@@ -20,22 +22,44 @@
       USE SDCODE
       USE SCPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) :: ILGA,LEVA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SV
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: &
-                                               CEWETRB,CERC,CESC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: &
-                                               CIWETRB,CIRC,CISC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                               PEN0,PEPHI0,PEPSI, &
-                                               PEPHIS0,PEDPHI0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                               PIN0,PIPHI0,PIPSI, &
-                                               PIPHIS0,PIDPHI0
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CICDNC,CIRCI
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,KEXT) :: CECDNC,CERCI
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SV !< Vertical profile of supersaturation
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEWETRB !< Radius for wet externally mixed aerosol particles
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CERC !< Critical particle radius for externally mixed aerosols
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CESC !< Critical particle supersaturation for externally mixed aerosols
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIWETRB !< Radius for wet internally mixed aerosol particles
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIRC !< Critical particle radius for internally mixed aerosols
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CISC !< Critical particle supersaturation for internally mixed aerosols
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
+                                                               !< the size sections for externally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Dry particle radius in the centres of the size
+                                                               !< sections for externally mixed aerosol \f$[m]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
+                                                               !< the size sections for internally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Dry particle radius in the centres of the size
+                                                               !< sections for internally mixed aerosol \f$[m]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CICDNC !< Cloud droplet number concentration from integration of number
+                                                        !< size distribution. For internally mixed aerosols
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CIRCI !< Critical radius for externally mixed aerosol that corresponds to actual
+                                                       !< supersaturation
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,KEXT) :: CECDNC !< Cloud droplet number concentration from integration of number
+                                                             !< size distribution. For externally mixed aerosols.
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,KEXT) :: CERCI !< Critical radius for externally mixed aerosol that corresponds to actual 
+                                                            !< supersaturation
+
+!
+!     INTERNAL WORK VARIABLES
+!
       LOGICAL, ALLOCATABLE, DIMENSION(:,:,:) :: TIACT,TEACT,KFRST
       INTEGER, ALLOCATABLE, DIMENSION(:,:) :: CIISI
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: CEISI
@@ -45,6 +69,8 @@
                                              TEDPHIS,TEPHISS, &
                                              TESDF,TENUM,TEPN0,TEPHI0, &
                                              TEPSI
+      INTEGER :: IL, IS, L, KX, ISMAX, ISMIN, ISM, ISI, ISX, ISC
+      REAL :: PHISRT, PHISST, RMAX, RMIN, RCIT, GRWFL, GRWFT, GRWFH, DPHIST
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE WORK ARRAYS.

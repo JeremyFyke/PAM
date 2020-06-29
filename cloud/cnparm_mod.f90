@@ -1,10 +1,12 @@
+!>\file 
+!>\brief Parameters for CCN calculations, relevant to tabulated growth
+!>       data.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       MODULE CNPARM
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     PARAMETERS FOR CCN CALCULATIONS, RELEVANT TO TABULATED GROWTH
-!     DATA.
-!
 !     HISTORY:
 !     --------
 !     * AUG 10/2006 - K.VONSALZEN   NEW.
@@ -14,7 +16,7 @@
 !
       USE CNPARMB
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       INTEGER :: IRDP,IBTMAX,INA
       REAL, ALLOCATABLE, DIMENSION(:) :: RATP,BSCP

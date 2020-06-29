@@ -1,7 +1,16 @@
+!>    \file
+!>    \brief Calculation of optical properties for sea salt aerosol
+!>           based on wet SSALT concentration, with log norm distribution 
+!!    
+!!    @authors K. von Salzen, J. Li, and X. Ma
+!
+!-----------------------------------------------------------------------	
       SUBROUTINE SSALTAEROP(EXTA, EXOMA, EXOMGA, FA, ABSA, EXTA055, &
                             EXTA086, SSA055, RHIN, ALOAD, RE, VE, &
                             IL1, IL2, ILG, LAY)
-!
+!-----------------------------------------------------------------------
+!     HISTORY:
+!     --------
 !     * FEB 07/2015 - K.VONSALZEN. Revised version for GCM18:
 !     *                            - Expanded sizes for RHNODE,RENODE,
 !     *                              VENODE,FR2NODE.
@@ -10,59 +19,46 @@
 !     * 2012.4 - J.LI.   PLA VERSION BASED ON KNUT'S GROWTH METHOD,
 !                        NO CRYSTALAZATION POINT.
 !     * 2006.9 - LI & MA CONTINUOUS SIZE SCHEME
-!----------------------------------------------------------------------C
-!     CALCULATION OF OPTICAL PROPERTIES FOR SEA SALT AEROSOL           C
-!     BASED ON WET SSALT CONCENTRATION, WITH LOG NORM DISTRIBUTION     C
-!                                                                      C
-!     EXTA:    EXTINCTION COEFFICIENT * ALOAD                          C
-!     EXOMA:   EXTA TIMES SINGLE SCATTERING ALBEDO                     C
-!     EXOMGA:  EXOMA TIMES ASYMMETRY FACTOR                            C
-!     FA:      SQUARE OF ASYMMETRY FACTOR                              C
-!     ABSA:    ABSORPTION COEFFICIENT * ALBEDO                         C
-!                                                                      C
-!     EXTA055: EXTINCTION COEFFICIENT AT 0.55 UM * ALOAD               C
-!     EXTA086: EXTINCTION COEFFICIENT AT 0.865 UM * ALOAD              C
-!     SSA055:  SINGLE SCATTERING ALBEDO AT 0.55 UM                     C
-!     GA055:   ASYMMETRY FACTOR AT 0.55 UM                             C
-!                                                                      C
-!     RHIN:    INPUT RELATIVE HUMIDITY                                 C
-!     ALOAD:   SEA SALT AEROSOL MASS RATIO FOR EACH LAYER (KG/KG)      C
-!     RE:      EFFECTIVE RADIUS                                        C
-!     RH:      RELATIVE HUMIDITY                                       C
-!                                                                      C
-!     SEXT:    FIRST 4 ARE RESULTS FOR 4 SOLAR BANDS, THE FIFTH IS     C
-!              FOR 0.55 UM, THE LAST IS FOR 0.865 UM                   C
-!     SOMG/SG: FOR 4 ARE FOR 4 SOLAR BANDS, THE LAST FOR 0.55 UM       C
-!     SABS:    FIRST 9 ARE RESULTS FOR 9 LW BANDS                      C
-!----------------------------------------------------------------------C
+!-----------------------------------------------------------------------
 !
       USE RDMOD
 !
-      IMPLICIT REAL (A-H,O-Z), &
-      INTEGER (I-N)
+      IMPLICIT NONE
 !
-      REAL, DIMENSION(ILG,LAY,NBS):: EXTA, EXOMA, EXOMGA, FA
-      REAL, DIMENSION(ILG,LAY,NBL):: ABSA
-      REAL, DIMENSION(NBS):: SEXTA, SOMGA, SGA
-      REAL                   SEXT(6), SOMG(5), SG(5), SABS(9)
-      REAL, DIMENSION(NBL):: SABSA
-      REAL, DIMENSION(ILG,LAY):: EXTA055, EXTA086, SSA055, GA055, &
-                                 RH, RE, VE, FR1, FR2, ALOAD, &
-                                 RHIN, SLOAD
-      REAL  RHNODE(NHS), RENODE(NRS), VENODE(NVS)
-      REAL, DIMENSION(2):: TH, TR, TV
+      REAL, DIMENSION(ILG,LAY,NBS):: EXTA   !< Extinction Coefficient * ALOAD
+      REAL, DIMENSION(ILG,LAY,NBS):: EXOMA  !< EXTA Times Single Scattering Albedo
+      REAL, DIMENSION(ILG,LAY,NBS):: EXOMGA !< EXOMA Times Asymmetry Factor
+      REAL, DIMENSION(ILG,LAY,NBS):: FA     !< Square Of Asymmetry Factor
+      REAL, DIMENSION(ILG,LAY,NBL):: ABSA   !< Absorption Coefficient * Albedo
+      REAL, DIMENSION(ILG,LAY):: EXTA055    !< Extinction Coefficient At 0.55 um * ALOAD
+      REAL, DIMENSION(ILG,LAY):: EXTA086    !< Extinction Coefficient At 0.865 um * ALOAD
+      REAL, DIMENSION(ILG,LAY):: SSA055     !< Single Scattering Albedo At 0.55 um
+      REAL, DIMENSION(ILG,LAY):: RHIN       !< Input relative humidity
+      REAL, DIMENSION(ILG,LAY):: ALOAD      !< Sea Salt Aerosol Mass Ratio For Each Layer (Kg/Kg)
+      REAL, DIMENSION(ILG,LAY):: RE         !< Effective Radius
+      REAL, DIMENSION(ILG,LAY):: VE         !< Effective Variance
+      INTEGER, INTENT(IN) :: ILG            !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LAY            !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: IL1, IL2
+!
+      REAL, DIMENSION(ILG,LAY) :: GA055, RH, FR1, FR2, SLOAD
+      REAL, DIMENSION(NBS) :: SEXTA, SOMGA, SGA
+      REAL, DIMENSION(NBL) :: SABSA
+      REAL, DIMENSION(2) :: TH, TR, TV
+      REAL ::  SEXT(6), SOMG(5), SG(5), SABS(9)
+      REAL :: RHNODE(NHS), RENODE(NRS), VENODE(NVS)
 !
       DATA RHNODE  /0.1, 0.5, 0.75, 0.85, 0.9, 0.93, 0.95, 0.96, 0.97, &
                     0.98, 0.99/
       DATA RENODE  /0.7, 1.7, 2.7, 3.7, 4.7, 5.7/
       DATA VENODE  /0.4, 0.6, 0.8/
 !
-!----------------------------------------------------------------------C
-!     FACTOR 10000, BECAUSE THE UNIT OF SPECIFIC EXTINCTION FOR AEROSOLC
-!     IS M^2/GRAM, WHILE FOR GAS IS CM^2/GRAM, IN RADDRIV THE SAME DP  C
-!     (AIR DENSITY * LAYER THICKNESS) IS USED FOR BOTH GAS AND AEROSOL.C
-!     ALOAD IS DRY LOADING IN UNIT G (AEROSOL) / G(AIR).               C
-!----------------------------------------------------------------------C
+!----------------------------------------------------------------------
+!     Factor 10000, because the unit of specific extinction for aerosol
+!     is m^2/gram, while for gas is cm^2/gram, in RADDRIV the same DP  
+!     (air density * layer thickness) is used for both gas and aerosol.
+!     ALOAD is dry loading in unit G(aerosol) / G(air).               
+!----------------------------------------------------------------------
 !
       DO 200 K = 1, LAY
       DO 200 I = IL1, IL2
@@ -132,10 +128,10 @@
 !
   100   CONTINUE
 !
-!----------------------------------------------------------------------C
-!     THE RESULTS OF EXTA, EXOMA, EXOMGA, FA, ABSA ARE ACCUMULATED     C
-!     WITH DUST & SSALT CALCULATED IN OTHER SUBROUTINES                C
-!----------------------------------------------------------------------C
+!----------------------------------------------------------------------
+!     The results of EXTA, EXOMA, EXOMGA, FA, ABSA are accumulated     
+!     with DUST & SSALT calculated in other subroutines                
+!----------------------------------------------------------------------
 !
         DO J = 1, NBS
           EXTLOAD       =  SEXTA(J) * SLOAD(I,K)
@@ -165,3 +161,25 @@
 !
       RETURN
       END SUBROUTINE SSALTAEROP
+!
+!>    \file
+!!    \subsection ssec_details Details
+!!    Variable details:
+!!    | Name        | Details                                                  |
+!!    |:------------|:---------------------------------------------------------|
+!!    | EXTA        | EXTINCTION COEFFICIENT * ALOAD|  
+!!    | EXOMA       | EXTA TIMES SINGLE SCATTERING ALBEDO|
+!!    | EXOMGA      | EXOMA TIMES ASYMMETRY FACTOR|       
+!!    | FA          | SQUARE OF ASYMMETRY FACTOR|
+!!    | ABSA        | ABSORPTION COEFFICIENT * ALBEDO|
+!!    | EXTA055     | EXTINCTION COEFFICIENT AT 0.55 UM * ALOAD|
+!!    | EXTA086     | EXTINCTION COEFFICIENT AT 0.865 UM * ALOAD|
+!!    | SSA055      | SINGLE SCATTERING ALBEDO AT 0.55 UM|
+!!    | GA055       | ASYMMETRY FACTOR AT 0.55 UM|
+!!    | RHIN        | INPUT RELATIVE HUMIDITY| 
+!!    | ALOAD       | SEA SALT AEROSOL MASS RATIO FOR EACH LAYER (KG/KG)|
+!!    | RE          | EFFECTIVE RADIUS|
+!!    | RH          | RELATIVE HUMIDITY|
+!!    | SEXT        | FIRST 4 ARE RESULTS FOR 4 SOLAR BANDS, THE FIFTH IS FOR 0.55 UM, THE LAST IS FOR 0.865 UM|
+!!    | SOMG/SG     | FOR 4 ARE FOR 4 SOLAR BANDS, THE LAST FOR 0.55 UM|
+!!    | SABS        | FIRST 9 ARE RESULTS FOR 9 LW BANDS|

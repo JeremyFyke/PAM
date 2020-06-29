@@ -1,3 +1,11 @@
+!>\file 
+!>\brief Wet particle size from application of Koehler theory and
+!>       condensational growth/evaporation based on scaled version
+!>       of the growth equation.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE CNGRW(SV,QRV,RS,QRC,TEMP,CEWMASS,CERC,CESC,CEWETRB, &
                        CETSCL,CIWMASS,CIRC,CISC,CIWETRB,CITSCL,LMSK, &
                        QR,DRDT,HLST,DHDT,ZH,RHOA,PRES,CEDDNSL, &
@@ -8,12 +16,6 @@
                        CIMOM7,CIMOM8,DT,ILGA,LEVA,CEMOD1,CEMOD2, &
                        CEMOD3,CIMOD1,CIMOD2,CIMOD3,CONVF,IEXKAP,IINKAP)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     WET PARTICLE SIZE FROM APPLICATION OF KOEHLER THEORY AND
-!     CONDENSATIONAL GROWTH/EVAPORATION BASED ON SCALED VERSION
-!     OF THE GROWTH EQUATION.
-!
 !     HISTORY:
 !     --------
 !     * JUN 10/2014 - K.VONSALZEN   HYGROSCOPIC MOISTURE COMPONENT
@@ -37,7 +39,7 @@
       USE SDPHYS
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       LOGICAL, PARAMETER :: KADIAB=.FALSE.  ! SWITCH TO IMPROVE CONVERGENCE
       LOGICAL, PARAMETER :: KCALC=.TRUE.    ! SWITCH FOR DIAGNOSTIC MODE
@@ -77,6 +79,9 @@
                                                         CITSCL
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEWMASS
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIWMASS
+!
+!     INTERNAL WORK VARIABLES
+!
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: CIIRD,CEIRD
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CIWETRN,CIBK,CIDVP,CITKP, &
                                              CIRAT,CIWETRI, &
@@ -90,6 +95,8 @@
                                            TEMPI,RSN,TEMPN,QRVN,QRHYG, &
                                            HLSTHYG
       INTEGER, ALLOCATABLE, DIMENSION(:,:) :: IMODN
+      INTEGER :: IL, IS, L, IIT, IINKAP, IEXKAP
+      REAL :: SCLF, ARAT, CORU, AMSL, ANS 
 !
 !-----------------------------------------------------------------------
 !

@@ -1,12 +1,14 @@
+!>\file 
+!>\brief Numerical integration of droplet growth equation based on scaled
+!>       version of droplet growth equation.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE CNIGGE(WETRN,RC,SC,WETR,BK,TSCL,SV,AK, &
                         SVI,RATP0,IRDS,DRYR,DT,ILGA,LEVA,ISEC, &
                         IMOD1,IMOD2,IMOD3)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     NUMERICAL INTEGRATION OF DROPLET GROWTH EQUATION BASED ON SCALED
-!     VERSION OF DROPLET GROWTH EQUATION.
-!
 !     HISTORY:
 !     --------
 !     * AUG 11/2006 - K.VONSALZEN   NEW.

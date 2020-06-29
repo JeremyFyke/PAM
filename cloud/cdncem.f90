@@ -1,11 +1,13 @@
+!>\file 
+!>\brief Cloud droplet number concentration based on simple empirical
+!>       relationship between cdnc and sulphate concentration.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE CDNCEM(EMCDNC,PEMAS,PEPSI,PIMAS,PIPSI,PIFRC, &
                         RHOA,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CLOUD DROPLET NUMBER CONCENTRATION BASED ON SIMPLE EMPIRICAL
-!     RELATIONSHIP BETWEEN CDNC AND SULPHATE CONCENTRATION.
-!
 !     HISTORY:
 !     --------
 !     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED.
@@ -14,14 +16,17 @@
 !
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA)             :: RHOA
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT)      :: PEMAS,PEPSI
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT)      :: PIMAS,PIPSI
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA)            :: EMCDNC
       REAL, DIMENSION(ILGA,LEVA)                         :: SULPH,TERM
+      INTEGER :: IS
 !
 !-----------------------------------------------------------------------
 !     * SULPHATE CONCENTRATION (MG/M**3).
