@@ -1,3 +1,9 @@
+!>\file 
+!>\brief Diagnostic aerosol parameters internal to PAM.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE PAMDI(CNT,CN20,CN50,CN100,CN200,CNTW,CN20W,CN50W, &
                        CN100W,CN200W,CC02,CC04,CC08,CC16,ACAS,ACOA, &
                        ACBC,ACSS,ACMD,SUPS,CCN,CCNE,RCRI,VCCN,VCNE, &
@@ -9,10 +15,6 @@
                        CIMOLW,CIKAPPA,CIEPSM,CIWETRB,TA,RHOA,SZCLF, &
                        SZMLWC,SVF,VITRM,ZCTHR,SVREF,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     DIAGNOSTIC AEROSOL PARAMETERS INTERNAL TO PAM.
-!
 !     HISTORY:
 !     --------
 !     * JUL 3/2015 - K.VONSALZEN   NEW.
