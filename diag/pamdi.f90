@@ -24,8 +24,10 @@
       USE SDPARM
       USE SCPARM
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      IMPLICIT NONE
 !
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
       REAL, INTENT(OUT), DIMENSION(ILGA) ::        VCCN,VCNE
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA)   :: CNT,CN20,CN50,CN100, &
                                                    CN200,CNTW,CN20W, &
@@ -65,6 +67,8 @@
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CERC,CESC,PEWETRC
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CIRC,CISC,PIWETRC
       REAL, ALLOCATABLE, DIMENSION(:,:)   :: EMCDNC
+      INTEGER :: IS, KX, KXM, NC, L, IL
+      REAL :: RMAX, ZCTHR, SVREF
 !
       INTEGER, PARAMETER :: NCT=5       ! NUMBER OF DIAGNOSED CN CATEGORIES
       REAL, DIMENSION(NCT) :: RADC0     ! DROPLET RADIUS THRESHOLD
