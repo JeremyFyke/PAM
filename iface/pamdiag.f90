@@ -1,3 +1,9 @@
+!>    \file
+!>    \brief PAM diagnostic calcuations 
+!!
+!!    @authors K. von Salzen
+!
+!-----------------------------------------------------------------------
       SUBROUTINE PAMDIAG(XROW,IAIND,ILG,ILEVP1,NTRAC,IL1,IL2,NTRACP, &
                          ILEV,DP,THROW,RHC,PH,CLDT,RMU, &
                          SSLDROW,RESSROW,VESSROW,DSLDROW,REDSROW, &
@@ -15,10 +21,6 @@
                          SMOCROW,SMBCROW,SMSPROW,SIWHROW,SEWHROW, &
                          PM25ROW,PM10ROW,DM25ROW,DM10ROW,SAVERAD,IRFRC)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     PAM DIAGNOSTIC CALCULATIONS.
-!
 !     HISTORY:
 !     --------
 !     * AUG 18/2014 - K.VONSALZEN   NEW, BASED ON PAMDRIV,
@@ -29,52 +31,110 @@
       USE SDPARM
       USE COMPAR
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
 !     * INPUT VARIABLES.
 !
-      INTEGER, INTENT(IN), DIMENSION(NTRACP) :: IAIND
-      REAL, INTENT(IN), DIMENSION(ILG,ILEVP1,NTRAC) :: XROW
-      REAL, INTENT(IN), DIMENSION(ILG,ILEVP1) :: THROW
-      REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: DP,RHC,PH
-      REAL, INTENT(IN), DIMENSION(ILG) :: CLDT,RMU
-      REAL, INTENT(IN) :: SAVERAD
+      INTEGER, INTENT(IN), DIMENSION(NTRACP) :: IAIND  !< Aerosol tracer index array
+      REAL, INTENT(IN), DIMENSION(ILG,ILEVP1,NTRAC) :: XROW !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\$
+      REAL, INTENT(IN), DIMENSION(ILG,ILEVP1) :: THROW !< Grid-cell mean temperature of air \f$[K]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: DP  !< Depth of grid cells \f$[Pa]\f$
+      REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: RHC !< Relative humidity for clear sky portion of grid cell
+      REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: PH  !< Pressure of grid cell centres \f$[Pa]\f$
+      REAL, INTENT(IN), DIMENSION(ILG) :: CLDT !< Total cloud fraction
+      REAL, INTENT(IN), DIMENSION(ILG) :: RMU !< Solar zenith angle
+      REAL, INTENT(IN) :: SAVERAD !< Weighting factor for time integration of PLA diagnostic results over 1/SAVERAD number of model time steps
+      INTEGER, INTENT(IN) :: ILG    !< Horizontal (lat/lon) grid cell inde
+      INTEGER, INTENT(IN) :: IL1    !< Start index of first horizontal grid cell
+      INTEGER, INTENT(IN) :: IL2    !< Index of last horizontal grid cellx
+      INTEGER, INTENT(IN) :: ILEV   !< Number of vertical grid cells
+      INTEGER, INTENT(IN) :: ILEVP1 !< Number of vertical grid cells
+      INTEGER, INTENT(IN) :: NTRAC  !< Number of tracers
+      INTEGER, INTENT(IN) :: NTRACP !< Number of aerosol tracers
+      INTEGER, INTENT(IN) :: IRFRC  !< Flag for calculation of radiative forcing
 !
 !     * OUTPUT VARIABLES.
 !
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: SSLDROW,VESSROW,RESSROW, &
-                                                DSLDROW,VEDSROW,REDSROW, &
-                                                BCLDROW,VEBCROW,REBCROW, &
-                                                OCLDROW,REOCROW,VEOCROW, &
-                                                AMLDROW,VEAMROW,REAMROW, &
-                                                FR1ROW,FR2ROW
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: SULIFRC,RSUIFRC,VSUIFRC, &
-                                                F1SUFRC,F2SUFRC,BCLIFRC, &
-                                                RBCIFRC,VBCIFRC,F1BCFRC, &
-                                                F2BCFRC,OCLIFRC,ROCIFRC, &
-                                                VOCIFRC,F1OCFRC,F2OCFRC
-      REAL, INTENT(OUT), DIMENSION(ILG,ISDIAG) :: SDVLROW
-      REAL, INTENT(OUT), DIMENSION(ILG,ISDNUM) :: &
-                                       SNSSROW,SNMDROW,SNIAROW,SMSSROW, &
-                                       SMMDROW,SMOCROW,SMBCROW,SMSPROW, &
-                                       SIWHROW,SEWHROW
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV,ISDNUM) :: &
-                                       SDNUROW,SDMAROW,SDACROW,SDCOROW, &
-                                       SSSNROW,SMDNROW,SIANROW,SSSMROW, &
-                                       SMDMROW,SEWMROW,SSUMROW,SOCMROW, &
-                                       SBCMROW,SIWMROW
-      REAL, INTENT(OUT), DIMENSION(ILG) :: &
-                                       TNSSROW,TNMDROW,TNIAROW,TMSSROW, &
-                                       TMMDROW,TMOCROW,TMBCROW,TMSPROW
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: PM25ROW,PM10ROW,DM25ROW, &
-                                                DM10ROW
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: SSLDROW !< Sea salt aerosol mass loading for each layer
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: VESSROW !< Sea salt effective variance
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: RESSROW !< Sea salt effective radius
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: DSLDROW !< Dust mass loading for each layer
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: VEDSROW !< Dust effective variance
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: REDSROW !< Dust effective radius
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: BCLDROW !< Black carbon mass loading for each layer
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: VEBCROW !< Black carbon effective variance
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: REBCROW !< Black carbon effective radius
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: OCLDROW !< Organic carbon mass loading for each layer
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: VEOCROW !< Organic carbon effective variance
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: REOCROW !< Organic carbon effective radius
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: AMLDROW !< Sulfate mass loading for each layer 
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: VEAMROW !< Sulfate effective variance
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: REAMROW !< Sulfate effective radius
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: FR1ROW  !< Used for calculations of radiation in the driving model
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: FR2ROW  !< Used for calculations of radiation in the driving model 
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: SULIFRC !< Used for diagnosis of radiative forcings
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: RSUIFRC !< Used for diagnosis of radiative forcings
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: VSUIFRC !< Used for diagnosis of radiative forcings
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: F1SUFRC !< Used for diagnosis of radiative forcings 
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: F2SUFRC !< Used for diagnosis of radiative forcings 
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: BCLIFRC !< Used for diagnosis of radiative forcings 
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: RBCIFRC !< Used for diagnosis of radiative forcings 
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: VBCIFRC !< Used for diagnosis of radiative forcings 
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: F1BCFRC !< Used for diagnosis of radiative forcings 
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: F2BCFRC !< Used for diagnosis of radiative forcings 
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: OCLIFRC !< Used for diagnosis of radiative forcings 
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: ROCIFRC !< Used for diagnosis of radiative forcings 
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: VOCIFRC !< Used for diagnosis of radiative forcings 
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: F1OCFRC !< Used for diagnosis of radiative forcings 
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: F2OCFRC !< Used for diagnosis of radiative forcings 
+      REAL, INTENT(OUT), DIMENSION(ILG,ISDIAG) :: SDVLROW !< Aerosol volume size distribution
+      REAL, INTENT(OUT), DIMENSION(ILG,ISDNUM) :: SNSSROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ISDNUM) :: SNMDROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ISDNUM) :: SNIAROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ISDNUM) :: SMSSROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ISDNUM) :: SMMDROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ISDNUM) :: SMOCROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ISDNUM) :: SMBCROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ISDNUM) :: SMSPROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ISDNUM) :: SIWHROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ISDNUM) :: SEWHROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV,ISDNUM) :: SDNUROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV,ISDNUM) :: SDMAROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV,ISDNUM) :: SDACROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV,ISDNUM) :: SDCOROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV,ISDNUM) :: SSSNROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV,ISDNUM) :: SMDNROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV,ISDNUM) :: SIANROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV,ISDNUM) :: SSSMROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV,ISDNUM) :: SMDMROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV,ISDNUM) :: SEWMROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV,ISDNUM) :: SSUMROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV,ISDNUM) :: SOCMROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV,ISDNUM) :: SBCMROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV,ISDNUM) :: SIWMROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG) :: TNSSROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG) :: TNMDROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG) :: TNIAROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG) :: TMSSROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG) :: TMMDROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG) :: TMOCROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG) :: TMBCROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG) :: TMSPROW !< Extra diagnostic output
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: PM25ROW !< PM2.5
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: PM10ROW !< PM10
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: DM25ROW 
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: DM10ROW 
 !
 !     * DIAGNOSTIC INPUT VARIABLES.
 !
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TRAC
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: DPA,TA,RHA,PHA
-      REAL, ALLOCATABLE, DIMENSION(:) :: CLDA,RMUA
+      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TRAC !< Tracer array
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: DPA    !< Difference in air pressure between bottom and top of grid cell \f$[Pa]\f$
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: TA     !< Air temperature \f$[K]\f$ 
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: RHA    !< Relative humidity \f$[dimensionless]\f$
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: PHA    !< Pressure of grid cell centres \f$[Pa]\f$
+      REAL, ALLOCATABLE, DIMENSION(:) :: CLDA     !< Cloud fraction
+      REAL, ALLOCATABLE, DIMENSION(:) :: RMUA     !< Solar zenith angle
 !
 !     * DIAGNOSTIC OUTPUT VARIABLES.
 !
@@ -98,6 +158,12 @@
                                            SMDM,SEWM,SSUM,SOCM, &
                                            SBCM,SIWM
       REAL, ALLOCATABLE, DIMENSION(:,:) :: PM2P5,PM10,PM2P5D,PM10D
+!
+!     INTERNAL WORK VARIABLES
+!
+      INTEGER :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER :: LEVA !< Number of grid points in the vertical direction
+      INTEGER :: MSGP1A, MSGP2A, N, NS
 !
 !-----------------------------------------------------------------------
 !     * CALCULATIONS FOR FULL VERTICAL DOMAIN.
@@ -185,7 +251,7 @@
       ALLOCATE(CLDA(ILGA))
       ALLOCATE(RMUA(ILGA))
 !
-!     * COPY AEROSOL TRACER FIELDS.
+!     Copy aerosol tracer fields.
 !
       MSGP2A=ILEVP1-LEVA+1
       MSGP1A=ILEV  -LEVA+1
@@ -194,7 +260,7 @@
         TRAC (1:ILGA,1:LEVA,NS)=XROW(IL1:IL2,MSGP2A:ILEVP1,N)
       ENDDO
 !
-!     * TEMPERATURE AND RELATIVE HUMIDITY.
+!     Temperature and relative humidity.
 !
       TA  =THROW(IL1:IL2,MSGP2A:ILEVP1)
       RHA =RHC  (IL1:IL2,MSGP1A:ILEV)
@@ -203,8 +269,8 @@
       CLDA=CLDT (IL1:IL2)
       RMUA=RMU  (IL1:IL2)
 !
-!     * DIAGNOSIS OF RADIATION AND OTHER PARAMETERS BASED
-!     * ON SIZE DISTRIBUTIONS PREDICTED BY PAM.
+!     Diagnosis of radiation and other parameters based
+!     on size distributions predicted by PAM.
 !
       CALL PAMD(TRAC,TA,RHA,PHA,SSLD,RESS,VESS,MDLD,REMD,VEMD, &
                 BCLD,REBC,VEBC,OCLD,REOC,VEOC,AMLD,REAM,VEAM, &
@@ -217,8 +283,8 @@
                 SIAN,SSSM,SMDM,SEWM,SSUM,SOCM,SBCM,SIWM,SDVL, &
                 LEVA,ILGA,IRFRC)
 !
-!     * RESULTS THAT ARE USED FOR CALCULATIONS OF RADIATION
-!     * IN THE DRIVING MODEL.
+!     Results that are used for calculations of radiation
+!     in the driving model.
 !
       SSLDROW(IL1:IL2,MSGP1A:ILEV)=SSLD
       RESSROW(IL1:IL2,MSGP1A:ILEV)=RESS*1.E+06
@@ -238,7 +304,7 @@
       FR1ROW (IL1:IL2,MSGP1A:ILEV)=FR1
       FR2ROW (IL1:IL2,MSGP1A:ILEV)=FR2
 !
-!     * RESULTS THAT ARE USED FOR DIAGNOSIS OF RADIATIVE FORCINGS.
+!     Results that are used for diagnosis of radiative forcings.
 !
       SULIFRC(IL1:IL2,MSGP1A:ILEV)=SO4LDI
       RSUIFRC(IL1:IL2,MSGP1A:ILEV)=RESO4I*1.E+06
@@ -256,7 +322,7 @@
       F1OCFRC(IL1:IL2,MSGP1A:ILEV)=FR1OCI
       F2OCFRC(IL1:IL2,MSGP1A:ILEV)=FR2OCI
 !
-!     * EXTRA DIAGNOSTIC OUTPUT.
+!     Extra diagnostic output.
 !
       IF ( KXTRA1 ) THEN
         PM25ROW(IL1:IL2,MSGP1A:ILEV)=PM25ROW(IL1:IL2,MSGP1A:ILEV) &
@@ -320,8 +386,8 @@
         ENDIF
       ENDIF
 !
-!     * THE SAME FIELDS AS IN THE PREVIOUS SECTION BUT FOR THE
-!     * REGION THAT IS OUTSIDE OF THE PAM DOMAIN.
+!     The same fields as in the previous section but for the
+!     region that is outside of the PAM domain.
 !
       IF ( LEVA < ILEV ) THEN
         SSLDROW(IL1:IL2,1:MSGP1A-1)=0.

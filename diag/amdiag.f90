@@ -1,18 +1,38 @@
+!>    \file 
+!>    \brief Aerosol mass concentrations
+!!
+!!    @author K. von Salzen 
+!
+!-----------------------------------------------------------------------
+!
       SUBROUTINE AMDIAG(ACAS,ACOA,ACBC,ACSS,ACMD,PEMAS,PIMAS,PIFRC, &
                         RHOA,ILGA,LEVA)
+!-----------------------------------------------------------------------
 !
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACAS,ACOA,ACBC,ACSS, &
-                                                 ACMD
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACAS !< Ammonium sulphate mass concentration \f$[kg/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACOA !< Organic aerosol mass concentration \f$[kg/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACBC !< Black carbon mass concentration \f$[kg/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACSS !< Sea salt mass concentration \f$[kg/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACMD !< Mineral dust mass concentration \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA !< Air density \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS !< Aerosol (dry) mass concentration for externally mixed
+                                                             !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed
+                                                             !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type
+                                                                  !< for internally mixed aerosol
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
 !
-!     * AMMONIUM SULPHATE.
+!     INTERNAL WORK VARIABLES
+!
+      INTEGER :: IS
+!
+!     Calculate ammonium sulphate mass concentration
 !
       ACAS=0.
       IF ( KEXTSO4 > 0 ) THEN
@@ -27,7 +47,7 @@
       ENDIF
       ACAS=ACAS*RHOA
 !
-!     * ORGANIC AEROSOL.
+!     Calculate organic aerosol mass concentration
 !
       ACOA=0.
       IF ( KEXTOC > 0 ) THEN
@@ -42,7 +62,7 @@
       ENDIF
       ACOA=ACOA*RHOA
 !
-!     * BLACK CARBON.
+!     Calculate black carbon mass concentration.
 !
       ACBC=0.
       IF ( KEXTBC > 0 ) THEN
@@ -57,7 +77,7 @@
       ENDIF
       ACBC=ACBC*RHOA
 !
-!     * SEA SALT.
+!     Calculate sea salt mass concentration.
 !
       ACSS=0.
       IF ( KEXTSS > 0 ) THEN
@@ -72,7 +92,7 @@
       ENDIF
       ACSS=ACSS*RHOA
 !
-!     * MINERAL DUST.
+!     Calculate mineral dust mass concentration.
 !
       ACMD=0.
       IF ( KEXTMD > 0 ) THEN

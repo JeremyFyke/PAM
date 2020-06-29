@@ -1,77 +1,51 @@
-      SUBROUTINE GTSS (DSO4DT,DSOADT,PEDDN,PEN0,PENUM,PEPHI0,PEPSI, &
+!>    \file
+!> 
+!>    \brief Gas-to-particle conversion for sea salt.
+!> 
+!>    \author
+!>    K. von Salzen
+!
+!-----------------------------------------------------------------------
+       SUBROUTINE GTSS (DSO4DT,DSOADT,PEDDN,PEN0,PENUM,PEPHI0,PEPSI, &
                        PEWETRC,T,RHOA,H2SO4I,SOAPI,SGPR,OGPR,DT, &
                        ILGA,LEVA,CNDS,CNDO)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     GAS-TO-PARTICLE CONVERSION FOR SEA SALT.
-!
 !     HISTORY:
 !     --------
 !     * OCT  1/2017 - K.VONSALZEN   NEW, BASED ON GTSOA
-!
-!     ************************ INDEX OF VARIABLES **********************
-!
-!     PRIMARY INPUT/OUTPUT VARIABLES (ARGUMENT LIST):
-!
-! O   DSO4DT   GAS-PHASE SULPHURIC ACID (H2SO4) TENDENCY (KG/KG/SEC)
-! O   DSOADT   GAS-PHASE SOA AEROSOL PRRECURSOR (SOAP) TENDENCY (KG/KG/SEC)
-! O   CNDO     SOA PRECURSOR GAS CONDENSATION RATE (KG/KG/SEC)
-! O   CNDS     (NH4)2SO4 CONDENSATION RATE (KG/KG/SEC)
-! I   DT       TIME STEP (SEC)
-! I   H2SO4I   INITIAL H2SO4 MIXING RATIO (KG/KG)
-! I   ILGA     NUMBER OF GRID POINTS IN HORIZONTAL DIRECTION
-! I   LEVA     NUMBER OF GRID POINTA IN VERTICAL DIRECTION
-! I   OGPR     GAS-PHASE PRODUCTION RATE OF SOA PRECURSOR GASES (KG/KG/SEC)
-! I   PEDDN    DENSITY OF DRY AEROSOL PARTICLE (KG/M3), EXT. MIXTURE
-! I   PEN0     1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), EXT.
-!              MIXTURE
-! I   PENUM    AEROSOL NUMBER CONCENTRATION (1/KG), EXT. MIXTURE
-! I   PEPHI0   3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), EXT.
-!              MIXTURE
-! I   PEPSI    2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), EXT. MIXTURE
-! I   PEWETRC  TOTAL/WET PARICLE RADIUS (M), EXT. MIXTURE
-! I   RHOA     AIR DENSITY (KG/M3)
-! I   SGPR     GAS-PHASE PRODUCTION RATE OF H2SO4 (KG/KG/SEC)
-! I   SOAPI    INITIAL SOA PRECURSOR GAS MIXING RATIO (KG/KG)
-! I   T        AIR TEMPERATURE (K)
-!
-!     SECONDARY INPUT/OUTPUT VARIABLES (VIA MODULES AND COMMON BLOCKS):
-!
-! I   AEXTF%TP(:)%DRYRC(:)
-!              DRY PARTICLE RADIUS IN SECTION CENTRE (M), EXT. MIXTURE
-! I   AEXTF%TP(:)%DRYR(:)%VL
-!              LOWER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT.
-!              MIXTURE
-! I   AEXTF%TP(:)%DRYR(:)%VR
-!              UPPER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT.
-!              MIXTURE
-! I   IEXSS    AEROSOL TRACER INDEX FOR SEA SALT, EXT. MIXTURE
-! I   ISAEXT   NUMBER OF AEROSOL TRACERS, EXT. MIXTURE
-! I   ISEXTSS  NUMBER OF SECTIONS FOR SEA SALT AEROSOL, EXT. MIXTURE
-! I   KEXTSS   SPECIES INDEX FOR SEA SALT AEROSOL, EXT. MIXTURE
-! I   PEDPHIS  SECTION WIDTH, EXT. MIXTURE
-! I   PEPHISS  LOWER DRY PARTICLE SIZE (=LOG(R/R0)), EXT. MIXTURE
-! I   YLARGE   LARGE NUMBER
-! I   YSEC     SECURITY PARAMETER FOR ADJUSTMENT OF TIMESTEP
-! I   YSMALL   SMALL NUMBER
-! I   YTINY    SMALLEST VALID NUMBER
-!
 !-----------------------------------------------------------------------
 !
       USE SDPARM
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DSO4DT,DSOADT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CNDS,CNDO
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SGPR,OGPR,T,RHOA,H2SO4I, &
-                                                SOAPI
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DSO4DT !< Gas-phase sulphuric acid (H2SO4) tendency \f$[kg/kg/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DSOADT !< Gas-phase soa aerosol prrecursor (SOAP) tendency \f$[kg/kg/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CNDO   !< SOA precursor gas condensation rate \f$[kg/kg/sec]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CNDS   !< (NH4)2SO4 condensation rate \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SGPR    !< Gas-phase production rate of H2SO4 \f$[kg/kg/sec]\fi$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: OGPR    !< Gas-phase production rate of SOA precursor gases \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: T       !< Air temperature \f$ [K]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA    !< Air density \f$[kg/m3]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: H2SO4I  !< Initial H2SO4 mixing ratio \f$[kg/kg]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SOAPI   !< Initial SOA precursor mixing ratio \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDDN !< (Dry) density for externally mixed aerosol particles 
+                                                             !< \f$[kg/m^3]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0  !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,
+                                                             !< amplitude) ext. mixture 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM !< Aerosol number concentration for externally mixed
+                                                             !< aerosol \f$[1/kg]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHI0!< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,
+                                                             !< width), ext. mixture 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$,
+                                                             !< mode size) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEWETRC !< Total/wet paricle radius \f$[m]\f$, ext. mixture
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+!      
+!     INTERNAL WORK VARIABLES
 !
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                            PEDDN,PEN0,PENUM,PEPHI0,PEPSI,PEWETRC
-      INTEGER, INTENT(IN) :: ILGA,LEVA
       REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: TECNDGP,TECT1,TECT2
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
                                     TEWETRC,TEDDN,TECGR1,TECGR2,TEN0, &
@@ -86,6 +60,8 @@
                                     CTMPS,CTMPO,CNDMO,CNDMOX
       REAL, ALLOCATABLE, DIMENSION(:) :: &
                                     TEDRYR,TEDRYRC
+      REAL :: DT, WRAT
+      INTEGER :: IS
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE MEMORY FOR LOCAL FIELDS.
@@ -130,8 +106,8 @@
       ALLOCATE(DBL1   (ILGA,LEVA))
       ALLOCATE(DBL2   (ILGA,LEVA))
 !
-!     * TEMPORARY AEROSOL FIELDS FOR SEA SALT AEROSOL FOR DRY
-!     * AND WET PARTICLE SIZES FOR EXTERNALLY MIXED AEROSOL TYPE.
+!>    Temporary aerosol fields for sea salt aerosol for dry
+!>    and wet particle sizes for externally mixed aerosol type.
 !
       IF ( KEXTSS > 0 ) THEN
         DO IS=1,ISEXTSS
@@ -150,9 +126,9 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * DIFFUSIVITY OF H2SO4, MEAN FREE PATH, AND RATE COEFFICIENTS
-!     * FOR CONDENSATION OF GASES ONTO PRE-EXISTING AEROSOL
-!     * (CNDGP, IN 1/S).
+!>    Diffusivity of H2SO4, mean free path, and rate coefficients
+!>    for condensation of gases onto pre-existing aerosol
+!>    (CNDGP, in 1/s).
 !
       TERM1=SQRT(T)
       TERM1=TERM1*T
@@ -170,8 +146,8 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * PARAMETERS FOR TIME-EVOLUTION OF GAS CONCENTRATIONS
-!     * TO EQUILIBRIUM SOLUTION (CTMP).
+!>    Parameters for time-evolution of gas concentrations
+!>    to equilibrium solution (CTMP).
 !
       CTMPS=SGPR/MAX(ACND,YTINY)
       CTMPO=OGPR/MAX(ACND,YTINY)
@@ -180,7 +156,7 @@
       DBL2=EXP(DBL1)
       EXPT=DBL2
 !
-!     * TIME-INTEGRATED H2SO4 CONCENTRATION (SADTS).
+!>    Time-integrated H2SO4 concentration (SADTS).
 !
       PERTC=H2SO4I-CTMPS
       TERM2=PERTC*(EXPT-1.)
@@ -193,7 +169,7 @@
       ENDWHERE
       SADTS=MAX(SADTS,0.)
 !
-!     * TIME-INTEGRATED SOA CONCENTRATION (SADTO).
+!>    Time-integrated soa concentration (SADTO).
 !
       PERTC=SOAPI-CTMPO
       TERM2=PERTC*(EXPT-1.)
@@ -207,7 +183,7 @@
       SADTO=MAX(SADTO,0.)
 !
 !-----------------------------------------------------------------------
-!     * CHANGE IN GAS CONCENTRATION FROM CONDENSATION.
+!>    Change in gas concentration from condensation.
 !
       IF ( ISEXTSS > 0 ) THEN
         DO IS=1,ISEXTSS
@@ -216,7 +192,7 @@
         ENDDO
       ENDIF
 !
-!     * DIAGNOSE CONDENSATION RATES.
+!>    Diagnose condensation rates.
 !
       CNDS=0.
       CNDMS=0.
@@ -233,9 +209,9 @@
         CNDO=CNDO-TERMX/DT
       ENDIF
 !
-!     * ADJUST CONDENSATION RATES TO MAKE SURE THAT TRUNCATION ERRORS
-!     * IN CALCULATIONS OF CONDENSATION RATES DO NOT LEAD TO ANY
-!     * NEGATIVE GAS CONCENTRATIONS.
+!>    Adjust condensation rates to make sure that truncation errors
+!>    in calculations of condensation rates do not lead to any
+!>    negative gas concentrations.
 !
       CNDMSX=-H2SO4I-SGPR*DT
       WHERE ( CNDMS < CNDMSX .AND. 2+ABS(EXPONENT(CNDMSX) - EXPONENT(CNDMS)) &
@@ -253,7 +229,7 @@
       ENDWHERE
 !
 !-----------------------------------------------------------------------
-!     * GAS TENDENCIES.
+!>    Gas tendencies.
 !
       DSO4DT=(SGPR*DT+CNDMS)/DT
       DSOADT=(OGPR*DT+CNDMO)/DT
@@ -301,3 +277,43 @@
       DEALLOCATE(DBL2   )
 !
       END SUBROUTINE GTSS
+!
+!>    \file
+!>    PRIMARY INPUT/OUTPUT VARIABLES (ARGUMENT LIST):
+!>    |In/Out | Name   | Details                                                  |
+!>    |:------|:-------|:---------------------------------------------------------| 
+!>    | O     | DSO4DT |  GAS-PHASE SULPHURIC ACID (H2SO4) TENDENCY (KG/KG/SEC)|
+!>    | O     | DSOADT |  GAS-PHASE SOA AEROSOL PRRECURSOR (SOAP) TENDENCY (KG/KG/SEC)|
+!>    | O     | CNDO   |  SOA PRECURSOR GAS CONDENSATION RATE (KG/KG/SEC)|
+!>    | O     | CNDS   |  (NH4)2SO4 CONDENSATION RATE (KG/KG/SEC)|
+!>    | I     | DT     |  TIME STEP (SEC)|
+!>    | I     | H2SO4I |  INITIAL H2SO4 MIXING RATIO (KG/KG)|
+!>    | I     | ILGA   |  NUMBER OF GRID POINTS IN HORIZONTAL DIRECTION|
+!>    | I     | LEVA   |  NUMBER OF GRID POINTA IN VERTICAL DIRECTION|
+!>    | I     | OGPR   |  GAS-PHASE PRODUCTION RATE OF SOA PRECURSOR GASES (KG/KG/SEC)|
+!>    | I     | PEDDN  |  DENSITY OF DRY AEROSOL PARTICLE (KG/M3), EXT. MIXTURE|
+!>    | I     | PEN0   |  1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), EXT. MIXTURE|
+!>    | I     | PENUM  |  AEROSOL NUMBER CONCENTRATION (1/KG), EXT. MIXTURE|
+!>    | I     | PEPHI0 |  3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), EXT. MIXTURE|
+!>    | I     | PEPSI  |  2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), EXT. MIXTURE|
+!>    | I     | PEWETRC|  TOTAL/WET PARICLE RADIUS (M), EXT. MIXTURE|
+!>    | I     | RHOA   |  AIR DENSITY (KG/M3)|
+!>    | I     | SGPR   |  GAS-PHASE PRODUCTION RATE OF H2SO4 (KG/KG/SEC)|
+!>    | I     | SOAPI  |  INITIAL SOA PRECURSOR GAS MIXING RATIO (KG/KG)|
+!>    | I     | T      |  AIR TEMPERATURE (K)|
+!>    SECONDARY INPUT/OUTPUT VARIABLES (VIA MODULES AND COMMON BLOCKS):
+!>    |In/Out | Name                  | Details                                                  |
+!>    |:------|:----------------------|:---------------------------------------------------------|
+!>    | I     | AEXTF%TP(:)%DRYRC(:)  | DRY PARTICLE RADIUS IN SECTION CENTRE (M), EXT. MIXTURE|
+!>    | I     | AEXTF%TP(:)%DRYR(:)%VL| LOWER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT. MIXTURE|
+!>    | I     | AEXTF%TP(:)%DRYR(:)%VR| UPPER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT. MIXTURE|
+!>    | I     | IEXSS                 | AEROSOL TRACER INDEX FOR SEA SALT EXT. MIXTURE|
+!>    | I     | ISAEXT                | NUMBER OF AEROSOL TRACERS, EXT. MIXTURE|
+!>    | I     | ISEXTSS               | NUMBER OF SECTIONS FOR SEA SALT AEROSOL, EXT. MIXTURE|
+!>    | I     | KEXTSS                | SPECIES INDEX FOR SEA SALT AEROSOL, EXT. MIXTURE|
+!>    | I     | PEDPHIS               | SECTION WIDTH, EXT. MIXTURE|
+!>    | I     | PEPHISS               | LOWER DRY PARTICLE SIZE (=LOG(R/R0)), EXT. MIXTURE|
+!>    | I     | YLARGE                | LARGE NUMBER|
+!>    | I     | YSEC                  | SECURITY PARAMETER FOR ADJUSTMENT OF TIMESTEP|
+!>    | I     | YSMALL                | SMALL NUMBER|
+!>    | I     | YTINY                 | SMALLEST VALID NUMBER|

@@ -1,13 +1,15 @@
+!>\file
+!>\brief Time-averaged tendencies for aerosol uptake of gas-phase species.
+!>       Instantaneously calculated tendencies are averaged and saved.
+!>       Results are subsequently scaled to allow updates to PAM tracers
+!>       on a per-time-step basis.
+!!
+!! @author K. von Salzen
+!
+!-----------------------------------------------------------------------  
       SUBROUTINE AVGTNDG(SCF,DGDT,SGPR,PGVB,PGCB,PGMB,GCNC,DT, &
                          KOUNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     TIME-AVERAGED TENDENCIES FOR AEROSOL UPTAKE OF GAS-PHASE SPECIES.
-!     INSTANTANEOUSLY CALCULATED TENDENCIES ARE AVERAGED AND SAVED.
-!     RESULTS ARE SUBSEQUENTLY SCALED TO ALLOW UPDATES TO PAM TRACERS
-!     ON A PER-TIME-STEP BASIS.
-!
 !     HISTORY:
 !     --------
 !     * DEC 29/2010 - K.VONSALZEN   NEW.
@@ -16,17 +18,30 @@
 !
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) ::SCF,DGDT
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: PGVB
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD) :: PGMB
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SGPR,GCNC
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD) :: PGCB
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$
+      INTEGER, INTENT(IN) :: KOUNT !< Time step number
+      INTEGER, INTENT(IN) :: ICFRQ !< Number of time steps between calls of activation code
+      INTEGER, INTENT(IN) :: IAVGPRD !< Number of time steps in averaging time period 
+      INTEGER, INTENT(IN) :: IUPDATP !< Number of time steps between updates of averaged results
+      INTEGER, INTENT(IN) :: NRMFLD !< Maximum number of fields for averaging of results 
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: SCF !< Scaling factor
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: PGVB !< PLA internal array
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD) :: PGMB !< PLA internal array
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD) :: PGCB !< PLA internal array
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: DGDT !< Gas-phase tendency \f$[kg/kg/sec]\f$  
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SGPR !< Gas-phase production rate \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: GCNC !< Gas-phase concentration
+!
+!     INTERNAL WORK VARIABLES
 !
       REAL, DIMENSION(ILGA,LEVA) :: PGVM
       REAL, DIMENSION(ILGA,LEVA,NRMFLD) :: PGMM
       INTEGER, DIMENSION(ILGA,LEVA,NRMFLD) :: PGCM
+      INTEGER :: NRMFLDL, IND, IOFF
 !
 !-----------------------------------------------------------------------
 !

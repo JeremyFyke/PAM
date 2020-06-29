@@ -1,10 +1,12 @@
+!>\file 
+!>\brief Transformation of PLA-parameters to number and mass.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE PLA2NM (BNUM,BMASS,PN0,PHI0,PSI,PHIS0,DPHI0,DRYDN, &
                          ILGA,LEVA,ISEC)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     TRANSFORMATION OF PLA-PARAMETERS TO NUMBER AND MASS.
-!
 !     HISTORY:
 !     --------
 !     * APR 07/2006 - K.VONSALZEN   COMPLETELY REVISED FOR USE WITH
@@ -38,14 +40,24 @@
       USE SDPARM
       USE SDCODE
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DRYDN
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PN0,PHI0,PSI, &
-                                                     PHIS0,DPHI0
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: BNUM,BMASS
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DRYDN !< Density of dry aerosol particle \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PN0 !< First PLA size distribution parameter (\f$n_{0,i}\f$, amplitude)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PSI !< Second PLA size distribution parameter (\f$\psi_{i}\f$)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0  !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DPHI0 !< Section width
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: BNUM !< Aerosol number concentration \f$[1/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: BMASS !< Aerosol number concentration \f$[kg/kg]\f$
+!
+!     INTERNAL WORK VARIABLES
+!
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: SDFN,SDFM
+      REAL :: RMOM
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE WORK ARRAY.

@@ -1,9 +1,11 @@
+!>\file 
+!>\brief Input and saving of aerosol type information.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE SDREAD(NUPAR)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     INPUT AND SAVING OF AEROSOL TYPE INFORMATION.
-!
 !     HISTORY:
 !     --------
 !     * MAR 29/2006 - K.VONSALZEN   NEW.
@@ -15,7 +17,7 @@
 !
       IMPLICIT NONE 
 !
-      INTEGER, INTENT(IN) :: NUPAR
+      INTEGER, INTENT(IN) :: NUPAR !< File unit number
       INTEGER, DIMENSION(KMAX) :: KIOEXT,KIOINT
       NAMELIST /SDBPAR/ AEXT,AINT
       INTEGER :: IS, KX, KY, ICNTE, ICNTP, ICNT, ICNTK, ISECT, IST, IOK, ISCBT, ISCET

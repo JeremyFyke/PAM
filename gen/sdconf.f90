@@ -1,9 +1,11 @@
+!>\file 
+!>\brief Initialization of basic parameters for aerosol calculations.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE SDCONF(NUPAR, NUCOA, MYNODE)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     INITIALIZATION OF BASIC PARAMETERS FOR AEROSOL CALCULATIONS.
-!
 !     HISTORY:
 !     --------
 !     * OCT 31/2011 - K.VONSALZEN   REMOVE PETYPE/PITYPE, ADD TEST
@@ -23,11 +25,14 @@
       USE COADAT
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
-      INTEGER, INTENT(IN) :: NUPAR, NUCOA
+      INTEGER, INTENT(IN) :: NUCOA !< File unit number
+      INTEGER, INTENT(IN) :: NUPAR !< File unit number
 !
-      INTEGER MYNODE
+      INTEGER MYNODE !< Processor ID
+!
+!     INTERNAL WORK VARIABLES
 !
       INTEGER, ALLOCATABLE, DIMENSION(:) :: IOK,IOKI
       INTEGER, PARAMETER :: NTAB=4    ! NUMBER OF TABLES FOR PLA CONVERSIONS
@@ -39,7 +44,11 @@
       REAL(R4), PARAMETER :: TSTT1=1.
       REAL, PARAMETER :: TSTT=1.
       CHARACTER(LEN=1) :: CCHCK
-      INTEGER :: ICNT
+      INTEGER :: ICNT, IS, ISC, IK, IP, ISI, IST, ISM, ISX, IND, ISECT, ISMIN, ISMAX, IDPR, IDPRX, &
+                 KXP, KXOLD, KX, KXT, IR, I1, I2, I3, I4, IT, ITE, ITS, ITT, ITX, NT, &
+                 ISSST, ISO4ST, INO3ST, ICLST, IOCST, IBCST, IMDST, ISACST, ISCS, ISCE, ITRI, ITRIM
+      REAL :: ADIST, ADTMP, PSIT, FGRWT, RDRYB, RDRYE, AINCR, ADST, ADSTT, REST, RISFINT, APHIB, DPSTART, &
+              APHIE, DPHIC 
 !
       INTEGER, PARAMETER :: NUMTPE=2  ! NUMBER OF TEST PARTICLES
                                       ! FOR EXTERNALLY MIXED AEROSOL
@@ -95,6 +104,7 @@
       0.129685E-03,0.117875E-03,0.107302E-03,0.983040E-04,0.884061E-04, &
       0.821075E-04,0.729969E-04,0.681604E-04,0.610745E-04,0.569128E-04  &
       /
+
 !
 !-----------------------------------------------------------------------
 !     * MATHEMATICAL CONSTANTS.
@@ -2310,5 +2320,5 @@
 !     * SUMMARIZE AEROSOL PARAMETERS.
 !
       IF ( MYNODE.EQ.0 ) CALL SDSUM
-!
+
       END SUBROUTINE SDCONF

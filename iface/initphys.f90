@@ -1,29 +1,41 @@
+!>    \file
+!>    \brief Initialization of aerosol size disribution  
+!!
+!!    @author K. von Salzen
+!
+!-----------------------------------------------------------------------
       SUBROUTINE INITPHYS(XROW,SFRC,IAIND,NTRACP,ILG,IL1,IL2,ILEV, &
                           ILEVP1,MSGP1,MSGP2,NTRAC,IMODE,ITS)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     INITIALIZATION OF AEROSOL SIZE DISRIBUTION.
-!
 !     HISTORY:
 !     --------
 !     * FEB 11/2010 - K.VONSALZEN   NEW
-!
 !-----------------------------------------------------------------------
 !
       USE SDI
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      IMPLICIT NONE
 !
-!     * INPUT ARRAYS.
+!     * INPUT ARRAYS AND SCALARS
 !
-      INTEGER, INTENT(IN), DIMENSION(NTRACP) :: IAIND
+      INTEGER, INTENT(IN), DIMENSION(NTRACP) :: IAIND !< Aerosol tracer index array
+      INTEGER, INTENT(IN) :: ILG   !< Horizontal (lat/lon) grid cell index
+      INTEGER, INTENT(IN) :: IL1   !< Start index of first horizontal grid cell 
+      INTEGER, INTENT(IN) :: IL2   !< Index of last horizontal grid cell
+      INTEGER, INTENT(IN) :: ILEV  !< Number of vertical grid cells 
+      INTEGER, INTENT(IN) :: ILEVP1!< Number of vertical grid cells 
+      INTEGER, INTENT(IN) :: IMODE !< mode number to determine initial aerosol size distribution 
+      INTEGER, INTENT(IN) :: ITS   !< Number of time steps 
+      INTEGER, INTENT(IN) :: MSGP1 !< Currently unused parameter
+      INTEGER, INTENT(IN) :: MSGP2 !< Index of highest vertical grid cell 
+      INTEGER, INTENT(IN) :: NTRAC !< Number of tracers 
+      INTEGER, INTENT(IN) :: NTRACP !< Number of aerosol tracers 
 !
 !     * OUTPUT ARRAYS.
 !
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEVP1,NTRAC) :: XROW
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV,NTRAC) :: SFRC
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEVP1,NTRAC) :: XROW !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV,NTRAC) :: SFRC !< Clear/cloudy concentration difference
 !
 !     * LOCAL ARRAYS.
 !
@@ -38,7 +50,13 @@
                                              PIMAS
       REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: PIFRC
       INTEGER, ALLOCATABLE, DIMENSION(:) :: INDH,INDV
+!
+!     INTERNAL WORK VARIABLES
+!
       CHARACTER(LEN=2) :: CFNX,CFKX,CFIS
+      INTEGER :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER :: LEVA !< Number of grid points in the vertical direction
+      INTEGER :: IS, NP, KX, IST, N, NUOUT4, NS, NSAMPL,  NX, IMLIN, NS0, ILEVI, ISMOD
 !
 !     * CONTROL OF PLA METHOD. SWICH FOR RECALCULATION OF VARIANCE.
 !
@@ -81,7 +99,7 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * AEROSOL SIZE INFORMATION.
+!     Aerosol size information.
 !
       DO IS=1,ISAEXT
         PEDPHI0(:,:,IS)=PEDPHIS(IS)
@@ -93,8 +111,8 @@
       ENDDO
 !
 !-----------------------------------------------------------------------
-!     * INPUT OF PARAMETERS FOR INITIAL SIZE DISTRIBUTIONS
-!     * (FROM INPUT FILE 'INIT').
+!     Input of parameters for initial size distributions
+!     (from input file 'INIT').
 !
       CALL SDINIT(NSAMPL,ISMOD)
       NS0=1
@@ -116,8 +134,8 @@
         CALL XIT('INITPHYS',-3)
       ENDIF
 !
-!     * CHECK IF SUFFICIENT NUMBER OF DATA POINTS ARE AVAILABLE TO
-!     * INITALIZE CONCENTRATIONS IN MODEL.
+!     Check if sufficient number of data points are available to
+!     initalize concentrations in model.
 !
       ILEVI=NSAMPL-NS0+1
       IF ( IMODE == 0 ) THEN
@@ -129,13 +147,13 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * COPY INITIAL SIZE DISTRIBUTIONS INTO PLA ARRAYS. IT IS ASSUMED
-!     * THAT THE FIRST SIZE DISRTIBUTION (INDEX 1 IN INPUT FILE) IS
-!     * THE SIZE DISTRIBUTION AT CLOUD BASE, WHICH IS USED IF IMODE=1.
-!     * OTHERWISE, IMODE=0 MEANS THAT INDICES > 1 ARE USED TO SELECT
-!     * THE ATMOSPHERIC PROFILE, AND IMODE=2 MEANS THAT ALL INDICES
-!     * ARE USED TO INITIALIZE THE PROFILES. NS0 IS THE FIRST INDEX
-!     * TO BE SELECTED AND NSAMPL THE NUMBER OF POINTS IN THE FILE.
+!     Copy initial size distributions into PLA arrays. It is assumed
+!     that the first size disrtibution (index 1 in input file) is
+!     the size distribution at cloud base, which is used if IMODE=1.
+!     Otherwise, IMODE=0 means that indices > 1 are used to select
+!     the atmospheric profile, and IMODE=2 means that all indices
+!     are used to initialize the profiles. NS0 is the first index
+!     to be selected and NSAMPL the number of points in the file.
 !
       ALLOCATE(INDH(NS0:NSAMPL))
       ALLOCATE(INDV(NS0:NSAMPL))
@@ -174,22 +192,22 @@
       DEALLOCATE(INDH)
       DEALLOCATE(INDV)
 !
-!     * DRY PARTICLE DENSITIES FOR EXTERNALLY MIXED AEROSOL TYPES.
+!     Dry particle densities for externally mixed aerosol types.
 !
       DO IS=1,ISAEXT
         KX=SEXTF%ISAER(IS)%ITYP
         PEDDN(:,:,IS)=AEXTF%TP(KX)%DENS
       ENDDO
 !
-!     * DENSITY FOR INTERNALLY MIXED AEROSOL.
+!     Density for internally mixed aerosol.
 !
       IF ( ISAINT > 0 ) CALL SDDENS(PIDDN,PIFRC,ILGA,LEVA)
 !
-!     * CONVERT INPUT PLA PARAMETERS TO NUMBER AND MASS CONCENTRATIONS
-!     * FOR EXTERNALLY MIXED TYPES OF AEROSOLS. THIS ENSURES THAT THE
-!     * PLA VARIANCE PARAMETER IS CONSISTENT WITH THE SPECIFIED
-!     * VARIANCE. IN THE FOLLOWING, IT IS ASSUMED THAT THE INPUT IS
-!     * FOR DRY AIR MASS MIXING RATIOS.
+!     Convert input PLA parameters to number and mass concentrations
+!     for externally mixed types of aerosols. This ensures that the
+!     PLA variance parameter is consistent with the specified
+!     variance. In the following, it is assumed that the input is
+!     for dry air mass mixing ratios.
 !
       IF ( ISMOD == 1 ) THEN
         IF ( ISAEXT > 0 ) &
@@ -201,8 +219,8 @@
       ENDIF
       IF ( KRSPSI .OR. ISMOD==2 ) THEN
 !
-!       * CHECK AEROSOL NUMBER AND MASS CONCENTRATIONS AND CORRECT,
-!       * IF NECESSARY.
+!       Check aerosol number and mass concentrations and correct,
+!       if necessary.
 !
         IF ( ISAEXT > 0 ) THEN
           CALL CORNMI(RESMT,RESNT,CORMT,CORNT,PENUM,PEMAS,PEDDN, &
@@ -215,7 +233,7 @@
                       ISAINT)
         ENDIF
 !
-!       * RETRIEVE BASIC PLA PARAMETERS.
+!       Retrieve basic PLA parameters.
 !
         IF ( ISAEXT > 0 ) &
              CALL NM2PLA(PEN0,PEPHI0,PEPSI,RESNT,RESMT,PENUM,PEMAS, &
@@ -227,7 +245,7 @@
                          ILGA,LEVA,ISAINT,KPINT)
       ENDIF
 !
-!     * SET CONCENTRATIONS TO ZERO FOR UNDEFINED VALUES.
+!     Set concentrations to zero for undefined values.
 !
       IF ( ISAEXT > 0 ) THEN
         WHERE ( PEN0(:,:,:) <= YSMALL )
@@ -242,7 +260,7 @@
         ENDWHERE
       ENDIF
 !
-!     * WRITE MASS AND NUMBER SIZE DISTRIBUTIONS FOR ALL MODES.
+!     Write mass and number size distributions for all modes.
 !
       NUOUT4=33
       OPEN(NUOUT4,FILE='OUT4X')
@@ -327,7 +345,7 @@
       CLOSE(NUOUT4)
 !
 !-----------------------------------------------------------------------
-!     * COPY RESULTS INTO TRACER FIELDS.
+!     Copy results into tracer fields.
 !
       IF ( ISAEXT > 0 ) THEN
         TRAC(:,:,INSEX:INFEX)=PENUM
@@ -345,7 +363,7 @@
       ENDDO
       TRRAT=YNA
 !
-!     * PASS INFORMATION TO ATMOSPHERIC MODEL.
+!     Pass information to atmospheric model.
 !
       DO NS=1,NTRACS
         N=IAIND(NS)

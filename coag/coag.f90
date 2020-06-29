@@ -1,10 +1,12 @@
+!>\file 
+!>\brief Brownian Coagulation
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE COAG(PIDNDT,PIDMDT,PIDFDT,PINUM,PIMAS,PIFRC,PIN0, &
                       PIPHI0,PIPSI,PIDDN,PIWETRC,TA,PA,DT,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     BROWNIAN COAGULATION.
-!
 !     HISTORY:
 !     --------
 !     * DEC  6/2017 - K.VONSALZEN   IMPROVED SCALING OF LINEARIZED
@@ -18,20 +20,29 @@
       USE COADAT
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PIDNDT,PIDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: &
-                                                   PIDFDT
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PIN0,PIPHI0,PIPSI, &
-                                                   PIDDN,PIWETRC, &
-                                                   PINUM,PIMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: &
-                                                   PIFRC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) ::    TA,PA
-      REAL, INTENT(IN) :: DT
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT !< Particle number coagulation tendency \f$[kg/kg/sec]\f$, internal mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDMDT !< Particle mass coagulation tendency \f$[kg/kg/sec]\f$, internal mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT !< Aerosol species mass fraction tendency \f$[1/sec]\f$, internal mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed
+                                                             !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed
+                                                             !< aerosol \f$[1/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIWETRC !< Total/wet paricle radius \f$[m]\f$, int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDDN !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol species mass fraction
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) ::    TA !< Air temperature \f$[K]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) ::    PA !< Air pressure \f$[Pa]\f$
+      REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$ 
+!
+!     INTERNAL WORK VARIABLES
+!
       INTEGER, PARAMETER :: ISS=1
       INTEGER, PARAMETER ::    IMOM3=1.
       INTEGER, PARAMETER ::    IMOM6=2.
@@ -63,6 +74,7 @@
       INTEGER, DIMENSION(ILGA,LEVA) :: IDT,IDP
       INTEGER, DIMENSION(ILGA,LEVA,ISFINT) :: IDR
       REAL(R8) :: AT1,AT2,AT3
+      INTEGER :: I, IK, IL, IR1, IR2, IS, ISC, IST, IT, ITT, ITS, ITRI, ITRIM, K, L
 !
       REAL, PARAMETER :: TUNE=1.
       INTEGER, PARAMETER :: IMETH=2

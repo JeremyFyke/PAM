@@ -1,15 +1,38 @@
+!>    \file 
+!>    \brief Aerosol concentration
+!!
+!!    @authors K. von Salzen 
+!
+!-----------------------------------------------------------------------
       SUBROUTINE TRCONC (COACNC,CBCCNC,CASCNC,CMDCNC,CSSCNC,XROW,RHOA, &
                          IAIND,NTRAC,NTRACP,IL1,IL2,ILG,ILEV,ILEVP1,MSG)
+!-----------------------------------------------------------------------
 
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      IMPLICIT NONE
 !
-      INTEGER, INTENT(IN), DIMENSION(NTRACP) :: IAIND
-      REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: RHOA
-      REAL, INTENT(IN), DIMENSION(ILG,ILEVP1,NTRAC) :: XROW
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: COACNC,CBCCNC,CASCNC, &
-                                                CMDCNC,CSSCNC
+      INTEGER, INTENT(IN), DIMENSION(NTRACP) :: IAIND !< Aerosol tracer index array
+      REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: RHOA !< Air density \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILG,ILEVP1,NTRAC) :: XROW !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: COACNC !< Mass concentration of organic aerosol in air \f$[kg/m^3]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CBCCNC !< Mass concentration of black carbon in air \f$[kg/m^3]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CASCNC !< Mass concentration of ammonium sulphate in air \f$[kg/m^3]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CMDCNC !< Mass concentration of mineral dust in air \f$[kg/m^3]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CSSCNC !< Mass concentration of sea salt in air \f$[kg/m^3]\f$
+      INTEGER, INTENT(IN) :: IL1 !< Start index of first horizontal grid cell
+      INTEGER, INTENT(IN) :: IL2 !< Index of last horizontal grid cell  
+      INTEGER, INTENT(IN) :: ILG !< Horizontal (lat/lon) grid cell index
+      INTEGER, INTENT(IN) :: ILEV !< Number of vertical grid cells
+      INTEGER, INTENT(IN) :: ILEVP1 !< Number of vertical grid cells
+      INTEGER, INTENT(IN) :: MSG !< Array dimension for PLA aerosol calculations 
+      INTEGER, INTENT(IN) :: NTRAC !< Number of tracers
+      INTEGER, INTENT(IN) :: NTRACP !< Number of aerosol tracers
+!
+!     INTERNAL WORK VARIABLES
+!
+      INTEGER :: IS, IL, L, IST, KX, IOFF, ISX, IMLEX, IMLIN
+
 !
 !     * INITIALIZATION.
 !
@@ -20,7 +43,7 @@
       CMDCNC=0.
       CSSCNC=0.
 !
-!     * ORGANIC CARBON CONCENTRATION.
+!     Organic carbon concentration.
 !
       IF ( ISEXTOC > 0 ) THEN
         DO ISX=1,ISEXTOC
@@ -50,7 +73,7 @@
         ENDDO
       ENDIF
 !
-!     * BLACK CARBON CONCENTRATION.
+!     Black carbon concentration.
 !
       IF ( ISEXTBC > 0 ) THEN
         DO ISX=1,ISEXTBC
@@ -80,7 +103,7 @@
         ENDDO
       ENDIF
 !
-!     * SULPHATE CONCENTRATION.
+!     Sulphate concentration.
 !
       IF ( ISEXTSO4 > 0 ) THEN
         DO ISX=1,ISEXTSO4
@@ -110,7 +133,7 @@
         ENDDO
       ENDIF
 !
-!     * MINERAL DUST CONCENTRATION.
+!     Mineral dust concentration.
 !
       IF ( ISEXTMD > 0 ) THEN
         DO ISX=1,ISEXTMD
@@ -140,7 +163,7 @@
         ENDDO
       ENDIF
 !
-!     * SEA SALT CONCENTRATION.
+!     Sea salt concentration.
 !
       IF ( ISEXTSS > 0 ) THEN
         DO ISX=1,ISEXTSS
@@ -170,7 +193,7 @@
         ENDDO
       ENDIF
 !
-!     * CONVERT UNITS FROM MASS MIXING RATIOS TO CONCENTRATIONS.
+!     Convert units from mass mixing ratios to concentrations.
 !
       COACNC=COACNC*RHOA
       CBCCNC=CBCCNC*RHOA

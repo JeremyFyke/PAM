@@ -1,17 +1,19 @@
+!>\file 
+!>\brief Basic temporary work parameters for CCN calculations, relevant
+!>       to tabulated growth data.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       MODULE CNPARMT
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     BASIC TEMPORARY WORK PARAMETERS FOR CCN CALCULATIONS, RELEVANT
-!     TO TABULATED GROWTH DATA.
-!
 !     HISTORY:
 !     --------
 !     * AUG 10/2006 - K.VONSALZEN   NEW.
 !
 !-----------------------------------------------------------------------
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       TYPE REGO
         INTEGER :: IBT,IRT

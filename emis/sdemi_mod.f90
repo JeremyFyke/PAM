@@ -1,16 +1,18 @@
+!>    \file
+!>
+!>    \brief Parameters for primary aerosol emissions.
+!>
+!>    \author K. von Salzen
+!      
+!-----------------------------------------------------------------------
       MODULE SDEMI
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     PARAMETERS FOR PRIMARY AEROSOL EMISSIONS.
-!
 !     HISTORY:
 !     --------
 !     * MAR  9/2009 - K.VONSALZEN   NEW.
-!
 !-----------------------------------------------------------------------
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
 !     * EMISSION PARAMETER ARRAYS.
 !

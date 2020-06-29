@@ -1,17 +1,25 @@
+!>\file 
+!>\brief Contains routines for integration and for calculating the error function
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       MODULE SDCODE
 !-----------------------------------------------------------------------
 !
       CONTAINS
+!!    @{
+!>    Calculates the integral of
+!>              R0**RMOM*EXP(-PSI*(PHI-PHI0)**2)*EXP(RMOM*PHI)
+!>    over the size range DPHI0 with the lower limit at PHIS0. 
+!>    this is the 3-dimensional equivalent to function
+!>    SDINTB.
+!!
+!!    @author K. von Salzen
+!
+!-----------------------------------------------------------------------
       FUNCTION SDINT (PHI0,PSI,RMOM,PHIS0,DPHI0,ILGA,LEVA,ISEC)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CALCULATES THE INTEGRAL OF
-!               R0**RMOM*EXP(-PSI*(PHI-PHI0)**2)*EXP(RMOM*PHI)
-!     OVER THE SIZE RANGE DPHI0 WITH THE LOWER LIMIT AT PHIS0.
-!     THIS IS THE 3-DIMENSIONAL EQUIVALENT TO FUNCTION
-!     SDINTB.
-!
 !     HISTORY:
 !     --------
 !     * APR 07/2006 - K.VONSALZEN   COMPLETELY REVISED FOR USE WITH
@@ -24,12 +32,19 @@
       USE SDPARM
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
       REAL(R8), DIMENSION(ILGA,LEVA,ISEC) :: SDINT
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0,PSI,DPHI0,PHIS0
-      REAL, INTENT(IN) :: RMOM
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PSI !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DPHI0 !< Section width
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
+      REAL, INTENT(IN) :: RMOM !< Moment
+!
+      INTEGER :: IS, IL, L
       REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: SDARG1,SDARG2,SDARG3,DPHI
       REAL(R8) :: R0P,TRM1,TRM2,SQRTPSI,ARG1,ARG2,AERF1,AERF2
 !
@@ -105,16 +120,19 @@
       DEALLOCATE(DPHI)
 !
       END FUNCTION SDINT
+!!    @}
+!!    @{
+!>     Calculates the integral of
+!>              EXP(-PSI*(PHI-PHI0)**2)
+!>     Over the size range DPHI0 with the lower limit at PHIS0.
+!>     this is the 3-dimensional equivalent to function
+!>     SDINTB0.
+!!
+!!    @author K. von Salzen
+!
+!-----------------------------------------------------------------------
       FUNCTION SDINT0 (PHI0,PSI,PHIS0,DPHI0,ILGA,LEVA,ISEC)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CALCULATES THE INTEGRAL OF
-!               EXP(-PSI*(PHI-PHI0)**2)
-!     OVER THE SIZE RANGE DPHI0 WITH THE LOWER LIMIT AT PHIS0.
-!     THIS IS THE 3-DIMENSIONAL EQUIVALENT TO FUNCTION
-!     SDINTB0.
-!
 !     HISTORY:
 !     --------
 !     * APR 07/2006 - K.VONSALZEN   COMPLETELY REVISED FOR USE WITH
@@ -127,12 +145,18 @@
       USE SDPARM
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
       REAL(R8), DIMENSION(ILGA,LEVA,ISEC) :: SDINT0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0,PSI,DPHI0, &
-                                                     PHIS0
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PSI !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DPHI0 !< Section width
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
+!      
+      INTEGER :: IS, IL, L
       REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: DPHI
       REAL(R8) :: SQRTPSI,ARG1,ARG2,AERF1,AERF2
 !
@@ -184,16 +208,19 @@
       DEALLOCATE(DPHI)
 !
       END FUNCTION SDINT0
+!!    @}
+!!    @{
+!>    Calculates the integral of
+!>               R0**RMOM*EXP(-PSI*(PHI-PHI0)**2)*EXP(RMOM*PHI)
+!>    Over the size range DPHI0 with the lower limit at PHIS0.
+!>    This is the zero-dimensional equivalent to function
+!>    SDINT.
+!!
+!!    @author K. von Salzen
+!
+!-----------------------------------------------------------------------
       FUNCTION SDINTB (PHI0,PSI,RMOM,PHIS0,DPHI0)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CALCULATES THE INTEGRAL OF
-!               R0**RMOM*EXP(-PSI*(PHI-PHI0)**2)*EXP(RMOM*PHI)
-!     OVER THE SIZE RANGE DPHI0 WITH THE LOWER LIMIT AT PHIS0.
-!     THIS IS THE ZERO-DIMENSIONAL EQUIVALENT TO FUNCTION
-!     SDINT.
-!
 !     HISTORY:
 !     --------
 !     * APR 07/2006 - K.VONSALZEN   SLIGHTLY REVISED FOR USE WITH
@@ -206,10 +233,15 @@
       USE SDPARM
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       REAL(R8) :: SDINTB
-      REAL, INTENT(IN) :: PHI0,PSI,RMOM,PHIS0,DPHI0
+      REAL, INTENT(IN) :: PHI0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
+      REAL, INTENT(IN) :: PSI !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
+      REAL, INTENT(IN) :: DPHI0 !< Section width
+      REAL, INTENT(IN) :: PHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
+      REAL, INTENT(IN) :: RMOM !< Moment
+!      
       REAL(R8) :: SDARG1,SDARG2,DPHI,R0P,TRM1,TRM2,SQRTPSI,ARG1, &
                   ARG2,AERF1,AERF2
 !
@@ -256,15 +288,19 @@
       ENDIF
 !
       END FUNCTION SDINTB
+!!    @}
+!!    @{
+!>    Calculates the integral of
+!>               EXP(-PSI*(PHI-PHI0)**2)
+!>    Over the size range DPHI0 with the lower limit at PHIS0.
+!>    This is the zero-dimensional equivalent to function
+!>    SDINT0.
+!!
+!!    @author K. von Salzen
+!
+!-----------------------------------------------------------------------
       FUNCTION SDINTB0 (PHI0,PSI,PHIS0,DPHI0)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CALCULATES THE INTEGRAL OF
-!               EXP(-PSI*(PHI-PHI0)**2)
-!     OVER THE SIZE RANGE DPHI0 WITH THE LOWER LIMIT AT PHIS0.
-!     THIS IS THE ZERO-DIMENSIONAL EQUIVALENT TO FUNCTION SDINT0.
-!
 !     HISTORY:
 !     --------
 !     * APR 07/2006 - K.VONSALZEN   SLIGHTLY REVISED FOR USE WITH
@@ -277,10 +313,14 @@
       USE SDPARM
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
+      REAL, INTENT(IN) :: PHI0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
+      REAL, INTENT(IN) :: PSI !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
+      REAL, INTENT(IN) :: DPHI0 !< Section width
+      REAL, INTENT(IN) :: PHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
+!      
       REAL(R8) :: SDINTB0
-      REAL, INTENT(IN) :: PHI0,PSI,PHIS0,DPHI0
       REAL(R8) :: DPHI
       REAL(R8) :: SQRTPSI,ARG1,ARG2,AERF1,AERF2
 !
@@ -311,13 +351,16 @@
       ENDIF
 !
       END FUNCTION SDINTB0
+!!    @}
+!!    @{
+!>    Calculates the integral of
+!>               VOL**IMOM*(FIL1+FIL2*VOL)
+!!
+!!    @author K. von Salzen
+!
+!-----------------------------------------------------------------------
       FUNCTION SDINTL (FIL1,FIL2,IMOM,VOLL,VOLR,ILGA,LEVA,ISEC)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CALCULATES THE INTEGRAL OF
-!               VOL**IMOM*(FIL1+FIL2*VOL)
-!
 !     HISTORY:
 !     --------
 !     * JUN 29/2009 - K.VONSALZEN   REVISED FOR LATEST PLA CODE.
@@ -327,14 +370,20 @@
 !
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
+      REAL, INTENT(IN) :: IMOM !< Moment
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: FIL1 !< Particle size at lower boundary of section
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: FIL2 !< Particle size at lower boundary of section
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: VOLL !< Volume
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: VOLR !< Volume
       REAL(R8), DIMENSION(ILGA,LEVA,ISEC) :: SDINTL
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
-      INTEGER, INTENT(IN) :: IMOM
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: FIL1,FIL2
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: VOLL,VOLR
+!
       REAL(R8) :: AREX,AREXP
+      INTEGER :: IREX, IREXP
 !
 !-----------------------------------------------------------------------
 !
@@ -346,13 +395,16 @@
             +(1._R8/AREXP)*FIL2*(VOLR**IREXP-VOLL**IREXP)
 !
       END FUNCTION SDINTL
+!!    @}
+!!    @{
+!>    Calculates the integral of
+!>               FIL1+FIL2*VOL
+!!
+!!    @author K. von Salzen
+!
+!-----------------------------------------------------------------------
       FUNCTION SDINTL0 (FIL1,FIL2,VOLL,VOLR,ILGA,LEVA,ISEC)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CALCULATES THE INTEGRAL OF
-!               FIL1+FIL2*VOL
-!
 !     HISTORY:
 !     --------
 !     * JUN 29/2009 - K.VONSALZEN   REVISED FOR LATEST PLA CODE.
@@ -362,12 +414,16 @@
 !
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: FIL1 !< Particle size at lower boundary of section
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: FIL2 !< Particle size at lower boundary of section
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: VOLL !< Volume
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: VOLR !< Volume
       REAL(R8), DIMENSION(ILGA,LEVA,ISEC) :: SDINTL0
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: FIL1,FIL2
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: VOLL,VOLR
 !
 !-----------------------------------------------------------------------
 !
@@ -375,15 +431,18 @@
           +.5_R8*FIL2*(VOLR**2-VOLL**2)
 !
       END FUNCTION SDINTL0
+!!    @}
+!!    @{
+!>     IMAGINARY ERROR FUNCTION.
+!>     NOTE THAT THE USE OF THIS FUNCTION MAY LEAD TO NON-
+!>     VECTORIZATION OF LOOPS. IT IS RECOMMENDED TO USE STANDARD
+!>     CODE AVAILABLE IN MATHEMATICAL LIBRARIES INSTEAD.
+!!
+!!    @author K. von Salzen
+!
+!-----------------------------------------------------------------------
       FUNCTION ERFI(AIN)
 !-----------------------------------------------------------------------
-!
-!     * IMAGINARY ERROR FUNCTION.
-!     * NOTE THAT THE USE OF THIS FUNCTION MAY LEAD TO NON-
-!     * VECTORIZATION OF LOOPS. IT IS RECOMMENDED TO USE STANDARD
-!     * CODE AVAILABLE IN MATHEMATICAL LIBRARIES INSTEAD.
-!
-!====================================================================
 !     created with maple using
 !     > Digits := 20:
 !     > fortran(convert(series(-I*erf(I*x)/(exp(x2)/(x*sqrt(3.14)))-erf(x),x=y,5),polynom)) ;
@@ -402,7 +461,10 @@
 !====================================================================
 
       USE FPDEF
-      PARAMETER ( IPNTS=151 )
+
+      IMPLICIT NONE
+
+      INTEGER, PARAMETER :: IPNTS=151
       REAL(R8) :: ERFI0(IPNTS),EXP20(IPNTS),ERF0(IPNTS)
 !
       DATA ERFI0 /0., &
@@ -645,6 +707,9 @@
                   AP1,AP2,AP3,AP4,AP5,DI1,DI2,DI3,DI4,T0,T1,T2,T3,T4, &
                   AINCR
 !
+      INTEGER :: ITMP, INDEX
+      REAL :: AREF, DIFF 
+!
 !====================================================================
       AINCR=0.05
       ASQTPI=                                                          &!PROC-DEPEND
@@ -725,7 +790,13 @@
 !
       RETURN
       END FUNCTION ERFI
+!!    @}
+!!    @{
+!>    Approximation of the Error Function
+!!
+!!    @author K. von Salzen
 !
+!-----------------------------------------------------------------------
       FUNCTION AERF(x)
 !
 ! * ====================================================
@@ -849,5 +920,5 @@
           AERF = -f
       end if
       END FUNCTION AERF
-!
+!!    @}
       END MODULE SDCODE

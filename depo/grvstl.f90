@@ -1,16 +1,15 @@
+!>    \file 
+!>    \brief Gravitational settling of aerosol particles.
+!!
+!!    @author K. von Salzen
+!
+!-----------------------------------------------------------------------
       SUBROUTINE GRVSTL(PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PENUM,PEMAS, &
                         PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PEDDN, &
                         PEWETRC,PIFRC,PINUM,PIMAS,PIN0,PIPHI0, &
                         PIPSI,PIPHIS0,PIDPHI0,PIDDN,PIWETRC, &
                         T,P,DP,RHOA,GRAV,DT,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     GRAVITATIONAL SETTLING OF AEROSOL PARTICLES. IT IS NECESSARY
-!     TO PROVIDE CONSISTENT REPRESENTATIONS OF THE AEROSOL SIZE
-!     DISTRIBUTIONS IN TERMS OF NUMBER AND MASS CONCENTRATIONS,
-!     PLA PARAMETERS, AND DRY PARTICLE DENSITY AS INPUT TO THIS SUBROUTINE.
-!
 !     HISTORY:
 !     --------
 !     * FEB 19/2010 - K.VONSALZEN   CORRECT PIFRCS
@@ -72,22 +71,48 @@
 !
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT,PEDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT,PIDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                         PEN0,PEPHI0,PEPSI,PEWETRC, &
-                                         PEDDN,PEPHIS0,PEDPHI0,PENUM, &
-                                         PEMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                         PIN0,PIPHI0,PIPSI,PIWETRC, &
-                                         PIDDN,PIPHIS0,PIDPHI0,PINUM, &
-                                         PIMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: T,RHOA,DP,P
-      INTEGER, INTENT(IN) :: ILGA,LEVA
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT !< Number tendency \f$[kg/kg/sec]\f$, external mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDMDT !< Mass tendency \f$[kg/kg/sec]\f$, external mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT !< Number tendency \f$[kg/kg/sec]\f$, internal mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDMDT !< Mass tendency \f$[kg/kg/sec]\f$, internal mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT !< Aerosol species mass fraction tendency \f$[1/sec]\f$, internal mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
+                                                               !<the size sections for externally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Dry particle radius in the centres of the size
+                                                               !< sections for externally mixed aerosol \f$[m]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEWETRC !< Total/wet paricle radius \f$[m]\f$, ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDDN !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
+                                                               !< the size sections for internally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Dry particle radius in the centres of the size
+                                                               !< sections for internally mixed aerosol \f$[m]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed
+                                                             !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed
+                                                             !< aerosol \f$[1/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIWETRC !< Total/wet paricle radius \f$[m\f$, int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PIDDN !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol species mass fraction
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: T !< Air temperature \f$[K]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA !< Air density \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DP !< Depth of grid cells \f$[Pa]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: P !< Air pressure \f$[Pa]\f$
+      REAL, INTENT(IN) :: GRAV !< Gravtiational accelaration \f$[m/s^2]\f$
+      REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$
+!
+!     INTERNAL WORK VARIABLES
 !
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PEFN,PEFM,PEGSVDN, &
                                          PEGSVDM
@@ -99,6 +124,7 @@
       REAL, ALLOCATABLE, DIMENSION(:,:) :: PISFN,PISFM
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PISFMS,PIMASST
       REAL, DIMENSION(ILGA,LEVA) :: AMU,AMFP,TERM1,VCFL
+      INTEGER :: IS, IT, L 
       LOGICAL, PARAMETER :: KSRMV=.TRUE.             ! SURFACE REMOVAL
 !
 !-----------------------------------------------------------------------
@@ -274,3 +300,8 @@
       ENDIF
 !
       END SUBROUTINE GRVSTL
+!> \file
+!! \subsection ssec_details Details 
+!! It is necessary to provide consistent representations of the aerosol size
+!! distributions in terms of number and mass concentrations, 
+!! PLA parameters, and dry particle density as input to this subroutine. 

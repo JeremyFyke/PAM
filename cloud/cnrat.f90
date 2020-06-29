@@ -1,10 +1,12 @@
+!>\file 
+!>\brief Selection of appropriate look-up-table for given koehler terms
+!>       for droplet growth calculations.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE CNRAT(RATP0,IRDS,AK,BK,ILGA,LEVA,ISEC)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     SELECTION OF APPROPRIATE LOOK-UP-TABLE FOR GIVEN KOEHLER TERMS
-!     FOR DROPLET GROWTH CALCULATIONS.
-!
 !     HISTORY:
 !     --------
 !     * AUG 11/2006 - K.VONSALZEN   NEW.
@@ -13,7 +15,7 @@
 !
       USE CNPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       LOGICAL, PARAMETER :: KIO=.FALSE.
 !      LOGICAL, PARAMETER :: KIO=.TRUE.
@@ -24,7 +26,11 @@
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: BK
       INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: IRDS
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: RATP0
+!
+!     INTERNAL WORK VARIABLES
+!
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: RAT0,RDIFF,RDIFFT
+      INTEGER :: IL, IS, L, IRAT
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE WORK ARRAYS.
@@ -76,7 +82,7 @@
         DO L=1,LEVA
         DO IL=1,ILGA
           WRITE(IOF, &
-            '(A30,I3,1X,I3,1X,I3,I3,E10.4,1X,E10.4,1X,E10.4,1X,E10.4)') &
+            '(A30,I3,1X,I3,1X,I3,I3,E11.4,1X,E11.4,1X,E11.4,1X,E11.4)') &
                  'IL,L,IS,IRDS,RAT0,RATP0,AK,BK=',IL,L,IS, &
                  IRDS(IL,L,IS),RAT0(IL,L,IS),RATP0(IL,L,IS), &
                  AK(IL,L),BK(IL,L,IS)

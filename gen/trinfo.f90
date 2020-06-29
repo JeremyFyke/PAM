@@ -1,9 +1,11 @@
+!>\file 
+!>\brief Dummy routine replacing tracer information for atmospheric model.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------\
       SUBROUTINE TRINFO(NTRACP,IAINDT,ITRWET,NTRAC,MYNODE)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     DUMMY ROUTINE REPLACING TRACER INFORMATION FOR ATMOSPHERIC MODEL.
-!
 !     HISTORY:
 !     --------
 !     * FEB 11/2010 - K.VONSALZEN   NEW
@@ -12,7 +14,9 @@
 !
       IMPLICIT NONE
 
-      INTEGER, INTENT(IN) :: NTRACP, NTRAC, MYNODE
+      INTEGER, INTENT(IN) :: NTRACP !< Number of aerosol tracers
+      INTEGER, INTENT(IN) :: NTRAC !< Number of tracers
+      INTEGER, INTENT(IN) :: MYNODE !< Processor ID
 !
 !     * MAXIMUM NUMBER OF AEROSOL TRACERS. MAXAERO SHOULD BE
 !     * EQUAL TO THE NUMBER OF AEROSOL TRACERS THAT ARE SPECIFIED
@@ -26,7 +30,8 @@
 !
       CHARACTER(LEN=4) :: CHTMP
       CHARACTER(LEN=4), DIMENSION(NTRAC) :: CHMNAM
-      INTEGER, DIMENSION(NTRAC), INTENT(OUT) :: IAINDT, ITRWET
+      INTEGER, DIMENSION(NTRAC), INTENT(OUT) :: IAINDT !< Aerosol tracer index array
+      INTEGER, DIMENSION(NTRAC), INTENT(OUT) :: ITRWET !< Flags to enable wet deposition 
       INTEGER :: I, NTRACPL
 
 ! COMMON BLOCK HOLDING TRACER INDICES.

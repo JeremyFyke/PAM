@@ -1,11 +1,13 @@
+!>\file 
+!>\brief Extraction of interpolation parameters from tabulated growth data.
+!>       This will provide the tabulated data in the necessary format for
+!>       subsequent calculations.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE CNINTP (IBTT,IBTM,IRD,YNDEF)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     EXTRACTION OF INTERPOLATION PARAMETERS FROM TABULATED GROWTH DATA.
-!     THIS WILL PROVIDE THE TABULATED IN THE NECESSARY FORMAT FOR
-!     SUBSEQUENT CALCULATIONS.
-!
 !     HISTORY:
 !     --------
 !     * AUG 11/2006 - K.VONSALZEN   NEW.
@@ -15,9 +17,17 @@
       USE CNPARM
       USE CNPARMT
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       INTEGER, DIMENSION(IREG) :: IBTT,IBTM
+      INTEGER :: IRD
+      REAL :: YNDEF
+!
+!     INTERNAL WORK VARIABLES
+!
+      INTEGER :: IR1, IR2, IR, IRAT, IB, IBE, IBS, IBM, IN, INS, ID, IR1T, IR2T, IRG, &
+                 IMINA, IMINB, IRX2M, IDBT, IDRT, IDPDT, IPNLT, IRX1, IRX2 
+      REAL :: XPDIFFT, XPDIFF, XMAX
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE WORK ARRAYS.

@@ -1,9 +1,11 @@
+!>\file
+!>\brief Various terms in coagulation equation for aerosol number.
+!!
+!! @author K. von Salzen
+!
+!-----------------------------------------------------------------------
       SUBROUTINE COAGN(DNDTS,KERN,FMOM0,FMOM3,FMOM0I,FMOM0D,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     VARIOUS TERMS IN COAGULATION EQUATION FOR AEROSOL NUMBER.
-!
 !     HISTORY:
 !     --------
 !     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED.
@@ -13,14 +15,23 @@
       USE SDPARM
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISFINT,ISAINT) :: DNDTS
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFINT) :: FMOM0,FMOM3
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRIM) :: &
-                                                        FMOM0I,FMOM0D
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRI) ::  KERN
-      REAL(R8), DIMENSION(ILGA,LEVA) ::                 DNDTT
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISFINT,ISAINT) :: DNDTS !< Number tendency
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFINT) :: FMOM0 !< Moment of size distribution
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFINT) :: FMOM3 !< Moment of size distribution
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRIM) :: FMOM0I !< Coefficient for linear volume interpolation of 
+                                                                   !< partial moments between adjacent section boundaries
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRIM) :: FMOM0D !< Coefficient for linear volume interpolation of
+                                                                   !< partial moments between adjacent section boundaries
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRI) ::  KERN !< Coagulation coefficient (kernel)
+!
+!     INTERNAL WORK VARIABLES
+!
+      REAL(R8), DIMENSION(ILGA,LEVA) ::                 DNDTT 
+      INTEGER :: IS, IK, IRX, ITS, ITSM, IR1, IR2
 !
 !-----------------------------------------------------------------------
 !

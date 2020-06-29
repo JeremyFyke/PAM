@@ -1,3 +1,9 @@
+!>\file 
+!>\brief Diagnostic aerosol parameters internal to PAM.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE PAMDI(CNT,CN20,CN50,CN100,CN200,CNTW,CN20W,CN50W, &
                        CN100W,CN200W,CC02,CC04,CC08,CC16,ACAS,ACOA, &
                        ACBC,ACSS,ACMD,SUPS,CCN,CCNE,RCRI,VCCN,VCNE, &
@@ -9,10 +15,6 @@
                        CIMOLW,CIKAPPA,CIEPSM,CIWETRB,TA,RHOA,SZCLF, &
                        SZMLWC,SVF,VITRM,ZCTHR,SVREF,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     DIAGNOSTIC AEROSOL PARAMETERS INTERNAL TO PAM.
-!
 !     HISTORY:
 !     --------
 !     * JUL 3/2015 - K.VONSALZEN   NEW.
@@ -22,8 +24,10 @@
       USE SDPARM
       USE SCPARM
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      IMPLICIT NONE
 !
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
       REAL, INTENT(OUT), DIMENSION(ILGA) ::        VCCN,VCNE
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA)   :: CNT,CN20,CN50,CN100, &
                                                    CN200,CNTW,CN20W, &
@@ -63,6 +67,8 @@
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CERC,CESC,PEWETRC
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CIRC,CISC,PIWETRC
       REAL, ALLOCATABLE, DIMENSION(:,:)   :: EMCDNC
+      INTEGER :: IS, KX, KXM, NC, L, IL
+      REAL :: RMAX, ZCTHR, SVREF
 !
       INTEGER, PARAMETER :: NCT=5       ! NUMBER OF DIAGNOSED CN CATEGORIES
       REAL, DIMENSION(NCT) :: RADC0     ! DROPLET RADIUS THRESHOLD

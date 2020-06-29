@@ -1,13 +1,15 @@
+!>\file 
+!>\brief Check and correct number and mass in each section of the size
+!>       disributions in order to avoid invalid inputs to microphysics
+!>       and/or chemistry calculations. This subroutine should be used
+!>       for externally mixed aerosol species.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE CORNME (RESM,RESN,CORM,CORN,BNUM,BMASS,DRYDN, &
                          ISMIN,ISMAX,PHISS,DPHIS,ILGA,LEVA,ISEC)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CHECK AND CORRECT NUMBER AND MASS IN EACH SECTION OF THE SIZE
-!     DISRIBUTIONS IN ORDER TO AVOID INVALID INPUTS TO MICROPHYSICS
-!     AND/OR CHEMISTRY CALCULATIONS. THIS SUBROUTINE SHOULD BE USED
-!     FOR EXTERNALLY MIXED AEROSOL SPECIES.
-!
 !     HISTORY:
 !     --------
 !     * MAR 08/2007 - K.VONSALZEN   SPLIT CODE FOR EXT. AND INT.
@@ -21,16 +23,30 @@
 !
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RESM,RESN,CORM,CORN
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEC) :: BNUM,BMASS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DRYDN
-      REAL, INTENT(IN), DIMENSION(ISEC) :: PHISS,DPHIS
-      INTEGER, INTENT(IN), DIMENSION(ISEC) :: ISMIN,ISMAX
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RESM !<Mass residuum from numerical truncation in growth calculations
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RESN !< Number residuum from numerical truncation in growth calculations
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CORM !< Corrected mass 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CORN !< Corrected number
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEC) :: BNUM !< Aerosol number concentration \f$[1/kg]\f$
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEC) :: BMASS !< Aerosol number concentration \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DRYDN !< Density of dry aerosol particle \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ISEC) :: PHISS !< Dry particle size \f$(ln(Rp/R0))\f$ at the boundaries of the size sections
+      REAL, INTENT(IN), DIMENSION(ISEC) :: DPHIS !< Section width
+      INTEGER, INTENT(IN), DIMENSION(ISEC) :: ISMAX !< Maximum number of sections 
+      INTEGER, INTENT(IN), DIMENSION(ISEC) :: ISMIN !< Minimum number of sections
+
+!
+!     INTERNAL WORK VARIABLES
+!
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: ANUM,AMASS,PHIHAT,ARG,TERM
       REAL, PARAMETER :: YSCAL=1.E+09
+      INTEGER :: IL, IS, ISO, IBOFF, L
+      REAL :: ONETHIRD, R0P, ACNST, RAT0
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE WORK ARRAYS.

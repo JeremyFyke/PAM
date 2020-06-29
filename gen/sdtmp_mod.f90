@@ -1,16 +1,18 @@
+!>\file 
+!>\brief Temporary arrays for input of tabulated growth data.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       MODULE SDTMP
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     TEMPORARY ARRAYS FOR INPUT OF TABULATED GROWTH DATA.
-!
 !     HISTORY:
 !     --------
 !     * AUG 11/2006 - K.VONSALZEN   NEW.
 !
 !-----------------------------------------------------------------------
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       TYPE TBLTMP
         INTEGER :: IDR,IDP,IDRM,IDPM

@@ -1,3 +1,19 @@
+!>    \file
+!> 
+!>    \brief Gas-to-particle conversion for ammonium-sulphate aerosol.
+!>    
+!>    \note
+!>    It is critical that the dry particle densities (PEDDN,
+!>    PIDDN) and mass fractions for internally mixed aerosol (PIFRC)
+!>    are consistent with the aerosol mass (PEMAS, PIMAS) and number
+!>    (PENUM, PINUM) concentrations. Make sure these are calculated
+!>    before this subroutine.
+!>    
+!>    \author
+!>    K. von Salzen
+!
+!-----------------------------------------------------------------------
+!
       SUBROUTINE GTPCNV (DGDT,PEDNDT,PEDMDT,PIDNDT,PIDMDT,PIDFDT, &
                          PEDDN,PEMAS,PEN0,PENUM,PEPHI0,PEPSI,PEWETRC, &
                          PIFRC,PIDDN,PIMAS,PIN0,PINUM,PIPHI0,PIPSI, &
@@ -5,16 +21,6 @@
                          DT,ILGA,LEVA,DERSN,DERSM,DIRSN,DIRSMN,DIRSMS, &
                          DENNCL,DECNCL,DINNCL,DICNCL,DECND,DICND,IERR)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     GAS-TO-PARTICLE CONVERSTION FOR AMMONIUM-SULPHATE AEROSOL.
-!
-!     NOTE: IT IS CRITICAL THAT THE DRY PARTICLE DENSITIES (PEDDN,
-!     PIDDN) AND MASS FRACTIONS FOR INTERNALLY MIXED AEROSOL (PIFRC)
-!     ARE CONSISTENT WITH THE AEROSOL MASS (PEMAS, PIMAS) AND NUMBER
-!     (PENUM, PINUM) CONCENTRATIONS. MAKE SURE THESE ARE CALCULATED
-!     BEFORE THIS SUBROUTINE.
-!
 !     HISTORY:
 !     --------
 !     * DEC  6/2017 - K.VONSALZEN   ADDITION OF DUNNE NUCLEATION
@@ -30,129 +36,78 @@
 !     * FEB 20/2007 - K.VONSALZEN   MODIFIED FOR NEW GENERALIZED
 !                                   TREATMENT OF AEROSOLS.
 !     * DEC 11/2005 - K.VONSALZEN   NEW.
-!
-!     ************************ INDEX OF VARIABLES **********************
-!
-!     PRIMARY INPUT/OUTPUT VARIABLES (ARGUMENT LIST):
-!
-! I   CNH3     GAS-PHASE AMMONIA (NH3) VOLUME MIXING RATIO
-! O   DGDT     GAS-PHASE SULPHURIC ACID (H2SO4) TENDENCY (KG/KG/SEC)
-! O   DECNCL   (NH4)2SO4 MASS NUCLEATION RATE (KG/KG/SEC), EXT. MIXTURE
-! O   DECND    (NH4)2SO4 CONDENSATION RATE (KG/KG/SEC), EXT. MIXTURE
-! O   DENNCL   (NH4)2SO4 NUMBER NUCLEATION RATE (1/KG/SEC), EXT. MIXTURE
-! O   DERSM    MASS RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH
-!              CALCULATIONS (KG/KG), EXT. MIXTURE
-! O   DERSN    NUMBER RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH
-!              CALCULATIONS (KG/KG), EXT. MIXTURE
-! O   DICNCL   (NH4)2SO4 MASS NUCLEATION RATE (KG/KG/SEC), INT. MIXTURE
-! O   DICND    (NH4)2SO4 CONDENSATION RATE (KG/KG/SEC), INT. MIXTURE
-! O   DINNCL   (NH4)2SO4 NUMBER NUCLEATION RATE (1/KG/SEC), INT. MIXTURE
-! O   DIRSMN   MASS RESIDUUM FOR NON-(NH4)2SO4 AEROSOL SPECIES FROM NUM.
-!              TRUNCATION IN GROWTH CALCULATIONS (KG/KG), INT. MIXTURE
-! O   DIRSMS   MASS RESIDUUM FOR (NH4)2SO4 AEROSOL FROM NUM. TRUNCATION
-!              IN GROWTH CALCULATIONS (KG/KG), INT. MIXTURE
-! O   DIRSN    NUMBER RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH
-!              CALCULATIONS (KG/KG), INT. MIXTURE
-! I   DT       TIME STEP (SEC)
-! I   H2SO4I   INITIAL H2SO4 MIXING RATIO (KG/KG)
-! O   IERR     WARNING CODE INDEX
-! I   ILGA     NUMBER OF GRID POINTS IN HORIZONTAL DIRECTION
-! I   LEVA     NUMBER OF GRID POINTA IN VERTICAL DIRECTION
-! I   PBLTS    OFFSET INDEX FOR VERTICAL AXIS, INDICATING TOPMOST POINT
-!              IN BOUNDARY LAYER
-! I   PEDDN    DENSITY OF DRY AEROSOL PARTICLE (KG/M3), EXT. MIXTURE
-! O   PEDMDT   MASS TENDENCY (KG/KG/SEC), EXT. MIXTURE
-! O   PEDNDT   NUMBER TENDENCY (1/KG/SEC), EXT. MIXTURE
-! I   PEMAS    AEROSOL MASS CONCENTRATION (KG/KG), EXT. MIXTURE
-! I   PEN0     1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), EXT.
-!              MIXTURE
-! I   PENUM    AEROSOL NUMBER CONCENTRATION (1/KG), EXT. MIXTURE
-! I   PEPHI0   3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), EXT.
-!              MIXTURE
-! I   PEPSI    2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), EXT. MIXTURE
-! I   PEWETRC  TOTAL/WET PARICLE RADIUS (M), EXT. MIXTURE
-! I   PIDDN    DENSITY OF DRY AEROSOL PARTICLE (KG/M3), INT. MIXTURE
-! O   PIDFDT   AEROSOL SPECIES MASS FRACTION TENDENCY (1/SEC), INT.
-!              MIXTURE
-! O   PIDMDT   MASS TENDENCY (KG/KG/SEC), INT. MIXTURE
-! O   PIDNDT   NUMBER TENDENCY (1/KG/SEC), INT. MIXTURE
-! I   PIFRC    AEROSOL SPECIES MASS FRACTION
-! I   PIMAS    AEROSOL MASS CONCENTRATION (KG/KG), INT. MIXTURE
-! I   PIN0     1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), INT.
-!              MIXTURE
-! I   PINUM    AEROSOL NUMBER CONCENTRATION (1/KG), INT. MIXTURE
-! I   PIPHI0   3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), INT.
-!              MIXTURE
-! I   PIPSI    2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), INT. MIXTURE
-! I   PIWETRC  TOTAL/WET PARICLE RADIUS (M), INT. MIXTURE
-! I   RH       RELATIVE HUMIDITY (DIMENSIONLESS)
-! I   RHOA     AIR DENSITY (KG/M3)
-! I   SGPR     GAS-PHASE PRODUCTION RATE OF H2SO4 (KG/KG/SEC)
-! I   T        AIR TEMPERATURE (K)
-!
-!     SECONDARY INPUT/OUTPUT VARIABLES (VIA MODULES AND COMMON BLOCKS):
-!
-! I   AEXTF%TP(:)%DRYRC(:)
-!              DRY PARTICLE RADIUS IN SECTION CENTRE (M), EXT. MIXTURE
-! I   AEXTF%TP(:)%DRYR(:)%VL
-!              LOWER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT.
-!              MIXTURE
-! I   AEXTF%TP(:)%DRYR(:)%VR
-!              UPPER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT.
-!              MIXTURE
-! I   AINTF%DRYRC(:)
-!              DRY PARTICLE RADIUS IN SECTION CENTRE (M), INT. MIXTURE
-! I   AINTF%DRYR(:)%VL
-!              LOWER DRY PARTICLE RADIUS FOR EACH SECTION (M), INT.
-!              MIXTURE
-! I   AINTF%DRYR(:)%VR
-!              UPPER DRY PARTICLE RADIUS FOR EACH SECTION (M), INT.
-!              MIXTURE
-! I   IEXSO4   AEROSOL TRACER INDEX FOR SULPHATE, EXT. MIXTURE
-! I   IINSO4   AEROSOL TRACER INDEX FOR SULPHATE, INT. MIXTURE
-! I   ISAEXT   NUMBER OF AEROSOL TRACERS, EXT. MIXTURE
-! I   ISAINT   NUMBER OF AEROSOL TRACERS, INT. MIXTURE
-! I   ISEXTSO4 NUMBER OF SECTIONS FOR (NH4)2SO4 AEROSOL, EXT. MIXTURE
-! I   ISINTSO4 NUMBER OF SECTIONS FOR (NH4)2SO4 AEROSOL, INT. MIXTURE
-! I   ISO4S    NUMBER OF NON-(NH4)2SO4 AEROSOL SPECIES, INT. MIXTURE
-! I   KEXTSO4  SPECIES INDEX FOR (NH4)2SO4 AEROSOL, EXT. MIXTURE
-! I   KINT     NUMBER OF INTERNALLY MIXED AEROSOL TYPES, INT. MIXTURE
-! I   KINTSO4  SPECIES INDEX FOR (NH4)2SO4 AEROSOL, INT. MIXTURE
-! I   PEDPHIS  SECTION WIDTH, EXT. MIXTURE
-! I   PEPHISS  LOWER DRY PARTICLE SIZE (=LOG(R/R0)), EXT. MIXTURE
-! I   PIDPHIS  SECTION WIDTH, INT. MIXTURE
-! I   PIPHISS  LOWER DRY PARTICLE SIZE (=LOG(R/R0)), INT. MIXTURE
-! I   WH2SO4   MOLECULAR WEIGHT OF H2SO4 (KG/MOL)
-! I   WNH3     MOLECULAR WEIGHT OF NH4 (KG/MOL)
-! I   YLARGE   LARGE NUMBER
-! I   YSEC     SECURITY PARAMETER FOR ADJUSTMENT OF TIMESTEP
-! I   YSMALL   SMALL NUMBER
-! I   YTINY    SMALLEST VALID NUMBER
-!
 !-----------------------------------------------------------------------
 !
       USE SDPARM
       USE FPDEF
 !
-      IMPLICIT NONE
+      IMPLICIT NONE 
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DGDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT,PEDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT,PIDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DENNCL,DECNCL, &
-                                                 DERSN,DERSM ,DECND
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DINNCL,DICNCL,DIRSMN, &
-                                                 DIRSN,DIRSMS,DICND
-      INTEGER, INTENT(IN), DIMENSION(ILGA) :: PBLTS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SGPR,T,RH,RHOA,H2SO4I,CNH3
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                            PEDDN,PEMAS,PEN0,PENUM,PEPHI0,PEPSI,PEWETRC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                            PIDDN,PIMAS,PIN0,PINUM,PIPHI0,PIPSI,PIWETRC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-      INTEGER, INTENT(OUT) :: IERR
-      INTEGER, INTENT(IN) :: ILGA,LEVA
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DGDT !< Gas-phase sulphuric acid (H2SO4) tendency \f$[kg/kg/sec]\f$ 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT !< Number tendency \f$[1/kg/sec]\f$, ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDMDT !< mass tendency \f$[kg/kg/sec]\f$, ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT !< Number tendency \f$[1/kg/sec]\f$, int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDMDT !< Mass tendency \f$[kg/kg/sec]\f$, int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT !< Aerosol species mass fraction tendency
+                                                                    !< \f$[1/sec]\f$, int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DENNCL !< (NH4)2SO4 number nucleation rate \f$[1/kg/sec]\f$ ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DECNCL !< (NH4)2SO4 mass nucleation rate \f$[kg/kg/sec]\f$ ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DERSN  !< Number residuum from numerical truncation in growth 
+                                                        !< calculations \f$[kg/kg]\f$, ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DERSM  !< Mass residuum from numerical truncation in growth 
+                                                        !< calculations \f$[kg/kg]\f$ ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DECND  !< (NH4)2SO4 condensation rate \f$[kg/kg/sec]\f$ ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DINNCL !< (NH4)2SO4 number nucleation rate \f$[1/kg/sec]\f$ int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DICNCL !< (NH4)2SO4 mass nucleation rate \f$[kg/kg/sec]\f$ int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DIRSMN !< Mass residuum for non-(NH4)2SO4 aerosol species from num. 
+                                                        !< truncation in growth calculations \f$[kg/kg]\f$ int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DIRSN  !< Number residuum from numerical truncation in growth 
+                                                        !<calculations \f$[kg/kg]\f$ int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DIRSMS !< Mass residuum for (NH4)2SO4 aerosol from num. truncationin 
+                                                        !< growth calculations \f$[kg/kg]\f$ int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DICND  !< (NH4)2SO4 condensation rate \f$[kg/kg/sec]\f$ int. mixture
+      INTEGER, INTENT(IN), DIMENSION(ILGA) :: PBLTS     !< Offset index for vertical axis, indicating topmost point 
+                                                        !< in boundary layer
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SGPR    !< Gas-phase production rate of H2SO4 \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: T       !< Air temperature \f$ [K]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RH      !< Relative Humidity \f$[dimensionless]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA    !< Air density \f$[kg/m3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: H2SO4I  !< Initial H2SO4 mixing ratio \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: CNH3    !< Gas-phase ammonia (NH3) volume mixing ratio
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDDN !< (Dry) density for externally mixed aerosol particles 
+                                                             !< \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS !< Aerosol (dry) mass concentration for externally mixed
+                                                             !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0  !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, 
+                                                             !< amplitude) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM !< Aerosol number concentration for externally mixed
+                                                             !< aerosol \f$[1/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHI0!< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,
+                                                             !< width), ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, 
+                                                             !< mode size) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEWETRC !< Total/wet paricle radius \f$[m]\f$, ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDDN !< (Dry) density for internally mixed aerosol particles
+                                                             !< \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed
+                                                             !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0  !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,
+                                                             !< amplitude) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed
+                                                             !< aerosol \f$[1/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0!< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,
+                                                             !< width), int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$,
+                                                             !< mode size) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIWETRC !< Total/wet paricle radius \f$[m\f$, int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type
+                                                                  !< for internally mixed aerosol
+      INTEGER, INTENT(OUT) :: IERR !< Warning code index
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+!
+!     INTERNAL WORK VARIABLES 
+!
       INTEGER, PARAMETER :: IDA=40,IDAM=IDA-1
       REAL, DIMENSION(ILGA,LEVA,IDAM) :: ACOEF,BCOEF
       REAL, DIMENSION(IDA) :: CH2SO4,EPSC
@@ -221,15 +176,16 @@
       REAL :: YM3TOCM3, YSDUNNE
       REAL, DIMENSION(20) :: ADU
       INTEGER :: ITER, IS, IT, INDS, IL, L, I, K
-      REAL :: YSCALE, WEIGHT, WRAT, FMUL, PMASSEX, PMASSIN, PMASS, PDIAM, &
+      REAL :: WEIGHT, WRAT, FMUL, PMASSEX, PMASSIN, PMASS, PDIAM, &
               YSCLRF, DT, ATMN, ATMX, TECORFM, PDIAMEX, PDIAMIN, TICORFM, &
               CORFM, CFN, CFM, TERM6
 !
-!     * NUMERICAL CONSTANTS.
+!>    Declare numerical constants.
 !
       REAL, PARAMETER :: YWG=1.        ! WEIGHTING FOR INITIAL H2SO4
       REAL, PARAMETER :: YEPS=0.1      ! THRESHOLD FOR CONVERGENCE TEST
-      REAL, PARAMETER :: YRED=0.       ! STEP SIZE FOR NUCLEATION CALLS
+      REAL, PARAMETER :: YRED=0.       ! STEP SIZE FOR NUCLEATION CALLS 
+      REAL, PARAMETER :: YSCALE=1.E+15 ! FACTOR FOR CONVERSION MOL->FMOL
       INTEGER, PARAMETER :: ITERN=5    ! NUMBER OF ITERATIONS FOR
                                        ! H2SO4 BUDGET BALANCE
       INTEGER, PARAMETER :: IMODC=1
@@ -238,7 +194,6 @@
 !
 !-----------------------------------------------------------------------
 !
-      YSCALE=1.E+15 ! FACTOR FOR CONVERSION MOL->FMOL
       IERR=0
       IF ( IMETH == 3 ) THEN
         ITER=1
@@ -246,8 +201,8 @@
         ITER=5
       ENDIF
 !
-!     * WEIGHTING FOR NUCLEATION OF EXTERNALLY VS. INTERNALLY MIXED
-!     * AEROSOL TYPE.
+!>    Define weighting for nucleation of externally vs. internally mixed
+!>    aerosol type.
 !
       IF ( KEXTSO4 > 0 .AND. KINTSO4 > 0 ) THEN
         WEIGHT=.5
@@ -461,8 +416,8 @@
         PIDFDT=0.
       ENDIF
 !
-!     * TEMPORARY AEROSOL FIELDS FOR SULPHATE AEROSOL FOR DRY
-!     * AND WET PARTICLE SIZES FOR EXTERNALLY MIXED AEROSOL TYPE.
+!>    Temporary aerosol fields for sulphate aerosol for dry
+!>    and wet particle sizes for externally mixed aerosol type.
 !
       IF ( KEXTSO4 > 0 ) THEN
         DO IS=1,ISEXTSO4
@@ -483,8 +438,8 @@
         TEDRYRT(:,:,ISEXTSO4+1)=TEDRYR(ISEXTSO4+1)
       ENDIF
 !
-!     * TEMPORARY AEROSOL FIELDS FOR SULPHATE AEROSOL FOR DRY
-!     * AND WET PARTICLE SIZES FOR INTERNALLY MIXED AEROSOL TYPE.
+!>    Temporary aerosol fields for sulphate aerosol for dry
+!>    and wet particle sizes for internally mixed aerosol type.
 !
       IF ( KINTSO4 > 0 ) THEN
         DO IS=1,ISINTSO4
@@ -514,8 +469,8 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * DIFFUSIVITY OF H2SO4, MEAN FREE PATH, AND RATE COEFFICIENTS FOR
-!     * CONDENSATION OF H2SO4 ONTO PRE-EXISTING AEROSOL (CNDGP, IN 1/S).
+!>    Diffusivity of H2SO4, mean free path, and rate coefficients for
+!>    condensation of H2SO4 onto pre-existing aerosol (CNDGP, in 1/s).
 !
       TERMS=SQRT(T)
       TERMS=TERMS*T
@@ -541,18 +496,18 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * SCALE INITIAL SULPHURIC ACID PRODUCTION RATE AND CONCENTRATION
-!     * IN ORDER TO OBTAIN UNITS FMOL/M3/SEC RESP. FMOL/M3.
+!>    Scale initial sulphuric acid production rate and concentration
+!>    in order to obtain units fmol/m3/sec resp. fmol/m3.
 !
       FMUL=WH2SO4/YSCALE
       SGPRT=SGPR*RHOA/FMUL
       H2SO4T = MAX(H2SO4I*RHOA/FMUL,0.)
 !
 !-----------------------------------------------------------------------
-!     * DENSITY AND MOLECULAR WEIGHT FOR NUCLEATION PARTICLE. CHECK IF
-!     * THE SPECIFIED MOLECULAR WEIGHT FROM THE MODEL INPUT AGREES
-!     * WITH THE INTERNALLY ASSUMED MOLECULAR WEIGHT FOR NUCLEATION
-!     * PARTICLES.
+!>    Density and molecular weight for nucleation particle. Check if
+!>    the specified molecular weight from the model input agrees
+!>    with the internally assumed molecular weight for nucleation
+!>    particles.
 !
       IF ( KEXTSO4>0 ) THEN
         DRYDN0=AEXTF%TP(KEXTSO4)%DENS
@@ -569,7 +524,7 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * MASS AND DIAMETER OF NUCLEATION PARTICLES.
+!>    Mass and diameter of nucleation particles.
 !
       PMASSEX=0.
       PMASSIN=0.
@@ -587,12 +542,12 @@
       PDIAM=2.*1.E+09*(WEIGHT*PDIAMEX+(1.-WEIGHT)*PDIAMIN)**(1./3.)
       IF ( IMETH==1 ) THEN
 !
-!       * KULMALA'S PARAMETERIZATION OF NULCEATION.
+!>      Kulmala's parameterization of nulceation.
 !
         CALL BHNUCL(SXP,ANUCL,T,RH,PMASS,YSCALE,ILGA,LEVA)
       ELSE IF ( IMETH==2 ) THEN
 !
-!       * TABULATED RESULTS FOR MERIKANTO'S PARAMETERIZATION OF NULCEATION.
+!>      Tabulated results for merikanto's parameterization of nulceation.
 !
         CALL TBNUCL(ACOEF,BCOEF,CH2SO4,EPSC,T,CNH3,PMASS, &
                     ILGA,LEVA,IDA,IDAM)
@@ -602,7 +557,7 @@
         EPSC=EPSC*YSCALE/YSCLRF
       ELSE IF ( IMETH==3 ) THEN
 !
-!       * DUNNE'S PARAMETERIZATION OF NUCLEATION AT HIGH H2SO4 CONC.
+!>     Dunne's parameterization of nucleation at high h2so4 conc.
 !
         H2SO4A=MAX(H2SO4T,YTINY)
         CALL DUNNEPAR(SCLNCL,ADU,CNH3N,CNH3CH,RKBN,RKBCH,RKTN,RKTCH, &
@@ -615,8 +570,8 @@
         ANUCL=-GNUCLA/H2SO4A**SXPT
         AFUNA=SGPRT-ACND*H2SO4A+GNUCLA
 !
-!       * UPPER/LOWER BOUND ON EQUILIBRATED H2SO4 CONCENTRATION BASED
-!       * ON H2SO4 MASS BUDGET WITH LINEARIZED NUCLEATION TERM.
+!>      Upper/lower bound on equilibrated H2SO4 concentration based
+!>      on H2SO4 mass budget with linearized nucleation term.
 !
         WHERE ( H2SO4A > YTINY )
           WHERE ( AFUNA <= 0. )
@@ -650,7 +605,7 @@
         ENDWHERE
         H2SO4B=MAX(H2SO4B,YTINY)
 !
-!       * DUNNE'S PARAMETERIZATION OF NUCLEATION AT UPPER/LOWER H2SO4 CONC.
+!>      Dunne's parameterization of nucleation at upper/lower H2SO4 conc.
 !
         CALL DUNUCL(GNUCLB,H2SO4B,SXPT,ADU,RKBN,RKBCH,RKTN, &
                     RKTCH,DUALFA,PRION,SCLNCL,ACND,DFSO4,TICGR1,TICGR2, &
@@ -670,7 +625,7 @@
         ATMX=EXP(10.)
         DO INDS=1,ITERN
 !
-!         * DUNNE'S PARAMETERIZATION OF NUCLEATION AT ITERATION POINTS.
+!>        Dunne's parameterization of nucleation at iteration points.
 !
           CALL DUNUCL(GNUCLC,H2SO4C,SXPT,ADU,RKBN,RKBCH,RKTN, &
                       RKTCH,DUALFA,PRION,SCLNCL,ACND,DFSO4,TICGR1,TICGR2, &
@@ -696,8 +651,8 @@
           H2SO4C=MAX(H2SO4C,YTINY)
         ENDDO
 !
-!       * FIT POWER-LAW RELATIONSHIP TO GIVEN H2SO4 DEPLETION RATES, 
-!       * -ANUCL*H2SO4**SXP
+!>      Fit power-law relationship to given H2SO4 depletion rates, 
+!>       -ANUCL*H2SO4**SXP
 !
         GNUCLH=GNUCLA
         GNUCLL=GNUCLB
@@ -743,30 +698,27 @@
 !          ANUCL=0.
 !        END WHERE  
 !
-!       * INITIAL GUESS OF H2SO4 CONCENTRATION.
+!>       Initial guess of H2SO4 concentration.
 !
         CTMP=H2SO4C
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * SOLVE NUCLEATION/CONDENSATION EQUATION FOR SULPHURIC ACID.
-!
-!     * CALCULATE STEAD-STATE SOLUTION OF THE GAS-TO-PARTICLE
-!     * CONVERSION EQUATION USING THE NEWTON-RHAPSON-METHOD (H2SO4 IS
-!     * IN FMOL/M3 IN THE ITERATION). THE EQUATION ACCOUNTS FOR PRODUCTION
-!     * OF GASEOUS SULPHURIC ACID (+SGPR) AND LOSSES DUE TO CONDENSATION
-!     * ONTO PRE-EXISTING AEROSOL (-ACND*H2SO4) AND NUCLEATION OF NEW
-!     * PARTICLES (-ANUCL*H2SO4**SXP FOR KULMALA'S PARAMETERIZATION
-!     * AND -(ANUCL+BNUCL*(H2SO4-H2SO4_REF)) FOR MERIKANTO'S
-!     * PARAMETERIZATION).
-!
-!     * PRODUCTION/LOSS RATES ARE IN FMOL/M3/S. THE STEADY-STATE
-!     * SOLUTION (CTMP) IS LATERON USED TO CALCULATE THE APPROXIMATE
-!     * TIME EVOLUTION OF THE H2SO4 CONC. ACCORDING TO THE PROGNOSTIC
-!     * GAS-TO-PARTICLE CONVERSION EQUATION.
-!
-!     * INITIAL GUESS OF EQUILIBRATED H2SO4 CONCENTRATION WITHOUT
-!     * TAKING INTO ACCOUNT NUCLEATION.
+!>    Solve nucleation/condensation equation for sulphuric acid.
+!>    Calculate steady-state solution of the gas-to-particle
+!>    conversion equation using the Newton-Rhapson-method (H2SO4 is
+!>    in fmol/m3 in the iteration). The equation accounts for production
+!>    of gaseous sulphuric acid (+SGPR) and losses due to condensation
+!>    onto pre-existing aerosol (-ACND*H2SO4) and nucleation of new
+!>    particles (-ANUCL*H2SO4**SXP for Kulmala's parameterization
+!>    and -(ANUCL+BNUCL*(H2SO4-H2SO4_REF)) for Merikanto's
+!>    parameterization).
+!>    Production/loss rates are in fmol/m3/s. The steady-state
+!>    solution (CTMP) is later on used to calculate the approximate
+!>    time evolution of the H2SO4 conc. according to the prognostic
+!>    gas-to-particle conversion equation.
+!>    Initial guess of equilibrated H2SO4 concentration without 
+!>    taking into account nucleation.
 !
       IF ( IMETH==1 ) THEN
         WHERE ( 2+ABS(EXPONENT(SGPRT) - EXPONENT(ACND)) &
@@ -777,9 +729,9 @@
         END WHERE
       ENDIF
 !
-!     * INITIAL GUESS OF EQUILIBRATED H2SO4 CONCENTRATION FROM WEIGHTED
-!     * MEAN OF SOLUTIONS FOR VERY EFFICIENT AND INEFFICIENT CONDENSATION
-!     * AND NUCLEATION.
+!>    Initial guess of equilibrated H2SO4 concentration from weighted 
+!>    mean of solutions for very efficient and inefficient condensation 
+!>    and nucleation.
 !
       IF ( IMETH==1 .OR. IMETH==3 ) THEN
         DBL1=SGPRT/YLARGE8
@@ -797,8 +749,8 @@
         ENDIF
       ENDIF
 !
-!     * OPTION TO RESCALE SULPHURIC ACID CONCENTRATIONS TO UNITY IN ORDER
-!     * TO OBTAIN NUMERICALLY MORE ROBUST APPROACH.
+!>    Option to rescale sulphuric acid concentrations to unity in order
+!>    to obtain numerically more robust approach.
 !
 !      YSCALF=YSCALE/MIN(MAX(1.E+03,CTMP),1.E+15)
 !      TERM1=YSCALF/YSCALE
@@ -824,10 +776,10 @@
         ENDDO
       ENDIF
 !
-!     * ITERATIONS TO FIND EQUILBRIUM. THE INITIAL VALUE IS RETURNED IF NO
-!     * CONDENSATION OR NUCLEATION. IF IMETH==1, KULMALA'S PARAMETERIZATION
-!     * OF NUCLEATION IS USED. IF IMETH==2, TABULATED NUCLEATION RATES
-!     * (FROM MERIKANTO AND COLLEAGUES) ARE USED.
+!>    Iterations to find equilbrium. The initial value is returned if no
+!>    condensation or nucleation. if IMETH==1, Kulmala's parameterization
+!>    of nucleation is used. if IMETH==2, tabulated nucleation rates
+!>    (from Merikanto and colleagues) are used.
 !
       IF ( IMETH==1 .OR. IMETH==3 ) THEN
         DO INDS = 1,ITER
@@ -913,12 +865,12 @@
         ENDWHERE
       ENDIF
 !
-!     * BOUNDARY LAYER NUCLEATION ACCORDING TO MERIKANTO ET AL. (2009).
-!     * THE NUCLEATION RATES CACULATED ABOVE ARE REPLACED BY THE
-!     * BOUNDARY LAYER NUCLEATION RATE (PROPORTIONAL TO SULPHURIC
-!     * ACID CONCENTRATION) IF THE BOUNDARY LAYER NUCLEATION
-!     * RATE EXCEEDS THE RATE CALCULATED ABOVE (I.E. IF SULPHURIC ACID
-!     * CONCENTRATION IS LOWER).
+!>    Boundary layer nucleation according to Merikanto et al. (2009)
+!>    \cite Merikanto2009. The nucleation rates calculated above are replaced by the
+!>    boundary layer nucleation rate (proportional to sulphuric
+!>    acid concentration) if the boundary layer nucleation
+!>    rate exceeds the rate calculated above (i.e. if sulphuric acid
+!>    concentration is lower).
 !
       IF ( KBLNCL ) THEN
         CCOEFB=2.E-06_R8
@@ -955,13 +907,13 @@
         ENDDO
       ENDIF
 !
-!     * LIMIT EQUILIBRIUM VALUE TO VALUES WHICH WOULD BE REACHED
-!     * AFTER 10 TIMES STEPS AT CURRENT GAS-PHASE PRODUCTION RATES
-!     * AND IN THE ABSENCE OF CONDENSATION AND NUCLEATION.
+!>    Limit equilibrium value to values which would be reached
+!>    after 10 times steps at current gas-phase production rates
+!>    and in the absence of condensation and nucleation.
 !
       CTMP=MIN(CTMP,H2SO4T+(10.*DT)*SGPRT)
 !
-!     * RELATIVE BUDGET ERROR FOR ITERATIVE SOLUTION.
+!>    Relative budget error for iterative solution.
 !
       TERMX=0.
       TERM2=ABS(TERM2)*DT
@@ -972,10 +924,10 @@
       IF ( MAXVAL(TERMX) > YEPS ) IERR=-1
 !
 !-----------------------------------------------------------------------
-!     * PARAMETERS FOR TIME-EVOLUTION OF SULPHURIC ACID AND AEROSOL
-!     * CONCENTRATIONS FROM RELAXATION OF CONCENTRATIONS TO EQUILIBRIUM
-!     * SOLUTION. CALCULATIONS ARE BASED ON LINEARIZATION OF
-!     * GAS-TO-PARTICLE EQUATION AROUND EQUILIBRIUM SOLUTION.
+!>    Parameters for time-evolution of sulphuric acid and aerosol
+!>    concentrations from relaxation of concentrations to equilibrium
+!>    solution. Calculations are based on linearization of
+!>    gas-to-particle equation around equilibrium solution.
 !
       TERM1=CTMP
       TERM2=H2SO4T
@@ -999,8 +951,8 @@
       DBL2=EXP(DBL1)
       EXPT=DBL2
 !
-!     * TIME-INTEGRATED SULPHURIC ACID CONCENTRATION FOR CONDENSATION
-!     * AND NUCLEATION CALCULATIONS (SADT, KG/M3*SEC).
+!>    Time-integrated sulphuric acid concentration for condensation
+!>    and nucleation calculations (SADT, kg/m3*sec).
 !
       TERM3=PERTC*(EXPT-1.)
       WHERE ( 2+ABS(EXPONENT(TERM3) - EXPONENT(PLAM)) &
@@ -1013,8 +965,8 @@
       ENDWHERE
       SADT=MAX(SADT,0.)
 !
-!     * GROWTH FACTOR FROM TIME-INTEGRATION OF R*DR/DT. UNITS: M**2.
-!     * YSEC IS THE THRESHOLD FOR THE ADJUSTMENT TO TIME STEP.
+!>    Growth factor from time-integration of R*DR/DT. units: m**2.
+!>    YSEC is the threshold for the adjustment to time step.
 !
       TECORFM=1./YSEC
       TECORFA=1./YSEC
@@ -1058,9 +1010,9 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * IF NECESSARY, ADJUST TIME STEP TO LIMIT AEROSOL GROWTH
-!     * IF GROWTH RATE EXCEEDS CRITICAL THRESHOLD FOR TREATMENT
-!     * OF CONDENSATION IN SUBROUTINE PGRWTH.
+!>    If necessary, adjust time step to limit aerosol growth
+!>    if growth rate exceeds critical threshold for treatment
+!>    of condensation in subroutine pgrwth.
 !
       DTC=DT
       CORFM=MIN(TECORFM,TICORFM)
@@ -1118,10 +1070,10 @@
       IF ( MINVAL(DTC) < DT ) IERR=-3
 !
 !-----------------------------------------------------------------------
-!     * CHANGE IN SULPHURIC ACID AND AEROSOL MASS FROM NUCLEATION.
-!     * IT IS ASSUMED THAT THE NUCLEATION AEROSOL CONSISTS OF AMMONIUM
-!     * SULPHATE (MAKE SURE THAT THIS IS CONSISTENT WITH NUCLEATION PARTICLE
-!     * DENSITY). DICNCL IS IN KG/KG.
+!>    Change in sulphuric acid and aerosol mass from nucleation.
+!>    It is assumed that the nucleation aerosol consists of ammonium
+!>    sulphate (make sure that this is consistent with nucleation particle
+!>    density). DICNCL is in kg/kg.
 !
       IF ( IMETH==1 .OR. IMETH==3 ) THEN
         WHERE ( CTMP > YTINY )
@@ -1142,7 +1094,7 @@
       TEXNCL=DECNCL*2.*WNH3/WH2SO4
       TIXNCL=DICNCL*2.*WNH3/WH2SO4
 !
-!     * CHANGE IN AEROSOL NUMBER FROM NUCLEATION. NNCL IN 1/KG.
+!>    Change in aerosol number from nucleation. NNCL in 1/kg.
 !
       DENNCL=0.
       DINNCL=0.
@@ -1150,7 +1102,7 @@
       IF ( ISINTSO4 > 0 ) DINNCL=-(DICNCL+TIXNCL)/PMASSIN
 !
 !-----------------------------------------------------------------------
-!     * CHANGE IN SULPHURIC ACID CONCENTRATION FROM CONDENSATION.
+!>    Change in sulphuric acid concentration from condensation.
 !
       IF ( ISEXTSO4 > 0 ) THEN
         DO IS=1,ISEXTSO4
@@ -1165,7 +1117,7 @@
         TIDXCND=TIDCCND*2.*WNH3/WH2SO4
       ENDIF
 !
-!     * DIAGNOSE CONDENSATION RATES.
+!>    Diagnose condensation rates.
 !
       DECND=0.
       DICND=0.
@@ -1181,9 +1133,9 @@
         DICND=DICND-TERMX/DT
       ENDIF
 !
-!     * ADJUST CONDENSATION RATES TO MAKE SURE THAT TRUNCATION ERRORS
-!     * IN CALCULATIONS OF CONDENSATION RATES DO NOT LEAD TO ANY
-!     * NEGATIVE H2SO4 CONCENTRATIONS.
+!>    Adjust condensation rates to make sure that truncation errors
+!>    in calculations of condensation rates do not lead to any
+!>    negative H2SO4 concentrations.
 !
       CNDMX=-H2SO4I-SGPR*DT
       TERMX=1.
@@ -1210,10 +1162,10 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * PARTICLE GROWTH DUE TO CONDENSATION/EVAPORATION. THE FOLLOWING
-!     * CALCULATIONS PROVIDE THE UPDATED SIZE DISTRIBUTIONS FOR
-!     * PARTICLE NUMBER, SULPHUR AEROSOL MASS, AND MASS OF OTHER
-!     * AEROSOL SPECIES AFTER THE CONDENSATION STEP.
+!>    Particle growth due to condensation/evaporation. The following
+!>    calculations provide the updated size distributions for
+!>    particle number, sulphur aerosol mass, and mass of other
+!>    aerosol species after the condensation step.
 !
       DERSN=0.
       DERSM=0.
@@ -1261,11 +1213,11 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * NUMBER AND MASS FIXERS. THIS CORRECTS FOR ANY TRUNCATION
-!     * ERRORS THAT MAY HAVE OCCURRED PREVIOUSLY. THE APPROACH IS
-!     * TO SCALE THE TOTAL NUMBER AND MASS CONCENTRATIONS SO THAT THE
-!     * FINAL TOTAL MASS WILL BE CONSISTENT WITH THE CORRESPONDING
-!     * PHYSICO-CHEMICAL PRODUCTION AND LOSS RATES.
+!>    Number and mass fixers. This corrects for any truncation
+!>    errors that may have occurred previously. The approach is
+!>    to scale the total number and mass concentrations so that the
+!>    final total mass will be consistent with the corresponding
+!>    physico-chemical production and loss rates.
 !
       TERM1=0.
       TERM2=0.
@@ -1295,7 +1247,7 @@
       DO L=1,LEVA
       DO IL=1,ILGA
 !
-!       * CORRECT AEROSOL NUMBER CONCENTRATION.
+!>      Correct aerosol number concentration.
 !
         IF ( 2+ABS(EXPONENT(TERM4(IL,L)) - EXPONENT(TERM2(IL,L))) &
              < MAXEXPONENT(TERM4(IL,L)) .AND.TERM2(IL,L)/=0. ) THEN
@@ -1304,7 +1256,7 @@
           IF ( ISINTSO4 > 0 ) TINT(IL,L,:)=TINT(IL,L,:)*CFN
         ENDIF
 !
-!       * CORRECT SULPHUR AEROSOL MASS CONCENTRATION.
+!>      Correct sulphur aerosol mass concentration.
 !
         TERM6=TERM3(IL,L)-CNDM(IL,L)*WAMSUL/WH2SO4
          IF ( 2+ABS(EXPONENT(TERM6) - EXPONENT(TERM1(IL,L))) &
@@ -1316,7 +1268,7 @@
       ENDDO
       ENDDO
 !
-!     * CORRECT NON-SULPHATE AEROSOL MASS CONCENTRATION.
+!>    Correct non-sulphate aerosol mass concentration.
 !
       IF ( ISINTSO4 > 0 ) THEN
         DO IT=1,ISO4S
@@ -1333,7 +1285,7 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * TOTAL AEROSOL MASS FOR INTERNALLY MIXED AEROSOL SPECIES.
+!>    Total aerosol mass for internally mixed aerosol species.
 !
       IF ( KINTSO4 > 0 ) THEN
         TIMT=TIMST
@@ -1343,13 +1295,13 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * SULPHURIC ACID TENDENCY.
+!>    Sulphuric acid tendency.
 !
       TERM2=DECNCL+DICNCL
       TERMX=H2SO4I+SGPR*DT+CNDM+TERM2
 !
-!     * IN CASE THE NEW H2SO4 CONCENTRATION IS NEGATIVE, TRY TO
-!     * ADJUST THE NUCLEATION RATE SO THAT THE RESULT IS NIL.
+!>    In case the new H2SO4 concentration is negative, try to
+!>    adjust the nucleation rate so that the result is nil.
 !
       TERM1=1.
       TERM3=-H2SO4I-SGPR*DT-CNDM
@@ -1368,7 +1320,7 @@
       DGDT=(TERMX-H2SO4I)/DT
 !
 !-----------------------------------------------------------------------
-!     * CHANGE FOR SMALLEST PARTICLES DUE TO NUCLEATION.
+!>    Change for smallest particles due to nucleation.
 !
       IS=1
       IF ( ISEXTSO4 > 0 ) THEN
@@ -1388,7 +1340,7 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * TRACER TENDENCIES.
+!>    Tracer tendencies.
 !
       IF ( KEXTSO4 > 0 ) THEN
         DO IS=1,ISEXTSO4
@@ -1610,3 +1562,80 @@
       DEALLOCATE(SCLNCL )
 !
       END SUBROUTINE GTPCNV
+!    
+!>    \file 
+!>    PRIMARY INPUT/OUTPUT VARIABLES (ARGUMENT LIST):
+!>    |In/Out | Name   | Details                                                  |
+!>    |:------|:-------|:---------------------------------------------------------|
+!>    | I     | CNH3   |  GAS-PHASE AMMONIA (NH3) VOLUME MIXING RATIO|
+!>    | O     | DGDT   |  GAS-PHASE SULPHURIC ACID (H2SO4) TENDENCY (KG/KG/SEC)|
+!>    | O     | DECNCL |  (NH4)2SO4 MASS NUCLEATION RATE (KG/KG/SEC), EXT. MIXTURE|
+!>    | O     | DECND  |  (NH4)2SO4 CONDENSATION RATE (KG/KG/SEC), EXT. MIXTURE|
+!>    | O     | DENNCL |  (NH4)2SO4 NUMBER NUCLEATION RATE (1/KG/SEC), EXT. MIXTURE|
+!>    | O     | DERSM  |  MASS RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH CALCULATIONS (KG/KG), EXT. MIXTURE|
+!>    | O     | DERSN  |  NUMBER RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH CALCULATIONS (KG/KG), EXT. MIXTURE|
+!>    | O     | DICNCL |  (NH4)2SO4 MASS NUCLEATION RATE (KG/KG/SEC), INT. MIXTURE|
+!>    | O     | DICND  |  (NH4)2SO4 CONDENSATION RATE (KG/KG/SEC), INT. MIXTURE|
+!>    | O     | DINNCL |  (NH4)2SO4 NUMBER NUCLEATION RATE (1/KG/SEC), INT. MIXTURE|
+!>    | O     | DIRSMN |  MASS RESIDUUM FOR NON-(NH4)2SO4 AEROSOL SPECIES FROM NUM. TRUNCATION IN GROWTH CALCULATIONS (KG/KG), INT. MIXTURE|
+!>    | O     | DIRSMS |  MASS RESIDUUM FOR (NH4)2SO4 AEROSOL FROM NUM. TRUNCATION IN GROWTH CALCULATIONS (KG/KG), INT. MIXTURE|
+!>    | O     | DIRSN  |  NUMBER RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH CALCULATIONS (KG/KG), INT. MIXTURE|
+!>    | I     | DT     |  TIME STEP (SEC)|
+!>    | I     | H2SO4I |  INITIAL H2SO4 MIXING RATIO (KG/KG)|
+!>    | O     | IERR   |  WARNING CODE INDEX|
+!>    | I     | ILGA   |  NUMBER OF GRID POINTS IN HORIZONTAL DIRECTION|
+!>    | I     | LEVA   |  NUMBER OF GRID POINTA IN VERTICAL DIRECTION|
+!>    | I     | PBLTS  |  OFFSET INDEX FOR VERTICAL AXIS, INDICATING TOPMOST POINT IN BOUNDARY LAYER|
+!>    | I     | PEDDN  |  DENSITY OF DRY AEROSOL PARTICLE (KG/M3), EXT. MIXTURE|
+!>    | O     | PEDMDT |  MASS TENDENCY (KG/KG/SEC), EXT. MIXTURE|
+!>    | O     | PEDNDT |  NUMBER TENDENCY (1/KG/SEC), EXT. MIXTURE|
+!>    | I     | PEMAS  |  AEROSOL MASS CONCENTRATION (KG/KG), EXT. MIXTURE|
+!>    | I     | PEN0   |  1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), EXT. MIXTURE|
+!>    | I     | PENUM  |  AEROSOL NUMBER CONCENTRATION (1/KG), EXT. MIXTURE|
+!>    | I     | PEPHI0 |  3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), EXT. MIXTURE|
+!>    | I     | PEPSI  |  2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), EXT. MIXTURE|
+!>    | I     | PEWETRC|  TOTAL/WET PARICLE RADIUS (M), EXT. MIXTURE|
+!>    | I     | PIDDN  |  DENSITY OF DRY AEROSOL PARTICLE (KG/M3), INT. MIXTURE|
+!>    | O     | PIDFDT |  AEROSOL SPECIES MASS FRACTION TENDENCY (1/SEC), INT. MIXTURE|
+!>    | O     | PIDMDT |  MASS TENDENCY (KG/KG/SEC), INT. MIXTURE|
+!>    | O     | PIDNDT |  NUMBER TENDENCY (1/KG/SEC), INT. MIXTURE|
+!>    | I     | PIFRC  |  AEROSOL SPECIES MASS FRACTION|
+!>    | I     | PIMAS  |  AEROSOL MASS CONCENTRATION (KG/KG), INT. MIXTURE|
+!>    | I     | PIN0   |  1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), INT. MIXTURE|
+!>    | I     | PINUM  |  AEROSOL NUMBER CONCENTRATION (1/KG), INT. MIXTURE|
+!>    | I     | PIPHI0 |  3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), INT. MIXTURE|
+!>    | I     | PIPSI  |  2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), INT. MIXTURE|
+!>    | I     | PIWETRC|  TOTAL/WET PARICLE RADIUS (M), INT. MIXTURE|
+!>    | I     | RH     |  RELATIVE HUMIDITY (DIMENSIONLESS)|
+!>    | I     | RHOA   |  AIR DENSITY (KG/M3)|
+!>    | I     | SGPR   |  GAS-PHASE PRODUCTION RATE OF H2SO4 (KG/KG/SEC)|
+!>    | I     | T      |  AIR TEMPERATURE (K)|
+!>    SECONDARY INPUT/OUTPUT VARIABLES (VIA MODULES AND COMMON BLOCKS):
+!>    |In/Out | Name                  | Details                                                  |
+!>    |:------|:----------------------|:---------------------------------------------------------|
+!>    | I     | AEXTF%TP(:)%DRYRC(:)  | DRY PARTICLE RADIUS IN SECTION CENTRE (M), EXT. MIXTURE|
+!>    | I     | AEXTF%TP(:)%DRYR(:)%VL| LOWER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT. MIXTURE|
+!>    | I     | AEXTF%TP(:)%DRYR(:)%VR| UPPER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT. MIXTURE|
+!>    | I     | AINTF%DRYRC(:)        | DRY PARTICLE RADIUS IN SECTION CENTRE (M), INT. MIXTURE|
+!>    | I     | AINTF%DRYR(:)%VL      | LOWER DRY PARTICLE RADIUS FOR EACH SECTION (M), INT. MIXTURE|
+!>    | I     | AINTF%DRYR(:)%VR      | UPPER DRY PARTICLE RADIUS FOR EACH SECTION (M), INT. MIXTURE|
+!>    | I     | IEXSO4                | AEROSOL TRACER INDEX FOR SULPHATE, EXT. MIXTURE|
+!>    | I     | IINSO4                | AEROSOL TRACER INDEX FOR SULPHATE, INT. MIXTURE|
+!>    | I     | ISAEXT                | NUMBER OF AEROSOL TRACERS, EXT. MIXTURE|
+!>    | I     | ISAINT                | NUMBER OF AEROSOL TRACERS, INT. MIXTURE|
+!>    | I     | ISEXTSO4              | NUMBER OF SECTIONS FOR (NH4)2SO4 AEROSOL, EXT. MIXTURE|
+!>    | I     | ISINTSO4              | NUMBER OF SECTIONS FOR (NH4)2SO4 AEROSOL, INT. MIXTURE|
+!>    | I     | ISO4S                 | NUMBER OF NON-(NH4)2SO4 AEROSOL SPECIES, INT. MIXTURE|
+!>    | I     | KEXTSO4               | SPECIES INDEX FOR (NH4)2SO4 AEROSOL, EXT. MIXTURE|
+!>    | I     | KINT                  | NUMBER OF INTERNALLY MIXED AEROSOL TYPES, INT. MIXTURE|
+!>    | I     | KINTSO4               | SPECIES INDEX FOR (NH4)2SO4 AEROSOL, INT. MIXTURE|
+!>    | I     | PEDPHIS               | SECTION WIDTH, EXT. MIXTURE|
+!>    | I     | PEPHISS               | LOWER DRY PARTICLE SIZE (=LOG(R/R0)), EXT. MIXTURE|
+!>    | I     | PIDPHIS               | SECTION WIDTH, INT. MIXTURE|
+!>    | I     | PIPHISS               | LOWER DRY PARTICLE SIZE (=LOG(R/R0)), INT. MIXTURE|
+!>    | I     | WH2SO4                | MOLECULAR WEIGHT OF H2SO4 (KG/MOL)|
+!>    | I     | WNH3                  | MOLECULAR WEIGHT OF NH4 (KG/MOL)|
+!>    | I     | YLARGE                | LARGE NUMBER|
+!>    | I     | YSEC                  | SECURITY PARAMETER FOR ADJUSTMENT OF TIMESTEP|
+!>    | I     | YSMALL                | SMALL NUMBER|
+!>    | I     | YTINY                 | SMALLEST VALID NUMBER|

@@ -1,12 +1,12 @@
+!>\file 
+!>\brief Initialization of basic parameters for aerosol calculations with
+!i>      PLA method for activation calculations.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE SCCONF
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     INITIALIZATION OF BASIC PARAMETERS FOR AEROSOL CALCULATIONS WITH
-!     PLA METHOD FOR ACTIVATION CALCULATIONS.
-!
-!     THIS SUBROUTINE NEEDS TO BE CALLED AFTER SDCONF.
-!
 !     HISTORY:
 !     --------
 !     * MAR 24/2006 - K.VONSALZEN   NEW.
@@ -16,7 +16,10 @@
       USE SCPARM
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
+!
+      INTEGER :: IS, ISC, IST, ISI, ISX, KX, KXP
+      REAL :: DPHIC, DPHI
 !
 !-----------------------------------------------------------------------
 !
@@ -236,3 +239,6 @@
       ENDIF
 !
       END SUBROUTINE SCCONF
+!> \file
+!! \subsection ssec_details Details 
+!! This subroutine needs to be called after SDCONF.

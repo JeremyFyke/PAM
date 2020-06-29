@@ -1,10 +1,12 @@
+!>\file 
+!>\brief Aging of externally mixed, hydrophobic black carbon.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE AGEBC(PEDNDT,PEDMDT,PIDNDT,PIDMDT,PIDFDT,PEDDN,PEN0, &
                        PEPHI0,PEPSI,PIFRC,PIMAS,ATAUS,DT,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     AGING OF EXTERNALLY MIXED, HYDROPHOBIC BLACK CARBON.
-!
 !     HISTORY:
 !     --------
 !     * MAY 10/2012 - K.VONSALZEN   NEW.
@@ -14,22 +16,33 @@
       USE SDPARM
       USE SDCODE
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      IMPLICIT NONE 
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT,PEDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT,PIDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDDN,PEN0, &
-                                                       PEPHI0,PEPSI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-      REAL, INTENT(IN), DIMENSION(ILGA) :: ATAUS
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT !< Number tendency \f$[kg/kg/sec]\f$, external mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDMDT !< Mass tendency \f$[kg/kg/sec]\f$, external mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT !< Number tendency \f$[kg/kg/sec]\f$, internal mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDMDT !< Mass tendency \f$[kg/kg/sec]\f$, internal mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT !< Aerosol species mass fraction tendency \f$[1/sec]\f$, internal mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDDN !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol species mass fraction
+      REAL, INTENT(IN), DIMENSION(ILGA) :: ATAUS !< Aging time scale of hydrophobic black carbon \f$[s]\f$
+!
+!     INTERNAL WORK VARIABLES
 !
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CIMAST,CIM0BC,CIM3BC, &
                                              CEM0BC,CEM3BC,CIM0OC, &
                                              CIM3OC,CEM0OC,CEM3OC
       REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: CIMAF
       REAL, DIMENSION(ILGA) :: AFRC,TERM
+      INTEGER :: IS, ISD, ISDX, ISX, IL, L
+      REAL :: DMOM0, DMOM3, FDPHI1, FPH1, FPH2, FPHIS1, FPHIE1, FPH1D, FPH2D, RMOM3
 !
 !-----------------------------------------------------------------------
 !     * MEMORY ALLOCATION.

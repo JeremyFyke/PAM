@@ -1,9 +1,11 @@
+!>\file 
+!>\brief Calculation of dry aerosol density for internally mixed aerosol.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE SDDENS(PIDDN,PIFRC,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CALCULATION OF DRY AEROSOL DENSITY FOR INTERNALLY MIXED AEROSOL.
-!
 !     HISTORY:
 !     --------
 !     * APR 07/2006 - K.VONSALZEN   NEW.
@@ -35,11 +37,18 @@
 !
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDDN
-      INTEGER, INTENT(IN) :: ILGA,LEVA
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type
+                                                                  !< for internally mixed aerosol
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDDN !< (Dry) density for internally mixed aerosol particles 
+                                                              !< \f$[kg/m^3]\f$
+!
+!     INTERNAL WORK VARIABLES
+!
+      INTEGER :: IS, KXT, KX, ISI
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: DM0,DV0
 !
 !-----------------------------------------------------------------------

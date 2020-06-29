@@ -1,12 +1,14 @@
+!>\file 
+!>\brief Transformation of number and mass to PLA-parameters. Subroutine
+!>       cornm should be called before this subroutine.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE NM2PLA (PN0,PHI0,PSI,RESN,RESM,BNUM,BMASS, &
                          DRYDN,PHISS,DPHIS,PHIS0,DPHI0, &
                          ILGA,LEVA,ISEC,KPT)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     TRANSFORMATION OF NUMBER AND MASS TO PLA-PARAMETERS. SUBROUTINE
-!     CORNM SHOULD BE CALLED BEFORE THIS SUBROUTINE.
-!
 !     HISTORY:
 !     --------
 !     * JAN 07/2008 - K.VONSALZEN   IMPROVE NUMERICAL STABILITY.
@@ -61,13 +63,25 @@
 !
       IMPLICIT NONE
 !
-      LOGICAL, INTENT(IN) :: KPT
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
-      REAL, INTENT(IN), DIMENSION(ISEC) :: PHISS,DPHIS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: BNUM,BMASS,DRYDN, &
-                                                     PHIS0,DPHI0
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RESN,RESM
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: PN0,PHI0,PSI
+      LOGICAL, INTENT(IN) :: KPT !< flag to distinguish between externally and internally mixed types of aerosol
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
+      REAL, INTENT(IN), DIMENSION(ISEC) :: PHISS !< Dry particle size \f$(ln(Rp/R0))\f$ at the boundaries of the size sections
+      REAL, INTENT(IN), DIMENSION(ISEC) :: DPHIS !< Section width
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: BNUM !< Aerosol number concentration \f$[1/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: BMASS !< Aerosol number concentration \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DRYDN !< Density of dry aerosol particle \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DPHI0 !< Section width 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RESM !<Mass residuum from numerical truncation in growth calculations
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RESN !< Number residuum from numerical truncation in growth calculations
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: PN0 !< First PLA size distribution parameter (\f$n_{0,i}\f$, amplitude)
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: PSI !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size) 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: PHI0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
+!
+!     INTERNAL WORK VARIABLES      
+!
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PN0N,PN0M,SDFN,SDFM,RAT0S, &
                                              ARG,PHIHAT,ATMP,AMASS
       REAL, ALLOCATABLE, DIMENSION(:,:) :: TOTN,TOTM

@@ -1,3 +1,10 @@
+!>\file 
+!>\brief Diagnostic aerosol parameters for radiation and other model
+!>       components external to PAM 
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE PAMD(TRAC,TA,RHA,PHA,SSLD,RESS,VESS,MDLD,REMD,VEMD, &
                       BCLD,REBC,VEBC,OCLD,REOC,VEOC,AMLD,REAM,VEAM, &
                       FR1,FR2,SO4LDI,RESO4I,VESO4I,FR1SO4I,FR2SO4I, &
@@ -9,11 +16,6 @@
                       SIAN,SSSM,SMDM,SEWM,SSUM,SOCM,SBCM,SIWM,SDVL, &
                       LEVA,ILGA,IRFRC)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     DIAGNOSTIC AEROSOL PARAMETERS FOR RADIATION AND OTHER MODEL
-!     COMPONENTS EXTERNAL TO PAM.
-!
 !     HISTORY:
 !     --------
 !     * MAR 5/2018  - K.VONSALZEN   ADD PM2.5 AND PM10
@@ -32,35 +34,86 @@
 !
 !     * PAM INPUT VARIABLES.
 !
-      INTEGER, INTENT(IN) :: ILGA,LEVA
-      REAL, INTENT(IN), DIMENSION(ILGA) :: CLDA,RMUA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: TA,RHA,DPA,PHA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,NTRACT) :: TRAC
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(IN), DIMENSION(ILGA) :: CLDA !< cloud fraction
+      REAL, INTENT(IN), DIMENSION(ILGA) :: RMUA !< Solar zenith angle
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: TA !< Air temperature \f$[K]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHA !< !< Relative humidity for clear sky conditions
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DPA !< Difference in air pressure between bottom and top of grid cell \f$[Pa]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: PHA !< !< Pressure \f$[Pa]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,NTRACT) :: TRAC !< Tracer array
 !
 !     * PAM OUTPUT VARIABLES.
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: SSLD,RESS,VESS, &
-                                                 MDLD,REMD,VEMD,AMLD, &
-                                                 REAM,VEAM,FR1,FR2, &
-                                                 BCLD,REBC,VEBC,OCLD, &
-                                                 REOC,VEOC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: SO4LDI,RESO4I, &
-                                                 VESO4I,FR1SO4I,FR2SO4I, &
-                                                 BCLDI,REBCI, &
-                                                 VEBCI,FR1BCI,FR2BCI, &
-                                                 OCLDI,REOCI, &
-                                                 VEOCI,FR1OCI,FR2OCI
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: PM2P5,PM10,PM2P5D,PM10D
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM) :: &
-                                                   SDNU,SDMA,SDAC,SDCO, &
-                                                   SSSN,SMDN,SIAN,SSSM, &
-                                                   SMDM,SEWM,SSUM,SOCM, &
-                                                   SBCM,SIWM
-      REAL, INTENT(OUT), DIMENSION(ILGA)        :: TNSS,TNMD,TNIA,TMSS, &
-                                                   TMMD,TMOC,TMBC,TMSP
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISDNUM) :: SNSS,SNMD,SNIA,SMSS, &
-                                                   SMMD,SMOC,SMBC,SMSP, &
-                                                   SIWH,SEWH
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: SSLD !< Sea salt aerosol mass loading for each layer
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RESS !< Sea salt effective radius
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: VESS !< Sea salt effective variance
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: MDLD !< Dust aerosol mass loading for each layer
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: REMD !< Dust effective radius
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: VEMD !< Dust effective variance
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: AMLD !< Sulfate aerosol mass loading for each layer
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: REAM !< Sulfate effective radius
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: VEAM !< Sulfate carbon effective variance
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: BCLD !< Black carbon aerosol mass loading for each layer
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: REBC !< Black carbon effective radius
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: VEBC !< Black carbon effective variance
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: OCLD !< Organic carbon aerosol mass loading for each layer
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: REOC !< Organic carbon effective radius
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: VEOC !< Organic carbon effective variance
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: FR1 !< Mass fraction 1
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: FR2 !< Mass fraction 2
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: SO4LDI !< Load of sulphate in internally mixed aerosol  
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RESO4I !< Effective radius of sulphate in internally mixed aerosol
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: VESO4I !< Effective variance of sulphate in internally mixed aerosol
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: FR1SO4I !< Mass fraction 1 for internally mixed sulphate
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: FR2SO4I !< Mass fraction 2 for internally mixed sulphate
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: BCLDI !< Load of black carbon in internally mixed aerosol
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: REBCI !< Effective radius of black carbon in internally mixed aerosol 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: VEBCI !< Effective variance of black carbon in internally mixed aerosol 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: FR1BCI !< Mass fraction 1 for internally mixed black carbon
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: FR2BCI !< Mass fraction 2 for internally mixed black carbon
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: OCLDI !< Load of organic carbon in internally mixed aerosol
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: REOCI !< Effective radius of organic carbon in internally mixed aerosol 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: VEOCI !< Effective variance of organic carbon in internally mixed aerosol 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: FR1OCI !< Mass fraction 1 for internally mixed organic carbon
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: FR2OCI !< Mass fraction 2 for internally mixed organic carbon
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: PM2P5 !< PM2.5 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: PM10 !< PM10
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: PM2P5D !< PM2.5 dry
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: PM10D !< PM10 dry
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM) :: SDNU 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM) :: SDMA 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM) :: SDAC 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM) :: SDCO 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM) :: SSSN 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM) :: SMDN 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM) :: SIAN 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM) :: SSSM 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM) :: SMDM 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM) :: SEWM 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM) :: SSUM 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM) :: SOCM 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM) :: SBCM 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM) :: SIWM 
+      REAL, INTENT(OUT), DIMENSION(ILGA)        :: TNMD
+      REAL, INTENT(OUT), DIMENSION(ILGA)        :: TNIA
+      REAL, INTENT(OUT), DIMENSION(ILGA)        :: TMSS
+      REAL, INTENT(OUT), DIMENSION(ILGA)        :: TNSS
+      REAL, INTENT(OUT), DIMENSION(ILGA)        :: TMMD 
+      REAL, INTENT(OUT), DIMENSION(ILGA)        :: TMOC 
+      REAL, INTENT(OUT), DIMENSION(ILGA)        :: TMBC
+      REAL, INTENT(OUT), DIMENSION(ILGA)        :: TMSP
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDNUM) :: SNSS
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDNUM) :: SNMD
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDNUM) :: SNIA
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDNUM) :: SMSS
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDNUM) :: SMMD 
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDNUM) :: SMOC 
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDNUM) :: SMBC
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDNUM) :: SMSP
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDNUM) :: SIWH
+      REAL, INTENT(OUT), DIMENSION(ILGA,ISDNUM) :: SEWH
       REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: SDVL
 !
 !     * WORK ARRAYS.

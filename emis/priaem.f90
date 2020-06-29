@@ -1,52 +1,78 @@
+!>    \file
+!>
+!>    \brief  Insert primary aerosol emissions. 
+!>
+!>    \author K. von Salzen
+!      
+!-----------------------------------------------------------------------
       SUBROUTINE PRIAEM (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PIMAS,PIFRC, &
                          DOCEM1,DOCEM2,DOCEM3,DOCEM4, &
                          DBCEM1,DBCEM2,DBCEM3,DBCEM4, &
                          DSUEM1,DSUEM2,DSUEM3,DSUEM4,DT,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     INSERT PRIMARY AEROSOL EMISSIONS.
-!
 !     HISTORY:
 !     --------
 !     * MAR  6/2009 - K.VONSALZEN   NEW
-!
 !-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDEMI
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT,PEDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT,PIDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT
-      REAL, INTENT(IN) :: DT
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA) :: &
-                                           DOCEM1,DOCEM2,DOCEM3,DOCEM4, &
-                                           DBCEM1,DBCEM2,DBCEM3,DBCEM4, &
-                                           DSUEM1,DSUEM2,DSUEM3,DSUEM4
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT !< Number tendency \f$[1/kg/sec]\f$, ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDMDT !< Mass tendency \f$[kg/kg/sec]\f$, ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT !< Number tendency \f$[1/kg/sec]\f$, int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDMDT !< Mass tendency \f$[kg/kg/sec]\f$, int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT !< Aerosol species mass fraction tendency \f$[1/sec]\f$, int mmixture
+      REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type
+                                                                   !< for internally mixed aerosol
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed
+                                                              !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA) :: DOCEM1 !< Organic aerosol emission rate for open vegetation and biofuel 
+                                                        !< burning \f$[kg/kg/sec]\f$ 
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA) :: DOCEM2 !< Organic aerosol emission rate for fossil fuel
+                                                        !< burning \f$[kg/kg/sec]\f$ 
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA) :: DOCEM3 !< Organic aerosol emission rate for aircraft \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA) :: DOCEM4 !< Organic aerosol emission rate for shipping \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA) :: DBCEM1 !< Black carbon emission rate for open vegetation and biofuel
+                                                        !< burning \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA) :: DBCEM2 !< Black carbon emission rate for fossil fuel
+                                                        !< burning \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA) :: DBCEM3 !< Black carbon emission rate for aircraft \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA) :: DBCEM4 !< Black carbon emission rate for shipping \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA) :: DSUEM1 !< Ammonium sulphate emission rate for open vegetation and biofuel
+                                                        !< burning \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA) :: DSUEM2 !< Ammoniun sulphate emission rate for fossil fuel
+                                                        !< burning \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA) :: DSUEM3 !< Ammonium sulphate emission rate for aircraft \f$[kg/kg/sec]\f$
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA) :: DSUEM4 !< Ammonium sulphate emission rate for shipping \f$[kg/kg/sec]\f$
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction 
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+!
+!     INTERNAL WORK VARIABLES	
+!
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CIMAST
       REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: CIMAF
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CEOCN,CEOCM,CEBCN,CEBCM,CESUN,CESUM
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CIOCN,CIOCM,CIBCN,CIBCM,CISUN,CISUM
+      INTEGER :: IS, IL, L
 !
-!     * FRACTION OF BC EMISSIONS ASSIGNED TO INTERNALLY MIXED AEROSOL MODE.
-!     * 1 - OPEN VEGETATION AND BIOFUEL BURNING
-!     * 2 - FOSSIL FUEL BURNING
-!     * 3 - AIRCRAFT
-!     * 4 - SHIPPING
-!     * (ALSO SEE SDPEMI).
+!>     Fraction of emissions assigned to internally mixed aerosol mode:
+!>     1 - Open vegetation and biofuel burning
+!>     2 - Fossil fuel burning
+!>     3 - Aircraft
+!>     4 - Shipping
+!>     (see also SDPEMI).
 !
+!     BC
       REAL, PARAMETER :: FINTBC1=1.
       REAL, PARAMETER :: FINTBC2=0.2
       REAL, PARAMETER :: FINTBC3=0.2
       REAL, PARAMETER :: FINTBC4=0.2
 !
-!     * THE SAME AS ABOVE FOR ORGANIC CARBON.
-!
+!     Organic carbon.
       REAL, PARAMETER :: FINTOC1=1.
       REAL, PARAMETER :: FINTOC2=0.5
       REAL, PARAMETER :: FINTOC3=0.5
@@ -85,11 +111,11 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * CONVERT CHANGES IN BULK CONCENTRATIONS FOR OC, BC, AND SULPHATE
-!     * TO CHANGES IN AEROSOL CONCENTRATIONS FOR NATURAL AND
-!     * ANTHROPOGENIC EMISSIONS (UNITS: KG/KG). FOR EXTERNALLY MIXED
-!     * TYPES OF AEROSOL. DIFFERENT TYPES OF EMISSIONS WITH DIFFERENT
-!     * SIZE DISTRIBUTIONS AND TOTAL TRACER MASS FLUXES ARE CONSIDERED.
+!>    Convert changes in bulk concentrations for OC, BC, and sulphate
+!>    to changes in aerosol concentrations for natural and
+!>    anthropogenic emissions (units: kg/kg). For externally mixed
+!>    types of aerosol. different types of emissions with different
+!>    size distributions and total tracer mass fluxes are considered.
 !
       IF ( KEXTOC > 0 ) THEN
         DO IS=1,ISEXTOC
@@ -128,7 +154,7 @@
         ENDDO
       ENDIF
 !
-!     * THE SAME AS ABOVE FOR INTERNALLY MIXED TYPES OF AEROSOL.
+!>    Do the same as above for internally mixed types of aerosol.
 !
       IF ( KINTOC > 0 ) THEN
         DO IS=1,ISINTOC
@@ -168,7 +194,7 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * MASS AND NUMBER TENDENCIES FOR EXTERNALLY MIXED AEROSOL.
+!>    Mass and number tendencies for externally mixed aerosol.
 !
       IF ( KEXT > 0 ) THEN
         PEDNDT=0.
@@ -198,8 +224,8 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * TOTAL AEROSOL MASS AFTER ACCOUNTING FOR CHANGES FROM EMISSIONS
-!     * FOR INTERNALLY MIXED TYPES OF AEROSOL.
+!>    Total aerosol mass after accounting for changes from emissions
+!>    for internally mixed types of aerosol.
 !
       IF ( KINT > 0 ) THEN
         CIMAST=PIMAS
@@ -223,7 +249,7 @@
         ENDDO
       ENDIF
 !
-!     * NEW MASS FRACTIONS FOR INTERNALLY MIXED TYPES OF AEROSOL.
+!>    New mass fractions for internally mixed types of aerosol.
 !
       IF ( KINT > 0 ) THEN
         DO IS=1,ISAINT
@@ -278,8 +304,8 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!     * MASS, NUMBER, AND MASS FRACTION TENDENCIES FOR INTERNALLY
-!     * MIXED TYPES OF AEROSOL.
+!>    Mass, number, and mass fraction tendencies for internally
+!>    mixed types of aerosol.
 !
       IF ( KINT > 0 ) THEN
         PIDNDT=0.

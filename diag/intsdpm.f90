@@ -1,11 +1,13 @@
+!>\file 
+!>\brief PM2.5 and PM10 concentrations.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE INTSDPM(FMASS,FMASSD,PNUM,PMAS,PN0,PHI0,PSI, &
                          PHIS0,DPHI0,DRYDN,WETRC,DRYRC,RADC, &
                          RHOA,ISN,ILGA,LEVA,ISEC)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     PM2.5 AND PM10 CONCENTRATIONS.
-!
 !     HISTORY:
 !     --------
 !     * MAR 5/2018 - K.VONSALZEN   NEW
@@ -15,20 +17,34 @@
       USE SDPARM
       USE SDCODE
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) ::  PHIS0,DPHI0,PNUM, &
-                                                      PMAS,PN0,PSI, &
-                                                      PHI0,WETRC,DRYDN
-      REAL, INTENT(IN), DIMENSION(ISEC)           :: DRYRC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA)      :: RHOA
-      REAL, INTENT(IN), DIMENSION(ISN)            :: RADC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISN) :: FMASS,FMASSD
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers 
+      INTEGER, INTENT(IN) :: ISN !< Number of particle cutoff sizes
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DPHI0 !< Section width
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PNUM !< Aerosol number concentration \f$[1/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PMAS !< Aerosol (dry) mass concentration \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PN0 !< First PLA size distribution parameter (\f$n_{0,i}\f$, amplitude)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PSI !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size) 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: WETRC !< Radius for total (wet), externally mixed aerosol particles \f$[m]\f$
+      REAL, INTENT(IN), DIMENSION(ISEC)           :: DRYRC !< Dry particle radius in the centres of the size sections \f$[m]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DRYDN !< Density of dry aerosol particle \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA)      :: RHOA !< Air density \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ISN)            :: RADC !< Cutoff radius 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISN) :: FMASS !< Total aerosol mass concentration with size below the cutoff
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISN) :: FMASSD !< Dry aerosol mass concentration with size below the cutoff
+!
+!     INTERNAL WORK VARIABLES
 !
       REAL, DIMENSION(ILGA,LEVA,ISN) :: FMOM3,FMOM3D
-      REAL, DIMENSION(:,:,:), ALLOCATABLE :: TPHIS0,TPHI0, &
-                                                      WETDN,ALFGR
+      REAL, DIMENSION(:,:,:), ALLOCATABLE :: TPHIS0,TPHI0,WETDN,ALFGR
       REAL, DIMENSION(ISN) :: TPHIC
+      INTEGER :: IL, IS, ISD, L
+      REAL :: FDPHID, FPHIED, FPHISD, FPHIS, TCUTD, FGR, RMOM3
 !
 !-----------------------------------------------------------------------
 !     * INTEGRATE PLA SIZE DISTRIBUTION OVER GIVEN SUB-SECTIONS.

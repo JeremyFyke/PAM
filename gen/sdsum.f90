@@ -1,9 +1,11 @@
+!>\file 
+!>\brief Writes out summary of results from PLA initialization.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE SDSUM
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     WRITES OUT SUMMARY OF RESULTS FROM PLA INITIALIZATION.
-!
 !     HISTORY:
 !     --------
 !     * MAR 31/2006 - K.VONSALZEN   NEW.
@@ -12,8 +14,10 @@
 !
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
+      REAL :: VMIN, VMAX, VAL
+      INTEGER :: IND, ISECT, IR, IS, IST, KX
       CHARACTER(LEN=17) :: CTMP17
       CHARACTER(LEN=3) :: CTMP2
 !

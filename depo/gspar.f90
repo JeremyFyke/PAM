@@ -1,12 +1,14 @@
+!>\file 
+!>\brief Gravitational settling velocities for aerosol number and mass
+!>       concentrations. 
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE GSPAR(GSVDN,GSVDM,RHOA,VCFL,AMU,AMFP,ANUM,AMAS,PN0, &
                        PHI0,PSI,PHIS0,DPHI0,DRYDN,WETRC, &
                        DRYRC,GRAV,ILGA,LEVA,ISEC)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     GRAVITATIONAL SETTLING VELOCITIES FOR AEROSOL NUMBER AND MASS
-!     CONCENTRATIONS.
-!
 !     HISTORY:
 !     --------
 !     * DEC 26/2007 - K.VONSALZEN   NEW.
@@ -16,17 +18,35 @@
       USE SDPARM
       USE SDCODE
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE 
 !
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: GSVDN,GSVDM
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: &
-                                         ANUM,AMAS,PN0,PHI0,PSI,WETRC, &
-                                         DRYDN,PHIS0,DPHI0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA,VCFL,AMU,AMFP
-      REAL, INTENT(IN), DIMENSION(ISEC) :: DRYRC
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: GSVDN !< Gravitational settling velocity for aerosol number
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: GSVDM !< Gravitational settling velocity for aerosol mass
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: ANUM !< Number 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: AMAS !< Mass
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0  !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$)     
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: WETRC !< Radius for total (wet), externally mixed aerosol particles \f$[m]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DPHI0 !< Section width
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DRYDN !< Density of dry aerosol particle \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PN0      
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA !< Air density \f$[kg/m^3]\f$
+      REAL, INTENT(IN) :: GRAV !< Gravtiational accelaration \f$[m/s^2]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: VCFL !< Maximum fall velocity according to cfl criterion
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: AMU !< Dynamic viscosity of air
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: AMFP !< Mean free path (K. V. Beard, 1976) \cite Beard1976
+      REAL, INTENT(IN), DIMENSION(ISEC) :: DRYRC !< Dry particle radius in the centres of the size sections \f$[m]\f$ 
+!
+!     INTERNAL WORK VARIABLES
+!
       REAL, DIMENSION(ILGA,LEVA,ISEC) :: AM0,AM1,AM2,AM3,AM4,AM5,PHI0W, &
                                          PHIS0W,ASCM,ASCN,ASC,WETDN
+      INTEGER :: IL, IS, L
+      REAL :: ALFGR, FGR, FGR3I, APA, APB, RMOM
 !
 !-----------------------------------------------------------------------
 !     * SIZE-RELATED PARAMETERS.

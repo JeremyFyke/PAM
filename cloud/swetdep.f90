@@ -1,13 +1,15 @@
+!>\file 
+!>\brief Wet deposition of trace gases or aerosols
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------     
       SUBROUTINE SWETDEP(DPXDT,PDCLR,PDCLD,DWR1,DWR2,DWR3, &
                          DWS1,DWS2,DWS3,PXCLR,PXCLD,PHENRY, &
                          PCEF,RHOA,DPA,PMREP,ZMLWC,PFSNOW,PFRAIN, &
                          ZCLF,CLRFR,CLRFS,PFEVAP,PFSUBL,ZCTHR,DT, &
                          ILGA,LEVA,ISEC)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     WET DEPOSITION OF TRACE GASES OR AEROSOLS
-!
 !     HISTORY:
 !     --------
 !     * FEB 10/2010 - K.VONSALZEN  NEWLY INSTALLED.
@@ -16,9 +18,11 @@
 !
       USE SDPHYS
 !
-      IMPLICIT REAL   (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) :: ILGA,LEVA
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
       REAL, INTENT(IN) :: DT
       REAL, INTENT(IN), DIMENSION (ILGA,LEVA,ISEC) :: &
                                      PXCLR,PXCLD,PHENRY,PCEF
@@ -33,6 +37,10 @@
       REAL, DIMENSION(ILGA,ISEC) :: ZDEPR,ZDEPS
       REAL, DIMENSION(ILGA,LEVA,ISEC) :: PDEPR,PDEPS
 !
+!     INTERNAL WORK VARIABLES
+!
+      INTEGER :: IL, IS, L
+      REAL :: ZFTOM, ZBCSCAV, ZCTHR, ZMTOF, ZICSCAV, ZEPS
       REAL, PARAMETER :: ZERO=0.
       REAL, PARAMETER :: ONE =1.
       REAL, PARAMETER :: ZMIN=1.E-20

@@ -1,10 +1,12 @@
+!>\file 
+!>\brief Fill holes in vertical profile by linear interpolation and
+!>       extrapolation.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE FILLH(VAVM,ZHA,VAREF,ILGA,LEVA)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     FILL HOLES IN VERTICAL PROFILE BY LINEAR INTERPOLATION AND
-!     EXTRAPOLATION.
-!
 !     HISTORY:
 !     --------
 !     * DEC 29/2009 - K.VONSALZEN   NEW.
@@ -13,11 +15,18 @@
 !
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
       REAL, INTENT(IN) :: VAREF
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: ZHA
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: VAVM
+!
+!     INTERNAL WORK VARIABLES
+!
+       INTEGER :: IL, L, LX, LEVPH, LEVPL, LEVPL0
+       REAL :: WGT, DZT
 !
 !-----------------------------------------------------------------------
 !

@@ -1,3 +1,12 @@
+!>\file 
+!>\brief Residual for calculation of droplet growth from changes
+!>       in environmental conditions and aerosol concentrations. Results
+!>       of this subroutine are used to determine the supersaturation.
+!>       for use with scaled version of the growth equation.
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       SUBROUTINE CNIGWM(FRES,SVN,SV,QRC,QRVN,RSN,TEMPN,CERC,CESC, &
                         CEWMASS,CEWETRN,CEWETRB,CIWMASS,CIWETRN, &
                         CIWETRB,CIRC,CISC,CEBK,CETSCL,CERAT,CEIRD, &
@@ -8,13 +17,6 @@
                         SVI,DT,ILGA,LEVA,CEMOD1,CEMOD2,CEMOD3,CIMOD1, &
                         CIMOD2,CIMOD3)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     RESIDUAL FOR CALCULATION OF DROPLET GROWTH FROM CHANGES
-!     IN ENVIRONMENTAL CONDITIONS AND AEROSOL CONCENTRATIONS. RESULTS
-!     OF THIS SUBROUTINE ARE USED TO DETERMINE THE SUPERSATURATION.
-!     FOR USE WITH SCALED VERSION OF THE GROWTH EQUATION.
-!
 !     HISTORY:
 !     --------
 !     * FEB 04/2015 - K.VONSALZEN   COSMETIC CHANGE FOR GCM18:
@@ -30,7 +32,7 @@
       USE SCPARM
       USE FPDEF
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: ILGA,LEVA
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CEBK
@@ -70,6 +72,10 @@
       REAL, PARAMETER :: YGRWL=1000.
       LOGICAL, PARAMETER :: KCOR=.TRUE.
 !      LOGICAL, PARAMETER :: KCOR=.FALSE.
+!
+!     INTERNAL WORK VARIABLES
+!
+      INTEGER :: IS, ISC, KX, KXM, IST
 !
 !-----------------------------------------------------------------------
 !     * INITIALIZATION OF DIAGNOSTIC RESULTS.

@@ -1,9 +1,11 @@
+!>\file 
+!>\brief Field declarations for tabulated growth data for CCN calculations. 
+!!
+!! @author K. von Salzen
+!     
+!-----------------------------------------------------------------------
       MODULE CNEVDT
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     FIELD DECLARATIONS FOR TABULATED GROWTH DATA FOR CCN CALCULATIONS.
-!
 !     HISTORY:
 !     --------
 !     * JUN 20/2008 - K.VONSALZEN   TAKE OUT DATA TABLES AND READ IN
@@ -12,7 +14,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
 !     PRE-PROCESSED DATA FROM PROGRAM SCALED19 (DO NOT CHANGE!)

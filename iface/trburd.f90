@@ -1,27 +1,44 @@
+!> \file
+!> \brief Aerosol mass burden
+!! 
+!! @author Knut von Salzen
+!
+!-----------------------------------------------------------------------
       SUBROUTINE TRBURD (VOABRD,VBCBRD,VASBRD,VMDBRD,VSSBRD,XROW,IAIND, &
                          DSHJ,PRESSG,GRAV,NTRAC,NTRACP,IL1,IL2,ILG,ILEV, &
                          ILEVP1,MSG)
 !-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!
-!
 !     HISTORY:
 !     --------
 !     * FEB 10/2015 - K.VONSALZEN  CORRECTION OF VERTICAL LEVELS
-!
 !-----------------------------------------------------------------------
 !
       USE SDPARM
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      IMPLICIT NONE
 !
-      INTEGER, INTENT(IN), DIMENSION(NTRACP) :: IAIND
-      REAL, INTENT(IN), DIMENSION(ILG) :: PRESSG
-      REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: DSHJ
-      REAL, INTENT(IN), DIMENSION(ILG,ILEVP1,NTRAC) :: XROW
-      REAL, INTENT(OUT), DIMENSION(ILG) :: VOABRD,VBCBRD,VASBRD, &
-                                           VMDBRD,VSSBRD
+      INTEGER, INTENT(IN), DIMENSION(NTRACP) :: IAIND !< Aerosol tracer index array
+      REAL, INTENT(IN), DIMENSION(ILG) :: PRESSG !< Surface pressure
+      REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: DSHJ !< Vertical depth of the grid cells (hybrid variable)
+      REAL, INTENT(IN), DIMENSION(ILG,ILEVP1,NTRAC) :: XROW !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG) :: VOABRD !< Load of organic aerosol mass \f$[kg/m^2]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG) :: VBCBRD !< Load of black carbon aerosol mass \f$[kg/m^2]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG) :: VASBRD !< Load of ammonium sulphate aerosol mass \f$[kg/m^2]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG) :: VMDBRD !< Load of mineral dust aerosol mass \f$[kg/m^2]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG) :: VSSBRD !< Load of seai salt aerosol mass \f$[kg/m^2]\f$
+      REAL, INTENT(IN) :: GRAV !<  Gravtiational acceleration \f$[m/s^2]\f$
+      INTEGER, INTENT(IN) :: IL1 !< Start index of first horizontal grid cell
+      INTEGER, INTENT(IN) :: IL2 !< Index of last horizontal grid cell
+      INTEGER, INTENT(IN) :: ILG !< Horizontal (lat/lon) grid cell index
+      INTEGER, INTENT(IN) :: ILEV !< Number of vertical grid cells
+      INTEGER, INTENT(IN) :: ILEVP1 !< Number of vertical grid cells
+      INTEGER, INTENT(IN) :: MSG !< Array dimension for PLA aerosol calculations
+      INTEGER, INTENT(IN) :: NTRAC !< Number of tracers
+      INTEGER, INTENT(IN) :: NTRACP !< Number of aerosol tracers
+!
+!     INTERNAL WORK VARIABLES
+!
+      INTEGER :: IS, IL, L, IOFF, ISX, IST, KX, IMLEX, IMLIN
 !
 !     * INITIALIZATION.
 !
@@ -32,7 +49,7 @@
       VMDBRD=0.
       VSSBRD=0.
 !
-!     * ORGANIC CARBON BURDEN.
+!     Organic carbon burden.
 !
       IF ( ISEXTOC > 0 ) THEN
         DO ISX=1,ISEXTOC
@@ -64,7 +81,7 @@
         ENDDO
       ENDIF
 !
-!     * BLACK CARBON BURDEN.
+!     Black carbon burden.
 !
       IF ( ISEXTBC > 0 ) THEN
         DO ISX=1,ISEXTBC
@@ -96,7 +113,7 @@
         ENDDO
       ENDIF
 !
-!     * SULPHATE BURDEN.
+!     Sulphate burden.
 !
       IF ( ISEXTSO4 > 0 ) THEN
         DO ISX=1,ISEXTSO4
@@ -128,7 +145,7 @@
         ENDDO
       ENDIF
 !
-!     * MINERAL DUST BURDEN.
+!     Mineral dust burden.
 !
       IF ( ISEXTMD > 0 ) THEN
         DO ISX=1,ISEXTMD
@@ -160,7 +177,7 @@
         ENDDO
       ENDIF
 !
-!     * SEA SALT BURDEN.
+!     Sea salt burden.
 !
       IF ( ISEXTSS > 0 ) THEN
         DO ISX=1,ISEXTSS
