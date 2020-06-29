@@ -80,7 +80,7 @@
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CINUIO !< Number of ions in solution for internally mixed aerosol
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIMOLW !< Molecular weight of ions in solution for internally mixed aerosol types
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIKAPPA !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIEPSM 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIEPSM !< Soluble fraction of mass for internally mixed aerosol 
       REAL, INTENT(IN) :: ZCTHR !< Fraction threshold (parameter)
 !
 !     INTERNAL WORK VARIABLES
