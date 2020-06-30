@@ -1,22 +1,10 @@
-!>    \file
-!>
-!>    \brief Initialization of basic parameters for primary aerosol emissions.
-!>
-!>    \author K. von Salzen
+!>\file
+!>\brief Initialization of basic parameters for primary aerosol emissions.
+!!
+!! @author K. von Salzen
 !      
 !-----------------------------------------------------------------------
       SUBROUTINE SDPEMI
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB  4/2015 - K.VONSALZEN.  NEW VERSION FOR GCM18:
-!     *                             - MODE RADIUS FOR {BC,OC,SO4}
-!     *                               REDUCED FROM 0.250E-06 TO 0.200E-06
-!     *                               FOR OPEN VEGETATION/BIOMASS BURNING,
-!     *                               AND FROM 0.070E-06 TO 0.040E-06 FOR
-!     *                               FOR FOSSIL FUEL BURNING.
-!     * MAR  9/2009 - K.VONSALZEN   NEW. USED UP TO AND INCLUDING GCM17.
-!-----------------------------------------------------------------------
 !
       USE SDCODE
       USE SDPARM
@@ -55,16 +43,16 @@
       !ZPHI(ARG)=LOG(ARG/R0)
 !
 !-----------------------------------------------------------------------
-!>    Size distribution parameters (mode radius, variance)
-!>    for primary emissions of organic carbon. Sources: Dentener
-!>    et al. (2006)\cite Dentener2006, Bond et al. (2013)\cite Bond2013, Kondo et al. (2011)\cite Kondo2011,
-!>    Petzold et al. (1998)\cite Petzold1998, Shiraiwa et al. (2008)\cite Shiraiwa2008, Seinfeld\cite Seinfeld1998.
+!     Size distribution parameters (mode radius, variance)
+!     for primary emissions of organic carbon. Sources: Dentener
+!     et al. (2006)\cite Dentener2006, Bond et al. (2013)\cite Bond2013, Kondo et al. (2011)\cite Kondo2011,
+!     Petzold et al. (1998)\cite Petzold1998, Shiraiwa et al. (2008)\cite Shiraiwa2008, Seinfeld\cite Seinfeld1998.
 !
-!>    Natural and anthropogenic emissions in following order:
-!>    1 - Open vegetation and biofuel burning
-!>    2 - Fossil fuel burning
-!>    3 - Aircraft
-!>    4 - Shipping
+!     Natural and anthropogenic emissions in following order:
+!     1 - Open vegetation and biofuel burning
+!     2 - Fossil fuel burning
+!     3 - Aircraft
+!     4 - Shipping
 !
       OCE1%RADMS=0.050E-06
       OCE1%SIGMS=1.3
@@ -97,8 +85,8 @@
       SUE4%RADMS=0.250E-06
       SUE4%SIGMS=1.3
 !
-!>    Fraction of emissions that go into primary particle emissions
-!>    vs. total (gas-phase + primary) emissions.
+!     Fraction of emissions that go into primary particle emissions
+!     vs. total (gas-phase + primary) emissions.
 !
       OCE1%CNVEFF=1.
       OCE2%CNVEFF=1.
@@ -179,7 +167,7 @@
       RMOM=3.
 !
 !-----------------------------------------------------------------------
-!>    PLA parameters for primary emissions of organic carbon.
+!     PLA parameters for primary emissions of organic carbon.
 !
       IF ( KEXTOC > 0 ) THEN
         PEOCT1%PHI0=ZPHI(OCE1%RADMS)
@@ -202,7 +190,7 @@
         PIOCT4%PSI =ZPSI(OCE4%SIGMS)
       ENDIF
 !
-!>    PLA parameters for primary emissions of black carbon.
+!     PLA parameters for primary emissions of black carbon.
 !
       IF ( KEXTBC > 0 ) THEN
         PEBCT1%PHI0=ZPHI(BCE1%RADMS)
@@ -225,7 +213,7 @@
         PIBCT4%PSI =ZPSI(BCE4%SIGMS)
       ENDIF
 !
-!>    PLA parameters for primary emissions of sulphate.
+!     PLA parameters for primary emissions of sulphate.
 !
       IF ( KEXTSO4 > 0 ) THEN
         PESUT1%PHI0=ZPHI(SUE1%RADMS)
@@ -249,9 +237,9 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!>    Integrate over emission size distributions for natural
-!>    and anthropogenic emissions of organic and black carbon.
-!>    For externally mixed types of aerosol.
+!     Integrate over emission size distributions for natural
+!     and anthropogenic emissions of organic and black carbon.
+!     For externally mixed types of aerosol.
 !
       IF ( KEXTOC > 0 ) THEN
         OCDDN=AEXTF%TP(KEXTOC)%DENS
@@ -335,7 +323,7 @@
         ENDDO
       ENDIF
 !
-!>     The same as above for internally mixed aerosol.
+!      The same as above for internally mixed aerosol.
 !
       IF ( KINTOC > 0 ) THEN
         OCDDN=AINTF%TP(KINTOC)%DENS
@@ -420,7 +408,7 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!>    Allocate emission mass fractions.
+!     Allocate emission mass fractions.
 !
       IF ( ISEXTOC > 0 ) THEN
         IF(ALLOCATED(PEOCT1%EFMAS)) DEALLOCATE(PEOCT1%EFMAS)
@@ -532,10 +520,10 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!>    Determine emission mass and number fractions. Multiplication
-!>    with total mass concentration yields the mass resp. number
-!>    concentration in each aerosol size section. First, for
-!>    externally mixed types of aerosol.
+!     Determine emission mass and number fractions. Multiplication
+!     with total mass concentration yields the mass resp. number
+!     concentration in each aerosol size section. First, for
+!     externally mixed types of aerosol.
 !
       IF ( ISEXTOC > 0 ) THEN
         IF ( PEOCM1T > YTINY ) THEN
@@ -652,7 +640,7 @@
         ENDIF
       ENDIF
 !
-!>    The same as above for internally mixed types of aerosol.
+!     The same as above for internally mixed types of aerosol.
 !
       IF ( ISINTOC > 0 ) THEN
         IF ( PIOCM1T > YTINY ) THEN

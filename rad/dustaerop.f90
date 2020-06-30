@@ -8,14 +8,6 @@
                            EXTA086, SSA055, ALOAD, RE, VE, &
                            IL1, IL2, ILG, LAY)
 !
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     MARCH 2012 J. Li & Y.Peng. PLA VERSION BASED ON THE NEW
-!                                DUST REFRACTIVE INDEX.
-!                                DATA FROM ACP 2011.
-!-----------------------------------------------------------------------
-!
       IMPLICIT NONE
 !
       PARAMETER (NBS = 4, NBL = 9)

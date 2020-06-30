@@ -7,11 +7,6 @@
       SUBROUTINE TRBURD (VOABRD,VBCBRD,VASBRD,VMDBRD,VSSBRD,XROW,IAIND, &
                          DSHJ,PRESSG,GRAV,NTRAC,NTRACP,IL1,IL2,ILG,ILEV, &
                          ILEVP1,MSG)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 10/2015 - K.VONSALZEN  CORRECTION OF VERTICAL LEVELS
-!-----------------------------------------------------------------------
 !
       USE SDPARM
 !

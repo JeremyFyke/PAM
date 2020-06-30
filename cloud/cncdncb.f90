@@ -10,17 +10,6 @@
       SUBROUTINE CNCDNCB(CECDNC,CICDNC,CEWETRB,CIWETRB,PEN0,PEPHI0, &
                          PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0,PIPSI, &
                          PIPHIS0,PIDPHI0,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * NOV 13/2008 - K.VONSALZEN   INTERPOLATION OF SIZE DISTRIBUTION
-!                                   NEAR ACTIVATION SIZE BASED ON
-!                                   QUADRATIC RELATIONSHIP.
-!     * JUN 20/2008 - K.VONSALZEN   BUG FIX FOR KAPPA MODEL FOR
-!                                   EXTERNALLY MIXED SPECIES.
-!     * AUG 11/2006 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDCODE
@@ -33,17 +22,31 @@
                                               ! WET SIZE DISTRIBUTION
                                               ! NEAR ACTIVATION SIZE
 !
-      INTEGER, INTENT(IN) :: ILGA,LEVA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEWETRB
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIWETRB
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                               PEN0,PEPHI0,PEPSI, &
-                                               PEPHIS0,PEDPHI0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                               PIN0,PIPHI0,PIPSI, &
-                                               PIPHIS0,PIDPHI0
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CICDNC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,KEXT) :: CECDNC
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEWETRB !< Radius for wet externally mixed aerosol particles
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIWETRB !< Radius for wet internally mixed aerosol particles
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
+                                                               !< the size sections for externally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Dry particle radius in the centres of the size
+                                                               !< sections for externally mixed aerosol \f$[m]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
+                                                               !< the size sections for internally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Dry particle radius in the centres of the size
+                                                               !< sections for internally mixed aerosol \f$[m]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CICDNC !< Cloud droplet number concentration from integration of number
+                                                        !< size distribution. For internally mixed aerosols
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,KEXT) :: CECDNC !< Cloud droplet number concentration from integration of number
+                                                             !< size distribution. For externally mixed aerosols.
+!
+!     INTERNAL WORK VARIABLES
+!
       LOGICAL, ALLOCATABLE, DIMENSION(:,:) :: KFRST
       LOGICAL, ALLOCATABLE, DIMENSION(:,:,:) :: TIACT,TEACT
       INTEGER, ALLOCATABLE, DIMENSION(:,:) :: CIISI
@@ -55,9 +58,6 @@
                                              CERCI,TEDPHIS,TEPHISS, &
                                              TESDF,TENUM,TEPN0,TEPHI0, &
                                              TEPSI
-!
-!     INTERNAL WORK VARIABLES
-!
       INTEGER :: IL, IS, ISI, ISM, ISX, ISC, L, KX
       REAL :: PHISRT, PHISST, DPHIST, APX
    

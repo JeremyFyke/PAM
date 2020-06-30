@@ -15,18 +15,6 @@
                         PMREP,ZMLWC,PFSNOW,PFRAIN,ZCLF,CLRFR,CLRFS, &
                         PFEVAP,PFSUBL,XSIV,XHP,XO3,XNA,XAM,CO2_PPM,DT, &
                         ZCTHR,ILGA,LEVA,IERR)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * JUN 10/2014 - K.VONSALZEN   SUBGRID TRACER PERTURBATION CONCENTRATION
-!     * FEB 27/2012 - K.VONSALZEN   BUG FIX CLEAR/CLOUDY AND DIAGNOSTICS
-!     * MAY 26/2010 - K.VONSALZEN   CHANGE CALL TO NM2PAR
-!     * JAN 12/2009 - K.VONSALZEN   ACCOUNT FOR CONCENTRATION RATIOS
-!     *                             CLOUDY-SKY/CLEAR-SKY
-!     * JUN 12/2008 - K.VONSALZEN   INCLUDE CRITICAL PARTICLE SIZE
-!     * OCT  2/2007 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDCODE

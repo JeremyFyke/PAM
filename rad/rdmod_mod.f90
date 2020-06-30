@@ -5,18 +5,6 @@
 !
 !-----------------------------------------------------------------------
       MODULE RDMOD
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * Dec 10/2017  K.vonSalzen   Revised for new aerosol opt. prop.
-!     * Feb 10/2015  K.vonSalzen   New version for gcm18:
-!     *                          - Added sizes {NHS,NRS,NVS} and
-!     *                            revised calculation for IDIM2,
-!     *                            in conjunction with changes
-!     *                            to MIX3AERO and SSALTAEROP in
-!     *                            lssub.
-!     * June 6/2013. J.Li, K.Vonsalzen. Original version for gcm17.
-!-----------------------------------------------------------------------
 !
       IMPLICIT NONE
 !

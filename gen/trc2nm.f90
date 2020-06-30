@@ -8,13 +8,6 @@
 !-----------------------------------------------------------------------
       SUBROUTINE TRC2NM (TRAC,PENUM,PEMAS,PINUM,PIMAS,PIFRC,ILGA,LEVA) 
 !
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * DEC 02/2019 - S. HANNA  CONSOLIDATED CODE FROM SUBROUTINES PAM 
-!                               AND PAMD
-!-----------------------------------------------------------------------
-!
       USE SDPARM
       IMPLICIT NONE
 !

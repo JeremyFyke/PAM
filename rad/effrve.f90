@@ -7,11 +7,6 @@
       SUBROUTINE EFFRVE(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
                         PEWETRC,PEDDN,TRE,TVE,TLOAD,ILGA,LEVA,IEXTP, &
                         KEXTTP,ISEXTTP)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * JAN 17/2012 - K. VON SALZEN    BASED ON EFFRV
-!-----------------------------------------------------------------------
 !
       USE SDPARM
 !

@@ -10,12 +10,6 @@
       SUBROUTINE AVGTND(SCF,PIDNDT,PIDMDT,PIDFDT,PNVB,PSVB,PNCB, &
                         PSCB,PNMB,PSMB,PINUM,PIMAS,PIFRC,DT, &
                         KOUNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * DEC 29/2010 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
 !

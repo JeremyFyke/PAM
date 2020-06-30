@@ -11,13 +11,6 @@
                          PEMAS,PENUM,PEN0,PEPHI0,PEPSI,PEDDN, &
                          PISMAS,PIMAS,PINUM,PIN0,PIPHI0,PIPSI, &
                          PIDDN,PIFRC,DT,ILGA,LEVA,IERR)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * JUN 12/2008 - K.VONSALZEN   INCLUDE CRITICAL PARTICLE SIZE
-!     * SEP 28/2007 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDCODE

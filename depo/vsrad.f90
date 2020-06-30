@@ -7,19 +7,6 @@
       SUBROUTINE VSRAD(RADW,RADD,STICK,T,P,RHOA,FLND,FCAN, &
                        FCS,FGS,FC,FG,ZSPD,CDML,CDMNL, &
                        VDP,GRAV,ILGA,LEVA,ISEC,ICAN)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * APR 17/2015 - K.VONSALZEN   CHANGES TO SUPPORT SINGLE PRECISION
-!     * FEB 05/2015 - M.LAZARE/     NEW VERSION FOR GCM18:
-!     *               K.VONSALZEN.  - {FLND,CDML,CDMNL} PASSED IN
-!     *                               INSTEAD OF {GC,CDM}, FOR FRACTIONAL
-!     *                               LAND MASK SUPPORT.
-!     *                             - CALCULATIONS ARE DONE SEPARATELY
-!     *                               OVER LAND/NON-LAND, THEN MERGED
-!     *                               TOGETHER AT END.
-!     * JUN 21/2007 - X.MA
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE FPDEF

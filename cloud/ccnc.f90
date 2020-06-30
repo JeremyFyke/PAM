@@ -11,18 +11,6 @@
                       PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
                       PIPSI,PIPHIS0,PIDPHI0,ZCLF,CLWC,SV,TA,ZCTHR, &
                       ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * JUN 10/2014 - K.VONSALZEN   CODE CLEAN-UP: EXTERNAL CLOUD
-!     *                             THRESHOLD, REPLACE CALCULATIONS OF
-!     *                             CLOUD DROPLET NUMBER AND CRITICAL
-!     *                             SIZE BY INSTANTANEOUS VALUES
-!     * FEB 27/2014 - K.VONSALZEN   MORE EFFICIENT GATHERING
-!                                   OF CLOUD LAYERS
-!     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SCPARM

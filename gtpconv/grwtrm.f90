@@ -1,22 +1,13 @@
-!>    \file
-!>
-!>    \brief Rate coefficient for condensation of H2SO4 onto 
-!>    pre-existing aerosol (CNDGP, IN 1/S)
-!>    
-!>    \author
-!>    K. von Salzen
+!>\file
+!>\brief Rate coefficient for condensation of H2SO4 onto 
+!>        pre-existing aerosol (CNDGP, IN 1/S)
+!!    
+!! @author K. von Salzen
 !
 !-----------------------------------------------------------------------
       SUBROUTINE GRWTRM(CNDGP,CGR1,CGR2,CT1,CT2,PN0,ANUM,WETRC, &
                         DRYRC,DRYR,DDN,PHI0,PSI,PHISS,DPHIS, &
                         FRP,DFSO4,WRAT,RHOA,LEVA,ILGA,ISEC)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * APR 17/2015 - K.VONSALZEN   CHANGES TO SUPPORT SINGLE PRECISION
-!     * NOV 17/2006 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDCODE
@@ -83,8 +74,8 @@
         IF ( ANUM(IL,L,IS) > YTINY ) THEN
           FGR=WETRC(IL,L,IS)/DRYRC(IS)
 !
-!>        Term A*F in growth equation at lower and upper boundaries
-!>        of the section from linearization.
+!         Term A*F in growth equation at lower and upper boundaries
+!         of the section from linearization.
 !
           WETRL=FGR*DRYR(IS)
           AKNL=FRP(IL,L)/WETRL
@@ -98,13 +89,13 @@
           DR=DRYR(IS+1)-DRYR(IS)
           DAFDR=(FNR*ANR-AFL)/DR
 !
-!>        Terms for calculation of section-mean condensation rate.
+!         Terms for calculation of section-mean condensation rate.
 !
           CTERM=4.*YPI*DFSO4(IL,L)*FGR*RHOA(IL,L)
           CT1(IL,L,IS)=CTERM*(AFL-DAFDR*DRYR(IS))
           CT2(IL,L,IS)=CTERM*DAFDR
 !
-!>        Terms for calculation of growth factor (CG,\f$[m^5/kg/sec]\f$).
+!         Terms for calculation of growth factor (CG,\f$[m^5/kg/sec]\f$).
 !
           CTERM=DFSO4(IL,L)*FGR*WRAT/DDN(IL,L,IS)
           CGR1(IL,L,IS)=CTERM*(AFL-DAFDR*DRYR(IS))

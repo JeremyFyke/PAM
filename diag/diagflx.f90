@@ -9,12 +9,6 @@
       SUBROUTINE DIAGFLX(VOA,VBC,VSU,VMD,VSS, &
                          PEDMDT,PIDMDT,PIDFDT,PEMAS,PIMAS,PIFRC, &
                          VITRM,DT,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 11/2010 - K.VONSALZEN   NEW
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
 !

@@ -7,12 +7,6 @@
 !-----------------------------------------------------------------------
       SUBROUTINE CDNCEM(EMCDNC,PEMAS,PEPSI,PIMAS,PIPSI,PIFRC, &
                         RHOA,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
 !
@@ -20,11 +14,15 @@
 !
       INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
       INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA)             :: RHOA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT)      :: PEMAS,PEPSI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT)      :: PIMAS,PIPSI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA)            :: EMCDNC
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA)             :: RHOA !< Air density \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT)      :: PEMAS !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT)      :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT)      :: PIMAS !< Aerosol (dry) mass concentration for internally mixed
+                                                                  !< aerosol \f$[kg/kg]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT)      :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type
+                                                                  !< for internally mixed aerosol
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA)            :: EMCDNC !< CDNC concentration (per kg of air)
       REAL, DIMENSION(ILGA,LEVA)                         :: SULPH,TERM
       INTEGER :: IS
 !

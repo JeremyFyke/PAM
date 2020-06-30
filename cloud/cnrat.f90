@@ -6,12 +6,6 @@
 !     
 !-----------------------------------------------------------------------
       SUBROUTINE CNRAT(RATP0,IRDS,AK,BK,ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * AUG 11/2006 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE CNPARM
 !
@@ -21,11 +15,13 @@
 !      LOGICAL, PARAMETER :: KIO=.TRUE.
       INTEGER, PARAMETER :: IOF=50
 !
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: AK
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: BK
-      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: IRDS
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: RATP0
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: AK !<  A-term in Koehler equation (for curvature effect)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: BK !<  B-term in Koehler equation (for solute effect)
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: IRDS !< 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: RATP0 !< Koehler parameter ratio
 !
 !     INTERNAL WORK VARIABLES
 !

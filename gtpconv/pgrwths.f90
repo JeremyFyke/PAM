@@ -1,16 +1,8 @@
-!>    \file 
-!>
-!>    \brief Particle growth from condensation of aerosol mass with an
-!>           associated change in particle radius R -> R+C/R. 
-!>
-!>    \note 
-!>    It is assumed that sections initially have the same size and that
-!>    growth leads to a an equal or smaller width of each section.
-!>    The subroutine treats growth in particle size space based on
-!>    a Lagrangian approach.
-!> 
-!>    \author 
-!>    K. von Salzen
+!>\file 
+!>\brief Particle growth from condensation of aerosol mass with an
+!>       associated change in particle radius R -> R+C/R. 
+!! 
+!! @author K. von Salzen
 !
 !-----------------------------------------------------------------------
       SUBROUTINE PGRWTHS (TMAS,RESM,FRC,I0L,I0R, &
@@ -18,12 +10,6 @@
                           DP0R,DP1R,DP2R,DP3R,DM1R,DM2R,DM3R, &
                           DP0S,DP1S,DP2S,DP3S,DM1S,DM2S,DM3S, &
                           CGR1,CGR2,PN0,DRYDN,ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 19/2010 - K.VONSALZEN   CORRECT USE OF MASS FRACTION
-!     * FEB 20/2005 - K.VONSALZEN   NEW.
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE FPDEF
@@ -78,21 +64,21 @@
       TMAS=0.
 !
 !-----------------------------------------------------------------------
-!>    Calculate number and mass in each section.
+!     Calculate number and mass in each section.
 !
       DO ISI=1,ISEC
       DO L=1,LEVA
       DO IL=1,ILGA
 !
-!>     Calculate contribution in each section from the left-hand
-!>     side part of the modified section.
+!      Calculate contribution in each section from the left-hand
+!      side part of the modified section.
 !
          IS=I0L(IL,L,ISI)
          IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
                                                                 )  THEN
 !
-!>       Mass size distribution from
-!>       M(PHI(T))=F*(R(T=0)+C/R(T=0))**3*N(PHI(T=0))
+!        Mass size distribution from
+!        M(PHI(T))=F*(R(T=0)+C/R(T=0))**3*N(PHI(T=0))
 !
            CT=PN0(IL,L,ISI)*DRYDN(IL,L,ISI)*YCNST
            C0=CT*FRC(IL,L,ISI)
@@ -112,15 +98,15 @@
                                     +3._R8*TM2L*(C1**2*C2)+TM3L*C1**3)
          ENDIF
 !
-!>       Calculate contribution in each section from the right-hand
-!>       side part of the modified section.
+!        Calculate contribution in each section from the right-hand
+!        side part of the modified section.
 !
          IS=I0R(IL,L,ISI)
          IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
              .AND. I0L(IL,L,ISI) /= IS                          )  THEN
 !
-!>       Mass size distribution from
-!>       M(PHI(T))=F*(R(T=0)+C/R(T=0))**3*N(PHI(T=0))
+!        Mass size distribution from
+!        M(PHI(T))=F*(R(T=0)+C/R(T=0))**3*N(PHI(T=0))
 !
            CT=PN0(IL,L,ISI)*DRYDN(IL,L,ISI)*YCNST
            C0=CT*FRC(IL,L,ISI)
@@ -144,8 +130,8 @@
       ENDDO
 !
 !-----------------------------------------------------------------------
-!>    Residuum due to particles growing to sizes larger than
-!>    the spectrum cutoff.
+!     Residuum due to particles growing to sizes larger than
+!     the spectrum cutoff.
 !
       DO ISI=1,ISEC
       DO L=1,LEVA
@@ -153,8 +139,8 @@
          IF ( (I0R(IL,L,ISI) == (ISEC+1) .OR. I0L(IL,L,ISI) == 0) &
             .AND. PN0(IL,L,ISI) > YTINY ) THEN
 !
-!>       Mass size distribution from
-!>       M(PHI(T))=F*(R(T=0)+C/R(T=0))**3*N(PHI(T=0))
+!        Mass size distribution from
+!        M(PHI(T))=F*(R(T=0)+C/R(T=0))**3*N(PHI(T=0))
 !
            CT=PN0(IL,L,ISI)*DRYDN(IL,L,ISI)*YCNST
            C0=CT*FRC(IL,L,ISI)
@@ -178,3 +164,10 @@
       ENDDO
 !
       END SUBROUTINE PGRWTHS
+!> \file
+!! \subsection ssec_details Details
+!! \note 
+!! It is assumed that sections initially have the same size and that
+!! growth leads to a an equal or smaller width of each section.
+!! The subroutine treats growth in particle size space based on
+!! a Lagrangian approach.

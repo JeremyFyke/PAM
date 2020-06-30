@@ -8,12 +8,6 @@
                          PEWETRC,PENUM,PEMAS,PIN0,PIPHI0,PIPSI, &
                          PIDPHI0,PIPHIS0,PIWETRC,PINUM,PIMAS,VITRM, &
                          RADS,RADE,ISDIAG,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
 !

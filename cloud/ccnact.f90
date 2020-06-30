@@ -13,13 +13,6 @@
                         CEMOLW,CEPHIS0,CEDPHI0,CIWETRB,CIDDNSL,CIDDNIS, &
                         CINUIO,CIKAPPA,CIMOLW,CIEPSM,CIPHIS0,CIDPHI0, &
                         ZFSA,PFSA,ZCLF,CLWC,ZCTHR,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * JUN 10/2014 - K.VONSALZEN   EXTERNAL CLOUD THRESHOLD
-!     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SCPARM

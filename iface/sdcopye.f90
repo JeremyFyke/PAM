@@ -7,12 +7,6 @@
 !
       SUBROUTINE SDCOPYE(PENUM,PEMAS,PEN0,PEPHI0,PEPSI, &
                          INDH,INDV,NSAMPL,NS0,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * APR 11/2006 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SDI
       USE SDPARM
