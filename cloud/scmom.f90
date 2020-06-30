@@ -13,13 +13,6 @@
                        CIMOM0,CIMOM2,CIMOM3,CIMOM4,CIMOM5,CIMOM6,CIMOM7, &
                        CIMOM8,CEPHIS0,CEDPHI0,CIPHIS0,CIDPHI0,PEN0, &
                        PEPHI0,PEPSI,PIN0,PIPHI0,PIPSI,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * JUN 20/2008 - K.VONSALZEN   ADDITIONAL MOMENTS.
-!     * AUG 18/2006 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SCPARM
       USE SDPARM

@@ -12,11 +12,6 @@
                             RESO4, VESO4, REBCY, VEBCY, REOCY, VEOCY, &
                             REBCO, VEBCO, REOCO, VEOCO, &
                             IL1, IL2, ILG, LAY)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     JULY. 2017, J. LI & K.VON SALZEN
-!----------------------------------------------------------------------
 !
       IMPLICIT NONE
 !

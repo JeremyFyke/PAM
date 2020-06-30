@@ -16,17 +16,6 @@
                         CIMOM7,CIMOM8,HLST,DHDT,QR,DRDT,ZH,PRES,AK, &
                         SVI,DT,ILGA,LEVA,CEMOD1,CEMOD2,CEMOD3,CIMOD1, &
                         CIMOD2,CIMOD3)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 04/2015 - K.VONSALZEN   COSMETIC CHANGE FOR GCM18:
-!     *                             {AK,CEBK,CIBK} DECLARED
-!     *                             WITH INTENT(INOUT) INSTEAD OF INTENT(IN).
-!     * JUN 20/2008 - K.VONSALZEN   ACCOUNT FOR NUMERICAL TRUNCATION
-!                                   IN DROPLET GROWTH, ADD KCOR.
-!     * AUG 11/2006 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SCPARM

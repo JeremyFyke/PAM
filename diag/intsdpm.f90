@@ -7,12 +7,6 @@
       SUBROUTINE INTSDPM(FMASS,FMASSD,PNUM,PMAS,PN0,PHI0,PSI, &
                          PHIS0,DPHI0,DRYDN,WETRC,DRYRC,RADC, &
                          RHOA,ISN,ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * MAR 5/2018 - K.VONSALZEN   NEW
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDCODE

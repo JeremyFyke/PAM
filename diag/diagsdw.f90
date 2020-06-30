@@ -5,9 +5,6 @@
 !
 !-------------------------------------------------------------------
       SUBROUTINE DIAGSDW(FPHIS,FDPHI0S)
-!-------------------------------------------------------------------
-!
-!     * FEB 05/2015 - K. VONSALZEN. NEW SUBROUTINE FOR GCM18.
 !
       USE SDPARM
       USE COMPAR

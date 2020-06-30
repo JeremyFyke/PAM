@@ -1,10 +1,8 @@
-!>    \file
-!>
-!>    \brief Parameters for particle growth from condensation of sulphuric acid 
-!>
-!>    \author
-!>    K. von Salzen
-!>
+!> \file
+!> \brief Parameters for particle growth from condensation of sulphuric acid 
+!!
+!! @author K. von Salzen
+!
 !-----------------------------------------------------------------------
       SUBROUTINE PGRPAR (DP0L,DP1L,DP2L,DP3L,DP4L,DP5L,DP6L, &
                          DM1L,DM2L,DM3L,DP0R,DP1R,DP2R,DP3R, &
@@ -13,15 +11,6 @@
                          DM2S,DM3S,I0L,I0R,CGR1,CGR2,PN0, &
                          DRYR,PHIS,DPHIS,PHI0,PSI,ILGA,LEVA, &
                          ISEC,IERR,IMODC)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * JUN 12/2008 - K.VONSALZEN   ADD DIMENSIONS TO ARRAYS FOR PARICLE
-!                                   SIZES
-!     * FEB 20/2007 - K.VONSALZEN   MODIFIED FOR EXT./INT. MIXED
-!                                   AEROSOL, BASED ON PGRWTH
-!     * DEC 11/2005 - K.VONSALZEN   NEW.
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDCODE
@@ -119,8 +108,8 @@
       DM3S=0.
 !
 !-----------------------------------------------------------------------
-!>    Critical growth factor for complete size sections outgrowing
-!>    the particle size distribution
+!     Critical growth factor for complete size sections outgrowing
+!     the particle size distribution
 !
       DO IS=1,ISEC
         TMP1(:,:,IS)=PHIS(:,:,1)-(PHIS(:,:,IS)+DPHIS(:,:,IS))
@@ -131,12 +120,12 @@
       TCR1=EXP(TMP1)
       TCR2=EXP(TMP2)
 !
-!>    Change in size at section boundaries due to condensation
-!>    or chemical production. Different growth models are available
-!>    for the dry particle radius (R) as a function of time (T):
-!>      IMODC=1: R(T)=R(T=0)+C/R(T=0) or
-!>      IMODC=2: R(T)=C*R(T=0) 
-!>    With C=CGR1+CGR2*R(T=0)
+!     Change in size at section boundaries due to condensation
+!     or chemical production. Different growth models are available
+!     for the dry particle radius (R) as a function of time (T):
+!       IMODC=1: R(T)=R(T=0)+C/R(T=0) or
+!       IMODC=2: R(T)=C*R(T=0) 
+!     With C=CGR1+CGR2*R(T=0)
 !
       IF ( IMODC==1 ) THEN
         DO IS=1,ISEC
@@ -177,8 +166,8 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!>    Determine index of section in which the boundary of
-!>    the modified section resides after condensation.
+!     Determine index of section in which the boundary of
+!     the modified section resides after condensation.
 !
       I0L=ISKIP
       I0R=ISKIP
@@ -211,7 +200,7 @@
       ENDDO
       ENDDO
 !
-!>    Test whether indices are within allowed range.
+!     Test whether indices are within allowed range.
 !
       DO IS=1,ISEC
       DO L=1,LEVA
@@ -225,11 +214,11 @@
       ENDDO
 !
 !-----------------------------------------------------------------------
-!>    Calculate the size of the particle in each section that
-!>    corresponds to the boundary of the corresponding section for
-!>    the grown paritcles at time T. RINIT is the initial radius of
-!>    the particle (R(T=0)) and is calculated from the inverse
-!>    of R(T)=F(R(T=0)).
+!     Calculate the size of the particle in each section that
+!     corresponds to the boundary of the corresponding section for
+!     the grown paritcles at time T. RINIT is the initial radius of
+!     the particle (R(T=0)) and is calculated from the inverse
+!     of R(T)=F(R(T=0)).
 !
       DO IS=1,ISEC
          PHISR(:,:,IS)=PHIS(:,:,IS)+DPHIS(:,:,IS)
@@ -341,8 +330,8 @@
         ENDDO
       ENDIF
 !
-!>    Test whether the boundary from inverse tranformation lies
-!>    within the section.
+!     Test whether the boundary from inverse tranformation lies
+!     within the section.
 !
       DO IS=1,ISEC
       DO L=1,LEVA
@@ -356,21 +345,21 @@
       ENDDO
 !
 !-----------------------------------------------------------------------
-!>    Calculate moments of size distribution.
+!     Calculate moments of size distribution.
 !
       IF ( IMODC==1 ) THEN
         DO ISI=1,ISEC
         DO L=1,LEVA
         DO IL=1,ILGA
 !      
-!>       Calculate contribution in each section from the left-hand
-!>       side part of the modified section.
+!        Calculate contribution in each section from the left-hand
+!        side part of the modified section.
 !
            IS=I0L(IL,L,ISI)
            IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
                                                                 )  THEN
 !
-!>          Boundaries and width of original section at T=0.
+!           Boundaries and width of original section at T=0.
 !
              ANPHIL=PHIS (IL,L,ISI)
              ANPHIR=PHISR(IL,L,ISI)
@@ -397,14 +386,14 @@
                                    ANPHIL,DPHI0)
            ENDIF
 !
-!>        Calculate contribution in each section from the right-hand
-!>        side part of the modified section.
+!         Calculate contribution in each section from the right-hand
+!         side part of the modified section.
 !
            IS=I0R(IL,L,ISI)
            IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
              .AND. I0L(IL,L,ISI) /= IS                          )  THEN
 !
-!>          Boundaries and width of original section at T=0.
+!           Boundaries and width of original section at T=0.
 !
              ANPHIL=PHISR(IL,L,ISI)
              ANPHIR=PHIS(IL,L,ISI)+DPHIS(IL,L,ISI)
@@ -435,8 +424,8 @@
         ENDDO
 !
 !-----------------------------------------------------------------------
-!>      Residuum due to particles growing to sizes larger than
-!>      the spectrum cutoff.
+!       Residuum due to particles growing to sizes larger than
+!       the spectrum cutoff.
 !
         DO ISI=1,ISEC
         DO L=1,LEVA
@@ -445,7 +434,7 @@
            IF ( (IS == (ISEC+1) .OR. IS == 0) &
                                      .AND. PN0(IL,L,ISI) > YTINY ) THEN
 !
-!>         Boundaries and width of original section.
+!          Boundaries and width of original section.
 !
              ANPHIL=PHISR(IL,L,ISI)
              ANPHIR=PHIS(IL,L,ISI)+DPHIS(IL,L,ISI)
@@ -475,7 +464,7 @@
            IF ( (IS == (ISEC+1) .OR. IS == 0) &
                                      .AND. PN0(IL,L,ISI) > YTINY ) THEN
 !
-!>          Boundaries and width of original section.
+!           Boundaries and width of original section.
 !
              ANPHIL=PHIS (IL,L,ISI)
              ANPHIR=PHISR(IL,L,ISI)
@@ -509,14 +498,14 @@
         DO L=1,LEVA
         DO IL=1,ILGA
 !
-!>        Calculate contribution in each section from the left-hand
-!>        side part of the modified section.
+!         Calculate contribution in each section from the left-hand
+!         side part of the modified section.
 !
            IS=I0L(IL,L,ISI)
            IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
                                                                 )  THEN
 !
-!>          Boundaries and width of original section at T=0.
+!           Boundaries and width of original section at T=0.
 !
              ANPHIL=PHIS (IL,L,ISI)
              ANPHIR=PHISR(IL,L,ISI)
@@ -537,14 +526,14 @@
                                    ANPHIL,DPHI0)
            ENDIF
 !
-!>        Calculate contribution in each section from the right-hand
-!>        side part of the modified section.
+!         Calculate contribution in each section from the right-hand
+!         side part of the modified section.
 !
            IS=I0R(IL,L,ISI)
            IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
              .AND. I0L(IL,L,ISI) /= IS                          )  THEN
 !
-!>          Boundaries and width of original section at T=0.
+!           Boundaries and width of original section at T=0.
 !
              ANPHIL=PHISR(IL,L,ISI)
              ANPHIR=PHIS(IL,L,ISI)+DPHIS(IL,L,ISI)
@@ -569,8 +558,8 @@
         ENDDO
 !
 !-----------------------------------------------------------------------
-!>      Residuum due to particles growing to sizes outside
-!>      the spectrum cutoff.
+!       Residuum due to particles growing to sizes outside
+!       the spectrum cutoff.
 !
         DO ISI=1,ISEC
         DO L=1,LEVA
@@ -579,7 +568,7 @@
            IF ( (IS == (ISEC+1) .OR. IS == 0) &
                                      .AND. PN0(IL,L,ISI) > YTINY ) THEN
 !
-!>         Boundaries and width of original section.
+!          Boundaries and width of original section.
 !
              ANPHIL=PHISR(IL,L,ISI)
              ANPHIR=PHIS(IL,L,ISI)+DPHIS(IL,L,ISI)
@@ -603,7 +592,7 @@
            IF ( (IS == (ISEC+1) .OR. IS == 0) &
                                      .AND. PN0(IL,L,ISI) > YTINY ) THEN
 !
-!>          Boundaries and width of original section.
+!           Boundaries and width of original section.
 !
              ANPHIL=PHIS (IL,L,ISI)
              ANPHIR=PHISR(IL,L,ISI)

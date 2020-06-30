@@ -9,13 +9,6 @@
                         PEPHIS0,PEWETRC,PENUM,PEMAS,PIN0,PIPHI0,PIPSI, &
                         PIDDN,PIDPHI0,PIPHIS0,PIFRC,PIWETRC,PINUM, &
                         PIMAS,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * AUG 18/2014 - K.VONSALZEN  INTRODUCTION OF SUBROUTINE DIAGSDW
-!     * AUG 31/2009 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDCODE

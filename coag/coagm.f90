@@ -6,13 +6,7 @@
 !-----------------------------------------------------------------------
       SUBROUTINE COAGM(DMDTS,CTM,KERN,FIFRCS,FIDDN,FMOM0,FMOM3,FMOM6, &
                        FMOM0I,FMOM0D,FMOM3I,FMOM3D,VOLGF,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED.
 !
-!-----------------------------------------------------------------------
-
       USE SDPARM
       USE FPDEF
 !

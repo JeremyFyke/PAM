@@ -9,12 +9,6 @@
                         PIMAS,PINUM,PIN0,PIPHI0,PIPSI,PIDDN,PIFRC, &
                         IINA,ITA,KINTA,ISINTA,IAS,ILGA,LEVA, &
                         IERR)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * JUL 21/2015 - K.VONSALZEN   NEW, BASED ON SICPRD.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE FPDEF

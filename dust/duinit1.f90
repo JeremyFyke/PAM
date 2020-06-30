@@ -1,23 +1,10 @@
-!>    \file
-!>
-!>    \brief Initialize soil fields for dust emission
-!>
-!>    \authors Y. Peng and M. Lazare
-!-----------------------------------------------------------------------
-      SUBROUTINE DUINIT1(UTH,SREL,SRELV,SU_SRELV,CUSCAL)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * MAY 28/2013 - M. LAZARE. NEW VERSION FOR GCM17:
-!     *                          - "CUSCAL" PASSED IN (FROM DUSTEMI FOR
-!     *                            BULK, AS "CUSCALE", OR FROM DUFCC FOR
-!     *                            PLA, AS "CUSCPLA") RATHER THAN BEING
-!     *                            OBTAINED FROM MODULE "DUPARM", SO THAT
-!     *                            THIS ROUTINE WORKS WITH BULK OR PLA
-!     *                            APPROACHES.
-!     * JAN 29/2008 - Y. PENG    PREVIOUS VERSION DUINIT.
+!>\file
+!>\brief Initialize soil fields for dust emission
+!!
+!! @authors Y. Peng and M. Lazare
 !
 !-----------------------------------------------------------------------
+      SUBROUTINE DUINIT1(UTH,SREL,SRELV,SU_SRELV,CUSCAL)
 !
         USE DUPARM1
         USE SDPARM
@@ -53,8 +40,8 @@
 !
 !     * INITIALIZATION
 !
-!>     Threshold friction velocity UTH
-!>     Marticorena and Bergametti 1995 equations (3) and (4) \cite Marticorena1995
+!      Threshold friction velocity UTH
+!      Marticorena and Bergametti 1995 equations (3) and (4) \cite Marticorena1995
 !
        I=0
 !
@@ -76,14 +63,14 @@
         RDP = RDP * EXP(DSTEP)
        END DO
 !
-!>     Scale the wind stress threshold
+!      Scale the wind stress threshold
 !
        DO I=1, NCLASS
            UTH(I)=UTH(I)*CUSCAL
        END DO
 !
-!>     Loop over soil types NS
-!>     Calculate soil distribution and related surfaces
+!      Loop over soil types NS
+!      Calculate soil distribution and related surfaces
 !
        DO NS=1,NATS
         UTEST(NS)=0.

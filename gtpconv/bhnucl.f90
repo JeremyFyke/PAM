@@ -1,17 +1,11 @@
-!>    \file
-!>
-!>    \brief Calculation of coefficients for nucleation rate using Kulmala's 
-!>           parameterization
-!>
-!>    \author K. von Salzen
+!>\file
+!>\brief Calculation of coefficients for nucleation rate using Kulmala's 
+!>       parameterization
+!!
+!! @author K. von Salzen
 !      
+!-----------------------------------------------------------------------
       SUBROUTINE BHNUCL(SXP,ANUCL,T,RH,PMASS,YSCALE,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * APR 17/2015 - K.VONSALZEN   CHANGES TO SUPPORT SINGLE PRECISION
-!     * DEC 11/2005 - K.VONSALZEN   NEW.
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE FPDEF
@@ -54,7 +48,7 @@
       ALLOCATE(ACONCR(ILGA,LEVA))
       ALLOCATE(SXPT  (ILGA,LEVA))
 !
-!>    Restrict range for temperature and relative humdity.
+!     Restrict range for temperature and relative humdity.
 !
       TB=T
       RHB=RH
@@ -65,7 +59,7 @@
       TB=MAX(MIN(TB,298._R8),233._R8)
       RHB=MAX(MIN(RHB,1.0_R8),0.01_R8)
 !
-!>    Calculate water vapour concentration (in 1/cm3).
+!     Calculate water vapour concentration (in 1/cm3).
 !
       TERM=LOG(TB)
       TERMX=77.34491296_R8-7235.42451_R8/TB-8.2_R8*TERM &
@@ -81,7 +75,7 @@
            +0.0016_R8*TB
       APARE=0.0102_R8
 !
-!>    Calculate threshold H2SO4 concentration.
+!     Calculate threshold H2SO4 concentration.
 !
       TERMX=-14.5125_R8+0.1335_R8*TB-10.5462_R8*RHB+1958.4_R8*RHB/TB
       ACONCR=EXP(TERMX)
@@ -92,10 +86,10 @@
       SXPT=APARA+APARB*APARE
       SXP=SXPT
 !
-!>    Get factor for nucleation rate in molecules/cm3/sec for
-!>    input concentrations in molecules/cm3. Scale ACONCR
-!>    instead of scaling ANUCL in the final result for numerical
-!>    stability.
+!     Get factor for nucleation rate in molecules/cm3/sec for
+!     input concentrations in molecules/cm3. Scale ACONCR
+!     instead of scaling ANUCL in the final result for numerical
+!     stability.
 !
       TERMY=YSCALE
       TERM=-1._R8/APARA
@@ -106,8 +100,8 @@
       TERM=TERM/TERMX
 !
 !-----------------------------------------------------------------------
-!>    Convert nucleation rate to nmol/m3/sec for input
-!>    concentrations in nmol/m3.
+!     Convert nucleation rate to nmol/m3/sec for input
+!     concentrations in nmol/m3.
 !
       TERMY=AVO/(YSCALE*YVOLC)
       TERMX=TERMY**SXPT
@@ -132,11 +126,12 @@
 !
       END SUBROUTINE BHNUCL
 !
-!>    \file
-!>    This subroutine calculates the coefficients for the nucleation rate 
-!>    (ANUCL*C**SXP) according to von Salzen et al. \cite vonSalzen2000 using the
-!>    parameterization of Kulmala et al. \cite Kulmala1998. It is assumed that 
-!>    sufficient ammonia is available to form (NH4)2S04 particles once the 
-!>    particles are produced by nucleation. Although the patricles intially
-!>    contain water they are injected as dry particles at the lower
-!>    boundary of the size spectrum.
+!> \file
+!! \subsection ssec_details Details 
+!! This subroutine calculates the coefficients for the nucleation rate 
+!! (ANUCL*C**SXP) according to von Salzen et al. \cite vonSalzen2000 using the
+!! parameterization of Kulmala et al. \cite Kulmala1998. It is assumed that 
+!! sufficient ammonia is available to form (NH4)2S04 particles once the 
+!! particles are produced by nucleation. Although the patricles intially
+!! contain water they are injected as dry particles at the lower
+!! boundary of the size spectrum.

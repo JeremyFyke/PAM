@@ -11,16 +11,6 @@
                           PINUM,PIMAS,PIFRC, &
                           CNR,CMR,RSN1,RSM1,VRN1,VRM1, &
                           RSN2,RSM2,VRN2,VRM2,VITRM,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 04/2015 - K.VONSALZEN   COSMETIC CHANGE FOR GCM18:
-!     *                             PENUM,PEMAS AND PINUM,PIMAS DECLARED
-!     *                             WITH INTENT(INOUT) INSTEAD OF INTENT(IN).
-!     * MAY 26/2010 - K.VONSALZEN   CHANGE ARGUMENT LIST
-!     * JAN 12/2009 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
 !

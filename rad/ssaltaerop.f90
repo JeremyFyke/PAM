@@ -8,18 +8,6 @@
       SUBROUTINE SSALTAEROP(EXTA, EXOMA, EXOMGA, FA, ABSA, EXTA055, &
                             EXTA086, SSA055, RHIN, ALOAD, RE, VE, &
                             IL1, IL2, ILG, LAY)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 07/2015 - K.VONSALZEN. Revised version for GCM18:
-!     *                            - Expanded sizes for RHNODE,RENODE,
-!     *                              VENODE,FR2NODE.
-!     *                            - Changes to max/min bounds for
-!     *                              VE and RH.
-!     * 2012.4 - J.LI.   PLA VERSION BASED ON KNUT'S GROWTH METHOD,
-!                        NO CRYSTALAZATION POINT.
-!     * 2006.9 - LI & MA CONTINUOUS SIZE SCHEME
-!-----------------------------------------------------------------------
 !
       USE RDMOD
 !

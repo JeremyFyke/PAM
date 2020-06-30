@@ -20,13 +20,6 @@
                          SNSSROW,SNMDROW,SNIAROW,SMSSROW,SMMDROW, &
                          SMOCROW,SMBCROW,SMSPROW,SIWHROW,SEWHROW, &
                          PM25ROW,PM10ROW,DM25ROW,DM10ROW,SAVERAD,IRFRC)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * AUG 18/2014 - K.VONSALZEN   NEW, BASED ON PAMDRIV,
-!     *                             SEPARATION OF DIAGNOSTIC CALCULATIONS
-!     *                             FROM REST OF PAM
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE COMPAR

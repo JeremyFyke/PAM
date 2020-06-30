@@ -8,12 +8,6 @@
 !-----------------------------------------------------------------------
       SUBROUTINE SDMAP(FIL1,FIL2,FIDDN,FIFRC,FIVOLW,FIVOLA,FIPHIC,VOLGF, &
                        PIDDN,PIFRC,PIWETRC,PIMAS,PIPSI,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE FPDEF

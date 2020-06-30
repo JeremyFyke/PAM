@@ -1,24 +1,11 @@
-!>    \file 
-!>
-!>    \brief Particle growth for particle number.
-!>
-!>    \note 
-!>    It is assumed that sections initially have the same size and that
-!>    growth leads to a an equal or smaller width of each section.
-!>    The subroutine treats growth in particle size space based on
-!>    a Lagrangian approach.
-!> 
-!>    \author 
-!>    K. von Salzen
+!> \file 
+!> \brief Particle growth for particle number.
+!! 
+!! @author K. von Salzen
 !
 !-----------------------------------------------------------------------
       SUBROUTINE PGRWTH0 (TNUM,RESN,I0L,I0R,DP0L,DP0R,DP0S, &
                           PN0,ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 20/2005 - K.VONSALZEN   NEW.
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE FPDEF
@@ -48,32 +35,32 @@
       TNUM=0.
 !
 !-----------------------------------------------------------------------
-!>    Calculate number and mass in each section.
+!     Calculate number and mass in each section.
 !
       DO ISI=1,ISEC
       DO L=1,LEVA
       DO IL=1,ILGA
 !
-!>       Calculate contribution in each section from the left-hand
-!>       side part of the modified section.
+!        Calculate contribution in each section from the left-hand
+!        side part of the modified section.
 !
          IS=I0L(IL,L,ISI)
          IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
                                                                 )  THEN
 !
-!>         Number size distribution from N(PHI(T))=N(PHI(T=0))
+!          Number size distribution from N(PHI(T))=N(PHI(T=0))
 !
            TNUM(IL,L,IS)=TNUM(IL,L,IS)+PN0(IL,L,ISI)*DP0L(IL,L,ISI)
          ENDIF
 !
-!>        Calculate contribution in each section from the right-hand
-!>        side part of the modified section.
+!         Calculate contribution in each section from the right-hand
+!         side part of the modified section.
 !
          IS=I0R(IL,L,ISI)
          IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
              .AND. I0L(IL,L,ISI) /= IS                          )  THEN
 !
-!>         Number size distribution from N(PHI(T))=N(PHI(T=0))
+!          Number size distribution from N(PHI(T))=N(PHI(T=0))
 !
            TNUM(IL,L,IS)=TNUM(IL,L,IS)+PN0(IL,L,ISI)*DP0R(IL,L,ISI)
          ENDIF
@@ -82,8 +69,8 @@
       ENDDO
 !
 !-----------------------------------------------------------------------
-!>    Residuum due to particles growing to sizes larger than
-!>    the spectrum cutoff.
+!     Residuum due to particles growing to sizes larger than
+!     the spectrum cutoff.
 !
       DO ISI=1,ISEC
       DO L=1,LEVA
@@ -91,7 +78,7 @@
          IF ( (I0R(IL,L,ISI) == (ISEC+1) .OR. I0L(IL,L,ISI) == 0) &
             .AND. PN0(IL,L,ISI) > YTINY ) THEN
 !
-!>       Number size distribution from N(PHI(T))=N(PHI(T=0))
+!        Number size distribution from N(PHI(T))=N(PHI(T=0))
 !
            RESN(IL,L)=RESN(IL,L)+PN0(IL,L,ISI)*DP0S(IL,L,ISI)
          ENDIF
@@ -100,3 +87,9 @@
       ENDDO
 !
       END SUBROUTINE PGRWTH0
+!> \file
+!! \subsection ssec_details Details
+!! It is assumed that sections initially have the same size and that
+!! growth leads to a an equal or smaller width of each section.
+!! The subroutine treats growth in particle size space based on
+!! a Lagrangian approach.

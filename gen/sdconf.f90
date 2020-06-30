@@ -5,18 +5,6 @@
 !     
 !-----------------------------------------------------------------------
       SUBROUTINE SDCONF(NUPAR, NUCOA, MYNODE)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * OCT 31/2011 - K.VONSALZEN   REMOVE PETYPE/PITYPE, ADD TEST
-!     *                             PARTICLES FOR HYGROSCOPIC GROWTH
-!     *                             CALCULATIONS.
-!     * MAR 29/2006 - K.VONSALZEN   COMPLETELY REVISED FOR TREATMENT
-!     *                             OF INTERNALLY AND EXTERNALLY MIXED
-!     *                             AEROSOLS.
-!     * DEC 11/2005 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SDCODE
       USE SDPARM

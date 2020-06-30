@@ -9,12 +9,6 @@
       SUBROUTINE INTSD(FVOLO,FPHIS0,FDPHI0,PNUM,PMAS,PN0,PHI0, &
                        PSI,PHIS0,DPHI0,WETRC,DRYRC, &
                        ISDIAG,NFILT,ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDCODE

@@ -5,35 +5,6 @@
 !     
 !-----------------------------------------------------------------------
       SUBROUTINE SDDENS(PIDDN,PIFRC,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * APR 07/2006 - K.VONSALZEN   NEW.
-!
-!     ************************ INDEX OF VARIABLES **********************
-!
-!     PRIMARY INPUT/OUTPUT VARIABLES (ARGUMENT LIST):
-!
-! I   ILGA     NUMBER OF GRID POINTS IN HORIZONTAL DIRECTION
-! I   LEVA     NUMBER OF GRID POINTA IN VERTICAL DIRECTION
-! I   PIFRC    AEROSOL SPECIES MASS FRACTION
-! O   PIDDN    DENSITY OF DRY AEROSOL PARTICLE (KG/M3), INT. MIXTURE
-!
-!     SECONDARY INPUT/OUTPUT VARIABLES (VIA MODULES AND COMMON BLOCKS):
-!
-! I   AINTF%TP(:)%DENS
-!              DRY PARTICLE DENSITY (KG/M3), INT. MIXTURE
-! I   ISAINT   NUMBER OF AEROSOL TRACERS, INT. MIXTURE
-! I   KINT     NUMBER OF INTERNALLY MIXED AEROSOL TYPES, INT. MIXTURE
-! I   SINTF%ISAER(:)%ISI
-!              AEROSOL TRACER INDEX, INT. MIXTURE
-! I   SINTF%ISAER(:)%ITYP(:)
-!              AEROSOL TYPE INDEX, INT. MIXTURE
-! I   SINTF%ISAER(:)%ITYPT
-!              NUMBER OF AEROSOL TYPES, INT. MIXTURE
-! I   YTINY    SMALLEST VALID NUMBER
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
 !
@@ -85,3 +56,15 @@
       ENDIF
 !
       END SUBROUTINE SDDENS
+!> \file
+!! \subsection ssec_details Details
+!! SECONDARY INPUT/OUTPUT VARIABLES (VIA MODULES AND COMMON BLOCKS):
+!! |In/Out | Name   | Details                                                  |
+!! |:------|:-------|:---------------------------------------------------------|
+!! | I     | AINTF%TP(:)%DENS | DRY PARTICLE DENSITY (KG/M3), INT. MIXTURE|
+!! | I     | ISAINT |  NUMBER OF AEROSOL TRACERS, INT. MIXTURE|
+!! | I     | KINT   |  NUMBER OF INTERNALLY MIXED AEROSOL TYPES, INT. MIXTURE|
+!! | I     | SINTF%ISAER(:)%ISI | AEROSOL TRACER INDEX, INT. MIXTURE|
+!! | I     | SINTF%ISAER(:)%ITYP(:) | AEROSOL TYPE INDEX, INT. MIXTURE|
+!! | I     | SINTF%ISAER(:)%ITYPT | NUMBER OF AEROSOL TYPES, INT. MIXTURE|
+!! | I     | YTINY  |  SMALLEST VALID NUMBER|

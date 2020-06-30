@@ -8,12 +8,6 @@
       SUBROUTINE CNIGGE(WETRN,RC,SC,WETR,BK,TSCL,SV,AK, &
                         SVI,RATP0,IRDS,DRYR,DT,ILGA,LEVA,ISEC, &
                         IMOD1,IMOD2,IMOD3)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * AUG 11/2006 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE CNPARM
 !

@@ -7,15 +7,6 @@
 !-----------------------------------------------------------------------
       SUBROUTINE CNSBND(SVI,QRVN,RSN,TEMPN,QRC,HLST,DHDT,QR, &
                         DRDT,ZH,PRES,DT,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * JUN 20/2008 - K.VONSALZEN   ADD OPTION TO USE LIQUID WATER
-!                                   STATIC ENERGY IN ADDITION TO MOIST
-!                                   STATIC ENERGY.
-!     * AUG 25/2006 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE CNPARM
       USE SDPHYS

@@ -1,7 +1,7 @@
-!>    \file
-!>    \brief Calculation of size-dependent dust flux.
+!>\file
+!>\brief Calculation of size-dependent dust flux.
 !! 
-!!    @authors K. von Salzen and M. Lazare
+!! @authors K. von Salzen and M. Lazare
 !
 !-----------------------------------------------------------------------
       SUBROUTINE DUSTP (PN0,PHI0,PSI,ILGA,ISEC, &
@@ -12,23 +12,6 @@
                         FALL,FA10,FA2,FA1, &
                         DUWD,DUST,DUTH,USMK, &
                         DIAGMAS,DIAGNUM,ISDUST)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 05/2015 - M.LAZARE/     NEW VERSION FOR GCM18:
-!     *               K.VONSALZEN.  - FLND PASSED IN INSTEAD OF {GC,MASK},
-!     *                               FOR FRACTIONAL LAND MASK SUPPORT. THIS IS
-!     *                               THEN PASSED ON IN CALL TO DUFCC.
-!     *                               THIS ELIMINATES THE BUG WHERE HAD "MASK(IL).EQ.-0.5".
-!     *                             - {ZSPD,USTARD} PASSED IN INSTEAD OF {SFCU,SFCV,GUST}
-!     *                               BECAUSE THIS SCREEN-LEVEL QUANTITY
-!     *                               ALREADY CALCULATED IN EARLIER ROUTINES.
-!     * NOV 14/2013 - M.LAZARE      CUSCPLA PARAMETER VALUE DECLARATION
-!     *                             REMOVED AND NO LONGER PASSED TO DUFCC.
-!     * AUG 25/2009 - K.VONSALZEN   MODIFIED FOR AEROCOM SIZE PARAMETERS
-!                                   AND EMISSION FLUX FROM BULK SCHEME.
-!     * SEP  4/2008 - K.VONSALZEN   NEW
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDCODE
@@ -82,7 +65,7 @@
 !
       INTEGER :: IL,IS
 !-----------------------------------------------------------------------
-!>     Dust emission from the surface
+!      Dust emission from the surface
 !
        CALL DUINIT1(UTH,SREL,SRELV,SU_SRELV,CUSCPLA)
 !
@@ -97,14 +80,14 @@
                    DIAGMAS,DIAGNUM,ISDUST)
 !
 !-----------------------------------------------------------------------
-!>    Initialization of PLA parameters.
+!     Initialization of PLA parameters.
 !
       PN0 =0.
       PHI0=YNA
       PSI =YNA
 !
-!>    Emission flux expressed in terms of PLA parameters for
-!>    log-normal size distribution.
+!     Emission flux expressed in terms of PLA parameters for
+!     log-normal size distribution.
 !
       DO IL=1,ILGA
         IF (TDMASK(IL)==1.) THEN

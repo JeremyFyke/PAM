@@ -15,24 +15,6 @@
                        CIN0,CIPSI,CIMOM2,CIMOM3,CIMOM4,CIMOM5,CIMOM6, &
                        CIMOM7,CIMOM8,DT,ILGA,LEVA,CEMOD1,CEMOD2, &
                        CEMOD3,CIMOD1,CIMOD2,CIMOD3,CONVF,IEXKAP,IINKAP)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * JUN 10/2014 - K.VONSALZEN   HYGROSCOPIC MOISTURE COMPONENT
-!     *                             IN CLOUD UPDRAFT, HIGHER NUMBER
-!     *                             OF ITERATIONS, MODIFIED INITIAL
-!     *                             BRACKET RANGE
-!     * AUG 21/2013 - K.VONSALZEN   FURTHER IMPROVEMENTS BASED ON
-!     *                             OFF-LINE MODEL
-!     * AUG 09/2013 - K.VONSALZEN   SAVE IMPLIED SUPERSATURATION AND
-!     *                             RESET RESULTS FOR SUBSATURATED
-!     *                             CONDITIONS
-!     * DEC 08/2010 - K.VONSALZEN   CORRECT KAPPA APPROACH (TREATMENT
-!     *                             OF INSOLUBLE CORE)
-!     * DEC 03/2007 - K.VONSALZEN   IMPROVE ACCURACY AT LOW RESOLUTION.
-!     * APR 20/2006 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SCPARM
       USE CNPARM

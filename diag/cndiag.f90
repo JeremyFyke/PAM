@@ -11,12 +11,6 @@
                          PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
                          PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0, &
                          PEINDS,PEINDE,NCAT,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 26/2015 - K.VONSALZEN   NEW, BASED ON CNCDNCB
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDCODE

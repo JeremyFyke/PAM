@@ -9,16 +9,6 @@
                         CENUIO,CEKAPPA,CEMOLW,CIDDNSL,CIDDNIS,CINUIO, &
                         CIKAPPA,CIMOLW,CIEPSM,SV,ILGA,LEVA, &
                         IEXKAP,IINKAP)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * DEC 08/2010 - K.VONSALZEN   CORRECT KAPPA APPROACH (TREATMENT
-!                                   OF INSOLUBLE CORE)
-!     * SEP 09/2009 - K.VONSALZEN   REMOVE CALCULATION OF WET PARICLE
-!                                   RADIUS
-!     * MAR 20/2009 - K.VONSALZEN   NEW, BASED ON CNGRW
-!
-!-----------------------------------------------------------------------
 !
       USE SCPARM
       USE CNPARM

@@ -8,18 +8,6 @@
                         PENUM,PIMAS,PINUM,PEDPHI0,PEPHIS0,PIDPHI0, &
                         PIPHIS0,PIFRC,PIDDN,ZSPD,FOCN, &
                         SICN,DT,SICN_CRT,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 10/2015 - K.VONSALZEN   INTRODUCTION OF SUBGRID OCEAN FRACTION
-!     * MAR 11/2009 - K.VONSALZEN   CALCULATE TENDENCIES INSTEAD OF
-!     *                             DIRECT ADJUSTMENT
-!     * JAN 12/2009 - K.VONSALZEN   REMOVE DENSITY CALCULATIONS AND
-!     *                             RESTRICT CALCULATIONS FOR INTERNALLY
-!     *                             MIXED AEROSOL TO SURFACE
-!     * JUN 14/2007 - K.VONSALZEN   NEW
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
 !

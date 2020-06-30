@@ -8,12 +8,6 @@
       SUBROUTINE RADPARI(PINUM,PIMAS,PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0, &
                          PIWETRC,PIDDN,PIRE,PIVE,PILOAD, &
                          PIFRC,FR1,FR2,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * NOV 21/2012 - K. VON SALZEN    REMOVE EXTERNALLY MIXED AEROSOL
-!     * JAN 17/2012 - K. VON SALZEN    BASED ON SSRAD
-!-----------------------------------------------------------------------
 !
       USE SDPARM
 !

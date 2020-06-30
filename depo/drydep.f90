@@ -9,19 +9,6 @@
                         ANUM,AMAS,DRYDN,STICK,WETRC,DRYRC, &
                         PHI0,PHIS0,DPHI0,PSI,ISEC, &
                         ADNDT,ADMDT,FLXN,FLXM,VDN,VDM)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * APR 17/2015 - K.VONSALZEN   CHANGES TO SUPPORT SINGLE PRECISION
-!     * FEB 05/2015 - M.LAZARE.     NEW VERSION FOR GCM18:
-!     *                             - {FLND,CDML,CDMNL} PASSED IN AND
-!     *                               USED IN CALL TO VSRAD INSTEAD OF
-!     *                               {GC,CDM}, FOR FRACTIONAL LAND MASK
-!     *                               SUPPORT.
-!     * FEB 12/2010 - K.VONSALZEN   REMOVED ZLN AND SIM
-!     * JAN 20/2008 - X.MA:         EXTRACT NECESSARY FIELDS FROM CLASS
-!     * JUN 21/2007 - X.MA:
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDCODE

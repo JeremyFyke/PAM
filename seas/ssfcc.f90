@@ -5,17 +5,6 @@
 !
 !-----------------------------------------------------------------------
       SUBROUTINE SSFCC (PN0,PHI0,PSI,ZSPD,FWAT,ILGA,ISEC)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 05/2015 - M.LAZARE/     NEW VERSION FOR GCM18:
-!     *               K.VONSALZEN.  - FWAT PASSED IN INSTEAD OF {GC,MASK},
-!     *                             - CHANGE TO "PHI0" VALUE.
-!     *                             - TUNESS INCREASED FROM 6 TO 12.
-!     * NOV 14/2013 - M.LAZARE.     TUNESS CHANGED TO VALUE OF 6.
-!     * JUN 14/2007 - K.VONSALZEN   REVISED FOR NEW PLA FRAMEWORK.
-!     * APR 19/2005 - X.Y. MA       NEW
-!-----------------------------------------------------------------------
 !
       USE SDPARM
 !

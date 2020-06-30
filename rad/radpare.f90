@@ -8,12 +8,6 @@
       SUBROUTINE RADPARE(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
                          PEWETRC,PEDDN,PERE,PEVE,PELOAD, &
                          ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * NOV 21/2012 - K. VON SALZEN    REMOVE INTERNALLY MIXED AEROSOL
-!     * JAN 17/2012 - K. VON SALZEN    BASED ON SSRAD
-!-----------------------------------------------------------------------
 !
       USE SDPARM
 !

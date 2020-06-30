@@ -1,8 +1,8 @@
-!>    \file
-!>
-!>    \brief Mineral dust emissions
-!>
-!>    \authors K. von Salzen and M. Lazare
+!>\file
+!>\brief Mineral dust emissions
+!!
+!! @authors K. von Salzen and M. Lazare
+!
 !-----------------------------------------------------------------------
       SUBROUTINE DUSTEM (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PIMAS, &
                          PEDPHI0,PEPHIS0,PIDPHI0,PIPHIS0, &
@@ -15,25 +15,6 @@
                          DUWD,DUST,DUTH,USMK, &
                          DIAGMAS,DIAGNUM,ISDUST,DESIZE,DEFLUX,DEFNUM, &
                          ISDIAG)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 05/2015 - M.LAZARE/     NEW VERSION FOR GCM18:
-!     *               K.VONSALZEN.  - FLND PASSED IN INSTEAD OF {GC,MASK},
-!     *                               FOR FRACTIONAL LAND MASK SUPPORT.
-!     *                             - {ZSPD,USTARD} PASSED IN INSTEAD OF {SFCU,SFCV,GUST}
-!     *                               BECAUSE THIS SCREEN-LEVEL QUANTITY
-!     *                               ALREADY CALCULATED IN EARLIER ROUTINES.
-!     *                               THIS CHANGES AND SIMPLIFIES THE CALCULATION OF
-!     *                               USTAR.
-!     *                             - ADJUST TOTAL CONCENTRATIONS AFTER EMISSION OF
-!     *                               MIN. DUST TO ACCOUNT FOR LACK OF EMISSIONS FROM
-!     *                               NON-LAND FRACTION OF GRID CELL. EMISSIONS ARE
-!     *                               DONE ONLY OVER THE LAND FRACTION OF THE GRID SQUARE.
-!     * AUG 25/2009 - K.VONSALZEN   MODIFIED FOR AEROCOM SIZE PARAMETERS
-!                                   AND EMISSION FLUX FROM BULK SCHEME.
-!     * JUN 14/2007 - K.VONSALZEN   NEW
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE DUPARM1
@@ -153,7 +134,7 @@
         ALLOCATE (CIMAF  (ILGA,ISAINT,KINT))
       ENDIF
 !
-!>    PLA section information.
+!     PLA section information.
 !
       IF ( KEXTMD > 0 ) THEN
         DO IS=1,ISEXTMD
@@ -175,7 +156,7 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!>    Mineral dust flux in terms of PLA parameters.
+!     Mineral dust flux in terms of PLA parameters.
 !
       IF ( KEXTMD > 0 ) THEN
        CALL DUSTP(AEN0,AEPHI0,AEPSI,ILGA,ISEXTMD, &
@@ -199,7 +180,7 @@
                   DIAGMAS,DIAGNUM,ISDUST)
       ENDIF
 !
-!>    Scale diagnostic output arrays by fraction of land.
+!     Scale diagnostic output arrays by fraction of land.
 !
       DO IL=1,ILGA
         DIAGMAS(IL,:)=FLND(IL)*DIAGMAS(IL,:)
@@ -207,8 +188,8 @@
       ENDDO
 !
 !-----------------------------------------------------------------------
-!>    Convert results in preparation of conversion from
-!>    PLA parameters to aerosol number and mass concentrations.
+!     Convert results in preparation of conversion from
+!     PLA parameters to aerosol number and mass concentrations.
 !
       IF ( KEXTMD > 0 ) THEN
         FEN0   (:,1,:)=AEN0 (:,:)
@@ -233,7 +214,7 @@
         ENDDO
       ENDIF
 !
-!>    Mass and number fluxes (kg/m2/sec, resp. 1/m2/sec).
+!     Mass and number fluxes (kg/m2/sec, resp. 1/m2/sec).
 !
       IF ( KEXTMD > 0 ) THEN
         CALL PLA2NM(FENUM,FEMAS,FEN0,FEPHI0,FEPSI,FEPHIS0,FEDPHI0, &
@@ -244,8 +225,8 @@
                     FIDDN,ILGA,1,ISINTMD)
       ENDIF
 !
-!>    Convert fluxes to change in concentrations in first model
-!>    layer.
+!     Convert fluxes to change in concentrations in first model
+!     layer.
 !
       IF ( KEXTMD > 0 ) THEN
         DO IS=1,ISEXTMD
@@ -273,7 +254,7 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!>    Mass and number tendencies for externally mixed aerosol.
+!     Mass and number tendencies for externally mixed aerosol.
 !
       IF ( ISAEXT > 0 ) THEN
         PEDNDT=0.
@@ -284,8 +265,8 @@
         PEDMDT(:,LEVA,IEXMD(IS))=CEMAS(:,1,IS)/DT
       ENDDO
 !
-!>    Scale output arrays for externally mixed aerosols
-!>    by fraction of land.
+!     Scale output arrays for externally mixed aerosols
+!     by fraction of land.
 !
       DO IL=1,ILGA
         PEDNDT(IL,:,:)=FLND(IL)*PEDNDT(IL,:,:)
@@ -294,8 +275,8 @@
 !
 !-----------------------------------------------------------------------
 !
-!>    Adjust total concentrations after emission of min. dust to
-!>    account for lack of emissions from non-land fraction of grid cell.
+!     Adjust total concentrations after emission of min. dust to
+!     account for lack of emissions from non-land fraction of grid cell.
 !
       IF ( KINTMD > 0 ) THEN
         DO IS=1,ISINTMD
@@ -303,8 +284,8 @@
         ENDDO
       ENDIF
 !
-!>    New mineral dust fraction for internally mixed types of
-!>    aerosol.
+!     New mineral dust fraction for internally mixed types of
+!     aerosol.
 !
       IF ( KINT > 0 ) THEN
         CIMAF=PIFRC(:,LEVA,:,:)
@@ -324,8 +305,8 @@
         ENDDO
       ENDIF
 !
-!>    Mass, number, and mass fraction tendencies for internally
-!>    mixed types of aerosol.
+!     Mass, number, and mass fraction tendencies for internally
+!     mixed types of aerosol.
 !
       IF ( ISAINT > 0 ) THEN
         PIDNDT=0.
@@ -342,8 +323,8 @@
         ENDDO
       ENDIF
 !
-!>    Scale output arrays for internally mixed aerosols
-!>    by fraction of land.
+!     Scale output arrays for internally mixed aerosols
+!     by fraction of land.
 !
       DO IL=1,ILGA
         PIDNDT(IL,:,:)=FLND(IL)*PIDNDT(IL,:,:)

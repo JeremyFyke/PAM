@@ -6,14 +6,6 @@
 !-----------------------------------------------------------------------
       SUBROUTINE COAG(PIDNDT,PIDMDT,PIDFDT,PINUM,PIMAS,PIFRC,PIN0, &
                       PIPHI0,PIPSI,PIDDN,PIWETRC,TA,PA,DT,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * DEC  6/2017 - K.VONSALZEN   IMPROVED SCALING OF LINEARIZED
-!                                   SIZE DISTRIBUTION
-!     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDCODE
