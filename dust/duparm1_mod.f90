@@ -74,27 +74,27 @@
         LOGICAL         :: CCCMABF = .TRUE. !< Use CCCma bare soil fraction or not
 !
 !       SOIL TYPE DATA
-! 
-!       SOLSPE --> SOIL CARACTERISTICS:\n
-!       ZOBLER texture classes\n
-!       SOLSPE: for 4 populations : values = 3*(Dmed sig p);\n
-!                                          ratio of fluxes;\n
-!                                          residual moisture\n
-!       \n
-!       Populations: Coarse sand, medium/fine sand, Silt, Clay\n
-!       \n
-!       soil type 1 : Coarse\n
-!       soil type 2 : Medium\n
-!       soil type 3 : Fine\n
-!       soil type 4 : Coarse Medium\n
-!       soil type 5 : Coarse Fine\n
-!       soil type 6 : Medium Fine\n
-!       soil type 7 : Coarse_dp, Medium_dp, Fine\n
-!       soil type 8 : Organic\n
-!       soil type 9 : Ice\n
-!       soil type 10 : Potential Lakes (additional)\n
-!       soil type 11 : Potential Lakes (clay)\n
-!       soil type 12 : Potential Lakes Australia\n
+!
+!       SOLSPE --> SOIL CARACTERISTICS:
+!       ZOBLER texture classes
+!       SOLSPE: for 4 populations : values = 3*(Dmed sig p);
+!                                          ratio of fluxes;
+!                                          residual moisture
+!
+!       Populations: Coarse sand, medium/fine sand, Silt, Clay
+!
+!       soil type 1 : Coarse
+!       soil type 2 : Medium
+!       soil type 3 : Fine
+!       soil type 4 : Coarse Medium
+!       soil type 5 : Coarse Fine
+!       soil type 6 : Medium Fine
+!       soil type 7 : Coarse_dp, Medium_dp, Fine
+!       soil type 8 : Organic
+!       soil type 9 : Ice
+!       soil type 10 : Potential Lakes (additional)
+!       soil type 11 : Potential Lakes (clay)
+!       soil type 12 : Potential Lakes Australia
 !
         REAL,  DIMENSION(NSPE,NATS) :: SOLSPE
 !
