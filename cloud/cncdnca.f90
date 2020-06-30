@@ -18,7 +18,6 @@
 !
       INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
       INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SV !< Vertical profile of supersaturation
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEWETRB !< Radius for wet externally mixed aerosol particles
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CERC !< Critical particle radius for externally mixed aerosols
