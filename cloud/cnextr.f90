@@ -14,13 +14,21 @@
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC,IRSTMAX
-      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: IRDS,IRGS,IBS,IRS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: BSP
-      INTEGER, INTENT(IN), DIMENSION(LEVA,ISEC) :: IRSMAX
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEC) :: XP
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC,IRSTMAX) :: XPS,TPS
-      LOGICAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: KOP
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
+      INTEGER, INTENT(IN) :: IRSTMAX !< Number of points in tabulated data 
+      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: IRDS !< Indices refering to the Koehler parameter ratio-axis of the data
+      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: IRGS !< Indices refering to the scaled Koehler b-parameter-axis of the data
+      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: IBS !< Indices refering to the Koehler parameter ratio-axis of the data
+      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: IRS !< Indices refering to the scaled Koehler b-parameter-axis of the data
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: BSP !< Scaled b-parameter in the koehler equation
+      INTEGER, INTENT(IN), DIMENSION(LEVA,ISEC) :: IRSMAX !< Number of points in tabulated data
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEC) :: XP !< Particle sizes
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC,IRSTMAX) :: XPS !< Scaled particle sizes
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC,IRSTMAX) :: TPS !< Scaled particle growth times
+      LOGICAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: KOP !< Flag to indicate whether the upper boundary of the
+                                                             !< domain is open to further particle growth.
       INTEGER, DIMENSION(ILGA) :: IRDSL,IRGL,IBSL,IRSL
       REAL, DIMENSION(ILGA) :: BSPL
       INTEGER :: L,IS,IL,IR,IRGST,IRDST,IBSTT,ID,IRST
