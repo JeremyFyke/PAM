@@ -6,15 +6,6 @@
 !     
 !-----------------------------------------------------------------------
       SUBROUTINE XIT(NAME,N)
-!---------------------------------------------------------------------
-!     * OCT 01/92 - E.CHAN. (CHANGE STOP 1 TO STOP)
-!     * JUN 10/91 - E.CHAN. (TRANSLATE HOLLERITH LITERALS AND
-!     *                      DIMENSION STRINGS)
-!
-!     * OCT 10/78 - J.D.HENDERSON.
-!     * TERMINATES A PROGRAM BY PRINTING THE PROGRAM NAME AND
-!     * A LINE ACROSS THE PAGE FOLLOWED BY A NUMBER N.
-!---------------------------------------------------------------------
 !
       IMPLICIT NONE
 !

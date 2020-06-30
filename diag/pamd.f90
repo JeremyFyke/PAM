@@ -15,16 +15,6 @@
                       SMSP,SIWH,SEWH,SDNU,SDMA,SDAC,SDCO,SSSN,SMDN, &
                       SIAN,SSSM,SMDM,SEWM,SSUM,SOCM,SBCM,SIWM,SDVL, &
                       LEVA,ILGA,IRFRC)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * MAR 5/2018  - K.VONSALZEN   ADD PM2.5 AND PM10
-!     * JUN 10/2014 - K.VONSALZEN   UPPER BOUND ON RELATIVE HUMIDITY,
-!     *                             ADDITION OF DIAGNOSTIC CODE FOR
-!     *                             SIZE DISTRIBUTIONS FROM PAM
-!     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDPHYS

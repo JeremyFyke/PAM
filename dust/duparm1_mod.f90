@@ -1,23 +1,10 @@
-!>    \file
-!> 
-!>    \brief Basic constants and arrays for dust emission.
-!> 
-!>    \authors
-!>    K. von Salzen, M. Lazare, and Y. Peng
+!>\file
+!>\brief Basic constants and arrays for dust emission.
+!! 
+!! @authors K. von Salzen, M. Lazare, and Y. Peng
 !
 !-----------------------------------------------------------------------
       MODULE DUPARM1
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!
-!     * Feb 03/2015 - K. VONSALZEN. UMIN INCREASED FROM 21 TO 55 FOR GCM18.
-!     * NOV 14/2013 - M.LAZARE. CUSCPLA DECLARED (VALUE SET IN PHYSICS).
-!     * APR 25/2013 - K. VONSALZEN/M.LAZARE. CUSCALE REMOVED
-!     *               SO THAT BULK AND PLA BOTH SUPPORTED (IN
-!     *               CONJUNCTION WITH OTHER CHANGED ROUTINES.
-!     * AUG 10/2007 - Y. PENG   NEW.
-!-----------------------------------------------------------------------
 !
         IMPLICIT NONE
 !
@@ -86,28 +73,28 @@
 !        REAL, PARAMETER :: W0 = 0.99        ! SOIL MOISTURE THRESHOLD FOR CCCMABF=.FALSE.
         LOGICAL         :: CCCMABF = .TRUE. !< Use CCCma bare soil fraction or not
 !
-!>      SOIL TYPE DATA
-!>
-!>      SOLSPE --> SOIL CARACTERISTICS:\n
-!>      ZOBLER texture classes\n
-!>      SOLSPE: for 4 populations : values = 3*(Dmed sig p);\n
-!>                                         ratio of fluxes;\n
-!>                                         residual moisture\n
-!>      \n
-!>      Populations: Coarse sand, medium/fine sand, Silt, Clay\n
-!>      \n
-!>      soil type 1 : Coarse\n
-!>      soil type 2 : Medium\n
-!>      soil type 3 : Fine\n
-!>      soil type 4 : Coarse Medium\n
-!>      soil type 5 : Coarse Fine\n
-!>      soil type 6 : Medium Fine\n
-!>      soil type 7 : Coarse_dp, Medium_dp, Fine\n
-!>      soil type 8 : Organic\n
-!>      soil type 9 : Ice\n
-!>      soil type 10 : Potential Lakes (additional)\n
-!>      soil type 11 : Potential Lakes (clay)\n
-!>      soil type 12 : Potential Lakes Australia\n
+!       SOIL TYPE DATA
+! 
+!       SOLSPE --> SOIL CARACTERISTICS:\n
+!       ZOBLER texture classes\n
+!       SOLSPE: for 4 populations : values = 3*(Dmed sig p);\n
+!                                          ratio of fluxes;\n
+!                                          residual moisture\n
+!       \n
+!       Populations: Coarse sand, medium/fine sand, Silt, Clay\n
+!       \n
+!       soil type 1 : Coarse\n
+!       soil type 2 : Medium\n
+!       soil type 3 : Fine\n
+!       soil type 4 : Coarse Medium\n
+!       soil type 5 : Coarse Fine\n
+!       soil type 6 : Medium Fine\n
+!       soil type 7 : Coarse_dp, Medium_dp, Fine\n
+!       soil type 8 : Organic\n
+!       soil type 9 : Ice\n
+!       soil type 10 : Potential Lakes (additional)\n
+!       soil type 11 : Potential Lakes (clay)\n
+!       soil type 12 : Potential Lakes Australia\n
 !
         REAL,  DIMENSION(NSPE,NATS) :: SOLSPE
 !

@@ -11,15 +11,6 @@
      SUBROUTINE SCMICP(CIDDNC,CIDDNSL,CIDDNIS,CINUIO,CIKAPPA,CIEPSM, &
                         CIMOLW,CIWETRB,CEWETRB,PIFRC,PEWETRC,PIWETRC, &
                         ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * NOV 03,2011 - K.VONSALZEN   MODIFY MIXING RULES
-!     * SEP 09/2009 - K.VONSALZEN   ADD CALCULATION OF WET PARICLE
-!                                   RADIUS
-!     * APR 04/2006 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SCPARM
       USE SDPARM

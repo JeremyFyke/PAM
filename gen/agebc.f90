@@ -6,12 +6,6 @@
 !-----------------------------------------------------------------------
       SUBROUTINE AGEBC(PEDNDT,PEDMDT,PIDNDT,PIDMDT,PIDFDT,PEDDN,PEN0, &
                        PEPHI0,PEPSI,PIFRC,PIMAS,ATAUS,DT,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * MAY 10/2012 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDCODE

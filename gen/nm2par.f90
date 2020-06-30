@@ -9,16 +9,6 @@
       SUBROUTINE NM2PAR (PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
                          PIPSI,PIPHIS0,PIDPHI0,PIDDN,PENUM,PEMAS,PEDDN, &
                          PINUM,PIMAS,PIFRC,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 04/2015 - K.VONSALZEN   COSMETIC CHANGE FOR GCM18:
-!     *                             PENUM,PEMAS AND PINUM,PIMAS DECLARED
-!     *                             WITH INTENT(INOUT) INSTEAD OF INTENT(IN).
-!     * MAY 26/2010 - K.VONSALZEN   ADD ILGA,LEVA, REMOVE PSIZES
-!     * JAN 12/2009 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
 !

@@ -10,13 +10,6 @@
       SUBROUTINE SDAPROP (PEWETRC,PIWETRC,PEN0,PEPHI0,PEPSI,PEDDN, &
                           PIN0,PIPHI0,PIPSI,PIFRC,PIDDN,TA,RHA, &
                           ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * APR 17/2015 - K.VONSALZEN  CHANGES TO SUPPORT SINGLE PRECISION
-!     * OCT 28/2011 - K.VONSALZEN  NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDPHYS

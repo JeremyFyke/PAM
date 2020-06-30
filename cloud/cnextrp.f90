@@ -9,16 +9,6 @@
       SUBROUTINE CNEXTRP (WETRT,SVT,AKT,BKT,XP,RC,SC,KGR,BSP,IRS,IRSMAX, &
                           WETR,SV,AK,BK,RATP0,IRDS,IRGS,IBS,ILGA,LEVA, &
                           ISEC,IRSTMAX,IMOD1,IMOD2,IMOD3)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * SEP 19/2008 - K.VONSALZEN   CALCULATION OF IBTL SUBJECT
-!                                   TO KOK
-!     * JUN 20/2008 - K.VONSALZEN   ABORT IF PARTICLE SIZE RANGE
-!                                   NOT APPROPRIATE IN TABLE DATA.
-!     * APR 20/2006 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE CNPARM
 !

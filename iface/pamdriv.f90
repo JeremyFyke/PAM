@@ -53,24 +53,6 @@
                          ,busper, busvol, busper_size, busvol_size &
 #endif
                          )
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * SEP 26/2017 - K.VONSALZEN   UPDATED FOR CANAM5
-!     * APR 17/2015 - K.VONSALZEN   ADDITION OF DIAGNOSTIC FIELDS
-!     *                             FOR CN NUMBER CONCENTRATION
-!     * AUG 18/2014 - K.VONSALZEN   VERSION 2 OF PAM FOR CANAM4.3:
-!     *                             CHANGES RELATED TO LAND-SURFACE,
-!     *                             CLOUD MICROPHYSICS, AND DIAGNOSTICS
-!     * JUN 10/2014 - K.VONSALZEN   CHANGES TO SUPPORT EXTRA CLOUD FIELDS,
-!     *                             ACCUMULATION OF RESULTS
-!     * JUL 17/2013 - M.LAZARE.     PASS IN "ISVDUST" AND USE THIS
-!     *                             SWITCH INSTEAD OF "KXTRA2" TO
-!     *                             CONTROL SAVING OF:
-!     *                             {USMK,DUWD,DUST,DUTH,FALL,FA1,FA2,FA10}.
-!     * FEB 20/2012 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE COMPAR

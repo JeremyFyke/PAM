@@ -1,9 +1,9 @@
 !> \file
-!>
 !> \brief Output dust PLA parameters
-!>
-!> @author Knut von Salzen
+!!
+!! @author Knut von Salzen
 !
+!-----------------------------------------------------------------
       SUBROUTINE DPLAOUT (DEN0,DEPHI0,DEPSI,DEDDN, &
                           ISDIAG,ILGA,DESIZE,DEFLUX,DEFNUM)
 !

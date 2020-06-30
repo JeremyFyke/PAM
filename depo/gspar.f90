@@ -8,12 +8,6 @@
       SUBROUTINE GSPAR(GSVDN,GSVDM,RHOA,VCFL,AMU,AMFP,ANUM,AMAS,PN0, &
                        PHI0,PSI,PHIS0,DPHI0,DRYDN,WETRC, &
                        DRYRC,GRAV,ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * DEC 26/2007 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDCODE

@@ -1,16 +1,10 @@
-!>    \file
-!>
-!>    \brief Parameters for primary aerosol emissions.
-!>
-!>    \author K. von Salzen
+!>\file
+!>\brief Parameters for primary aerosol emissions.
+!!
+!! @author K. von Salzen
 !      
 !-----------------------------------------------------------------------
       MODULE SDEMI
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * MAR  9/2009 - K.VONSALZEN   NEW.
-!-----------------------------------------------------------------------
 !
       IMPLICIT NONE 
 !

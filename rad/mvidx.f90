@@ -8,13 +8,8 @@
 !-----------------------------------------------------------------------
       INTEGER FUNCTION MVIDX(V,N,X)
 !
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * MAY 12/2004 - L.SOLHEIM
-!-----------------------------------------------------------------------
-!
       IMPLICIT NONE
+!
       REAL :: X    !< Single real value
       REAL :: V(N) !< Monitonic vector (increasing or decreasing)
       INTEGER :: N !< Size of V

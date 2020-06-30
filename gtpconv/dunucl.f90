@@ -1,21 +1,13 @@
-!>    \file
-!>
-!>    \brief Dunne's parameterization of nucleation.
+!>\file
+!>\brief Dunne's parameterization of nucleation.
 !>    
-!>    \author
-!>    K. von Salzen
-!>
+!! @author K. von Salzen
+!!
 !-----------------------------------------------------------------------
       SUBROUTINE DUNUCL(GNUCL,H2SO4,SXP,ADU,RKBN,RKBCH,RKTN, &
                         RKTCH,DUALFA,PRION,SCLNCL,ACND,DFSO4,TICGR1,TICGR2, &
                         TIDRYR,YSCALE,YM3TOCM3,YSDUNNE,PDIAM,PMASS,DT, &
                         ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * DEC 11/200X - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDPHYS
@@ -92,8 +84,8 @@
         ALLOCATE(ETA   (ILGA,LEVA))
       ENDIF
 !
-!>    Scale sulphuric acid concentration to convert from fmol/m3
-!>    to 10e6*molecules/cm3
+!     Scale sulphuric acid concentration to convert from fmol/m3
+!     to 10e6*molecules/cm3
 !
       FACT=(AVO/(YSCALE*YM3TOCM3))*YSDUNNE
       WHERE (H2SO4 > dble(YTINY)/FACT)
@@ -102,9 +94,9 @@
         H2SO4P=0.
       ENDWHERE
 !
-!>    H2SO4-dependent terms in parameterization. BN refers to the binary
-!>    neutral rate, BI to the binary ion-induced rate, TN the ternary
-!>    neutral rate, and TI the ternary ion-induced rate.
+!     H2SO4-dependent terms in parameterization. BN refers to the binary
+!     neutral rate, BI to the binary ion-induced rate, TN the ternary
+!     neutral rate, and TI the ternary ion-induced rate.
 !
       ARG(:,:)=dble(ADU( 1))
       SABN=H2SO4P**ARG
@@ -116,10 +108,10 @@
       SATI=H2SO4P**ARG
       SABIC=RKBCH
 !
-!>    Concentration of small negative ions (1/cm3). Losses of ions due
-!>    to sticking to particles and depletion via ion-induced nucleation.
-!>    Currently assumes steady state ion balance and that organic-H2SO4
-!>    nucleation is neutral.
+!     Concentration of small negative ions (1/cm3). Losses of ions due
+!     to sticking to particles and depletion via ion-induced nucleation.
+!     Currently assumes steady state ion balance and that organic-H2SO4
+!     nucleation is neutral.
 !
       XD=ACND+SABI*SABIC+RKTCH*SATI
       ATERM=XD**2+4.*DUALFA*PRION
@@ -137,15 +129,15 @@
         ENDWHERE
       ENDWHERE
 !
-!>    Nucleation rates for each process.
+!     Nucleation rates for each process.
 !
       J1P7BNR =RKBN*SABN
       J1P7BCHR=CION*SABI*SABIC
       J1P7TNR =RKTN*SATN
       J1P7TCHR=RKTCH*CION*SATI
 !
-!>    Kinetic limit for ternary neutral nucleation, which can in
-!>    principle be exceeded at very high NH3 concentrations.
+!     Kinetic limit for ternary neutral nucleation, which can in
+!     principle be exceeded at very high NH3 concentrations.
 !
       WHERE ( H2SO4P > YTINY )
         AKINLIM=(49.19*H2SO4P**2.016)/(1.+3.126*H2SO4P**(-3.594))
@@ -159,41 +151,41 @@
         J1P7TCHR=AKINLIM
       ENDWHERE
 !
-!>    Sum of all nucleation rates (particles/cm3/sec).
+!     Sum of all nucleation rates (particles/cm3/sec).
 !
       J1P7R=J1P7BNR+J1P7BCHR+J1P7TNR+J1P7TCHR
       ATERM=ADU(1)*J1P7BNR+ADU(14)*J1P7BCHR+ADU(10)*J1P7TNR+ &
             ADU(20)*J1P7TCHR
       SXP=ATERM/MAX(J1P7R,YTINY)
 !
-!>    H2SO4 depletion rate in mol/m3/sec.
+!     H2SO4 depletion rate in mol/m3/sec.
 !
       GNUCL=-PMASS*J1P7R*YM3TOCM3/WAMSUL
       GNUCL=SCLNCL*GNUCL
 !
 !-----------------------------------------------------------------------
-!>    Parameterization to calculate nucleation rate at size of the
-!>    smallest particles in the simulated size distribution, for a
-!>    parameterized nucleation rate at a particle diameter of YDREF
-!>    (in nanometres).
+!     Parameterization to calculate nucleation rate at size of the
+!     smallest particles in the simulated size distribution, for a
+!     parameterized nucleation rate at a particle diameter of YDREF
+!     (in nanometres).
 !
       IF ( KERKU ) THEN
 !
-!>      Condensation sink (1/m2).
+!       Condensation sink (1/m2).
 !
         CONDS=ACND/(4.*YPI*DFSO4)
 !
-!>      Nuclei growth rate (nm/hour), from product of particle growth
-!>      factor (m5/kg/sec) and condensable gas concentration (H2SO4+2*NH3,
-!>      kg/m3), divided by particle radius (m), and final unit scaling.
+!       Nuclei growth rate (nm/hour), from product of particle growth
+!       factor (m5/kg/sec) and condensable gas concentration (H2SO4+2*NH3,
+!       kg/m3), divided by particle radius (m), and final unit scaling.
 !
         CGR=(TICGR1(:,:,1)+TICGR2(:,:,1)*TIDRYR(1))
         CGASC=H2SO4*WAMSUL/YSCALE
         GRWTHR=CGR/TIDRYR(1)*CGASC
         GRWTHR=GRWTHR*1.E+09*3600.
 !
-!>      ETA parameter and nucleation rate scaling factor according to
-!>      Kerminen and Kulmala (2002) \cite Kerminen2002.
+!       ETA parameter and nucleation rate scaling factor according to
+!       Kerminen and Kulmala (2002) \cite Kerminen2002.
 !
         WHERE ( 2+ABS(EXPONENT(0.23*CONDS) - EXPONENT(GRWTHR) ) &
              < MAXEXPONENT(0.23*CONDS) .AND. GRWTHR/=0. )
@@ -209,7 +201,7 @@
       ENDIF
       GNUCL=GNUCL*SCALEF
 !
-!>    Scale H2SO4 depletion rate to convert from mol/m3/sec to fmol/m3/sec.
+!     Scale H2SO4 depletion rate to convert from mol/m3/sec to fmol/m3/sec.
 !
       GNUCL=GNUCL*YSCALE*FTUNE
 !
@@ -242,9 +234,13 @@
 !
       END SUBROUTINE DUNUCL
 !
-!>    \file
-!>    It is assumed that sufficient ammonia
-!>    is available to form (NH4)2SO4 particles once the particles
-!>    are produced by nucleation. Although the particles intially
-!>    contain water they are injected as dry particles at the lower
-!>    boundary of the size spectrum.
+!> \file
+!! \subsection ssec_details Details
+!! It is assumed that sufficient ammonia
+!! is available to form (NH4)2SO4 particles once the particles
+!! are produced by nucleation. Although the particles intially
+!! contain water they are injected as dry particles at the lower
+!! boundary of the size spectrum.
+!! \n
+!! ETA parameter and nucleation rate scaling factor is according to
+!! Kerminen and Kulmala (2002) \cite Kerminen2002

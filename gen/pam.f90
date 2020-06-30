@@ -39,25 +39,6 @@
                      ,busvol, busvol_size &
 #endif
                      )
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * DEC  6/2017 - K.VONSALZEN   CONDENSATION OF SULPHURIC ACID
-!                                   ONTO SEA SALT ADDED
-!     * SEP 26/2017 - K.VONSALZEN   UPDATED FOR CANAM5
-!     * JUL  3/2015 - K.VONSALZEN   MOVE DIAGNOSTIC CALCULATIONS TO
-!     *                             PAMDI
-!     * APR 17/2015 - K.VONSALZEN   ADDITION OF DIAGNOSTIC FIELDS
-!     *                             FOR CN NUMBER CONCENTRATION
-!     * JUN 18/2014 - K.VONSALZEN   VERSION 2 OF PAM FOR CANAM4.3:
-!     *                             CHANGES RELATED TO LAND-SURFACE,
-!     *                             CLOUD MICROPHYSICS, AND DIAGNOSTICS
-!     * JUN 10/2014 - K.VONSALZEN   REVISED AVERAGING PROCEDURE FOR CLOUD
-!     *                             RESULTS AND SUBRGRID SCALE TRACERS
-!     * MAY 26/2010 - K.VONSALZEN   CHANGE CALL TO NM2PARX
-!     * FEB 11/2010 - K.VONSALZEN   NEW, BASED ON GCM (VDO154+PLD030)
-!
-!-----------------------------------------------------------------------
 !
       USE COMPAR
       USE SDPARM

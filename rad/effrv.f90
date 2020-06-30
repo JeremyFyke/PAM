@@ -6,13 +6,6 @@
 !-----------------------------------------------------------------------
       SUBROUTINE EFFRV(ANUM,AMAS,PN0,PHI0,PSI,PHIS0,DPHI0, &
                        WETRC,DRYRC,DRYDN,ALD,RE,VE,ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 15/2010 - K. VONSALZEN   INCLUDE DEALLOCATION FOR AM1
-!     * NOV 24/2008 - X. MA MODIFIED FOR NEW PLA CODE
-!     * FEB 10/2006 - X. MA
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDCODE

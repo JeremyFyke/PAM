@@ -9,12 +9,6 @@
                          PCEF,RHOA,DPA,PMREP,ZMLWC,PFSNOW,PFRAIN, &
                          ZCLF,CLRFR,CLRFS,PFEVAP,PFSUBL,ZCTHR,DT, &
                          ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 10/2010 - K.VONSALZEN  NEWLY INSTALLED.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPHYS
 !

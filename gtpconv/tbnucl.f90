@@ -1,20 +1,10 @@
-!>    \file
-!>
-!>    \brief Calculation of coefficients for nucleation rate ANUCL+BNUCL*(C-C0)
-!>           using the parameterization of Merikanto in a system comprising
-!>           water vapour, sulphuric acid, and ammonia.
-!>
-!>    \note
-!>    It is assumed that
-!>    sufficient ammonia is available to form (NH4)2S04 particles
-!>    once the particles are produced by nucleation. Although the
-!>    patricles intially contain water they are injected as dry
-!>    particles at the lower boundary of the size spectrum. Tabulated
-!>    results are used in order to reduce numerical overheads.
-!>
-!>    \author
-!>    K. von Salzen
-!>
+!> \file
+!> \brief Calculation of coefficients for nucleation rate ANUCL+BNUCL*(C-C0)
+!>        using the parameterization of Merikanto in a system comprising
+!>        water vapour, sulphuric acid, and ammonia.
+!!
+!! @author K. von Salzen
+!
 !-----------------------------------------------------------------------
       SUBROUTINE TBNUCL(ACOEF,BCOEF,CH2SO4,EPSC,T,CNH3I,PMASS, &
                         ILGA,LEVA,IDAI,IDAMI)
@@ -8738,17 +8728,17 @@
       /
 !
 !-----------------------------------------------------------------------
-!>    Check field dimensions.
+!     Check field dimensions.
 !
       IF ( IDAI/= IDA ) CALL XIT('TBNUCL',-1)
 !
-!>    Copy H2SO4 concentrations (in nmol/m3).
+!     Copy H2SO4 concentrations (in nmol/m3).
 !
       CH2SO4=CSO4
       EPSC=SPACING(CH2SO4)
 !
-!>    Find data that corresponds to the appropriate temperature and
-!>    ammonia mixing ratio.
+!     Find data that corresponds to the appropriate temperature and
+!     ammonia mixing ratio.
 !
       ADIFFT=YLARGE
       DO N=1,IDB
@@ -8775,7 +8765,7 @@
       ENDDO
       ENDDO
 !
-!>    Select and copy tabulated coefficients.
+!     Select and copy tabulated coefficients.
 !
       DO L=1,LEVA
       DO IL=1,ILGA
@@ -8788,3 +8778,11 @@
       ENDDO
 !
       END SUBROUTINE TBNUCL
+!>  \file
+!! \subsection ssec_details Details
+!! It is assumed that
+!! sufficient ammonia is available to form (NH4)2S04 particles
+!! once the particles are produced by nucleation. Although the
+!! patricles intially contain water they are injected as dry
+!! particles at the lower boundary of the size spectrum. Tabulated
+!! results are used in order to reduce numerical overheads.

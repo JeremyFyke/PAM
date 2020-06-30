@@ -7,15 +7,6 @@
       SUBROUTINE SULOXI (DXSIV,DXSVI,DXHP,ZHENRY,O3FRC,H2O2FRC,XSIV, &
                          XSVI,XO3,XHP,XNA,XAM,XSS,ZCLF,ZMLWC,TA,RHOA, &
                          CO2_PPM,DT,ILGA,LEVA,NEQP)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * DEC  6/2017 - K.VONSALZEN  CORRECTION UNITS FOR SULPHATE
-!     * JUN 10/2014 - K.VONSALZEN  CORRECTION PRECISION OF CONSTANTS
-!     * FEB 24/2012 - K.VONSALZEN  DIAGNOSIS OF OZONE OXIDATION FRACTION
-!     * FEB 10/2010 - K.VONSALZEN  NEWLY INSTALLED.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDPHYS

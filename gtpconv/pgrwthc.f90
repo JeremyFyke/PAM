@@ -1,27 +1,14 @@
-!>    \file
-!>
-!>    \brief Particle growth from in-situ chemical production of aerosol mass
-!>           with an associated change in particle radius R -> C*R.
-!>
-!>    \note
-!>    It is assumed that sections initially have the same size and that
-!>    growth leads to a an equal or smaller width of each section.
-!>    the subroutine treats growth in particle size space based on
-!>    a Lagrangian approach.
-!>
-!>    \author
-!>    K. von Salzen
-!>
+!>\file
+!>\brief Particle growth from in-situ chemical production of aerosol mass
+!>       with an associated change in particle radius R -> C*R.
+!!
+!! @author K. von Salzen
+!
 !-----------------------------------------------------------------------
       SUBROUTINE PGRWTHC (TMAS,RESM,FRC,I0L,I0R, &
                           DP3L,DP4L,DP5L,DP6L,DP3R,DP4R,DP5R, &
                           DP6R,DP3S,DP4S,DP5S,DP6S, &
                           CGR1,CGR2,PN0,DRYDN,ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * SEP 27/2007 - K.VONSALZEN   NEW.
-!-----------------------------------------------------------------------
 !
       USE SDPARM
 !
@@ -65,21 +52,21 @@
       TMAS=0.
 !
 !-----------------------------------------------------------------------
-!>    Calculate number and mass in each section.
+!     Calculate number and mass in each section.
 !
       DO ISI=1,ISEC
       DO L=1,LEVA
       DO IL=1,ILGA
 !
-!>      Calculate contribution in each section from the left-hand
-!>      side part of the modified section.
+!       Calculate contribution in each section from the left-hand
+!       side part of the modified section.
 !
          IS=I0L(IL,L,ISI)
          IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
                                                                 )  THEN
 !
-!>        Mass size distribution from
-!>        M(PHI(T))=F*(C*R(T=0))**3*N(PHI(T=0))
+!         Mass size distribution from
+!         M(PHI(T))=F*(C*R(T=0))**3*N(PHI(T=0))
 !
            CT=PN0(IL,L,ISI)*DRYDN(IL,L,ISI)*YCNST
            C0=CT*FRC(IL,L,ISI)
@@ -98,15 +85,15 @@
                                                                 +ATMP)
          ENDIF
 !
-!>       Calculate contribution in each section from the right-hand
-!>       side part of the modified section.
+!        Calculate contribution in each section from the right-hand
+!        side part of the modified section.
 !
          IS=I0R(IL,L,ISI)
          IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
              .AND. I0L(IL,L,ISI) /= IS                          )  THEN
 !
-!>         Mass size distribution from
-!>         M(PHI(T))=F*(C*R(T=0))**3*N(PHI(T=0))
+!          Mass size distribution from
+!          M(PHI(T))=F*(C*R(T=0))**3*N(PHI(T=0))
 !
            CT=PN0(IL,L,ISI)*DRYDN(IL,L,ISI)*YCNST
            C0=CT*FRC(IL,L,ISI)
@@ -129,8 +116,8 @@
       ENDDO
 !
 !-----------------------------------------------------------------------
-!>    Residuum due to particles growing to sizes larger than
-!>    the spectrum cutoff.
+!     Residuum due to particles growing to sizes larger than
+!     the spectrum cutoff.
 !
       DO ISI=1,ISEC
       DO L=1,LEVA
@@ -138,8 +125,8 @@
          IF ( (I0R(IL,L,ISI) == (ISEC+1) .OR. I0L(IL,L,ISI) == 0) &
             .AND. PN0(IL,L,ISI) > YTINY ) THEN
 !
-!>       Mass size distribution from
-!>       M(PHI(T))=F*(C*R(T=0))**3*N(PHI(T=0))
+!        Mass size distribution from
+!        M(PHI(T))=F*(C*R(T=0))**3*N(PHI(T=0))
 !
            CT=PN0(IL,L,ISI)*DRYDN(IL,L,ISI)*YCNST
            C0=CT*FRC(IL,L,ISI)
@@ -161,3 +148,10 @@
       ENDDO
 !
       END SUBROUTINE PGRWTHC
+!> \file
+!! \subsection ssec_details Details
+!! It is assumed that sections initially have the same size and that
+!! growth leads to a an equal or smaller width of each section.
+!! the subroutine treats growth in particle size space based on
+!! a Lagrangian approach.
+

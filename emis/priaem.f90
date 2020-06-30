@@ -1,19 +1,13 @@
-!>    \file
-!>
-!>    \brief  Insert primary aerosol emissions. 
-!>
-!>    \author K. von Salzen
+!>\file
+!>\brief  Insert primary aerosol emissions. 
+!!
+!! @author K. von Salzen
 !      
 !-----------------------------------------------------------------------
       SUBROUTINE PRIAEM (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PIMAS,PIFRC, &
                          DOCEM1,DOCEM2,DOCEM3,DOCEM4, &
                          DBCEM1,DBCEM2,DBCEM3,DBCEM4, &
                          DSUEM1,DSUEM2,DSUEM3,DSUEM4,DT,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * MAR  6/2009 - K.VONSALZEN   NEW
-!-----------------------------------------------------------------------
 !
       USE SDPARM
       USE SDEMI
@@ -59,12 +53,12 @@
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CIOCN,CIOCM,CIBCN,CIBCM,CISUN,CISUM
       INTEGER :: IS, IL, L
 !
-!>     Fraction of emissions assigned to internally mixed aerosol mode:
-!>     1 - Open vegetation and biofuel burning
-!>     2 - Fossil fuel burning
-!>     3 - Aircraft
-!>     4 - Shipping
-!>     (see also SDPEMI).
+!      Fraction of emissions assigned to internally mixed aerosol mode:
+!      1 - Open vegetation and biofuel burning
+!      2 - Fossil fuel burning
+!      3 - Aircraft
+!      4 - Shipping
+!      (see also SDPEMI).
 !
 !     BC
       REAL, PARAMETER :: FINTBC1=1.
@@ -111,11 +105,11 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!>    Convert changes in bulk concentrations for OC, BC, and sulphate
-!>    to changes in aerosol concentrations for natural and
-!>    anthropogenic emissions (units: kg/kg). For externally mixed
-!>    types of aerosol. different types of emissions with different
-!>    size distributions and total tracer mass fluxes are considered.
+!     Convert changes in bulk concentrations for OC, BC, and sulphate
+!     to changes in aerosol concentrations for natural and
+!     anthropogenic emissions (units: kg/kg). For externally mixed
+!     types of aerosol. different types of emissions with different
+!     size distributions and total tracer mass fluxes are considered.
 !
       IF ( KEXTOC > 0 ) THEN
         DO IS=1,ISEXTOC
@@ -154,7 +148,7 @@
         ENDDO
       ENDIF
 !
-!>    Do the same as above for internally mixed types of aerosol.
+!     Do the same as above for internally mixed types of aerosol.
 !
       IF ( KINTOC > 0 ) THEN
         DO IS=1,ISINTOC
@@ -194,7 +188,7 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!>    Mass and number tendencies for externally mixed aerosol.
+!     Mass and number tendencies for externally mixed aerosol.
 !
       IF ( KEXT > 0 ) THEN
         PEDNDT=0.
@@ -224,8 +218,8 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!>    Total aerosol mass after accounting for changes from emissions
-!>    for internally mixed types of aerosol.
+!     Total aerosol mass after accounting for changes from emissions
+!     for internally mixed types of aerosol.
 !
       IF ( KINT > 0 ) THEN
         CIMAST=PIMAS
@@ -249,7 +243,7 @@
         ENDDO
       ENDIF
 !
-!>    New mass fractions for internally mixed types of aerosol.
+!     New mass fractions for internally mixed types of aerosol.
 !
       IF ( KINT > 0 ) THEN
         DO IS=1,ISAINT
@@ -304,8 +298,8 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
-!>    Mass, number, and mass fraction tendencies for internally
-!>    mixed types of aerosol.
+!     Mass, number, and mass fraction tendencies for internally
+!     mixed types of aerosol.
 !
       IF ( KINT > 0 ) THEN
         PIDNDT=0.

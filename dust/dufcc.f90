@@ -1,10 +1,8 @@
-!>    \file
+!>\file
+!>\brief This routine calculates the surface dust emission flux
+!>       in two sections for PLA
 !> 
-!>    \brief This routine calculates the surface dust emission flux
-!>           in two sections for PLA
-!> 
-!>    \authors
-!>    K. von Salzen, M. Lazare, and Y. Peng
+!! @authors K. von Salzen, M. Lazare, and Y. Peng
 !
 !-----------------------------------------------------------------------
       SUBROUTINE DUFCC (FLND,GT,SMFR,FN,ZSPD,USTARD, &
@@ -16,34 +14,6 @@
                         FALL,FA10,FA2,FA1, &
                         DUWD,DUST,DUTH,USMK, &
                         DIAGMAS,DIAGNUM,ISDUST)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * FEB 05/2015 - M.LAZARE/     NEW VERSION FOR GCM18:
-!     *               K.VONSALZEN.  - FLND PASSED IN INSTEAD OF {GC,MASK},
-!     *                               FOR FRACTIONAL LAND MASK SUPPORT.
-!     *                               THIS ELIMINATES THE BUG WHERE HAD "MASK(IL).EQ.-0.5".
-!     *                             - {ZSPD,USTARD} PASSED IN INSTEAD OF {SFCU,SFCV,GUST}
-!     *                               BECAUSE THIS SCREEN-LEVEL QUANTITY
-!     *                               ALREADY CALCULATED IN EARLIER ROUTINES.
-!     *                               THIS CHANGES AND SIMPLIFIES THE CALCULATION OF
-!     *                               USTAR.
-!     *                             - CORRECT BUG WHERE FLUXMAS WAS SET TO ZERO FOR NON-DRY
-!     *                               SOILS **BEFORE** ACTUAL CALCULATION (THUS NEVER "SEEN"),
-!     *                               BY MOVING IT TO AFTER THE CALCULATION.
-!     * NOV 14/2013 - M. LAZARE.    CUSCPLA NOT PASSED IN CALL FROM DUSTP
-!     *                             AND REAL DECLARATION REMOVED.
-!     * MAY 28/2013 - M. LAZARE     INCLUDE "CUSCPLA" IN CALL
-!     *                             RATHER THAN THROUGH MODULE "DUPARM1"
-!     * FEB 26/2010 - K. VONSALZEN  CORRECT USE OF DIAGMAS,DIAGNUM
-!     * OCT 2009    - Y. PENG       REVISED FOR PLA SCHEME
-!
-!     * AUG 20/2007 - Y. PENG       NEW SCHEME INCL. SOIL TEXTURE:
-!     *                             - USE ZOBLER SOIL PROPERTIES
-!     *                             - USE MARTICORENA ET AL 1997 TO
-!     *                               CALCULATE THE THRESHOLD WIND SPEED
-!     *                             - WORK ARRAYS NOW LOCAL.
-!-----------------------------------------------------------------------
 !
        USE DUPARM1
 !
@@ -134,11 +104,11 @@
         INTEGER DN(ILGA),DK(ILGA,NCLASS)
 !
         INTEGER ZSCHM,WSCHM,SOLSCHM
-!>      Define z0 scheme, 1: new scheme Prigent et al 2002 \cite Prigent2005, 0: old scheme z01=z02=0.001
+!       Define z0 scheme, 1: new scheme Prigent et al 2002 \cite Prigent2005, 0: old scheme z01=z02=0.001
         DATA ZSCHM /1/
-!>      Define soil water scheme, 1: new scheme Fecan \cite Fecan1999, 0: old scheme 0.99
+!       Define soil water scheme, 1: new scheme Fecan \cite Fecan1999, 0: old scheme 0.99
         DATA WSCHM /1/
-!>      Define soil property scheme, 1: new scheme Cheng \cite Cheng2008, 0: old scheme
+!       Define soil property scheme, 1: new scheme Cheng \cite Cheng2008, 0: old scheme
         DATA SOLSCHM /0/
 !    --------------------------------------------------------------
 !     * INITIALIZATION OF DIAGNOSTIC ARRAYS.
@@ -156,13 +126,13 @@
         USMK=0.
       ENDIF
 
-!>     Initial calculation (c_eff)
+!      Initial calculation (c_eff)
 !
-!>     Effective fraction calculation (roughness Z0 related)
-!>     constant Z0 temporarily
-!>     Marticorena et al., 1997, equations (15)-(17)\cite Marticorena1997
-!>
-!>     Initial values !D1 is set to zero temporarily
+!      Effective fraction calculation (roughness Z0 related)
+!      constant Z0 temporarily
+!      Marticorena et al., 1997, equations (15)-(17)\cite Marticorena1997
+! 
+!      Initial values !D1 is set to zero temporarily
 !
        D1 = 0.
        FEFF = 0.
@@ -212,11 +182,11 @@
 !
        END DO  !IL
 !
-!>     Initial calculation (C_EFF) done
+!      Initial calculation (C_EFF) done
 !
 !   --------------------------------------------------------------
 !
-!>    Initial calculation (winds and masks)
+!     Initial calculation (winds and masks)
 !
 !      ! initial values
 !
@@ -236,8 +206,8 @@
         USTAR_ACRIT(IL) = 0.0
        END DO
 !
-!>     Calculate bin minimum/maximum radius in um
-!>     RDP is diameter in cm
+!      Calculate bin minimum/maximum radius in um
+!      RDP is diameter in cm
 !
        RDP=DMIN
        DPB(1)=RDP
@@ -261,10 +231,10 @@
         DPB(KK+1)=RDP
        END DO
 !
-!>     Calculate the friction wind speed USTAR 
+!      Calculate the friction wind speed USTAR 
 !
        DO IL=1,ILGA
-!>     Set wind speed, use surface (10m) wind instead of ZSPD
+!      Set wind speed, use surface (10m) wind instead of ZSPD
          DU_WIND(IL)=ZSPD(IL)
          IF (DUZ02(IL) .EQ. 0.) THEN
           USTAR=0.
@@ -279,13 +249,13 @@
 !          DU_TH(IL)=UMIN*CUSCPLA/C_EFF(IL)
 !         ENDIF
 !
-!>     Check critical wind speed (wind stress threshold scaled)
+!      Check critical wind speed (wind stress threshold scaled)
           IF (USTAR.GT.0..AND.USTAR.GE.DU_TH(IL)) THEN
            IF (SLAI(IL).GT.0.0 .AND. DUZ02(IL).GT.0.0) THEN
-!>     Set grid point as a potential dust source point
+!      Set grid point as a potential dust source point
             DUST_MASK(IL)=1.
            ENDIF
-!>     Store the time fraction with ustar > dust threshold for output
+!      Store the time fraction with ustar > dust threshold for output
            USTAR_ACRIT(IL)=1.
           ELSE
            USTAR_ACRIT(IL)=0.
@@ -294,11 +264,11 @@
        END DO    ! IL
 !
 !
-!>     Initial calculation (winds and masks) done
+!      Initial calculation (winds and masks) done
 !
 !   --------------------------------------------------------------
 !
-!>     Emission flux calculation
+!      Emission flux calculation
 !
 !      ! initialization
 !
@@ -358,7 +328,7 @@
         DO IL=1,ILGA
          IF (DUST_MASK(IL).EQ.1 .AND. C_EFF(IL).GT.0.) THEN
 !
-!>        Soil moisture modification
+!         Soil moisture modification
 !
           IF (WSCHM .EQ. 1) THEN
 !          new ws scheme
@@ -383,9 +353,9 @@
             ENDDO !J
           ENDIF !soil moisture
 !
-!>        Fluxdiam calculation (FDP1,FDP2 follows Marticorena)
+!         Fluxdiam calculation (FDP1,FDP2 follows Marticorena)
 !
-!>          Flux for soil type #1
+!           Flux for soil type #1
             I_SOIL=1
              FDP1=(1.-(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))
              FDP2=(1.+(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))**2
@@ -395,7 +365,7 @@
              *FDP1*FDP2*CD*USTAR_D(IL)**3*ALPHA)
             ENDIF
 !
-!>          Flux for soil type #2
+!           Flux for soil type #2
             I_SOIL=2
              FDP1=(1.-(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))
              FDP2=(1.+(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))**2
@@ -405,7 +375,7 @@
              *FDP1*FDP2*CD*USTAR_D(IL)**3*ALPHA)
             ENDIF
 !
-!>          Flux for soil type #3
+!           Flux for soil type #3
             I_SOIL=3
              FDP1=(1.-(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))
              FDP2=(1.+(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))**2
@@ -415,7 +385,7 @@
              *FDP1*FDP2*CD*USTAR_D(IL)**3*ALPHA)
             ENDIF
 !
-!>          Flux for soil type #4
+!           Flux for soil type #4
             I_SOIL=4
              FDP1=(1.-(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))
              FDP2=(1.+(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))**2
@@ -425,7 +395,7 @@
              *FDP1*FDP2*CD*USTAR_D(IL)**3*ALPHA)
             ENDIF
 !
-!>          Flux for soil type #6
+!           Flux for soil type #6
             I_SOIL=6
              FDP1=(1.-(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))
              FDP2=(1.+(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))**2
@@ -435,7 +405,7 @@
              *FDP1*FDP2*CD*USTAR_D(IL)**3*ALPHA)
             ENDIF
 !
-!>          Flux for soil type in preferential source area
+!           Flux for soil type in preferential source area
             I_SOIL=10
              FDP1=(1.-(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))
              FDP2=(1.+(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))**2
@@ -445,9 +415,9 @@
              *FDP1*FDP2*CD*USTAR_D(IL)**3*ALPHA)
             ENDIF
 !
-!>         Add Asian soil types
+!          Add Asian soil types
            IF (SOLSCHM.EQ.1) THEN
-!>         Flux for soil type #13
+!          Flux for soil type #13
             I_SOIL=13
             FDP1=(1.-(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))
             FDP2=(1.+(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))**2
@@ -457,7 +427,7 @@
              *FDP1*FDP2*CD*USTAR_D(IL)**3*ALPHA)
             ENDIF
 !
-!>          Flux for soil type #14
+!           Flux for soil type #14
             I_SOIL=14
             FDP1=(1.-(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))
             FDP2=(1.+(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))**2
@@ -467,7 +437,7 @@
              *FDP1*FDP2*CD*USTAR_D(IL)**3*ALPHA)
             ENDIF
 !
-!>          Flux for soil type #15
+!           Flux for soil type #15
             I_SOIL=15
             FDP1=(1.-(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))
             FDP2=(1.+(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))**2
@@ -477,7 +447,7 @@
              *FDP1*FDP2*CD*USTAR_D(IL)**3*ALPHA)
             ENDIF
 !
-!>          Flux for soil type #16
+!           Flux for soil type #16
             I_SOIL=16
             FDP1=(1.-(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))
             FDP2=(1.+(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))**2
@@ -487,7 +457,7 @@
              *FDP1*FDP2*CD*USTAR_D(IL)**3*ALPHA)
             ENDIF
 !
-!>          Flux for soil type #17
+!           Flux for soil type #17
             I_SOIL=17
             FDP1=(1.-(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))
             FDP2=(1.+(UTHP(IL,I_SOIL)/(C_EFF(IL)*USTAR_D(IL))))**2
@@ -499,7 +469,7 @@
 !
            ENDIF !Asian soil
 !
-!>    Initialize fluxtyp of all soil types at first bin (kk=1)
+!     Initialize fluxtyp of all soil types at first bin (kk=1)
 !
             IF (KK.EQ.1) THEN
              IF (SOLSCHM.EQ.1) THEN
@@ -536,7 +506,7 @@
         ENDDO      ! IL
        ENDDO       ! KK
 !
-!>     Calculate fluxtyp of all soil types for all 192 bins (kkk=2~192)
+!      Calculate fluxtyp of all soil types for all 192 bins (kkk=2~192)
 !
        KKMIN=1
        DO IL=1,ILGA
@@ -624,7 +594,7 @@
          ENDIF    ! DUST_MASK
        ENDDO      ! IL
 !
-!>    Calculate fluxes in each internal tracer classes (8)
+!     Calculate fluxes in each internal tracer classes (8)
 !
        DO NN=1,NTRACE
         DO IL=1,ILGA
@@ -642,11 +612,11 @@
         ENDDO  ! IL
        ENDDO   ! NN
 !
-!>    Emission flux calculation done
+!     Emission flux calculation done
 !
 !   --------------------------------------------------------------
 !
-!>     Diagnostic calculation for model output
+!      Diagnostic calculation for model output
 !
 !      ! initialization for output arrays
 !
@@ -672,7 +642,7 @@
        DO IL=1,ILGA
        IF (DUST_MASK(IL).EQ.1 .AND. C_EFF(IL).GT.0.) THEN
 !
-!>      Unit of emission flux: FLUX_6H [g/m2/sec]
+!       Unit of emission flux: FLUX_6H [g/m2/sec]
 !
         DO NN=1,NTRACE
          FLUXALL(IL)=FLUXALL(IL)+FLUX_6H(IL,NN)
@@ -681,21 +651,21 @@
          IF (DBMAX(NN).LE.1.) FLUXA1(IL)=FLUXA1(IL)+FLUX_6H(IL,NN)
         ENDDO
 !
-!>      Sum over internal tracer classes for AI and CI modes
+!       Sum over internal tracer classes for AI and CI modes
 !
-!>      Accumulation mode
+!       Accumulation mode
 !
         DO NN=MINAI,MAXAI
          FLUX_AI(IL)=FLUX_AI(IL)+FLUX_6H(IL,NN)
         ENDDO
 !
-!>      Coarse mode
+!       Coarse mode
 !
         DO NN=MINCI,MAXCI
          FLUX_CI(IL)=FLUX_CI(IL)+FLUX_6H(IL,NN)
         ENDDO
 !
-!>      Emission mass flux: g/m2/sec -> kg/m2/sec
+!       Emission mass flux: g/m2/sec -> kg/m2/sec
 !
         FLUX_AI(IL)=MAX(FLUX_AI(IL)*1.e-3,0.)
         FLUX_CI(IL)=MAX(FLUX_CI(IL)*1.e-3,0.)
@@ -704,7 +674,7 @@
         FLUXA2(IL)=MAX(FLUXA2(IL)*1.e-3,0.)
         FLUXA1(IL)=MAX(FLUXA1(IL)*1.e-3,0.)
 !
-!>      Save dust emission fluxes
+!       Save dust emission fluxes
 !
         IF (ISVDUST.GT.0) THEN
          DEFA(IL)=FLUX_AI(IL)
@@ -718,7 +688,7 @@
 !
        ENDIF ! (DUST_MASK and C_EFF)
 !
-!>      Save dust wind components
+!       Save dust wind components
 !
         IF (ISVDUST.GT.0) THEN
          DUWD(IL)=DU_WIND(IL)
@@ -731,7 +701,7 @@
 !
 !   --------------------------------------------------------------
 !
-!>    Dust emission for PLA sections and diagnostic for checking
+!     Dust emission for PLA sections and diagnostic for checking
 !
 !       ! unit of radius
 !
@@ -739,22 +709,22 @@
         DPB(KK)=DPB(KK)*0.5*1.e4          ! convert unit to um
        ENDDO
 !
-!>     Dust emission size distri. (for diagnostics)
+!      Dust emission size distri. (for diagnostics)
 !
        DO IL=1,ILGA
         IF (DUST_MASK(IL).EQ.1 .AND. C_EFF(IL).GT.0.) THEN
 !
         DO KK=1,NCLASS
-!>       Unit of dust emission mass flux
-!>       fluxtyp: g/cm2/sec; fluxmas: g/m2/sec
+!        Unit of dust emission mass flux
+!        fluxtyp: g/cm2/sec; fluxmas: g/m2/sec
          FLUXMAS(IL,KK)=FLUXTYP(IL,KK)*10000.*SLAI(IL)
-!>       Mask out dust fluxes, where soil moisture threshold is reached
+!        Mask out dust fluxes, where soil moisture threshold is reached
          IF (SMFR(IL).GT.W0) FLUXMAS(IL,KK) = 0.
-!>       Mask out dust fluxes where snow present
+!        Mask out dust fluxes where snow present
          IF (FN(IL).GT.0.1)  FLUXMAS(IL,KK)=0.
         ENDDO
 !
-!>      Convert mass flux to number conc.
+!       Convert mass flux to number conc.
 !
         DO KK=1,NCLASS
          DPC(KK)=DPB(KK)+(DPB(KK+1)-DPB(KK))/2.
@@ -779,9 +749,9 @@
         ENDIF  ! (DUST_MASK and C_EFF)
        ENDDO   ! IL
 !
-!>     Write to dust emission size distri. (for diagnostics)
+!      Write to dust emission size distri. (for diagnostics)
 !
-!>     Setup boundary size of each pla section
+!      Setup boundary size of each pla section
 !
        IF ( ISEC==1 ) THEN
          INB(1)=MINAI
@@ -815,7 +785,7 @@
          DRB(IS)=DRE(IS-1)
         ENDDO ! IS
 !
-!>      Dust emission size distri. parameters in PLA sections
+!       Dust emission size distri. parameters in PLA sections
 !
         INO=0
         DO IS=1,ISEC

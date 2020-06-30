@@ -9,17 +9,6 @@
 !-----------------------------------------------------------------------
       SUBROUTINE CORNME (RESM,RESN,CORM,CORN,BNUM,BMASS,DRYDN, &
                          ISMIN,ISMAX,PHISS,DPHIS,ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * MAR 08/2007 - K.VONSALZEN   SPLIT CODE FOR EXT. AND INT.
-!     *                             MIXTURES (BASED ON CORNM)
-!     * APR 07/2006 - K.VONSALZEN   COMPLETELY REVISED FOR USE WITH
-!     *                             INTERNALLY AND EXTERNALLY MIXED
-!     *                             TYPES OF AEROSOLS.
-!     * DEC 11/2005 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE SDPARM
 !

@@ -8,13 +8,6 @@
 !-----------------------------------------------------------------------
       SUBROUTINE CNEXTR (BSP,XP,XPS,TPS,KOP,IRS,IRSMAX,IRDS,IRGS,IBS,&
                          ILGA,LEVA,ISEC,IRSTMAX)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * JUN 20/2008 - K.VONSAKZEN   BUG FIX FOR XP
-!     * APR 20/2006 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
 !
       USE CNPARM
 !     USE IEEE_ARITHMETIC, ONLY: IEEE_IS_FINITE

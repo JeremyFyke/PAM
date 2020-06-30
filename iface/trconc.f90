@@ -6,8 +6,7 @@
 !-----------------------------------------------------------------------
       SUBROUTINE TRCONC (COACNC,CBCCNC,CASCNC,CMDCNC,CSSCNC,XROW,RHOA, &
                          IAIND,NTRAC,NTRACP,IL1,IL2,ILG,ILEV,ILEVP1,MSG)
-!-----------------------------------------------------------------------
-
+!
       USE SDPARM
 !
       IMPLICIT NONE
