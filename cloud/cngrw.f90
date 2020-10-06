@@ -29,38 +29,68 @@
 !      INTEGER, PARAMETER :: ITMAX=4
       INTEGER, PARAMETER :: ITMAX=7
 !
-      INTEGER, INTENT(IN) :: ILGA,LEVA
-      LOGICAL, INTENT(IN) :: LMSK(ILGA,LEVA)
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA,PRES,HLST,DHDT, &
-                                                DRDT,QR,ZH,DT
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: &
-                                               CEDDNSL,CEDDNIS,CENUIO, &
-                                               CEKAPPA,CEMOLW
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: &
-                                               CIDDNSL,CIDDNIS,CINUIO, &
-                                               CIKAPPA,CIMOLW,CIEPSM
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEN0,CEPSI
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: &
-                                          CEMOM2,CEMOM3,CEMOM4,CEMOM5, &
-                                          CEMOM6,CEMOM7,CEMOM8
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIN0,CIPSI
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: &
-                                          CIMOM2,CIMOM3,CIMOM4,CIMOM5, &
-                                          CIMOM6,CIMOM7,CIMOM8
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CEWETRB
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIWETRB
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: TEMP,SV
-      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: &
-                                          CEMOD1,CEMOD2,CEMOD3
-      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: &
-                                          CIMOD1,CIMOD2,CIMOD3
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RS,QRV,QRC,CONVF
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CERC,CESC, &
-                                                        CETSCL
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIRC,CISC, &
-                                                        CITSCL
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEWMASS
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIWMASS
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      LOGICAL, INTENT(IN) :: LMSK(ILGA,LEVA) 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA !< Air density \f$[kg/m^3]\f$
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: PRES !< Pressure 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: HLST !< Liquid water static energy
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DHDT !< Total energy
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DRDT !< Total water mass mixing ratio tendency
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: QR !< Total water mixing ratio
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: ZH !< Height of grid cell centres
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DT !< Model time step \f$[s]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEDDNSL !< Dry particle densities (externally mixed aerosols) for soluble aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEDDNIS !< Density of insoluble material for externally mixed aerosol types
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CENUIO !< Number of ions in solution for externally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEKAPPA !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEMOLW !< Molecular weight of ions in solution for externally mixed aerosol types
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIDDNSL !< Dry particle densities (internally mixed aerosols) for soluble aerosol fractions
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIDDNIS !< Dry particle densities (internally mixed aerosols) for insoluble aerosol fractions
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CINUIO !< Number of ions in solution for internally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIKAPPA !< Kappa parameter (hygroscopicity) for externally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIMOLW !< Molecular weight of ions in solution for internally mixed aerosol types
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIEPSM !< Soluble fraction of mass for internally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) (ext. mixture) for sub-grid sections
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) (ext. mixture) for sub-grid sections
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM2 
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM3
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM4
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM5
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM6
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM7
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM8
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) (int. mixture) for sub-grid sections
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) (int. mixture) for sub-grid sections
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM2 
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM3
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM4
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM5
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM6
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM7
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM8
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CEWETRB !< Radius for wet externally mixed aerosol particles
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIWETRB !< Radius for wet internally mixed aerosol particles
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: TEMP !< Temperature \f$[K]\f$ 
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: SV !< Vertical profile of supersaturation
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CEMOD1
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CEMOD2
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CEMOD3
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIMOD1
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIMOD2
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIMOD3
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RS !< saturated mixing ratio
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: QRV !< Water vapour mixing ratio
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: QRC !< Cloud water mixing ratio
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CONVF !< Truncation error of the iterative method  
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CERC !< Critical particle radius for externally mixed aerosols
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CESC !< Critical particle supersaturation for externally mixed aerosols
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CETSCL !< Growth time scale parameter for externally mixed aerosols
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIRC !< Critical particle radius for internally mixed aerosols
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: CISC !< Critical particle supersaturation for internally mixed aerosols
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: CITSCL !< Growth time scale parameter for internally mixed aerosols
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEWMASS !< Water content for externally mixed aerosols
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIWMASS !< Water content for internally mixed aerosols
 !
 !     INTERNAL WORK VARIABLES
 !
