@@ -31,7 +31,7 @@
 !
       INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
       INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      LOGICAL, INTENT(IN) :: LMSK(ILGA,LEVA) 
+      LOGICAL, INTENT(IN) :: LMSK(ILGA,LEVA) !< Mask 
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA !< Air density \f$[kg/m^3]\f$
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: PRES !< Pressure 
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: HLST !< Liquid water static energy
