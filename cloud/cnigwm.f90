@@ -23,40 +23,66 @@
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) :: ILGA,LEVA
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CEBK
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIBK
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CEWETRB
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIWETRB
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: AK
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DRDT,DHDT,SV,QR, &
-                                                HLST,ZH,PRES,DT,SVI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEN0,CEPSI
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: &
-                                          CEMOM2,CEMOM3,CEMOM4,CEMOM5, &
-                                          CEMOM6,CEMOM7,CEMOM8
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIN0,CIPSI
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: &
-                                          CIMOM2,CIMOM3,CIMOM4,CIMOM5, &
-                                          CIMOM6,CIMOM7,CIMOM8
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: &
-                                          CETSCL,CERAT
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DT !< Model time step \f$[s]\f$
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CEBK 
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIBK 
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CEWETRB !< Radius for wet externally mixed aerosol particles
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIWETRB !< Radius for wet internally mixed aerosol particles
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: AK !<  A-term in Koehler equation (for curvature effect)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DRDT !< Total water mass mixing ratio tendency
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DHDT !< Total energy 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SV !< Vertical profile of supersaturation
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: QR !< Total water mixing ratio
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: HLST !< Liquid water static energy
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: ZH !< Height of grid cell centres
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: PRES !< Pressure
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SVI !< Vertical profile of supersaturation
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) (ext. mixture) for sub-grid sections
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) (ext. mixture) for sub-grid sections
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM2 
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM3
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM4
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM5
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM6
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM7
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM8
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) (int. mixture) for sub-grid sections
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) (int. mixture) for sub-grid sections
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM2 
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM3
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM4
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM5
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM6
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM7
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM8
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CETSCL !< Growth time scale parameter for externally mixed aerosols
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CERAT !< Koehler parameter ratio for externally mixed aerosols
       INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CEIRD
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: &
-                                          CITSCL,CIRAT
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CITSCL !< Growth time scale parameter for internally mixed aerosols 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIRAT !< Koehler parameter ratio for internally mixed aerosols
       INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CIIRD
-      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: &
-                                          CEMOD1,CEMOD2,CEMOD3
-      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: &
-                                          CIMOD1,CIMOD2,CIMOD3
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: &
-                                          CERC,CESC,CEWETRN
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: &
-                                          CIRC,CISC,CIWETRN
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEWMASS
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIWMASS
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: QRC,FRES,RSN,TEMPN, &
-                                                 QRVN,SVN
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CEMOD1
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CEMOD2
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CEMOD3
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIMOD1 
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIMOD2
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIMOD3
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CERC !< Critical particle radius for externally mixed aerosols
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CESC !< Critical particle supersaturation for externally mixed aerosols
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CEWETRN !< Radius for wet externally mixed aerosol particles
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIRC !< Critical particle radius for internally mixed aerosols
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: CISC !< Critical particle supersaturation for internally mixed aerosols
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIWETRN !< Radius for wet internally mixed aerosol particles
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEWMASS !< Water content for externally mixed aerosols
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIWMASS !< Water content for internally mixed aerosols
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: QRC !< Cloud water mixing ratio
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: FRES !< Residual  
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RSN !< saturated mixing ratio
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: TEMPN !< Temperature \f$[K]\f$ 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: QRVN !< Water vapour mixing ratio
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: SVN !< Supersaturation 
       REAL, PARAMETER :: YSSEC=0.999
       REAL, PARAMETER :: YGRWL=1000.
       LOGICAL, PARAMETER :: KCOR=.TRUE.
