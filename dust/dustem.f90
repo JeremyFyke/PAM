@@ -16,8 +16,9 @@
                          DIAGMAS,DIAGNUM,ISDUST,DESIZE,DEFLUX,DEFNUM, &
                          ISDIAG)
 !
-      USE SDPARM
-      USE DUPARM1
+      USE SDPARM,  ONLY : AEXTF,AINTF,IEXMD,IINMD,ISAEXT,ISAINT,ISEXTMD,ISINTMD, &
+                          KEXTMD,KINT,KINTMD,PEDPHIS,PEPHISS,PIDPHIS,PIPHISS, &
+                          R0,YNA,YTINY
 !
       IMPLICIT NONE
 !

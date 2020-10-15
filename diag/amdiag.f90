@@ -9,7 +9,13 @@
                         RHOA,ILGA,LEVA)
 !-----------------------------------------------------------------------
 !
-      USE SDPARM
+      USE SDPARM, ONLY : IEXBC,IEXMD,IEXOC,IEXSO4,IEXSS, &
+                         IINBC,IINMD,IINOC,IINSO4,IINSS, & 
+                         ISAEXT,ISAINT, &
+                         ISEXTBC,ISEXTMD,ISEXTOC,ISEXTSO4,ISEXTSS, &
+                         ISINTBC,ISINTMD,ISINTOC,ISINTSO4,ISINTSS, &
+                         KEXTBC,KEXTMD,KEXTOC,KEXTSO4,KEXTSS, &
+                         KINTBC,KINTMD,KINTOC,KINTSO4,KINTSS, KINT
 !
       IMPLICIT NONE 
 !

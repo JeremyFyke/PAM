@@ -6,9 +6,22 @@
 !-----------------------------------------------------------------------
       SUBROUTINE SDPEMI
 !
-      USE SDCODE
-      USE SDPARM
-      USE SDEMI
+      USE SDCODE, ONLY : SDINTB, SDINTB0 
+      USE SDPARM, ONlY : AEXTF,AINTF,IEXBC,IEXOC,IEXSO4,IINBC,IINOC,IINSO4, &
+                         ISEXTBC,ISEXTOC,ISEXTSO4, &
+                         ISINTBC,ISINTOC,ISINTSO4, & 
+                         KEXTBC,KEXTOC,KEXTSO4, &
+                         KINTBC,KINTOC,KINTSO4, &
+                         PEDPHIS,PEPHISS,PIDPHIS,PIPHISS,R0,YCNST,YTINY
+      USE SDEMI,  ONLY : BCE1,BCE2,BCE3,BCE4, &
+                         OCE1,OCE2,OCE3,OCE4, &
+                         PEBCT1,PEBCT2,PEBCT3,PEBCT4, &
+                         PEOCT1,PEOCT2,PEOCT3,PEOCT4, &
+                         PESUT1,PESUT2,PESUT3,PESUT4, &
+                         PIBCT1,PIBCT2,PIBCT3,PIBCT4, &
+                         PIOCT1,PIOCT2,PIOCT3,PIOCT4, &
+                         PISUT1,PISUT2,PISUT3,PISUT4, &
+                         SUE1,SUE2,SUE3,SUE4
 !
       IMPLICIT NONE    
 ! 

@@ -29,8 +29,8 @@
 !
 !-----------------------------------------------------------------------
 !
-      USE SDPARM
-      USE FPDEF
+      USE SDPARM, ONLY : R0,SQRTPI,YLARGE,YLARGES,YNA,YPI,YTINY
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !
@@ -142,8 +142,8 @@
 !
 !-----------------------------------------------------------------------
 !
-      USE SDPARM
-      USE FPDEF
+      USE SDPARM, ONLY : R0,SQRTPI,YLARGE,YLARGES,YNA,YPI,YTINY
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !
@@ -230,8 +230,8 @@
 !
 !-----------------------------------------------------------------------
 !
-      USE SDPARM
-      USE FPDEF
+      USE SDPARM, ONLY : R0,SQRTPI,YLARGE,YLARGES,YNA,YPI,YTINY
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !
@@ -310,8 +310,8 @@
 !
 !-----------------------------------------------------------------------
 !
-      USE SDPARM
-      USE FPDEF
+      USE SDPARM, ONLY : R0,SQRTPI,YLARGE,YLARGES,YNA,YPI,YTINY
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE 
 !
@@ -368,7 +368,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      USE FPDEF
+      USE FPDEF, ONLY : R8
 !
       IMPLICIT NONE
 !
@@ -412,7 +412,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      USE FPDEF
+      USE FPDEF, ONLY : R8
 !
       IMPLICIT NONE 
 !
@@ -460,7 +460,7 @@
 !     > od;
 !====================================================================
 
-      USE FPDEF
+      USE FPDEF, ONLY : R8
 
       IMPLICIT NONE
 

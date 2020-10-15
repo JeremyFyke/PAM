@@ -15,7 +15,7 @@
 !     * JUL 07/2008 - K.VONSALZEN   NEW.
 !-----------------------------------------------------------------------
 !
-      USE SDPARM
+      USE SDPARM, ONLY : ATUNE,YLARGE,YTINY
 !
       IMPLICIT NONE 
 !

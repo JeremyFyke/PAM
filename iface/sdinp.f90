@@ -6,7 +6,7 @@
 !-----------------------------------------------------------------------
       SUBROUTINE SDINP(NPNT,KEXTT,KINTT,IMODEE,IMODEI)
 !
-      USE SDINFO
+      USE SDINFO, ONLY : CEMODR,CENUM,CESIG,CIMFR,CIMODR,CINUM,CISIG,SD,SDEXT,SDINT
 !
       IMPLICIT NONE
 !

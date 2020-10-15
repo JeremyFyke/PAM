@@ -6,7 +6,7 @@
 !-----------------------------------------------------------------------
       SUBROUTINE SDDENS(PIDDN,PIFRC,ILGA,LEVA)
 !
-      USE SDPARM
+      USE SDPARM, ONLY : AINTF,ISAINT,KINT,SINTF,YNA,YTINY
 !
       IMPLICIT NONE 
 !

@@ -6,7 +6,8 @@
 !-----------------------------------------------------------------------
       SUBROUTINE SDSUM
 !
-      USE SDPARM
+      USE SDPARM, ONLY : AEXTF,AINTF,ISAEXT,ISAINT,ISWETT,ISWEXT,ISWINT, &
+                         KEXT,KINT,NTRACS,R0,SEXTF,SINTF,YLARGE
 !
       IMPLICIT NONE 
 !

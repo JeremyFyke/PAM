@@ -7,8 +7,8 @@
 !-----------------------------------------------------------------------
       SUBROUTINE BHNUCL(SXP,ANUCL,T,RH,PMASS,YSCALE,ILGA,LEVA)
 !
-      USE SDPARM
-      USE FPDEF
+      USE SDPARM, ONLY : AKB,ARA,ATUNE,AVO,WAMSUL
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !

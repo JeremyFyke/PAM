@@ -7,7 +7,7 @@
 !-----------------------------------------------------------------------
       MODULE CNPARM
 !
-      USE CNPARMB
+      USE CNPARMB, ONLY : PNTDP,REG
 !
       IMPLICIT NONE
 !

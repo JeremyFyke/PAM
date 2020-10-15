@@ -6,8 +6,8 @@
 !-----------------------------------------------------------------------
       SUBROUTINE SDINIT(NSAMPL,ISMOD)
 !
-      USE SDI
-      USE SDPARM
+      USE SDI,    ONLY : BEXT,BINT,CEXT,CINT,ISMAX,KMAX,NMAX,SDIMOD,YNAI 
+      USE SDPARM, ONLY : AEXTF,AINTF,INA,ISAEXT,ISAINT,KEXT,KINT,YTINY
 !
       IMPLICIT NONE 
 !

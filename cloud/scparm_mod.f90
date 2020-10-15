@@ -8,7 +8,7 @@
 !-----------------------------------------------------------------------
       MODULE SCPARM
 !
-      USE MBNDS
+      USE MBNDS, ONLY : BNDS
 !
       IMPLICIT NONE
 !

@@ -6,8 +6,10 @@
 !-----------------------------------------------------------------------
       SUBROUTINE DUINIT1(UTH,SREL,SRELV,SU_SRELV,CUSCAL)
 !
-        USE DUPARM1
-        USE SDPARM
+        USE DUPARM1, ONLY : A_RNOLDS,B_RNOLDS,X_RNOLDS, &
+                            DMAX,DMIN,DSTEP,D_THRSLD, &
+                            GRAVI,NATS,NCLASS,NMODE,PI,ROA,ROP,SOLSPE
+        USE SDPARM,  ONLY : YTINY
 
         IMPLICIT NONE
 !

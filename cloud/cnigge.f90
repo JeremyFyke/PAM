@@ -9,7 +9,7 @@
                         SVI,RATP0,IRDS,DRYR,DT,ILGA,LEVA,ISEC, &
                         IMOD1,IMOD2,IMOD3)
 !
-      USE CNPARM
+      USE CNPARM, ONLY : YNA,YSMALL
 !
       IMPLICIT NONE
 !

@@ -7,7 +7,7 @@
 !-----------------------------------------------------------------------
       SUBROUTINE CNRAT(RATP0,IRDS,AK,BK,ILGA,LEVA,ISEC)
 !
-      USE CNPARM
+      USE CNPARM, ONLY : IDEF,IRDP,RATP,YLARGE,YNA,YSMALL
 !
       IMPLICIT NONE
 !

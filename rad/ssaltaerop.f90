@@ -9,7 +9,7 @@
                             EXTA086, SSA055, RHIN, ALOAD, RE, VE, &
                             IL1, IL2, ILG, LAY)
 !
-      USE RDMOD
+      USE RDMOD, ONLY : NBS,NHS,SABST2,SEXTT2,SGT2
 !
       IMPLICIT NONE
 !

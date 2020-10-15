@@ -10,9 +10,12 @@
                          PEDPHI0,PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0,SV, &
                          ILGA,LEVA)
 !
-      USE SDPARM
-      USE SDCODE
-      USE SCPARM
+      USE SDPARM, ONLY : AEXTF,INA,ISAEXT,ISAINT,ISWEXT,ISWINT, &
+                         KEXT,KINT, &
+                         PEDRYR,PEISMAX,PEISMIN,PEISMXK,PIDRYR, &
+                         R0,SEXTF,SINTF,YNA,YSEC,YTINY
+      USE SDCODE, ONLY : SDINT0
+      USE SCPARM, ONLY : CEDRYRB,CEIS,CEKX,CIDRYRB,CIIS,ISEXTB,ISINTB
 !
       IMPLICIT NONE
 !

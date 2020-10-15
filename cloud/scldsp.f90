@@ -16,8 +16,14 @@
                         PFEVAP,PFSUBL,XSIV,XHP,XO3,XNA,XAM,CO2_PPM,DT, &
                         ZCTHR,ILGA,LEVA,IERR)
 !
-      USE SDPARM
-      USE SDCODE
+      USE SDPARM, ONLY : AEXTF,AINTF, &
+                         IEXSO4,IINSO4,INA,ISAEXT,ISAINT,ISEXTSO4,ISINTSO4, &
+                         KEXT,KEXTBC,KEXTSO4,KEXTSS, &
+                         KINT,KINTBC,KINTSO4,KINTSS, &
+                         PEDPHIS,PEDRYRC,PEPHISS, &
+                         PIDPHIS,PIDRYRC,PIPHISS, &
+                         R0,SEXTF,SINTF,WAMSUL,WS,YCNST,YNA,YSMALL,YTINY
+      USE SDCODE, ONLY : SDINTB, SDINTB0 
 !
       IMPLICIT NONE
 !

@@ -7,8 +7,10 @@
 !-----------------------------------------------------------------------
       SUBROUTINE SCCONF
 !
-      USE SCPARM
-      USE SDPARM
+      USE SCPARM, ONLY : CEDRYR,CEDRYRB,CEDRYRC,CEIS,CEISVL,CEISVR,CEKX,CEPHI, &
+                         CIDRYR,CIDRYRB,CIDRYRC,CIIS,CIISVL,CIISVR,CIPHI, &
+                         ISESC,ISEXT,ISEXTB,ISINT,ISINTB
+      USE SDPARM, ONLY : AEXTF,AINTF,ISWEXT,ISWINT,KWEXT,KWINT,R0,SEXTF,SINTF
 !
       IMPLICIT NONE
 !

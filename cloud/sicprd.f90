@@ -12,9 +12,11 @@
                          PISMAS,PIMAS,PINUM,PIN0,PIPHI0,PIPSI, &
                          PIDDN,PIFRC,DT,ILGA,LEVA,IERR)
 !
-      USE SDPARM
-      USE SDCODE
-      USE FPDEF
+      USE SDPARM, ONLY : AEXTF,AINTF, &     
+                         IEXSO4,IINSO4,INA,ISAEXT,ISAINT,ISEXTSO4,ISINTSO4,ISO4S,ITSO4, &
+                         KEXT,KEXTSO4,KINT,KINTSO4, &
+                         PEDPHIS,PEPHISS,PIDPHIS,PIPHISS,YLARGE
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !

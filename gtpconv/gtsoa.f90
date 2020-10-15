@@ -11,8 +11,13 @@
                         DERSN,DERSM,DIRSN,DIRSMN,DIRSMS,DECND, &
                         DICND,IERR)
 !
-      USE SDPARM
-      USE FPDEF
+      USE SDPARM, ONLY : AEXTF,AINTF,IEXOC,IINOC,IOCS, &
+                         ISAEXT,ISAINT, &
+                         ISEXTOC,ISINTOC,ITOC,KEXTOC,KINT,KINTOC, &
+                         PEDPHIS,PEPHISS, &
+                         PIDPHIS,PIPHISS, &
+                         R0,YLARGE,YSEC,YSMALL,YTINY 
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE 
 !

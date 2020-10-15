@@ -12,8 +12,14 @@
                          DT,ILGA,LEVA,DERSN,DERSM,DIRSN,DIRSMN,DIRSMS, &
                          DENNCL,DECNCL,DINNCL,DICNCL,DECND,DICND,IERR)
 !
-      USE SDPARM
-      USE FPDEF
+      USE SDPARM, ONLY : AEXTF,AINTF,DRYDN0, &
+                         IEXSO4,IINSO4,ISAEXT,ISAINT,ISEXTSO4,ISINTSO4,ISO4S,ITSO4, &
+                         KEXTSO4,KINT,KINTSO4, &
+                         PEDPHIS,PEPHISS, &
+                         PIDPHIS,PIPHISS, &
+                         R0,WAMSUL,WH2SO4,WNH3, &
+                         YLARGE,YLARGE8,YNA,YPI,YSEC,YSECS,YSMALL,YTINY,YTINY8
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE 
 !

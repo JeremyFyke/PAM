@@ -9,7 +9,8 @@
                         PIPHIS0,PIFRC,PIDDN,ZSPD,FOCN, &
                         SICN,DT,SICN_CRT,ILGA,LEVA)
 !
-      USE SDPARM
+      USE SDPARM, ONLY : AEXTF,AINTF,IEXSS,IINSS,ISAEXT,ISAINT,ISEXTSS,ISINTSS, &
+                         KEXT,KEXTSS,KINT,KINTSS,YNA,YTINY
 !
       IMPLICIT NONE
 !

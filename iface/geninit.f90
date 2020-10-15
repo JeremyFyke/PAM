@@ -6,8 +6,11 @@
 !-----------------------------------------------------------------------
       SUBROUTINE GENINIT
 !
-      USE SDINFO
-      USE SDPARM          ! NUMERICAL PARAMETERS FOR PLA MODEL.
+      USE SDINFO, ONLY : CEMODR,CENUM,CESIG,CIMFR,CIMODR,CINUM,CISIG
+      USE SDPARM, ONLY : AEXTF,AINTF,ISAEXT,ISAINT,KEXT,KINT,KPEXT,KPINT, &
+                         PEDPHIS,PEISMAX,PEISMIN,PEPHISS, &
+                         PIDPHIS,PIISMAX,PIISMIN,PIPHISS, &
+                         R0,SEXTF,YCNST,YLARGE,YNA,YPI,YSMALL
 !
       IMPLICIT NONE
 !

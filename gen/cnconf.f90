@@ -8,10 +8,14 @@
 !-----------------------------------------------------------------------
       SUBROUTINE CNCONF(NUACT)
 !
-      USE CNEVDT
-      USE CNPARM
-      USE CNPARMT
-      USE SCPARM
+      USE CNEVDT,  ONLY : BS1N,BS1P,BS2N,BS2P,BS3P, &
+                          IB1N,IB1P,IB2N,IB2P,IB3P, &
+                          IR1N,IR1P,IR2N,IR2P,IR3P, &
+                          TP1N,TP1P,TP2N,TP2P,TP3P, &
+                          XP1N,XP1P,XP2N,XP2P,XP3P, &
+                          BSC,IRD,RAT,YNDEF
+      USE CNPARM,  ONLY : BSCP,IDEF,INA,IRDP,IREG,RATP,SPP,YLARGE,YNA
+      USE CNPARMT, ONLY : RGPNO
 !
       IMPLICIT NONE
 !

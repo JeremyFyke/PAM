@@ -8,8 +8,11 @@
 !-----------------------------------------------------------------------
       SUBROUTINE CNBNDS (IBTM,IRD,YNDEF)
 !
-      USE CNPARM
-      USE CNPARMT
+      USE CNPARM,  ONLY : BSMAXN,BSMAXP,BSMINN,BSMINP, &
+                          IBTMAX,IDBSB,IDEF,IDPL,IDPU,IREG, &
+                          RBSB,RGB,RPMAX,RPMIN, &
+                          SPP,XPDERL,XPDERU,XPMAX,XPMIN,XPPNTL,XPPNTU
+      USE CNPARMT, ONLY : RGBT,RGPNO
 !
       IMPLICIT NONE
 !

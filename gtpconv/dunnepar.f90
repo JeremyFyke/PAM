@@ -8,9 +8,9 @@
                           DUALFA,PRION,TA,RH,RHOA,H2SO4,NH3,YSCALE, &
                           YM3TOCM3,YSDUNNE,ILGA,LEVA)
 !
-      USE SDPARM
-      USE SDPHYS
-      USE FPDEF
+      USE SDPARM, ONLY : AVO
+      USE SDPHYS, ONLY : WA
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !

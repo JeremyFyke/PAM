@@ -9,7 +9,10 @@
                          PEWETRC,PEDDN,PERE,PEVE,PELOAD, &
                          ILGA,LEVA)
 !
-      USE SDPARM
+      USE SDPARM, ONLY : IEXBC,IEXMD,IEXOC,IEXSS, &
+                         ISAEXT,ISEXTBC,ISEXTMD,ISEXTOC,ISEXTSS, &
+                         KEXT,KEXTBC,KEXTMD,KEXTOC,KEXTSS, &
+                         PEDRYRC,R0
 !
       IMPLICIT NONE 
       REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM !< Aerosol number concentration for externally mixed

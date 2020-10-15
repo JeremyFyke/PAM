@@ -6,8 +6,8 @@
 !-----------------------------------------------------------------------
       SUBROUTINE COAGN(DNDTS,KERN,FMOM0,FMOM3,FMOM0I,FMOM0D,ILGA,LEVA)
 !
-      USE SDPARM
-      USE FPDEF
+      USE SDPARM, ONLY : IRO,ISAINT,ISFINT,ISFTRI,ISFTRIM,ITR,ITRM
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE 
 !

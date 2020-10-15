@@ -6,8 +6,8 @@
 !-----------------------------------------------------------------------
       SUBROUTINE SDREAD(NUPAR)
 !
-      USE SDPIO
-      USE SDPARM
+      USE SDPIO,  ONLY : AEXT,AINT,ISMAX,KMAX
+      USE SDPARM, ONLY : AEXTF,AINTF,CNA,IEXKAP,IINKAP,INA,KEXT,KINT,YNA,YTINY
 !
       IMPLICIT NONE 
 !
