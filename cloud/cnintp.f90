@@ -8,8 +8,8 @@
 !-----------------------------------------------------------------------
       SUBROUTINE CNINTP (IBTT,IBTM,IRD,YNDEF)
 !
-      USE CNPARM
-      USE CNPARMT
+      USE CNPARM,  ONLY : IDEF,IDPD,ILARGE,IREG,RGPN,SPP,TPDER,TPPNT,XPDER,XPPNT,YLARGE
+      USE CNPARMT, ONLY : ITMP,RGPNO
 !
       IMPLICIT NONE
 !

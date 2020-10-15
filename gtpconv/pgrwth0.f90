@@ -7,8 +7,8 @@
       SUBROUTINE PGRWTH0 (TNUM,RESN,I0L,I0R,DP0L,DP0R,DP0S, &
                           PN0,ILGA,LEVA,ISEC)
 !
-      USE SDPARM
-      USE FPDEF
+      USE SDPARM, ONLY : YTINY
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE 
 !

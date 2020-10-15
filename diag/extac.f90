@@ -10,8 +10,8 @@
                         IINA,ITA,KINTA,ISINTA,IAS,ILGA,LEVA, &
                         IERR)
 !
-      USE SDPARM
-      USE FPDEF
+      USE SDPARM, ONLY : AINTF,ISAINT,KINT,PIDPHIS,PIPHISS,YTINY
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !

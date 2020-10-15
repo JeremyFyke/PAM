@@ -10,7 +10,11 @@
                           WETR,SV,AK,BK,RATP0,IRDS,IRGS,IBS,ILGA,LEVA, &
                           ISEC,IRSTMAX,IMOD1,IMOD2,IMOD3)
 !
-      USE CNPARM
+      USE CNPARM, ONLY : BSCP,BSMAXN,BSMAXP,BSMINN,BSMINP, &
+                         IBTMAX,IDBSB,IDEF,IDPL,IDPU, &
+                         RBSB,RGB,RGPN,RPMIN, & 
+                         SQRT2,SQRT2P3, & 
+                         XPDERL,XPDERU,XPMIN,XPPNTL,XPPNTU,YNA,YSMALL
 !
       IMPLICIT NONE
 !

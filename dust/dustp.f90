@@ -13,9 +13,8 @@
                         DUWD,DUST,DUTH,USMK, &
                         DIAGMAS,DIAGNUM,ISDUST)
 !
-      USE SDPARM
-      USE SDCODE
-      USE DUPARM1
+      USE SDPARM,  ONLY : R0,YNA,YPI 
+      USE DUPARM1, ONLY : CUSCPLA,NATS,NCLASS
 !
       IMPLICIT NONE
 !

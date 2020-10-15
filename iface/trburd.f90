@@ -8,7 +8,11 @@
                          DSHJ,PRESSG,GRAV,NTRAC,NTRACP,IL1,IL2,ILG,ILEV, &
                          ILEVP1,MSG)
 !
-      USE SDPARM
+      USE SDPARM, ONLY : IEXBC,IEXMD,IEXOC,IEXSO4,IEXSS, &
+                         IINBC,IINMD,IINOC,IINSO4,IINSS, &
+                         ISEXTBC,ISEXTMD,ISEXTOC,ISEXTSO4,ISEXTSS, &
+                         ISINTBC,ISINTMD,ISINTOC,ISINTSO4,ISINTSS, &
+                         KINTBC,KINTMD,KINTOC,KINTSO4,KINTSS,SEXTF,SINTF
 !
       IMPLICIT NONE
 !

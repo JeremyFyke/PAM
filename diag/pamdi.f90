@@ -15,8 +15,11 @@
                        CIMOLW,CIKAPPA,CIEPSM,CIWETRB,TA,RHOA,SZCLF, &
                        SZMLWC,SVF,VITRM,ZCTHR,SVREF,ILGA,LEVA)
 !
-      USE SDPARM
-      USE SCPARM
+      USE SDPARM, ONLY : IEXKAP,IINKAP,ISAEXT,ISAINT,ISAINTB, &
+                         KEXT,KINT, &
+                         PEDRYRB,PEDRYRC,PIDRYR,PIDRYRB,PIDRYRC, &
+                         SEXTF,YSMALL
+      USE SCPARM, ONLY : ISEXTB,ISINTB
 !
       IMPLICIT NONE
 !

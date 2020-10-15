@@ -9,8 +9,18 @@
                          DBCEM1,DBCEM2,DBCEM3,DBCEM4, &
                          DSUEM1,DSUEM2,DSUEM3,DSUEM4,DT,ILGA,LEVA)
 !
-      USE SDPARM
-      USE SDEMI
+      USE SDPARM, ONLY : IEXBC,IEXOC,IEXSO4,IINBC,IINOC,IINSO4, &
+                         ISAEXT,ISAINT, &
+                         ISEXTBC,ISEXTOC,ISEXTSO4, &
+                         ISINTBC,ISINTOC,ISINTSO4, &
+                         KEXT,KEXTBC,KEXTOC,KEXTSO4, &
+                         KINT,KINTBC,KINTOC,KINTSO4,YTINY
+      USE SDEMI,  ONLY : PEBCT1,PEBCT2,PEBCT3,PEBCT4, & 
+                         PEOCT1,PEOCT2,PEOCT3,PEOCT4, &
+                         PESUT1,PESUT2,PESUT3,PESUT4, &
+                         PIBCT1,PIBCT2,PIBCT3,PIBCT4, &
+                         PIOCT1,PIOCT2,PIOCT3,PIOCT4, &
+                         PISUT1,PISUT2,PISUT3,PISUT4
 !
       IMPLICIT NONE 
 !

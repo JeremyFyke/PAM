@@ -6,8 +6,8 @@
 !-------------------------------------------------------------------
       SUBROUTINE DIAGSDW(FPHIS,FDPHI0S)
 !
-      USE SDPARM
-      USE COMPAR
+      USE SDPARM, ONLY : AEXTF,AINTF,ISAEXT,ISAINT,KEXT,R0,YLARGE
+      USE COMPAR, ONLY : ISDNUM
 !
       IMPLICIT NONE
 !

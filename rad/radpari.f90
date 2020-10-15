@@ -9,7 +9,7 @@
                          PIWETRC,PIDDN,PIRE,PIVE,PILOAD, &
                          PIFRC,FR1,FR2,ILGA,LEVA)
 !
-      USE SDPARM
+      USE SDPARM, ONLY : ISAINT,KINT,KINTBC,KINTSO4,PIDRYRC,R0,YTINY
 !
       IMPLICIT NONE 
 !

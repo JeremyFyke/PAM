@@ -54,9 +54,9 @@
 #endif
                          )
 !
-      USE SDPARM
-      USE COMPAR
-      USE DUPARM1
+      USE SDPARM,  ONLY : ISAINT,JGS6,JGSP,JHPO,JSO2,KEXT,KINT,NTRACS,NTRACT,WH2SO4,WS
+      USE COMPAR,  ONLY : IAVGPRD,ISAINTT,ISDIAG,ISDUST,IUPDATP,KEXTT,KINTT,KXTRA1,KXTRA2,NRMFLD
+      USE DUPARM1, ONLY :CCCMABF,W0
 #if defined(GM_PAM)
       use chm_species_info_mod, only: sm
       use chm_species_idx_mod

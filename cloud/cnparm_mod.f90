@@ -7,7 +7,7 @@
 !-----------------------------------------------------------------------
       MODULE CNPARM
 !
-      USE CNPARMB
+      USE CNPARMB, ONLY : PNTDP,REG
 !
       IMPLICIT NONE
 !
@@ -22,9 +22,9 @@
         REAL :: XP,TP,BS
       END TYPE SPCLP
       TYPE(SPCLP), ALLOCATABLE, DIMENSION(:) :: SPP
-      REAL, ALLOCATABLE, DIMENSION(:) :: XPPNT,XPDER,TPPNT,TPDER, &
-                                         XPPNTL,XPPNTU,XPDERL,XPDERU, &
-                                         RBSB
+      REAL, ALLOCATABLE, DIMENSION(:) :: XPPNT,XPDER,TPPNT,TPDER
+      REAL, ALLOCATABLE, DIMENSION(:) :: XPPNTL,XPPNTU,XPDERL,XPDERU
+      REAL, ALLOCATABLE, DIMENSION(:) ::  RBSB
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: IDPU,IDPL,IDBSB
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:,:) :: IDPD
 !

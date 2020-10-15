@@ -10,7 +10,7 @@
                          ZCLF,CLRFR,CLRFS,PFEVAP,PFSUBL,ZCTHR,DT, &
                          ILGA,LEVA,ISEC)
 !
-      USE SDPHYS
+      USE SDPHYS, ONLY : GRAV
 !
       IMPLICIT NONE
 !

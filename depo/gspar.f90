@@ -9,8 +9,8 @@
                        PHI0,PSI,PHIS0,DPHI0,DRYDN,WETRC, &
                        DRYRC,GRAV,ILGA,LEVA,ISEC)
 !
-      USE SDPARM
-      USE SDCODE
+      USE SDPARM, ONLY : DNH2O,R0,YNA,YTINY
+      USE SDCODE, ONLY : SDINT, SDINT0 
 !
       IMPLICIT NONE 
 !

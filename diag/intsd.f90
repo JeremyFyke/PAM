@@ -10,8 +10,8 @@
                        PSI,PHIS0,DPHI0,WETRC,DRYRC, &
                        ISDIAG,NFILT,ILGA,LEVA,ISEC)
 !
-      USE SDPARM
-      USE SDCODE
+      USE SDPARM, ONLY : R0,YCNST,YNA,YTINY
+      USE SDCODE, ONLY : SDINTB
 !
       IMPLICIT NONE
 !

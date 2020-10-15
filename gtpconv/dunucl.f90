@@ -9,9 +9,8 @@
                         TIDRYR,YSCALE,YM3TOCM3,YSDUNNE,PDIAM,PMASS,DT, &
                         ILGA,LEVA)
 !
-      USE SDPARM
-      USE SDPHYS
-      USE FPDEF
+      USE SDPARM, ONLY : AVO,ISINTSO4,WAMSUL,YPI,YTINY
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !

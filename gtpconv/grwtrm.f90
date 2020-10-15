@@ -9,9 +9,9 @@
                         DRYRC,DRYR,DDN,PHI0,PSI,PHISS,DPHIS, &
                         FRP,DFSO4,WRAT,RHOA,LEVA,ILGA,ISEC)
 !
-      USE SDPARM
-      USE SDCODE
-      USE FPDEF
+      USE SDPARM, ONLY : ACE,R0,YPI,YTINY
+      USE SDCODE, ONLY : SDINT 
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !

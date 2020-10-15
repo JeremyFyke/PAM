@@ -16,9 +16,15 @@
                       SIAN,SSSM,SMDM,SEWM,SSUM,SOCM,SBCM,SIWM,SDVL, &
                       LEVA,ILGA,IRFRC)
 !
-      USE SDPARM
-      USE SDPHYS
-      USE COMPAR
+      USE SDPARM, ONLY : AEXTF,AINTF,IBCS,IINBC,IINOC,IINSO4,IOCS, &
+                         ISAEXT,ISAINT, &
+                         ISINTBC,ISINTOC,ISINTSO4,ISO4S,ITBC,ITOC,ITSO4, &
+                         KEXT,KEXTBC,KEXTMD,KEXTOC,KEXTSS, &
+                         KINT,KINTBC,KINTOC,KINTSO4, &
+                         NTRACT,PEDPHIS,PEDRYRC,PEPHISS,PIDPHIS,PIDRYRC,PIPHISS, & 
+                         SEXTF,YNA
+      USE SDPHYS, ONLY : GRAV,RGAS
+      USE COMPAR, ONLY : ISDIAG,ISDNUM,KXTRA1,KXTRA2
 !
       IMPLICIT NONE
 !

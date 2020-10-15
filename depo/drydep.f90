@@ -10,8 +10,9 @@
                         PHI0,PHIS0,DPHI0,PSI,ISEC, &
                         ADNDT,ADMDT,FLXN,FLXM,VDN,VDM)
 !
-      USE SDPARM
-      USE SDCODE
+      USE SDPARM, ONLY : DNH2O,R0,YNA,YTINY,YTINY8
+      USE SDCODE, ONLY : SDINT, SDINT0
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !

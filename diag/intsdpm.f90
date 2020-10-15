@@ -8,8 +8,8 @@
                          PHIS0,DPHI0,DRYDN,WETRC,DRYRC,RADC, &
                          RHOA,ISN,ILGA,LEVA,ISEC)
 !
-      USE SDPARM
-      USE SDCODE
+      USE SDPARM, ONLY : DNH2O,R0,YCNST,YNA,YTINY
+      USE SDCODE, ONLY : SDINTB
 !
       IMPLICIT NONE 
 !

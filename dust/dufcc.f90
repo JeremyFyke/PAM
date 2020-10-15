@@ -15,7 +15,10 @@
                         DUWD,DUST,DUTH,USMK, &
                         DIAGMAS,DIAGNUM,ISDUST)
 !
-       USE DUPARM1
+       USE DUPARM1, ONLY : AEFF,CUSCPLA,DMIN,DSTEP,GRAVI, &
+                           MAXAI,MAXCI,MINAI,MINCI, &
+                           NATS,NBIN,NCLASS,NMODE,NSPE,NTRACE, &
+                           PI,ROA,ROP,SOLSPE,UMIN,W0,XEFF,Z01,Z02,Z0S
 !
        IMPLICIT NONE
 !

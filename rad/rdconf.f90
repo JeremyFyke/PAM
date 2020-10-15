@@ -5,7 +5,7 @@
 !-----------------------------------------------------------------------
     SUBROUTINE RDCONF(NURAD)
 !
-    USE RDMOD
+    USE RDMOD, ONLY : SOMGT2,IDIM2,SABST2,SEXTT2,SGT2
 !
     IMPLICIT NONE
 !

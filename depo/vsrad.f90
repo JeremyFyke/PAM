@@ -8,8 +8,8 @@
                        FCS,FGS,FC,FG,ZSPD,CDML,CDMNL, &
                        VDP,GRAV,ILGA,LEVA,ISEC,ICAN)
 !
-      USE SDPARM
-      USE FPDEF
+      USE SDPARM, ONLY : AKB,DNH2O,DRYDN0,YPI
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !

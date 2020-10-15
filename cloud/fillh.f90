@@ -7,7 +7,7 @@
 !-----------------------------------------------------------------------
       SUBROUTINE FILLH(VAVM,ZHA,VAREF,ILGA,LEVA)
 !
-      USE SDPARM
+      USE SDPARM, ONLY : INA,YNA,YTINY
 !
       IMPLICIT NONE
 !

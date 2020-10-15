@@ -7,7 +7,7 @@
 !-----------------------------------------------------------------------
       SUBROUTINE EQUIP (ILG,ILEV,NEQP,ILEVI,IL1,IL2,ACHPA,ATEMP)
 !
-      USE FPDEF
+      USE FPDEF, ONLY : R8
 !
       IMPLICIT NONE
 !

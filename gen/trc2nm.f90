@@ -8,7 +8,9 @@
 !-----------------------------------------------------------------------
       SUBROUTINE TRC2NM (TRAC,PENUM,PEMAS,PINUM,PIMAS,PIFRC,ILGA,LEVA) 
 !
-      USE SDPARM
+      USE SDPARM, ONLY : IMFEX,IMSEX,INFEX,INFIN,INSEX,INSIN, &
+                         ISAEXT,ISAINT,KINT,NTRACT,SINTF,YTINY
+!
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction

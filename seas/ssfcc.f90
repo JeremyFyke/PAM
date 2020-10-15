@@ -6,7 +6,7 @@
 !-----------------------------------------------------------------------
       SUBROUTINE SSFCC (PN0,PHI0,PSI,ZSPD,FWAT,ILGA,ISEC)
 !
-      USE SDPARM
+      USE SDPARM, ONLY : YNA
 !
       IMPLICIT NONE 
 !

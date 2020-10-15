@@ -19,8 +19,8 @@
 !-----------------------------------------------------------------------
       SUBROUTINE SDTBL0(ICNT,YTHR1T,YTHR2T,NTAB)
 !
-      USE SDTMP
-      USE FPDEF
+      USE SDTMP, ONLY : TBLT
+      USE FPDEF, ONLY : R8
 !
       IMPLICIT NONE
 ! 
@@ -17267,8 +17267,8 @@
 !
       SUBROUTINE SDTBL1(ICNT,YTHR1T,YTHR2T,NTAB)
 !
-      USE SDTMP
-      USE FPDEF
+      USE SDTMP, ONLY : TBLT
+      USE FPDEF, ONLY : R8
 !
       IMPLICIT NONE
 ! 
@@ -34515,8 +34515,8 @@
 !
       SUBROUTINE SDTBL2(ICNT,YTHR1T,YTHR2T,NTAB)
 !
-      USE SDTMP
-      USE FPDEF
+      USE SDTMP, ONLY : TBLT
+      USE FPDEF, ONLY : R8
 !
       IMPLICIT NONE
 ! 
@@ -51763,8 +51763,8 @@
 !
       SUBROUTINE SDTBL3(ICNT,YTHR1T,YTHR2T,NTAB)
 !
-      USE SDTMP
-      USE FPDEF
+      USE SDTMP, ONLY : TBLT
+      USE FPDEF, ONLY : R8
 !
       IMPLICIT NONE
 ! 

@@ -11,8 +11,8 @@
                           DP0S,DP1S,DP2S,DP3S,DM1S,DM2S,DM3S, &
                           CGR1,CGR2,PN0,DRYDN,ILGA,LEVA,ISEC)
 !
-      USE SDPARM
-      USE FPDEF
+      USE SDPARM, ONLY : YCNST,YTINY
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE 
 !

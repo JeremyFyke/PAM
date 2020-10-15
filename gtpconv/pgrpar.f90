@@ -12,9 +12,9 @@
                          DRYR,PHIS,DPHIS,PHI0,PSI,ILGA,LEVA, &
                          ISEC,IERR,IMODC)
 !
-      USE SDPARM
-      USE SDCODE
-      USE FPDEF
+      USE SDPARM, ONLY : R0,YNA,YTINY
+      USE SDCODE, ONLY : SDINTB, SDINTB0 
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE 
 !

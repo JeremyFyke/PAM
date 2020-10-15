@@ -8,7 +8,7 @@
 !-----------------------------------------------------------------------
       MODULE SCPARM
 !
-      USE MBNDS
+      USE MBNDS, ONLY : BNDS
 !
       IMPLICIT NONE
 !
@@ -23,9 +23,9 @@
 !
       INTEGER, ALLOCATABLE,  DIMENSION(:) :: CEKX,CEIS,CEISVL,CEISVR
       INTEGER, ALLOCATABLE,  DIMENSION(:) :: CIIS,CIISVL,CIISVR
-      REAL, ALLOCATABLE, DIMENSION(:) :: CIDRYRC,CIDRYRB, &
-                                         CEDRYRC,CEDRYRB
-      TYPE(BNDS), ALLOCATABLE, DIMENSION(:) :: CIPHI,CIDRYR, &
-                                               CEPHI,CEDRYR
+      REAL, ALLOCATABLE, DIMENSION(:) :: CIDRYRC,CIDRYRB
+      REAL, ALLOCATABLE, DIMENSION(:) :: CEDRYRC,CEDRYRB
+      TYPE(BNDS), ALLOCATABLE, DIMENSION(:) :: CIPHI,CIDRYR
+      TYPE(BNDS), ALLOCATABLE, DIMENSION(:) :: CEPHI,CEDRYR
 !
       END MODULE SCPARM

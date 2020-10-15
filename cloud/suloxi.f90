@@ -8,9 +8,9 @@
                          XSVI,XO3,XHP,XNA,XAM,XSS,ZCLF,ZMLWC,TA,RHOA, &
                          CO2_PPM,DT,ILGA,LEVA,NEQP)
 !
-      USE SDPARM
-      USE SDPHYS
-      USE FPDEF
+      USE SDPARM, ONLY : WS,YTINY
+      USE SDPHYS, ONLY : RHOH2O,WA
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !
