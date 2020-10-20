@@ -6,6 +6,8 @@
 !-----------------------------------------------------------------------\
       SUBROUTINE TRINFO(NTRACP,IAINDT,ITRWET,NTRAC,MYNODE)
 !
+      USE TRCIND, ONLY : ISO2,IHPO,IGS6,IGSP,IDMS ! GAS-PHASE TRACER INDICES.
+!
       IMPLICIT NONE
 
       INTEGER, INTENT(IN) :: NTRACP !< Number of aerosol tracers
@@ -27,12 +29,7 @@
       INTEGER, DIMENSION(NTRAC), INTENT(OUT) :: IAINDT !< Aerosol tracer index array
       INTEGER, DIMENSION(NTRAC), INTENT(OUT) :: ITRWET !< Flags to enable wet deposition 
       INTEGER :: I, NTRACPL
-
-! COMMON BLOCK HOLDING TRACER INDICES.
-      INTEGER :: ISO2,IHPO,IGS6,IGSP,IDMS
-      COMMON /ITRIND/ ISO2,IHPO,IGS6,IGSP,IDMS
-
-
+!
 !-----------------------------------------------------------------------
 ! CHECK IF SUFFICIENT MEMORY IS AVAILABLE TO ACCOMMODATE TRACERS. INCREASE NTRAC, IF NECESSARY.
       IF ( NTRAC < MAXAERO+MAXOTHR ) CALL XIT('TRINFO',-1)
