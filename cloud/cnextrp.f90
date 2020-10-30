@@ -1,5 +1,5 @@
 !>\file 
-!>\brief Extracts characteristic non-dimensionalized paricle growth curves
+!>\brief Extracts characteristic non-dimensionalized particle growth curves
 !>       and limits for given initial particle size, supersaturation, and
 !>       Koehler parameters.
 !!
@@ -22,16 +22,32 @@
       LOGICAL, PARAMETER :: KBS=.TRUE.
       REAL, PARAMETER :: YTOL=1.E-01
 !
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SV,AK
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SV !< Vertical profile of supersaturation
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: AK !<  A-term in Koehler equation (for curvature effect)
       INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: IRDS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: WETR,BK,RATP0
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEC) :: IMOD1,IMOD2,IMOD3
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: WETRT,XP,BKT,BSP,SVT,SC,RC
-      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: IRS,IRGS,IBS
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: WETR !< Wet particle radius
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: BK !< B-term in Koehler equation (for solute effect)
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: RATP0 !< Koehler parameter ratio
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEC) :: IMOD1
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEC) :: IMOD2
+      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEC) :: IMOD3
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: WETRT !< Wet particle radius
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: XP !< Scaled particle size
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: BKT 
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: BSP !< Scaled b-parameter in the koehler equation
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: SVT !< Vertical profile of supersaturation
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: SC !< Critical supersaturation
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: RC !< Critical radius
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: IRS
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: IRGS
+      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: IBS
       LOGICAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: KGR
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: AKT
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: AKT 
       INTEGER, INTENT(OUT), DIMENSION(LEVA,ISEC) :: IRSMAX
+
       LOGICAL, ALLOCATABLE, DIMENSION(:) :: KOK
       INTEGER, ALLOCATABLE, DIMENSION(:) :: IBST,IRDSL,IRGL,IBTL
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:,:) :: IRGT
