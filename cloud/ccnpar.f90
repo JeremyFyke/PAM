@@ -35,6 +35,9 @@
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CESC !< Critical particle supersaturation for externally mixed aerosols
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIRC !< Critical particle radius for internally mixed aerosols
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: CISC !< Critical particle supersaturation for internally mixed aerosols
+      REAL, DIMENSION(ILGA,LEVA) :: SFCTW !< Surface tension of water
+      REAL, DIMENSION(ILGA,LEVA) :: AK !< A-term in the Kohler equation
+      REAL, DIMENSION(ILGA,LEVA) :: SVT !< Vertical profile of supersaturation
 !
 !     INTERNAL WORK VARIABLES
 !
