@@ -16,19 +16,25 @@
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) :: ILGA,LEVA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: &
-                                               CEDDNSL,CEDDNIS,CENUIO, &
-                                               CEKAPPA,CEMOLW
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: &
-                                               CIDDNSL,CIDDNIS,CINUIO, &
-                                               CIKAPPA,CIMOLW,CIEPSM
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: TEMP,SV
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: &
-                                               CERC,CESC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: &
-                                               CIRC,CISC
-      REAL, DIMENSION(ILGA,LEVA) :: SFCTW,AK,SVT
+      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
+      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEDDNSL !< Dry particle densities (externally mixed aerosols) for soluble aerosol  
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEDDNIS !< Density of insoluble material for externally mixed aerosol types
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CENUIO !< Number of ions in solution for externally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEKAPPA !< Kappa parameter (hygroscopicity) for externally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEMOLW !< Molecular weight of ions in solution for externally mixed aerosol types
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIDDNSL !< Dry particle densities (internally mixed aerosols) for soluble aerosol fractions
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIDDNIS !< Dry particle densities (internally mixed aerosols) for insoluble aerosol fractions
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CINUIO !< Number of ions in solution for internally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIKAPPA !< Kappa parameter (hygroscopicity) for internally mixed aerosol
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIMOLW !< Molecular weight of ions in solution for internally mixed aerosol types
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIEPSM !< Soluble fraction of mass for internally mixed aerosol 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: TEMP !< Temperature \f$[K]\f$ 
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SV !< Vertical profile of supersaturation
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CERC !< Critical particle radius for externally mixed aerosols
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CESC !< Critical particle supersaturation for externally mixed aerosols
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIRC !< Critical particle radius for internally mixed aerosols
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: CISC !< Critical particle supersaturation for internally mixed aerosols
 !
 !     INTERNAL WORK VARIABLES
 !
