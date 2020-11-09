@@ -14,6 +14,7 @@
       INTEGER, PARAMETER :: NRMFLD  =  2   !< Maximum number of fields for averaging of results
       INTEGER, PARAMETER :: IAVGPRD = 24   !< Number of time steps in averaging time period
       INTEGER, PARAMETER :: IUPDATP = 12   !< Number of time steps between updates of averaged results
+      INTEGER, PARAMETER :: ICFRQ   = 12   !< Number of time steps between calls of activation code
 !
 !     * EXTRA OUTPUT.
 !
