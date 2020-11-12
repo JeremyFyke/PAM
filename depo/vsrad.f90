@@ -9,6 +9,7 @@
                        VDP,GRAV,ILGA,LEVA,ISEC,ICAN)
 !
       USE SDPARM, ONLY : AKB,DNH2O,DRYDN0,YPI
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !
@@ -38,7 +39,7 @@
 !
       REAL, ALLOCATABLE, DIMENSION(:,:) :: AMU,AMFP,TERM1,ANU
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: WDN,DDN
-      REAL :: RSSL,R1L,REBL,REIML,REINL,USTAL,StL,AA,Sc,ALFAL,RAAL, &
+      REAL(R8) :: RSSL,R1L,REBL,REIML,REINL,USTAL,StL,AA,Sc,ALFAL,RAAL, &
                   CFAC,TMP1,TMP2,FGR,FGR3I,PDEPV, &
                   RSSNL,R1NL,REBNL,REIMNL,REINNL,USTANL,StNL,ALFANL, &
                   RAANL
@@ -125,8 +126,8 @@
 !
         TMP1=AMFP(IL,L)/RADW(IL,L,IS)
         TMP2=RADW(IL,L,IS)/AMFP(IL,L)
-        TMP2=EXP(-1.1*TMP2)
-        CFAC=1.+TMP1*(1.257+0.4*TMP2)
+        TMP2=EXP(-1.1_R8*TMP2)
+        CFAC=1._R8+TMP1*(1.257_R8+0.4_R8*TMP2)
 !
 !       * STOKES FRICTION AND DIFFUSION COEFFICIENTS.
 !
@@ -142,12 +143,12 @@
 !       * EIN  : COLLECTION EFFICIENCY FROM INTERCEPTION
 !
         TMP1=RADW(IL,L,IS)
-        PDEPV=2.0*WDN(IL,L,IS)*TMP1**2*GRAV*CFAC/(9.0*AMU(IL,L))
+        PDEPV=2.0_R8*WDN(IL,L,IS)*TMP1**2*GRAV*CFAC/(9.0_R8*AMU(IL,L))
         VDPL=0.
         VDPNL=0.
         IF(FLND(IL).GT.0.) THEN
           USTAL  = SQRT(CDML(IL))*ZSPD(IL)
-          RAAL   = 1.0/(CDML(IL)*ZSPD(IL))
+          RAAL   = 1.0_R8/(CDML(IL)*ZSPD(IL))
           A3     = FCAN(IL,1)*C1+FCAN(IL,2)*C2+FCAN(IL,3)*C3 &
                                               +FCAN(IL,4)*C4
           AL3    = FCAN(IL,1)*CL1+FCAN(IL,2)*CL2+FCAN(IL,3)*CL3 &
@@ -156,28 +157,28 @@
           ALFAL  = FCS(IL)*AL1+FGS(IL)*AL2+FC(IL)*AL3+FG(IL)*AL4
           StL    = PDEPV*USTAL/(GRAV*AA)
 !         ALFAL  = 0.8
-          REBL   = Sc**(-2.0/3.0)
+          REBL   = Sc**(-2.0_R8/3.0_R8)
           REIML  = ( StL/(StL+ALFAL))**2
-          REIML  = MIN(REIML,0.8)
-          REINL  = 0.5*(2.0*RADW(IL,L,IS)/AA)**2
-          REINL  = MIN(REINL,0.6)
-          R1L    = MAX(STICK(IL,L,IS)*MAX(0.5,EXP(-SQRT(StL))) &
-                                     ,0.001)
-          RSSL   = 1.0/(3.*USTAL*(REBL+REIML+REINL)*R1L)
+          REIML  = MIN(REIML,0.8_R8)
+          REINL  = 0.5_R8*(2.0_R8*RADW(IL,L,IS)/AA)**2
+          REINL  = MIN(REINL,0.6_R8)
+          R1L    = MAX(STICK(IL,L,IS)*MAX(0.5_R8,EXP(-SQRT(StL))) &
+                                     ,0.001_R8)
+          RSSL   = 1.0_R8/(3._R8*USTAL*(REBL+REIML+REINL)*R1L)
           VDPL   = 1.0/(RAAL+RSSL)
         ENDIF
         IF(FLND(IL).LT.1.) THEN
           USTANL = SQRT(CDMNL(IL))*ZSPD(IL)
-          RAANL  = 1.0/(CDMNL(IL)*ZSPD(IL))
+          RAANL  = 1.0_R8/(CDMNL(IL)*ZSPD(IL))
           StNL   = PDEPV*USTANL**2/(GRAV*ANU(IL,L))
-          ALFANL = 100.0
-          REBNL  = 1./SQRT(Sc)
+          ALFANL = 100.0_R8
+          REBNL  = 1._R8/SQRT(Sc)
           REIMNL = ( StNL/(StNL+ALFANL))**2
-          REIMNL = MIN(REIMNL,0.8)
-          REINNL = 0.
-          R1NL   = MAX(STICK(IL,L,IS)*MAX(0.5,EXP(-SQRT(StNL))) &
-                                     ,0.001)
-          RSSNL  = 1.0/(3.*USTANL*(REBNL+REIMNL+REINNL)*R1NL)
+          REIMNL = MIN(REIMNL,0.8_R8)
+          REINNL = 0._R8
+          R1NL   = MAX(STICK(IL,L,IS)*MAX(0.5_R8,EXP(-SQRT(StNL))) &
+                                     ,0.001_R8)
+          RSSNL  = 1.0_R8/(3._R8*USTANL*(REBNL+REIMNL+REINNL)*R1NL)
           VDPNL  = 1.0/(RAANL+RSSNL)
         END IF
 !

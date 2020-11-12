@@ -17,6 +17,7 @@
                          KINTOC,KINTSAC,KINTSO4,KINTSS,PEDRYRC,PIDRYRC, &
                          R0,SEXTF,SINTF,YLARGES,YNA,YPI,YTINY
       USE SDPHYS, ONLY : RGASM,RHOH2O,WH2O
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !
@@ -82,7 +83,7 @@
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PIKAP,PEKAP
       REAL, ALLOCATABLE, DIMENSION(:) :: PIKMAX,PEKMAX
       REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: PIVFRC
-      REAL, DIMENSION(ILGA,LEVA) :: DBL1,DBL2,DBL3
+      REAL(R8), DIMENSION(ILGA,LEVA) :: DBL1,DBL2,DBL3
 !
 !-----------------------------------------------------------------------
 !     * ALLOCATE MEMORY.
