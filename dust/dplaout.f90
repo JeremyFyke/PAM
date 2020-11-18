@@ -8,12 +8,11 @@
                           ISDIAG,ILGA,DESIZE,DEFLUX,DEFNUM)
 !
       USE SDPARM, ONLY : AEXTF,INA,ISEXTMD,KEXTMD,R0,YCNST,YNA,YTINY
-      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !
-      REAL(R8), PARAMETER :: Y2CM3=1.E-06_R8 
-      REAL(R8), PARAMETER :: Y2UG=1.E+15_R8
+      REAL, PARAMETER :: Y2CM3=1.E-06 
+      REAL, PARAMETER :: Y2UG=1.E+15
       INTEGER, INTENT(IN) :: ISDIAG !< Number of diagnostic sections 
       INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
       REAL, INTENT(IN), DIMENSION(ILGA,1,ISEXTMD) :: DEN0  !< First PLA parameter \f$(n_{0,i})\f$ for mineral dust 
@@ -29,7 +28,7 @@
       REAL, DIMENSION(ISDIAG) :: ANSD 
       REAL, DIMENSION(ISDIAG) :: AMSD
       REAL, DIMENSION(ISDIAG) :: APHIP
-      REAL(R8) :: ATMP
+      REAL :: ATMP
       INTEGER :: IL,IS,IP,ISEC,ISP,ISI
       REAL :: RADB,RADE,PH0,PH1,DPH,PH,RAD
 !
