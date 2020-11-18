@@ -9,9 +9,10 @@
 !-----------------------------------------------------------------------
       SUBROUTINE AVGTND(SCF,PIDNDT,PIDMDT,PIDFDT,PNVB,PSVB,PNCB, &
                         PSCB,PNMB,PSMB,PINUM,PIMAS,PIFRC,DT, &
-                        KOUNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
+                        KOUNT,ILGA,LEVA)
 !
       USE SDPARM, ONLY : YTINY,ISAINT,YNA,KINT,YSMALL
+      USE COMPAR, ONLY : ICFRQ,IAVGPRD,IUPDATP,NRMFLD
 !
       IMPLICIT NONE
 !
@@ -19,10 +20,6 @@
       INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
       REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$ 
       INTEGER, INTENT(IN) :: KOUNT !< Time step number
-      INTEGER, INTENT(IN) :: ICFRQ !< Number of time steps between calls of activation code
-      INTEGER, INTENT(IN) :: IAVGPRD !< Number of time steps in averaging time period
-      INTEGER, INTENT(IN) :: IUPDATP !< Number of time steps between updates of averaged results
-      INTEGER, INTENT(IN) :: NRMFLD !< Maximum number of fields for averaging of results
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: SCF !< Scaling factor
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDMDT !< Particle mass coagulation tendency \f$[kg/kg/sec]\f$, internal mixture
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT !< Particle number coagulation tendency \f$[kg/kg/sec]\f$, internal mixture

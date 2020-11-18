@@ -29,28 +29,28 @@
       REAL, INTENT(INOUT), DIMENSION(ILGA) :: VRM1 !< PLA numerical diagnostic array (vertically integrated mass residuum 1)
       REAL, INTENT(INOUT), DIMENSION(ILGA) :: VRN2 !< PLA numerical diagnostic array (vertically integrated number residuum 2)
       REAL, INTENT(INOUT), DIMENSION(ILGA) :: VRM2 !< PLA numerical diagnostic array (vertically integrated mass residuum 2)
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: VITRM !< Pressure in \f$kg/m^2\f$ 
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
                                                                !<the size sections for externally mixed aerosol
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Dry particle radius in the centres of the size
                                                                !< sections for externally mixed aerosol \f$[m]\f$
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDDN !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
                                                                !< the size sections for internally mixed aerosol
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Dry particle radius in the centres of the size
                                                                !< sections for internally mixed aerosol \f$[m]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PIDDN !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$
+      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$
+      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PIDDN !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol species mass fraction
+      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: VITRM !< Pressure in \f$kg/m^2\f$ 
 !
 !     INTERNAL WORK VARIABLES
 !

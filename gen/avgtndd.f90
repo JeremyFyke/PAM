@@ -8,19 +8,16 @@
 !     
 !-----------------------------------------------------------------------
       SUBROUTINE AVGTNDD(DADT,PGVB,PGCB,PGMB, &
-                         KOUNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
+                         KOUNT,ILGA,LEVA)
 !
       USE SDPARM, ONLY : YNA,YTINY
+      USE COMPAR, ONLY : ICFRQ,IAVGPRD,IUPDATP,NRMFLD
 !
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
       INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
       INTEGER, INTENT(IN) :: KOUNT !< Time step number
-      INTEGER, INTENT(IN) :: ICFRQ !< Number of time steps between calls of activation code
-      INTEGER, INTENT(IN) :: IAVGPRD !< Number of time steps in averaging time period 
-      INTEGER, INTENT(IN) :: IUPDATP !< Number of time steps between updates of averaged results
-      INTEGER, INTENT(IN) :: NRMFLD !< Maximum number of fields for averaging of results 
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: DADT !< (NH4)2SO4 mass nucleation rate \f$[kg/kg/sec]\f$
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: PGVB !< PLA internal array
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD) :: PGMB !< PLA internal array
