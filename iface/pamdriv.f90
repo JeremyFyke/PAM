@@ -48,7 +48,7 @@
                          VCCNROW,VCNEROW,DMACROW,DMCOROW,DNACROW, &
                          DNCOROW,DUWDROW,DUSTROW,DUTHROW,FALLROW, &
                          FA10ROW,FA2ROW ,FA1ROW ,USMKROW,DEFAROW, &
-                         DEFCROW,SICN_CRT,SAVERAD,ISVDUST,LEVA,MYNODE &
+                         DEFCROW,SICN_CRT,SAVERAD,ISVDUST,LEVA,MYNODE,SSONLY,DTSS &
 #if defined(GM_PAM)
                          ,busper, busvol, busper_size, busvol_size &
 #endif
@@ -68,6 +68,9 @@
 !-----------------------------------------------------------------------
 !     * INPUT VARIABLES.
 !
+      REAL, INTENT(IN) :: DTSS
+      LOGICAL, INTENT(IN) :: SSONLY
+
       INTEGER, INTENT(IN) :: IL1 !< START INDEX OF FIRST HORIZONTAL GRID CELL
       INTEGER, INTENT(IN) :: IL2 !< INDEX OF LAST HORIZONTAL GRID CELL
       INTEGER, INTENT(IN) :: KOUNT !< TIME STEP NUMBER
@@ -447,6 +450,7 @@
 !     at the bottom of the domain).
 !
 !      LEVA=ILEV-1
+
       IF ( LEVA > ILEV ) CALL XIT('PAMDRIV',-1)
       ILGA=IL2-IL1+1
       ICANA=ICAN
@@ -947,7 +951,7 @@
                VBCG,VASG,VMDG,VSSG,VASI,VAS1,VAS2,VAS3,HENR,O3FRC, &
                H2O2FRC,VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST, &
                DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT, &
-               SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST &
+               SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST,SSONLY,DTSS &
 #if defined (GM_PAM)
                ,busvol, busvol_size &
 #endif

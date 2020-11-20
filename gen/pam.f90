@@ -34,7 +34,7 @@
                      VBCG,VASG,VMDG,VSSG,VASI,VAS1,VAS2,VAS3,HENR,O3FRC,&
                      H2O2FRC,VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST,   &
                      DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT,    &
-                     SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST           &
+                     SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST,SSONLY,DTSS  &
 #if defined(GM_PAM)
                      ,busvol, busvol_size &
 #endif
@@ -67,6 +67,9 @@
 !
 !     * PAM IN/OUTPUT VARIABLES AND PARAMETERS
 !
+      REAL,    INTENT(IN) :: DTSS
+      LOGICAL, INTENT(IN) :: SSONLY
+
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)      :: QNCBIO
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD) :: QSCBIO
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)      :: ONCBIO
@@ -473,6 +476,7 @@
         ALLOCATE(CIMOLW (ILGA,LEVA,ISINTB))
         ALLOCATE(CIEPSM (ILGA,LEVA,ISINTB))
       ENDIF
+
 !
 !-----------------------------------------------------------------------
 !     * AEROSOL SIZE INFORMATION.
@@ -671,6 +675,7 @@
 !-----------------------------------------------------------------------
 !     * WET PARTICLE SIZES.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (52, 'PAM-sdaprop', 50)
 #endif
@@ -680,10 +685,12 @@
 #if defined(GM_PAM)
       call timing_stop (52)
 #endif
+ENDIF
 !
 !-----------------------------------------------------------------------
 !     * AEROSOL MICROPHYSICAL PARAMETERS FOR CCN CALCULATIONS.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (53, 'PAM-scmicp', 50)
 #endif
@@ -693,6 +700,7 @@
 #if defined(GM_PAM)
       call timing_stop (53)
 #endif
+ENDIF
 !
 !-----------------------------------------------------------------------
 !     * DIAGNOSE CCN AND CDN CONCENTRATIONS.
@@ -706,6 +714,7 @@
 !
 !       * DROPLET GROWTH CALCULATIONS TO OBTAIN SUPERSATURATION.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
        call timing_start2 (54, 'PAM-ccnact', 50)
 #endif
@@ -719,16 +728,19 @@
 #if defined(GM_PAM)
        call timing_stop (54)
 #endif
+ENDIF
 !
 !       * CLOUD CONDENSATION NUCLEI CONCENTRATIONS AND CRITICAL DROPLET
 !       * RADIUS AT ACTUAL MAX. SUPERSATURATION IN THE CLOUD LAYERS.
 !
+IF (SSONLY == .FALSE.) THEN
         CALL CCNC(CECDNC,CERCI,CICDNC,CIRCI,CEWETRB,CEDDNSL, &
                   CEDDNIS,CENUIO,CEMOLW,CEKAPPA,CIWETRB,CIDDNSL, &
                   CIDDNIS,CINUIO,CIMOLW,CIKAPPA,CIEPSM,PEN0, &
                   PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
                   PIPSI,PIPHIS0,PIDPHI0,SZCLF,SZMLWC,SVB,TA,ZCTHR, &
                   ILGA,LEVA)
+ENDIF
 !
 !       * SAVE INSTANTANEOUS RESULTS FOR CCN CONCENTRATION
 !       * AND CRITICAL RADIUS.
@@ -931,6 +943,7 @@
 !     * CCN CONCENTRATIONS.
 !
       IF ( KXTRA1 ) THEN
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
         call timing_start2 (56, 'PAM-di', 50)
 #endif
@@ -947,11 +960,13 @@
 #if defined(GM_PAM)
         call timing_stop (56)
 #endif
+ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
 !     * IN-CLOUD OXIDATION AND WET REMOVAL FOR AEROSOL.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (57, 'PAM-cldsp', 50)
 #endif
@@ -969,6 +984,7 @@
 #if defined(GM_PAM)
       call timing_stop (57)
 #endif
+ENDIF
 !
 !     * DIAGNOSE SULPHUR IN-CLOUD PRODUCTION AND WET REMOVAL TERMS.
 !
@@ -985,6 +1001,7 @@
 !
 !     * DIAGNOSE WET DEPOSITION FROM NET CLOUD TENDENCIES.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (55, 'PAM-diagflx', 50)
 #endif
@@ -994,6 +1011,7 @@
 #if defined(GM_PAM)
       call timing_stop (55)
 #endif
+ENDIF
       VASW=VASW-VASI
       IF ( KXTRA1 ) THEN
 !
@@ -1029,6 +1047,7 @@
 !
 !     * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
@@ -1046,10 +1065,12 @@
 #if defined(GM_PAM)
       call timing_stop (51)
 #endif
+ENDIF
 !
 !-----------------------------------------------------------------------
 !     * GRAVITATIONAL SETTLING.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (58, 'PAM-grvstl', 50)
 #endif
@@ -1061,9 +1082,11 @@
 #if defined(GM_PAM)
       call timing_stop (58)
 #endif
+ENDIF
 !
 !     * DIAGNOSE AEROSOL REMOVAL BY GRAVITATIONAL SETTLING.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (55, 'PAM-diagflx', 50)
 #endif
@@ -1073,6 +1096,7 @@
 #if defined(GM_PAM)
       call timing_stop (55)
 #endif
+ENDIF
 !
 !     * UPDATE AEROSOL NUMBER AND MASS.
 !
@@ -1088,6 +1112,7 @@
 !
 !     * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
@@ -1105,10 +1130,12 @@
 #if defined(GM_PAM)
       call timing_stop (51)
 #endif
+ENDIF
 !
 !-----------------------------------------------------------------------
 !     * DRY DEPOSITION.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (59, 'PAM-drydep', 50)
 #endif
@@ -1152,9 +1179,11 @@
 #if defined(GM_PAM)
       call timing_stop (59)
 #endif
+ENDIF
 !
 !     * DIAGNOSE DRY DEPOSITION OF AEROSOL (TOGETHER WITH GRAVITATIONAL SETTLING).
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (55, 'PAM-diagflx', 50)
 #endif
@@ -1164,6 +1193,7 @@
 #if defined(GM_PAM)
       call timing_stop (55)
 #endif
+ENDIF
       VOAD=VOAD+VOAT
       VBCD=VBCD+VBCT
       VASD=VASD+VAST
@@ -1185,10 +1215,14 @@
 !-----------------------------------------------------------------------
 !     * SEA SALT CONCENTRATIONS IN FIRST MODEL LAYER.
 !
+IF (.TRUE.) THEN
+      print*, 'CALLING SSGEN'
+      print*, DTSS
       CALL SSGEN (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PEMAS, &
                   PENUM,PIMAS,PINUM,PEDPHI0,PEPHIS0,PIDPHI0, &
                   PIPHIS0,PIFRC,PIDDN,ZSPDSS,FOCNDU, &
                   SICNDU,DT,SICN_CRT,ILGA,LEVA)
+ENDIF
 !
 !     * DIAGNOSE TOTAL EMISSIONS FOR SEA SALT. FOR EXTERNALLY MIXED AEROSOL.
 !
@@ -1214,6 +1248,7 @@
           ENDDO
         ENDDO
       ENDIF
+      print*, 'VSSE',VSSE, 'VSSE' 
 !
 !     * UPDATE AEROSOL NUMBER AND MASS.
 !
@@ -1230,6 +1265,8 @@
 !-----------------------------------------------------------------------
 !     * PRIMARY EMISSIONS OF AEROSOL.
 !
+IF (SSONLY == .FALSE.) THEN
+print*, 'CALLING NONSS'
 #if defined(GM_PAM)
       call timing_start2 (42, 'PAM-priaem', 50)
 #endif
@@ -1241,9 +1278,11 @@
 #if defined(GM_PAM)
       call timing_stop (42)
 #endif
+ENDIF
 !
 !     * DIAGNOSE EMISSIONS FOR PRIMARY OC, BC, AND SULPHATE.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (55, 'PAM-diagflx', 50)
 #endif
@@ -1253,6 +1292,7 @@
 #if defined(GM_PAM)
       call timing_stop (55)
 #endif
+ENDIF
 !
 !     * UPDATE AEROSOL NUMBER AND MASS.
 !
@@ -1268,6 +1308,7 @@
 !
 !     * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
@@ -1285,6 +1326,7 @@
 #if defined(GM_PAM)
       call timing_stop (51)
 #endif
+ENDIF
 !
 !-----------------------------------------------------------------------
 !     * MINERAL DUST EMISSIONS.
@@ -1294,6 +1336,7 @@
         ALLOCATE (DEFLUX(ILGA,ISDIAG))
         ALLOCATE (DEFNUM(ILGA,ISDIAG))
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
         call timing_start2 (43, 'PAM-dustem', 50)
 #endif
@@ -1311,6 +1354,7 @@
 #if defined(GM_PAM)
         call timing_stop (43)
 #endif
+ENDIF
 !
 !       * WRITE TO DUST EMISSION SIZE DISTRIBUTION DIAGNOSTICS
 !
@@ -1369,6 +1413,7 @@
 !
 !       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
         call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
@@ -1386,6 +1431,7 @@
 #if defined(GM_PAM)
         call timing_stop (51)
 #endif
+ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1394,6 +1440,8 @@
 !
       IF ( (KEXTBC>0 .AND. KINTBC>0) .OR. (KEXTOC>0 .AND. KINTOC>0) &
                                                                  ) THEN
+
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
         call timing_start2 (44, 'PAM-agebc', 50)
 #endif
@@ -1402,6 +1450,7 @@
 #if defined(GM_PAM)
         call timing_stop (44)
 #endif
+ENDIF
 !
 !       * UPDATE AEROSOL NUMBER AND MASS.
 !
@@ -1417,6 +1466,7 @@
 !
 !       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
         call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
@@ -1434,6 +1484,7 @@
 #if defined(GM_PAM)
         call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
+ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1455,6 +1506,7 @@
 !
 !         * NUCLEATION AND CONDENSATION.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
           call timing_start2 (62, 'PAM-gtpcnv', 50)
 #endif
@@ -1467,10 +1519,13 @@
 #if defined(GM_PAM)
           call timing_stop (62)
 #endif
+ENDIF
           DNCLDT=DECNCL+DICNCL
         ENDIF
         IF ( KAVGS ) THEN
           SCF=1.
+
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
           call timing_start2 (49, 'PAM-avgtn', 50)
 #endif
@@ -1479,21 +1534,25 @@
           CALL AVGTND(SCF,PIDNDT,PIDMDT,PIDFDT,QNVBIO,QSVBIO,QNCBIO, &
                       QSCBIO,QNMBIO,QSMBIO,PINUM,PIMAS,PIFRC,DT, &
                       KNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
+ENDIF
           DGDT=DGDT*SCF+SGPR*(1.-SCF)
           IF ( ISAEXT > 0 ) THEN
             PEDMDT=0.
             PEDNDT=0.
           ENDIF
+IF (SSONLY == .FALSE.) THEN
           CALL AVGTNDD(DNCLDT,QDVBIO,QDCBIO,QDMBIO, &
                        KNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
           DNCLDT=DNCLDT*SCF
 #if defined(GM_PAM)
           call timing_stop (49)
 #endif
+ENDIF
         ENDIF
 !
 !       * DIAGNOSE GAS-TO-PARTICLE TRANSFER FOR OC, BC, AND SULPHATE.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
         call timing_start2 (55, 'PAM-diagflx', 50)
 #endif
@@ -1503,6 +1562,7 @@
 #if defined(GM_PAM)
         call timing_stop (55)
 #endif
+ENDIF
         IF ( KXTRA1 ) THEN
           SSUN=DNCLDT*RHOA
           VASN=0.
@@ -1562,6 +1622,7 @@
 !
 !       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
         call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
@@ -1579,6 +1640,7 @@
 #if defined(GM_PAM)
         call timing_stop (51)
 #endif
+ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1587,6 +1649,7 @@
       IF ( KEXTOC>0 .OR. KINTOC>0 ) THEN
         OGPRT=0.
         IF ( MOD(KNT,ICFRQ) == 0 .OR. .NOT.KAVGO ) THEN
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
           call timing_start2 (63, 'PAM-gtsoa', 50)
 #endif
@@ -1599,9 +1662,11 @@
 #if defined(GM_PAM)
           call timing_stop (63)
 #endif
+ENDIF
         ENDIF
         IF ( KAVGO ) THEN
           SCF=1.
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
           call timing_start2 (49, 'PAM-avgtn', 50)
 #endif
@@ -1613,6 +1678,7 @@
 #if defined(GM_PAM)
           call timing_stop (49)
 #endif
+ENDIF
           DGDT=DGDT*SCF+OGPRT*(1.-SCF)
           IF ( ISAEXT > 0 ) THEN
             PEDMDT=0.
@@ -1622,6 +1688,7 @@
 !
 !       * DIAGNOSE GAS-TO-PARTICLE TRANSFER FOR OC, BC, AND SULPHATE.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
         call timing_start2 (55, 'PAM-diagflx', 50)
 #endif
@@ -1631,6 +1698,7 @@
 #if defined(GM_PAM)
         call timing_stop (55)
 #endif
+ENDIF
         VOAG=VOAG+VOAT
         VBCG=VBCG+VBCT
         VASG=VASG+VAST
@@ -1652,6 +1720,7 @@
 !
 !       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
         call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
@@ -1669,6 +1738,7 @@
 #if defined(GM_PAM)
         call timing_stop (51)
 #endif
+ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1681,6 +1751,7 @@
       IF ( KEXTSS>0 ) THEN
         SGPR=0.
         OGPRT=0.
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
         call timing_start2 (66, 'PAM-gtss', 50)
 #endif
@@ -1690,6 +1761,7 @@
 #if defined(GM_PAM)
         call timing_stop (66)
 #endif
+ENDIF
 !
 !       * DIAGNOSE GAS-TO-PARTICLE TRANSFER AND DEPOSITION RATES.
 !
@@ -1717,6 +1789,7 @@
 !
       IF ( ISAINT > 0 ) THEN
         IF ( MOD(KNT,ICFRQ) == 0 .OR. .NOT.KAVG ) THEN
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
           call timing_start2 (68, 'PAM-coag', 50)
 #endif
@@ -1725,9 +1798,11 @@
 #if defined(GM_PAM)
           call timing_stop (68)
 #endif
+ENDIF
         ENDIF
         IF ( KAVG ) THEN
           SCF=1.
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
           call timing_start2 (49, 'PAM-avgtn', 50)
 #endif
@@ -1737,6 +1812,7 @@
 #if defined(GM_PAM)
           call timing_stop (49)
 #endif
+ENDIF
         ENDIF
 !
 !       * UPDATE AEROSOL NUMBER AND MASS.
@@ -1747,6 +1823,7 @@
 !
 !       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
         call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
@@ -1764,6 +1841,7 @@
 #if defined(GM_PAM)
         call timing_stop (51)
 #endif
+ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
