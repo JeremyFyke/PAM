@@ -8,9 +8,10 @@
 !
 !-----------------------------------------------------------------------  
       SUBROUTINE AVGTNDG(SCF,DGDT,SGPR,PGVB,PGCB,PGMB,GCNC,DT, &
-                         KOUNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
+                         KOUNT,ILGA,LEVA)
 !
       USE SDPARM, ONLY : YSMALL,YNA,YTINY
+      USE COMPAR, ONLY : ICFRQ,IAVGPRD,IUPDATP,NRMFLD
 !
       IMPLICIT NONE
 !
@@ -18,10 +19,6 @@
       INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
       REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$
       INTEGER, INTENT(IN) :: KOUNT !< Time step number
-      INTEGER, INTENT(IN) :: ICFRQ !< Number of time steps between calls of activation code
-      INTEGER, INTENT(IN) :: IAVGPRD !< Number of time steps in averaging time period 
-      INTEGER, INTENT(IN) :: IUPDATP !< Number of time steps between updates of averaged results
-      INTEGER, INTENT(IN) :: NRMFLD !< Maximum number of fields for averaging of results 
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: SCF !< Scaling factor
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: PGVB !< PLA internal array
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD) :: PGMB !< PLA internal array

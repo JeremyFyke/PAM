@@ -1530,10 +1530,10 @@ IF (SSONLY == .FALSE.) THEN
           call timing_start2 (49, 'PAM-avgtn', 50)
 #endif
           CALL AVGTNDG(SCF,DGDT,SGPR,QGVBIO,QGCBIO,QGMBIO,H2SO4,DT, &
-                       KNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
+                       KNT,ILGA,LEVA)
           CALL AVGTND(SCF,PIDNDT,PIDMDT,PIDFDT,QNVBIO,QSVBIO,QNCBIO, &
                       QSCBIO,QNMBIO,QSMBIO,PINUM,PIMAS,PIFRC,DT, &
-                      KNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
+                      KNT,ILGA,LEVA)
 ENDIF
           DGDT=DGDT*SCF+SGPR*(1.-SCF)
           IF ( ISAEXT > 0 ) THEN
@@ -1542,7 +1542,7 @@ ENDIF
           ENDIF
 IF (SSONLY == .FALSE.) THEN
           CALL AVGTNDD(DNCLDT,QDVBIO,QDCBIO,QDMBIO, &
-                       KNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
+                       KNT,ILGA,LEVA)
           DNCLDT=DNCLDT*SCF
 #if defined(GM_PAM)
           call timing_stop (49)
@@ -1671,10 +1671,10 @@ IF (SSONLY == .FALSE.) THEN
           call timing_start2 (49, 'PAM-avgtn', 50)
 #endif
           CALL AVGTNDG(SCF,DGDT,OGPRT,OGVBIO,OGCBIO,OGMBIO,OGAS,DT, &
-                       KNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
+                       KNT,ILGA,LEVA)
           CALL AVGTND(SCF,PIDNDT,PIDMDT,PIDFDT,ONVBIO,OSVBIO,ONCBIO, &
                       OSCBIO,ONMBIO,OSMBIO,PINUM,PIMAS,PIFRC,DT, &
-                      KNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
+                      KNT,ILGA,LEVA)
 #if defined(GM_PAM)
           call timing_stop (49)
 #endif
@@ -1808,7 +1808,7 @@ IF (SSONLY == .FALSE.) THEN
 #endif
           CALL AVGTND(SCF,PIDNDT,PIDMDT,PIDFDT,PNVBIO,PSVBIO,PNCBIO, &
                       PSCBIO,PNMBIO,PSMBIO,PINUM,PIMAS,PIFRC,DT, &
-                      KNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
+                      KNT,ILGA,LEVA)
 #if defined(GM_PAM)
           call timing_stop (49)
 #endif
