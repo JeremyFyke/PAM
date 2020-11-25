@@ -676,6 +676,7 @@
 !     * WET PARTICLE SIZES.
 !
 IF (SSONLY == .FALSE.) THEN
+print*, 'CALLING NONSS'
 #if defined(GM_PAM)
       call timing_start2 (52, 'PAM-sdaprop', 50)
 #endif
@@ -728,12 +729,10 @@ IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
        call timing_stop (54)
 #endif
-ENDIF
 !
 !       * CLOUD CONDENSATION NUCLEI CONCENTRATIONS AND CRITICAL DROPLET
 !       * RADIUS AT ACTUAL MAX. SUPERSATURATION IN THE CLOUD LAYERS.
 !
-IF (SSONLY == .FALSE.) THEN
         CALL CCNC(CECDNC,CERCI,CICDNC,CIRCI,CEWETRB,CEDDNSL, &
                   CEDDNIS,CENUIO,CEMOLW,CEKAPPA,CIWETRB,CIDDNSL, &
                   CIDDNIS,CINUIO,CIMOLW,CIKAPPA,CIEPSM,PEN0, &
@@ -1033,6 +1032,7 @@ ENDIF
 !
 !     * UPDATE AEROSOL NUMBER AND MASS.
 !
+IF (SSONLY == .FALSE.) THEN
       IF ( ISAEXT > 0 ) THEN
         PENUM=MAX(PENUM+DT*PEDNDT,0.)
         PEMAS=MAX(PEMAS+DT*PEDMDT,0.)
@@ -1042,6 +1042,7 @@ ENDIF
         PIMAS=MAX(PIMAS+DT*PIDMDT,0.)
         PIFRC=MAX(PIFRC+DT*PIDFDT,0.)
       ENDIF
+ENDIF
       SO2=SO2+DT*DSIVDT
       H2O2=H2O2+DT*DHPDT
 !
@@ -1071,6 +1072,7 @@ ENDIF
 !     * GRAVITATIONAL SETTLING.
 !
 IF (SSONLY == .FALSE.) THEN
+print*, 'PEMASDD', PEMAS(:,:,1:2), 'PEMASDD'
 #if defined(GM_PAM)
       call timing_start2 (58, 'PAM-grvstl', 50)
 #endif
@@ -1082,11 +1084,9 @@ IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_stop (58)
 #endif
-ENDIF
 !
 !     * DIAGNOSE AEROSOL REMOVAL BY GRAVITATIONAL SETTLING.
 !
-IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (55, 'PAM-diagflx', 50)
 #endif
@@ -1096,7 +1096,6 @@ IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_stop (55)
 #endif
-ENDIF
 !
 !     * UPDATE AEROSOL NUMBER AND MASS.
 !
@@ -1112,7 +1111,6 @@ ENDIF
 !
 !     * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
-IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
@@ -1130,6 +1128,7 @@ IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_stop (51)
 #endif
+print*, 'PEMASEE', PEMAS(:,:,1:2), 'PEMASEE'
 ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1179,11 +1178,9 @@ IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_stop (59)
 #endif
-ENDIF
 !
 !     * DIAGNOSE DRY DEPOSITION OF AEROSOL (TOGETHER WITH GRAVITATIONAL SETTLING).
 !
-IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (55, 'PAM-diagflx', 50)
 #endif
@@ -1193,7 +1190,6 @@ IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_stop (55)
 #endif
-ENDIF
       VOAD=VOAD+VOAT
       VBCD=VBCD+VBCT
       VASD=VASD+VAST
@@ -1211,18 +1207,19 @@ ENDIF
         PIMAS=MAX(PIMAS+DT*PIDMDT,0.)
         PIFRC=MAX(PIFRC+DT*PIDFDT,0.)
       ENDIF
+ENDIF
 !
 !-----------------------------------------------------------------------
 !     * SEA SALT CONCENTRATIONS IN FIRST MODEL LAYER.
 !
 IF (.TRUE.) THEN
       print*, 'CALLING SSGEN'
-      print*, DTSS
+      print*, DT,DTSS
+      print*, 'PEMAS',PEMAS, 'PEMAS' 
       CALL SSGEN (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PEMAS, &
                   PENUM,PIMAS,PINUM,PEDPHI0,PEPHIS0,PIDPHI0, &
                   PIPHIS0,PIFRC,PIDDN,ZSPDSS,FOCNDU, &
-                  SICNDU,DT,SICN_CRT,ILGA,LEVA)
-ENDIF
+                  SICNDU,DTSS,SICN_CRT,ILGA,LEVA)
 !
 !     * DIAGNOSE TOTAL EMISSIONS FOR SEA SALT. FOR EXTERNALLY MIXED AEROSOL.
 !
@@ -1234,6 +1231,7 @@ ENDIF
         ENDDO
         ENDDO
       ENDIF
+      print*, PEDMDT, 'PEDMDT'
 !
 !     * THE SAME AS ABOVE FOR INTERNALLY MIXED AEROSOL.
 !
@@ -1244,7 +1242,7 @@ ENDIF
             VSSE(:)=VSSE(:)+VITRM(:,L)*(PIFRC(:,L,ISX,KINTSS) &
                   *PIDMDT(:,L,ISX)+PIMAS(:,L,ISX) &
                   *PIDFDT(:,L,ISX,KINTSS)+PIDMDT(:,L,ISX) &
-                  *PIDFDT(:,L,ISX,KINTSS)*DT)
+                  *PIDFDT(:,L,ISX,KINTSS)*DTSS)
           ENDDO
         ENDDO
       ENDIF
@@ -1253,20 +1251,20 @@ ENDIF
 !     * UPDATE AEROSOL NUMBER AND MASS.
 !
       IF ( ISAEXT > 0 ) THEN
-        PENUM=MAX(PENUM+DT*PEDNDT,0.)
-        PEMAS=MAX(PEMAS+DT*PEDMDT,0.)
+        PENUM=MAX(PENUM+DTSS*PEDNDT,0.)
+        PEMAS=MAX(PEMAS+DTSS*PEDMDT,0.)
       ENDIF
       IF ( ISAINT > 0 ) THEN
-        PINUM=MAX(PINUM+DT*PIDNDT,0.)
-        PIMAS=MAX(PIMAS+DT*PIDMDT,0.)
-        PIFRC=MAX(PIFRC+DT*PIDFDT,0.)
+        PINUM=MAX(PINUM+DTSS*PIDNDT,0.)
+        PIMAS=MAX(PIMAS+DTSS*PIDMDT,0.)
+        PIFRC=MAX(PIFRC+DTSS*PIDFDT,0.)
       ENDIF
+ENDIF
 !
 !-----------------------------------------------------------------------
 !     * PRIMARY EMISSIONS OF AEROSOL.
 !
 IF (SSONLY == .FALSE.) THEN
-print*, 'CALLING NONSS'
 #if defined(GM_PAM)
       call timing_start2 (42, 'PAM-priaem', 50)
 #endif
@@ -1278,11 +1276,9 @@ print*, 'CALLING NONSS'
 #if defined(GM_PAM)
       call timing_stop (42)
 #endif
-ENDIF
 !
 !     * DIAGNOSE EMISSIONS FOR PRIMARY OC, BC, AND SULPHATE.
 !
-IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (55, 'PAM-diagflx', 50)
 #endif
@@ -1292,7 +1288,6 @@ IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_stop (55)
 #endif
-ENDIF
 !
 !     * UPDATE AEROSOL NUMBER AND MASS.
 !
@@ -1308,7 +1303,6 @@ ENDIF
 !
 !     * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
-IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
@@ -1401,6 +1395,7 @@ ENDIF
 !
 !       * UPDATE AEROSOL NUMBER AND MASS.
 !
+IF (SSONLY == .FALSE.) THEN
         IF ( ISAEXT > 0 ) THEN
           PENUM=MAX(PENUM+DT*PEDNDT,0.)
           PEMAS=MAX(PEMAS+DT*PEDMDT,0.)
@@ -1413,7 +1408,6 @@ ENDIF
 !
 !       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
-IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
         call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
@@ -1450,7 +1444,6 @@ IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
         call timing_stop (44)
 #endif
-ENDIF
 !
 !       * UPDATE AEROSOL NUMBER AND MASS.
 !
@@ -1466,7 +1459,6 @@ ENDIF
 !
 !       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
-IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
         call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
@@ -1609,6 +1601,7 @@ ENDIF
 !
 !       * UPDATE AEROSOL NUMBER AND MASS.
 !
+IF (SSONLY == .FALSE.) THEN
         IF ( ISAEXT > 0 ) THEN
           PENUM=MAX(PENUM+DT*PEDNDT,0.)
           PEMAS=MAX(PEMAS+DT*PEDMDT,0.)
@@ -1622,7 +1615,6 @@ ENDIF
 !
 !       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
-IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
         call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
@@ -1698,7 +1690,6 @@ IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
         call timing_stop (55)
 #endif
-ENDIF
         VOAG=VOAG+VOAT
         VBCG=VBCG+VBCT
         VASG=VASG+VAST
@@ -1720,7 +1711,6 @@ ENDIF
 !
 !       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
-IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
         call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
@@ -1812,7 +1802,6 @@ IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
           call timing_stop (49)
 #endif
-ENDIF
         ENDIF
 !
 !       * UPDATE AEROSOL NUMBER AND MASS.
@@ -1823,7 +1812,6 @@ ENDIF
 !
 !       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
-IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
         call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
