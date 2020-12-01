@@ -11,6 +11,7 @@
                         IERR)
 !
       USE SDPARM, ONLY : AINTF,ISAINT,KINT,PIDPHIS,PIPHISS,YTINY
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !
@@ -47,7 +48,7 @@
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
                                     TIN0,TIPHI0,TIPSI,TIDDN,TIFRCS, &
                                     TICGR1,TICGR2,TITRM1,TITRM2
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
+      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: &
                                     TIDP0L,TIDP1L,TIDP2L,TIDP3L, &
                                     TIDP4L,TIDP5L,TIDP6L,TIDM1L, &
                                     TIDM2L,TIDM3L,TIDP0R,TIDP1R, &
@@ -56,8 +57,8 @@
                                     TIDP0S,TIDP1S,TIDP2S,TIDP3S, &
                                     TIDP4S,TIDP5S,TIDP6S,TIDM1S, &
                                     TIDM2S,TIDM3S
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TIMST
-      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: TIMNT
+      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: TIMST
+      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:,:) :: TIMNT
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TIN,TINT,TIM,TIMT, &
                                              TIMR,TIRSMN,TITM1,TITM2, &
                                              TIDRYR,TIDPHIS,TIPHISS
@@ -239,7 +240,7 @@
       TERM4=0.
       IF ( ISINTA > 0 ) THEN
         TINT=MAX(TINT,0.)
-        TIMST=MAX(TIMST,0.)
+        TIMST=MAX(TIMST,0._R8)
         TERM1=TERM1+SUM(TIMST,DIM=3)+DIRSMS
         TERM2=TERM2+SUM(TINT ,DIM=3)+DIRSN
         TERM4=TERM4+SUM(TIN  ,DIM=3)

@@ -17,6 +17,7 @@
                          ISEXT,ISEXTB,ISINT,ISINTB
       USE SDPARM, ONLY : YCNST,YNA,YTINY
       USE SDPHYS, ONLY : RHOH2O
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !
@@ -24,11 +25,11 @@
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEWETRB
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIWETRB
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEN0,CEPSI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: &
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: &
                                           CEMOM2,CEMOM3,CEMOM4,CEMOM5, &
                                           CEMOM6,CEMOM7,CEMOM8
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIN0,CIPSI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: &
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: &
                                           CIMOM2,CIMOM3,CIMOM4,CIMOM5, &
                                           CIMOM6,CIMOM7,CIMOM8
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: QRC
@@ -38,11 +39,11 @@
 !     INTERNAL WORK VARIABLES
 !
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CETMPB
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CEA1,CEA2,CEAA,CEAB, &
+      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: CEA1,CEA2,CEAA,CEAB, &
                                                  CEAC,CEAD,CEWT,CEWLOW, &
                                                  CEWHIG
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CITMPB
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CIA1,CIA2,CIAA,CIAB, &
+      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: CIA1,CIA2,CIAA,CIAB, &
                                                  CIAC,CIAD,CIWT,CIWLOW, &
                                                  CIWHIG
       INTEGER :: IS, IL, L
@@ -113,9 +114,9 @@
       ENDDO
       ENDDO
       IF ( ISEXT > 0 ) THEN
-        CEAA=3.*CEA1+3.*CEA1**2+CEA1**3
-        CEAB=3.*CEA2*(1.+CEA1)**2
-        CEAC=3.*(1.+CEA1)*CEA2**2
+        CEAA=3._R8*CEA1+3._R8*CEA1**2+CEA1**3
+        CEAB=3._R8*CEA2*(1._R8+CEA1)**2
+        CEAC=3._R8*(1._R8+CEA1)*CEA2**2
         CEAD=CEA2**3
       ENDIF
 !
@@ -140,9 +141,9 @@
       ENDDO
       ENDDO
       IF ( ISINT > 0 ) THEN
-        CIAA=3.*CIA1+3.*CIA1**2+CIA1**3
-        CIAB=3.*CIA2*(1.+CIA1)**2
-        CIAC=3.*(1.+CIA1)*CIA2**2
+        CIAA=3._R8*CIA1+3._R8*CIA1**2+CIA1**3
+        CIAB=3._R8*CIA2*(1._R8+CIA1)**2
+        CIAC=3._R8*(1._R8+CIA1)*CIA2**2
         CIAD=CIA2**3
       ENDIF
 !
