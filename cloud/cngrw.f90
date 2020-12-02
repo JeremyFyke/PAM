@@ -20,7 +20,7 @@
       USE CNPARM, ONLY : INA,YNA,YPI,YSMALL
       USE SDPHYS, ONLY : ALPHC,ALPHT,CPRES,KNORM,KSATF,PPA,PPB,RGASM,RHOH2O, &
                          RL,RW1,RW2,RW3,WA,WH2O
-      USE FPDEF,  ONLY : KDBL
+      USE FPDEF,  ONLY : KDBL,R8
 !
       IMPLICIT NONE
 !
@@ -41,11 +41,11 @@
                                                CIDDNSL,CIDDNIS,CINUIO, &
                                                CIKAPPA,CIMOLW,CIEPSM
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEN0,CEPSI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: &
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: &
                                           CEMOM2,CEMOM3,CEMOM4,CEMOM5, &
                                           CEMOM6,CEMOM7,CEMOM8
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIN0,CIPSI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: &
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: &
                                           CIMOM2,CIMOM3,CIMOM4,CIMOM5, &
                                           CIMOM6,CIMOM7,CIMOM8
       REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CEWETRB

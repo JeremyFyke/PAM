@@ -19,6 +19,7 @@
 !
       USE SDPARM, ONLY : ISWEXT,SEXTF
       USE SCPARM, ONLY : CEDRYRB,CIDRYRB,ISESC,ISEXT,ISEXTB,ISINT,ISINTB
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !
@@ -31,11 +32,11 @@
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DRDT,DHDT,SV,QR, &
                                                 HLST,ZH,PRES,DT,SVI
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEN0,CEPSI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: &
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: &
                                           CEMOM2,CEMOM3,CEMOM4,CEMOM5, &
                                           CEMOM6,CEMOM7,CEMOM8
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIN0,CIPSI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: &
+      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: &
                                           CIMOM2,CIMOM3,CIMOM4,CIMOM5, &
                                           CIMOM6,CIMOM7,CIMOM8
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: &
