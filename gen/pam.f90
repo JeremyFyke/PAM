@@ -965,7 +965,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * IN-CLOUD OXIDATION AND WET REMOVAL FOR AEROSOL.
 !
-!IF (.TRUE.) THEN
+!IF (.TRUE.) THEN  !change DT to DTSS if using this case
 IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (57, 'PAM-cldsp', 50)
@@ -979,7 +979,7 @@ IF (SSONLY == .FALSE.) THEN
                   PIDPHI0,PIPSI,PINFRC,PIMFRC,PIWETRC,O3FRT, &
                   H2O2FRT,PIRCI,SO2FRC,HPFRC,BCIC,TA,RHOA,DPA, &
                   SPMREP,SZMLWC,SPFSNOW,SPFRAIN,SZCLF,SCLRFR,SCLRFS, &
-                  SPFEVAP,SPFSUBL,SO2,H2O2,XO3,XNA,XAM,CO2,DTSS, &
+                  SPFEVAP,SPFSUBL,SO2,H2O2,XO3,XNA,XAM,CO2,DT, &
                   ZCTHR,ILGA,LEVA,IERRSD)
 #if defined(GM_PAM)
       call timing_stop (57)
@@ -1005,7 +1005,7 @@ IF (SSONLY == .FALSE.) THEN
 #endif
       CALL DIAGFLX(VOAW,VBCW,VASW,VMDW,VSSW, &
                    PEDMDT,PIDMDT,PIDFDT,PEMAS,PIMAS,PIFRC, &
-                   VITRM,DTSS,ILGA,LEVA)
+                   VITRM,DT,ILGA,LEVA)
 #if defined(GM_PAM)
       call timing_stop (55)
 #endif
@@ -1031,16 +1031,16 @@ IF (SSONLY == .FALSE.) THEN
 !     * UPDATE AEROSOL NUMBER AND MASS.
 !
       IF ( ISAEXT > 0 ) THEN
-        PENUM=MAX(PENUM+DTSS*PEDNDT,0.)
-        PEMAS=MAX(PEMAS+DTSS*PEDMDT,0.)
+        PENUM=MAX(PENUM+DT*PEDNDT,0.)
+        PEMAS=MAX(PEMAS+DT*PEDMDT,0.)
       ENDIF
       IF ( ISAINT > 0 ) THEN
-        PINUM=MAX(PINUM+DTSS*PIDNDT,0.)
-        PIMAS=MAX(PIMAS+DTSS*PIDMDT,0.)
-        PIFRC=MAX(PIFRC+DTSS*PIDFDT,0.)
+        PINUM=MAX(PINUM+DT*PIDNDT,0.)
+        PIMAS=MAX(PIMAS+DT*PIDMDT,0.)
+        PIFRC=MAX(PIFRC+DT*PIDFDT,0.)
       ENDIF
-      SO2=SO2+DTSS*DSIVDT
-      H2O2=H2O2+DTSS*DHPDT
+      SO2=SO2+DT*DSIVDT
+      H2O2=H2O2+DT*DHPDT
 !
 !     * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
