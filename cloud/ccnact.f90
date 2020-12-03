@@ -17,6 +17,7 @@
       USE SDPARM, ONLY : IEXKAP,IINKAP,INA,ISAEXT,ISAINT,KEXT,KINT,R0,YLARGE,YNA,YSMALL,YTINY
       USE SCPARM, ONLY : ISEXT,ISEXTB,ISINT,ISINTB
       USE SDPHYS, ONLY : RGAS
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !
@@ -99,7 +100,7 @@
                                              TEN0,TEPHI0,TEPSI,TETSCL, &
                                              TEKAPPA,UEN0,UEPSI,UEPHI0, &
                                              UEPHIS0,UEDPHI0,TEWMASS
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
+      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: &
                                              TEMOM0,TEMOM2,TEMOM3, &
                                              TEMOM4,TEMOM5,TEMOM6, &
                                              TEMOM7,TEMOM8
@@ -108,7 +109,7 @@
                                              REN0,REPHI0,REPSI, &
                                              VEN0,VEPSI,VEPHI0, &
                                              VEPHIS0,VEDPHI0
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
+      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: &
                                              REMOM0,REMOM2,REMOM3, &
                                              REMOM4,REMOM5,REMOM6, &
                                              REMOM7,REMOM8
@@ -119,7 +120,7 @@
                                              TIN0,TIPHI0,TIPSI,TITSCL, &
                                              TIKAPPA,UIN0,UIPSI,UIPHI0, &
                                              UIPHIS0,UIDPHI0,TIWMASS
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
+      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: &
                                              TIMOM0,TIMOM2,TIMOM3, &
                                              TIMOM4,TIMOM5,TIMOM6, &
                                              TIMOM7,TIMOM8
@@ -129,7 +130,7 @@
                                              RIN0,RIPHI0,RIPSI, &
                                              VIN0,VIPSI,VIPHI0, &
                                              VIPHIS0,VIDPHI0
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
+      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: &
                                              RIMOM0,RIMOM2,RIMOM3, &
                                              RIMOM4,RIMOM5,RIMOM6, &
                                              RIMOM7,RIMOM8

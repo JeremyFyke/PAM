@@ -17,6 +17,7 @@
       USE SCPARM, ONLY : ISESC,ISEXT,ISINT
       USE SDPARM, ONLY : ISAEXT,ISAINT,ISWEXT,ISWINT,R0,SEXTF,SINTF,YNA,YTINY
       USE SDCODE, ONLY : SDINT,SDINT0 
+      USE FPDEF,  ONLY : R8
 !
       IMPLICIT NONE
 !
@@ -35,33 +36,33 @@
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) (ext. mixture) for sub-grid sections
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width) (ext. mixture) for sub-grid sections
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) (ext. mixture) for sub-grid sections
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM0 !< Third and fourth moment of the size distribution for externally mixed types of 
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM0 !< Third and fourth moment of the size distribution for externally mixed types of 
                                                                   !< aerosols and mass of water 
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM2 !< Third and fourth moment of the size distribution for externally mixed types of
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM2 !< Third and fourth moment of the size distribution for externally mixed types of
                                                                   !< aerosols and mass of water 
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM3 !< Third and fourth moment of the size distribution for externally mixed types of
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM3 !< Third and fourth moment of the size distribution for externally mixed types of
                                                                   !< aerosols and mass of water 
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM4 !< Third and fourth moment of the size distribution for externally mixed types of
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM4 !< Third and fourth moment of the size distribution for externally mixed types of
                                                                   !< aerosols and mass of water 
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM5 !< Third and fourth moment of the size distribution for externally mixed types of
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM5 !< Third and fourth moment of the size distribution for externally mixed types of
                                                                   !< aerosols and mass of water 
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM6 !< Third and fourth moment of the size distribution for externally mixed types of
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM6 !< Third and fourth moment of the size distribution for externally mixed types of
                                                                   !< aerosols and mass of water 
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM7 !< Third and fourth moment of the size distribution for externally mixed types of
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM7 !< Third and fourth moment of the size distribution for externally mixed types of
                                                                   !< aerosols and mass of water 
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM8 !< Third and fourth moment of the size distribution for externally mixed types of
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEMOM8 !< Third and fourth moment of the size distribution for externally mixed types of
                                                                   !< aerosols and mass of water 
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) (int. mixture) for sub-grid sections
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width) (int. mixture) for sub-grid sections
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) (int. mixture) for sub-grid sections
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM0 !< Third and fourth moment of the size distribution for internally mixed types of aerosols
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM2 !< Third and fourth moment of the size distribution for internally mixed types of aerosols 
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM3 !< Third and fourth moment of the size distribution for internally mixed types of aerosols 
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM4 !< Third and fourth moment of the size distribution for internally mixed types of aerosols 
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM5 !< Third and fourth moment of the size distribution for internally mixed types of aerosols 
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM6 !< Third and fourth moment of the size distribution for internally mixed types of aerosols 
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM7 !< Third and fourth moment of the size distribution for internally mixed types of aerosols 
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM8 !< Third and fourth moment of the size distribution for internally mixed types of aerosols
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM0 !< Third and fourth moment of the size distribution for internally mixed types of aerosols
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM2 !< Third and fourth moment of the size distribution for internally mixed types of aerosols 
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM3 !< Third and fourth moment of the size distribution for internally mixed types of aerosols 
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM4 !< Third and fourth moment of the size distribution for internally mixed types of aerosols 
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM5 !< Third and fourth moment of the size distribution for internally mixed types of aerosols 
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM6 !< Third and fourth moment of the size distribution for internally mixed types of aerosols 
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM7 !< Third and fourth moment of the size distribution for internally mixed types of aerosols 
+      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIMOM8 !< Third and fourth moment of the size distribution for internally mixed types of aerosols
 !
 !     INTERNAL WORK VARIABLES
 ! 
