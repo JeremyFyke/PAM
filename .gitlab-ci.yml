@@ -22,7 +22,9 @@ compile:
       - SCM/preproc_pam
       - SCM/preproc
       - SCM/scm_pam
-
+  only:
+    - master
+    - testing
 
 ### prof1f08
 run_prof1f08:
@@ -40,6 +42,9 @@ run_prof1f08:
       - SCM/prof1f08_out.nc
   dependencies:
     - compile
+  only:
+    - master
+    - testing
 
 test_prof1f08:
   stage: test
@@ -50,6 +55,9 @@ test_prof1f08:
     - echo "prof1f08 verification complete"  
   dependencies:
     - run_prof1f08
+  only:
+    - master
+    - testing
 
 
 
@@ -69,6 +77,9 @@ run_high_wind_ocean:
       - SCM/high_wind_ocean_out.nc
   dependencies:
     - compile
+  only:
+    - master
+    - testing
 
 test_high_wind_ocean:
   stage: test
@@ -79,6 +90,9 @@ test_high_wind_ocean:
     - echo "high_wind_ocean verification complete"  
   dependencies:
     - run_high_wind_ocean
+  only:
+    - master
+    - testing
 
 
 
@@ -98,6 +112,9 @@ run_low_wind_ocean:
       - SCM/low_wind_ocean_out.nc
   dependencies:
     - compile
+  only:
+    - master
+    - testing
 
 test_low_wind_ocean:
   stage: test
@@ -108,6 +125,9 @@ test_low_wind_ocean:
     - echo "low_wind_ocean verification complete"  
   dependencies:
     - run_low_wind_ocean
+  only:
+    - master
+    - testing
 
 
 
@@ -127,6 +147,9 @@ run_cloudy_polluted_cont:
       - SCM/cloudy_polluted_cont_out.nc
   dependencies:
     - compile
+  only:
+    - master
+    - testing
 
 test_cloudy_polluted_cont:
   stage: test
@@ -137,6 +160,9 @@ test_cloudy_polluted_cont:
     - echo "cloudy_polluted_cont verification complete"  
   dependencies:
     - run_cloudy_polluted_cont
+  only:
+    - master
+    - testing
 
 
 
@@ -156,6 +182,9 @@ run_cloudy_clean_ocean:
       - SCM/cloudy_clean_ocean_out.nc
   dependencies:
     - compile
+  only:
+    - master
+    - testing
 
 test_cloudy_clean_ocean:
   stage: test
@@ -166,6 +195,9 @@ test_cloudy_clean_ocean:
     - echo "cloudy_clean_ocean verification complete"  
   dependencies:
     - run_cloudy_clean_ocean
+  only:
+    - master
+    - testing
 
 
 
@@ -185,6 +217,9 @@ run_clear_polluted_ocean:
       - SCM/clear_polluted_ocean_out.nc
   dependencies:
     - compile
+  only:
+    - master
+    - testing
 
 test_clear_polluted_ocean:
   stage: test
@@ -195,6 +230,9 @@ test_clear_polluted_ocean:
     - echo "clear_polluted_ocean verification complete"  
   dependencies:
     - run_clear_polluted_ocean
+  only:
+    - master
+    - testing
 
 
 
@@ -214,6 +252,9 @@ run_clear_polluted_desert:
       - SCM/clear_polluted_desert_out.nc
   dependencies:
     - compile
+  only:
+    - master
+    - testing
 
 test_clear_polluted_desert:
   stage: test
@@ -224,6 +265,9 @@ test_clear_polluted_desert:
     - echo "clear_polluted_desert verification complete"  
   dependencies:
     - run_clear_polluted_desert
+  only:
+    - master
+    - testing
 
 
 
@@ -243,6 +287,9 @@ run_clear_clean_desert:
       - SCM/clear_clean_desert_out.nc
   dependencies:
     - compile
+  only:
+    - master
+    - testing
 
 test_clear_clean_desert:
   stage: test
@@ -253,6 +300,9 @@ test_clear_clean_desert:
     - echo "clear_clean_desert verification complete"  
   dependencies:
     - run_clear_clean_desert
+  only:
+    - master
+    - testing
 
 
 
@@ -272,6 +322,9 @@ run_clear_clean_arctic:
       - SCM/clear_clean_arctic_out.nc
   dependencies:
     - compile
+  only:
+    - master
+    - testing
 
 test_clear_clean_arctic:
   stage: test
@@ -282,6 +335,9 @@ test_clear_clean_arctic:
     - echo "clear_clean_arctic verification complete"  
   dependencies:
     - run_clear_clean_arctic
+  only:
+    - master
+    - testing
 
 
   
@@ -301,6 +357,9 @@ run_clear_arctic:
       - SCM/clear_arctic_out.nc
   dependencies:
     - compile
+  only:
+    - master
+    - testing
 
 test_clear_arctic:
   stage: test
@@ -311,6 +370,9 @@ test_clear_arctic:
     - echo "clear_arctic verification complete"  
   dependencies:
     - run_clear_arctic
+  only:
+    - master
+    - testing
 
 
 ## Doxygen
