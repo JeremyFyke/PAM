@@ -965,7 +965,6 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * IN-CLOUD OXIDATION AND WET REMOVAL FOR AEROSOL.
 !
-!IF (.TRUE.) THEN  !change DT to DTSS if using this case
 IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (57, 'PAM-cldsp', 50)
@@ -1066,7 +1065,8 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * GRAVITATIONAL SETTLING.
 !
-IF (.TRUE.) THEN
+!IF (.TRUE.) THEN
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (58, 'PAM-grvstl', 50)
 #endif
@@ -1074,7 +1074,7 @@ IF (.TRUE.) THEN
                   PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PEDDN, &
                   PEWETRC,PIFRC,PINUM,PIMAS,PIN0,PIPHI0, &
                   PIPSI,PIPHIS0,PIDPHI0,PIDDN,PIWETRC, &
-                  TA,PHA,DPA,RHOA,GRAV,DTSS,ILGA,LEVA)
+                  TA,PHA,DPA,RHOA,GRAV,DT,ILGA,LEVA)
 #if defined(GM_PAM)
       call timing_stop (58)
 #endif
@@ -1086,7 +1086,7 @@ IF (.TRUE.) THEN
 #endif
       CALL DIAGFLX(VOAD,VBCD,VASD,VMDD,VSSD, &
                    PEDMDT,PIDMDT,PIDFDT,PEMAS,PIMAS,PIFRC, &
-                   VITRM,DTSS,ILGA,LEVA)
+                   VITRM,DT,ILGA,LEVA)
 #if defined(GM_PAM)
       call timing_stop (55)
 #endif
@@ -1094,13 +1094,13 @@ IF (.TRUE.) THEN
 !     * UPDATE AEROSOL NUMBER AND MASS.
 !
       IF ( ISAEXT > 0 ) THEN
-        PENUM=MAX(PENUM+DTSS*PEDNDT,0.)
-        PEMAS=MAX(PEMAS+DTSS*PEDMDT,0.)
+        PENUM=MAX(PENUM+DT*PEDNDT,0.)
+        PEMAS=MAX(PEMAS+DT*PEDMDT,0.)
       ENDIF
       IF ( ISAINT > 0 ) THEN
-        PINUM=MAX(PINUM+DTSS*PIDNDT,0.)
-        PIMAS=MAX(PIMAS+DTSS*PIDMDT,0.)
-        PIFRC=MAX(PIFRC+DTSS*PIDFDT,0.)
+        PINUM=MAX(PINUM+DT*PIDNDT,0.)
+        PIMAS=MAX(PIMAS+DT*PIDMDT,0.)
+        PIFRC=MAX(PIFRC+DT*PIDFDT,0.)
       ENDIF
 !
 !     * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
@@ -1127,13 +1127,14 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * DRY DEPOSITION.
 !
-IF (.TRUE.) THEN
+!IF (.TRUE.) THEN
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (59, 'PAM-drydep', 50)
 #endif
       IF ( ISAINT > 0 ) THEN
         CALL DRYDEP(ILGA,LEVA,ZSPDDD,FCANA,CDMLA,CDMNLA,FLNDDU,ICANA, &
-                    FCSA,FGSA,FCA,FGA,TA,PHA,DPA,DTSS,RHOA,GRAV, &
+                    FCSA,FGSA,FCA,FGA,TA,PHA,DPA,DT,RHOA,GRAV, &
                     PINUM,PIMAS,PIDDN,PISTICK,PIWETRC,PIDRYRC, &
                     PIPHI0,PIPHIS0,PIDPHI0,PIPSI,ISAINT, &
                     PIDNDT,PIDMDT,PIFLXN,PIFLXM,PIVDRN,PIVDRM)
@@ -1149,7 +1150,7 @@ IF (.TRUE.) THEN
       ENDIF
       IF ( ISAEXT > 0 ) THEN
         CALL DRYDEP(ILGA,LEVA,ZSPDDD,FCANA,CDMLA,CDMNLA,FLNDDU,ICANA, &
-                    FCSA,FGSA,FCA,FGA,TA,PHA,DPA,DTSS,RHOA,GRAV, &
+                    FCSA,FGSA,FCA,FGA,TA,PHA,DPA,DT,RHOA,GRAV, &
                     PENUM,PEMAS,PEDDN,PESTICK,PEWETRC,PEDRYRC, &
                     PEPHI0,PEPHIS0,PEDPHI0,PEPSI,ISAEXT, &
                     PEDNDT,PEDMDT,PEFLXN,PEFLXM,PEVDRN,PEVDRM)
@@ -1179,7 +1180,7 @@ IF (.TRUE.) THEN
 #endif
       CALL DIAGFLX(VOAT,VBCT,VAST,VMDT,VSST, &
                    PEDMDT,PIDMDT,PIDFDT,PEMAS,PIMAS,PIFRC, &
-                   VITRM,DTSS,ILGA,LEVA)
+                   VITRM,DT,ILGA,LEVA)
 #if defined(GM_PAM)
       call timing_stop (55)
 #endif
@@ -1192,13 +1193,13 @@ IF (.TRUE.) THEN
 !     * UPDATE AEROSOL NUMBER AND MASS.
 !
       IF ( ISAEXT > 0 ) THEN
-        PENUM=MAX(PENUM+DTSS*PEDNDT,0.)
-        PEMAS=MAX(PEMAS+DTSS*PEDMDT,0.)
+        PENUM=MAX(PENUM+DT*PEDNDT,0.)
+        PEMAS=MAX(PEMAS+DT*PEDMDT,0.)
       ENDIF
       IF ( ISAINT > 0 ) THEN
-        PINUM=MAX(PINUM+DTSS*PIDNDT,0.)
-        PIMAS=MAX(PIMAS+DTSS*PIDMDT,0.)
-        PIFRC=MAX(PIFRC+DTSS*PIDFDT,0.)
+        PINUM=MAX(PINUM+DT*PIDNDT,0.)
+        PIMAS=MAX(PIMAS+DT*PIDMDT,0.)
+        PIFRC=MAX(PIFRC+DT*PIDFDT,0.)
       ENDIF
 ENDIF
 !
