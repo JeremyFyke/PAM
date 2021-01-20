@@ -228,6 +228,19 @@
 !
       CALL TRC2NM (TRAC,PENUM,PEMAS,PINUM,PIMAS,PIFRC,ILGA,LEVA)
 !
+!
+!     SET AEROSOL SPECIES MASS FRACTION FOR EXTERNALLY MIXED AEROSOL TO 1
+!
+      IF ( ISAEXT > 0 ) THEN
+        PEFRC=0.
+        DO IS=1,ISAEXT
+          KX=SEXTF%ISAER(IS)%ITYP
+          PEFRC(:,:,IS,KX)=1.
+        ENDDO
+      ENDIF
+
+
+!
 !-----------------------------------------------------------------------
 !     UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
