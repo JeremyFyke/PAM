@@ -50,17 +50,21 @@
                          FA10ROW,FA2ROW ,FA1ROW ,USMKROW,DEFAROW, &
                          DEFCROW,SICN_CRT,SAVERAD,ISVDUST,LEVA,MYNODE,SSONLY,DTSS &
 #if defined(GM_PAM)
-                         ,busper, busvol, busper_size, busvol_size &
+                         ,busper, busvol, busper_size, busvol_size, metvar2d, metvar3d &
 #endif
                          )
 !
       USE SDPARM,  ONLY : ISAINT,JGS6,JGSP,JHPO,JSO2,KEXT,KINT,NTRACS,NTRACT,WH2SO4,WS
       USE COMPAR,  ONLY : IAVGPRD,ISAINTT,ISDIAG,ISDUST,IUPDATP,KEXTT,KINTT,KXTRA1,KXTRA2,NRMFLD
       USE DUPARM1, ONLY :CCCMABF,W0
+      USE SDPHYS, ONLY : GRAV
 #if defined(GM_PAM)
+      use chm_utils_mod,        only: ik
       use chm_species_info_mod, only: sm
       use chm_species_idx_mod
-      use chm_ptopo_grid_mod,   only: chm_ni
+      use chm_ptopo_grid_mod,   only: chm_ni, chm_nk
+      use chm_nml_mod,          only: nk_start_pm
+      use chm_metvar_mod,       only: SIZE_MV2D,SIZE_MV3D,MV3D_SIGM,MV2D_DXDY,MV2D_PPLUS
 #endif
 !
       IMPLICIT NONE
@@ -171,6 +175,8 @@
 #if defined(GM_PAM)
       integer(kind=4), intent(in)    :: busper_size, busvol_size
       real(kind=4)   , intent(inout) :: busper(busper_size), busvol(busvol_size)
+      real, dimension(chm_ni,         SIZE_MV2D), intent (in) :: metvar2d
+      real, dimension(chm_ni, chm_nk, SIZE_MV3D), intent (in) :: metvar3d
 #endif      
 !
 !     * INPUT/OUTPUT VARIABLES.
@@ -441,8 +447,14 @@
 !     * INTERNAL VARIABLES.
 !
       LOGICAL :: KAVGS
-      INTEGER :: N,NS,L,LO,MSGP1A,MSGP2A
+      INTEGER :: N,NS,L,LO,MSGP1A,MSGP2A,i,k
       REAL, ALLOCATABLE, DIMENSION(:,:) :: DSA
+
+      real, dimension(chm_nk+1)      :: sig_m
+      real, dimension(chm_nk)        :: conc 
+      integer(kind=4), parameter     :: pam_nk=40
+      real, dimension(pam_nk+1)      :: sig_m2
+      real, dimension(pam_nk)        :: conc2 
 !
 !-----------------------------------------------------------------------
 !     Size of PLA arrays. The size of the vertical domain is
@@ -450,7 +462,6 @@
 !     at the bottom of the domain).
 !
 !      LEVA=ILEV-1
-
       IF ( LEVA > ILEV ) CALL XIT('PAMDRIV',-1)
       ILGA=IL2-IL1+1
       ICANA=ICAN
@@ -708,6 +719,34 @@
 !-----------------------------------------------------------------------
 !     Copy aerosol tracer fields.
 !
+
+
+
+      do i = 1, chm_ni
+          do k = 1, chm_nk
+              conc(k)  = XROW(i, k, 5) 
+              sig_m(k) = metvar3d(i,k,MV3D_SIGM)
+          end do
+          sig_m(chm_nk+1) = 1.0
+          busvol(sm(dbg_2d(4)) % vol_offset + i - 1) = &
+            (sum( ( sig_m(2:chm_nk+1) - sig_m(1:chm_nk) ) * conc(1:chm_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+      end do
+
+      do i = 1, chm_ni
+        do k = 1, chm_nk
+          busvol(sm(dbg_3d(1)) % vol_offset + ik(i, k, chm_ni)) = XROW(i, k, 5)
+        end do
+      end do
+
+
+      print*,'jjjjjjjjjjjjjjjjjj'
+      print*, IL1,IL2,MSGP2A,ILEVP1
+      print*, ILGA,LEVA,NTRACS
+      print*, 'IAIND',IAIND,'IAIND'
+      print*,'jjjjjjjjjjjjjjjjjj'
+      print*, 'TRAC1', nk_start_pm, chm_nk
+      
+
       MSGP2A=ILEVP1-LEVA+1
       MSGP1A=ILEV  -LEVA+1
       DO NS=1,NTRACS
@@ -727,6 +766,28 @@
       TRRAT(1:ILGA,1:LEVA,JSO2)=SFRCROL(IL1:IL2,MSGP1A:ILEV,ISO2)
       TRRAT(1:ILGA,1:LEVA,JHPO)=SFRCROL(IL1:IL2,MSGP1A:ILEV,IHPO)
 !
+
+
+      do i = 1, chm_ni
+          do k = nk_start_pm, chm_nk
+              conc2(k)  = TRAC(i, k, 5) 
+              sig_m2(k) = metvar3d(i,k,MV3D_SIGM)
+          end do
+          sig_m2(pam_nk+1) = 1.0
+          busvol(sm(dbg_2d(3)) % vol_offset + i - 1) = &
+            (sum( ( sig_m2(2:pam_nk+1) - sig_m2(1:pam_nk) ) * conc2(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+      end do
+
+
+      do i = 1, chm_ni
+        do k = nk_start_pm, chm_nk
+          busvol(sm(dbg_3d(2)) % vol_offset + ik(i, k, chm_ni)) = TRAC(i, k, 5)
+        end do
+      end do
+
+
+
+
 !     Copy meteorological variables for PLA calculations.
 !
       ZFSA=ZFS  (IL1:IL2)
@@ -921,6 +982,7 @@
 !-----------------------------------------------------------------------
 !     Aerosol microphysical and chemical calculations.
 !
+      print*, 'CALLING PAM'
       CALL PAM(TRAC,TRRAT, &
                ZHA,ZFA,PHA,PFA,DPA,TA,RVA,QTNA,HMNA,RHA,RHTA,WCTA, &
                SPMREP,SZMLWC,SPFSNOW,SPFRAIN,SZCLF,SCLRFR,SCLRFS, &
@@ -953,13 +1015,29 @@
                DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT, &
                SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST,SSONLY,DTSS &
 #if defined (GM_PAM)
-               ,busvol, busvol_size &
+               ,busvol, busvol_size, metvar2d, metvar3d  &
 #endif
                )
+
+
+      print*, 'TRAC11'
+      do i = 1, chm_ni
+          do k = nk_start_pm, chm_nk
+              conc2(k)  = TRAC(i, k, 5) 
+              sig_m2(k) = metvar3d(i,k,MV3D_SIGM)
+          end do
+          sig_m2(pam_nk+1) = 1.0
+          busvol(sm(dbg_2d(8)) % vol_offset + i - 1) = &
+            (sum( ( sig_m2(2:pam_nk+1) - sig_m2(1:pam_nk) ) * conc2(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+      end do
+      print*, 'TRAC22'
+
 !
 !-----------------------------------------------------------------------
 !     Copy aerosol tracer fields.
 !
+
+IF (SSONLY == .FALSE.) THEN
       DO NS=1,NTRACS
         N=IAIND(NS)
         XROW   (IL1:IL2,MSGP2A:ILEVP1,N) = TRAC (1:ILGA,1:LEVA,NS)
@@ -968,7 +1046,6 @@
 !
 !     Copy gas tracer fields.
 !
-IF (SSONLY == .FALSE.) THEN
       XROW   (IL1:IL2,MSGP2A:ILEVP1,IGS6)=TRAC (1:ILGA,1:LEVA,JGS6)
       XROW   (IL1:IL2,MSGP2A:ILEVP1,IGSP)=TRAC (1:ILGA,1:LEVA,JGSP)
       XROW   (IL1:IL2,MSGP2A:ILEVP1,ISO2)=TRAC (1:ILGA,1:LEVA,JSO2)
@@ -1130,7 +1207,7 @@ IF (SSONLY == .FALSE.) THEN
         VBCEROW(IL1:IL2)=VBCEROW(IL1:IL2)+VBCE*SAVERAD
         VASEROW(IL1:IL2)=VASEROW(IL1:IL2)+VASE*SAVERAD
         VMDEROW(IL1:IL2)=VMDEROW(IL1:IL2)+VMDE*SAVERAD
-        VSSEROW(IL1:IL2)=VSSEROW(IL1:IL2)+VSSE*SAVERAD
+        VSSEROW(IL1:IL2)=VSSEROW(IL1:IL2)+VSSE!*SAVERAD
         VOAWROW(IL1:IL2)=VOAWROW(IL1:IL2)+VOAW*SAVERAD
         VBCWROW(IL1:IL2)=VBCWROW(IL1:IL2)+VBCW*SAVERAD
         VASWROW(IL1:IL2)=VASWROW(IL1:IL2)+VASW*SAVERAD
@@ -1253,10 +1330,37 @@ IF (SSONLY == .FALSE.) THEN
         ENDIF
       ENDIF
 ELSE
-   VSSEROW(IL1:IL2)=VSSEROW(IL1:IL2)+VSSE*SAVERAD
-   VSSDROW(IL1:IL2)=VSSDROW(IL1:IL2)+VSSD*SAVERAD
-!   VSSWROW(IL1:IL2)=VSSWROW(IL1:IL2)+VSSW*SAVERAD
+   VSSEROW(IL1:IL2)=VSSEROW(IL1:IL2)+VSSE!*SAVERAD
+
+   !VSSDROW(IL1:IL2)=VSSDROW(IL1:IL2)+VSSD!*SAVERAD
+   !VMDDROW(IL1:IL2)=VSSDROW(IL1:IL2)+VMDD!*SAVERAD
+   !VASDROW(IL1:IL2)=VSSDROW(IL1:IL2)+VASD!*SAVERAD
+   !VBCDROW(IL1:IL2)=VSSDROW(IL1:IL2)+VBCD!*SAVERAD
+   !VOADROW(IL1:IL2)=VSSDROW(IL1:IL2)+VOAD!*SAVERAD
+
+
+   XROW   (IL1:IL2,MSGP2A:ILEVP1,1) = TRAC (1:ILGA,1:LEVA,1)
+   XROW   (IL1:IL2,MSGP2A:ILEVP1,2) = TRAC (1:ILGA,1:LEVA,2)
+   XROW   (IL1:IL2,MSGP2A:ILEVP1,16) = TRAC (1:ILGA,1:LEVA,16)
+   XROW   (IL1:IL2,MSGP2A:ILEVP1,17) = TRAC (1:ILGA,1:LEVA,17)
+
+   TRRAT(1:ILGA,1:LEVA,1)=SFRCROL(IL1:IL2,MSGP1A:ILEV,1)
+   TRRAT(1:ILGA,1:LEVA,2)=SFRCROL(IL1:IL2,MSGP1A:ILEV,2)
+   TRRAT(1:ILGA,1:LEVA,16)=SFRCROL(IL1:IL2,MSGP1A:ILEV,16)
+   TRRAT(1:ILGA,1:LEVA,17)=SFRCROL(IL1:IL2,MSGP1A:ILEV,17)
+
 ENDIF
+      print*, 'GRAV-pamdrv3', GRAV
+      do i = 1, chm_ni
+          do k = 1, chm_nk
+              conc(k)  = XROW(i, k, 5) 
+              sig_m(k) = metvar3d(i,k,MV3D_SIGM)
+          end do
+          sig_m(chm_nk+1) = 1.0
+          busvol(sm(dbg_2d(5)) % vol_offset + i - 1) = &
+            (sum( ( sig_m(2:chm_nk+1) - sig_m(1:chm_nk) ) * conc(1:chm_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+      end do
+      print*, 'GRAV-pamdrv4', GRAV
 !
 !-----------------------------------------------------------------------
 !     * DEALLOCATE MEMORY FOR TRACER ARRAYS.
