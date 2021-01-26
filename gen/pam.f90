@@ -1108,9 +1108,8 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * GRAVITATIONAL SETTLING.
 !
-
-IF (SSONLY == .FALSE.) THEN
 !IF (.TRUE.) THEN
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (58, 'PAM-grvstl', 50)
 #endif
@@ -1182,8 +1181,8 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * DRY DEPOSITION.
 !
-IF (SSONLY == .FALSE.) THEN
 !IF (.TRUE.) THEN
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (59, 'PAM-drydep', 50)
 #endif
