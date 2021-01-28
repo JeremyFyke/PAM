@@ -34,9 +34,9 @@
                      VBCG,VASG,VMDG,VSSG,VASI,VAS1,VAS2,VAS3,HENR,O3FRC,&
                      H2O2FRC,VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST,   &
                      DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT,    &
-                     SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST           &
+                     SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST,SSONLY,DTSS &
 #if defined(GM_PAM)
-                     ,busvol, busvol_size &
+                     ,busvol, busvol_size, metvar2d, metvar3d &
 #endif
                      )
 !
@@ -50,15 +50,18 @@
       USE SCPARM, ONLY : CEPHI,CIPHI,ISESC,ISEXT,ISEXTB,ISINT,ISINTB
       USE SDPHYS, ONLY : GRAV,RGAS
 #if defined(GM_PAM)
+      use chm_utils_mod,        only: ik
       use chm_species_info_mod, only: sm
       use chm_species_idx_mod
-      use chm_ptopo_grid_mod,   only: chm_ni
+      use chm_ptopo_grid_mod,   only: chm_ni, chm_nk
+      use chm_metvar_mod,       only: MV3D_SIGM, MV2D_PPLUS, MV2D_DXDY,SIZE_MV2D,SIZE_MV3D
 #endif
 !
       IMPLICIT NONE
 !
 !     * LOCAL PARAMETERS.
 !
+      INTEGER         :: i, k
       REAL, PARAMETER :: SVREF=0.002
       REAL, PARAMETER :: SVMIN=0.00001
       REAL, PARAMETER :: DNREF=50.E+06
@@ -67,6 +70,8 @@
 !
 !     * PAM IN/OUTPUT VARIABLES AND PARAMETERS
 !
+      REAL,    INTENT(IN) :: DTSS
+      LOGICAL, INTENT(IN) :: SSONLY
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)      :: QNCBIO
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD) :: QSCBIO
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)      :: ONCBIO
@@ -199,8 +204,14 @@
       REAL, INTENT(IN), DIMENSION(ILGA) :: PFSA !< Pressure at surface (bottom of atmosphere) \f$[Pa]\f$
       INTEGER, INTENT(IN), DIMENSION(ILGA) :: PBLTS !< Vertical index of grid cell immediately below the planetary boundary layer
 #if defined (GM_PAM)
+      real, dimension(chm_ni,         SIZE_MV2D), intent (in) :: metvar2d
+      real, dimension(chm_ni, chm_nk, SIZE_MV3D), intent (in) :: metvar3d
       integer(kind=4), intent(in)    :: busvol_size
       real(kind=4)   , intent(inout) :: busvol  (busvol_size)
+
+      integer(kind=4), parameter     :: pam_nk=40
+      real, dimension(pam_nk+1)      :: sig_m
+      real, dimension(pam_nk)        :: conc
 #endif
 !
 !     * PAM OUTPUT VARIABLES.
@@ -702,7 +713,7 @@
       OERCIO=YNA
       OIDNIO=YNA
       OIRCIO=YNA
-      IF ( MOD(KNT,ICFRQ) == 0 ) THEN
+      IF ( MOD(KNT,ICFRQ) == 0 .AND. KNT > 1) THEN
 !
 !       * DROPLET GROWTH CALCULATIONS TO OBTAIN SUPERSATURATION.
 !

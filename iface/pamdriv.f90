@@ -48,19 +48,22 @@
                          VCCNROW,VCNEROW,DMACROW,DMCOROW,DNACROW, &
                          DNCOROW,DUWDROW,DUSTROW,DUTHROW,FALLROW, &
                          FA10ROW,FA2ROW ,FA1ROW ,USMKROW,DEFAROW, &
-                         DEFCROW,SICN_CRT,SAVERAD,ISVDUST,LEVA,MYNODE &
+                         DEFCROW,SICN_CRT,SAVERAD,ISVDUST,LEVA,MYNODE,SSONLY,DTSS &
 #if defined(GM_PAM)
-                         ,busper, busvol, busper_size, busvol_size &
+                         ,busper, busvol, busper_size, busvol_size, metvar2d, metvar3d &
 #endif
                          )
 !
       USE SDPARM,  ONLY : ISAINT,JGS6,JGSP,JHPO,JSO2,KEXT,KINT,NTRACS,NTRACT,WH2SO4,WS
       USE COMPAR,  ONLY : IAVGPRD,ISAINTT,ISDIAG,ISDUST,IUPDATP,KEXTT,KINTT,KXTRA1,KXTRA2,NRMFLD
-      USE DUPARM1, ONLY :CCCMABF,W0
+      USE DUPARM1, ONLY : CCCMABF,W0
+      USE SDPHYS, ONLY : GRAV
 #if defined(GM_PAM)
+      use chm_utils_mod,        only: ik
       use chm_species_info_mod, only: sm
       use chm_species_idx_mod
-      use chm_ptopo_grid_mod,   only: chm_ni
+      use chm_ptopo_grid_mod,   only: chm_ni, chm_nk
+      use chm_metvar_mod,       only: SIZE_MV2D,SIZE_MV3D,MV3D_SIGM,MV2D_DXDY,MV2D_PPLUS
 #endif
 !
       IMPLICIT NONE
@@ -68,6 +71,9 @@
 !-----------------------------------------------------------------------
 !     * INPUT VARIABLES.
 !
+      REAL, INTENT(IN) :: DTSS
+      LOGICAL, INTENT(IN) :: SSONLY
+
       INTEGER, INTENT(IN) :: IL1 !< START INDEX OF FIRST HORIZONTAL GRID CELL
       INTEGER, INTENT(IN) :: IL2 !< INDEX OF LAST HORIZONTAL GRID CELL
       INTEGER, INTENT(IN) :: KOUNT !< TIME STEP NUMBER
@@ -166,6 +172,8 @@
       REAL, INTENT(IN), DIMENSION(ILG) :: PFS !< PRESSURE AT SURFACE (BOTTOM OF ATMOSPHERE) (PA)
       INTEGER, INTENT(IN) :: MYNODE !< PROCESSOR ID
 #if defined(GM_PAM)
+      real, dimension(chm_ni,         SIZE_MV2D), intent (in) :: metvar2d
+      real, dimension(chm_ni, chm_nk, SIZE_MV3D), intent (in) :: metvar3d
       integer(kind=4), intent(in)    :: busper_size, busvol_size
       real(kind=4)   , intent(inout) :: busper(busper_size), busvol(busvol_size)
 #endif      
@@ -438,8 +446,14 @@
 !     * INTERNAL VARIABLES.
 !
       LOGICAL :: KAVGS
-      INTEGER :: N,NS,L,LO,MSGP1A,MSGP2A
+      INTEGER :: N,NS,L,LO,MSGP1A,MSGP2A,i,k
       REAL, ALLOCATABLE, DIMENSION(:,:) :: DSA
+
+      real, dimension(chm_nk+1)      :: sig_m
+      real, dimension(chm_nk)        :: conc
+      integer(kind=4), parameter     :: pam_nk=40
+      real, dimension(pam_nk+1)      :: sig_m2
+      real, dimension(pam_nk)        :: conc2
 !
 !-----------------------------------------------------------------------
 !     Size of PLA arrays. The size of the vertical domain is
@@ -722,6 +736,19 @@
       TRRAT(1:ILGA,1:LEVA,JGSP)=SFRCROL(IL1:IL2,MSGP1A:ILEV,IGSP)
       TRRAT(1:ILGA,1:LEVA,JSO2)=SFRCROL(IL1:IL2,MSGP1A:ILEV,ISO2)
       TRRAT(1:ILGA,1:LEVA,JHPO)=SFRCROL(IL1:IL2,MSGP1A:ILEV,IHPO)
+
+      do i = 1, chm_ni
+        do k = 1, chm_nk
+         busvol(sm(dbg_3d(1)) % vol_offset + ik(i, k, chm_ni)) = XROW(i, k, 5)
+        end do
+      end do
+
+      do i = 1, chm_ni
+        do k = 1, pam_nk
+          busvol(sm(dbg_3d(2)) % vol_offset + ik(i, k, chm_ni)) = TRAC(i, k, 5)
+        end do
+      end do
+
 !
 !     Copy meteorological variables for PLA calculations.
 !
@@ -947,9 +974,9 @@
                VBCG,VASG,VMDG,VSSG,VASI,VAS1,VAS2,VAS3,HENR,O3FRC, &
                H2O2FRC,VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST, &
                DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT, &
-               SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST &
+               SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST,SSONLY,DTSS &
 #if defined (GM_PAM)
-               ,busvol, busvol_size &
+               ,busvol, busvol_size, metvar2d, metvar3d &
 #endif
                )
 !
