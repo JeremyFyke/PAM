@@ -34,7 +34,7 @@
                      VBCG,VASG,VMDG,VSSG,VASI,VAS1,VAS2,VAS3,HENR,O3FRC,&
                      H2O2FRC,VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST,   &
                      DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT,    &
-                     SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST,SSONLY,DTSS &
+                     SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST,SSONLY,DTSS  &
 #if defined(GM_PAM)
                      ,busvol, busvol_size, metvar2d, metvar3d &
 #endif
@@ -61,7 +61,7 @@
 !
 !     * LOCAL PARAMETERS.
 !
-      INTEGER         :: i, k
+      INTEGER :: i, k
       REAL, PARAMETER :: SVREF=0.002
       REAL, PARAMETER :: SVMIN=0.00001
       REAL, PARAMETER :: DNREF=50.E+06
@@ -72,6 +72,7 @@
 !
       REAL,    INTENT(IN) :: DTSS
       LOGICAL, INTENT(IN) :: SSONLY
+
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)      :: QNCBIO
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD) :: QSCBIO
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)      :: ONCBIO
@@ -206,10 +207,10 @@
 #if defined (GM_PAM)
       real, dimension(chm_ni,         SIZE_MV2D), intent (in) :: metvar2d
       real, dimension(chm_ni, chm_nk, SIZE_MV3D), intent (in) :: metvar3d
+!
       integer(kind=4), intent(in)    :: busvol_size
       real(kind=4)   , intent(inout) :: busvol  (busvol_size)
-
-      integer(kind=4), parameter     :: pam_nk=40
+      integer(kind=4), parameter     :: pam_nk=40 
       real, dimension(pam_nk+1)      :: sig_m
       real, dimension(pam_nk)        :: conc
 #endif
@@ -484,6 +485,7 @@
         ALLOCATE(CIMOLW (ILGA,LEVA,ISINTB))
         ALLOCATE(CIEPSM (ILGA,LEVA,ISINTB))
       ENDIF
+
 !
 !-----------------------------------------------------------------------
 !     * AEROSOL SIZE INFORMATION.
@@ -517,6 +519,7 @@
 !-----------------------------------------------------------------------
 !     * AEROSOL SIZE INFORMATION FOR CCN-RELATED CALCULATIONS.
 !
+IF (SSONLY == .FALSE.) THEN
       DO IS=1,ISEXT
       DO L=1,LEVA
       DO IL=1,ILGA
@@ -611,6 +614,7 @@
         VRN2=0.
         VRM2=0.
       ENDIF
+ENDIF
 !
 !     * METEOROLOGICAL VARIABLES FOR PLA CALCULATIONS.
 !
@@ -624,11 +628,25 @@
 !     FOR INTERNALLY MIXED TYPES OF AEROSOL.
 !
       CALL TRC2NM (TRAC,PENUM,PEMAS,PINUM,PIMAS,PIFRC,ILGA,LEVA)
+!*******************
+      print*, 'GRAV-pam1', GRAV
+      do i = 1, chm_ni
+          do k = 1, pam_nk
+            conc(k)  = PEMAS(i, k, 5) 
+            sig_m(k) = metvar3d(i,k,MV3D_SIGM)
+          end do
+          sig_m(pam_nk+1) = 1.0
+          busvol(sm(dbg_2d(1)) % vol_offset + i - 1) = &
+                 (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+      end do
+      print*, 'GRAV-pam2', GRAV
+!*******************
 !
 !-----------------------------------------------------------------------
 !     * EXTRACT FRACTION OF CLOUDY-SKY/CLEAR-SKY FOR AEROSOL
 !     * CONCENTRATIONS.
 !
+IF (SSONLY == .FALSE.) THEN
       IF ( ISAEXT > 0 ) THEN
         PENFRC=TRRAT(:,:,INSEX:INFEX)
         PEMFRC=TRRAT(:,:,IMSEX:IMFEX)
@@ -657,6 +675,7 @@
       SOAP=OGAS+OGPR*DT
       SO2=TRAC(:,:,JSO2)
       H2O2=TRAC(:,:,JHPO)
+ENDIF
 !
 !-----------------------------------------------------------------------
 !     UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
@@ -695,6 +714,7 @@
 !-----------------------------------------------------------------------
 !     * AEROSOL MICROPHYSICAL PARAMETERS FOR CCN CALCULATIONS.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (53, 'PAM-scmicp', 50)
 #endif
@@ -704,10 +724,12 @@
 #if defined(GM_PAM)
       call timing_stop (53)
 #endif
+ENDIF
 !
 !-----------------------------------------------------------------------
 !     * DIAGNOSE CCN AND CDN CONCENTRATIONS.
 !
+IF (SSONLY == .FALSE.) THEN
       SVB   =YNA
       OEDNIO=YNA
       OERCIO=YNA
@@ -959,10 +981,23 @@
         call timing_stop (56)
 #endif
       ENDIF
+ENDIF
+!*******************
+!      do i = 1, chm_ni
+!          do k = 1, pam_nk
+!            conc(k)  = PEMAS(i, k, 5) 
+!            sig_m(k) = metvar3d(i,k,MV3D_SIGM)
+!          end do
+!          sig_m(pam_nk+1) = 1.0
+!          busvol(sm(dbg_2d(2)) % vol_offset + i - 1) = &
+!                 (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+!      end do
+!*******************
 !
 !-----------------------------------------------------------------------
 !     * IN-CLOUD OXIDATION AND WET REMOVAL FOR AEROSOL.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (57, 'PAM-cldsp', 50)
 #endif
@@ -1057,10 +1092,24 @@
 #if defined(GM_PAM)
       call timing_stop (51)
 #endif
+ENDIF
+!*******************
+!      do i = 1, chm_ni
+!          do k = 1, pam_nk
+!            conc(k)  = PEMAS(i, k, 5) 
+!            sig_m(k) = metvar3d(i,k,MV3D_SIGM)
+!          end do
+!          sig_m(pam_nk+1) = 1.0
+!          busvol(sm(dbg_2d(3)) % vol_offset + i - 1) = &
+!                 (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+!      end do
+!*******************
 !
 !-----------------------------------------------------------------------
 !     * GRAVITATIONAL SETTLING.
 !
+!IF (.TRUE.) THEN
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (58, 'PAM-grvstl', 50)
 #endif
@@ -1116,10 +1165,24 @@
 #if defined(GM_PAM)
       call timing_stop (51)
 #endif
+ENDIF
+!*******************
+!      do i = 1, chm_ni
+!          do k = 1, pam_nk
+!            conc(k)  = PEMAS(i, k, 5) 
+!            sig_m(k) = metvar3d(i,k,MV3D_SIGM)
+!          end do
+!          sig_m(pam_nk+1) = 1.0
+!          busvol(sm(dbg_2d(4)) % vol_offset + i - 1) = &
+!                 (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+!      end do
+!*******************
 !
 !-----------------------------------------------------------------------
 !     * DRY DEPOSITION.
 !
+!IF (.TRUE.) THEN
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (59, 'PAM-drydep', 50)
 #endif
@@ -1192,14 +1255,29 @@
         PIMAS=MAX(PIMAS+DT*PIDMDT,0.)
         PIFRC=MAX(PIFRC+DT*PIDFDT,0.)
       ENDIF
+ENDIF
+!*******************
+!      do i = 1, chm_ni
+!          do k = 1, pam_nk
+!            conc(k)  = PEMAS(i, k, 5) 
+!            sig_m(k) = metvar3d(i,k,MV3D_SIGM)
+!          end do
+!          sig_m(pam_nk+1) = 1.0
+!          busvol(sm(dbg_2d(5)) % vol_offset + i - 1) = &
+!                 (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+!      end do
+!*******************
 !
 !-----------------------------------------------------------------------
 !     * SEA SALT CONCENTRATIONS IN FIRST MODEL LAYER.
 !
+IF (.TRUE.) THEN
+      print*, 'CALLING SSGEN'
+      print*, DT,DTSS
       CALL SSGEN (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PEMAS, &
                   PENUM,PIMAS,PINUM,PEDPHI0,PEPHIS0,PIDPHI0, &
                   PIPHIS0,PIFRC,PIDDN,ZSPDSS,FOCNDU, &
-                  SICNDU,DT,SICN_CRT,ILGA,LEVA)
+                  SICNDU,DTSS,SICN_CRT,ILGA,LEVA)
 !
 !     * DIAGNOSE TOTAL EMISSIONS FOR SEA SALT. FOR EXTERNALLY MIXED AEROSOL.
 !
@@ -1221,7 +1299,7 @@
             VSSE(:)=VSSE(:)+VITRM(:,L)*(PIFRC(:,L,ISX,KINTSS) &
                   *PIDMDT(:,L,ISX)+PIMAS(:,L,ISX) &
                   *PIDFDT(:,L,ISX,KINTSS)+PIDMDT(:,L,ISX) &
-                  *PIDFDT(:,L,ISX,KINTSS)*DT)
+                  *PIDFDT(:,L,ISX,KINTSS)*DTSS)
           ENDDO
         ENDDO
       ENDIF
@@ -1229,18 +1307,20 @@
 !     * UPDATE AEROSOL NUMBER AND MASS.
 !
       IF ( ISAEXT > 0 ) THEN
-        PENUM=MAX(PENUM+DT*PEDNDT,0.)
-        PEMAS=MAX(PEMAS+DT*PEDMDT,0.)
+        PENUM=MAX(PENUM+DTSS*PEDNDT,0.)
+        PEMAS=MAX(PEMAS+DTSS*PEDMDT,0.)
       ENDIF
       IF ( ISAINT > 0 ) THEN
-        PINUM=MAX(PINUM+DT*PIDNDT,0.)
-        PIMAS=MAX(PIMAS+DT*PIDMDT,0.)
-        PIFRC=MAX(PIFRC+DT*PIDFDT,0.)
+        PINUM=MAX(PINUM+DTSS*PIDNDT,0.)
+        PIMAS=MAX(PIMAS+DTSS*PIDMDT,0.)
+        PIFRC=MAX(PIFRC+DTSS*PIDFDT,0.)
       ENDIF
+ENDIF
 !
 !-----------------------------------------------------------------------
 !     * PRIMARY EMISSIONS OF AEROSOL.
 !
+IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (42, 'PAM-priaem', 50)
 #endif
@@ -1296,10 +1376,23 @@
 #if defined(GM_PAM)
       call timing_stop (51)
 #endif
+ENDIF
+!*******************
+!      do i = 1, chm_ni
+!          do k = 1, pam_nk
+!            conc(k)  = PEMAS(i, k, 5) 
+!            sig_m(k) = metvar3d(i,k,MV3D_SIGM)
+!          end do
+!          sig_m(pam_nk+1) = 1.0
+!          busvol(sm(dbg_2d(6)) % vol_offset + i - 1) = &
+!                 (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+!      end do
+!*******************
 !
 !-----------------------------------------------------------------------
 !     * MINERAL DUST EMISSIONS.
 !
+IF (SSONLY == .FALSE.) THEN
       IF ( KEXTMD>0 .OR. KINTMD>0 ) THEN
         ALLOCATE (DESIZE(ILGA,ISDIAG))
         ALLOCATE (DEFLUX(ILGA,ISDIAG))
@@ -1377,6 +1470,8 @@
           PIMAS=MAX(PIMAS+DT*PIDMDT,0.)
           PIFRC=MAX(PIFRC+DT*PIDFDT,0.)
         ENDIF
+
+        
 !
 !       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
@@ -1398,13 +1493,28 @@
         call timing_stop (51)
 #endif
       ENDIF
+ENDIF
+
+!*******************
+!      do i = 1, chm_ni
+!          do k = 1, pam_nk
+!            conc(k)  = PEMAS(i, k, 5) 
+!            sig_m(k) = metvar3d(i,k,MV3D_SIGM)
+!          end do
+!          sig_m(pam_nk+1) = 1.0
+!          busvol(sm(dbg_2d(7)) % vol_offset + i - 1) = &
+!                 (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+!      end do
+!*******************
 !
 !-----------------------------------------------------------------------
 !     * CONVERT EXTERNALLY MIXED BLACK CARBON TO INTERNALLY MIXED
 !     * AEROSOL TO MIMICK AGING OF HYDROPHOBIC BLACK CARBON.
 !
+IF (SSONLY == .FALSE.) THEN
       IF ( (KEXTBC>0 .AND. KINTBC>0) .OR. (KEXTOC>0 .AND. KINTOC>0) &
                                                                  ) THEN
+
 #if defined(GM_PAM)
         call timing_start2 (44, 'PAM-agebc', 50)
 #endif
@@ -1446,10 +1556,23 @@
         call timing_start2 (51, 'PAM-nm2par', 50)
 #endif
       ENDIF
+ENDIF
+!*******************
+!      do i = 1, chm_ni
+!          do k = 1, pam_nk
+!            conc(k)  = PEMAS(i, k, 5) 
+!            sig_m(k) = metvar3d(i,k,MV3D_SIGM)
+!          end do
+!          sig_m(pam_nk+1) = 1.0
+!          busvol(sm(dbg_2d(8)) % vol_offset + i - 1) = &
+!                 (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+!      end do
+!*******************
 !
 !-----------------------------------------------------------------------
 !     * GAS-TO-PARTICLE TRANSFER FOR SULPHATE AEROSOL.
 !
+IF (SSONLY == .FALSE.) THEN
       IF ( KEXTSO4>0 .OR. KINTSO4>0 ) THEN
 !
 !       * SULPHURIC ACID MIXING RATIO AND PRODUCTION RATE.
@@ -1482,6 +1605,7 @@
         ENDIF
         IF ( KAVGS ) THEN
           SCF=1.
+
 #if defined(GM_PAM)
           call timing_start2 (49, 'PAM-avgtn', 50)
 #endif
@@ -1591,10 +1715,12 @@
         call timing_stop (51)
 #endif
       ENDIF
+ENDIF
 !
 !-----------------------------------------------------------------------
 !     * GAS-TO-PARTICLE TRANSFER FOR SECONDARY ORGANIC AEROSOL (SOA).
 !
+IF (SSONLY == .FALSE.) THEN
       IF ( KEXTOC>0 .OR. KINTOC>0 ) THEN
         OGPRT=0.
         IF ( MOD(KNT,ICFRQ) == 0 .OR. .NOT.KAVGO ) THEN
@@ -1681,6 +1807,7 @@
         call timing_stop (51)
 #endif
       ENDIF
+ENDIF
 !
 !-----------------------------------------------------------------------
 !     * GAS-TO-PARTICLE TRANSFER FOR SEA SALT. SULPHURIC ACID AND
@@ -1689,6 +1816,7 @@
 !     * SEA SALT AEROSOL. IMPACTS ON CHEMICAL COMPOSITION OF SEA SALT
 !     * ARE OMITTED.
 !
+IF (SSONLY == .FALSE.) THEN
       IF ( KEXTSS>0 ) THEN
         SGPR=0.
         OGPRT=0.
@@ -1722,10 +1850,12 @@
         H2SO4=H2SO4+DT*DGDT
         SOAP=SOAP+DT*DGDTX
       ENDIF
+ENDIF
 !
 !-----------------------------------------------------------------------
 !     * COAGULATION. ONLY INTERNALLY MIXED AEROSOL IS CONSIDERED.
 !
+IF (SSONLY == .FALSE.) THEN
       IF ( ISAINT > 0 ) THEN
         IF ( MOD(KNT,ICFRQ) == 0 .OR. .NOT.KAVG ) THEN
 #if defined(GM_PAM)
@@ -1776,6 +1906,7 @@
         call timing_stop (51)
 #endif
       ENDIF
+ENDIF
 !
 !-----------------------------------------------------------------------
 !     * COPY RESULTS INTO TRACER FIELDS.
@@ -1784,6 +1915,7 @@
       TRAC(:,:,JSO2)=SO2
       TRAC(:,:,JHPO)=H2O2
       TRAC(:,:,JGSP)=SOAP
+     
       IF ( ISAEXT > 0 ) THEN
         TRAC(:,:,INSEX:INFEX)=PENUM
         TRAC(:,:,IMSEX:IMFEX)=PEMAS
@@ -1824,6 +1956,20 @@
         TRRAT(:,:,JSO2)=SO2FRC
         TRRAT(:,:,JHPO)=HPFRC
       ENDIF
+
+!*******************
+      print*, 'GRAV-pam3', GRAV
+      do i = 1, chm_ni
+          do k = 1, pam_nk
+            conc(k)  = PEMAS(i, k, 5) 
+            sig_m(k) = metvar3d(i,k,MV3D_SIGM)
+          end do
+          sig_m(pam_nk+1) = 1.0
+          busvol(sm(dbg_2d(9)) % vol_offset + i - 1) = &
+                 (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+      end do
+      print*, 'GRAV-pam4', GRAV
+!*******************
 !
 !-----------------------------------------------------------------------
 !     * DEALLOCATION OF PLA ARRAYS.
