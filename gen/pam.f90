@@ -628,25 +628,31 @@ ENDIF
 !     FOR INTERNALLY MIXED TYPES OF AEROSOL.
 !
       CALL TRC2NM (TRAC,PENUM,PEMAS,PINUM,PIMAS,PIFRC,ILGA,LEVA)
+
+print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '222'
 !*******************
-      print*, 'GRAV-pam1', GRAV
       do i = 1, chm_ni
-          do k = 1, pam_nk
-            conc(k)  = PEMAS(i, k, 5) 
-            sig_m(k) = metvar3d(i,k,MV3D_SIGM)
-          end do
-          sig_m(pam_nk+1) = 1.0
-          busvol(sm(dbg_2d(1)) % vol_offset + i - 1) = &
-                 (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+        do k = 1, pam_nk
+          busvol(sm(dbg_3d(2)) % vol_offset + ik(i, k, chm_ni)) = PEMAS(i,k,5)
+        end do
       end do
-      print*, 'GRAV-pam2', GRAV
+
+      do i = 1, chm_ni
+        do k = 1, pam_nk
+          conc(k)  = PEMAS(i, k, 5) 
+          sig_m(k) = metvar3d(i,39+k,MV3D_SIGM)
+        end do
+        sig_m(pam_nk+1) = 1.0
+        busvol(sm(dbg_2d(2)) % vol_offset + i - 1) = &
+          (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+      end do
 !*******************
 !
 !-----------------------------------------------------------------------
 !     * EXTRACT FRACTION OF CLOUDY-SKY/CLEAR-SKY FOR AEROSOL
 !     * CONCENTRATIONS.
 !
-IF (SSONLY == .FALSE.) THEN
+!IF (SSONLY == .FALSE.) THEN
       IF ( ISAEXT > 0 ) THEN
         PENFRC=TRRAT(:,:,INSEX:INFEX)
         PEMFRC=TRRAT(:,:,IMSEX:IMFEX)
@@ -675,7 +681,7 @@ IF (SSONLY == .FALSE.) THEN
       SOAP=OGAS+OGPR*DT
       SO2=TRAC(:,:,JSO2)
       H2O2=TRAC(:,:,JHPO)
-ENDIF
+!ENDIF
 !
 !-----------------------------------------------------------------------
 !     UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
@@ -982,17 +988,6 @@ IF (SSONLY == .FALSE.) THEN
 #endif
       ENDIF
 ENDIF
-!*******************
-!      do i = 1, chm_ni
-!          do k = 1, pam_nk
-!            conc(k)  = PEMAS(i, k, 5) 
-!            sig_m(k) = metvar3d(i,k,MV3D_SIGM)
-!          end do
-!          sig_m(pam_nk+1) = 1.0
-!          busvol(sm(dbg_2d(2)) % vol_offset + i - 1) = &
-!                 (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
-!      end do
-!*******************
 !
 !-----------------------------------------------------------------------
 !     * IN-CLOUD OXIDATION AND WET REMOVAL FOR AEROSOL.
@@ -1093,16 +1088,23 @@ IF (SSONLY == .FALSE.) THEN
       call timing_stop (51)
 #endif
 ENDIF
+print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '333'
 !*******************
-!      do i = 1, chm_ni
-!          do k = 1, pam_nk
-!            conc(k)  = PEMAS(i, k, 5) 
-!            sig_m(k) = metvar3d(i,k,MV3D_SIGM)
-!          end do
-!          sig_m(pam_nk+1) = 1.0
-!          busvol(sm(dbg_2d(3)) % vol_offset + i - 1) = &
-!                 (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
-!      end do
+      do i = 1, chm_ni
+        do k = 1, pam_nk
+          busvol(sm(dbg_3d(3)) % vol_offset + ik(i, k, chm_ni)) = PEMAS(i,k,5)
+        end do
+      end do
+
+      do i = 1, chm_ni
+        do k = 1, pam_nk
+          conc(k)  = PEMAS(i, k, 5) 
+          sig_m(k) = metvar3d(i,39+k,MV3D_SIGM)
+        end do
+        sig_m(pam_nk+1) = 1.0
+        busvol(sm(dbg_2d(3)) % vol_offset + i - 1) = &
+          (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+      end do
 !*******************
 !
 !-----------------------------------------------------------------------
@@ -1166,16 +1168,23 @@ IF (SSONLY == .FALSE.) THEN
       call timing_stop (51)
 #endif
 ENDIF
+print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '444'
 !*******************
-!      do i = 1, chm_ni
-!          do k = 1, pam_nk
-!            conc(k)  = PEMAS(i, k, 5) 
-!            sig_m(k) = metvar3d(i,k,MV3D_SIGM)
-!          end do
-!          sig_m(pam_nk+1) = 1.0
-!          busvol(sm(dbg_2d(4)) % vol_offset + i - 1) = &
-!                 (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
-!      end do
+      do i = 1, chm_ni
+        do k = 1, pam_nk
+          busvol(sm(dbg_3d(4)) % vol_offset + ik(i, k, chm_ni)) = PEMAS(i,k,5)
+        end do
+      end do
+
+      do i = 1, chm_ni
+        do k = 1, pam_nk
+          conc(k)  = PEMAS(i, k, 5) 
+          sig_m(k) = metvar3d(i,39+k,MV3D_SIGM)
+        end do
+        sig_m(pam_nk+1) = 1.0
+        busvol(sm(dbg_2d(4)) % vol_offset + i - 1) = &
+          (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+      end do
 !*******************
 !
 !-----------------------------------------------------------------------
@@ -1255,17 +1264,26 @@ IF (SSONLY == .FALSE.) THEN
         PIMAS=MAX(PIMAS+DT*PIDMDT,0.)
         PIFRC=MAX(PIFRC+DT*PIDFDT,0.)
       ENDIF
+      print*, 'CALLING ALL'
+      print*, DT,DTSS, SSONLY
 ENDIF
+print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '555'
 !*******************
-!      do i = 1, chm_ni
-!          do k = 1, pam_nk
-!            conc(k)  = PEMAS(i, k, 5) 
-!            sig_m(k) = metvar3d(i,k,MV3D_SIGM)
-!          end do
-!          sig_m(pam_nk+1) = 1.0
-!          busvol(sm(dbg_2d(5)) % vol_offset + i - 1) = &
-!                 (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
-!      end do
+      do i = 1, chm_ni
+        do k = 1, pam_nk
+          busvol(sm(dbg_3d(5)) % vol_offset + ik(i, k, chm_ni)) = PEMAS(i,k,5)
+        end do
+      end do
+
+      do i = 1, chm_ni
+        do k = 1, pam_nk
+          conc(k)  = PEMAS(i, k, 5) 
+          sig_m(k) = metvar3d(i,39+k,MV3D_SIGM)
+        end do
+        sig_m(pam_nk+1) = 1.0
+        busvol(sm(dbg_2d(5)) % vol_offset + i - 1) = &
+          (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+      end do
 !*******************
 !
 !-----------------------------------------------------------------------
@@ -1273,7 +1291,7 @@ ENDIF
 !
 IF (.TRUE.) THEN
       print*, 'CALLING SSGEN'
-      print*, DT,DTSS
+      print*, DT,DTSS, SSONLY
       CALL SSGEN (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PEMAS, &
                   PENUM,PIMAS,PINUM,PEDPHI0,PEPHIS0,PIDPHI0, &
                   PIPHIS0,PIFRC,PIDDN,ZSPDSS,FOCNDU, &
@@ -1377,16 +1395,23 @@ IF (SSONLY == .FALSE.) THEN
       call timing_stop (51)
 #endif
 ENDIF
+print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '666'
 !*******************
-!      do i = 1, chm_ni
-!          do k = 1, pam_nk
-!            conc(k)  = PEMAS(i, k, 5) 
-!            sig_m(k) = metvar3d(i,k,MV3D_SIGM)
-!          end do
-!          sig_m(pam_nk+1) = 1.0
-!          busvol(sm(dbg_2d(6)) % vol_offset + i - 1) = &
-!                 (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
-!      end do
+      do i = 1, chm_ni
+        do k = 1, pam_nk
+          busvol(sm(dbg_3d(6)) % vol_offset + ik(i, k, chm_ni)) = PEMAS(i,k,5)
+        end do
+      end do
+
+      do i = 1, chm_ni
+        do k = 1, pam_nk
+          conc(k)  = PEMAS(i, k, 5) 
+          sig_m(k) = metvar3d(i,39+k,MV3D_SIGM)
+        end do
+        sig_m(pam_nk+1) = 1.0
+        busvol(sm(dbg_2d(6)) % vol_offset + i - 1) = &
+          (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+      end do
 !*******************
 !
 !-----------------------------------------------------------------------
@@ -1494,18 +1519,6 @@ IF (SSONLY == .FALSE.) THEN
 #endif
       ENDIF
 ENDIF
-
-!*******************
-!      do i = 1, chm_ni
-!          do k = 1, pam_nk
-!            conc(k)  = PEMAS(i, k, 5) 
-!            sig_m(k) = metvar3d(i,k,MV3D_SIGM)
-!          end do
-!          sig_m(pam_nk+1) = 1.0
-!          busvol(sm(dbg_2d(7)) % vol_offset + i - 1) = &
-!                 (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
-!      end do
-!*******************
 !
 !-----------------------------------------------------------------------
 !     * CONVERT EXTERNALLY MIXED BLACK CARBON TO INTERNALLY MIXED
@@ -1557,16 +1570,23 @@ IF (SSONLY == .FALSE.) THEN
 #endif
       ENDIF
 ENDIF
+print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '777'
 !*******************
-!      do i = 1, chm_ni
-!          do k = 1, pam_nk
-!            conc(k)  = PEMAS(i, k, 5) 
-!            sig_m(k) = metvar3d(i,k,MV3D_SIGM)
-!          end do
-!          sig_m(pam_nk+1) = 1.0
-!          busvol(sm(dbg_2d(8)) % vol_offset + i - 1) = &
-!                 (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
-!      end do
+      do i = 1, chm_ni
+        do k = 1, pam_nk
+          busvol(sm(dbg_3d(7)) % vol_offset + ik(i, k, chm_ni)) = PEMAS(i,k,5)
+        end do
+      end do
+
+      do i = 1, chm_ni
+        do k = 1, pam_nk
+          conc(k)  = PEMAS(i, k, 5) 
+          sig_m(k) = metvar3d(i,39+k,MV3D_SIGM)
+        end do
+        sig_m(pam_nk+1) = 1.0
+        busvol(sm(dbg_2d(7)) % vol_offset + i - 1) = &
+          (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+      end do
 !*******************
 !
 !-----------------------------------------------------------------------
@@ -1956,19 +1976,23 @@ ENDIF
         TRRAT(:,:,JSO2)=SO2FRC
         TRRAT(:,:,JHPO)=HPFRC
       ENDIF
-
+print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '888'
 !*******************
-      print*, 'GRAV-pam3', GRAV
       do i = 1, chm_ni
-          do k = 1, pam_nk
-            conc(k)  = PEMAS(i, k, 5) 
-            sig_m(k) = metvar3d(i,k,MV3D_SIGM)
-          end do
-          sig_m(pam_nk+1) = 1.0
-          busvol(sm(dbg_2d(9)) % vol_offset + i - 1) = &
-                 (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+        do k = 1, pam_nk
+          busvol(sm(dbg_3d(8)) % vol_offset + ik(i, k, chm_ni)) = PEMAS(i,k,5)
+        end do
       end do
-      print*, 'GRAV-pam4', GRAV
+
+      do i = 1, chm_ni
+        do k = 1, pam_nk
+          conc(k)  = PEMAS(i, k, 5) 
+          sig_m(k) = metvar3d(i,39+k,MV3D_SIGM)
+        end do
+        sig_m(pam_nk+1) = 1.0
+        busvol(sm(dbg_2d(8)) % vol_offset + i - 1) = &
+          (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+      end do
 !*******************
 !
 !-----------------------------------------------------------------------

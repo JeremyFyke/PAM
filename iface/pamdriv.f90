@@ -737,17 +737,37 @@
       TRRAT(1:ILGA,1:LEVA,JSO2)=SFRCROL(IL1:IL2,MSGP1A:ILEV,ISO2)
       TRRAT(1:ILGA,1:LEVA,JHPO)=SFRCROL(IL1:IL2,MSGP1A:ILEV,IHPO)
 
-      do i = 1, chm_ni
-        do k = 1, chm_nk
-         busvol(sm(dbg_3d(1)) % vol_offset + ik(i, k, chm_ni)) = XROW(i, k, 5)
-        end do
-      end do
+!      do i = 1, chm_ni
+!        do k = 1, chm_nk
+!         busvol(sm(dbg_3d(1)) % vol_offset + ik(i, k, chm_ni)) = XROW(i, k, 5)
+!        end do
+!      end do
 
-      do i = 1, chm_ni
-        do k = 1, pam_nk
-          busvol(sm(dbg_3d(2)) % vol_offset + ik(i, k, chm_ni)) = TRAC(i, k, 5)
-        end do
-      end do
+!      do i = 1, chm_ni
+!        do k = 1, pam_nk
+!          busvol(sm(dbg_3d(2)) % vol_offset + ik(i, k, chm_ni)) = TRAC(i, k, 5)
+!        end do
+!      end do
+
+!      do i = 1, chm_ni
+!        do k = pam_nk, chm_nk
+!          conc2(k-39)  = XROW(i, k, 5)
+!          sig_m2(k-39) = metvar3d(i,k,MV3D_SIGM)
+!        end do
+!        sig_m2(pam_nk+1) = 1.0
+!        busvol(sm(dbg_2d(1)) % vol_offset + i - 1) = &
+!        (sum( ( sig_m2(2:pam_nk+1) - sig_m2(1:pam_nk) ) * conc2(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+!      end do
+
+!      do i = 1, chm_ni
+!        do k = 1, pam_nk
+!          conc2(k)  = TRAC(i, k, 5)
+!          sig_m2(k) = metvar3d(i,39+k,MV3D_SIGM)
+!        end do
+!        sig_m(pam_nk+1) = 1.0
+!        busvol(sm(dbg_2d(2)) % vol_offset + i - 1) = &
+!          (sum( ( sig_m2(2:pam_nk+1) - sig_m2(1:pam_nk) ) * conc2(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
+!      end do
 
 !
 !     Copy meteorological variables for PLA calculations.
@@ -1000,6 +1020,19 @@ IF (SSONLY == .FALSE.) THEN
       SFRCROL(IL1:IL2,MSGP1A:ILEV  ,IGSP)=TRRAT(1:ILGA,1:LEVA,JGSP)
       SFRCROL(IL1:IL2,MSGP1A:ILEV  ,ISO2)=TRRAT(1:ILGA,1:LEVA,JSO2)
       SFRCROL(IL1:IL2,MSGP1A:ILEV  ,IHPO)=TRRAT(1:ILGA,1:LEVA,JHPO)
+ELSE
+
+      XROW   (IL1:IL2,MSGP2A:ILEVP1,1)  = TRAC (1:ILGA,1:LEVA,1)
+      XROW   (IL1:IL2,MSGP2A:ILEVP1,2)  = TRAC (1:ILGA,1:LEVA,2)
+      XROW   (IL1:IL2,MSGP2A:ILEVP1,16) = TRAC (1:ILGA,1:LEVA,16)
+      XROW   (IL1:IL2,MSGP2A:ILEVP1,17) = TRAC (1:ILGA,1:LEVA,17)
+
+      SFRCROL(IL1:IL2,MSGP1A:ILEV,1)    = TRRAT(1:ILGA,1:LEVA,1)
+      SFRCROL(IL1:IL2,MSGP1A:ILEV,2)    = TRRAT(1:ILGA,1:LEVA,2)
+      SFRCROL(IL1:IL2,MSGP1A:ILEV,16)   = TRRAT(1:ILGA,1:LEVA,16)
+      SFRCROL(IL1:IL2,MSGP1A:ILEV,17)   = TRRAT(1:ILGA,1:LEVA,17)
+
+ENDIF
 !
 !     Make sure concentrations are sufficiently large for further
 !     calculations (hybrid variable).
@@ -1013,6 +1046,8 @@ IF (SSONLY == .FALSE.) THEN
       XROW(IL1:IL2,MSGP2A:ILEVP1,IGSP)=MAX(XROW(IL1:IL2,MSGP2A:ILEVP1,IGSP),TMIN(IGSP))
       XROW(IL1:IL2,MSGP2A:ILEVP1,ISO2)=MAX(XROW(IL1:IL2,MSGP2A:ILEVP1,ISO2),TMIN(ISO2))
       XROW(IL1:IL2,MSGP2A:ILEVP1,IHPO)=MAX(XROW(IL1:IL2,MSGP2A:ILEVP1,IHPO),TMIN(IHPO))
+
+IF (SSONLY == .FALSE.) THEN
 !
 !     PAM internal input/output fields that are required
 !     for averaging and distributing tendencies from subroutines
@@ -1277,18 +1312,8 @@ IF (SSONLY == .FALSE.) THEN
       ENDIF
 ELSE
 
-  VSSEROW(IL1:IL2)=VSSEROW(IL1:IL2)+VSSE
+      VSSEROW(IL1:IL2)=VSSEROW(IL1:IL2)+VSSE
   
-  XROW   (IL1:IL2,MSGP2A:ILEVP1,1)  = TRAC (1:ILGA,1:LEVA,1)
-  XROW   (IL1:IL2,MSGP2A:ILEVP1,2)  = TRAC (1:ILGA,1:LEVA,2)
-  XROW   (IL1:IL2,MSGP2A:ILEVP1,16) = TRAC (1:ILGA,1:LEVA,16)
-  XROW   (IL1:IL2,MSGP2A:ILEVP1,17) = TRAC (1:ILGA,1:LEVA,17)
-
-  SFRCROL(IL1:IL2,MSGP1A:ILEV,1)    = TRRAT(1:ILGA,1:LEVA,1)
-  SFRCROL(IL1:IL2,MSGP1A:ILEV,2)    = TRRAT(1:ILGA,1:LEVA,2)
-  SFRCROL(IL1:IL2,MSGP1A:ILEV,16)   = TRRAT(1:ILGA,1:LEVA,16)
-  SFRCROL(IL1:IL2,MSGP1A:ILEV,17)   = TRRAT(1:ILGA,1:LEVA,17)
-
 ENDIF 
 !
 !-----------------------------------------------------------------------
