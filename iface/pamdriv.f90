@@ -449,11 +449,13 @@
       INTEGER :: N,NS,L,LO,MSGP1A,MSGP2A,i,k
       REAL, ALLOCATABLE, DIMENSION(:,:) :: DSA
 
+#if defined (GM_PAM)
       real, dimension(chm_nk+1)      :: sig_m
       real, dimension(chm_nk)        :: conc
       integer(kind=4), parameter     :: pam_nk=40
       real, dimension(pam_nk+1)      :: sig_m2
       real, dimension(pam_nk)        :: conc2
+#endif
 !
 !-----------------------------------------------------------------------
 !     Size of PLA arrays. The size of the vertical domain is

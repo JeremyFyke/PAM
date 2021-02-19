@@ -630,6 +630,7 @@ ENDIF
       CALL TRC2NM (TRAC,PENUM,PEMAS,PINUM,PIMAS,PIFRC,ILGA,LEVA)
 
 print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '222'
+#if defined (GM_PAM)
 !*******************
       do i = 1, chm_ni
         do k = 1, pam_nk
@@ -647,6 +648,7 @@ print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '222'
           (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
       end do
 !*******************
+#endif
 !
 !-----------------------------------------------------------------------
 !     * EXTRACT FRACTION OF CLOUDY-SKY/CLEAR-SKY FOR AEROSOL
@@ -1089,6 +1091,7 @@ IF (SSONLY == .FALSE.) THEN
 #endif
 ENDIF
 print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '333'
+#if defined (GM_PAM)
 !*******************
       do i = 1, chm_ni
         do k = 1, pam_nk
@@ -1106,6 +1109,7 @@ print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '333'
           (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
       end do
 !*******************
+#endif
 !
 !-----------------------------------------------------------------------
 !     * GRAVITATIONAL SETTLING.
@@ -1169,6 +1173,7 @@ IF (SSONLY == .FALSE.) THEN
 #endif
 ENDIF
 print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '444'
+#if defined (GM_PAM)
 !*******************
       do i = 1, chm_ni
         do k = 1, pam_nk
@@ -1186,6 +1191,7 @@ print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '444'
           (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
       end do
 !*******************
+#endif
 !
 !-----------------------------------------------------------------------
 !     * DRY DEPOSITION.
@@ -1268,6 +1274,7 @@ IF (SSONLY == .FALSE.) THEN
       print*, DT,DTSS, SSONLY
 ENDIF
 print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '555'
+#if defined (GM_PAM)
 !*******************
       do i = 1, chm_ni
         do k = 1, pam_nk
@@ -1285,6 +1292,7 @@ print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '555'
           (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
       end do
 !*******************
+#endif
 !
 !-----------------------------------------------------------------------
 !     * SEA SALT CONCENTRATIONS IN FIRST MODEL LAYER.
@@ -1396,6 +1404,7 @@ IF (SSONLY == .FALSE.) THEN
 #endif
 ENDIF
 print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '666'
+#if defined (GM_PAM)
 !*******************
       do i = 1, chm_ni
         do k = 1, pam_nk
@@ -1413,6 +1422,7 @@ print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '666'
           (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
       end do
 !*******************
+#endif
 !
 !-----------------------------------------------------------------------
 !     * MINERAL DUST EMISSIONS.
@@ -1571,6 +1581,7 @@ IF (SSONLY == .FALSE.) THEN
       ENDIF
 ENDIF
 print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '777'
+#if defined (GM_PAM)
 !*******************
       do i = 1, chm_ni
         do k = 1, pam_nk
@@ -1588,6 +1599,7 @@ print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '777'
           (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
       end do
 !*******************
+#endif
 !
 !-----------------------------------------------------------------------
 !     * GAS-TO-PARTICLE TRANSFER FOR SULPHATE AEROSOL.
@@ -1977,6 +1989,7 @@ ENDIF
         TRRAT(:,:,JHPO)=HPFRC
       ENDIF
 print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '888'
+#if defined (GM_PAM)
 !*******************
       do i = 1, chm_ni
         do k = 1, pam_nk
@@ -1994,6 +2007,7 @@ print*, sum(PEMAS(:,:,5)),KNT, SSONLY, '888'
           (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
       end do
 !*******************
+#endif
 !
 !-----------------------------------------------------------------------
 !     * DEALLOCATION OF PLA ARRAYS.
