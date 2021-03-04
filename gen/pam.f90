@@ -630,6 +630,7 @@ ENDIF
 !
       CALL TRC2NM (TRAC,PENUM,PEMAS,PINUM,PIMAS,PIFRC,ILGA,LEVA)
 
+#if defined (GM_PAM)
 !*******************
       do i = 1, chm_ni
         do k = 1, pam_nk
@@ -641,6 +642,7 @@ ENDIF
           (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc1(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
       end do
 !*******************
+#endif
 !
 !-----------------------------------------------------------------------
 !     * EXTRACT FRACTION OF CLOUDY-SKY/CLEAR-SKY FOR AEROSOL
@@ -1083,6 +1085,7 @@ IF (SSONLY == .FALSE.) THEN
       call timing_stop (51)
 #endif
 ENDIF
+#if defined (GM_PAM)
 !*******************
       do i = 1, chm_ni
         do k = 1, pam_nk
@@ -1094,6 +1097,7 @@ ENDIF
           (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc1(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
       end do
 !*******************
+#endif
 !
 !-----------------------------------------------------------------------
 !     * GRAVITATIONAL SETTLING.
@@ -1155,6 +1159,7 @@ IF (SSONLY == .FALSE.) THEN
       call timing_stop (51)
 #endif
 ENDIF
+#if defined (GM_PAM)
 !*******************
       do i = 1, chm_ni
         do k = 1, pam_nk
@@ -1166,6 +1171,7 @@ ENDIF
           (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc1(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
       end do
 !*******************
+#endif
 !
 !-----------------------------------------------------------------------
 !     * DRY DEPOSITION.
@@ -1230,7 +1236,6 @@ ELSE
       PEVDRN=0 
       PEVDRM=0
 ENDIF
-
 
 #if defined(GM_PAM)
       IF ( ISAINT > 0 ) THEN
@@ -1314,6 +1319,7 @@ ENDIF
           (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc1(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
       end do
 !*******************
+#endif
 !
 !-----------------------------------------------------------------------
 !     * SEA SALT CONCENTRATIONS IN FIRST MODEL LAYER.
@@ -1426,6 +1432,7 @@ IF (SSONLY == .FALSE.) THEN
       call timing_stop (51)
 #endif
 ENDIF
+#if defined (GM_PAM)
 !*******************
       do i = 1, chm_ni
         do k = 1, pam_nk
@@ -1437,6 +1444,7 @@ ENDIF
           (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc1(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
       end do
 !*******************
+#endif
 !
 !-----------------------------------------------------------------------
 !     * MINERAL DUST EMISSIONS.
@@ -1594,6 +1602,7 @@ IF (SSONLY == .FALSE.) THEN
 #endif
       ENDIF
 ENDIF
+#if defined (GM_PAM)
 !*******************
       do i = 1, chm_ni
         do k = 1, pam_nk
@@ -1605,6 +1614,7 @@ ENDIF
           (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc1(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
       end do
 !*******************
+#endif
 !
 !-----------------------------------------------------------------------
 !     * GAS-TO-PARTICLE TRANSFER FOR SULPHATE AEROSOL.
@@ -1993,6 +2003,7 @@ ENDIF
         TRRAT(:,:,JSO2)=SO2FRC
         TRRAT(:,:,JHPO)=HPFRC
       ENDIF
+#if defined (GM_PAM)
 !*******************
       do i = 1, chm_ni
         do k = 1, pam_nk
@@ -2004,6 +2015,7 @@ ENDIF
           (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc1(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
       end do
 !*******************
+#endif
 !
 !-----------------------------------------------------------------------
 !     * DEALLOCATION OF PLA ARRAYS.
