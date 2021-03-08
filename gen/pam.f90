@@ -34,7 +34,7 @@
                      VBCG,VASG,VMDG,VSSG,VASI,VAS1,VAS2,VAS3,HENR,O3FRC,&
                      H2O2FRC,VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST,   &
                      DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT,    &
-                     SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST,SSONLY,DTSS  &
+                     SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST,SSONLY,DTSS,DBUG  &
 #if defined(GM_PAM)
                      ,busvol, busvol_size, metvar2d, metvar3d &
 #endif
@@ -72,6 +72,7 @@
 !
       REAL,    INTENT(IN) :: DTSS
       LOGICAL, INTENT(IN) :: SSONLY
+      REAL,    INTENT(INOUT), DIMENSION(LEVA,8) :: DBUG
 
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)      :: QNCBIO
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD) :: QSCBIO
@@ -376,6 +377,7 @@
 !     * FOR EXTRA OUTPUT.
 !
       REAL, DIMENSION(ILGA)               :: VOAT,VBCT,VAST,VMDT,VSST
+      REAL, DIMENSION(ILGA)               :: VOAH,VBCH,VASH,VMDH,VSSH
 !
 !     LOCAL WORK VARIABLES
 !
@@ -1100,7 +1102,7 @@ ENDIF
 #endif
 !
 !-----------------------------------------------------------------------
-!     * GRAVITATIONAL SETTLING.
+!     * GRAVITATIONAL SETTLING - EXCLUDING SS
 !
 IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
@@ -1127,18 +1129,66 @@ IF (SSONLY == .FALSE.) THEN
       call timing_stop (55)
 #endif
 !
-!     * UPDATE AEROSOL NUMBER AND MASS.
+!    * ASSIGN GRAVITATIONAL SETTLING FLUXES TO TEMPORARY VARIABLES (EXCLUDING SS) 
+!
+      VOAH=VOAD
+      VBCH=VBCD
+      VASH=VASD
+      VMDH=VMDD
+!
+!     * UPDATE NON-SS AEROSOL NUMBER AND MASS
 !
       IF ( ISAEXT > 0 ) THEN
-        PENUM=MAX(PENUM+DT*PEDNDT,0.)
-        PEMAS=MAX(PEMAS+DT*PEDMDT,0.)
+        DO IS=3,ISAEXT
+          PENUM(:,:,IS)=MAX(PENUM(:,:,IS)+DT*PEDNDT(:,:,IS),0.)
+          PEMAS(:,:,IS)=MAX(PEMAS(:,:,IS)+DT*PEDMDT(:,:,IS),0.)
+        ENDDO
       ENDIF
       IF ( ISAINT > 0 ) THEN
         PINUM=MAX(PINUM+DT*PIDNDT,0.)
         PIMAS=MAX(PIMAS+DT*PIDMDT,0.)
         PIFRC=MAX(PIFRC+DT*PIDFDT,0.)
       ENDIF
+ENDIF
+
+
+IF (.TRUE.) THEN
+#if defined(GM_PAM)
+      call timing_start2 (58, 'PAM-grvstl', 50)
+#endif
+      CALL GRVSTL(PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PENUM,PEMAS, &
+                  PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PEDDN, &
+                  PEWETRC,PIFRC,PINUM,PIMAS,PIN0,PIPHI0, &
+                  PIPSI,PIPHIS0,PIDPHI0,PIDDN,PIWETRC, &
+                  TA,PHA,DPA,RHOA,GRAV,DTSS,ILGA,LEVA)
+#if defined(GM_PAM)
+      call timing_stop (58)
+#endif
 !
+!     * DIAGNOSE AEROSOL REMOVAL BY GRAVITATIONAL SETTLING.
+!
+#if defined(GM_PAM)
+      call timing_start2 (55, 'PAM-diagflx', 50)
+#endif
+      CALL DIAGFLX(VOAD,VBCD,VASD,VMDD,VSSD, &
+                   PEDMDT,PIDMDT,PIDFDT,PEMAS,PIMAS,PIFRC, &
+                   VITRM,DTSS,ILGA,LEVA)
+#if defined(GM_PAM)
+      call timing_stop (55)
+#endif
+!
+      VSSH=VSSD
+!
+      IF ( ISAEXT > 0 ) THEN
+        DO IS=1,2
+          PENUM(:,:,IS)=MAX(PENUM(:,:,IS)+DTSS*PEDNDT(:,:,IS),0.)
+          PEMAS(:,:,IS)=MAX(PEMAS(:,:,IS)+DTSS*PEDMDT(:,:,IS),0.)
+        ENDDO
+      ENDIF
+ENDIF
+!
+!
+IF (SSONLY == .FALSE.) THEN
 !     * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
 #if defined(GM_PAM)
@@ -1159,6 +1209,8 @@ IF (SSONLY == .FALSE.) THEN
       call timing_stop (51)
 #endif
 ENDIF
+
+!
 #if defined (GM_PAM)
 !*******************
       do i = 1, chm_ni
@@ -1174,7 +1226,7 @@ ENDIF
 #endif
 !
 !-----------------------------------------------------------------------
-!     * DRY DEPOSITION.
+!     * DRY DEPOSITION - EXCLUDING SS AEROSOL.
 !
 IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
@@ -1204,19 +1256,21 @@ IF (SSONLY == .FALSE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (55, 'PAM-diagflx', 50)
 #endif
-print*, 'diaflx_some'
       CALL DIAGFLX(VOAT,VBCT,VAST,VMDT,VSST, &
                    PEDMDT,PIDMDT,PIDFDT,PEMAS,PIMAS,PIFRC, &
                    VITRM,DT,ILGA,LEVA)
 #if defined(GM_PAM)
       call timing_stop (55)
 #endif
-      VOAD=VOAD+VOAT
-      VBCD=VBCD+VBCT
-      VASD=VASD+VAST
-      VMDD=VMDD+VMDT
 !
-!     * UPDATE AEROSOL NUMBER AND MASS (NOT SS)
+!    * ASSIGN COMBINED DRY DEPOSITION AND GRAVITATIONAL SETTLING FLUX TO VARIABLES (EXCLUDING SS)
+!
+      VOAD=VOAH+VOAT
+      VBCD=VBCH+VBCT
+      VASD=VASH+VAST
+      VMDD=VMDH+VMDT
+!
+!     * UPDATE NON-SS AEROSOL NUMBER AND MASS 
 !
       IF ( ISAEXT > 0 ) THEN
         DO IS=3,ISAEXT
@@ -1230,7 +1284,6 @@ print*, 'diaflx_some'
         PIFRC=MAX(PIFRC+DT*PIDFDT,0.)
       ENDIF
 ELSE
-      VSSD=0
       PIVDRN=0
       PIVDRM=0
       PEVDRN=0 
@@ -1258,8 +1311,9 @@ ENDIF
       ENDIF
 #endif
 !
-!     SS AEROSOL
+!     DRY DEPOSITION OF SS AEROSOL
 !
+DBUG(:,2) = (PEMAS(1,:,1)+PEMAS(1,:,2))*RHOA(1,:)
 IF (.TRUE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (59, 'PAM-drydep', 50)
@@ -1280,7 +1334,6 @@ IF (.TRUE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (55, 'PAM-diagflx', 50)
 #endif
-print*, 'diaflx_all'
       PIDFDT=0.
       PIDMDT=0.
       CALL DIAGFLX(VOAT,VBCT,VAST,VMDT,VSST, &
@@ -1290,7 +1343,7 @@ print*, 'diaflx_all'
       call timing_stop (55)
 #endif
 !
-      VSSD=VSSD+VSST
+      VSSD=VSSH+VSST
 !
       IF ( ISAEXT > 0 ) THEN
         DO IS=1,2
@@ -1308,6 +1361,7 @@ print*, 'diaflx_all'
       ENDIF
 #endif
 ENDIF
+#if defined(GM_PAM)
 !*******************
       do i = 1, chm_ni
         do k = 1, pam_nk
