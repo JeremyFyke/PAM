@@ -70,16 +70,18 @@
 !     NOTE THAT THE FOLLOWING CODE TO CALCULATE AFRC WAS OPTIMIZED TO 
 !     WORK FOR DIFFERENT TIME STEP LENGTHS (DT), HENCE THE DIFFERENT CASES
 !
-      IF (ATAUS > 3600) THEN
-        TERM=-DT/ATAUS
-        AFRC=EXP(TERM)
-      ELSE IF (ATAUS <= 3600 .AND. ATAUS >= 1800) THEN
-        TERM=-DT*1.39/ATAUS
-        AFRC=0.2984134136+0.68*EXP(TERM)
-      ELSE
-        CALL XIT('AGEBC', 1)
-      ENDIF
-      AFRC=MAX(1.-AFRC,YTINY)
+      DO IL=1,ILGA
+        IF (ATAUS(IL) > 3600) THEN
+          TERM(IL)=-DT/ATAUS(IL)
+          AFRC(IL)=EXP(TERM(IL))
+        ELSE IF (ATAUS(IL) <= 3600 .AND. ATAUS(IL) >= 1800) THEN
+          TERM(IL)=-DT*1.39/ATAUS(IL)
+          AFRC(IL)=0.2984134136+0.68*EXP(TERM(IL))
+        ELSE
+          CALL XIT('AGEBC', 1)
+        ENDIF
+        AFRC(IL)=MAX(1.-AFRC(IL),YTINY)
+      ENDDO
 !
 !-----------------------------------------------------------------------
 !
