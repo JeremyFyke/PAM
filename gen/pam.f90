@@ -34,7 +34,7 @@
                      VBCG,VASG,VMDG,VSSG,VASI,VAS1,VAS2,VAS3,HENR,O3FRC,&
                      H2O2FRC,VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST,   &
                      DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT,    &
-                     SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST,SSONLY,DTSS,DBUG  &
+                     SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST,SSONLY,DTSS  &
 #if defined(GM_PAM)
                      ,busvol, busvol_size, metvar2d, metvar3d &
 #endif
@@ -72,7 +72,6 @@
 !
       REAL,    INTENT(IN) :: DTSS
       LOGICAL, INTENT(IN) :: SSONLY
-      REAL,    INTENT(INOUT), DIMENSION(LEVA,8) :: DBUG
 
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)      :: QNCBIO
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD) :: QSCBIO
@@ -1153,6 +1152,9 @@ ENDIF
 
 
 IF (.TRUE.) THEN
+!
+!     * GRAVITATIONAL SETTLING - ONLY SS
+!
 #if defined(GM_PAM)
       call timing_start2 (58, 'PAM-grvstl', 50)
 #endif
@@ -1165,7 +1167,7 @@ IF (.TRUE.) THEN
       call timing_stop (58)
 #endif
 !
-!     * DIAGNOSE AEROSOL REMOVAL BY GRAVITATIONAL SETTLING.
+!     * DIAGNOSE AEROSOL REMOVAL BY GRAVITATIONAL SETTLING
 !
 #if defined(GM_PAM)
       call timing_start2 (55, 'PAM-diagflx', 50)
@@ -1177,7 +1179,11 @@ IF (.TRUE.) THEN
       call timing_stop (55)
 #endif
 !
+!    * ASSIGN SS GRAVITATIONAL SETTLING FLUX TO TEMPORARY VARIABLE
+!
       VSSH=VSSD
+!
+!     * UPDATE SS AEROSOL NUMBER AND MASS
 !
       IF ( ISAEXT > 0 ) THEN
         DO IS=1,2
@@ -1189,6 +1195,7 @@ ENDIF
 !
 !
 IF (SSONLY == .FALSE.) THEN
+!
 !     * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
 #if defined(GM_PAM)
@@ -1313,7 +1320,6 @@ ENDIF
 !
 !     DRY DEPOSITION OF SS AEROSOL
 !
-DBUG(:,2) = (PEMAS(1,:,1)+PEMAS(1,:,2))*RHOA(1,:)
 IF (.TRUE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (59, 'PAM-drydep', 50)
@@ -1344,6 +1350,8 @@ IF (.TRUE.) THEN
 #endif
 !
       VSSD=VSSH+VSST
+!
+!     * UPDATE SS AEROSOL NUMBER AND MASS
 !
       IF ( ISAEXT > 0 ) THEN
         DO IS=1,2
