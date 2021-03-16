@@ -1148,8 +1148,9 @@ IF (RUNALL == .TRUE.) THEN
         PIFRC=MAX(PIFRC+DT*PIDFDT,0.)
       ENDIF
 ENDIF
-
-
+!
+!     * GRAVITATIONAL SETTLING - ONLY SS
+!
 #if defined(GM_PAM)
       call timing_start2 (58, 'PAM-grvstl', 50)
 #endif
@@ -1162,7 +1163,7 @@ ENDIF
       call timing_stop (58)
 #endif
 !
-!     * DIAGNOSE AEROSOL REMOVAL BY GRAVITATIONAL SETTLING.
+!     * DIAGNOSE AEROSOL REMOVAL BY GRAVITATIONAL SETTLING
 !
 #if defined(GM_PAM)
       call timing_start2 (55, 'PAM-diagflx', 50)
@@ -1174,7 +1175,11 @@ ENDIF
       call timing_stop (55)
 #endif
 !
+!    * ASSIGN SS GRAVITATIONAL SETTLING FLUX TO TEMPORARY VARIABLE
+!
       VSSH=VSSD
+!
+!     * UPDATE SS AEROSOL NUMBER AND MASS
 !
       IF ( ISAEXT > 0 ) THEN
         DO IS=1,2
@@ -1337,6 +1342,8 @@ ENDIF
 #endif
 !
       VSSD=VSSH+VSST
+!
+!     * UPDATE SS AEROSOL NUMBER AND MASS
 !
       IF ( ISAEXT > 0 ) THEN
         DO IS=1,2
