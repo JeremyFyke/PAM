@@ -28,7 +28,7 @@
                          ST17ROW,SUZ0ROW,BSFRAC,PDSFROW,ATAU,ZFS,PFS, &
                          SGPP,OGPP,DOCEM1,DOCEM2,DOCEM3,DOCEM4,DBCEM1, &
                          DBCEM2,DBCEM3,DBCEM4,DSUEM1,DSUEM2,DSUEM3, &
-                         DSUEM4,O3ROW,HNO3ROW,NH3ROW,NH4ROW,TIMST, &
+                         DSUEM4,O3ROW,HNO3ROW,NH3ROW,NH4ROW,TIMSTPAM, &
                          CO2_PPM,KOUNT,TMIN,ZCDNROW,BCICROW,DEPBROL, &
                          CORNROW,CORMROW,RSN1ROW,RSM1ROW, &
                          VRN1ROW,VRM1ROW,RSN2ROW,RSM2ROW,VRN2ROW, &
@@ -48,7 +48,7 @@
                          VCCNROW,VCNEROW,DMACROW,DMCOROW,DNACROW, &
                          DNCOROW,DUWDROW,DUSTROW,DUTHROW,FALLROW, &
                          FA10ROW,FA2ROW ,FA1ROW ,USMKROW,DEFAROW, &
-                         DEFCROW,SICN_CRT,SAVERAD,ISVDUST,LEVA,MYNODE,SSONLY,DTSS &
+                         DEFCROW,SICN_CRT,SAVERAD,ISVDUST,LEVA,MYNODE,RUNALL,TIMSTMOD &
 #if defined(GM_PAM)
                          ,busper, busvol, busper_size, busvol_size, metvar2d, metvar3d &
 #endif
@@ -71,12 +71,10 @@
 !-----------------------------------------------------------------------
 !     * INPUT VARIABLES.
 !
-      REAL, INTENT(IN) :: DTSS
-      LOGICAL, INTENT(IN) :: SSONLY
-
+      LOGICAL, INTENT(IN) :: RUNALL !< Run all PAM components
       INTEGER, INTENT(IN) :: IL1 !< START INDEX OF FIRST HORIZONTAL GRID CELL
       INTEGER, INTENT(IN) :: IL2 !< INDEX OF LAST HORIZONTAL GRID CELL
-      INTEGER, INTENT(IN) :: KOUNT !< TIME STEP NUMBER
+      INTEGER, INTENT(IN) :: KOUNT !< PAM TIME STEP NUMBER
       INTEGER, INTENT(IN) :: ISVDUST !< SWITCH FOR TURNING ON/OFF EXTRA DIAGNOSTIC CALCULATIONS FOR MINERAL DUST PROCESSES
       INTEGER, INTENT(IN) :: ILG !< HORIZONTAL (LAT/LON) GRID CELL INDEX
       INTEGER, INTENT(IN) :: ILEVP1 !< NUMBER OF VERTICAL GRID CELLS
@@ -91,7 +89,8 @@
       INTEGER, INTENT(IN) :: IGS6 !< TRACER INDEX FOR SULPHURIC ACID GAS
       INTEGER, INTENT(IN) :: IGSP !< TRACER INDEX FOR SECONDARY ORGANIC AEROSOL PRECURSOR GAS
       INTEGER, INTENT(IN), DIMENSION(NTRACP) :: IAIND !< AEROSOL TRACER INDEX ARRAY
-      REAL, INTENT(IN) :: TIMST !< MODEL TIME STEP
+      REAL, INTENT(IN) :: TIMSTMOD !< MODEL TIME STEP (SEC)
+      REAL, INTENT(IN) :: TIMSTPAM !< PAM TIME STEP (SEC) (Differs from TIMSTMOD only if PAM is not called every model time step)
       REAL, INTENT(IN) :: CO2_PPM !< CARBON DIOXIDE VOLUME MIXING RATIO (PPM)
       REAL, INTENT(IN) :: SICN_CRT !< CRITICAL SEA ICE FRACTION
       REAL, INTENT(IN) :: SAVERAD !< WEIGHTING FACTOR FOR TIME INTEGRATION OF PLA DIAGNOSTIC RESULTS OVER 1/SAVERAD NUMBER OF MODEL TIME STEPS
@@ -393,7 +392,7 @@
 !     * PAM INPUT VARIABLES AND PARAMETERS.
 !
       INTEGER :: ICANA,LEVA,ILGA,KNT
-      REAL :: DT,CO2
+      REAL :: DT,DTMOD,CO2
       REAL, ALLOCATABLE, DIMENSION(:,:) :: ZHA,ZFA,PHA,PFA,DPA,TA, &
                                            RVA,QTNA,HMNA,RHA,RHTA,WCTA
       REAL, ALLOCATABLE, DIMENSION(:,:) :: SPMREP,SZMLWC,SPFSNOW, &
@@ -472,7 +471,8 @@
       ALLOCATE(DSA(ILGA,LEVA))
       DSA=1.
       KNT=KOUNT
-      DT=TIMST
+      DT=TIMSTPAM
+      DTMOD=TIMSTMOD
       CO2=CO2_PPM
 !
 !     Test whether number of tracers is sufficient. Exit if
@@ -996,7 +996,7 @@
                VBCG,VASG,VMDG,VSSG,VASI,VAS1,VAS2,VAS3,HENR,O3FRC, &
                H2O2FRC,VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST, &
                DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT, &
-               SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST,SSONLY,DTSS &
+               SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST,RUNALL,DTMOD &
 #if defined (GM_PAM)
                ,busvol, busvol_size, metvar2d, metvar3d &
 #endif
@@ -1005,7 +1005,7 @@
 !-----------------------------------------------------------------------
 !     Copy aerosol tracer fields.
 !
-IF (SSONLY == .FALSE.) THEN
+IF (RUNALL == .TRUE.) THEN
       DO NS=1,NTRACS
         N=IAIND(NS)
         XROW   (IL1:IL2,MSGP2A:ILEVP1,N) = TRAC (1:ILGA,1:LEVA,NS)
@@ -1049,7 +1049,7 @@ ENDIF
       XROW(IL1:IL2,MSGP2A:ILEVP1,ISO2)=MAX(XROW(IL1:IL2,MSGP2A:ILEVP1,ISO2),TMIN(ISO2))
       XROW(IL1:IL2,MSGP2A:ILEVP1,IHPO)=MAX(XROW(IL1:IL2,MSGP2A:ILEVP1,IHPO),TMIN(IHPO))
 
-IF (SSONLY == .FALSE.) THEN
+IF (RUNALL == .TRUE.) THEN
 !
 !     PAM internal input/output fields that are required
 !     for averaging and distributing tendencies from subroutines

@@ -34,7 +34,7 @@
                      VBCG,VASG,VMDG,VSSG,VASI,VAS1,VAS2,VAS3,HENR,O3FRC,&
                      H2O2FRC,VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST,   &
                      DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT,    &
-                     SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST,SSONLY,DTSS,DBUG  &
+                     SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST,RUNALL,DTMOD  &
 #if defined(GM_PAM)
                      ,busvol, busvol_size, metvar2d, metvar3d &
 #endif
@@ -70,10 +70,7 @@
 !
 !     * PAM IN/OUTPUT VARIABLES AND PARAMETERS
 !
-      REAL,    INTENT(IN) :: DTSS
-      LOGICAL, INTENT(IN) :: SSONLY
-      REAL,    INTENT(INOUT), DIMENSION(LEVA,8) :: DBUG
-
+      LOGICAL, INTENT(IN) :: RUNALL !< Run all PAM components
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)      :: QNCBIO
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD) :: QSCBIO
       INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD)      :: ONCBIO
@@ -127,8 +124,9 @@
       INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
       INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
       INTEGER, INTENT(IN) :: ICANA !< Number of distinct canopy types in class
-      INTEGER, INTENT(IN) :: KNT !< Time step number
-      REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$
+      INTEGER, INTENT(IN) :: KNT !< PAM Time step number
+      REAL, INTENT(IN) :: DT !< PAM time step \f$[s]\f$ (Differs from DTMOD only if PAM is not called every model time step)
+      REAL, INTENT(IN) :: DTMOD !< Model time step \f$[s]\f$
       REAL, INTENT(IN) :: SICN_CRT !< Critical sea ice fraction
       REAL, INTENT(IN) :: CO2 !< Carbon dioxide mixing ratio
       REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: ZHA !< Height of grid cell centres
@@ -522,7 +520,7 @@
 !-----------------------------------------------------------------------
 !     * AEROSOL SIZE INFORMATION FOR CCN-RELATED CALCULATIONS.
 !
-IF (SSONLY == .FALSE.) THEN
+IF (RUNALL == .TRUE.) THEN
       DO IS=1,ISEXT
       DO L=1,LEVA
       DO IL=1,ILGA
@@ -671,7 +669,7 @@ ENDIF
 !
 !     * EXTRACT CONCENTRATIONS FOR GASES.
 !
-IF (SSONLY == .FALSE.) THEN
+IF (RUNALL == .TRUE.) THEN
       SO2FRC=TRRAT(:,:,JSO2)
       HPFRC=TRRAT(:,:,JHPO)
       H2SO4=TRAC(:,:,JGS6)
@@ -719,7 +717,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * AEROSOL MICROPHYSICAL PARAMETERS FOR CCN CALCULATIONS.
 !
-IF (SSONLY == .FALSE.) THEN
+IF (RUNALL == .TRUE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (53, 'PAM-scmicp', 50)
 #endif
@@ -734,7 +732,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * DIAGNOSE CCN AND CDN CONCENTRATIONS.
 !
-IF (SSONLY == .FALSE.) THEN
+IF (RUNALL == .TRUE.) THEN
       SVB   =YNA
       OEDNIO=YNA
       OERCIO=YNA
@@ -991,7 +989,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * IN-CLOUD OXIDATION AND WET REMOVAL FOR AEROSOL.
 !
-IF (SSONLY == .FALSE.) THEN
+IF (RUNALL == .TRUE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (57, 'PAM-cldsp', 50)
 #endif
@@ -1104,7 +1102,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * GRAVITATIONAL SETTLING - EXCLUDING SS
 !
-IF (SSONLY == .FALSE.) THEN
+IF (RUNALL == .TRUE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (58, 'PAM-grvstl', 50)
 #endif
@@ -1152,7 +1150,6 @@ IF (SSONLY == .FALSE.) THEN
 ENDIF
 
 
-IF (.TRUE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (58, 'PAM-grvstl', 50)
 #endif
@@ -1160,7 +1157,7 @@ IF (.TRUE.) THEN
                   PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PEDDN, &
                   PEWETRC,PIFRC,PINUM,PIMAS,PIN0,PIPHI0, &
                   PIPSI,PIPHIS0,PIDPHI0,PIDDN,PIWETRC, &
-                  TA,PHA,DPA,RHOA,GRAV,DTSS,ILGA,LEVA)
+                  TA,PHA,DPA,RHOA,GRAV,DTMOD,ILGA,LEVA)
 #if defined(GM_PAM)
       call timing_stop (58)
 #endif
@@ -1172,7 +1169,7 @@ IF (.TRUE.) THEN
 #endif
       CALL DIAGFLX(VOAD,VBCD,VASD,VMDD,VSSD, &
                    PEDMDT,PIDMDT,PIDFDT,PEMAS,PIMAS,PIFRC, &
-                   VITRM,DTSS,ILGA,LEVA)
+                   VITRM,DTMOD,ILGA,LEVA)
 #if defined(GM_PAM)
       call timing_stop (55)
 #endif
@@ -1181,14 +1178,13 @@ IF (.TRUE.) THEN
 !
       IF ( ISAEXT > 0 ) THEN
         DO IS=1,2
-          PENUM(:,:,IS)=MAX(PENUM(:,:,IS)+DTSS*PEDNDT(:,:,IS),0.)
-          PEMAS(:,:,IS)=MAX(PEMAS(:,:,IS)+DTSS*PEDMDT(:,:,IS),0.)
+          PENUM(:,:,IS)=MAX(PENUM(:,:,IS)+DTMOD*PEDNDT(:,:,IS),0.)
+          PEMAS(:,:,IS)=MAX(PEMAS(:,:,IS)+DTMOD*PEDMDT(:,:,IS),0.)
         ENDDO
       ENDIF
-ENDIF
 !
 !
-IF (SSONLY == .FALSE.) THEN
+IF (RUNALL == .TRUE.) THEN
 !     * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
 #if defined(GM_PAM)
@@ -1209,7 +1205,6 @@ IF (SSONLY == .FALSE.) THEN
       call timing_stop (51)
 #endif
 ENDIF
-
 !
 #if defined (GM_PAM)
 !*******************
@@ -1228,7 +1223,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * DRY DEPOSITION - EXCLUDING SS AEROSOL.
 !
-IF (SSONLY == .FALSE.) THEN
+IF (RUNALL == .TRUE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (59, 'PAM-drydep', 50)
 #endif
@@ -1313,14 +1308,12 @@ ENDIF
 !
 !     DRY DEPOSITION OF SS AEROSOL
 !
-DBUG(:,2) = (PEMAS(1,:,1)+PEMAS(1,:,2))*RHOA(1,:)
-IF (.TRUE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (59, 'PAM-drydep', 50)
 #endif
       IF ( ISAEXT > 0 ) THEN
         CALL DRYDEP(ILGA,LEVA,ZSPDDD,FCANA,CDMLA,CDMNLA,FLNDDU,ICANA, &
-                    FCSA,FGSA,FCA,FGA,TA,PHA,DPA,DTSS,RHOA,GRAV, &
+                    FCSA,FGSA,FCA,FGA,TA,PHA,DPA,DTMOD,RHOA,GRAV, &
                     PENUM,PEMAS,PEDDN,PESTICK,PEWETRC,PEDRYRC, &
                     PEPHI0,PEPHIS0,PEDPHI0,PEPSI,ISAEXT, &
                     PEDNDT,PEDMDT,PEFLXN,PEFLXM,PEVDRN,PEVDRM)
@@ -1338,7 +1331,7 @@ IF (.TRUE.) THEN
       PIDMDT=0.
       CALL DIAGFLX(VOAT,VBCT,VAST,VMDT,VSST, &
                    PEDMDT,PIDMDT,PIDFDT,PEMAS,PIMAS,PIFRC, &
-                   VITRM,DTSS,ILGA,LEVA)
+                   VITRM,DTMOD,ILGA,LEVA)
 #if defined(GM_PAM)
       call timing_stop (55)
 #endif
@@ -1347,8 +1340,8 @@ IF (.TRUE.) THEN
 !
       IF ( ISAEXT > 0 ) THEN
         DO IS=1,2
-          PENUM(:,:,IS)=MAX(PENUM(:,:,IS)+DTSS*PEDNDT(:,:,IS),0.)
-          PEMAS(:,:,IS)=MAX(PEMAS(:,:,IS)+DTSS*PEDMDT(:,:,IS),0.)
+          PENUM(:,:,IS)=MAX(PENUM(:,:,IS)+DTMOD*PEDNDT(:,:,IS),0.)
+          PEMAS(:,:,IS)=MAX(PEMAS(:,:,IS)+DTMOD*PEDMDT(:,:,IS),0.)
         ENDDO
       ENDIF
 
@@ -1360,7 +1353,6 @@ IF (.TRUE.) THEN
         busvol(sm(sp_SSM2)%vd_offset:sm(sp_SSM2)%vd_offset+chm_ni-1) = PEVDRM(:,2)
       ENDIF
 #endif
-ENDIF
 #if defined(GM_PAM)
 !*******************
       do i = 1, chm_ni
@@ -1378,13 +1370,12 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * SEA SALT CONCENTRATIONS IN FIRST MODEL LAYER.
 !
-IF (.TRUE.) THEN
       print*, 'CALLING SSGEN'
-      print*, DT,DTSS, SSONLY
+      print*, DT,DTMOD,RUNALL 
       CALL SSGEN (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PEMAS, &
                   PENUM,PIMAS,PINUM,PEDPHI0,PEPHIS0,PIDPHI0, &
                   PIPHIS0,PIFRC,PIDDN,ZSPDSS,FOCNDU, &
-                  SICNDU,DTSS,SICN_CRT,ILGA,LEVA)
+                  SICNDU,DTMOD,SICN_CRT,ILGA,LEVA)
 !
 !     * DIAGNOSE TOTAL EMISSIONS FOR SEA SALT. FOR EXTERNALLY MIXED AEROSOL.
 !
@@ -1406,7 +1397,7 @@ IF (.TRUE.) THEN
             VSSE(:)=VSSE(:)+VITRM(:,L)*(PIFRC(:,L,ISX,KINTSS) &
                   *PIDMDT(:,L,ISX)+PIMAS(:,L,ISX) &
                   *PIDFDT(:,L,ISX,KINTSS)+PIDMDT(:,L,ISX) &
-                  *PIDFDT(:,L,ISX,KINTSS)*DTSS)
+                  *PIDFDT(:,L,ISX,KINTSS)*DTMOD)
           ENDDO
         ENDDO
       ENDIF
@@ -1414,22 +1405,19 @@ IF (.TRUE.) THEN
 !     * UPDATE AEROSOL NUMBER AND MASS.
 !
       IF ( ISAEXT > 0 ) THEN
-        PENUM=MAX(PENUM+DTSS*PEDNDT,0.)
-        PEMAS=MAX(PEMAS+DTSS*PEDMDT,0.)
+        PENUM=MAX(PENUM+DTMOD*PEDNDT,0.)
+        PEMAS=MAX(PEMAS+DTMOD*PEDMDT,0.)
       ENDIF
       IF ( ISAINT > 0 ) THEN
-        PINUM=MAX(PINUM+DTSS*PIDNDT,0.)
-        PIMAS=MAX(PIMAS+DTSS*PIDMDT,0.)
-        PIFRC=MAX(PIFRC+DTSS*PIDFDT,0.)
+        PINUM=MAX(PINUM+DTMOD*PIDNDT,0.)
+        PIMAS=MAX(PIMAS+DTMOD*PIDMDT,0.)
+        PIFRC=MAX(PIFRC+DTMOD*PIDFDT,0.)
       ENDIF
-ENDIF
 !
 !-----------------------------------------------------------------------
 !     * PRIMARY EMISSIONS OF AEROSOL.
 !
-IF (SSONLY == .FALSE.) THEN
-      print*, 'CALLING ALL'
-      print*, DT,DTSS, SSONLY
+IF (RUNALL == .TRUE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (42, 'PAM-priaem', 50)
 #endif
@@ -1503,7 +1491,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * MINERAL DUST EMISSIONS.
 !
-IF (SSONLY == .FALSE.) THEN
+IF (RUNALL == .TRUE.) THEN
       IF ( KEXTMD>0 .OR. KINTMD>0 ) THEN
         ALLOCATE (DESIZE(ILGA,ISDIAG))
         ALLOCATE (DEFLUX(ILGA,ISDIAG))
@@ -1610,7 +1598,7 @@ ENDIF
 !     * CONVERT EXTERNALLY MIXED BLACK CARBON TO INTERNALLY MIXED
 !     * AEROSOL TO MIMICK AGING OF HYDROPHOBIC BLACK CARBON.
 !
-IF (SSONLY == .FALSE.) THEN
+IF (RUNALL == .TRUE.) THEN
       IF ( (KEXTBC>0 .AND. KINTBC>0) .OR. (KEXTOC>0 .AND. KINTOC>0) &
                                                                  ) THEN
 
@@ -1673,7 +1661,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * GAS-TO-PARTICLE TRANSFER FOR SULPHATE AEROSOL.
 !
-IF (SSONLY == .FALSE.) THEN
+IF (RUNALL == .TRUE.) THEN
       IF ( KEXTSO4>0 .OR. KINTSO4>0 ) THEN
 !
 !       * SULPHURIC ACID MIXING RATIO AND PRODUCTION RATE.
@@ -1821,7 +1809,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * GAS-TO-PARTICLE TRANSFER FOR SECONDARY ORGANIC AEROSOL (SOA).
 !
-IF (SSONLY == .FALSE.) THEN
+IF (RUNALL == .TRUE.) THEN
       IF ( KEXTOC>0 .OR. KINTOC>0 ) THEN
         OGPRT=0.
         IF ( MOD(KNT,ICFRQ) == 0 .OR. .NOT.KAVGO ) THEN
@@ -1917,7 +1905,7 @@ ENDIF
 !     * SEA SALT AEROSOL. IMPACTS ON CHEMICAL COMPOSITION OF SEA SALT
 !     * ARE OMITTED.
 !
-IF (SSONLY == .FALSE.) THEN
+IF (RUNALL == .TRUE.) THEN
       IF ( KEXTSS>0 ) THEN
         SGPR=0.
         OGPRT=0.
@@ -1956,7 +1944,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * COAGULATION. ONLY INTERNALLY MIXED AEROSOL IS CONSIDERED.
 !
-IF (SSONLY == .FALSE.) THEN
+IF (RUNALL == .TRUE.) THEN
       IF ( ISAINT > 0 ) THEN
         IF ( MOD(KNT,ICFRQ) == 0 .OR. .NOT.KAVG ) THEN
 #if defined(GM_PAM)
