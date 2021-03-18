@@ -1,5 +1,5 @@
 !>    \file
-!>    \brief Initial aerosol information
+!>    \brief Initial timing and aerosol information
 !
 !----------------------------------------------------------------------- 
       MODULE COMPAR
@@ -8,12 +8,12 @@
 !
 !     * BASIC TIMING PARAMETERS.
 !
-      INTEGER, PARAMETER :: PAMFQ   = 2    !< Run all of PAM every PAMFQ time steps
-      INTEGER, PARAMETER :: IAVGPRD = 24   !< Number of time steps in averaging time period
-      INTEGER, PARAMETER :: IUPDATP = 12   !< Number of time steps between updates of averaged results
-      INTEGER, PARAMETER :: ICFRQ   = 12   !< Number of time steps between calls of activation code
+      INTEGER, PARAMETER :: PAMFQ   = 1          !< Run all of PAM every PAMFQ time steps
+      INTEGER, PARAMETER :: IAVGPRD = 24/PAMFQ   !< Number of time steps in averaging time period
+      INTEGER, PARAMETER :: IUPDATP = 12/PAMFQ   !< Number of time steps between updates of averaged results
+      INTEGER, PARAMETER :: ICFRQ   = 12/PAMFQ   !< Number of time steps between calls of activation code
 !
-!     * BASIC PARAMETERS.
+!     * BASIC AEROSOL PARAMETERS.
 !
       INTEGER, PARAMETER :: KEXTT   =  4   !< Number of externally mixed species
       INTEGER, PARAMETER :: KINTT   =  3   !< Number of internally mixed species
