@@ -1100,9 +1100,9 @@ ENDIF
 #endif
 !
 !-----------------------------------------------------------------------
-!     * GRAVITATIONAL SETTLING - EXCLUDING SS
+!     * GRAVITATIONAL SETTLING
 !
-IF (RUNALL == .TRUE.) THEN
+IF ((DT == DTMOD) .OR. (RUNALL == .TRUE.)) THEN
 #if defined(GM_PAM)
       call timing_start2 (58, 'PAM-grvstl', 50)
 #endif
@@ -1148,8 +1148,9 @@ IF (RUNALL == .TRUE.) THEN
         PIFRC=MAX(PIFRC+DT*PIDFDT,0.)
       ENDIF
 ENDIF
+IF (DT /= DTMOD) THEN
 !
-!     * GRAVITATIONAL SETTLING - ONLY SS
+!     * CALL GRAVITATIONAL SETTLING USING DTMOD 
 !
 #if defined(GM_PAM)
       call timing_start2 (58, 'PAM-grvstl', 50)
@@ -1163,7 +1164,7 @@ ENDIF
       call timing_stop (58)
 #endif
 !
-!     * DIAGNOSE AEROSOL REMOVAL BY GRAVITATIONAL SETTLING
+!     * DIAGNOSE AEROSOL REMOVAL BY GRAVITATIONAL SETTLING USING DTMOD
 !
 #if defined(GM_PAM)
       call timing_start2 (55, 'PAM-diagflx', 50)
@@ -1174,6 +1175,7 @@ ENDIF
 #if defined(GM_PAM)
       call timing_stop (55)
 #endif
+ENDIF
 !
 !    * ASSIGN SS GRAVITATIONAL SETTLING FLUX TO TEMPORARY VARIABLE
 !
@@ -1187,7 +1189,6 @@ ENDIF
           PEMAS(:,:,IS)=MAX(PEMAS(:,:,IS)+DTMOD*PEDMDT(:,:,IS),0.)
         ENDDO
       ENDIF
-!
 !
 IF (RUNALL == .TRUE.) THEN
 !     * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
@@ -1226,9 +1227,9 @@ ENDIF
 #endif
 !
 !-----------------------------------------------------------------------
-!     * DRY DEPOSITION - EXCLUDING SS AEROSOL.
+!     * DRY DEPOSITION
 !
-IF (RUNALL == .TRUE.) THEN
+IF ((DT == DTMOD) .OR. (RUNALL == .TRUE.)) THEN
 #if defined(GM_PAM)
       call timing_start2 (59, 'PAM-drydep', 50)
 #endif
@@ -1284,34 +1285,36 @@ IF (RUNALL == .TRUE.) THEN
         PIFRC=MAX(PIFRC+DT*PIDFDT,0.)
       ENDIF
 ELSE
-      PIVDRN=0
-      PIVDRM=0
-      PEVDRN=0 
-      PEVDRM=0
+      PIVDRN = 0
+      PIVDRM = 0 
+      PEVDRN = 0 
+      PEVDRM = 0 
 ENDIF
 
 #if defined(GM_PAM)
       IF ( ISAINT > 0 ) THEN
-        busvol(sm(sp_IMX1)%vd_offset:sm(sp_IMX1)%vd_offset+chm_ni-1) = PIVDRN(:,1)
-        busvol(sm(sp_IMX2)%vd_offset:sm(sp_IMX2)%vd_offset+chm_ni-1) = PIVDRN(:,2)
-        busvol(sm(sp_IMX3)%vd_offset:sm(sp_IMX3)%vd_offset+chm_ni-1) = PIVDRN(:,3)
-        busvol(sm(sp_OM1 )%vd_offset:sm(sp_OM1 )%vd_offset+chm_ni-1) = PIVDRM(:,1)
-        busvol(sm(sp_OM2 )%vd_offset:sm(sp_OM2 )%vd_offset+chm_ni-1) = PIVDRM(:,2)
-        busvol(sm(sp_OM3 )%vd_offset:sm(sp_OM3 )%vd_offset+chm_ni-1) = PIVDRM(:,3)
+        busvol(sm(sp_IMX1)%vd_offset:sm(sp_IMX1)%vd_offset+chm_ni-1) = PIVDRN(:,1)*DT/DTMOD
+        busvol(sm(sp_IMX2)%vd_offset:sm(sp_IMX2)%vd_offset+chm_ni-1) = PIVDRN(:,2)*DT/DTMOD
+        busvol(sm(sp_IMX3)%vd_offset:sm(sp_IMX3)%vd_offset+chm_ni-1) = PIVDRN(:,3)*DT/DTMOD
+        busvol(sm(sp_OM1 )%vd_offset:sm(sp_OM1 )%vd_offset+chm_ni-1) = PIVDRM(:,1)*DT/DTMOD
+        busvol(sm(sp_OM2 )%vd_offset:sm(sp_OM2 )%vd_offset+chm_ni-1) = PIVDRM(:,2)*DT/DTMOD
+        busvol(sm(sp_OM3 )%vd_offset:sm(sp_OM3 )%vd_offset+chm_ni-1) = PIVDRM(:,3)*DT/DTMOD
       ENDIF
       IF ( ISAEXT > 0 ) THEN
-        busvol(sm(sp_MDN1)%vd_offset:sm(sp_MDN1)%vd_offset+chm_ni-1) = PEVDRN(:,3)
-        busvol(sm(sp_MDN2)%vd_offset:sm(sp_MDN2)%vd_offset+chm_ni-1) = PEVDRN(:,4)
-        busvol(sm(sp_MDM1)%vd_offset:sm(sp_MDM1)%vd_offset+chm_ni-1) = PEVDRM(:,3)
-        busvol(sm(sp_MDM2)%vd_offset:sm(sp_MDM2)%vd_offset+chm_ni-1) = PEVDRM(:,4)
-        busvol(sm(sp_BCN )%vd_offset:sm(sp_BCN )%vd_offset+chm_ni-1) = PEVDRN(:,5)
-        busvol(sm(sp_BCM )%vd_offset:sm(sp_BCM )%vd_offset+chm_ni-1) = PEVDRM(:,5)
-        busvol(sm(sp_OCN )%vd_offset:sm(sp_OCN )%vd_offset+chm_ni-1) = PEVDRN(:,6)
-        busvol(sm(sp_OCM )%vd_offset:sm(sp_OCM )%vd_offset+chm_ni-1) = PEVDRM(:,6)
+        busvol(sm(sp_MDN1)%vd_offset:sm(sp_MDN1)%vd_offset+chm_ni-1) = PEVDRN(:,3)*DT/DTMOD
+        busvol(sm(sp_MDN2)%vd_offset:sm(sp_MDN2)%vd_offset+chm_ni-1) = PEVDRN(:,4)*DT/DTMOD
+        busvol(sm(sp_MDM1)%vd_offset:sm(sp_MDM1)%vd_offset+chm_ni-1) = PEVDRM(:,3)*DT/DTMOD
+        busvol(sm(sp_MDM2)%vd_offset:sm(sp_MDM2)%vd_offset+chm_ni-1) = PEVDRM(:,4)*DT/DTMOD
+        busvol(sm(sp_BCN )%vd_offset:sm(sp_BCN )%vd_offset+chm_ni-1) = PEVDRN(:,5)*DT/DTMOD
+        busvol(sm(sp_BCM )%vd_offset:sm(sp_BCM )%vd_offset+chm_ni-1) = PEVDRM(:,5)*DT/DTMOD
+        busvol(sm(sp_OCN )%vd_offset:sm(sp_OCN )%vd_offset+chm_ni-1) = PEVDRN(:,6)*DT/DTMOD
+        busvol(sm(sp_OCM )%vd_offset:sm(sp_OCM )%vd_offset+chm_ni-1) = PEVDRM(:,6)*DT/DTMOD
       ENDIF
 #endif
+
+IF (DT /= DTMOD) THEN
 !
-!     DRY DEPOSITION OF SS AEROSOL
+!     DRY DEPOSITION USING DTMOD
 !
 #if defined(GM_PAM)
       call timing_start2 (59, 'PAM-drydep', 50)
@@ -1327,7 +1330,7 @@ ENDIF
 #endif
       ENDIF
 !
-!     * DIAGNOSE DRY DEPOSITION OF SS AEROSOL (TOGETHER WITH GRAVITATIONAL SETTLING).
+!     * DIAGNOSE DRY DEPOSITION TOGETHER WITH GRAVITATIONAL SETTLING USING DTMOD.
 !
 #if defined(GM_PAM)
       call timing_start2 (55, 'PAM-diagflx', 50)
@@ -1340,6 +1343,9 @@ ENDIF
 #if defined(GM_PAM)
       call timing_stop (55)
 #endif
+ENDIF
+!
+!    * ASSIGN COMBINED DRY DEPOSITION AND GRAVITATIONAL SETTLING FLUX TO VARIABLE FOR SS
 !
       VSSD=VSSH+VSST
 !
