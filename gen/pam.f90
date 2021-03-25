@@ -33,7 +33,7 @@
                      VBCW,VASW,VMDW,VSSW,VOAD,VBCD,VASD,VMDD,VSSD,VOAG, &
                      VBCG,VASG,VMDG,VSSG,VASI,VAS1,VAS2,VAS3,HENR,O3FRC,&
                      H2O2FRC,VCCN,VCNE,DMAC,DMCO,DNAC,DNCO,DUWD,DUST,   &
-                     DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,KAVGS,DT,    &
+                     DUTH,FALL,FA10,FA2,FA1,USMK,DEFA,DEFC,DT,    &
                      SICN_CRT,CO2,ICANA,LEVA,ILGA,KNT,ISVDUST           &
 #if defined(GM_PAM)
                      ,busvol, busvol_size &
@@ -205,7 +205,6 @@
 !
 !     * PAM OUTPUT VARIABLES.
 !
-      LOGICAL, INTENT(OUT) :: KAVGS
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CORM !< Corrected mass 
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CORN !< Corrected number
       REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RSN1 !< PLA numerical diagnostic array (number residuum 1)
@@ -371,11 +370,6 @@
 !-----------------------------------------------------------------------
 !     * SWITCHES.
 !
-      IF ( KAVG .AND. KEXTSO4==0 .AND. KINTSO4>0 ) THEN
-        KAVGS=.TRUE.
-      ELSE
-        KAVGS=.FALSE.
-      ENDIF
       IF ( KAVG .AND. KEXTOC==0 .AND. KINTOC>0 ) THEN
         KAVGO=.TRUE.
       ELSE
@@ -1443,54 +1437,29 @@
 !
 !       * SULPHURIC ACID MIXING RATIO AND PRODUCTION RATE.
 !
-        IF ( MOD(KNT,ICFRQ) == 0 .OR. .NOT.KAVGS ) THEN
+!       * ENHANCED CLEAR-SKY RELATIVE HUMIDITY IN CLOUDY GRID CELLS.
 !
-!         * ENHANCED CLEAR-SKY RELATIVE HUMIDITY IN CLOUDY GRID CELLS.
+        WHERE ( SZCLF > 0.2 )
+          RHAM=1.
+        ELSEWHERE
+          RHAM=RHTA
+        ENDWHERE
 !
-          WHERE ( SZCLF > 0.2 )
-            RHAM=1.
-          ELSEWHERE
-            RHAM=RHTA
-          ENDWHERE
-!
-!         * NUCLEATION AND CONDENSATION.
+!       * NUCLEATION AND CONDENSATION.
 !
 #if defined(GM_PAM)
-          call timing_start2 (62, 'PAM-gtpcnv', 50)
+        call timing_start2 (62, 'PAM-gtpcnv', 50)
 #endif
-          CALL GTPCNV(DGDT,PEDNDT,PEDMDT,PIDNDT,PIDMDT,PIDFDT, &
-                      PEDDN,PEMAS,PEN0,PENUM,PEPHI0,PEPSI,PEWETRC, &
-                      PIFRC,PIDDN,PIMAS,PIN0,PINUM,PIPHI0,PIPSI, &
-                      PIWETRC,TA,RHTA,RHOA,H2SO4,XNH3,SGPR,PBLTS, &
-                      DT,ILGA,LEVA,DERSN,DERSM,DIRSN,DIRSMN,DIRSMS, &
-                      DENNCL,DECNCL,DINNCL,DICNCL,DECND,DICND,IERRSD)
+        CALL GTPCNV(DGDT,PEDNDT,PEDMDT,PIDNDT,PIDMDT,PIDFDT, &
+                    PEDDN,PEMAS,PEN0,PENUM,PEPHI0,PEPSI,PEWETRC, &
+                    PIFRC,PIDDN,PIMAS,PIN0,PINUM,PIPHI0,PIPSI, &
+                    PIWETRC,TA,RHTA,RHOA,H2SO4,XNH3,SGPR,PBLTS, &
+                    DT,ILGA,LEVA,DERSN,DERSM,DIRSN,DIRSMN,DIRSMS, &
+                    DENNCL,DECNCL,DINNCL,DICNCL,DECND,DICND,IERRSD)
 #if defined(GM_PAM)
-          call timing_stop (62)
+        call timing_stop (62)
 #endif
-          DNCLDT=DECNCL+DICNCL
-        ENDIF
-        IF ( KAVGS ) THEN
-          SCF=1.
-#if defined(GM_PAM)
-          call timing_start2 (49, 'PAM-avgtn', 50)
-#endif
-          CALL AVGTNDG(SCF,DGDT,SGPR,QGVBIO,QGCBIO,QGMBIO,H2SO4,DT, &
-                       KNT,ILGA,LEVA)
-          CALL AVGTND(SCF,PIDNDT,PIDMDT,PIDFDT,QNVBIO,QSVBIO,QNCBIO, &
-                      QSCBIO,QNMBIO,QSMBIO,PINUM,PIMAS,PIFRC,DT, &
-                      KNT,ILGA,LEVA)
-          DGDT=DGDT*SCF+SGPR*(1.-SCF)
-          IF ( ISAEXT > 0 ) THEN
-            PEDMDT=0.
-            PEDNDT=0.
-          ENDIF
-          CALL AVGTNDD(DNCLDT,QDVBIO,QDCBIO,QDMBIO, &
-                       KNT,ILGA,LEVA)
-          DNCLDT=DNCLDT*SCF
-#if defined(GM_PAM)
-          call timing_stop (49)
-#endif
-        ENDIF
+        DNCLDT=DECNCL+DICNCL
 !
 !       * DIAGNOSE GAS-TO-PARTICLE TRANSFER FOR OC, BC, AND SULPHATE.
 !
@@ -1510,28 +1479,26 @@
             VASN(:)=VASN(:)+VITRM(:,L)*DNCLDT(:,L)
           ENDDO
         ENDIF
-        IF ( .NOT.KAVGS ) THEN
 !
-!         * UPDATE NUMBER AND MASS RESIDUALS.
+!       * UPDATE NUMBER AND MASS RESIDUALS.
+
+        RESN=DERSN+DIRSN
+        RESM=DERSM+DIRSMS+DIRSMN
+        IF ( KXTRA1 ) THEN
 !
-          RESN=DERSN+DIRSN
-          RESM=DERSM+DIRSMS+DIRSMN
-          IF ( KXTRA1 ) THEN
+!         * DIAGNOSE AEROSOL SOURCES AND SINKS.
 !
-!           * DIAGNOSE AEROSOL SOURCES AND SINKS.
-!
-            SNCN=(DENNCL+DINNCL)*RHOA
-            SCND=(DECND+DICND)*RHOA
-            SGSP=SGPR*RHOA
-            VNCN=0.
-            VCND=0.
-            VGSP=0.
-            DO L=1,LEVA
-              VNCN(:)=VNCN(:)+VITRM(:,L)*(DENNCL(:,L)+DINNCL(:,L))
-              VCND(:)=VCND(:)+VITRM(:,L)*(DECND (:,L)+DICND (:,L))
-              VGSP(:)=VGSP(:)+VITRM(:,L)*SGPR(:,L)
-            ENDDO
-          ENDIF
+          SNCN=(DENNCL+DINNCL)*RHOA
+          SCND=(DECND+DICND)*RHOA
+          SGSP=SGPR*RHOA
+          VNCN=0.
+          VCND=0.
+          VGSP=0.
+          DO L=1,LEVA
+            VNCN(:)=VNCN(:)+VITRM(:,L)*(DENNCL(:,L)+DINNCL(:,L))
+            VCND(:)=VCND(:)+VITRM(:,L)*(DECND (:,L)+DICND (:,L))
+            VGSP(:)=VGSP(:)+VITRM(:,L)*SGPR(:,L)
+          ENDDO
           IF ( KXTRA2 ) THEN
 !
 !           * DIAGNOSE NUMBER AND MASS CORRECTION TERMS.
