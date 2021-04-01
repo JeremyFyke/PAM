@@ -650,7 +650,6 @@ ENDIF
 !
 !     * EXTRACT CONCENTRATIONS FOR GASES.
 !
-IF (RUNALL == .TRUE.) THEN
       SO2FRC=TRRAT(:,:,JSO2)
       HPFRC=TRRAT(:,:,JHPO)
       H2SO4=TRAC(:,:,JGS6)
@@ -658,8 +657,6 @@ IF (RUNALL == .TRUE.) THEN
       SOAP=OGAS+OGPR*DT
       SO2=TRAC(:,:,JSO2)
       H2O2=TRAC(:,:,JHPO)
-      print*, 'SOAPON'
-ENDIF
 !
 !-----------------------------------------------------------------------
 !     UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
