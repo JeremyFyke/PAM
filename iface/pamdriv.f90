@@ -925,7 +925,7 @@
 !-----------------------------------------------------------------------
 !     Copy aerosol tracer fields.
 !
-IF (RUNALL == .TRUE.) THEN
+IF (RUNALL .eqv. .TRUE.) THEN
       DO NS=1,NTRACS
         N=IAIND(NS)
         XROW   (IL1:IL2,MSGP2A:ILEVP1,N) = TRAC (1:ILGA,1:LEVA,NS)
@@ -969,7 +969,7 @@ ENDIF
       XROW(IL1:IL2,MSGP2A:ILEVP1,ISO2)=MAX(XROW(IL1:IL2,MSGP2A:ILEVP1,ISO2),TMIN(ISO2))
       XROW(IL1:IL2,MSGP2A:ILEVP1,IHPO)=MAX(XROW(IL1:IL2,MSGP2A:ILEVP1,IHPO),TMIN(IHPO))
 
-IF (RUNALL == .TRUE.) THEN
+IF (RUNALL .eqv. .TRUE.) THEN
 !
 !     PAM internal input/output fields that are required
 !     for averaging and distributing tendencies from subroutines

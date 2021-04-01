@@ -497,7 +497,7 @@
 !-----------------------------------------------------------------------
 !     * AEROSOL SIZE INFORMATION FOR CCN-RELATED CALCULATIONS.
 !
-IF (RUNALL == .TRUE.) THEN
+IF (RUNALL .eqv. .TRUE.) THEN
       DO IS=1,ISEXT
       DO L=1,LEVA
       DO IL=1,ILGA
@@ -677,7 +677,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * AEROSOL MICROPHYSICAL PARAMETERS FOR CCN CALCULATIONS.
 !
-IF (RUNALL == .TRUE.) THEN
+IF (RUNALL .eqv. .TRUE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (53, 'PAM-scmicp', 50)
 #endif
@@ -692,7 +692,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * DIAGNOSE CCN AND CDN CONCENTRATIONS.
 !
-IF (RUNALL == .TRUE.) THEN
+IF (RUNALL .eqv. .TRUE.) THEN
       SVB   =YNA
       OEDNIO=YNA
       OERCIO=YNA
@@ -949,7 +949,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * IN-CLOUD OXIDATION AND WET REMOVAL FOR AEROSOL.
 !
-IF (RUNALL == .TRUE.) THEN
+IF (RUNALL .eqv. .TRUE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (57, 'PAM-cldsp', 50)
 #endif
@@ -1049,7 +1049,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * GRAVITATIONAL SETTLING
 !
-IF ((DT == DTMOD) .OR. (RUNALL == .TRUE.)) THEN
+IF ((DT == DTMOD) .OR. (RUNALL .eqv. .TRUE.)) THEN
 #if defined(GM_PAM)
       call timing_start2 (58, 'PAM-grvstl', 50)
 #endif
@@ -1137,7 +1137,7 @@ ENDIF
         ENDDO
       ENDIF
 !
-IF (RUNALL == .TRUE.) THEN
+IF (RUNALL .eqv. .TRUE.) THEN
 !     * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
 #if defined(GM_PAM)
@@ -1162,7 +1162,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * DRY DEPOSITION
 !
-IF ((DT == DTMOD) .OR. (RUNALL == .TRUE.)) THEN
+IF ((DT == DTMOD) .OR. (RUNALL .eqv. .TRUE.)) THEN
 #if defined(GM_PAM)
       call timing_start2 (59, 'PAM-drydep', 50)
 #endif
@@ -1348,7 +1348,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * PRIMARY EMISSIONS OF AEROSOL.
 !
-IF (RUNALL == .TRUE.) THEN
+IF (RUNALL .eqv. .TRUE.) THEN
 #if defined(GM_PAM)
       call timing_start2 (42, 'PAM-priaem', 50)
 #endif
@@ -1409,7 +1409,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * MINERAL DUST EMISSIONS.
 !
-IF (RUNALL == .TRUE.) THEN
+IF (RUNALL .eqv. .TRUE.) THEN
       IF ( KEXTMD>0 .OR. KINTMD>0 ) THEN
         ALLOCATE (DESIZE(ILGA,ISDIAG))
         ALLOCATE (DEFLUX(ILGA,ISDIAG))
@@ -1514,7 +1514,7 @@ ENDIF
 !     * CONVERT EXTERNALLY MIXED BLACK CARBON TO INTERNALLY MIXED
 !     * AEROSOL TO MIMICK AGING OF HYDROPHOBIC BLACK CARBON.
 !
-IF (RUNALL == .TRUE.) THEN
+IF (RUNALL .eqv. .TRUE.) THEN
       IF ( (KEXTBC>0 .AND. KINTBC>0) .OR. (KEXTOC>0 .AND. KINTOC>0) &
                                                                  ) THEN
 
@@ -1564,7 +1564,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * GAS-TO-PARTICLE TRANSFER FOR SULPHATE AEROSOL.
 !
-IF (RUNALL == .TRUE.) THEN
+IF (RUNALL .eqv. .TRUE.) THEN
       IF ( KEXTSO4>0 .OR. KINTSO4>0 ) THEN
 !
 !       * SULPHURIC ACID MIXING RATIO AND PRODUCTION RATE.
@@ -1684,7 +1684,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * GAS-TO-PARTICLE TRANSFER FOR SECONDARY ORGANIC AEROSOL (SOA).
 !
-IF (RUNALL == .TRUE.) THEN
+IF (RUNALL .eqv. .TRUE.) THEN
       IF ( KEXTOC>0 .OR. KINTOC>0 ) THEN
         OGPRT=0.
         IF ( MOD(KNT,ICFRQ) == 0 .OR. .NOT.KAVGO ) THEN
@@ -1780,7 +1780,7 @@ ENDIF
 !     * SEA SALT AEROSOL. IMPACTS ON CHEMICAL COMPOSITION OF SEA SALT
 !     * ARE OMITTED.
 !
-IF (RUNALL == .TRUE.) THEN
+IF (RUNALL .eqv. .TRUE.) THEN
       IF ( KEXTSS>0 ) THEN
         SGPR=0.
         OGPRT=0.
@@ -1819,7 +1819,7 @@ ENDIF
 !-----------------------------------------------------------------------
 !     * COAGULATION. ONLY INTERNALLY MIXED AEROSOL IS CONSIDERED.
 !
-IF (RUNALL == .TRUE.) THEN
+IF (RUNALL .eqv. .TRUE.) THEN
       IF ( ISAINT > 0 ) THEN
         IF ( MOD(KNT,ICFRQ) == 0 .OR. .NOT.KAVG ) THEN
 #if defined(GM_PAM)
