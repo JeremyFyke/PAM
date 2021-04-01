@@ -57,7 +57,7 @@
       USE SDPARM,  ONLY : ISAINT,JGS6,JGSP,JHPO,JSO2,KEXT,KINT,NTRACS,NTRACT,WH2SO4,WS
       USE COMPAR,  ONLY : IAVGPRD,ISAINTT,ISDIAG,ISDUST,IUPDATP,KEXTT,KINTT,KXTRA1,KXTRA2,NRMFLD
       USE DUPARM1, ONLY : CCCMABF,W0
-      USE SDPHYS, ONLY : GRAV
+      USE SDPHYS,  ONLY : GRAV
 #if defined(GM_PAM)
       use chm_utils_mod,        only: ik
       use chm_species_info_mod, only: sm
@@ -434,14 +434,6 @@
 !
       INTEGER :: N,NS,L,LO,MSGP1A,MSGP2A
       REAL, ALLOCATABLE, DIMENSION(:,:) :: DSA
-
-#if defined (GM_PAM)
-      real, dimension(chm_nk+1)      :: sig_m
-      real, dimension(chm_nk)        :: conc
-      integer(kind=4), parameter     :: pam_nk=40
-      real, dimension(pam_nk+1)      :: sig_m2
-      real, dimension(pam_nk)        :: conc2
-#endif
 !
 !-----------------------------------------------------------------------
 !     Size of PLA arrays. The size of the vertical domain is
@@ -713,39 +705,6 @@
       TRRAT(1:ILGA,1:LEVA,JGSP)=SFRCROL(IL1:IL2,MSGP1A:ILEV,IGSP)
       TRRAT(1:ILGA,1:LEVA,JSO2)=SFRCROL(IL1:IL2,MSGP1A:ILEV,ISO2)
       TRRAT(1:ILGA,1:LEVA,JHPO)=SFRCROL(IL1:IL2,MSGP1A:ILEV,IHPO)
-
-!      do i = 1, chm_ni
-!        do k = 1, chm_nk
-!         busvol(sm(dbg_3d(1)) % vol_offset + ik(i, k, chm_ni)) = XROW(i, k, 5)
-!        end do
-!      end do
-
-!      do i = 1, chm_ni
-!        do k = 1, pam_nk
-!          busvol(sm(dbg_3d(2)) % vol_offset + ik(i, k, chm_ni)) = TRAC(i, k, 5)
-!        end do
-!      end do
-
-!      do i = 1, chm_ni
-!        do k = pam_nk, chm_nk
-!          conc2(k-39)  = XROW(i, k, 5)
-!          sig_m2(k-39) = metvar3d(i,k,MV3D_SIGM)
-!        end do
-!        sig_m2(pam_nk+1) = 1.0
-!        busvol(sm(dbg_2d(1)) % vol_offset + i - 1) = &
-!        (sum( ( sig_m2(2:pam_nk+1) - sig_m2(1:pam_nk) ) * conc2(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
-!      end do
-
-!      do i = 1, chm_ni
-!        do k = 1, pam_nk
-!          conc2(k)  = TRAC(i, k, 5)
-!          sig_m2(k) = metvar3d(i,39+k,MV3D_SIGM)
-!        end do
-!        sig_m(pam_nk+1) = 1.0
-!        busvol(sm(dbg_2d(2)) % vol_offset + i - 1) = &
-!          (sum( ( sig_m2(2:pam_nk+1) - sig_m2(1:pam_nk) ) * conc2(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
-!      end do
-
 !
 !     Copy meteorological variables for PLA calculations.
 !
@@ -1256,8 +1215,8 @@ ELSE
 
       VSSEROW(IL1:IL2)=VSSEROW(IL1:IL2)+VSSE
       VSSDROW(IL1:IL2)=VSSDROW(IL1:IL2)+VSSD
-  
-ENDIF 
+
+ENDIF
 !
 !-----------------------------------------------------------------------
 !     * DEALLOCATE MEMORY FOR TRACER ARRAYS.

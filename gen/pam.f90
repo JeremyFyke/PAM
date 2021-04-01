@@ -196,10 +196,6 @@
 !
       integer(kind=4), intent(in)    :: busvol_size
       real(kind=4)   , intent(inout) :: busvol  (busvol_size)
-      integer(kind=4), parameter     :: pam_nk=40 
-      real, dimension(pam_nk+1)      :: sig_m
-      real, dimension(pam_nk)        :: conc1
-      real, dimension(pam_nk)        :: conc2
 #endif
 !
 !     * PAM OUTPUT VARIABLES.
@@ -610,20 +606,6 @@ ENDIF
 !     FOR INTERNALLY MIXED TYPES OF AEROSOL.
 !
       CALL TRC2NM (TRAC,PENUM,PEMAS,PINUM,PIMAS,PIFRC,ILGA,LEVA)
-
-#if defined (GM_PAM)
-!*******************
-      do i = 1, chm_ni
-        do k = 1, pam_nk
-          conc1(k)  = PEMAS(i, k, 1) + PEMAS(i, k, 2) 
-          sig_m(k)  = metvar3d(i,39+k,MV3D_SIGM)
-        end do
-        sig_m(pam_nk+1) = 1.0
-        busvol(sm(dbg_2d(2)) % vol_offset + i - 1) = &
-          (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc1(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
-      end do
-!*******************
-#endif
 !
 !-----------------------------------------------------------------------
 !     * EXTRACT FRACTION OF CLOUDY-SKY/CLEAR-SKY FOR AEROSOL
@@ -1063,19 +1045,6 @@ IF (RUNALL == .TRUE.) THEN
       call timing_stop (51)
 #endif
 ENDIF
-#if defined (GM_PAM)
-!*******************
-      do i = 1, chm_ni
-        do k = 1, pam_nk
-          conc1(k)  = PEMAS(i, k, 1) + PEMAS(i, k, 2) 
-          sig_m(k)  = metvar3d(i,39+k,MV3D_SIGM)
-        end do
-        sig_m(pam_nk+1) = 1.0
-        busvol(sm(dbg_2d(3)) % vol_offset + i - 1) = &
-          (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc1(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
-      end do
-!*******************
-#endif
 !
 !-----------------------------------------------------------------------
 !     * GRAVITATIONAL SETTLING
@@ -1190,20 +1159,6 @@ IF (RUNALL == .TRUE.) THEN
 #endif
 ENDIF
 !
-#if defined (GM_PAM)
-!*******************
-      do i = 1, chm_ni
-        do k = 1, pam_nk
-          conc1(k)  = PEMAS(i, k, 1) + PEMAS(i, k, 2) 
-          sig_m(k)  = metvar3d(i,39+k,MV3D_SIGM)
-        end do
-        sig_m(pam_nk+1) = 1.0
-        busvol(sm(dbg_2d(4)) % vol_offset + i - 1) = &
-          (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc1(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
-      end do
-!*******************
-#endif
-!
 !-----------------------------------------------------------------------
 !     * DRY DEPOSITION
 !
@@ -1249,7 +1204,7 @@ IF ((DT == DTMOD) .OR. (RUNALL == .TRUE.)) THEN
       VASD=VASH+VAST
       VMDD=VMDH+VMDT
 !
-!     * UPDATE NON-SS AEROSOL NUMBER AND MASS 
+!     * UPDATE NON-SS AEROSOL NUMBER AND MASS
 !
       IF ( ISAEXT > 0 ) THEN
         DO IS=3,ISAEXT
@@ -1264,9 +1219,9 @@ IF ((DT == DTMOD) .OR. (RUNALL == .TRUE.)) THEN
       ENDIF
 ELSE
       PIVDRN = 0
-      PIVDRM = 0 
-      PEVDRN = 0 
-      PEVDRM = 0 
+      PIVDRM = 0
+      PEVDRN = 0
+      PEVDRM = 0
 ENDIF
 
 #if defined(GM_PAM)
@@ -1344,25 +1299,10 @@ ENDIF
         busvol(sm(sp_SSM2)%vd_offset:sm(sp_SSM2)%vd_offset+chm_ni-1) = PEVDRM(:,2)
       ENDIF
 #endif
-#if defined(GM_PAM)
-!*******************
-      do i = 1, chm_ni
-        do k = 1, pam_nk
-          conc1(k)  = PEMAS(i, k, 1) + PEMAS(i, k, 2) 
-          sig_m(k)  = metvar3d(i,39+k,MV3D_SIGM)
-        end do
-        sig_m(pam_nk+1) = 1.0
-        busvol(sm(dbg_2d(5)) % vol_offset + i - 1) = &
-          (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc1(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
-      end do
-!*******************
-#endif
 !
 !-----------------------------------------------------------------------
 !     * SEA SALT CONCENTRATIONS IN FIRST MODEL LAYER.
 !
-      print*, 'CALLING SSGEN'
-      print*, DT,DTMOD,RUNALL 
       CALL SSGEN (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PEMAS, &
                   PENUM,PIMAS,PINUM,PEDPHI0,PEPHIS0,PIDPHI0, &
                   PIPHIS0,PIFRC,PIDDN,ZSPDSS,FOCNDU, &
@@ -1465,19 +1405,6 @@ IF (RUNALL == .TRUE.) THEN
       call timing_stop (51)
 #endif
 ENDIF
-#if defined (GM_PAM)
-!*******************
-      do i = 1, chm_ni
-        do k = 1, pam_nk
-          conc1(k)  = PEMAS(i, k, 1) + PEMAS(i, k, 2) 
-          sig_m(k)  = metvar3d(i,39+k,MV3D_SIGM)
-        end do
-        sig_m(pam_nk+1) = 1.0
-        busvol(sm(dbg_2d(6)) % vol_offset + i - 1) = &
-          (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc1(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
-      end do
-!*******************
-#endif
 !
 !-----------------------------------------------------------------------
 !     * MINERAL DUST EMISSIONS.
@@ -1560,8 +1487,6 @@ IF (RUNALL == .TRUE.) THEN
           PIMAS=MAX(PIMAS+DT*PIDMDT,0.)
           PIFRC=MAX(PIFRC+DT*PIDFDT,0.)
         ENDIF
-
-        
 !
 !       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
 !
@@ -1635,19 +1560,6 @@ IF (RUNALL == .TRUE.) THEN
 #endif
       ENDIF
 ENDIF
-#if defined (GM_PAM)
-!*******************
-      do i = 1, chm_ni
-        do k = 1, pam_nk
-          conc1(k)  = PEMAS(i, k, 1) + PEMAS(i, k, 2) 
-          sig_m(k)  = metvar3d(i,39+k,MV3D_SIGM)
-        end do
-        sig_m(pam_nk+1) = 1.0
-        busvol(sm(dbg_2d(7)) % vol_offset + i - 1) = &
-          (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc1(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
-      end do
-!*******************
-#endif
 !
 !-----------------------------------------------------------------------
 !     * GAS-TO-PARTICLE TRANSFER FOR SULPHATE AEROSOL.
@@ -1967,7 +1879,6 @@ ENDIF
       TRAC(:,:,JSO2)=SO2
       TRAC(:,:,JHPO)=H2O2
       TRAC(:,:,JGSP)=SOAP
-     
       IF ( ISAEXT > 0 ) THEN
         TRAC(:,:,INSEX:INFEX)=PENUM
         TRAC(:,:,IMSEX:IMFEX)=PEMAS
@@ -2008,19 +1919,6 @@ ENDIF
         TRRAT(:,:,JSO2)=SO2FRC
         TRRAT(:,:,JHPO)=HPFRC
       ENDIF
-#if defined (GM_PAM)
-!*******************
-      do i = 1, chm_ni
-        do k = 1, pam_nk
-          conc1(k)  = PEMAS(i, k, 1) + PEMAS(i, k, 2) 
-          sig_m(k)  = metvar3d(i,39+k,MV3D_SIGM)
-        end do
-        sig_m(pam_nk+1) = 1.0
-        busvol(sm(dbg_2d(8)) % vol_offset + i - 1) = &
-          (sum( ( sig_m(2:pam_nk+1) - sig_m(1:pam_nk) ) * conc1(1:pam_nk) ) * metvar2d(i,MV2D_PPLUS) / GRAV)*metvar2d(i,MV2D_DXDY)
-      end do
-!*******************
-#endif
 !
 !-----------------------------------------------------------------------
 !     * DEALLOCATION OF PLA ARRAYS.
