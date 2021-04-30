@@ -3,7 +3,7 @@
                            SFRC,OHROW,H2O2ROW,O3ROW,NO3ROW, &
                            DOX4ROW,DOXDROW,NOXDROW,ZCLF,ZMRATEP,ZFSNOW, &
                            ZFRAIN,ZMLWC,ZFEVAP,CLRFR,CLRFS,ZFSUBL,ATAU, &
-                           ITRWET,ISO2,IDMS,IHPO,ZTMST,NLATJ, &
+                           ITRWET,ISO2,IDMS,IHPO,ZTMST,LAT,DOY, &
                            NTRAC,ILG,IL1,IL2,ILEV)
 !
 !     * JUNE 2, 2013 - K.VONSALZEN. PLA VERSION OF XTCHEMIE.
@@ -12,12 +12,12 @@
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) :: ISO2,IDMS,IHPO,NTRAC,ILG,IL1,IL2,ILEV,NLATJ,NTRACP
+      INTEGER, INTENT(IN) :: ISO2,IDMS,IHPO,NTRAC,ILG,IL1,IL2,ILEV,NTRACP,DOY
       REAL, INTENT(IN) :: ZTMST
 
       REAL, DIMENSION(ILG,ILEV,NTRAC), INTENT(INOUT) :: XROW, SFRC
       REAL, DIMENSION(ILG,ILEV      ), INTENT(IN)    :: TH, QV, DSHJ, SHJ
-      REAL, DIMENSION(ILG           ), INTENT(IN)    :: CSZROW, PRESSG
+      REAL, DIMENSION(ILG           ), INTENT(IN)    :: CSZROW, PRESSG, LAT
       REAL, DIMENSION(ILG           ), INTENT(OUT)   :: ATAU
 
 ! SPECIES PASSED IN VMR (DIMENSIONLESS).
@@ -71,6 +71,7 @@
       REAL, PARAMETER :: ZAVO     = 6.022045E+23
       REAL, PARAMETER :: ZNAMAIR  = 1.E-03*ZAVO/ZMOLGAIR
       REAL, PARAMETER :: YSPHR    = 3600.
+      REAL, PARAMETER :: CSZTHR   = 0.01                                 ! cosine of zenith angle threshold to determine day/night     (0.01)
 !=======================================================================
 !     * DEFINE FUNCTION FOR CHANGING THE UNITS
 !     * FROM MASS-MIXING RATIO TO MOLECULES PER CM**3 AND VICE VERSA
@@ -86,7 +87,7 @@
 ! Local arrays
       INTEGER :: IL,JK,JT,LONSL,II,JJ
       REAL :: FACTCON, PCONS2, PQTMST, ZVDAYL, ZXTP1SO2, ZSO2, ZTK2, ZHIL, ZTK23B
-      REAL :: ZEXP, ZM, ZDMS, ZXTP1DMS, T, ZTK1, ZTKA, ZTKB, SCALF, FAC, ZTK3
+      REAL :: ZEXP, ZM, ZDMS, ZXTP1DMS, T, ZTK1, ZTKA, ZTKB, SCALF, FAC, ZTK3, DEC, CZA, HRAN
       LOGICAL, DIMENSION(ILG,ILEV) :: ZCLFT, SFRCN, SFRCP
 
 
@@ -292,25 +293,54 @@
 !
        ENDIF
   354 CONTINUE
+! !
+! !     * CALCULATE THE DAY-LENGTH.
+! !
+!       LONSL=IL2/NLATJ
+!       DO JJ=1,NLATJ
+!         ZVDAYL=0.
+!         DO II=1,LONSL
+!           IL=II+(JJ-1)*LONSL
+!           IF(CSZROW(IL).GT.CSZTHR) THEN
+!             ZVDAYL=ZVDAYL+1.
+!           ENDIF
+!         ENDDO
+!         IF(ZVDAYL.GT.0.) ZVDAYL=REAL(LONSL)/ZVDAYL
+! !
+!         DO II=1,LONSL
+!           IL=II+(JJ-1)*LONSL
+!           ZDAYL(IL)=ZVDAYL
+!         ENDDO
+!       ENDDO
+
+!    Forsythe et al., A model comparison for daylength as a function of latitude and day of year, Ecological Modelling, 1995.
+!    https://www.sciencedirect.com/science/article/pii/030438009400034F
+!    https://gist.github.com/anttilipp/ed3ab35258c7636d87de6499475301ce
 !
-!     * CALCULATE THE DAY-LENGTH.
-!
-      LONSL=IL2/NLATJ
-      DO JJ=1,NLATJ
-        ZVDAYL=0.
-        DO II=1,LONSL
-          IL=II+(JJ-1)*LONSL
-          IF(CSZROW(IL).GT.0.) THEN
-            ZVDAYL=ZVDAYL+1.
-          ENDIF
-        ENDDO
-        IF(ZVDAYL.GT.0.) ZVDAYL=REAL(LONSL)/ZVDAYL
-!
-        DO II=1,LONSL
-          IL=II+(JJ-1)*LONSL
-          ZDAYL(IL)=ZVDAYL
-        ENDDO
+!     latInRad = np.deg2rad(lat)
+!     declinationOfEarth = 23.45*np.sin(np.deg2rad(360.0*(283.0+dayOfYear)/365.0))
+!     if -np.tan(latInRad) * np.tan(np.deg2rad(declinationOfEarth)) <= -1.0:
+!         return 24.0
+!     elif -np.tan(latInRad) * np.tan(np.deg2rad(declinationOfEarth)) >= 1.0:
+!         return 0.0
+!     else:
+!         hourAngle = np.rad2deg(np.arccos(-np.tan(latInRad) * np.tan(np.deg2rad(declinationOfEarth))))
+!         return 2.0*hourAngle/15.0
+
+      DEC = 23.45*SIN((2.0*(283.0+DOY)/365.0)*3.1415926)/180.0*3.1415926        ! declination of Earth in rad
+      DO IL=IL1,IL2
+        CZA = -TAN(LAT(IL)) * TAN(DEC)
+        IF     (CZA <= -1.0) THEN
+          ZDAYL(IL) = 24.0
+        ELSEIF (CZA >= 1.0) THEN
+          ZDAYL(IL) = 0.0
+        ELSE
+          HRAN = ACOS(CZA) / 3.1415926 * 180.0                                  ! hour angle
+          ZDAYL(IL) = 2.0 * HRAN / 15.0
+        ENDIF
       ENDDO
+      ZDAYL = ZDAYL / 24.0
+
 !
 !     * DAY-TIME CHEMISTRY.
 !
@@ -318,11 +348,11 @@
       DOXDROW=0.
       NOXDROW=0.
       DO IL=IL1,IL2
-        IF(CSZROW(IL).GT.0. .AND. NAGE.EQ.1) ATAU(IL) = 1.*YSPHR
+        IF(CSZROW(IL).GT.CSZTHR .AND. NAGE.EQ.1) ATAU(IL) = 1.*YSPHR
       ENDDO
       DO 412 JK=1,ILEV
        DO 410 IL=IL1,IL2
-        IF(CSZROW(IL).GT.0.) THEN
+        IF(CSZROW(IL).GT.CSZTHR) THEN
          ZXTP1SO2=XROW(IL,JK,ISO2)+ZXTE(IL,JK,ISO2)*ZTMST
          IF(ZXTP1SO2.LE.ZMIN) THEN
            ZSO2=0.
@@ -378,11 +408,11 @@
 !     * NIGHT-TIME CHEMISTRY.
 !
       DO IL=IL1,IL2
-        IF(CSZROW(IL).LE.0. .AND. NAGE.EQ.1) ATAU(IL) = 24.*YSPHR
+        IF(CSZROW(IL).LE.CSZTHR .AND. NAGE.EQ.1) ATAU(IL) = 24.*YSPHR
       ENDDO
       DO 416 JK=1,ILEV
        DO 414 IL=IL1,IL2
-        IF(CSZROW(IL).LE.0.) THEN
+        IF(CSZROW(IL).LE.CSZTHR) THEN
          ZXTP1DMS=XROW(IL,JK,IDMS)+ ZXTE(IL,JK,IDMS)*ZTMST
          IF(ZXTP1DMS.LE.ZMIN) THEN
            ZDMS=0.
