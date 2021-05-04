@@ -1,0 +1,3 @@
+[submodule "PAM"]
+	path = PAM
+	url = git@gitlab.com:PAMdev/PAM.git
