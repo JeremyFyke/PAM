@@ -73,13 +73,13 @@ all:
 
 fast:
 	@echo "Target fast"
-	cd ../PAM; $(MAKE) -f ../SCM/Makefile  $(.OMODULES) INCLUDE=-I.
-	cd ../PAM; $(MAKE) -f ../SCM/Makefile -j 16 $(.OFILES) INCLUDE="-I. $(NETCDFINC_$(FC))"
+	cd ./PAM; $(MAKE) -f ../Makefile  $(.OMODULES) INCLUDE=-I.
+	cd ./PAM; $(MAKE) -f ../Makefile -j 16 $(.OFILES) INCLUDE="-I. $(NETCDFINC_$(FC))"
 
 library:
 	@echo "Target library"
 	rm -f $(LIBNAME)
-	cd ../PAM; ar r $(LIBNAME) $(.OMODULES) $(.OFILES);
+	cd ./PAM; ar r $(LIBNAME) $(.OMODULES) $(.OFILES);
 
 scm:
 	@echo "Target SCM"
@@ -87,12 +87,12 @@ scm:
 	@echo "Compile i/o list manager"
 	$(FC) $(OPTS_$(FC)) configlist.f -o configlist
 	@echo "Compile the PAM/SCM preprocessor to generate tracer boundary conditions"
-	$(FC) $(OPTS_$(FC)) ./preproc_pam.f90 $(LIBNAME) -I../PAM/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o preproc_pam
+	$(FC) $(OPTS_$(FC)) ./preproc_pam.f90 $(LIBNAME) -I./PAM/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o preproc_pam
 	@echo "Compile the SCM meteorology preprocessor"
 	$(FC) $(OPTS_$(FC)) -r8 ./preproc.f90 $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o preproc
 	@echo "Compile the SCM" 
-	$(FC) $(OPTS_$(FC)) ./scm_pam.f90 $(LIBNAME) -I../PAM/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o scm_pam
+	$(FC) $(OPTS_$(FC)) ./scm_pam.f90 $(LIBNAME) -I./PAM/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o scm_pam
 
 clean:
 	@echo "Target clean"
-	rm -f $(SCMNAME) $(LIBNAME) preproc_pam preproc scm_pam ../PAM/*/*.o ../PAM/*.mod *.o *.mod ../PAM/*__genmod.f90 *__genmod.f90
+	rm -f $(SCMNAME) $(LIBNAME) preproc_pam preproc scm_pam ./PAM/*/*.o ./PAM/*.mod *.o *.mod ./PAM/*__genmod.f90 *__genmod.f90
