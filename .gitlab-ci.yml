@@ -23,6 +23,7 @@ compile:
       - SCM/preproc
       - SCM/scm_pam
   only:
+    - PAM_syntax_update
     - master
     - testing
 
