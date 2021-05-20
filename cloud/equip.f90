@@ -12,7 +12,7 @@ subroutine equip (ilg,ilev,neqp,ilevi,il1,il2,achpa,atemp)
   implicit none
   !
   real, dimension(ilg,ilev) :: atemp !<
-  real(r8), dimension(ilg,ilev,neqp) , dimension(ilg,ilev,neqp) :: achpa !<
+  real(r8), dimension(ilg,ilev,neqp) :: achpa !<
   !
   real(r8) :: temp !<
   integer :: ilg !<
