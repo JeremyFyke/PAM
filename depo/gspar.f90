@@ -1,122 +1,139 @@
-!>\file 
-!>\brief Gravitational settling velocities for aerosol number and mass
-!>       concentrations. 
+!> \file
+!> \brief Gravitational settling velocities for aerosol number and mass
+!>       concentrations.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE GSPAR(GSVDN,GSVDM,RHOA,VCFL,AMU,AMFP,ANUM,AMAS,PN0, &
-                       PHI0,PSI,PHIS0,DPHI0,DRYDN,WETRC, &
-                       DRYRC,GRAV,ILGA,LEVA,ISEC)
-!
-      USE SDPARM, ONLY : DNH2O,R0,YNA,YTINY
-      USE SDCODE, ONLY : SDINT, SDINT0 
-!
-      IMPLICIT NONE 
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: GSVDN !< Gravitational settling velocity for aerosol number
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: GSVDM !< Gravitational settling velocity for aerosol mass
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$)
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: ANUM !< Number 
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: AMAS !< Mass
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0  !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$)     
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: WETRC !< Radius for total (wet), externally mixed aerosol particles \f$[m]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DPHI0 !< Section width
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DRYDN !< Density of dry aerosol particle \f$[kg/m^3]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PN0      
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA !< Air density \f$[kg/m^3]\f$
-      REAL, INTENT(IN) :: GRAV !< Gravtiational accelaration \f$[m/s^2]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: VCFL !< Maximum fall velocity according to cfl criterion
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: AMU !< Dynamic viscosity of air
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: AMFP !< Mean free path (K. V. Beard, 1976) \cite Beard1976
-      REAL, INTENT(IN), DIMENSION(ISEC) :: DRYRC !< Dry particle radius in the centres of the size sections \f$[m]\f$ 
-!
-!     INTERNAL WORK VARIABLES
-!
-      REAL, DIMENSION(ILGA,LEVA,ISEC) :: AM0,AM1,AM2,AM3,AM4,AM5,PHI0W, &
-                                         PHIS0W,ASCM,ASCN,ASC,WETDN
-      INTEGER :: IL, IS, L
-      REAL :: ALFGR, FGR, FGR3I, APA, APB, RMOM
 !
 !-----------------------------------------------------------------------
-!     * SIZE-RELATED PARAMETERS.
-!
-      PHI0W =PHI0
-      PHIS0W=PHIS0
-      WETDN=DRYDN
-      DO IS=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-        IF ( ANUM(IL,L,IS) > YTINY .AND. AMAS(IL,L,IS) > YTINY &
-                             .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
-          FGR=WETRC(IL,L,IS)/DRYRC(IS)
-          ALFGR=LOG(FGR)
-          PHI0W (IL,L,IS)=PHI0W (IL,L,IS)+ALFGR
-          PHIS0W(IL,L,IS)=PHIS0W(IL,L,IS)+ALFGR
-          FGR3I=1./FGR**3
-          WETDN(IL,L,IS)=DNH2O*(1.-FGR3I)+DRYDN(IL,L,IS)*FGR3I
-        ENDIF
-      ENDDO
-      ENDDO
-      ENDDO
-      AM0=SDINT0(PHI0W,PSI,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
-      RMOM=1.
-      AM1=SDINT (PHI0W,PSI,RMOM,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
-      RMOM=2.
-      AM2=SDINT (PHI0W,PSI,RMOM,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
-      RMOM=3.
-      AM3=SDINT (PHI0W,PSI,RMOM,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
-      RMOM=4.
-      AM4=SDINT (PHI0W,PSI,RMOM,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
-      RMOM=5.
-      AM5=SDINT (PHI0W,PSI,RMOM,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
-!
-!-----------------------------------------------------------------------
-!     * SETTLING VELOCITY.
-!
-      GSVDM=0.
-      GSVDN=0.
-      DO IS=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-        IF ( AM0(IL,L,IS) > YTINY .AND. AM3(IL,L,IS) > YTINY ) THEN
-          APA=2.*(WETDN(IL,L,IS)-RHOA(IL,L))*GRAV/(9.*AMU(IL,L))
-          APB=APA*AMFP(IL,L) &
-             *(1.257+0.4*EXP(-1.1*(2.*WETRC(IL,L,IS))/(2.*AMFP(IL,L))))
-          GSVDM(IL,L,IS)= &
-                       (APA*AM5(IL,L,IS)+APB*AM4(IL,L,IS))/AM3(IL,L,IS)
-          GSVDN(IL,L,IS)= &
-                       (APA*AM2(IL,L,IS)+APB*AM1(IL,L,IS))/AM0(IL,L,IS)
-        ENDIF
-      ENDDO
-      ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * ENSURE CFL CRITERION.
-!
-      ASCM=1.
-      ASCN=1.
-      DO IS=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-        IF ( 2+ABS(EXPONENT(VCFL(IL,L)) - EXPONENT(GSVDM(IL,L,IS))) &
-            < MAXEXPONENT(VCFL(IL,L)) .AND. GSVDM(IL,L,IS)/=0. ) THEN
-          ASCM(IL,L,IS)=VCFL(IL,L)/GSVDM(IL,L,IS)
-        END IF
-        IF ( 2+ABS(EXPONENT(VCFL(IL,L)) - EXPONENT(GSVDN(IL,L,IS))) &
-            < MAXEXPONENT(VCFL(IL,L)) .AND. GSVDN(IL,L,IS)/=0. ) THEN
-          ASCN(IL,L,IS)=VCFL(IL,L)/GSVDN(IL,L,IS)
-        END IF
-      ENDDO
-      ENDDO
-      ENDDO
-      ASC=MIN(1.,ASCM,ASCN)
-      GSVDM=GSVDM*ASC
-      GSVDN=GSVDN*ASC
-!
-      END SUBROUTINE GSPAR
+subroutine gspar(gsvdn,gsvdm,rhoa,vcfl,amu,amfp,anum,amas,pn0, &
+                       phi0,psi,phis0,dphi0,drydn,wetrc, &
+                       dryrc,grav,ilga,leva,isec)
+  !
+  use sdparm, only : dnh2o,r0,yna,ytiny
+  use sdcode, only : sdint, sdint0
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: isec !< Number of separate aerosol tracers
+  real, intent(out), dimension(ilga,leva,isec) :: gsvdn !< Gravitational settling velocity for aerosol number
+  real, intent(out), dimension(ilga,leva,isec) :: gsvdm !< Gravitational settling velocity for aerosol mass
+  real, intent(in), dimension(ilga,leva,isec) :: psi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$)
+  real, intent(in), dimension(ilga,leva,isec) :: anum !< Number
+  real, intent(in), dimension(ilga,leva,isec) :: amas !< Mass
+  real, intent(in), dimension(ilga,leva,isec) :: phi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$)
+  real, intent(in), dimension(ilga,leva,isec) :: wetrc !< Radius for total (wet), externally mixed aerosol particles \f$[m]\f$
+  real, intent(in), dimension(ilga,leva,isec) :: phis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
+  real, intent(in), dimension(ilga,leva,isec) :: dphi0 !< Section width
+  real, intent(in), dimension(ilga,leva,isec) :: drydn !< Density of dry aerosol particle \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilga,leva,isec) :: pn0 !<
+  real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$
+  real, intent(in) :: grav !< Gravtiational accelaration \f$[m/s^2]\f$
+  real, intent(in), dimension(ilga,leva) :: vcfl !< Maximum fall velocity according to cfl criterion
+  real, intent(in), dimension(ilga,leva) :: amu !< Dynamic viscosity of air
+  real, intent(in), dimension(ilga,leva) :: amfp !< Mean free path (K. V. Beard, 1976) \cite Beard1976
+  real, intent(in), dimension(isec) :: dryrc !< Dry particle radius in the centres of the size sections \f$[m]\f$
+  !
+  !     internal work variables
+  !
+  real, dimension(ilga,leva,isec) :: am0 !<
+  real, dimension(ilga,leva,isec) :: am1 !<
+  real, dimension(ilga,leva,isec) :: am2 !<
+  real, dimension(ilga,leva,isec) :: am3 !<
+  real, dimension(ilga,leva,isec) :: am4 !<
+  real, dimension(ilga,leva,isec) :: am5 !<
+  real, dimension(ilga,leva,isec) :: phi0w !<
+  real, dimension(ilga,leva,isec) :: phis0w !<
+  real, dimension(ilga,leva,isec) :: ascm !<
+  real, dimension(ilga,leva,isec) :: ascn !<
+  real, dimension(ilga,leva,isec) :: asc !<
+  real, dimension(ilga,leva,isec) :: wetdn !<
+  integer :: il !<
+  integer :: is !<
+  integer :: l !<
+  real :: alfgr !<
+  real :: fgr !<
+  real :: fgr3i !<
+  real :: apa !<
+  real :: apb !<
+  real :: rmom !<
+  !
+  !-----------------------------------------------------------------------
+  !     * size-related parameters.
+  !
+  phi0w =phi0
+  phis0w=phis0
+  wetdn=drydn
+  do is=1,isec
+    do l=1,leva
+      do il=1,ilga
+        if (anum(il,l,is) > ytiny .and. amas(il,l,is) > ytiny &
+            .and. abs(psi(il,l,is)-yna) > ytiny) then
+          fgr=wetrc(il,l,is)/dryrc(is)
+          alfgr=log(fgr)
+          phi0w (il,l,is)=phi0w (il,l,is)+alfgr
+          phis0w(il,l,is)=phis0w(il,l,is)+alfgr
+          fgr3i=1./fgr**3
+          wetdn(il,l,is)=dnh2o*(1.-fgr3i)+drydn(il,l,is)*fgr3i
+        end if
+      end do
+    end do
+  end do
+  am0=sdint0(phi0w,psi,phis0w,dphi0,ilga,leva,isec)
+  rmom=1.
+  am1=sdint (phi0w,psi,rmom,phis0w,dphi0,ilga,leva,isec)
+  rmom=2.
+  am2=sdint (phi0w,psi,rmom,phis0w,dphi0,ilga,leva,isec)
+  rmom=3.
+  am3=sdint (phi0w,psi,rmom,phis0w,dphi0,ilga,leva,isec)
+  rmom=4.
+  am4=sdint (phi0w,psi,rmom,phis0w,dphi0,ilga,leva,isec)
+  rmom=5.
+  am5=sdint (phi0w,psi,rmom,phis0w,dphi0,ilga,leva,isec)
+  !
+  !-----------------------------------------------------------------------
+  !     * settling velocity.
+  !
+  gsvdm=0.
+  gsvdn=0.
+  do is=1,isec
+    do l=1,leva
+      do il=1,ilga
+        if (am0(il,l,is) > ytiny .and. am3(il,l,is) > ytiny) then
+          apa=2.*(wetdn(il,l,is)-rhoa(il,l))*grav/(9.*amu(il,l))
+          apb=apa*amfp(il,l) &
+             *(1.257+0.4*exp(-1.1*(2.*wetrc(il,l,is))/(2.*amfp(il,l))))
+          gsvdm(il,l,is)= &
+                          (apa*am5(il,l,is)+apb*am4(il,l,is))/am3(il,l,is)
+          gsvdn(il,l,is)= &
+                          (apa*am2(il,l,is)+apb*am1(il,l,is))/am0(il,l,is)
+        end if
+      end do
+    end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * ensure cfl criterion.
+  !
+  ascm=1.
+  ascn=1.
+  do is=1,isec
+    do l=1,leva
+      do il=1,ilga
+        if (2+abs(exponent(vcfl(il,l)) - exponent(gsvdm(il,l,is))) &
+            < maxexponent(vcfl(il,l)) .and. gsvdm(il,l,is)/=0. ) then
+          ascm(il,l,is)=vcfl(il,l)/gsvdm(il,l,is)
+        end if
+        if (2+abs(exponent(vcfl(il,l)) - exponent(gsvdn(il,l,is))) &
+            < maxexponent(vcfl(il,l)) .and. gsvdn(il,l,is)/=0. ) then
+          ascn(il,l,is)=vcfl(il,l)/gsvdn(il,l,is)
+        end if
+      end do
+    end do
+  end do
+  asc=min(1.,ascm,ascn)
+  gsvdm=gsvdm*asc
+  gsvdn=gsvdn*asc
+  !
+end subroutine gspar

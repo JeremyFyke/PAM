@@ -1,86 +1,88 @@
-!>\file 
-!>\brief Time-averaged tendencies for aerosol diagnostic sources/sinks.
+!> \file
+!> \brief Time-averaged tendencies for aerosol diagnostic sources/sinks.
 !>       Instantaneously calculated tendencies are averaged and saved.
 !>       Results are subsequently scaled to allow updates to PAM tracers
 !>       on a per-time-step basis.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE AVGTNDD(DADT,PGVB,PGCB,PGMB, &
-                         KOUNT,ILGA,LEVA)
-!
-      USE SDPARM, ONLY : YNA,YTINY
-      USE COMPAR, ONLY : ICFRQ,IAVGPRD,IUPDATP,NRMFLD
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      INTEGER, INTENT(IN) :: KOUNT !< Time step number
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: DADT !< (NH4)2SO4 mass nucleation rate \f$[kg/kg/sec]\f$
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: PGVB !< PLA internal array
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD) :: PGMB !< PLA internal array
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD) :: PGCB !< PLA internal array
-!
-!     INTERNAL WORK VARIABLES
-!
-      REAL, DIMENSION(ILGA,LEVA) :: PGVM
-      REAL, DIMENSION(ILGA,LEVA,NRMFLD) :: PGMM
-      INTEGER, DIMENSION(ILGA,LEVA,NRMFLD) :: PGCM
-      INTEGER :: NRMFLDL, IND, IOFF
 !
 !-----------------------------------------------------------------------
-!
-      IF ( MOD(KOUNT,ICFRQ) /= 0 ) THEN
-        DADT=YNA
-      ENDIF
-!
-!     * RETRIEVE MEAN AND ACCUMULATED RESULT AND COUNTER FROM
-!     * PREVIOUS TIME STEP.
-!
-      PGVM=PGVB
-      PGCM=PGCB
-      PGMM=PGMB
-!
-!     * LOOP OVER ALL FIELDS INVOLVED IN CALCULATION OF RUNNING
-!     * MEAN RESULTS.
-!
-      NRMFLDL=CEILING(REAL(IAVGPRD)/REAL(IUPDATP))
-      DO IND=1,NRMFLDL
-        IOFF=(KOUNT+IAVGPRD-1)-(IND-1)*IUPDATP
-        IF ( IOFF >= 1 .AND. MOD(IOFF,IAVGPRD)==0 ) THEN
-!
-!         * RUNNING MEAN TENDENCIES.
-!
-          WHERE ( PGCM(:,:,IND) > 0 )
-            PGVM(:,:)=PGMM(:,:,IND)/REAL(PGCM(:,:,IND))
-          ELSEWHERE
-            PGVM(:,:)=YNA
-          ENDWHERE
-!
-!         * RESET ACCUMULATED RESULT AND COUNTER.
-!
-          PGMM(:,:,IND)=0.
-          PGCM(:,:,IND)=0
-        ENDIF
-!
-!       * ACCUMULATE INSTANTANEOUS RESULT AND ADVANCE COUNTER.
-!
-        WHERE ( ABS(DADT(:,:)-YNA) > YTINY )
-          PGMM(:,:,IND)=PGMM(:,:,IND)+DADT(:,:)
-          PGCM(:,:,IND)=PGCM(:,:,IND)+1
-        ENDWHERE
-      ENDDO
-!
-!     * SAVE MEAN AND ACCUMULATED RESULTS AND COUNTER.
-!
-      PGVB=PGVM
-      PGCB=PGCM
-      PGMB=PGMM
-!
-!     * RESTORE TENDENCIES TO MEAN VALUES.
-!
-      DADT=PGVM
-!
-      END SUBROUTINE AVGTNDD
+subroutine avgtndd(dadt,pgvb,pgcb,pgmb, &
+                         kount,ilga,leva)
+  !
+  use sdparm, only : yna,ytiny
+  use compar, only : icfrq,iavgprd,iupdatp,nrmfld
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: kount !< Time step number
+  real, intent(inout), dimension(ilga,leva) :: dadt !< (NH4)2SO4 mass nucleation rate \f$[kg/kg/sec]\f$
+  real, intent(inout), dimension(ilga,leva) :: pgvb !< PLA internal array
+  real, intent(inout), dimension(ilga,leva,nrmfld) :: pgmb !< PLA internal array
+  integer, intent(inout), dimension(ilga,leva,nrmfld) :: pgcb !< PLA internal array
+  !
+  !     internal work variables
+  !
+  real, dimension(ilga,leva) :: pgvm !<
+  real, dimension(ilga,leva,nrmfld) :: pgmm !<
+  integer, dimension(ilga,leva,nrmfld) :: pgcm !<
+  integer :: nrmfldl !<
+  integer :: ind !<
+  integer :: ioff !<
+  !
+  !-----------------------------------------------------------------------
+  !
+  if (mod(kount,icfrq) /= 0) then
+    dadt=yna
+  end if
+  !
+  !     * retrieve mean and accumulated result and counter from
+  !     * previous time step.
+  !
+  pgvm=pgvb
+  pgcm=pgcb
+  pgmm=pgmb
+  !
+  !     * loop over all fields involved in calculation of running
+  !     * mean results.
+  !
+  nrmfldl=ceiling(real(iavgprd)/real(iupdatp))
+  do ind=1,nrmfldl
+    ioff=(kount+iavgprd-1)-(ind-1)*iupdatp
+    if (ioff >= 1 .and. mod(ioff,iavgprd)==0) then
+      !
+      !         * running mean tendencies.
+      !
+      where (pgcm(:,:,ind) > 0)
+        pgvm(:,:)=pgmm(:,:,ind)/real(pgcm(:,:,ind))
+      else where
+        pgvm(:,:)=yna
+      end where
+      !
+      !         * reset accumulated result and counter.
+      !
+      pgmm(:,:,ind)=0.
+      pgcm(:,:,ind)=0
+    end if
+    !
+    !       * accumulate instantaneous result and advance counter.
+    !
+    where (abs(dadt(:,:)-yna) > ytiny)
+      pgmm(:,:,ind)=pgmm(:,:,ind)+dadt(:,:)
+      pgcm(:,:,ind)=pgcm(:,:,ind)+1
+    end where
+  end do
+  !
+  !     * save mean and accumulated results and counter.
+  !
+  pgvb=pgvm
+  pgcb=pgcm
+  pgmb=pgmm
+  !
+  !     * restore tendencies to mean values.
+  !
+  dadt=pgvm
+  !
+end subroutine avgtndd

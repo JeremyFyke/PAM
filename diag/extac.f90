@@ -1,391 +1,438 @@
-!>\file 
-!>\brief Adjust aerosol size distribution for internally mixed aerosol
+!> \file
+!> \brief Adjust aerosol size distribution for internally mixed aerosol
 !>       in response to complete removal of black carbon.
 !!
 !! @author K. von Salzen
-!     
+!
 !-----------------------------------------------------------------------
-      SUBROUTINE EXTAC (PIDN,PIDM,PIDF,DIRSMN,DIRSN,DIRSMS, &
-                        PIMAS,PINUM,PIN0,PIPHI0,PIPSI,PIDDN,PIFRC, &
-                        IINA,ITA,KINTA,ISINTA,IAS,ILGA,LEVA, &
-                        IERR)
-!
-      USE SDPARM, ONLY : AINTF,ISAINT,KINT,PIDPHIS,PIPHISS,YTINY
-      USE FPDEF,  ONLY : R8
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      INTEGER, INTENT(OUT) :: IERR !< Warning code index
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DIRSMN !< Mass residuum for non-(NH4)2SO4 aerosol species from num.
-                                                        !< truncation in growth calculations \f$[kg/kg]\f$, Int. mixture
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DIRSN !< Number residuum from numerical truncation in growth
-                                                       !< calculations \f$[kg/kg]\f$, Int. mixture
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DIRSMS !< Mass residuum for (NH4)2SO4 aerosol from num. truncation
-                                                        !< in growth calculations \f$[kg/kg]\f$, Int. mixture
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDN !< Tracer number concentration
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDM !< Tracer mass concentratioon
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDF !< Tracer mass fraction
-      INTEGER, INTENT(IN), DIMENSION(ISINTA) :: IINA !< Index of aerosol tracers in aerosol mass and number arrays.
-      INTEGER, INTENT(IN), DIMENSION(IAS) :: ITA !< Aerosol tracer index for additional chemical species
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed
-                                                             !< aerosol \f$[1/kg]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< !< Aerosol (dry) mass concentration for internally mixed
-                                                             !< aerosol \f$[kg/kg]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDDN !< (Dry) density for internally mixed aerosol particles
-                                                             !< \f$[kg/m^3]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type
-                                                                  !< for internally mixed aerosol
-      INTEGER, PARAMETER :: IMODC=2
-!
-!     INTERNAL WORK VARIABLES
-!
-      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: TIMN,TIFRCN
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
-                                    TIN0,TIPHI0,TIPSI,TIDDN,TIFRCS, &
-                                    TICGR1,TICGR2,TITRM1,TITRM2
-      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: &
-                                    TIDP0L,TIDP1L,TIDP2L,TIDP3L, &
-                                    TIDP4L,TIDP5L,TIDP6L,TIDM1L, &
-                                    TIDM2L,TIDM3L,TIDP0R,TIDP1R, &
-                                    TIDP2R,TIDP3R,TIDP4R,TIDP5R, &
-                                    TIDP6R,TIDM1R,TIDM2R,TIDM3R, &
-                                    TIDP0S,TIDP1S,TIDP2S,TIDP3S, &
-                                    TIDP4S,TIDP5S,TIDP6S,TIDM1S, &
-                                    TIDM2S,TIDM3S
-      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: TIMST
-      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:,:) :: TIMNT
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TIN,TINT,TIM,TIMT, &
-                                             TIMR,TIRSMN,TITM1,TITM2, &
-                                             TIDRYR,TIDPHIS,TIPHISS
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: TERM1,TERM2,TERM3,TERM4
-      INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: TII0L,TII0R
-      INTEGER :: IAS, IL, IS, IT, ISINTA, L, KINTA
-      REAL :: CFN, CFM
+subroutine extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
+                        pimas,pinum,pin0,piphi0,pipsi,piddn,pifrc, &
+                        iina,ita,kinta,isinta,ias,ilga,leva, &
+                        ierr)
+  !
+  use sdparm, only : aintf,isaint,kint,pidphis,piphiss,ytiny
+  use fpdef,  only : r8
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(out) :: ierr !< Warning code index
+  real, intent(out), dimension(ilga,leva) :: dirsmn !< Mass residuum for non-(NH4)2SO4 aerosol species from num.
+  !< truncation in growth calculations \f$[kg/kg]\f$, Int. mixture
+  real, intent(out), dimension(ilga,leva) :: dirsn !< Number residuum from numerical truncation in growth
+  !< calculations \f$[kg/kg]\f$, Int. mixture
+  real, intent(out), dimension(ilga,leva) :: dirsms !< Mass residuum for (NH4)2SO4 aerosol from num. truncation
+  !< in growth calculations \f$[kg/kg]\f$, Int. mixture
+  real, intent(out), dimension(ilga,leva,isaint) :: pidn !< Tracer number concentration
+  real, intent(out), dimension(ilga,leva,isaint) :: pidm !< Tracer mass concentratioon
+  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidf !< Tracer mass fraction
+  integer, intent(in), dimension(isinta) :: iina !< Index of aerosol tracers in aerosol mass and number arrays.
+  integer, intent(in), dimension(ias) :: ita !< Aerosol tracer index for additional chemical species
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed
+  !< aerosol \f$[1/kg]\f$
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !< !< Aerosol (dry) mass concentration for internally mixed
+  !< aerosol \f$[kg/kg]\f$
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+  real, intent(in), dimension(ilga,leva,isaint) :: piddn !< (Dry) density for internally mixed aerosol particles
+  !< \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
+  !< for internally mixed aerosol
+  integer, parameter :: imodc=2 !<
+  !
+  !     internal work variables
+  !
+  real, allocatable, dimension(:,:,:,:) :: timn !<
+  real, allocatable, dimension(:,:,:,:) :: tifrcn !<
+  real, allocatable, dimension(:,:,:) :: tin0 !<
+  real, allocatable, dimension(:,:,:) :: tiphi0 !<
+  real, allocatable, dimension(:,:,:) :: tipsi !<
+  real, allocatable, dimension(:,:,:) :: tiddn !<
+  real, allocatable, dimension(:,:,:) :: tifrcs !<
+  real, allocatable, dimension(:,:,:) :: ticgr1 !<
+  real, allocatable, dimension(:,:,:) :: ticgr2 !<
+  real, allocatable, dimension(:,:,:) :: titrm1 !<
+  real, allocatable, dimension(:,:,:) :: titrm2 !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp0l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp1l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp2l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp3l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp4l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp5l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp6l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidm1l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidm2l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidm3l !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp0r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp1r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp2r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp3r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp4r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp5r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp6r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidm1r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidm2r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidm3r !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp0s !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp1s !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp2s !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp3s !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp4s !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp5s !<
+  real(r8), allocatable, dimension(:,:,:) :: tidp6s !<
+  real(r8), allocatable, dimension(:,:,:) :: tidm1s !<
+  real(r8), allocatable, dimension(:,:,:) :: tidm2s !<
+  real(r8), allocatable, dimension(:,:,:) :: tidm3s !<
+  real(r8), allocatable, dimension(:,:,:) :: timst !<
+  real(r8), allocatable, dimension(:,:,:,:) :: timnt !<
+  real, allocatable, dimension(:,:,:) :: tin !<
+  real, allocatable, dimension(:,:,:) :: tint !<
+  real, allocatable, dimension(:,:,:) :: tim !<
+  real, allocatable, dimension(:,:,:) :: timt !<
+  real, allocatable, dimension(:,:,:) :: timr !<
+  real, allocatable, dimension(:,:,:) :: tirsmn !<
+  real, allocatable, dimension(:,:,:) :: titm1 !<
+  real, allocatable, dimension(:,:,:) :: titm2 !<
+  real, allocatable, dimension(:,:,:) :: tidryr !<
+  real, allocatable, dimension(:,:,:) :: tidphis !<
+  real, allocatable, dimension(:,:,:) :: tiphiss !<
+  real, allocatable, dimension(:,:) :: term1 !<
+  real, allocatable, dimension(:,:) :: term2 !<
+  real, allocatable, dimension(:,:) :: term3 !<
+  real, allocatable, dimension(:,:) :: term4 !<
+  integer, allocatable, dimension(:,:,:) :: tii0l !<
+  integer, allocatable, dimension(:,:,:) :: tii0r !<
+  integer :: ias !<
+  integer :: il !<
+  integer :: is !<
+  integer :: it !<
+  integer :: isinta !<
+  integer :: l !<
+  integer :: kinta !<
+  real :: cfn !<
+  real :: cfm !<
 
 
-!
-!-----------------------------------------------------------------------
-!     * INITIALIZATION.
-!
-      IF ( ISAINT > 0 ) THEN
-        PIDN=0.
-        PIDM=0.
-        PIDF=0.
-      ENDIF
-      IERR=0
-!
-!-----------------------------------------------------------------------
-!     * ALLOCATE MEMORY FOR LOCAL FIELDS.
-!
-      IF ( ISINTA > 0 ) THEN
-        ALLOCATE(TITRM1 (ILGA,LEVA,ISINTA))
-        ALLOCATE(TITRM2 (ILGA,LEVA,ISINTA))
-        ALLOCATE(TICGR1 (ILGA,LEVA,ISINTA))
-        ALLOCATE(TICGR2 (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIMN   (ILGA,LEVA,ISINTA,IAS))
-        ALLOCATE(TIMNT  (ILGA,LEVA,ISINTA,IAS))
-        ALLOCATE(TIFRCN (ILGA,LEVA,ISINTA,IAS))
-        ALLOCATE(TIFRCS (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIN0   (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIPHI0 (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIPSI  (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDDN  (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIM    (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIMR   (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIMT   (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIN    (ILGA,LEVA,ISINTA))
-        ALLOCATE(TINT   (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIMST  (ILGA,LEVA,ISINTA))
-        ALLOCATE(TII0L  (ILGA,LEVA,ISINTA))
-        ALLOCATE(TII0R  (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP0L (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP1L (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP2L (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP3L (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP4L (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP5L (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP6L (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDM1L (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDM2L (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDM3L (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP0R (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP1R (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP2R (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP3R (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP4R (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP5R (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP6R (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDM1R (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDM2R (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDM3R (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP0S (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP1S (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP2S (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP3S (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP4S (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP5S (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDP6S (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDM1S (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDM2S (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDM3S (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIRSMN (ILGA,LEVA,IAS))
-        ALLOCATE(TITM1  (ILGA,LEVA,IAS))
-        ALLOCATE(TITM2  (ILGA,LEVA,IAS))
-        ALLOCATE(TIDPHIS(ILGA,LEVA,ISINTA))
-        ALLOCATE(TIPHISS(ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDRYR (ILGA,LEVA,ISINTA+1))
-      ENDIF
-      ALLOCATE(TERM1(ILGA,LEVA))
-      ALLOCATE(TERM2(ILGA,LEVA))
-      ALLOCATE(TERM3(ILGA,LEVA))
-      ALLOCATE(TERM4(ILGA,LEVA))
-!
-!-----------------------------------------------------------------------
-!     * TEMPORARY AEROSOL FIELDS FOR DRY AND WET PARTICLE SIZES
-!     * FOR INTERNALLY MIXED AEROSOL TYPE.
-!
-      IF ( KINTA > 0 ) THEN
-        DO IS=1,ISINTA
-          TIN    (:,:,IS)=PINUM  (:,:,IINA(IS))
-          TIM    (:,:,IS)=PIMAS  (:,:,IINA(IS))
-          TIFRCS (:,:,IS)=PIFRC  (:,:,IINA(IS),KINTA)
-          DO IT=1,IAS
-            TIMN(:,:,IS,IT)=PIMAS  (:,:,IINA(IS)) &
-                           *PIFRC  (:,:,IINA(IS),ITA(IT))
-            TIFRCN(:,:,IS,IT)=PIFRC(:,:,IINA(IS),ITA(IT))
-          ENDDO
-          TIN0   (:,:,IS)=PIN0   (:,:,IINA(IS))
-          TIPHI0 (:,:,IS)=PIPHI0 (:,:,IINA(IS))
-          TIPSI  (:,:,IS)=PIPSI  (:,:,IINA(IS))
-          TIDDN  (:,:,IS)=PIDDN  (:,:,IINA(IS))
-          TIDPHIS(:,:,IS)=PIDPHIS(IINA(IS))
-          TIPHISS(:,:,IS)=PIPHISS(IINA(IS))
-          TIDRYR (:,:,IS)=AINTF%DRYR(IINA(IS))%VL
-        ENDDO
-        TIMR(:,:,:)=SUM(TIMN,DIM=4)
-        TIDRYR(:,:,ISINTA+1)=AINTF%DRYR(AINTF%TP(KINTA)%ISCE)%VR
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * GROWTH FACTOR FROM R(T)=R(T=0)*C, WITH C=CGR1+CGR2*R(T=0),
-!     * FOR DRY PARTICLE RADIUS R AND TIME T. IT IS ASSUMED THAT
-!     * THE RELATIVE INCREASE IN DRY PARTICLE RADIUS FOR EACH SECTION
-!     * EQUALS (VT/V)**(1/3), WHERE V IS THE INITIAL TOTAL VOLUME OF
-!     * THE AEROSOL AND VT IS THE VOLUME AFTER THE EXTRACTION OF THE
-!     * AEROSOL SPECIES. HERE, CHANGES IN DRY DENSITY ARE NOT
-!     * ACCOUNTED FOR. THEY WILL BE CONSIDERED IN SUBSEQUENT
-!     * PARAMETERIZATIONS.
-!
-      TITRM2=1./3.
-      IF ( ISINTA > 0 ) THEN
-!
-!       * AEROSOL VOLUME CONCENTRATION FRACTION.
-!
-        TITRM1=1.
-        WHERE ( TIM > YTINY )
-          TITRM1=TIMR/TIM
-        ENDWHERE
-!
-!       * AEROSOL RADIUS CHANGE, LIMITED TO PARTICLES LARGER
-!       * THAN SMALLEST POSSIBLE PARTICLE SIZE.
-!
-        TICGR2=0.
-        TICGR1=TITRM1**TITRM2
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * THE FOLLOWING CALCULATIONS PROVIDE THE UPDATED SIZE
-!     * DISTRIBUTIONS FOR PARTICLE NUMBER, SULPHUR AEROSOL MASS,
-!     * AND MASS OF OTHER AEROSOL SPECIES AFTER THE VOLUME ADJUSTMENT.
-!
-      DIRSN=0.
-      DIRSMS=0.
-      DIRSMN=0.
-      IF ( ISINTA > 0 ) THEN
-        CALL PGRPAR (TIDP0L,TIDP1L,TIDP2L,TIDP3L,TIDP4L,TIDP5L,TIDP6L, &
-                     TIDM1L,TIDM2L,TIDM3L,TIDP0R,TIDP1R,TIDP2R,TIDP3R, &
-                     TIDP4R,TIDP5R,TIDP6R,TIDM1R,TIDM2R,TIDM3R,TIDP0S, &
-                     TIDP1S,TIDP2S,TIDP3S,TIDP4S,TIDP5S,TIDP6S,TIDM1S, &
-                     TIDM2S,TIDM3S,TII0L,TII0R,TICGR1,TICGR2,TIN0, &
-                     TIDRYR,TIPHISS,TIDPHIS,TIPHI0,TIPSI,ILGA,LEVA, &
-                     ISINTA,IERR,IMODC)
-        CALL PGRWTH0(TINT,DIRSN,TII0L,TII0R,TIDP0L,TIDP0R,TIDP0S, &
-                     TIN0,ILGA,LEVA,ISINTA)
-        CALL PGRWTHC(TIMST,DIRSMS,TIFRCS,TII0L,TII0R, &
-                     TIDP3L,TIDP4L,TIDP5L,TIDP6L,TIDP3R,TIDP4R,TIDP5R, &
-                     TIDP6R,TIDP3S,TIDP4S,TIDP5S,TIDP6S, &
-                     TICGR1,TICGR2,TIN0,TIDDN,ILGA,LEVA,ISINTA)
-        IF ( IAS > 0 ) THEN
-          TIRSMN=0.
-          CALL PGRWTHN(TIMNT,TIRSMN,TIFRCN,TII0L,TII0R,TIDP3L,TIDP3R, &
-                       TIDP3S,TIN0,TIDDN,ILGA,LEVA,IAS,ISINTA)
-          DIRSMN=SUM(TIRSMN,DIM=3)
-        ENDIF
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * NUMBER AND MASS FIXERS. THIS CORRECTS FOR ANY TRUNCATION
-!     * ERRORS THAT MAY HAVE OCCURRED PREVIOUSLY. THE APPROACH IS
-!     * TO SCALE THE TOTAL NUMBER AND MASS CONCENTRATIONS SO THAT
-!     * TRUNCATION ERRORS WILL BE REDUCED.
-!
-      TERM1=0.
-      TERM2=0.
-      TERM3=0.
-      TERM4=0.
-      IF ( ISINTA > 0 ) THEN
-        TINT=MAX(TINT,0.)
-        TIMST=MAX(TIMST,0._R8)
-        TERM1=TERM1+SUM(TIMST,DIM=3)+DIRSMS
-        TERM2=TERM2+SUM(TINT ,DIM=3)+DIRSN
-        TERM4=TERM4+SUM(TIN  ,DIM=3)
-        IF ( IAS > 0 ) THEN
-          TITM1=SUM(TIMNT,DIM=3)+TIRSMN
-          TITM2=SUM(TIMN ,DIM=3)
-        ENDIF
-      ENDIF
-!
-      DO L=1,LEVA
-      DO IL=1,ILGA
-!
-!       * CORRECT AEROSOL NUMBER CONCENTRATION.
-!
-        IF ( 2+ABS(EXPONENT(TERM4(IL,L)) - EXPONENT(TERM2(IL,L)) ) &
-            < MAXEXPONENT(TERM4(IL,L)) .AND. TERM2(IL,L)/=0. ) THEN
-          CFN=TERM4(IL,L)/TERM2(IL,L)
-          IF ( ISINTA > 0 ) TINT(IL,L,:)=TINT(IL,L,:)*CFN
-        ENDIF
-!
-!       * CORRECT EXTRACTED AEROSOL MASS CONCENTRATION.
-!
-        IF ( 2+ABS(EXPONENT(TERM3(IL,L)) - EXPONENT(TERM1(IL,L))) &
-            < MAXEXPONENT(TERM3(IL,L)) .AND. TERM1(IL,L)/=0. ) THEN
-          CFM=TERM3(IL,L)/TERM1(IL,L)
-          IF ( ISINTA > 0 ) TIMST(IL,L,:)=TIMST(IL,L,:)*CFM
-        ENDIF
-      ENDDO
-      ENDDO
-!
-!     * CORRECT NON-EXTRACTED AEROSOL MASS CONCENTRATION.
-!
-      IF ( ISINTA > 0 ) THEN
-        DO IT=1,IAS
-        DO L=1,LEVA
-        DO IL=1,ILGA
-           IF ( 2+ABS(EXPONENT(TITM2(IL,L,IT)) - EXPONENT(TITM1(IL,L,IT))) &
-               < MAXEXPONENT(TITM2(IL,L,IT)) .AND. TITM1(IL,L,IT)/=0. ) THEN
-            CFM=TITM2(IL,L,IT)/TITM1(IL,L,IT)
-            TIMNT(IL,L,:,IT)=TIMNT(IL,L,:,IT)*CFM
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * TOTAL AEROSOL MASS FOR INTERNALLY MIXED AEROSOL SPECIES.
-!
-      IF ( KINTA > 0 ) THEN
-        TIMT=TIMST
-        DO IT=1,IAS
-          TIMT(:,:,:)=TIMT(:,:,:)+TIMNT(:,:,:,IT)
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * TRACER TENDENCIES.
-!
-      IF ( KINTA > 0 ) THEN
-        DO IS=1,ISINTA
-          PIDN(:,:,IINA(IS))=(TINT(:,:,IS)-TIN(:,:,IS))
-          PIDM(:,:,IINA(IS))=(TIMT(:,:,IS)-TIM(:,:,IS))
-          WHERE ( 2+ABS(EXPONENT(TIMST(:,:,IS)) - EXPONENT(TIMT(:,:,IS))) &
-               < MAXEXPONENT(TIMST(:,:,IS)) .AND. TIMT(:,:,IS)/=0. )
-            PIDF(:,:,IINA(IS),KINTA)= &
-                         (TIMST(:,:,IS)/TIMT(:,:,IS)-TIFRCS(:,:,IS))
-          ELSEWHERE
-            PIDF(:,:,IINA(IS),KINTA)=-TIFRCS(:,:,IS)
-          ENDWHERE
-          DO IT=1,IAS
-            WHERE ( 2+ABS(EXPONENT(TIMNT(:,:,IS,IT)) - EXPONENT(TIMT(:,:,IS))) &
-                 < MAXEXPONENT(TIMNT(:,:,IS,IT)) .AND. TIMT(:,:,IS)/=0. )
-              PIDF(:,:,IINA(IS),ITA(IT))= &
-                   (TIMNT(:,:,IS,IT)/TIMT(:,:,IS)-TIFRCN(:,:,IS,IT))
-            ELSEWHERE
-              PIDF(:,:,IINA(IS),ITA(IT))=-TIFRCN(:,:,IS,IT)
-            ENDWHERE
-          ENDDO
-        ENDDO
-      ENDIF
-!
-!     * DEALLOCATION.
-!
-      IF ( ISINTA > 0 ) THEN
-        DEALLOCATE(TITRM1 )
-        DEALLOCATE(TITRM2 )
-        DEALLOCATE(TICGR1 )
-        DEALLOCATE(TICGR2 )
-        DEALLOCATE(TIMN   )
-        DEALLOCATE(TIMNT  )
-        DEALLOCATE(TIFRCN )
-        DEALLOCATE(TIFRCS )
-        DEALLOCATE(TIN0   )
-        DEALLOCATE(TIPHI0 )
-        DEALLOCATE(TIPSI  )
-        DEALLOCATE(TIDDN  )
-        DEALLOCATE(TIM    )
-        DEALLOCATE(TIMR   )
-        DEALLOCATE(TIMT   )
-        DEALLOCATE(TIN    )
-        DEALLOCATE(TINT   )
-        DEALLOCATE(TIMST  )
-        DEALLOCATE(TII0L  )
-        DEALLOCATE(TII0R  )
-        DEALLOCATE(TIDP0L )
-        DEALLOCATE(TIDP1L )
-        DEALLOCATE(TIDP2L )
-        DEALLOCATE(TIDP3L )
-        DEALLOCATE(TIDP4L )
-        DEALLOCATE(TIDP5L )
-        DEALLOCATE(TIDP6L )
-        DEALLOCATE(TIDM1L )
-        DEALLOCATE(TIDM2L )
-        DEALLOCATE(TIDM3L )
-        DEALLOCATE(TIDP0R )
-        DEALLOCATE(TIDP1R )
-        DEALLOCATE(TIDP2R )
-        DEALLOCATE(TIDP3R )
-        DEALLOCATE(TIDP4R )
-        DEALLOCATE(TIDP5R )
-        DEALLOCATE(TIDP6R )
-        DEALLOCATE(TIDM1R )
-        DEALLOCATE(TIDM2R )
-        DEALLOCATE(TIDM3R )
-        DEALLOCATE(TIDP0S )
-        DEALLOCATE(TIDP1S )
-        DEALLOCATE(TIDP2S )
-        DEALLOCATE(TIDP3S )
-        DEALLOCATE(TIDP4S )
-        DEALLOCATE(TIDP5S )
-        DEALLOCATE(TIDP6S )
-        DEALLOCATE(TIDM1S )
-        DEALLOCATE(TIDM2S )
-        DEALLOCATE(TIDM3S )
-        DEALLOCATE(TIRSMN )
-        DEALLOCATE(TITM1  )
-        DEALLOCATE(TITM2  )
-        DEALLOCATE(TIDPHIS)
-        DEALLOCATE(TIPHISS)
-        DEALLOCATE(TIDRYR )
-      ENDIF
-      DEALLOCATE(TERM1)
-      DEALLOCATE(TERM2)
-      DEALLOCATE(TERM3)
-      DEALLOCATE(TERM4)
-!
-      END SUBROUTINE EXTAC
+  !
+  !-----------------------------------------------------------------------
+  !     * initialization.
+  !
+  if (isaint > 0) then
+    pidn=0.
+    pidm=0.
+    pidf=0.
+  end if
+  ierr=0
+  !
+  !-----------------------------------------------------------------------
+  !     * allocate memory for local fields.
+  !
+  if (isinta > 0) then
+    allocate(titrm1 (ilga,leva,isinta))
+    allocate(titrm2 (ilga,leva,isinta))
+    allocate(ticgr1 (ilga,leva,isinta))
+    allocate(ticgr2 (ilga,leva,isinta))
+    allocate(timn   (ilga,leva,isinta,ias))
+    allocate(timnt  (ilga,leva,isinta,ias))
+    allocate(tifrcn (ilga,leva,isinta,ias))
+    allocate(tifrcs (ilga,leva,isinta))
+    allocate(tin0   (ilga,leva,isinta))
+    allocate(tiphi0 (ilga,leva,isinta))
+    allocate(tipsi  (ilga,leva,isinta))
+    allocate(tiddn  (ilga,leva,isinta))
+    allocate(tim    (ilga,leva,isinta))
+    allocate(timr   (ilga,leva,isinta))
+    allocate(timt   (ilga,leva,isinta))
+    allocate(tin    (ilga,leva,isinta))
+    allocate(tint   (ilga,leva,isinta))
+    allocate(timst  (ilga,leva,isinta))
+    allocate(tii0l  (ilga,leva,isinta))
+    allocate(tii0r  (ilga,leva,isinta))
+    allocate(tidp0l (ilga,leva,isinta))
+    allocate(tidp1l (ilga,leva,isinta))
+    allocate(tidp2l (ilga,leva,isinta))
+    allocate(tidp3l (ilga,leva,isinta))
+    allocate(tidp4l (ilga,leva,isinta))
+    allocate(tidp5l (ilga,leva,isinta))
+    allocate(tidp6l (ilga,leva,isinta))
+    allocate(tidm1l (ilga,leva,isinta))
+    allocate(tidm2l (ilga,leva,isinta))
+    allocate(tidm3l (ilga,leva,isinta))
+    allocate(tidp0r (ilga,leva,isinta))
+    allocate(tidp1r (ilga,leva,isinta))
+    allocate(tidp2r (ilga,leva,isinta))
+    allocate(tidp3r (ilga,leva,isinta))
+    allocate(tidp4r (ilga,leva,isinta))
+    allocate(tidp5r (ilga,leva,isinta))
+    allocate(tidp6r (ilga,leva,isinta))
+    allocate(tidm1r (ilga,leva,isinta))
+    allocate(tidm2r (ilga,leva,isinta))
+    allocate(tidm3r (ilga,leva,isinta))
+    allocate(tidp0s (ilga,leva,isinta))
+    allocate(tidp1s (ilga,leva,isinta))
+    allocate(tidp2s (ilga,leva,isinta))
+    allocate(tidp3s (ilga,leva,isinta))
+    allocate(tidp4s (ilga,leva,isinta))
+    allocate(tidp5s (ilga,leva,isinta))
+    allocate(tidp6s (ilga,leva,isinta))
+    allocate(tidm1s (ilga,leva,isinta))
+    allocate(tidm2s (ilga,leva,isinta))
+    allocate(tidm3s (ilga,leva,isinta))
+    allocate(tirsmn (ilga,leva,ias))
+    allocate(titm1  (ilga,leva,ias))
+    allocate(titm2  (ilga,leva,ias))
+    allocate(tidphis(ilga,leva,isinta))
+    allocate(tiphiss(ilga,leva,isinta))
+    allocate(tidryr (ilga,leva,isinta+1))
+  end if
+  allocate(term1(ilga,leva))
+  allocate(term2(ilga,leva))
+  allocate(term3(ilga,leva))
+  allocate(term4(ilga,leva))
+  !
+  !-----------------------------------------------------------------------
+  !     * temporary aerosol fields for dry and wet particle sizes
+  !     * for internally mixed aerosol type.
+  !
+  if (kinta > 0) then
+    do is=1,isinta
+      tin    (:,:,is)=pinum  (:,:,iina(is))
+      tim    (:,:,is)=pimas  (:,:,iina(is))
+      tifrcs (:,:,is)=pifrc  (:,:,iina(is),kinta)
+      do it=1,ias
+        timn(:,:,is,it)=pimas  (:,:,iina(is)) &
+                           *pifrc  (:,:,iina(is),ita(it))
+        tifrcn(:,:,is,it)=pifrc(:,:,iina(is),ita(it))
+      end do
+      tin0   (:,:,is)=pin0   (:,:,iina(is))
+      tiphi0 (:,:,is)=piphi0 (:,:,iina(is))
+      tipsi  (:,:,is)=pipsi  (:,:,iina(is))
+      tiddn  (:,:,is)=piddn  (:,:,iina(is))
+      tidphis(:,:,is)=pidphis(iina(is))
+      tiphiss(:,:,is)=piphiss(iina(is))
+      tidryr (:,:,is)=aintf%dryr(iina(is))%vl
+    end do
+    timr(:,:,:)=sum(timn,dim=4)
+    tidryr(:,:,isinta+1)=aintf%dryr(aintf%tp(kinta)%isce)%vr
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * growth factor from r(t)=r(t=0)*c, with c=cgr1+cgr2*r(t=0),
+  !     * for dry particle radius r and time t. it is assumed that
+  !     * the relative increase in dry particle radius for each section
+  !     * equals (vt/v)**(1/3), where v is the initial total volume of
+  !     * the aerosol and vt is the volume after the extraction of the
+  !     * aerosol species. here, changes in dry density are not
+  !     * accounted for. they will be considered in subsequent
+  !     * parameterizations.
+  !
+  titrm2=1./3.
+  if (isinta > 0) then
+    !
+    !       * aerosol volume concentration fraction.
+    !
+    titrm1=1.
+    where (tim > ytiny)
+      titrm1=timr/tim
+    end where
+    !
+    !       * aerosol radius change, limited to particles larger
+    !       * than smallest possible particle size.
+    !
+    ticgr2=0.
+    ticgr1=titrm1**titrm2
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * the following calculations provide the updated size
+  !     * distributions for particle number, sulphur aerosol mass,
+  !     * and mass of other aerosol species after the volume adjustment.
+  !
+  dirsn=0.
+  dirsms=0.
+  dirsmn=0.
+  if (isinta > 0) then
+    call pgrpar (tidp0l,tidp1l,tidp2l,tidp3l,tidp4l,tidp5l,tidp6l, &
+                     tidm1l,tidm2l,tidm3l,tidp0r,tidp1r,tidp2r,tidp3r, &
+                     tidp4r,tidp5r,tidp6r,tidm1r,tidm2r,tidm3r,tidp0s, &
+                     tidp1s,tidp2s,tidp3s,tidp4s,tidp5s,tidp6s,tidm1s, &
+                     tidm2s,tidm3s,tii0l,tii0r,ticgr1,ticgr2,tin0, &
+                     tidryr,tiphiss,tidphis,tiphi0,tipsi,ilga,leva, &
+                     isinta,ierr,imodc)
+    call pgrwth0(tint,dirsn,tii0l,tii0r,tidp0l,tidp0r,tidp0s, &
+                     tin0,ilga,leva,isinta)
+    call pgrwthc(timst,dirsms,tifrcs,tii0l,tii0r, &
+                     tidp3l,tidp4l,tidp5l,tidp6l,tidp3r,tidp4r,tidp5r, &
+                     tidp6r,tidp3s,tidp4s,tidp5s,tidp6s, &
+                     ticgr1,ticgr2,tin0,tiddn,ilga,leva,isinta)
+    if (ias > 0) then
+      tirsmn=0.
+      call pgrwthn(timnt,tirsmn,tifrcn,tii0l,tii0r,tidp3l,tidp3r, &
+                       tidp3s,tin0,tiddn,ilga,leva,ias,isinta)
+      dirsmn=sum(tirsmn,dim=3)
+    end if
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * number and mass fixers. this corrects for any truncation
+  !     * errors that may have occurred previously. the approach is
+  !     * to scale the total number and mass concentrations so that
+  !     * truncation errors will be reduced.
+  !
+  term1=0.
+  term2=0.
+  term3=0.
+  term4=0.
+  if (isinta > 0) then
+    tint=max(tint,0.)
+    timst=max(timst,0._r8)
+    term1=term1+sum(timst,dim=3)+dirsms
+    term2=term2+sum(tint ,dim=3)+dirsn
+    term4=term4+sum(tin  ,dim=3)
+    if (ias > 0) then
+      titm1=sum(timnt,dim=3)+tirsmn
+      titm2=sum(timn ,dim=3)
+    end if
+  end if
+  !
+  do l=1,leva
+    do il=1,ilga
+      !
+      !       * correct aerosol number concentration.
+      !
+      if (2+abs(exponent(term4(il,l)) - exponent(term2(il,l)) ) &
+          < maxexponent(term4(il,l)) .and. term2(il,l)/=0. ) then
+        cfn=term4(il,l)/term2(il,l)
+        if (isinta > 0) tint(il,l,:)=tint(il,l,:)*cfn
+      end if
+      !
+      !       * correct extracted aerosol mass concentration.
+      !
+      if (2+abs(exponent(term3(il,l)) - exponent(term1(il,l))) &
+          < maxexponent(term3(il,l)) .and. term1(il,l)/=0. ) then
+        cfm=term3(il,l)/term1(il,l)
+        if (isinta > 0) timst(il,l,:)=timst(il,l,:)*cfm
+      end if
+    end do
+  end do
+  !
+  !     * correct non-extracted aerosol mass concentration.
+  !
+  if (isinta > 0) then
+    do it=1,ias
+      do l=1,leva
+        do il=1,ilga
+          if (2+abs(exponent(titm2(il,l,it)) - exponent(titm1(il,l,it))) &
+              < maxexponent(titm2(il,l,it)) .and. titm1(il,l,it)/=0. ) then
+            cfm=titm2(il,l,it)/titm1(il,l,it)
+            timnt(il,l,:,it)=timnt(il,l,:,it)*cfm
+          end if
+        end do
+      end do
+    end do
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * total aerosol mass for internally mixed aerosol species.
+  !
+  if (kinta > 0) then
+    timt=timst
+    do it=1,ias
+      timt(:,:,:)=timt(:,:,:)+timnt(:,:,:,it)
+    end do
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * tracer tendencies.
+  !
+  if (kinta > 0) then
+    do is=1,isinta
+      pidn(:,:,iina(is))=(tint(:,:,is)-tin(:,:,is))
+      pidm(:,:,iina(is))=(timt(:,:,is)-tim(:,:,is))
+      where (2+abs(exponent(timst(:,:,is)) - exponent(timt(:,:,is))) &
+          < maxexponent(timst(:,:,is)) .and. timt(:,:,is)/=0. )
+        pidf(:,:,iina(is),kinta)= &
+                                      (timst(:,:,is)/timt(:,:,is)-tifrcs(:,:,is))
+      else where
+        pidf(:,:,iina(is),kinta)=-tifrcs(:,:,is)
+      end where
+      do it=1,ias
+        where (2+abs(exponent(timnt(:,:,is,it)) - exponent(timt(:,:,is))) &
+            < maxexponent(timnt(:,:,is,it)) .and. timt(:,:,is)/=0. )
+          pidf(:,:,iina(is),ita(it))= &
+                                          (timnt(:,:,is,it)/timt(:,:,is)-tifrcn(:,:,is,it))
+        else where
+          pidf(:,:,iina(is),ita(it))=-tifrcn(:,:,is,it)
+        end where
+      end do
+    end do
+  end if
+  !
+  !     * deallocation.
+  !
+  if (isinta > 0) then
+    deallocate(titrm1)
+    deallocate(titrm2)
+    deallocate(ticgr1)
+    deallocate(ticgr2)
+    deallocate(timn)
+    deallocate(timnt)
+    deallocate(tifrcn)
+    deallocate(tifrcs)
+    deallocate(tin0)
+    deallocate(tiphi0)
+    deallocate(tipsi)
+    deallocate(tiddn)
+    deallocate(tim)
+    deallocate(timr)
+    deallocate(timt)
+    deallocate(tin)
+    deallocate(tint)
+    deallocate(timst)
+    deallocate(tii0l)
+    deallocate(tii0r)
+    deallocate(tidp0l)
+    deallocate(tidp1l)
+    deallocate(tidp2l)
+    deallocate(tidp3l)
+    deallocate(tidp4l)
+    deallocate(tidp5l)
+    deallocate(tidp6l)
+    deallocate(tidm1l)
+    deallocate(tidm2l)
+    deallocate(tidm3l)
+    deallocate(tidp0r)
+    deallocate(tidp1r)
+    deallocate(tidp2r)
+    deallocate(tidp3r)
+    deallocate(tidp4r)
+    deallocate(tidp5r)
+    deallocate(tidp6r)
+    deallocate(tidm1r)
+    deallocate(tidm2r)
+    deallocate(tidm3r)
+    deallocate(tidp0s)
+    deallocate(tidp1s)
+    deallocate(tidp2s)
+    deallocate(tidp3s)
+    deallocate(tidp4s)
+    deallocate(tidp5s)
+    deallocate(tidp6s)
+    deallocate(tidm1s)
+    deallocate(tidm2s)
+    deallocate(tidm3s)
+    deallocate(tirsmn)
+    deallocate(titm1)
+    deallocate(titm2)
+    deallocate(tidphis)
+    deallocate(tiphiss)
+    deallocate(tidryr)
+  end if
+  deallocate(term1)
+  deallocate(term2)
+  deallocate(term3)
+  deallocate(term4)
+  !
+end subroutine extac

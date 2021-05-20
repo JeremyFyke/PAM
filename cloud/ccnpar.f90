@@ -1,205 +1,224 @@
-!>\file 
-!>\brief Critical particle sizes and supersaturation of CCN's from
+!> \file
+!> \brief Critical particle sizes and supersaturation of CCN's from
 !>       Koehler theory.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE CCNPAR(CERC,CESC,CIRC,CISC,TEMP,CEDDNSL,CEDDNIS, &
-                        CENUIO,CEKAPPA,CEMOLW,CIDDNSL,CIDDNIS,CINUIO, &
-                        CIKAPPA,CIMOLW,CIEPSM,SV,ILGA,LEVA, &
-                        IEXKAP,IINKAP)
-!
-      USE SCPARM, ONLY : CEDRYRB,CIDRYRB,ISEXTB,ISINTB
-      USE CNPARM, ONLY : YNA,YPI,YSMALL
-      USE SDPHYS, ONLY : RGASM,RHOH2O,WH2O
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: ILGA,LEVA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: &
-                                               CEDDNSL,CEDDNIS,CENUIO, &
-                                               CEKAPPA,CEMOLW
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: &
-                                               CIDDNSL,CIDDNIS,CINUIO, &
-                                               CIKAPPA,CIMOLW,CIEPSM
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: TEMP,SV
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: &
-                                               CERC,CESC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: &
-                                               CIRC,CISC
-      REAL, DIMENSION(ILGA,LEVA) :: SFCTW,AK,SVT
-!
-!     INTERNAL WORK VARIABLES
-!
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CIBK,CEBK,CITMP,CETMP
-      INTEGER :: IL, IS, L, IINKAP, IEXKAP
-      REAL :: ARAT, AMSL, ANS, CORU
 !
 !-----------------------------------------------------------------------
-!
-!     * ALLOCATE TEMPORARY ARRAYS.
-!
-      IF ( ISEXTB > 0 ) THEN
-        ALLOCATE(CEBK (ILGA,LEVA,ISEXTB))
-        ALLOCATE(CETMP(ILGA,LEVA,ISEXTB))
-      ENDIF
-      IF ( ISINTB > 0 ) THEN
-        ALLOCATE(CIBK (ILGA,LEVA,ISINTB))
-        ALLOCATE(CITMP(ILGA,LEVA,ISINTB))
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * SURFACE TENSION OF WATER.
-!
-      SFCTW=0.0761-1.55E-04*(TEMP-273.)
-!
-!     * A-TERM IN KOEHLER EQUATION (FOR CURVATURE EFFECT).
-!
-      AK=2.*WH2O*SFCTW/(RGASM*TEMP*RHOH2O)
-!
-!     * B-TERM IN KOEHLER EQUATION (FOR SOLUTE EFFECT).
-!
-      IF ( ISEXTB > 0 ) THEN
-        CEBK=YNA
-        IF ( IEXKAP /= 1 ) THEN
-          CORU=1.
-          DO IS=1,ISEXTB
-          DO L=1,LEVA
-          DO IL=1,ILGA
-!
-!           * NUMBER OF MOLES OF SOLUTE.
-!
-            AMSL=(4.*YPI/3.)*CEDDNSL(IL,L,IS)*CEDRYRB(IS)**3
-            ANS=AMSL*CORU*CENUIO(IL,L,IS)/CEMOLW(IL,L,IS)
-!
-!           * B-TERM IN KOEHLER EQUATION (FOR SOLUTE EFFECT).
-!
-            CEBK(IL,L,IS)=0.75*ANS*WH2O/(YPI*RHOH2O)
-          END DO
-          END DO
-          END DO
-        ELSE
-          DO IS=1,ISEXTB
-          DO L=1,LEVA
-          DO IL=1,ILGA
-!
-!           * B-TERM IN KOEHLER EQUATION (FOR SOLUTE EFFECT).
-!
-            CEBK(IL,L,IS)=CEKAPPA(IL,L,IS)*CEDRYRB(IS)**3
-          END DO
-          END DO
-          END DO
-        ENDIF
-      ENDIF
-      IF ( ISINTB > 0 ) THEN
-        CIBK=YNA
-        IF ( IINKAP /= 1 ) THEN
-          DO IS=1,ISINTB
-          DO L=1,LEVA
-          DO IL=1,ILGA
-            IF (         ABS(CIEPSM(IL,L,IS)-YNA) > YSMALL &
-                   .AND. CIEPSM(IL,L,IS) > YSMALL                ) THEN
-              ARAT=(1.-CIEPSM(IL,L,IS))/CIEPSM(IL,L,IS)
-              IF ( ARAT > YSMALL ) THEN
-                CORU=1./(1.+(CIDDNSL(IL,L,IS)/CIDDNIS(IL,L,IS))*ARAT)
-              ELSE
-                CORU=1.
-              ENDIF
-!
-!             * NUMBER OF MOLES OF SOLUTE.
-!
-              AMSL=(4.*YPI/3.)*CIDDNSL(IL,L,IS)*CIDRYRB(IS)**3
-              ANS=AMSL*CORU*CINUIO(IL,L,IS)/CIMOLW(IL,L,IS)
-!
-!             * B-TERM IN KOEHLER EQUATION (FOR SOLUTE EFFECT).
-!
-              CIBK(IL,L,IS)=0.75*ANS*WH2O/(YPI*RHOH2O)
-            ENDIF
-          END DO
-          END DO
-          END DO
-        ELSE
-          DO IS=1,ISINTB
-          DO L=1,LEVA
-          DO IL=1,ILGA
-            IF (       ABS(CIKAPPA(IL,L,IS)-YNA) > YSMALL &
-                     .AND. CIKAPPA(IL,L,IS) > YSMALL &
-                 .AND. ABS(CIEPSM(IL,L,IS)-YNA) > YSMALL &
-                     .AND. CIEPSM(IL,L,IS) > YSMALL              ) THEN
-              ARAT=(1.-CIEPSM(IL,L,IS))/CIEPSM(IL,L,IS)
-              IF ( ARAT > YSMALL ) THEN
-                CORU=1./(1.+(CIDDNSL(IL,L,IS)/CIDDNIS(IL,L,IS))*ARAT)
-              ELSE
-                CORU=1.
-              ENDIF
-!
-!             * B-TERM IN KOEHLER EQUATION (FOR SOLUTE EFFECT).
-!
-              CIBK(IL,L,IS)=CIKAPPA(IL,L,IS)*CORU*CIDRYRB(IS)**3
-            ENDIF
-          END DO
-          END DO
-          END DO
-        ENDIF
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * CRITICAL PARTICLE RADIUS AND SUPERSATURATION.
-!
-      IF ( ISEXTB > 0 ) THEN
-        DO IS=1,ISEXTB
-          WHERE ( ABS(CEBK(:,:,IS)-YNA) > YSMALL )
-            CETMP(:,:,IS)=3.*CEBK(:,:,IS)/AK(:,:)
-          ELSEWHERE
-            CETMP(:,:,IS)=0.
-          ENDWHERE
-        ENDDO
-        CERC=SQRT(CETMP)
-        WHERE ( CERC <= YSMALL )
-          CEBK=YNA
-        ENDWHERE
-        DO IS=1,ISEXTB
-          WHERE ( ABS(CEBK(:,:,IS)-YNA) > YSMALL )
-            CESC(:,:,IS)=2.*AK(:,:)/(3.*CERC(:,:,IS))
-          ELSEWHERE
-            CERC(:,:,IS)=YNA
-            CESC(:,:,IS)=YNA
-          ENDWHERE
-        ENDDO
-      ENDIF
-      IF ( ISINTB > 0 ) THEN
-        DO IS=1,ISINTB
-          WHERE ( ABS(CIBK(:,:,IS)-YNA) > YSMALL )
-            CITMP(:,:,IS)=3.*CIBK(:,:,IS)/AK(:,:)
-          ELSEWHERE
-            CITMP(:,:,IS)=0.
-          ENDWHERE
-        ENDDO
-        CIRC=SQRT(CITMP)
-        WHERE ( CIRC <= YSMALL )
-          CIBK=YNA
-        ENDWHERE
-        DO IS=1,ISINTB
-          WHERE ( ABS(CIBK(:,:,IS)-YNA) > YSMALL )
-            CISC(:,:,IS)=2.*AK(:,:)/(3.*CIRC(:,:,IS))
-          ELSEWHERE
-            CIRC(:,:,IS)=YNA
-            CISC(:,:,IS)=YNA
-          ENDWHERE
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * DEALLOCATE TEMPORARY ARRAYS.
-!
-      IF ( ISEXTB > 0 ) THEN
-        DEALLOCATE(CEBK )
-        DEALLOCATE(CETMP)
-      ENDIF
-      IF ( ISINTB > 0 ) THEN
-        DEALLOCATE(CIBK )
-        DEALLOCATE(CITMP)
-      ENDIF
-!
-      END SUBROUTINE CCNPAR
+subroutine ccnpar(cerc,cesc,circ,cisc,temp,ceddnsl,ceddnis, &
+                        cenuio,cekappa,cemolw,ciddnsl,ciddnis,cinuio, &
+                        cikappa,cimolw,ciepsm,sv,ilga,leva, &
+                        iexkap,iinkap)
+  !
+  use scparm, only : cedryrb,cidryrb,isextb,isintb
+  use cnparm, only : yna,ypi,ysmall
+  use sdphys, only : rgasm,rhoh2o,wh2o
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  real, intent(in), dimension(ilga,leva,isextb) :: ceddnsl !<
+  real, intent(in), dimension(ilga,leva,isextb) :: ceddnis !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cenuio !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cekappa !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cemolw !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciddnsl !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciddnis !<
+  real, intent(in), dimension(ilga,leva,isintb) :: cinuio !<
+  real, intent(in), dimension(ilga,leva,isintb) :: cikappa !<
+  real, intent(in), dimension(ilga,leva,isintb) :: cimolw !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciepsm !<
+  real, intent(in), dimension(ilga,leva) :: temp !<
+  real, intent(in), dimension(ilga,leva) :: sv !<
+  real, intent(out), dimension(ilga,leva,isextb) :: cerc !<
+  real, intent(out), dimension(ilga,leva,isextb) :: cesc !<
+  real, intent(out), dimension(ilga,leva,isintb) :: circ !<
+  real, intent(out), dimension(ilga,leva,isintb) :: cisc !<
+  real, dimension(ilga,leva) :: sfctw !<
+  real, dimension(ilga,leva) :: ak !<
+  real, dimension(ilga,leva) :: svt !<
+  !
+  !     internal work variables
+  !
+  real, allocatable, dimension(:,:,:) :: cibk !<
+  real, allocatable, dimension(:,:,:) :: cebk !<
+  real, allocatable, dimension(:,:,:) :: citmp !<
+  real, allocatable, dimension(:,:,:) :: cetmp !<
+  integer :: il !<
+  integer :: is !<
+  integer :: l !<
+  integer :: iinkap !<
+  integer :: iexkap !<
+  real :: arat !<
+  real :: amsl !<
+  real :: ans !<
+  real :: coru !<
+  !
+  !-----------------------------------------------------------------------
+  !
+  !     * allocate temporary arrays.
+  !
+  if (isextb > 0) then
+    allocate(cebk (ilga,leva,isextb))
+    allocate(cetmp(ilga,leva,isextb))
+  end if
+  if (isintb > 0) then
+    allocate(cibk (ilga,leva,isintb))
+    allocate(citmp(ilga,leva,isintb))
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * surface tension of water.
+  !
+  sfctw=0.0761-1.55e-04*(temp-273.)
+  !
+  !     * a-term in koehler equation (for curvature effect).
+  !
+  ak=2.*wh2o*sfctw/(rgasm*temp*rhoh2o)
+  !
+  !     * b-term in koehler equation (for solute effect).
+  !
+  if (isextb > 0) then
+    cebk=yna
+    if (iexkap /= 1) then
+      coru=1.
+      do is=1,isextb
+        do l=1,leva
+          do il=1,ilga
+            !
+            !           * number of moles of solute.
+            !
+            amsl=(4.*ypi/3.)*ceddnsl(il,l,is)*cedryrb(is)**3
+            ans=amsl*coru*cenuio(il,l,is)/cemolw(il,l,is)
+            !
+            !           * b-term in koehler equation (for solute effect).
+            !
+            cebk(il,l,is)=0.75*ans*wh2o/(ypi*rhoh2o)
+          end do
+        end do
+      end do
+    else
+      do is=1,isextb
+        do l=1,leva
+          do il=1,ilga
+            !
+            !           * b-term in koehler equation (for solute effect).
+            !
+            cebk(il,l,is)=cekappa(il,l,is)*cedryrb(is)**3
+          end do
+        end do
+      end do
+    end if
+  end if
+  if (isintb > 0) then
+    cibk=yna
+    if (iinkap /= 1) then
+      do is=1,isintb
+        do l=1,leva
+          do il=1,ilga
+            if (abs(ciepsm(il,l,is)-yna) > ysmall &
+                .and. ciepsm(il,l,is) > ysmall) then
+              arat=(1.-ciepsm(il,l,is))/ciepsm(il,l,is)
+              if (arat > ysmall) then
+                coru=1./(1.+(ciddnsl(il,l,is)/ciddnis(il,l,is))*arat)
+              else
+                coru=1.
+              end if
+              !
+              !             * number of moles of solute.
+              !
+              amsl=(4.*ypi/3.)*ciddnsl(il,l,is)*cidryrb(is)**3
+              ans=amsl*coru*cinuio(il,l,is)/cimolw(il,l,is)
+              !
+              !             * b-term in koehler equation (for solute effect).
+              !
+              cibk(il,l,is)=0.75*ans*wh2o/(ypi*rhoh2o)
+            end if
+          end do
+        end do
+      end do
+    else
+      do is=1,isintb
+        do l=1,leva
+          do il=1,ilga
+            if (abs(cikappa(il,l,is)-yna) > ysmall &
+                .and. cikappa(il,l,is) > ysmall &
+                .and. abs(ciepsm(il,l,is)-yna) > ysmall &
+                .and. ciepsm(il,l,is) > ysmall) then
+              arat=(1.-ciepsm(il,l,is))/ciepsm(il,l,is)
+              if (arat > ysmall) then
+                coru=1./(1.+(ciddnsl(il,l,is)/ciddnis(il,l,is))*arat)
+              else
+                coru=1.
+              end if
+              !
+              !             * b-term in koehler equation (for solute effect).
+              !
+              cibk(il,l,is)=cikappa(il,l,is)*coru*cidryrb(is)**3
+            end if
+          end do
+        end do
+      end do
+    end if
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * critical particle radius and supersaturation.
+  !
+  if (isextb > 0) then
+    do is=1,isextb
+      where (abs(cebk(:,:,is)-yna) > ysmall)
+        cetmp(:,:,is)=3.*cebk(:,:,is)/ak(:,:)
+      else where
+        cetmp(:,:,is)=0.
+      end where
+    end do
+    cerc=sqrt(cetmp)
+    where (cerc <= ysmall)
+      cebk=yna
+    end where
+    do is=1,isextb
+      where (abs(cebk(:,:,is)-yna) > ysmall)
+        cesc(:,:,is)=2.*ak(:,:)/(3.*cerc(:,:,is))
+      else where
+        cerc(:,:,is)=yna
+        cesc(:,:,is)=yna
+      end where
+    end do
+  end if
+  if (isintb > 0) then
+    do is=1,isintb
+      where (abs(cibk(:,:,is)-yna) > ysmall)
+        citmp(:,:,is)=3.*cibk(:,:,is)/ak(:,:)
+      else where
+        citmp(:,:,is)=0.
+      end where
+    end do
+    circ=sqrt(citmp)
+    where (circ <= ysmall)
+      cibk=yna
+    end where
+    do is=1,isintb
+      where (abs(cibk(:,:,is)-yna) > ysmall)
+        cisc(:,:,is)=2.*ak(:,:)/(3.*circ(:,:,is))
+      else where
+        circ(:,:,is)=yna
+        cisc(:,:,is)=yna
+      end where
+    end do
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * deallocate temporary arrays.
+  !
+  if (isextb > 0) then
+    deallocate(cebk)
+    deallocate(cetmp)
+  end if
+  if (isintb > 0) then
+    deallocate(cibk)
+    deallocate(citmp)
+  end if
+  !
+end subroutine ccnpar

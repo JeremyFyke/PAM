@@ -1,39 +1,45 @@
-!>\file 
-!>\brief Field declarations for tabulated growth data for CCN calculations. 
+!> \file
+!> \brief Field declarations for tabulated growth data for CCN calculations.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      MODULE CNEVDT
-!
-      IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
-!     PRE-PROCESSED DATA FROM PROGRAM SCALED19 (DO NOT CHANGE!)
-!     DATE (CCYYMMDD/HHMMSS.SSS) = 20081031/210808.211
-!
-      REAL, PARAMETER :: YNDEF = -.999990E+05
-      INTEGER, PARAMETER :: IRD = 300
-      REAL, DIMENSION(IRD) :: RAT,BSC
-      INTEGER, PARAMETER :: IR1P =  50
-      INTEGER, PARAMETER :: IB1P = 100
-      REAL, TARGET, DIMENSION(IB1P,IRD) ::  BS1P
-      REAL, TARGET, DIMENSION(IR1P,IB1P,IRD) ::  XP1P,TP1P
-      INTEGER, PARAMETER :: IR2P =  49
-      INTEGER, PARAMETER :: IB2P =  51
-      REAL, TARGET, DIMENSION(IB2P,IRD) ::  BS2P
-      REAL, TARGET, DIMENSION(IR2P,IB2P,IRD) ::  XP2P,TP2P
-      INTEGER, PARAMETER :: IR3P =  46
-      INTEGER, PARAMETER :: IB3P =  92
-      REAL, TARGET, DIMENSION(IB3P,IRD) ::  BS3P
-      REAL, TARGET, DIMENSION(IR3P,IB3P,IRD) ::  XP3P,TP3P
-      INTEGER, PARAMETER :: IR1N =  50
-      INTEGER, PARAMETER :: IB1N =   5
-      REAL, TARGET, DIMENSION(IB1N,IRD) ::  BS1N
-      REAL, TARGET, DIMENSION(IR1N,IB1N,IRD) ::  XP1N,TP1N
-      INTEGER, PARAMETER :: IR2N =  49
-      INTEGER, PARAMETER :: IB2N =   5
-      REAL, TARGET, DIMENSION(IB2N,IRD) ::  BS2N
-      REAL, TARGET, DIMENSION(IR2N,IB2N,IRD) ::  XP2N,TP2N
-!-----------------------------------------------------------------------
-      END MODULE CNEVDT
+module cnevdt
+  !
+  implicit none
+  !
+  !-----------------------------------------------------------------------
+  !     pre-processed data from program scaled19 (do not change !)
+  !     date (ccyymmdd/hhmmss.sss) = 20081031/210808.211
+  !
+  real, parameter :: yndef = -.999990e+05 !<
+  integer, parameter :: ird = 300 !<
+  real, dimension(ird) :: rat !<
+  real, dimension(ird) :: bsc !<
+  integer, parameter :: ir1p =  50 !<
+  integer, parameter :: ib1p = 100 !<
+  real, target, dimension(ib1p,ird) :: bs1p !<
+  real, target, dimension(ir1p,ib1p,ird) :: xp1p !<
+  real, target, dimension(ir1p,ib1p,ird) :: tp1p !<
+  integer, parameter :: ir2p =  49 !<
+  integer, parameter :: ib2p =  51 !<
+  real, target, dimension(ib2p,ird) :: bs2p !<
+  real, target, dimension(ir2p,ib2p,ird) :: xp2p !<
+  real, target, dimension(ir2p,ib2p,ird) :: tp2p !<
+  integer, parameter :: ir3p =  46 !<
+  integer, parameter :: ib3p =  92 !<
+  real, target, dimension(ib3p,ird) :: bs3p !<
+  real, target, dimension(ir3p,ib3p,ird) :: xp3p !<
+  real, target, dimension(ir3p,ib3p,ird) :: tp3p !<
+  integer, parameter :: ir1n =  50 !<
+  integer, parameter :: ib1n =   5 !<
+  real, target, dimension(ib1n,ird) :: bs1n !<
+  real, target, dimension(ir1n,ib1n,ird) :: xp1n !<
+  real, target, dimension(ir1n,ib1n,ird) :: tp1n !<
+  integer, parameter :: ir2n =  49 !<
+  integer, parameter :: ib2n =   5 !<
+  real, target, dimension(ib2n,ird) :: bs2n !<
+  real, target, dimension(ir2n,ib2n,ird) :: xp2n !<
+  real, target, dimension(ir2n,ib2n,ird) :: tp2n !<
+  !-----------------------------------------------------------------------
+end module cnevdt

@@ -1,170 +1,187 @@
 !>    \file
 !>    \brief Calculation of optical properties for sea salt aerosol
-!>           based on wet SSALT concentration, with log norm distribution 
-!!    
+!>           based on wet SSALT concentration, with log norm distribution
+!!
 !!    @authors K. von Salzen, J. Li, and X. Ma
 !
-!-----------------------------------------------------------------------	
-      SUBROUTINE SSALTAEROP(EXTA, EXOMA, EXOMGA, FA, ABSA, EXTA055, &
-                            EXTA086, SSA055, RHIN, ALOAD, RE, VE, &
-                            IL1, IL2, ILG, LAY)
-!
-      USE RDMOD, ONLY : NBS,NHS,SABST2,SEXTT2,SGT2
-!
-      IMPLICIT NONE
-!
-      REAL, DIMENSION(ILG,LAY,NBS):: EXTA   !< Extinction Coefficient * ALOAD
-      REAL, DIMENSION(ILG,LAY,NBS):: EXOMA  !< EXTA Times Single Scattering Albedo
-      REAL, DIMENSION(ILG,LAY,NBS):: EXOMGA !< EXOMA Times Asymmetry Factor
-      REAL, DIMENSION(ILG,LAY,NBS):: FA     !< Square Of Asymmetry Factor
-      REAL, DIMENSION(ILG,LAY,NBL):: ABSA   !< Absorption Coefficient * Albedo
-      REAL, DIMENSION(ILG,LAY):: EXTA055    !< Extinction Coefficient At 0.55 um * ALOAD
-      REAL, DIMENSION(ILG,LAY):: EXTA086    !< Extinction Coefficient At 0.865 um * ALOAD
-      REAL, DIMENSION(ILG,LAY):: SSA055     !< Single Scattering Albedo At 0.55 um
-      REAL, DIMENSION(ILG,LAY):: RHIN       !< Input relative humidity
-      REAL, DIMENSION(ILG,LAY):: ALOAD      !< Sea Salt Aerosol Mass Ratio For Each Layer (Kg/Kg)
-      REAL, DIMENSION(ILG,LAY):: RE         !< Effective Radius
-      REAL, DIMENSION(ILG,LAY):: VE         !< Effective Variance
-      INTEGER, INTENT(IN) :: ILG            !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LAY            !< Number of grid points in the vertical direction
-      INTEGER, INTENT(IN) :: IL1, IL2
-!
-      REAL, DIMENSION(ILG,LAY) :: GA055, RH, FR1, FR2, SLOAD
-      REAL, DIMENSION(NBS) :: SEXTA, SOMGA, SGA
-      REAL, DIMENSION(NBL) :: SABSA
-      REAL, DIMENSION(2) :: TH, TR, TV
-      REAL ::  SEXT(6), SOMG(5), SG(5), SABS(9)
-      REAL :: RHNODE(NHS), RENODE(NRS), VENODE(NVS)
-!
-      DATA RHNODE  /0.1, 0.5, 0.75, 0.85, 0.9, 0.93, 0.95, 0.96, 0.97, &
+!-----------------------------------------------------------------------
+subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
+                            exta086, ssa055, rhin, aload, re, ve, &
+                            il1, il2, ilg, lay)
+  !
+  use rdmod, only : nbs,nhs,sabst2,sextt2,sgt2
+  !
+  implicit none
+  !
+  real, dimension(ilg,lay,nbs) :: exta !< Extinction Coefficient * ALOAD
+  real, dimension(ilg,lay,nbs) :: exoma !< EXTA Times Single Scattering Albedo
+  real, dimension(ilg,lay,nbs) :: exomga !< EXOMA Times Asymmetry Factor
+  real, dimension(ilg,lay,nbs) :: fa !< Square Of Asymmetry Factor
+  real, dimension(ilg,lay,nbl) :: absa !< Absorption Coefficient * Albedo
+  real, dimension(ilg,lay) :: exta055 !< Extinction Coefficient At 0.55 um * ALOAD
+  real, dimension(ilg,lay) :: exta086 !< Extinction Coefficient At 0.865 um * ALOAD
+  real, dimension(ilg,lay) :: ssa055 !< Single Scattering Albedo At 0.55 um
+  real, dimension(ilg,lay) :: rhin !< Input relative humidity
+  real, dimension(ilg,lay) :: aload !< Sea Salt Aerosol Mass Ratio For Each Layer (Kg/Kg)
+  real, dimension(ilg,lay) :: re !< Effective Radius
+  real, dimension(ilg,lay) :: ve !< Effective Variance
+  integer, intent(in) :: ilg !< Number of grid points in the horizontal direction
+  integer, intent(in) :: lay !< Number of grid points in the vertical direction
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  !
+  real, dimension(ilg,lay) :: ga055 !<
+  real, dimension(ilg,lay) :: rh !<
+  real, dimension(ilg,lay) :: fr1 !<
+  real, dimension(ilg,lay) :: fr2 !<
+  real, dimension(ilg,lay) :: sload !<
+  real, dimension(nbs) :: sexta !<
+  real, dimension(nbs) :: somga !<
+  real, dimension(nbs) :: sga !<
+  real, dimension(nbl) :: sabsa !<
+  real, dimension(2) :: th !<
+  real, dimension(2) :: tr !<
+  real, dimension(2) :: tv !<
+  real :: sext(6) !<
+  real :: somg(5) !<
+  real :: sg(5) !<
+  real :: sabs(9) !<
+  real :: rhnode(nhs) !<
+  real :: renode(nrs) !<
+  real :: venode(nvs) !<
+  !
+  data rhnode  /0.1, 0.5, 0.75, 0.85, 0.9, 0.93, 0.95, 0.96, 0.97, &
                     0.98, 0.99/
-      DATA RENODE  /0.7, 1.7, 2.7, 3.7, 4.7, 5.7/
-      DATA VENODE  /0.4, 0.6, 0.8/
-!
-!----------------------------------------------------------------------
-!     Factor 10000, because the unit of specific extinction for aerosol
-!     is m^2/gram, while for gas is cm^2/gram, in RADDRIV the same DP  
-!     (air density * layer thickness) is used for both gas and aerosol.
-!     ALOAD is dry loading in unit G(aerosol) / G(air).               
-!----------------------------------------------------------------------
-!
-      DO 200 K = 1, LAY
-      DO 200 I = IL1, IL2
-        IF (ALOAD(I,K) .GT. 1.E-12)                                 THEN
-!
-        SLOAD(I,K)      =  10000. * ALOAD(I,K)
-        RH(I,K)         =  MAX(MIN (RHIN(I,K), 0.95), 0.1)
-        RE(I,K)         =  MAX(MIN (RE(I,K), 5.7), 0.7)
-        VE(I,K)         =  MAX(MIN (VE(I,K), 0.8), 0.4)
-!
-        IH              =  MVIDX(RHNODE, NHS, RH(I,K))
-        IR              =  MVIDX(RENODE, NRS, RE(I,K))
-        IV              =  MVIDX(VENODE, NVS, VE(I,K))
-!
-        TH(2)           = (RH(I,K) - RHNODE(IH)) / &
-                                             (RHNODE(IH+1) - RHNODE(IH))
-        TH(1)           =  1.0 - TH(2)
-        TR(2)           = (RE(I,K) - RENODE(IR)) / &
-                                             (RENODE(IR+1) - RENODE(IR))
-        TR(1)           =  1.0 - TR(2)
-        TV(2)           = (VE(I,K) - VENODE(IV)) / &
-                                             (VENODE(IV+1) - VENODE(IV))
-        TV(1)           =  1.0 - TV(2)
-!
-        DO J = 1, NBS
-          SEXTA(J)      =  0.0
-          SOMGA(J)      =  0.0
-          SGA(J)        =  0.0
-        ENDDO
-        SEXTA055        =  0.0
-        SEXTA086        =  0.0
-        SOMGA055        =  0.0
-        SGA055          =  0.0
-!
-        DO J = 1, NBL
-          SABSA(J)      =  0.0
-        ENDDO
-!
-        DO 100 IHH      =  IH, IH + 1
-        DO 100 IRR      =  IR, IR + 1
-        DO 100 IVV      =  IV, IV + 1
-!
-          IREC          = (IHH - 1) * NRS * NVS + &
-                          (IRR - 1) * NVS + IV
-!
-          SEXT=SEXTT2(IREC,:)
-          SOMG=SOMGT2(IREC,:)
-          SG=SGT2(IREC,:)
-          SABS=SABST2(IREC,:)
-!
-          WTT           =  TH(IHH - IH + 1) * TR(IRR - IR + 1) * &
-                           TV(IVV - IV + 1)
-!
-          DO J = 1, NBS
-            SEXTA(J)    =  SEXTA(J) + SEXT(J) * WTT
-            SOMGA(J)    =  SOMGA(J) + SOMG(J) * WTT
-            SGA(J)      =  SGA(J) + SG(J) * WTT
-          ENDDO
-            SEXTA055    =  SEXTA055 + SEXT(5) * WTT
-            SEXTA086    =  SEXTA086 + SEXT(6) * WTT
-            SOMGA055    =  SOMGA055 + SOMG(5) * WTT
-            SGA055      =  SGA055   + SG(5) * WTT
-!
-          DO J = 1, NBL
-            SABSA(J)    =  SABSA(J) + SABS(J) * WTT
-          ENDDO
-!
-  100   CONTINUE
-!
-!----------------------------------------------------------------------
-!     The results of EXTA, EXOMA, EXOMGA, FA, ABSA are accumulated     
-!     with DUST & SSALT calculated in other subroutines                
-!----------------------------------------------------------------------
-!
-        DO J = 1, NBS
-          EXTLOAD       =  SEXTA(J) * SLOAD(I,K)
-          EXTA(I,K,J)   =  EXTA(I,K,J) + EXTLOAD
-          EXTOMLOAD     =  EXTLOAD * SOMGA(J)
-          EXOMA(I,K,J)  =  EXOMA(I,K,J) + EXTOMLOAD
-          EXTOMGLOAD    =  EXTOMLOAD * SGA(J)
-          EXOMGA(I,K,J) =  EXOMGA(I,K,J) + EXTOMGLOAD
-          FA(I,K,J)     =  FA(I,K,J) + EXTOMGLOAD * SGA(J)
-        ENDDO
-          EXTA055(I,K)  =  SEXTA055
-          SSA055(I,K)   =  SOMGA055
-          GA055(I,K)    =  SGA055
-          EXTA086(I,K)  =  SEXTA086
-!
-        DO J = 1, NBL
-          ABSA(I,K,J)   =  ABSA(I,K,J) + SABSA(J) * SLOAD(I,K)
-        ENDDO
-!
-        ELSE
-          EXTA055(I,K)  =  0.0
-          SSA055(I,K)   =  0.0
-          GA055(I,K)    =  0.0
-          EXTA086(I,K)  =  0.0
-        ENDIF
-  200 CONTINUE
-!
-      RETURN
-      END SUBROUTINE SSALTAEROP
+  data renode  /0.7, 1.7, 2.7, 3.7, 4.7, 5.7/
+  data venode  /0.4, 0.6, 0.8/
+  !
+  !----------------------------------------------------------------------
+  !     factor 10000, because the unit of specific extinction for aerosol
+  !     is m^2/gram, while for gas is cm^2/gram, in raddriv the same dp
+  !     (air density * layer thickness) is used for both gas and aerosol.
+  !     aload is dry loading in unit g(aerosol) / g(air).
+  !----------------------------------------------------------------------
+  !
+  do k = 1, lay
+    do i = il1, il2
+      if (aload(i,k) > 1.e-12) then
+        !
+        sload(i,k)      =  10000. * aload(i,k)
+        rh(i,k)         =  max(min (rhin(i,k), 0.95), 0.1)
+        re(i,k)         =  max(min (re(i,k), 5.7), 0.7)
+        ve(i,k)         =  max(min (ve(i,k), 0.8), 0.4)
+        !
+        ih              =  mvidx(rhnode, nhs, rh(i,k))
+        ir              =  mvidx(renode, nrs, re(i,k))
+        iv              =  mvidx(venode, nvs, ve(i,k))
+        !
+        th(2)           = (rh(i,k) - rhnode(ih)) / &
+                          (rhnode(ih+1) - rhnode(ih))
+        th(1)           =  1.0 - th(2)
+        tr(2)           = (re(i,k) - renode(ir)) / &
+                          (renode(ir+1) - renode(ir))
+        tr(1)           =  1.0 - tr(2)
+        tv(2)           = (ve(i,k) - venode(iv)) / &
+                          (venode(iv+1) - venode(iv))
+        tv(1)           =  1.0 - tv(2)
+        !
+        do j = 1, nbs
+          sexta(j)      =  0.0
+          somga(j)      =  0.0
+          sga(j)        =  0.0
+        end do
+        sexta055        =  0.0
+        sexta086        =  0.0
+        somga055        =  0.0
+        sga055          =  0.0
+        !
+        do j = 1, nbl
+          sabsa(j)      =  0.0
+        end do
+        !
+        do ihh      =  ih, ih + 1
+          do irr      =  ir, ir + 1
+            do ivv      =  iv, iv + 1
+              !
+              irec          = (ihh - 1) * nrs * nvs + &
+                          (irr - 1) * nvs + iv
+              !
+              sext=sextt2(irec,:)
+              somg=somgt2(irec,:)
+              sg=sgt2(irec,:)
+              sabs=sabst2(irec,:)
+              !
+              wtt           =  th(ihh - ih + 1) * tr(irr - ir + 1) * &
+                          tv(ivv - iv + 1)
+              !
+              do j = 1, nbs
+                sexta(j)    =  sexta(j) + sext(j) * wtt
+                somga(j)    =  somga(j) + somg(j) * wtt
+                sga(j)      =  sga(j) + sg(j) * wtt
+              end do
+              sexta055    =  sexta055 + sext(5) * wtt
+              sexta086    =  sexta086 + sext(6) * wtt
+              somga055    =  somga055 + somg(5) * wtt
+              sga055      =  sga055   + sg(5) * wtt
+              !
+              do j = 1, nbl
+                sabsa(j)    =  sabsa(j) + sabs(j) * wtt
+              end do
+              !
+            end do
+          end do
+        end do ! loop 100
+        !
+        !----------------------------------------------------------------------
+        !     the results of exta, exoma, exomga, fa, absa are accumulated
+        !     with dust & ssalt calculated in other subroutines
+        !----------------------------------------------------------------------
+        !
+        do j = 1, nbs
+          extload       =  sexta(j) * sload(i,k)
+          exta(i,k,j)   =  exta(i,k,j) + extload
+          extomload     =  extload * somga(j)
+          exoma(i,k,j)  =  exoma(i,k,j) + extomload
+          extomgload    =  extomload * sga(j)
+          exomga(i,k,j) =  exomga(i,k,j) + extomgload
+          fa(i,k,j)     =  fa(i,k,j) + extomgload * sga(j)
+        end do
+        exta055(i,k)  =  sexta055
+        ssa055(i,k)   =  somga055
+        ga055(i,k)    =  sga055
+        exta086(i,k)  =  sexta086
+        !
+        do j = 1, nbl
+          absa(i,k,j)   =  absa(i,k,j) + sabsa(j) * sload(i,k)
+        end do
+        !
+      else
+        exta055(i,k)  =  0.0
+        ssa055(i,k)   =  0.0
+        ga055(i,k)    =  0.0
+        exta086(i,k)  =  0.0
+      end if
+    end do
+  end do ! loop 200
+  !
+  return
+end subroutine ssaltaerop
 !
 !>    \file
 !!    \subsection ssec_details Details
 !!    Variable details:
 !!    | Name        | Details                                                  |
 !!    |:------------|:---------------------------------------------------------|
-!!    | EXTA        | EXTINCTION COEFFICIENT * ALOAD|  
+!!    | EXTA        | EXTINCTION COEFFICIENT * ALOAD|
 !!    | EXOMA       | EXTA TIMES SINGLE SCATTERING ALBEDO|
-!!    | EXOMGA      | EXOMA TIMES ASYMMETRY FACTOR|       
+!!    | EXOMGA      | EXOMA TIMES ASYMMETRY FACTOR|
 !!    | FA          | SQUARE OF ASYMMETRY FACTOR|
 !!    | ABSA        | ABSORPTION COEFFICIENT * ALBEDO|
 !!    | EXTA055     | EXTINCTION COEFFICIENT AT 0.55 UM * ALOAD|
 !!    | EXTA086     | EXTINCTION COEFFICIENT AT 0.865 UM * ALOAD|
 !!    | SSA055      | SINGLE SCATTERING ALBEDO AT 0.55 UM|
 !!    | GA055       | ASYMMETRY FACTOR AT 0.55 UM|
-!!    | RHIN        | INPUT RELATIVE HUMIDITY| 
+!!    | RHIN        | INPUT RELATIVE HUMIDITY|
 !!    | ALOAD       | SEA SALT AEROSOL MASS RATIO FOR EACH LAYER (KG/KG)|
 !!    | RE          | EFFECTIVE RADIUS|
 !!    | RH          | RELATIVE HUMIDITY|

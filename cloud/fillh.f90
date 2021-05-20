@@ -1,63 +1,69 @@
-!>\file 
-!>\brief Fill holes in vertical profile by linear interpolation and
+!> \file
+!> \brief Fill holes in vertical profile by linear interpolation and
 !>       extrapolation.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE FILLH(VAVM,ZHA,VAREF,ILGA,LEVA)
-!
-      USE SDPARM, ONLY : INA,YNA,YTINY
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      REAL, INTENT(IN) :: VAREF
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: ZHA
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: VAVM
-!
-!     INTERNAL WORK VARIABLES
-!
-       INTEGER :: IL, L, LX, LEVPH, LEVPL, LEVPL0
-       REAL :: WGT, DZT
 !
 !-----------------------------------------------------------------------
-!
-      DO IL=1,ILGA
-        LEVPH=INA
-        DO L=LEVA,1,-1
-          IF ( ABS(VAVM(IL,L)-YNA) > YTINY .AND. LEVPH == INA ) THEN
-            LEVPH=L
-          ENDIF
-        ENDDO
-        IF ( ABS(VAVM(IL,LEVA)-YNA) <= YTINY ) THEN
-          IF ( LEVPH /= INA ) THEN
-            VAVM(IL,LEVPH+1:LEVA)=VAVM(IL,LEVPH)
-          ELSE
-            VAVM(IL,:)=VAREF
-          ENDIF
-        ENDIF
-        LEVPL=LEVPH
-        LEVPL0=LEVPL
-        LEVPH=INA
-        IF ( LEVPL0 /= INA ) THEN
-          DO L=LEVPL0-1,1,-1
-            IF ( ABS(VAVM(IL,L)-YNA) > YTINY .AND. LEVPH == INA ) THEN
-              LEVPH=L
-            ENDIF
-            IF ( LEVPH /= INA ) THEN
-              DZT=ZHA(IL,LEVPH)-ZHA(IL,LEVPL)
-              DO LX=LEVPL-1,LEVPH+1,-1
-                WGT=(ZHA(IL,LEVPH)-ZHA(IL,LX))/DZT
-                VAVM(IL,LX)=WGT*VAVM(IL,LEVPL)+(1.-WGT)*VAVM(IL,LEVPH)
-              ENDDO
-              LEVPL=LEVPH
-              LEVPH=INA
-            ENDIF
-          ENDDO
-          VAVM(IL,1:LEVPL)=VAVM(IL,LEVPL)
-        ENDIF
-      ENDDO
-!
-      END SUBROUTINE FILLH
+subroutine fillh(vavm,zha,varef,ilga,leva)
+  !
+  use sdparm, only : ina,yna,ytiny
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  real, intent(in) :: varef !<
+  real, intent(in), dimension(ilga,leva) :: zha !<
+  real, intent(inout), dimension(ilga,leva) :: vavm !<
+  !
+  !     internal work variables
+  !
+  integer :: il !<
+  integer :: l !<
+  integer :: lx !<
+  integer :: levph !<
+  integer :: levpl !<
+  integer :: levpl0 !<
+  real :: wgt !<
+  real :: dzt !<
+  !
+  !-----------------------------------------------------------------------
+  !
+  do il=1,ilga
+    levph=ina
+    do l=leva,1,-1
+      if (abs(vavm(il,l)-yna) > ytiny .and. levph == ina) then
+        levph=l
+      end if
+    end do
+    if (abs(vavm(il,leva)-yna) <= ytiny) then
+      if (levph /= ina) then
+        vavm(il,levph+1:leva)=vavm(il,levph)
+      else
+        vavm(il,:)=varef
+      end if
+    end if
+    levpl=levph
+    levpl0=levpl
+    levph=ina
+    if (levpl0 /= ina) then
+      do l=levpl0-1,1,-1
+        if (abs(vavm(il,l)-yna) > ytiny .and. levph == ina) then
+          levph=l
+        end if
+        if (levph /= ina) then
+          dzt=zha(il,levph)-zha(il,levpl)
+          do lx=levpl-1,levph+1,-1
+            wgt=(zha(il,levph)-zha(il,lx))/dzt
+            vavm(il,lx)=wgt*vavm(il,levpl)+(1.-wgt)*vavm(il,levph)
+          end do
+          levpl=levph
+          levph=ina
+        end if
+      end do
+      vavm(il,1:levpl)=vavm(il,levpl)
+    end if
+  end do
+  !
+end subroutine fillh

@@ -1,416 +1,443 @@
-!>\file 
-!>\brief Diagnosis of cloud-condensation nuclei (CCN) concentration based
+!> \file
+!> \brief Diagnosis of cloud-condensation nuclei (CCN) concentration based
 !>       on dry size distribution and supersaturation.
 !!
 !! @author K. von Salzen
-!     
+!
 !-----------------------------------------------------------------------
-      SUBROUTINE CNCDNCA(CECDNC,CERCI,CICDNC,CIRCI,CEWETRB,CERC,CESC, &
-                         CIWETRB,CIRC,CISC,PEN0,PEPHI0,PEPSI,PEPHIS0, &
-                         PEDPHI0,PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0,SV, &
-                         ILGA,LEVA)
-!
-      USE SDPARM, ONLY : AEXTF,INA,ISAEXT,ISAINT,ISWEXT,ISWINT, &
-                         KEXT,KINT, &
-                         PEDRYR,PEISMAX,PEISMIN,PEISMXK,PIDRYR, &
-                         R0,SEXTF,SINTF,YNA,YSEC,YTINY
-      USE SDCODE, ONLY : SDINT0
-      USE SCPARM, ONLY : CEDRYRB,CEIS,CEKX,CIDRYRB,CIIS,ISEXTB,ISINTB
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SV !< Vertical profile of supersaturation
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEWETRB !< Radius for wet externally mixed aerosol particles
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CERC !< Critical particle radius for externally mixed aerosols
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CESC !< Critical particle supersaturation for externally mixed aerosols
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIWETRB !< Radius for wet internally mixed aerosol particles
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIRC !< Critical particle radius for internally mixed aerosols
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CISC !< Critical particle supersaturation for internally mixed aerosols
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
-                                                               !< the size sections for externally mixed aerosol
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Dry particle radius in the centres of the size
-                                                               !< sections for externally mixed aerosol \f$[m]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
-                                                               !< the size sections for internally mixed aerosol
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Dry particle radius in the centres of the size
-                                                               !< sections for internally mixed aerosol \f$[m]\f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CICDNC !< Cloud droplet number concentration from integration of number
-                                                        !< size distribution. For internally mixed aerosols
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CIRCI !< Critical radius for externally mixed aerosol that corresponds to actual
-                                                       !< supersaturation
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,KEXT) :: CECDNC !< Cloud droplet number concentration from integration of number
-                                                             !< size distribution. For externally mixed aerosols.
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,KEXT) :: CERCI !< Critical radius for externally mixed aerosol that corresponds to actual 
-                                                            !< supersaturation
+subroutine cncdnca(cecdnc,cerci,cicdnc,circi,cewetrb,cerc,cesc, &
+                         ciwetrb,circ,cisc,pen0,pephi0,pepsi,pephis0, &
+                         pedphi0,pin0,piphi0,pipsi,piphis0,pidphi0,sv, &
+                         ilga,leva)
+  !
+  use sdparm, only : aextf,ina,isaext,isaint,iswext,iswint, &
+                         kext,kint, &
+                         pedryr,peismax,peismin,peismxk,pidryr, &
+                         r0,sextf,sintf,yna,ysec,ytiny
+  use sdcode, only : sdint0
+  use scparm, only : cedryrb,ceis,cekx,cidryrb,ciis,isextb,isintb
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  real, intent(in), dimension(ilga,leva) :: sv !< Vertical profile of supersaturation
+  real, intent(in), dimension(ilga,leva,isextb) :: cewetrb !< Radius for wet externally mixed aerosol particles
+  real, intent(in), dimension(ilga,leva,isextb) :: cerc !< Critical particle radius for externally mixed aerosols
+  real, intent(in), dimension(ilga,leva,isextb) :: cesc !< Critical particle supersaturation for externally mixed aerosols
+  real, intent(in), dimension(ilga,leva,isintb) :: ciwetrb !< Radius for wet internally mixed aerosol particles
+  real, intent(in), dimension(ilga,leva,isintb) :: circ !< Critical particle radius for internally mixed aerosols
+  real, intent(in), dimension(ilga,leva,isintb) :: cisc !< Critical particle supersaturation for internally mixed aerosols
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of
+  !< the size sections for externally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !< Dry particle radius in the centres of the size
+  !< sections for externally mixed aerosol \f$[m]\f$
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of
+  !< the size sections for internally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !< Dry particle radius in the centres of the size
+  !< sections for internally mixed aerosol \f$[m]\f$
+  real, intent(out), dimension(ilga,leva) :: cicdnc !< Cloud droplet number concentration from integration of number
+  !< size distribution. For internally mixed aerosols
+  real, intent(out), dimension(ilga,leva) :: circi !< Critical radius for externally mixed aerosol that corresponds to actual
+  !< supersaturation
+  real, intent(out), dimension(ilga,leva,kext) :: cecdnc !< Cloud droplet number concentration from integration of number
+  !< size distribution. For externally mixed aerosols.
+  real, intent(out), dimension(ilga,leva,kext) :: cerci !< Critical radius for externally mixed aerosol that corresponds to actual
+  !< supersaturation
 
-!
-!     INTERNAL WORK VARIABLES
-!
-      LOGICAL, ALLOCATABLE, DIMENSION(:,:,:) :: TIACT,TEACT,KFRST
-      INTEGER, ALLOCATABLE, DIMENSION(:,:) :: CIISI
-      INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: CEISI
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TIDPHIS,TIPHISS, &
-                                             TISDF,TINUM,TIPN0,TIPHI0, &
-                                             TIPSI, &
-                                             TEDPHIS,TEPHISS, &
-                                             TESDF,TENUM,TEPN0,TEPHI0, &
-                                             TEPSI
-      INTEGER :: IL, IS, L, KX, ISMAX, ISMIN, ISM, ISI, ISX, ISC
-      REAL :: PHISRT, PHISST, RMAX, RMIN, RCIT, GRWFL, GRWFT, GRWFH, DPHIST
-!
-!-----------------------------------------------------------------------
-!     * ALLOCATE WORK ARRAYS.
-!
-      IF ( KEXT > 0 ) THEN
-        ALLOCATE(KFRST(ILGA,LEVA,KEXT))
-        ALLOCATE(CEISI(ILGA,LEVA,KEXT))
-      ENDIF
-      IF ( ISWEXT > 0 ) THEN
-        ALLOCATE(TEPN0  (ILGA,LEVA,ISWEXT))
-        ALLOCATE(TEPHI0 (ILGA,LEVA,ISWEXT))
-        ALLOCATE(TEPSI  (ILGA,LEVA,ISWEXT))
-        ALLOCATE(TEDPHIS(ILGA,LEVA,ISWEXT))
-        ALLOCATE(TEPHISS(ILGA,LEVA,ISWEXT))
-        ALLOCATE(TESDF  (ILGA,LEVA,ISWEXT))
-        ALLOCATE(TENUM  (ILGA,LEVA,ISWEXT))
-        ALLOCATE(TEACT  (ILGA,LEVA,ISWEXT))
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        ALLOCATE(CIISI(ILGA,LEVA))
-      ENDIF
-      IF ( ISWINT > 0 ) THEN
-        ALLOCATE(TIPN0  (ILGA,LEVA,ISWINT))
-        ALLOCATE(TIPHI0 (ILGA,LEVA,ISWINT))
-        ALLOCATE(TIPSI  (ILGA,LEVA,ISWINT))
-        ALLOCATE(TIDPHIS(ILGA,LEVA,ISWINT))
-        ALLOCATE(TIPHISS(ILGA,LEVA,ISWINT))
-        ALLOCATE(TISDF  (ILGA,LEVA,ISWINT))
-        ALLOCATE(TINUM  (ILGA,LEVA,ISWINT))
-        ALLOCATE(TIACT  (ILGA,LEVA,ISWINT))
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * LINERALY INTERPOLATE CRITICAL RADII BETWEEN SECTION BOUNDARIES
-!     * FOR EACH EXTERNALLY MIXED AEROSOL TYPE TO FIND MATCHING CRITICAL
-!     * RADIUS THAT CORRESPONDS TO ACTUAL SUPERSATURATION.
-!
-      IF ( ISEXTB > 0 ) THEN
-        CEISI=INA
-        DO KX=1,KEXT
-          ISMAX=PEISMXK(KX)
-          RMAX=PEDRYR(ISMAX)%VR
-          CERCI(:,:,KX)=RMAX
-        ENDDO
-        KFRST=.TRUE.
-        TEACT=.FALSE.
-        DO IS=1,ISEXTB-1
-          IF ( CEKX(IS) == CEKX(IS+1) ) THEN
-            ISM=SEXTF%ISWET(CEIS(IS))%ISM
-            ISMIN=PEISMIN(ISM)
-            ISMAX=PEISMAX(ISM)
-            RMIN=PEDRYR(ISMIN)%VL
-            RMAX=PEDRYR(ISMAX)%VR
-            DO L=1,LEVA
-            DO IL=1,ILGA
-              IF (       ABS(CESC(IL,L,IS  )-YNA) > YTINY &
-                   .AND. ABS(CESC(IL,L,IS+1)-YNA) > YTINY &
-                                          .AND. SV(IL,L) > YTINY ) THEN
-!
-!               * SET ACTIVATION SIZE TO SIZE OF SMALLEST PARTICLE
-!               * IF SUPERSATURATION LARGE ENOUGH TO ACTIVATE THESE
-!               * PARTICLES.
-!
-                IF ( KFRST(IL,L,CEKX(IS)) ) THEN
-                  IF ( SV(IL,L) > CESC(IL,L,IS) ) THEN
-                    CEISI(IL,L,CEKX(IS))=CEIS(IS)
-                    CERCI(IL,L,CEKX(IS))=RMIN
-                  ENDIF
-                  KFRST(IL,L,CEKX(IS))=.FALSE.
-                ENDIF
-!
-!               * ACTIVATION SIZE FROM LINEAR INTERPOLATION BETWEEN
-!               * BOUNDARIES OF EACH SUB-SECTION.
-!
-                IF ( SV(IL,L) >= CESC(IL,L,IS+1) &
-                                  .AND. SV(IL,L) < CESC(IL,L,IS) ) THEN
-                  RCIT=CERC(IL,L,IS)+(SV(IL,L)-CESC(IL,L,IS)) &
-                                    *(CERC(IL,L,IS+1)-CERC(IL,L,IS)) &
-                                    /(CESC(IL,L,IS+1)-CESC(IL,L,IS))
-                ELSE
-                  RCIT=YNA
-                ENDIF
-                IF (  (RCIT>=CERC(IL,L,IS) .AND. RCIT<=CERC(IL,L,IS+1)) &
-                 .OR. (RCIT<=CERC(IL,L,IS) .AND. RCIT>=CERC(IL,L,IS+1)) &
-                                                                 ) THEN
-                  CEISI(IL,L,CEKX(IS))=CEIS(IS)
-!
-!                 * GROWTH FACTOR FOR FIRST ACTIVATED PARTICLE.
-!
-                  GRWFL=CERC(IL,L,IS  )/CEDRYRB(IS  )
-                  GRWFH=CERC(IL,L,IS+1)/CEDRYRB(IS+1)
-                  GRWFT=GRWFL+(SV(IL,L)-CESC(IL,L,IS))*(GRWFH-GRWFL) &
-                                       /(CESC(IL,L,IS+1)-CESC(IL,L,IS))
-                  CERCI(IL,L,CEKX(IS))=RCIT/GRWFT
-                ENDIF
-!
-!               * CHECK IF CONDENSATE PRESENT.
-!
-                IF (      YSEC*CEWETRB(IL,L,IS  )>CEDRYRB(IS  ) &
-                     .OR. YSEC*CEWETRB(IL,L,IS+1)>CEDRYRB(IS+1)  ) THEN
-                  TEACT(IL,L,CEIS(IS))=.TRUE.
-                ENDIF
-              ENDIF
-            ENDDO
-            ENDDO
-          ENDIF
-        ENDDO
-      ENDIF
-!
-!     * LINERALY INTERPOLATE CRITICAL RADII BETWEEN SECTION BOUNDARIES
-!     * FOR EACH INTERNALLY MIXED AEROSOL TYPE TO FIND MATCHING CRITICAL
-!     * RADIUS THAT CORRESPONDS TO ACTUAL SUPERSATURATION.
-!
-      IF ( ISINTB > 0 ) THEN
-        CIISI=INA
-        RMIN=PIDRYR(1)%VL
-        RMAX=PIDRYR(ISAINT)%VR
-        CIRCI=RMAX
-!
-!       * SET ACTIVATION SIZE TO SIZE OF SMALLEST PARTICLE
-!       * IF SUPERSATURATION LARGE ENOUGH TO ACTIVATE THESE
-!       * PARTICLES.
-!
-        IS=1
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IF ( ABS(CISC(IL,L,IS)-YNA) > YTINY .AND. SV(IL,L) > YTINY &
-                                                                ) THEN
-            IF ( SV(IL,L) > CISC(IL,L,IS) ) THEN
-              CIISI(IL,L)=CIIS(IS)
-              CIRCI(IL,L)=RMIN
-            ENDIF
-          ENDIF
-        ENDDO
-        ENDDO
-        TIACT=.FALSE.
-        DO IS=1,ISINTB-1
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IF (       ABS(CISC(IL,L,IS  )-YNA) > YTINY &
-               .AND. ABS(CISC(IL,L,IS+1)-YNA) > YTINY &
-                                         .AND. SV(IL,L) > YTINY  ) THEN
-!
-!           * ACTIVATION SIZE FROM LINEAR INTERPOLATION BETWEEN
-!           * BOUNDARIES OF EACH SUB-SECTION.
-!
-            IF ( SV(IL,L) >= CISC(IL,L,IS+1) &
-                                  .AND. SV(IL,L) < CISC(IL,L,IS) ) THEN
-              RCIT=CIRC(IL,L,IS)+(SV(IL,L)-CISC(IL,L,IS)) &
-                                *(CIRC(IL,L,IS+1)-CIRC(IL,L,IS)) &
-                                /(CISC(IL,L,IS+1)-CISC(IL,L,IS))
-            ELSE
-              RCIT=YNA
-            ENDIF
-            IF (  (RCIT>=CIRC(IL,L,IS) .AND. RCIT<=CIRC(IL,L,IS+1)) &
-             .OR. (RCIT<=CIRC(IL,L,IS) .AND. RCIT>=CIRC(IL,L,IS+1)) &
-                                                                 ) THEN
-              CIISI(IL,L)=CIIS(IS)
-!
-!             * GROWTH FACTOR FOR FIRST ACTIVATED PARTICLE.
-!
-              GRWFL=CIRC(IL,L,IS  )/CIDRYRB(IS  )
-              GRWFH=CIRC(IL,L,IS+1)/CIDRYRB(IS+1)
-              GRWFT=GRWFL+(SV(IL,L)-CISC(IL,L,IS))*(GRWFH-GRWFL) &
-                                       /(CISC(IL,L,IS+1)-CISC(IL,L,IS))
-              CIRCI(IL,L)=RCIT/GRWFT
-            ENDIF
-!
-!           * CHECK IF CONDENSATE PRESENT.
-!
-            IF (      YSEC*CIWETRB(IL,L,IS  )>CIDRYRB(IS  ) &
-                 .OR. YSEC*CIWETRB(IL,L,IS+1)>CIDRYRB(IS+1)      ) THEN
-              TIACT(IL,L,CIIS(IS))=.TRUE.
-            ENDIF
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * PLA PARAMETERS FOR EXTERNALLY MIXED AEROSOL TYPES.
-!
-      DO IS=1,ISWEXT
-        ISM=SEXTF%ISWET(IS)%ISM
-        TEPN0  (:,:,IS)=PEN0   (:,:,ISM)
-        TEPHI0 (:,:,IS)=PEPHI0 (:,:,ISM)
-        TEPSI  (:,:,IS)=PEPSI  (:,:,ISM)
-        TEDPHIS(:,:,IS)=PEDPHI0(:,:,ISM)
-        TEPHISS(:,:,IS)=PEPHIS0(:,:,ISM)
-      ENDDO
-!
-!     * PLA PARAMETERS FOR INTERNALLY MIXED AEROSOL TYPES.
-!
-      DO IS=1,ISWINT
-        ISM=SINTF%ISWET(IS)%ISI
-        TIPN0  (:,:,IS)=PIN0   (:,:,ISM)
-        TIPHI0 (:,:,IS)=PIPHI0 (:,:,ISM)
-        TIPSI  (:,:,IS)=PIPSI  (:,:,ISM)
-        TIDPHIS(:,:,IS)=PIDPHI0(:,:,ISM)
-        TIPHISS(:,:,IS)=PIPHIS0(:,:,ISM)
-      ENDDO
-!
-!     * COPY SIZE INFORMATION FOR ACTIVATION SIZE INTO SIZE INFORMATION
-!     * ARRAYS FOR EXTERNALLY MIXED AEROSOL.
-!
-      IF ( ISWEXT > 0 ) THEN
-        DO KX=1,KEXT
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IS=CEISI(IL,L,KX)
-          IF ( IS /= INA ) THEN
-            PHISRT=TEPHISS(IL,L,IS)+TEDPHIS(IL,L,IS)
-            PHISST=MIN(MAX(LOG(CERCI(IL,L,KX)/R0),TEPHISS(IL,L,IS)), &
-                                                                PHISRT)
-            DPHIST=PHISRT-PHISST
-            TEPHISS(IL,L,IS)=PHISST
-            TEDPHIS(IL,L,IS)=DPHIST
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!     * COPY SIZE INFORMATION FOR ACTIVATION SIZE INTO SIZE INFORMATION
-!     * ARRAYS FOR INTERNALLY MIXED AEROSOL.
-!
-      IF ( ISWINT > 0 ) THEN
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IS=CIISI(IL,L)
-          IF ( IS /= INA ) THEN
-            PHISRT=TIPHISS(IL,L,IS)+TIDPHIS(IL,L,IS)
-            PHISST=MIN(MAX(LOG(CIRCI(IL,L)/R0),TIPHISS(IL,L,IS)), &
-                                                                PHISRT)
-            DPHIST=PHISRT-PHISST
-            TIPHISS(IL,L,IS)=PHISST
-            TIDPHIS(IL,L,IS)=DPHIST
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!     * OBTAIN NUMBER CONCENTRATIONS FROM INTEGRATION OF SIZE DISRIBUTION
-!     * FOR EXTERNALLY MIXED AEROSOLS.
-!
-      IF ( ISWEXT > 0 ) THEN
-        TESDF=SDINT0(TEPHI0,TEPSI,TEPHISS,TEDPHIS,ILGA,LEVA,ISWEXT)
-        WHERE ( ABS(TEPSI-YNA) > YTINY )
-          TENUM=TEPN0*TESDF
-        ELSEWHERE
-          TENUM=0.
-        ENDWHERE
-      ENDIF
-!
-!     * OBTAIN NUMBER CONCENTRATIONS FROM INTEGRATION OF SIZE DISRIBUTION
-!     * FOR INTERNALLY MIXED AEROSOLS.
-!
-      IF ( ISWINT > 0 ) THEN
-        TISDF=SDINT0(TIPHI0,TIPSI,TIPHISS,TIDPHIS,ILGA,LEVA,ISWINT)
-        WHERE ( ABS(TIPSI-YNA) > YTINY )
-          TINUM=TIPN0*TISDF
-        ELSEWHERE
-          TINUM=0.
-        ENDWHERE
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * CLOUD DROPLET NUMBER CONCENTRATION FROM INTEGRATION OF NUMBER
-!     * SIZE DISTRIBUTION FROM CRITICAL SIZE TO SIZE OF LARGEST PARTICLE
-!     * IN THE SIZE DISTRIBUTION. FOR EXTERNALLY MIXED AEROSOLS.
-!
-      IF ( KEXT > 0 ) THEN
-        CECDNC=0.
-      ENDIF
-      ISI=0
-      DO KX=1,KEXT
-        IF (     (ABS(AEXTF%TP(KX)%NUIO-YNA) > YTINY &
-                                      .AND. AEXTF%TP(KX)%NUIO  > YTINY) &
-            .OR. (ABS(AEXTF%TP(KX)%KAPPA-YNA) > YTINY &
-                               .AND. AEXTF%TP(KX)%KAPPA > YTINY) ) THEN
-          DO IS=1,AEXTF%TP(KX)%ISEC
-            ISI=ISI+1
-            DO L=1,LEVA
-            DO IL=1,ILGA
-              ISX=CEISI(IL,L,KX)
-              IF ( ISX /= INA ) THEN
-                ISC=SEXTF%ISWET(ISX)%ISI
-                IF ( IS >= ISC .AND. TEACT(IL,L,ISI) ) THEN
-                  CECDNC(IL,L,KX)=CECDNC(IL,L,KX)+TENUM(IL,L,ISI)
-                ENDIF
-              ENDIF
-            ENDDO
-            ENDDO
-          ENDDO
-        ENDIF
-      ENDDO
-!
-!     * CLOUD DROPLET NUMBER CONCENTRATION FROM INTEGRATION OF NUMBER
-!     * SIZE DISTRIBUTION. FOR INTERNALLY MIXED AEROSOLS.
-!
-      IF ( KINT > 0 ) THEN
-        CICDNC=0.
-      ENDIF
-      DO IS=1,ISWINT
-      DO L=1,LEVA
-      DO IL=1,ILGA
-        ISX=CIISI(IL,L)
-        IF ( ISX /= INA ) THEN
-          IF ( IS >= ISX .AND. TIACT(IL,L,IS) ) THEN
-            CICDNC(IL,L)=CICDNC(IL,L)+TINUM(IL,L,IS)
-          ENDIF
-        ENDIF
-      ENDDO
-      ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * DEALLOCATE WORK ARRAYS.
-!
-      IF ( KEXT > 0 ) THEN
-        DEALLOCATE(KFRST)
-        DEALLOCATE(CEISI)
-      ENDIF
-      IF ( ISWEXT > 0 ) THEN
-        DEALLOCATE(TEPN0)
-        DEALLOCATE(TEPHI0)
-        DEALLOCATE(TEPSI)
-        DEALLOCATE(TEDPHIS)
-        DEALLOCATE(TEPHISS)
-        DEALLOCATE(TESDF)
-        DEALLOCATE(TENUM)
-        DEALLOCATE(TEACT)
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        DEALLOCATE(CIISI)
-      ENDIF
-      IF ( ISWINT > 0 ) THEN
-        DEALLOCATE(TIPN0)
-        DEALLOCATE(TIPHI0)
-        DEALLOCATE(TIPSI)
-        DEALLOCATE(TIDPHIS)
-        DEALLOCATE(TIPHISS)
-        DEALLOCATE(TISDF)
-        DEALLOCATE(TINUM)
-        DEALLOCATE(TIACT)
-      ENDIF
-!
-      END SUBROUTINE CNCDNCA
+  !
+  !     internal work variables
+  !
+  logical, allocatable, dimension(:,:,:) :: tiact !<
+  logical, allocatable, dimension(:,:,:) :: teact !<
+  logical, allocatable, dimension(:,:,:) :: kfrst !<
+  integer, allocatable, dimension(:,:) :: ciisi !<
+  integer, allocatable, dimension(:,:,:) :: ceisi !<
+  real, allocatable, dimension(:,:,:) :: tidphis !<
+  real, allocatable, dimension(:,:,:) :: tiphiss !<
+  real, allocatable, dimension(:,:,:) :: tisdf !<
+  real, allocatable, dimension(:,:,:) :: tinum !<
+  real, allocatable, dimension(:,:,:) :: tipn0 !<
+  real, allocatable, dimension(:,:,:) :: tiphi0 !<
+  real, allocatable, dimension(:,:,:) :: tipsi !<
+  real, allocatable, dimension(:,:,:) :: tedphis !<
+  real, allocatable, dimension(:,:,:) :: tephiss !<
+  real, allocatable, dimension(:,:,:) :: tesdf !<
+  real, allocatable, dimension(:,:,:) :: tenum !<
+  real, allocatable, dimension(:,:,:) :: tepn0 !<
+  real, allocatable, dimension(:,:,:) :: tephi0 !<
+  real, allocatable, dimension(:,:,:) :: tepsi !<
+  integer :: il !<
+  integer :: is !<
+  integer :: l !<
+  integer :: kx !<
+  integer :: ismax !<
+  integer :: ismin !<
+  integer :: ism !<
+  integer :: isi !<
+  integer :: isx !<
+  integer :: isc !<
+  real :: phisrt !<
+  real :: phisst !<
+  real :: rmax !<
+  real :: rmin !<
+  real :: rcit !<
+  real :: grwfl !<
+  real :: grwft !<
+  real :: grwfh !<
+  real :: dphist !<
+  !
+  !-----------------------------------------------------------------------
+  !     * allocate work arrays.
+  !
+  if (kext > 0) then
+    allocate(kfrst(ilga,leva,kext))
+    allocate(ceisi(ilga,leva,kext))
+  end if
+  if (iswext > 0) then
+    allocate(tepn0  (ilga,leva,iswext))
+    allocate(tephi0 (ilga,leva,iswext))
+    allocate(tepsi  (ilga,leva,iswext))
+    allocate(tedphis(ilga,leva,iswext))
+    allocate(tephiss(ilga,leva,iswext))
+    allocate(tesdf  (ilga,leva,iswext))
+    allocate(tenum  (ilga,leva,iswext))
+    allocate(teact  (ilga,leva,iswext))
+  end if
+  if (kint > 0) then
+    allocate(ciisi(ilga,leva))
+  end if
+  if (iswint > 0) then
+    allocate(tipn0  (ilga,leva,iswint))
+    allocate(tiphi0 (ilga,leva,iswint))
+    allocate(tipsi  (ilga,leva,iswint))
+    allocate(tidphis(ilga,leva,iswint))
+    allocate(tiphiss(ilga,leva,iswint))
+    allocate(tisdf  (ilga,leva,iswint))
+    allocate(tinum  (ilga,leva,iswint))
+    allocate(tiact  (ilga,leva,iswint))
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * lineraly interpolate critical radii between section boundaries
+  !     * for each externally mixed aerosol type to find matching critical
+  !     * radius that corresponds to actual supersaturation.
+  !
+  if (isextb > 0) then
+    ceisi=ina
+    do kx=1,kext
+      ismax=peismxk(kx)
+      rmax=pedryr(ismax)%vr
+      cerci(:,:,kx)=rmax
+    end do
+    kfrst=.true.
+    teact=.false.
+    do is=1,isextb-1
+      if (cekx(is) == cekx(is+1) ) then
+        ism=sextf%iswet(ceis(is))%ism
+        ismin=peismin(ism)
+        ismax=peismax(ism)
+        rmin=pedryr(ismin)%vl
+        rmax=pedryr(ismax)%vr
+        do l=1,leva
+          do il=1,ilga
+            if (abs(cesc(il,l,is)-yna) > ytiny &
+                .and. abs(cesc(il,l,is+1)-yna) > ytiny &
+                .and. sv(il,l) > ytiny) then
+              !
+              !               * set activation size to size of smallest particle
+              !               * if supersaturation large enough to activate these
+              !               * particles.
+              !
+              if (kfrst(il,l,cekx(is)) ) then
+                if (sv(il,l) > cesc(il,l,is) ) then
+                  ceisi(il,l,cekx(is))=ceis(is)
+                  cerci(il,l,cekx(is))=rmin
+                end if
+                kfrst(il,l,cekx(is))=.false.
+              end if
+              !
+              !               * activation size from linear interpolation between
+              !               * boundaries of each sub-section.
+              !
+              if (sv(il,l) >= cesc(il,l,is+1) &
+                  .and. sv(il,l) < cesc(il,l,is) ) then
+                rcit=cerc(il,l,is)+(sv(il,l)-cesc(il,l,is)) &
+                                    *(cerc(il,l,is+1)-cerc(il,l,is)) &
+                                    /(cesc(il,l,is+1)-cesc(il,l,is))
+              else
+                rcit=yna
+              end if
+              if (  (rcit>=cerc(il,l,is) .and. rcit<=cerc(il,l,is+1)) &
+                  .or. (rcit<=cerc(il,l,is) .and. rcit>=cerc(il,l,is+1)) &
+                  ) then
+                ceisi(il,l,cekx(is))=ceis(is)
+                !
+                !                 * growth factor for first activated particle.
+                !
+                grwfl=cerc(il,l,is)/cedryrb(is)
+                grwfh=cerc(il,l,is+1)/cedryrb(is+1)
+                grwft=grwfl+(sv(il,l)-cesc(il,l,is))*(grwfh-grwfl) &
+                                       /(cesc(il,l,is+1)-cesc(il,l,is))
+                cerci(il,l,cekx(is))=rcit/grwft
+              end if
+              !
+              !               * check if condensate present.
+              !
+              if (ysec*cewetrb(il,l,is)>cedryrb(is) &
+                  .or. ysec*cewetrb(il,l,is+1)>cedryrb(is+1)  ) then
+                teact(il,l,ceis(is))=.true.
+              end if
+            end if
+          end do
+        end do
+      end if
+    end do
+  end if
+  !
+  !     * lineraly interpolate critical radii between section boundaries
+  !     * for each internally mixed aerosol type to find matching critical
+  !     * radius that corresponds to actual supersaturation.
+  !
+  if (isintb > 0) then
+    ciisi=ina
+    rmin=pidryr(1)%vl
+    rmax=pidryr(isaint)%vr
+    circi=rmax
+    !
+    !       * set activation size to size of smallest particle
+    !       * if supersaturation large enough to activate these
+    !       * particles.
+    !
+    is=1
+    do l=1,leva
+      do il=1,ilga
+        if (abs(cisc(il,l,is)-yna) > ytiny .and. sv(il,l) > ytiny &
+            ) then
+          if (sv(il,l) > cisc(il,l,is) ) then
+            ciisi(il,l)=ciis(is)
+            circi(il,l)=rmin
+          end if
+        end if
+      end do
+    end do
+    tiact=.false.
+    do is=1,isintb-1
+      do l=1,leva
+        do il=1,ilga
+          if (abs(cisc(il,l,is)-yna) > ytiny &
+              .and. abs(cisc(il,l,is+1)-yna) > ytiny &
+              .and. sv(il,l) > ytiny) then
+            !
+            !           * activation size from linear interpolation between
+            !           * boundaries of each sub-section.
+            !
+            if (sv(il,l) >= cisc(il,l,is+1) &
+                .and. sv(il,l) < cisc(il,l,is) ) then
+              rcit=circ(il,l,is)+(sv(il,l)-cisc(il,l,is)) &
+                                *(circ(il,l,is+1)-circ(il,l,is)) &
+                                /(cisc(il,l,is+1)-cisc(il,l,is))
+            else
+              rcit=yna
+            end if
+            if (  (rcit>=circ(il,l,is) .and. rcit<=circ(il,l,is+1)) &
+                .or. (rcit<=circ(il,l,is) .and. rcit>=circ(il,l,is+1)) &
+                ) then
+              ciisi(il,l)=ciis(is)
+              !
+              !             * growth factor for first activated particle.
+              !
+              grwfl=circ(il,l,is)/cidryrb(is)
+              grwfh=circ(il,l,is+1)/cidryrb(is+1)
+              grwft=grwfl+(sv(il,l)-cisc(il,l,is))*(grwfh-grwfl) &
+                                       /(cisc(il,l,is+1)-cisc(il,l,is))
+              circi(il,l)=rcit/grwft
+            end if
+            !
+            !           * check if condensate present.
+            !
+            if (ysec*ciwetrb(il,l,is)>cidryrb(is) &
+                .or. ysec*ciwetrb(il,l,is+1)>cidryrb(is+1)      ) then
+              tiact(il,l,ciis(is))=.true.
+            end if
+          end if
+        end do
+      end do
+    end do
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * pla parameters for externally mixed aerosol types.
+  !
+  do is=1,iswext
+    ism=sextf%iswet(is)%ism
+    tepn0  (:,:,is)=pen0   (:,:,ism)
+    tephi0 (:,:,is)=pephi0 (:,:,ism)
+    tepsi  (:,:,is)=pepsi  (:,:,ism)
+    tedphis(:,:,is)=pedphi0(:,:,ism)
+    tephiss(:,:,is)=pephis0(:,:,ism)
+  end do
+  !
+  !     * pla parameters for internally mixed aerosol types.
+  !
+  do is=1,iswint
+    ism=sintf%iswet(is)%isi
+    tipn0  (:,:,is)=pin0   (:,:,ism)
+    tiphi0 (:,:,is)=piphi0 (:,:,ism)
+    tipsi  (:,:,is)=pipsi  (:,:,ism)
+    tidphis(:,:,is)=pidphi0(:,:,ism)
+    tiphiss(:,:,is)=piphis0(:,:,ism)
+  end do
+  !
+  !     * copy size information for activation size into size information
+  !     * arrays for externally mixed aerosol.
+  !
+  if (iswext > 0) then
+    do kx=1,kext
+      do l=1,leva
+        do il=1,ilga
+          is=ceisi(il,l,kx)
+          if (is /= ina) then
+            phisrt=tephiss(il,l,is)+tedphis(il,l,is)
+            phisst=min(max(log(cerci(il,l,kx)/r0),tephiss(il,l,is)), &
+                                                                phisrt)
+            dphist=phisrt-phisst
+            tephiss(il,l,is)=phisst
+            tedphis(il,l,is)=dphist
+          end if
+        end do
+      end do
+    end do
+  end if
+  !
+  !     * copy size information for activation size into size information
+  !     * arrays for internally mixed aerosol.
+  !
+  if (iswint > 0) then
+    do l=1,leva
+      do il=1,ilga
+        is=ciisi(il,l)
+        if (is /= ina) then
+          phisrt=tiphiss(il,l,is)+tidphis(il,l,is)
+          phisst=min(max(log(circi(il,l)/r0),tiphiss(il,l,is)), &
+                                                                phisrt)
+          dphist=phisrt-phisst
+          tiphiss(il,l,is)=phisst
+          tidphis(il,l,is)=dphist
+        end if
+      end do
+    end do
+  end if
+  !
+  !     * obtain number concentrations from integration of size disribution
+  !     * for externally mixed aerosols.
+  !
+  if (iswext > 0) then
+    tesdf=sdint0(tephi0,tepsi,tephiss,tedphis,ilga,leva,iswext)
+    where (abs(tepsi-yna) > ytiny)
+      tenum=tepn0*tesdf
+    else where
+      tenum=0.
+    end where
+  end if
+  !
+  !     * obtain number concentrations from integration of size disribution
+  !     * for internally mixed aerosols.
+  !
+  if (iswint > 0) then
+    tisdf=sdint0(tiphi0,tipsi,tiphiss,tidphis,ilga,leva,iswint)
+    where (abs(tipsi-yna) > ytiny)
+      tinum=tipn0*tisdf
+    else where
+      tinum=0.
+    end where
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * cloud droplet number concentration from integration of number
+  !     * size distribution from critical size to size of largest particle
+  !     * in the size distribution. for externally mixed aerosols.
+  !
+  if (kext > 0) then
+    cecdnc=0.
+  end if
+  isi=0
+  do kx=1,kext
+    if (     (abs(aextf%tp(kx)%nuio-yna) > ytiny &
+        .and. aextf%tp(kx)%nuio  > ytiny) &
+        .or. (abs(aextf%tp(kx)%kappa-yna) > ytiny &
+        .and. aextf%tp(kx)%kappa > ytiny) ) then
+      do is=1,aextf%tp(kx)%isec
+        isi=isi+1
+        do l=1,leva
+          do il=1,ilga
+            isx=ceisi(il,l,kx)
+            if (isx /= ina) then
+              isc=sextf%iswet(isx)%isi
+              if (is >= isc .and. teact(il,l,isi) ) then
+                cecdnc(il,l,kx)=cecdnc(il,l,kx)+tenum(il,l,isi)
+              end if
+            end if
+          end do
+        end do
+      end do
+    end if
+  end do
+  !
+  !     * cloud droplet number concentration from integration of number
+  !     * size distribution. for internally mixed aerosols.
+  !
+  if (kint > 0) then
+    cicdnc=0.
+  end if
+  do is=1,iswint
+    do l=1,leva
+      do il=1,ilga
+        isx=ciisi(il,l)
+        if (isx /= ina) then
+          if (is >= isx .and. tiact(il,l,is) ) then
+            cicdnc(il,l)=cicdnc(il,l)+tinum(il,l,is)
+          end if
+        end if
+      end do
+    end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * deallocate work arrays.
+  !
+  if (kext > 0) then
+    deallocate(kfrst)
+    deallocate(ceisi)
+  end if
+  if (iswext > 0) then
+    deallocate(tepn0)
+    deallocate(tephi0)
+    deallocate(tepsi)
+    deallocate(tedphis)
+    deallocate(tephiss)
+    deallocate(tesdf)
+    deallocate(tenum)
+    deallocate(teact)
+  end if
+  if (kint > 0) then
+    deallocate(ciisi)
+  end if
+  if (iswint > 0) then
+    deallocate(tipn0)
+    deallocate(tiphi0)
+    deallocate(tipsi)
+    deallocate(tidphis)
+    deallocate(tiphiss)
+    deallocate(tisdf)
+    deallocate(tinum)
+    deallocate(tiact)
+  end if
+  !
+end subroutine cncdnca

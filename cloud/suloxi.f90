@@ -1,288 +1,341 @@
-!>\file 
-!>\brief Chemical in-cloud oxidation calculations (for bulk aerosol).
+!> \file
+!> \brief Chemical in-cloud oxidation calculations (for bulk aerosol).
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE SULOXI (DXSIV,DXSVI,DXHP,ZHENRY,O3FRC,H2O2FRC,XSIV, &
-                         XSVI,XO3,XHP,XNA,XAM,XSS,ZCLF,ZMLWC,TA,RHOA, &
-                         CO2_PPM,DT,ILGA,LEVA,NEQP)
-!
-      USE SDPARM, ONLY : WS,YTINY
-      USE SDPHYS, ONLY : RHOH2O,WA
-      USE FPDEF,  ONLY : R8
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      INTEGER, INTENT(IN) :: NEQP
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA):: DXSIV,DXSVI,DXHP, &
-                                                ZHENRY,O3FRC,H2O2FRC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: TA,RHOA,XSIV,XSVI,XO3, &
-                                                XHP,XNA,XAM,XSS,ZMLWC, &
-                                                ZCLF
-      REAL, INTENT(IN) :: CO2_PPM,DT
-      REAL(R8), DIMENSION(ILGA,LEVA)         :: OGTSO2,AGTSO4,AGTO3, &
-                                                AGTHO2,AOH2O2,OGTHNO3, &
-                                                OGTNH3,OGTCO2,ARESID, &
-                                                WRK1,WRK2,ANTSO2, &
-                                                ANTSO4,ANTHO2,ALWCVMR, &
-                                                AGTSO2,AGTCO2,AGTHNO3, &
-                                                AGTNH3,AMSO3,AMNH4, &
-                                                AMNO3,AMSO4,AMSSSO4, &
-                                                AMSSCL,AMSSANI,AMSSCAT, &
-                                                AMCL,AMHCL,AGTHCL, &
-                                                ASSMR,ACONVF,ADELTA, &
-                                                AFOH,AMH,ATMP,ATVAL, &
-                                                AFRAS,AFNH4,AFNO3,AFCL, &
-                                                AFHSO,AFCO3,ATVO3,AF1, &
-                                                AF2,AFRAH,APARD,APARA, &
-                                                APARB,APARC,ATVALX, &
-                                                ASRSO2,ADELTAX,XSIVT, &
-                                                WRKTOT
-      REAL(R8), DIMENSION(ILGA,LEVA,NEQP) :: ACHPA
-      REAL, PARAMETER :: YCOM3L = 1.E+03_R8
-      REAL, PARAMETER :: ZSEC   = 1.E-07_R8
-      REAL(R8), PARAMETER :: AMHMIN = 1.E-10_R8
-      REAL(R8), PARAMETER :: AMHMAX = 1.E-01_R8
-      INTEGER, PARAMETER :: YSUB=2
-      REAL, PARAMETER :: ATUNEX=1.
-      INTEGER :: ILGAS, INDTI, LEVI
-      REAL :: ATIMST
 !
 !-----------------------------------------------------------------------
-!     * INITIALIZATIONS OF PARAMETERS.
-!
-      AFOH=1.E-14_R8
-      DXSIV =0.
-      DXSVI =0.
-      DXHP  =0.
-      ZHENRY=0.
-      ARESID=0.
-      WRK1  =0.
-      WRK2  =0.
-      ATIMST=DT/REAL(YSUB)
-!
-!     * HENRY'S LAW CONSTANTS AND REACTION RATES.
-!
-      LEVI=1
-      ILGAS=1
-      CALL EQUIP(ILGA,LEVA,NEQP,LEVI,ILGAS,ILGA,ACHPA,TA)
-!
-!     * CONVERSION OF UNITS TO MOL/LITRE FOR FOLLOWING INPUT UNITS:
-!     * SO2: KG-S/KG-AIR
-!     * SO4: KG-S/KG-AIR
-!     * H2O2: KG-S/KG-AIR
-!     * O3, HNO3, NH3, CO2: VOLUME MIXING RATIO
-!
-      OGTSO2 =XSIV*RHOA/(WS*YCOM3L)
-      AGTSO4 =XSVI*RHOA/(WS*YCOM3L)
-      AGTO3  =XO3*RHOA/(WA*YCOM3L)
-      AGTHO2 =XHP*RHOA/(WS*YCOM3L)
-      OGTHNO3=XNA*RHOA/(WA*YCOM3L)
-      OGTNH3 =XAM*RHOA/(WA*YCOM3L)
-      OGTCO2 =CO2_PPM*RHOA/(WA*YCOM3L)
-!
-!     * SAVE INPUT.
-!
-      AOH2O2=AGTHO2
-!
-!-----------------------------------------------------------------------
-!     * S(IV) OXIDATION. CHEMICAL SOURCES/SINKS ARE CONSIDERED
-!     * FOR SULPHUR DIOXIDE, HYDROGEN PEROXIDE, OZONE. THEY
-!     * ARE ONLY APPLIED IF ALL OF THESE THREE TRACERS PLUS
-!     * SULPHATE ARE AVAILABLE. THE CORRESPONDING SULPHATE
-!     * PRODUCTION RATE IS GIVEN BY AF1*[O3]*[SO2]+AF2*[H2O2]*[SO2]
-!     * (IN KG-SULPHUR/KG-AIR/SEC), WHERE THE CONCENTRATIONS
-!     * REFER TO THE TOTAL (GAS PHASE + DISSOLVED) SPECIES (IN
-!     * KG-SULPHUR/KG-AIR). THE INTERNAL TIME STEP IN THESE
-!     * CALCULATIONS IS GIVEN BY: TIME_STEP(MODEL)/YSUB.
-!
-      DO INDTI = 1, YSUB
-        WHERE ( ZMLWC > ZSEC .AND. ZCLF > ZSEC )
-!
-!         * INITIALIZATION.
-!
-          ANTSO2=OGTSO2
-          ANTHO2=AGTHO2
-          ANTSO4=AGTSO4
-!
-!         * LIQUID WATER VOLUME MIXING RATIO.
-!
-          ALWCVMR=ZMLWC*RHOA/RHOH2O
-!
-!         * TOTAL (AQUEOUS + GAS-PHASE) CONCENTRATIONS.
-!
-          AGTSO2 = OGTSO2
-          AGTCO2 = OGTCO2
-          AGTHNO3= OGTHNO3
-          AGTNH3 = OGTNH3
-!
-!         * MOLARITIES.
-!
-          AMSO3= 0._R8
-          AMNH4=AGTNH3 /ALWCVMR
-          AMNO3=AGTHNO3/ALWCVMR
-          AMSO4=AGTSO4 /ALWCVMR
-!
-!         * SEA SALT SPECIES.
-!
-          ASSMR=XSS
-          ACONVF=RHOA/(ALWCVMR*YCOM3L)
-!
-!         * CALCULATE MOLARITIES OF SEA SALT SPECIES ASSUMING A TYPICAL
-!         * COMPOSITION OF SEA WATER. NO ANIONS OTHER THAN SULPHATE AND
-!         * CHLORIDE ARE CONSIDERED. ALL CATIONS, EXCEPT H+, ARE LUMPED
-!         * TOGETHER. THE PH OF THE SEA WATER IS ASSUMED TO BE 8.2.
-!         * H+ IS ACCOUNTED FOR IN THE ION BALANCE AND IN THE CALCULATION
-!         * OF HYDROGEN CHLORINE IN THE GAS PHASE.
-!
-          AMSSSO4=0.077_R8*ACONVF/96.058E-03_R8*ASSMR
-          AMSSCL =0.552_R8*ACONVF/35.453E-03_R8*ASSMR
-          AMSSANI=0._R8
-          AMSSCAT=(AMSSCL+2._R8*AMSSSO4+AMSSANI)*(1._R8-1.048E-08_R8)
-          AMSO4=AMSO4+AMSSSO4
-          AMCL=AMSSCL
-          AMHCL=AMSSCL*6.31E-09_R8/ACHPA(:,:,10)
-          AGTHCL=(AMSSCL+AMHCL)*ALWCVMR
-          ADELTA=AMNO3+2._R8*(AMSO4+AMSO3)+AMCL+AMSSANI-AMNH4-AMSSCAT
-          ATMP=ADELTA**2+4._R8*(AFOH &
-                              +ACHPA(:,:,2)*AGTSO2+ACHPA(:,:,5)*AGTCO2)
-        ELSEWHERE
-          ATMP=0._R8
-        ENDWHERE
-!
-!       * INITIAL ESTIMATE OF PROTON MOLARITY FROM INITIAL
-!       * MOLARITIES.
-!
-        AMH=SQRT(ATMP)
-        AMH=MAX(MIN(AMH,AMHMAX),AMHMIN)
-        WHERE ( ZMLWC > ZSEC .AND. ZCLF > ZSEC )
-!
-!         * EQUILIBRIUM PARAMETERS FOR SOLUBLE SPECIES.
-!
-          ATVAL=ACHPA(:,:,1)+ACHPA(:,:,2)/AMH+ACHPA(:,:,3)/AMH**2
-          AFRAS=1._R8/( 1._R8+ALWCVMR*ATVAL )
-          AFNH4=1._R8/( 1._R8+AGTNH3/(1._R8/ACHPA(:,:,9)+ALWCVMR*AMH) )
-          AFNO3=AGTHNO3/( 1._R8/ACHPA(:,:,8)+ALWCVMR/AMH )
-!
-!         * FIRST ITERATION IN PROTON MOLARITY CALCULATION.
-!
-          AFCL =AGTHCL/( 1._R8/ACHPA(:,:,10)+ALWCVMR/AMH )
-          AFHSO=AGTSO2*AFRAS*ACHPA(:,:,2)
-          AFCO3=AGTCO2*ACHPA(:,:,5)
-          AMSO3=( AGTSO2*AFRAS*ACHPA(:,:,3) )/AMH**2
-          ADELTA=AFNH4*( 2._R8*(AMSO4+AMSO3)+AMSSANI-AMSSCAT)
-          AMH=0.5_R8*( ADELTA+                                         &!PROC-DEPEND
-                              SQRT(ADELTA**2+4._R8*AFNH4*(AFOH &
-                                            +AFCO3+AFHSO+AFNO3+AFCL)) )
-          AMH=MAX(MIN(AMH,AMHMAX),AMHMIN)
-          ATVAL=ACHPA(:,:,1)+ACHPA(:,:,2)/AMH+ACHPA(:,:,3)/AMH**2
-          AFRAS=1._R8/( 1._R8+ALWCVMR*ATVAL )
-          AFNH4=1._R8/( 1._R8+AGTNH3/(1._R8/ACHPA(:,:,9)+ALWCVMR*AMH) )
-          AFNO3=AGTHNO3/( 1._R8/ACHPA(:,:,8)+ALWCVMR/AMH )
-!
-!         * SECOND ITERATION IN PROTON MOLARITY CALCULATION.
-!
-          AFCL =AGTHCL/( 1._R8/ACHPA(:,:,10)+ALWCVMR/AMH )
-          AFHSO=AGTSO2*AFRAS*ACHPA(:,:,2)
-          AFCO3=AGTCO2*ACHPA(:,:,5)
-          AMSO3=( AGTSO2*AFRAS*ACHPA(:,:,3) )/AMH**2
-          ADELTA=AFNH4*( 2._R8*(AMSO4+AMSO3)+AMSSANI-AMSSCAT)
-          AMH=0.5_R8*( ADELTA+                                         &!PROC-DEPEND
-                              SQRT(ADELTA**2+4._R8*AFNH4*(AFOH &
-                                            +AFCO3+AFHSO+AFNO3+AFCL)) )
-          AMH=MAX(MIN(AMH,AMHMAX),AMHMIN)
-          ATVAL=ACHPA(:,:,1)+ACHPA(:,:,2)/AMH+ACHPA(:,:,3)/AMH**2
-          AFRAS=1._R8/( 1._R8+ALWCVMR*ATVAL )
-!
-!         * OZONE OXIDATION PARAMETER (IN 1/SEC).
-!
-          ATVO3=1._R8/( 1._R8+ALWCVMR*ACHPA(:,:,7) )
-          AF1=( ACHPA(:,:,11)+ACHPA(:,:,12)/AMH )*AFRAS &
-                                      *ATVAL*ATVO3*ACHPA(:,:,7)*ALWCVMR
-          AF1=AF1*AGTO3
-          AF1=AF1*ATUNEX
-!
-!         * HYDROGEN PEROXIDE OXIDATION PARAMETER (IN LITRE-AIR/MOL/SEC).
-!
-          AFRAH=1._R8/( 1._R8+ALWCVMR*ACHPA(:,:,6) )
-          AF2=( ACHPA(:,:,13)/(0.1_R8+AMH) )*AFRAS &
-                               *ACHPA(:,:,1)*AFRAH*ACHPA(:,:,6)*ALWCVMR
-          AF2=AF2*ATUNEX
-!
-!         * SEMI-IMPLICIT INTEGRATION.
-!
-          APARD=AGTHO2
-          APARA=( 1._R8+ATIMST*AF1 )*ATIMST*AF2
-          APARC=-AGTSO2
-          APARB=1._R8+ATIMST*( AF1+AF2*(APARD+APARC) )
-          ATVALX=-APARB/( 2._R8*APARA )
-          ATMP=ATVALX**2-APARC/APARA
-        ELSEWHERE
-          ATMP=0._R8
-        ENDWHERE
-        ANTSO2=SQRT(ATMP)
-        WHERE ( ZMLWC > ZSEC .AND. ZCLF > ZSEC )
-          ANTSO2=ATVALX+ANTSO2
-          ANTSO2=MAX(ANTSO2,0._R8)
-          ANTSO2=MIN(ANTSO2,AGTSO2)
-          ANTHO2=APARD/(1._R8+ATIMST*AF2*ANTSO2)
-          ANTHO2=MAX(ANTHO2,0._R8)
-          ANTHO2=MIN(ANTHO2,AGTHO2)
-          ADELTA=AGTSO2-ANTSO2
-          ANTSO4=AGTSO4+ADELTA
-          ANTSO4=MAX(ANTSO4,0._R8)
-          WRK1  =WRK1+AF1/REAL(YSUB)
-          WRK2  =WRK2+AF2*AGTHO2/REAL(YSUB)
-!
-!         * SCAVENGING RATIOS, I.E. FRACTION OF TRACER THAT
-!         * IS DISSOLVED. ONLY FOR SO2 SO FAR.
-!
-          ASRSO2=MAX(1._R8-AFRAS,0._R8)
-          ZHENRY=ZHENRY+ASRSO2/REAL(YSUB)
-!
-!         * UPDATE FIELDS.
-!
-          ADELTA=OGTSO2-ANTSO2
-          ARESID=ARESID+ADELTA
-!
-!         * FINAL CONCENTRATIONS AFTER ATIMST.
-!
-          OGTSO2=ANTSO2
-          AGTHO2=ANTHO2
-          AGTSO4=ANTSO4
-        ENDWHERE
-      ENDDO
-      ADELTAX=ARESID*YCOM3L*WS/RHOA
-      ADELTAX=MAX(ADELTAX,0._R8)
-      XSIVT=XSIV
-      ADELTAX=MIN(XSIVT,ADELTAX)
-!
-!-----------------------------------------------------------------------
-!     * SULPHUR DIOXIDE.
-!
-      DXSIV=-ADELTAX
-!
-!     * SULPHATE.
-!
-      DXSVI=ADELTAX
-!
-!     * HYDROGEN PEROXIDE.
-!
-      ADELTAX=(AGTHO2-AOH2O2)*YCOM3L*WS/RHOA
-      DXHP=ADELTAX
-!
-!     * OZONE AND HYDROGEN PEROXIDE OXIDATION RATES.
-!
-      WRKTOT=WRK1+WRK2
-      WHERE ( WRKTOT > YTINY )
-        O3FRC=MIN(MAX(WRK1/WRKTOT,0._R8),1._R8)*ADELTAX/DT
-        H2O2FRC=MIN(MAX(WRK2/WRKTOT,0._R8),1._R8)*ADELTAX/DT
-      ELSEWHERE
-        O3FRC=0._R8
-        H2O2FRC=0._R8
-      ENDWHERE
-!
-      END SUBROUTINE SULOXI
+subroutine suloxi (dxsiv,dxsvi,dxhp,zhenry,o3frc,h2o2frc,xsiv, &
+                         xsvi,xo3,xhp,xna,xam,xss,zclf,zmlwc,ta,rhoa, &
+                         co2_ppm,dt,ilga,leva,neqp)
+  !
+  use sdparm, only : ws,ytiny
+  use sdphys, only : rhoh2o,wa
+  use fpdef,  only : r8
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: neqp !<
+  real, intent(out), dimension(ilga,leva) :: dxsiv !<
+  real, intent(out), dimension(ilga,leva) :: dxsvi !<
+  real, intent(out), dimension(ilga,leva) :: dxhp !<
+  real, intent(out), dimension(ilga,leva) :: zhenry !<
+  real, intent(out), dimension(ilga,leva) :: o3frc !<
+  real, intent(out), dimension(ilga,leva) :: h2o2frc !<
+  real, intent(in), dimension(ilga,leva) :: ta !<
+  real, intent(in), dimension(ilga,leva) :: rhoa !<
+  real, intent(in), dimension(ilga,leva) :: xsiv !<
+  real, intent(in), dimension(ilga,leva) :: xsvi !<
+  real, intent(in), dimension(ilga,leva) :: xo3 !<
+  real, intent(in), dimension(ilga,leva) :: xhp !<
+  real, intent(in), dimension(ilga,leva) :: xna !<
+  real, intent(in), dimension(ilga,leva) :: xam !<
+  real, intent(in), dimension(ilga,leva) :: xss !<
+  real, intent(in), dimension(ilga,leva) :: zmlwc !<
+  real, intent(in), dimension(ilga,leva) :: zclf !<
+  real, intent(in) :: co2_ppm !<
+  real, intent(in) :: dt !<
+  real(r8), dimension(ilga,leva)         :: ogtso2 !<
+  real(r8), dimension(ilga,leva)         :: agtso4 !<
+  real(r8), dimension(ilga,leva)         :: agto3 !<
+  real(r8), dimension(ilga,leva)         :: agtho2 !<
+  real(r8), dimension(ilga,leva)         :: aoh2o2 !<
+  real(r8), dimension(ilga,leva)         :: ogthno3 !<
+  real(r8), dimension(ilga,leva)         :: ogtnh3 !<
+  real(r8), dimension(ilga,leva)         :: ogtco2 !<
+  real(r8), dimension(ilga,leva)         :: aresid !<
+  real(r8), dimension(ilga,leva)         :: wrk1 !<
+  real(r8), dimension(ilga,leva)         :: wrk2 !<
+  real(r8), dimension(ilga,leva)         :: antso2 !<
+  real(r8), dimension(ilga,leva)         :: antso4 !<
+  real(r8), dimension(ilga,leva)         :: antho2 !<
+  real(r8), dimension(ilga,leva)         :: alwcvmr !<
+  real(r8), dimension(ilga,leva)         :: agtso2 !<
+  real(r8), dimension(ilga,leva)         :: agtco2 !<
+  real(r8), dimension(ilga,leva)         :: agthno3 !<
+  real(r8), dimension(ilga,leva)         :: agtnh3 !<
+  real(r8), dimension(ilga,leva)         :: amso3 !<
+  real(r8), dimension(ilga,leva)         :: amnh4 !<
+  real(r8), dimension(ilga,leva)         :: amno3 !<
+  real(r8), dimension(ilga,leva)         :: amso4 !<
+  real(r8), dimension(ilga,leva)         :: amssso4 !<
+  real(r8), dimension(ilga,leva)         :: amsscl !<
+  real(r8), dimension(ilga,leva)         :: amssani !<
+  real(r8), dimension(ilga,leva)         :: amsscat !<
+  real(r8), dimension(ilga,leva)         :: amcl !<
+  real(r8), dimension(ilga,leva)         :: amhcl !<
+  real(r8), dimension(ilga,leva)         :: agthcl !<
+  real(r8), dimension(ilga,leva)         :: assmr !<
+  real(r8), dimension(ilga,leva)         :: aconvf !<
+  real(r8), dimension(ilga,leva)         :: adelta !<
+  real(r8), dimension(ilga,leva)         :: afoh !<
+  real(r8), dimension(ilga,leva)         :: amh !<
+  real(r8), dimension(ilga,leva)         :: atmp !<
+  real(r8), dimension(ilga,leva)         :: atval !<
+  real(r8), dimension(ilga,leva)         :: afras !<
+  real(r8), dimension(ilga,leva)         :: afnh4 !<
+  real(r8), dimension(ilga,leva)         :: afno3 !<
+  real(r8), dimension(ilga,leva)         :: afcl !<
+  real(r8), dimension(ilga,leva)         :: afhso !<
+  real(r8), dimension(ilga,leva)         :: afco3 !<
+  real(r8), dimension(ilga,leva)         :: atvo3 !<
+  real(r8), dimension(ilga,leva)         :: af1 !<
+  real(r8), dimension(ilga,leva)         :: af2 !<
+  real(r8), dimension(ilga,leva)         :: afrah !<
+  real(r8), dimension(ilga,leva)         :: apard !<
+  real(r8), dimension(ilga,leva)         :: apara !<
+  real(r8), dimension(ilga,leva)         :: aparb !<
+  real(r8), dimension(ilga,leva)         :: aparc !<
+  real(r8), dimension(ilga,leva)         :: atvalx !<
+  real(r8), dimension(ilga,leva)         :: asrso2 !<
+  real(r8), dimension(ilga,leva)         :: adeltax !<
+  real(r8), dimension(ilga,leva)         :: xsivt !<
+  real(r8), dimension(ilga,leva)         :: wrktot !<
+  real(r8), dimension(ilga,leva,neqp) :: achpa !<
+  real, parameter :: ycom3l = 1.e+03_r8 !<
+  real, parameter :: zsec   = 1.e-07_r8 !<
+  real(r8), parameter :: amhmin = 1.e-10_r8 !<
+  real(r8), parameter :: amhmax = 1.e-01_r8 !<
+  integer, parameter :: ysub=2 !<
+  real, parameter :: atunex=1. !<
+  integer :: ilgas !<
+  integer :: indti !<
+  integer :: levi !<
+  real :: atimst !<
+  !
+  !-----------------------------------------------------------------------
+  !     * initializations of parameters.
+  !
+  afoh=1.e-14_r8
+  dxsiv =0.
+  dxsvi =0.
+  dxhp  =0.
+  zhenry=0.
+  aresid=0.
+  wrk1  =0.
+  wrk2  =0.
+  atimst=dt/real(ysub)
+  !
+  !     * HENRY'S LAW CONSTANTS AND REACTION RATES.
+  !
+  levi=1
+  ilgas=1
+  call equip(ilga,leva,neqp,levi,ilgas,ilga,achpa,ta)
+  !
+  !     * conversion of units to mol/litre for following input units:
+  !     * so2: kg-s/kg-air
+  !     * so4: kg-s/kg-air
+  !     * h2o2: kg-s/kg-air
+  !     * o3, hno3, nh3, co2: volume mixing ratio
+  !
+  ogtso2 =xsiv*rhoa/(ws*ycom3l)
+  agtso4 =xsvi*rhoa/(ws*ycom3l)
+  agto3  =xo3*rhoa/(wa*ycom3l)
+  agtho2 =xhp*rhoa/(ws*ycom3l)
+  ogthno3=xna*rhoa/(wa*ycom3l)
+  ogtnh3 =xam*rhoa/(wa*ycom3l)
+  ogtco2 =co2_ppm*rhoa/(wa*ycom3l)
+  !
+  !     * save input.
+  !
+  aoh2o2=agtho2
+  !
+  !-----------------------------------------------------------------------
+  !     * s(iv) oxidation. chemical sources/sinks are considered
+  !     * for sulphur dioxide, hydrogen peroxide, ozone. they
+  !     * are only applied if all of these three tracers plus
+  !     * sulphate are available. the corresponding sulphate
+  !     * production rate is given by af1*[o3]*[so2]+af2*[h2o2]*[so2]
+  !     * (in kg-sulphur/kg-air/sec), where the concentrations
+  !     * refer to the total (gas phase + dissolved) species (in
+  !     * kg-sulphur/kg-air). the internal time step in these
+  !     * calculations is given by: time_step(model)/ysub.
+  !
+  do indti = 1, ysub
+    where (zmlwc > zsec .and. zclf > zsec)
+      !
+      !         * initialization.
+      !
+      antso2=ogtso2
+      antho2=agtho2
+      antso4=agtso4
+      !
+      !         * liquid water volume mixing ratio.
+      !
+      alwcvmr=zmlwc*rhoa/rhoh2o
+      !
+      !         * total (aqueous + gas-phase) concentrations.
+      !
+      agtso2 = ogtso2
+      agtco2 = ogtco2
+      agthno3= ogthno3
+      agtnh3 = ogtnh3
+      !
+      !         * molarities.
+      !
+      amso3= 0._r8
+      amnh4=agtnh3 /alwcvmr
+      amno3=agthno3/alwcvmr
+      amso4=agtso4 /alwcvmr
+      !
+      !         * sea salt species.
+      !
+      assmr=xss
+      aconvf=rhoa/(alwcvmr*ycom3l)
+      !
+      !         * calculate molarities of sea salt species assuming a typical
+      !         * composition of sea water. no anions other than sulphate and
+      !         * chloride are considered. all cations, except h+, are lumped
+      !         * together. the ph of the sea water is assumed to be 8.2.
+      !         * h+ is accounted for in the ion balance and in the calculation
+      !         * of hydrogen chlorine in the gas phase.
+      !
+      amssso4=0.077_r8*aconvf/96.058e-03_r8*assmr
+      amsscl =0.552_r8*aconvf/35.453e-03_r8*assmr
+      amssani=0._r8
+      amsscat=(amsscl+2._r8*amssso4+amssani)*(1._r8-1.048e-08_r8)
+      amso4=amso4+amssso4
+      amcl=amsscl
+      amhcl=amsscl*6.31e-09_r8/achpa(:,:,10)
+      agthcl=(amsscl+amhcl)*alwcvmr
+      adelta=amno3+2._r8*(amso4+amso3)+amcl+amssani-amnh4-amsscat
+      atmp=adelta**2+4._r8*(afoh &
+                              +achpa(:,:,2)*agtso2+achpa(:,:,5)*agtco2)
+    else where
+      atmp=0._r8
+    end where
+    !
+    !       * initial estimate of proton molarity from initial
+    !       * molarities.
+    !
+    amh=sqrt(atmp)
+    amh=max(min(amh,amhmax),amhmin)
+    where (zmlwc > zsec .and. zclf > zsec)
+      !
+      !         * equilibrium parameters for soluble species.
+      !
+      atval=achpa(:,:,1)+achpa(:,:,2)/amh+achpa(:,:,3)/amh**2
+      afras=1._r8/( 1._r8+alwcvmr*atval)
+      afnh4=1._r8/( 1._r8+agtnh3/(1._r8/achpa(:,:,9)+alwcvmr*amh) )
+      afno3=agthno3/( 1._r8/achpa(:,:,8)+alwcvmr/amh)
+      !
+      !         * first iteration in proton molarity calculation.
+      !
+      afcl =agthcl/( 1._r8/achpa(:,:,10)+alwcvmr/amh)
+      afhso=agtso2*afras*achpa(:,:,2)
+      afco3=agtco2*achpa(:,:,5)
+      amso3=( agtso2*afras*achpa(:,:,3) )/amh**2
+      adelta=afnh4*( 2._r8*(amso4+amso3)+amssani-amsscat)
+      amh=0.5_r8*( adelta+ &! proc-depend
+                              sqrt(adelta**2+4._r8*afnh4*(afoh &
+                                            +afco3+afhso+afno3+afcl)) )
+      amh=max(min(amh,amhmax),amhmin)
+      atval=achpa(:,:,1)+achpa(:,:,2)/amh+achpa(:,:,3)/amh**2
+      afras=1._r8/( 1._r8+alwcvmr*atval)
+      afnh4=1._r8/( 1._r8+agtnh3/(1._r8/achpa(:,:,9)+alwcvmr*amh) )
+      afno3=agthno3/( 1._r8/achpa(:,:,8)+alwcvmr/amh)
+      !
+      !         * second iteration in proton molarity calculation.
+      !
+      afcl =agthcl/( 1._r8/achpa(:,:,10)+alwcvmr/amh)
+      afhso=agtso2*afras*achpa(:,:,2)
+      afco3=agtco2*achpa(:,:,5)
+      amso3=( agtso2*afras*achpa(:,:,3) )/amh**2
+      adelta=afnh4*( 2._r8*(amso4+amso3)+amssani-amsscat)
+      amh=0.5_r8*( adelta+ &! proc-depend
+                              sqrt(adelta**2+4._r8*afnh4*(afoh &
+                                            +afco3+afhso+afno3+afcl)) )
+      amh=max(min(amh,amhmax),amhmin)
+      atval=achpa(:,:,1)+achpa(:,:,2)/amh+achpa(:,:,3)/amh**2
+      afras=1._r8/( 1._r8+alwcvmr*atval)
+      !
+      !         * ozone oxidation parameter (in 1/sec).
+      !
+      atvo3=1._r8/( 1._r8+alwcvmr*achpa(:,:,7) )
+      af1=( achpa(:,:,11)+achpa(:,:,12)/amh)*afras &
+                                      *atval*atvo3*achpa(:,:,7)*alwcvmr
+      af1=af1*agto3
+      af1=af1*atunex
+      !
+      !         * hydrogen peroxide oxidation parameter (in litre-air/mol/sec).
+      !
+      afrah=1._r8/( 1._r8+alwcvmr*achpa(:,:,6) )
+      af2=( achpa(:,:,13)/(0.1_r8+amh) )*afras &
+                               *achpa(:,:,1)*afrah*achpa(:,:,6)*alwcvmr
+      af2=af2*atunex
+      !
+      !         * semi-implicit integration.
+      !
+      apard=agtho2
+      apara=( 1._r8+atimst*af1)*atimst*af2
+      aparc=-agtso2
+      aparb=1._r8+atimst*( af1+af2*(apard+aparc) )
+      atvalx=-aparb/( 2._r8*apara)
+      atmp=atvalx**2-aparc/apara
+    else where
+      atmp=0._r8
+    end where
+    antso2=sqrt(atmp)
+    where (zmlwc > zsec .and. zclf > zsec)
+      antso2=atvalx+antso2
+      antso2=max(antso2,0._r8)
+      antso2=min(antso2,agtso2)
+      antho2=apard/(1._r8+atimst*af2*antso2)
+      antho2=max(antho2,0._r8)
+      antho2=min(antho2,agtho2)
+      adelta=agtso2-antso2
+      antso4=agtso4+adelta
+      antso4=max(antso4,0._r8)
+      wrk1  =wrk1+af1/real(ysub)
+      wrk2  =wrk2+af2*agtho2/real(ysub)
+      !
+      !         * scavenging ratios, i.e. fraction of tracer that
+      !         * is dissolved. only for so2 so far.
+      !
+      asrso2=max(1._r8-afras,0._r8)
+      zhenry=zhenry+asrso2/real(ysub)
+      !
+      !         * update fields.
+      !
+      adelta=ogtso2-antso2
+      aresid=aresid+adelta
+      !
+      !         * final concentrations after atimst.
+      !
+      ogtso2=antso2
+      agtho2=antho2
+      agtso4=antso4
+    end where
+  end do
+  adeltax=aresid*ycom3l*ws/rhoa
+  adeltax=max(adeltax,0._r8)
+  xsivt=xsiv
+  adeltax=min(xsivt,adeltax)
+  !
+  !-----------------------------------------------------------------------
+  !     * sulphur dioxide.
+  !
+  dxsiv=-adeltax
+  !
+  !     * sulphate.
+  !
+  dxsvi=adeltax
+  !
+  !     * hydrogen peroxide.
+  !
+  adeltax=(agtho2-aoh2o2)*ycom3l*ws/rhoa
+  dxhp=adeltax
+  !
+  !     * ozone and hydrogen peroxide oxidation rates.
+  !
+  wrktot=wrk1+wrk2
+  where (wrktot > ytiny)
+    o3frc=min(max(wrk1/wrktot,0._r8),1._r8)*adeltax/dt
+    h2o2frc=min(max(wrk2/wrktot,0._r8),1._r8)*adeltax/dt
+  else where
+    o3frc=0._r8
+    h2o2frc=0._r8
+  end where
+  !
+end subroutine suloxi

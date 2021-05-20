@@ -1,432 +1,487 @@
-!>\file 
-!>\brief Diagnostic aerosol parameters internal to PAM.
+!> \file
+!> \brief Diagnostic aerosol parameters internal to PAM.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE PAMDI(CNT,CN20,CN50,CN100,CN200,CNTW,CN20W,CN50W, &
-                       CN100W,CN200W,CC02,CC04,CC08,CC16,ACAS,ACOA, &
-                       ACBC,ACSS,ACMD,SUPS,CCN,CCNE,RCRI,VCCN,VCNE, &
-                       PEMAS,PENUM,PEN0,PEPHI0,PEPSI,PEPHIS0, &
-                       PEDPHI0,PECDNC,PEDDN,PIMAS,PINUM,PIN0, &
-                       PIPHI0,PIPSI,PIPHIS0,PIDPHI0,PICDNC,PIDDN, &
-                       PIFRC,PIRCI,CEDDNIS,CEDDNSL,CENUIO,CEMOLW, &
-                       CEKAPPA,CEEPSM,CEWETRB,CIDDNIS,CIDDNSL,CINUIO, &
-                       CIMOLW,CIKAPPA,CIEPSM,CIWETRB,TA,RHOA,SZCLF, &
-                       SZMLWC,SVF,VITRM,ZCTHR,SVREF,ILGA,LEVA)
-!
-      USE SDPARM, ONLY : IEXKAP,IINKAP,ISAEXT,ISAINT,ISAINTB, &
-                         KEXT,KINT, &
-                         PEDRYRB,PEDRYRC,PIDRYR,PIDRYRB,PIDRYRC, &
-                         SEXTF,YSMALL
-      USE SCPARM, ONLY : ISEXTB,ISINTB
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      REAL, INTENT(OUT), DIMENSION(ILGA) ::        VCCN,VCNE
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA)   :: CNT,CN20,CN50,CN100, &
-                                                   CN200,CNTW,CN20W, &
-                                                   CN50W,CN100W,CN200W
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) ::   ACAS,ACOA,ACBC,ACSS, &
-                                                   ACMD,SUPS,CCN,RCRI, &
-                                                   CC02,CC04,CC08,CC16, &
-                                                   CCNE
-!
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CEDDNIS,CEDDNSL, &
-                                                       CENUIO,CEMOLW, &
-                                                       CEKAPPA,CEEPSM, &
-                                                       CEWETRB
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CIDDNIS,CIDDNSL, &
-                                                       CINUIO,CIMOLW, &
-                                                       CIKAPPA,CIEPSM, &
-                                                       CIWETRB
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: TA,RHOA,SZCLF,SZMLWC, &
-                                                SVF,VITRM
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,KEXT) :: PECDNC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: PICDNC,PIRCI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                 PEMAS,PENUM,PEN0,PEPHI0,PEPSI,PEPHIS0, &
-                                 PEDPHI0,PEDDN
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                 PIMAS,PINUM,PIN0,PIPHI0,PIPSI,PIPHIS0, &
-                                 PIDPHI0,PIDDN
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-!
-      LOGICAL, DIMENSION(ILGA,LEVA) :: KCLDF
-      REAL, DIMENSION(ILGA,LEVA) :: RADS,AWGT,SV,RHTA
-      INTEGER, ALLOCATABLE, DIMENSION(:) :: PEINDS,PEINDE
-      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: PERADC
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PIRADC
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CECDNC,CERCIT
-      REAL, ALLOCATABLE, DIMENSION(:,:)   :: CICDNC,CIRCIT
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CERC,CESC,PEWETRC
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CIRC,CISC,PIWETRC
-      REAL, ALLOCATABLE, DIMENSION(:,:)   :: EMCDNC
-      INTEGER :: IS, KX, KXM, NC, L, IL
-      REAL :: RMAX, ZCTHR, SVREF
-!
-      INTEGER, PARAMETER :: NCT=5       ! NUMBER OF DIAGNOSED CN CATEGORIES
-      REAL, DIMENSION(NCT) :: RADC0     ! DROPLET RADIUS THRESHOLD
-      DATA RADC0 / 0., 10.E-09, 25.E-09, 50.E-09, 100.E-09 /
 !
 !-----------------------------------------------------------------------
-!     * ALLOCATE MEMORY FOR PLA SECTION SIZE PARAMETER ARRAYS.
-!
-      ALLOCATE(EMCDNC(ILGA,LEVA))
-      IF ( ISAEXT > 0 ) THEN
-        ALLOCATE(PEINDS(KEXT))
-        ALLOCATE(PEINDE(KEXT))
-        ALLOCATE(PERADC(ILGA,LEVA,KEXT,NCT))
-        ALLOCATE(PEWETRC(ILGA,LEVA,ISAEXT))
-      ENDIF
-      IF ( KEXT > 0 ) THEN
-        ALLOCATE(CECDNC(ILGA,LEVA,KEXT))
-        ALLOCATE(CERCIT(ILGA,LEVA,KEXT))
-      ENDIF
-      IF ( ISEXTB > 0 ) THEN
-        ALLOCATE(CERC(ILGA,LEVA,ISEXTB))
-        ALLOCATE(CESC(ILGA,LEVA,ISEXTB))
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        ALLOCATE(PIRADC(ILGA,LEVA,NCT))
-        ALLOCATE(PIWETRC(ILGA,LEVA,ISAINT))
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        ALLOCATE(CICDNC(ILGA,LEVA))
-        ALLOCATE(CIRCIT(ILGA,LEVA))
-      ENDIF
-      IF ( ISINTB > 0 ) THEN
-        ALLOCATE(CIRC(ILGA,LEVA,ISINTB))
-        ALLOCATE(CISC(ILGA,LEVA,ISINTB))
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * FOR EXTERNALLY MIXED AEROSOL, DETERMINE THE SIZE SECTION
-!     * RANGE FOR EACH INDIVIDUAL TYPE.
-!
-      IF ( ISAEXT > 0 ) THEN
-        IS=1
-        KX=SEXTF%ISAER(IS)%ITYP
-        PEINDS(KX)=IS
-        DO IS=2,ISAEXT
-          KX=SEXTF%ISAER(IS)%ITYP
-          KXM=SEXTF%ISAER(IS-1)%ITYP
-          IF ( KX/=KXM ) THEN
-            PEINDS(KX)=IS
-            PEINDE(KXM)=IS-1
-          ENDIF
-        ENDDO
-        IS=ISAEXT
-        KX=SEXTF%ISAER(IS)%ITYP
-        PEINDE(KX)=IS
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * AEROSOL NUMBER CONCENTRATION FOR DRY DROPLET SIZE THRESHOLDS.
-!
-      IF ( ISAEXT > 0 ) THEN
-        DO NC=1,NCT
-          PERADC(:,:,:,NC)=RADC0(NC)
-        ENDDO
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        DO NC=1,NCT
-          PIRADC(:,:,NC)=RADC0(NC)
-        ENDDO
-      ENDIF
-      CALL CNDIAG (CNT,CN20,CN50,CN100,CN200,PERADC,PIRADC, &
-                   PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
-                   PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0, &
-                   PEINDS,PEINDE,NCT,ILGA,LEVA)
-      CNT   =CNT   *RHOA*1.E-06
-      CN20  =CN20  *RHOA*1.E-06
-      CN50  =CN50  *RHOA*1.E-06
-      CN100 =CN100 *RHOA*1.E-06
-      CN200 =CN200 *RHOA*1.E-06
-!
-!     * AEROSOL NUMBER CONCENTRATION FOR WET DROPLET SIZE THRESHOLDS
-!     * AT 60% RELATIVE HUMIDITY.
-!
-      RHTA=0.6
-      CALL SDAPROP (PEWETRC,PIWETRC,PEN0,PEPHI0,PEPSI,PEDDN, &
-                    PIN0,PIPHI0,PIPSI,PIFRC,PIDDN,TA,RHTA, &
-                    ILGA,LEVA)
-      IF ( ISAEXT > 0 ) THEN
-        DO NC=1,NCT
-          DO KX=1,KEXT
-            RADS(:,:)=PEDRYRB(PEINDS(KX))*PEWETRC(:,:,PEINDS(KX)) &
-                     /PEDRYRC(PEINDS(KX))
-            WHERE ( RADC0(NC) < RADS(:,:) )
-              PERADC(:,:,KX,NC)=PEDRYRB(PEINDS(KX))
-            ELSEWHERE ( RADC0(NC) < PEWETRC(:,:,PEINDS(KX)) )
-              PERADC(:,:,KX,NC)=RADC0(NC)*PEDRYRC(PEINDS(KX)) &
-                               /PEWETRC(:,:,PEINDS(KX))
-            ENDWHERE
-            DO IS=PEINDS(KX),PEINDE(KX)-1
-              WHERE (      RADC0(NC) >= PEWETRC(:,:,IS) &
-                     .AND. RADC0(NC)  < PEWETRC(:,:,IS+1) )
-                AWGT(:,:)=(RADC0(NC)-PEWETRC(:,:,IS)) &
-                         /(PEWETRC(:,:,IS+1)-PEWETRC(:,:,IS))
-                PERADC(:,:,KX,NC)=(1.-AWGT(:,:))*PEDRYRC(IS) &
-                                 +AWGT(:,:)*PEDRYRC(IS+1)
-              ENDWHERE
-            ENDDO
-            RADS(:,:)=PEDRYRB(PEINDE(KX))*PEWETRC(:,:,PEINDE(KX)) &
-                     /PEDRYRC(PEINDE(KX))
-            WHERE ( RADC0(NC) >= RADS(:,:) )
-              PERADC(:,:,KX,NC)=PEDRYRB(PEINDE(KX))
-            ELSEWHERE ( RADC0(NC) >= PEWETRC(:,:,PEINDE(KX)) )
-              PERADC(:,:,KX,NC)=RADC0(NC)*PEDRYRC(PEINDE(KX)) &
-                               /PEWETRC(:,:,PEINDE(KX))
-            ENDWHERE
-          ENDDO
-        ENDDO
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        DO NC=1,NCT
-          RADS(:,:)=PIDRYRB(1)*PIWETRC(:,:,1)/PIDRYRC(1)
-          WHERE ( RADC0(NC) < RADS(:,:) )
-            PIRADC(:,:,NC)=PIDRYRB(1)
-          ELSEWHERE ( RADC0(NC) < PIWETRC(:,:,1) )
-            PIRADC(:,:,NC)=RADC0(NC)*PIDRYRC(1)/PIWETRC(:,:,1)
-          ENDWHERE
-          DO IS=1,ISAINT-1
-            WHERE (      RADC0(NC) >= PIWETRC(:,:,IS) &
-                   .AND. RADC0(NC)  < PIWETRC(:,:,IS+1) )
-              AWGT(:,:)=(RADC0(NC)-PIWETRC(:,:,IS)) &
-                       /(PIWETRC(:,:,IS+1)-PIWETRC(:,:,IS))
-              PIRADC(:,:,NC)=(1.-AWGT(:,:))*PIDRYRC(IS) &
-                                +AWGT(:,:)*PIDRYRC(IS+1)
-            ENDWHERE
-          ENDDO
-          RADS(:,:)=PIDRYRB(ISAINTB)*PIWETRC(:,:,ISAINT) &
-                   /PIDRYRC(ISAINT)
-          WHERE ( RADC0(NC) >= RADS(:,:) )
-            PIRADC(:,:,NC)=PIDRYRB(ISAINTB)
-          ELSEWHERE ( RADC0(NC) >= PIWETRC(:,:,ISAINT) )
-            PIRADC(:,:,NC)=RADC0(NC)*PIDRYRC(ISAINT) &
-                          /PIWETRC(:,:,ISAINT)
-          ENDWHERE
-        ENDDO
-      ENDIF
-      CALL CNDIAG (CNTW,CN20W,CN50W,CN100W,CN200W,PERADC,PIRADC, &
-                   PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
-                   PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0, &
-                   PEINDS,PEINDE,NCT,ILGA,LEVA)
-      CNTW  =CNTW  *RHOA*1.E-06
-      CN20W =CN20W *RHOA*1.E-06
-      CN50W =CN50W *RHOA*1.E-06
-      CN100W=CN100W*RHOA*1.E-06
-      CN200W=CN200W*RHOA*1.E-06
-!
-!-----------------------------------------------------------------------
-!     * AEROSOL MASS CONCENTRATIONS.
-!
-      CALL AMDIAG(ACAS,ACOA,ACBC,ACSS,ACMD,PEMAS,PIMAS,PIFRC, &
-                  RHOA,ILGA,LEVA)
-!
-!-----------------------------------------------------------------------
-!     * CLOUD INDICATOR FLAG.
-!
-      WHERE ( (1.-SZCLF) < ZCTHR .AND. SZMLWC > YSMALL )
-        KCLDF=.TRUE.
-      ELSEWHERE
-        KCLDF=.FALSE.
-      ENDWHERE
-!
-!     * DIAGNOSE SUPERSATURATION.
-!
-      WHERE ( KCLDF )
-        SUPS=SVF
-      ELSEWHERE
-        SUPS=0.
-      ENDWHERE
-!
-!     * DIAGNOSE CRITICAL RADIUS AND CLOUD DROPLET NUMBER.
-!
-      VCCN=0.
-      CCN=0.
-      RCRI=0.
-      IF ( KEXT > 0 ) THEN
-        DO KX=1,KEXT
-          WHERE ( KCLDF )
-            CCN=CCN+PECDNC(:,:,KX)*RHOA*1.E-06
-          ENDWHERE
-          DO L=1,LEVA
-          DO IL=1,ILGA
-            IF ( KCLDF(IL,L) ) THEN
-              VCCN(IL)=VCCN(IL)+VITRM(IL,L)*PECDNC(IL,L,KX)*1.E-06
-            ENDIF
-          ENDDO
-          ENDDO
-         ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        RMAX=PIDRYR(ISAINT)%VR
-        WHERE ( KCLDF .AND. PIRCI < RMAX )
-          RCRI=RCRI+PIRCI*1.E+06
-        ENDWHERE
-        WHERE ( KCLDF )
-          CCN=CCN+PICDNC*RHOA*1.E-06
-        ENDWHERE
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IF ( KCLDF(IL,L) ) THEN
-            VCCN(IL)=VCCN(IL)+VITRM(IL,L)*PICDNC(IL,L)*1.E-06
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
+subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
+                       cn100w,cn200w,cc02,cc04,cc08,cc16,acas,acoa, &
+                       acbc,acss,acmd,sups,ccn,ccne,rcri,vccn,vcne, &
+                       pemas,penum,pen0,pephi0,pepsi,pephis0, &
+                       pedphi0,pecdnc,peddn,pimas,pinum,pin0, &
+                       piphi0,pipsi,piphis0,pidphi0,picdnc,piddn, &
+                       pifrc,pirci,ceddnis,ceddnsl,cenuio,cemolw, &
+                       cekappa,ceepsm,cewetrb,ciddnis,ciddnsl,cinuio, &
+                       cimolw,cikappa,ciepsm,ciwetrb,ta,rhoa,szclf, &
+                       szmlwc,svf,vitrm,zcthr,svref,ilga,leva)
+  !
+  use sdparm, only : iexkap,iinkap,isaext,isaint,isaintb, &
+                         kext,kint, &
+                         pedryrb,pedryrc,pidryr,pidryrb,pidryrc, &
+                         sextf,ysmall
+  use scparm, only : isextb,isintb
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  real, intent(out), dimension(ilga) :: vccn !<
+  real, intent(out), dimension(ilga) :: vcne !<
+  real, intent(out), dimension(ilga,leva)   :: cnt !<
+  real, intent(out), dimension(ilga,leva)   :: cn20 !<
+  real, intent(out), dimension(ilga,leva)   :: cn50 !<
+  real, intent(out), dimension(ilga,leva)   :: cn100 !<
+  real, intent(out), dimension(ilga,leva)   :: cn200 !<
+  real, intent(out), dimension(ilga,leva)   :: cntw !<
+  real, intent(out), dimension(ilga,leva)   :: cn20w !<
+  real, intent(out), dimension(ilga,leva)   :: cn50w !<
+  real, intent(out), dimension(ilga,leva)   :: cn100w !<
+  real, intent(out), dimension(ilga,leva)   :: cn200w !<
+  real, intent(out), dimension(ilga,leva) :: acas !<
+  real, intent(out), dimension(ilga,leva) :: acoa !<
+  real, intent(out), dimension(ilga,leva) :: acbc !<
+  real, intent(out), dimension(ilga,leva) :: acss !<
+  real, intent(out), dimension(ilga,leva) :: acmd !<
+  real, intent(out), dimension(ilga,leva) :: sups !<
+  real, intent(out), dimension(ilga,leva) :: ccn !<
+  real, intent(out), dimension(ilga,leva) :: rcri !<
+  real, intent(out), dimension(ilga,leva) :: cc02 !<
+  real, intent(out), dimension(ilga,leva) :: cc04 !<
+  real, intent(out), dimension(ilga,leva) :: cc08 !<
+  real, intent(out), dimension(ilga,leva) :: cc16 !<
+  real, intent(out), dimension(ilga,leva) :: ccne !<
+  !
+  real, intent(in), dimension(ilga,leva,isextb) :: ceddnis !<
+  real, intent(in), dimension(ilga,leva,isextb) :: ceddnsl !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cenuio !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cemolw !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cekappa !<
+  real, intent(in), dimension(ilga,leva,isextb) :: ceepsm !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cewetrb !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciddnis !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciddnsl !<
+  real, intent(in), dimension(ilga,leva,isintb) :: cinuio !<
+  real, intent(in), dimension(ilga,leva,isintb) :: cimolw !<
+  real, intent(in), dimension(ilga,leva,isintb) :: cikappa !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciepsm !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciwetrb !<
+  real, intent(in), dimension(ilga,leva) :: ta !<
+  real, intent(in), dimension(ilga,leva) :: rhoa !<
+  real, intent(in), dimension(ilga,leva) :: szclf !<
+  real, intent(in), dimension(ilga,leva) :: szmlwc !<
+  real, intent(in), dimension(ilga,leva) :: svf !<
+  real, intent(in), dimension(ilga,leva) :: vitrm !<
+  real, intent(in), dimension(ilga,leva,kext) :: pecdnc !<
+  real, intent(in), dimension(ilga,leva) :: picdnc !<
+  real, intent(in), dimension(ilga,leva) :: pirci !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pemas !<
+  real, intent(in), dimension(ilga,leva,isaext) :: penum !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piddn !<
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
+  !
+  logical, dimension(ilga,leva) :: kcldf !<
+  real, dimension(ilga,leva) :: rads !<
+  real, dimension(ilga,leva) :: awgt !<
+  real, dimension(ilga,leva) :: sv !<
+  real, dimension(ilga,leva) :: rhta !<
+  integer, allocatable, dimension(:) :: peinds !<
+  integer, allocatable, dimension(:) :: peinde !<
+  real, allocatable, dimension(:,:,:,:) :: peradc !<
+  real, allocatable, dimension(:,:,:) :: piradc !<
+  real, allocatable, dimension(:,:,:) :: cecdnc !<
+  real, allocatable, dimension(:,:,:) :: cercit !<
+  real, allocatable, dimension(:,:)   :: cicdnc !<
+  real, allocatable, dimension(:,:)   :: circit !<
+  real, allocatable, dimension(:,:,:) :: cerc !<
+  real, allocatable, dimension(:,:,:) :: cesc !<
+  real, allocatable, dimension(:,:,:) :: pewetrc !<
+  real, allocatable, dimension(:,:,:) :: circ !<
+  real, allocatable, dimension(:,:,:) :: cisc !<
+  real, allocatable, dimension(:,:,:) :: piwetrc !<
+  real, allocatable, dimension(:,:)   :: emcdnc !<
+  integer :: is !<
+  integer :: kx !<
+  integer :: kxm !<
+  integer :: nc !<
+  integer :: l !<
+  integer :: il !<
+  real :: rmax !<
+  real :: zcthr !<
+  real :: svref !<
+  !
+  integer, parameter :: nct=5 ! number of diagnosed cn categories
+  real, dimension(nct) :: radc0 ! droplet radius threshold
+  data radc0 / 0., 10.e-09, 25.e-09, 50.e-09, 100.e-09 /
+  !
+  !-----------------------------------------------------------------------
+  !     * allocate memory for pla section size parameter arrays.
+  !
+  allocate(emcdnc(ilga,leva))
+  if (isaext > 0) then
+    allocate(peinds(kext))
+    allocate(peinde(kext))
+    allocate(peradc(ilga,leva,kext,nct))
+    allocate(pewetrc(ilga,leva,isaext))
+  end if
+  if (kext > 0) then
+    allocate(cecdnc(ilga,leva,kext))
+    allocate(cercit(ilga,leva,kext))
+  end if
+  if (isextb > 0) then
+    allocate(cerc(ilga,leva,isextb))
+    allocate(cesc(ilga,leva,isextb))
+  end if
+  if (isaint > 0) then
+    allocate(piradc(ilga,leva,nct))
+    allocate(piwetrc(ilga,leva,isaint))
+  end if
+  if (kint > 0) then
+    allocate(cicdnc(ilga,leva))
+    allocate(circit(ilga,leva))
+  end if
+  if (isintb > 0) then
+    allocate(circ(ilga,leva,isintb))
+    allocate(cisc(ilga,leva,isintb))
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * for externally mixed aerosol, determine the size section
+  !     * range for each individual type.
+  !
+  if (isaext > 0) then
+    is=1
+    kx=sextf%isaer(is)%ityp
+    peinds(kx)=is
+    do is=2,isaext
+      kx=sextf%isaer(is)%ityp
+      kxm=sextf%isaer(is-1)%ityp
+      if (kx/=kxm) then
+        peinds(kx)=is
+        peinde(kxm)=is-1
+      end if
+    end do
+    is=isaext
+    kx=sextf%isaer(is)%ityp
+    peinde(kx)=is
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * aerosol number concentration for dry droplet size thresholds.
+  !
+  if (isaext > 0) then
+    do nc=1,nct
+      peradc(:,:,:,nc)=radc0(nc)
+    end do
+  end if
+  if (isaint > 0) then
+    do nc=1,nct
+      piradc(:,:,nc)=radc0(nc)
+    end do
+  end if
+  call cndiag (cnt,cn20,cn50,cn100,cn200,peradc,piradc, &
+                   pen0,pephi0,pepsi,pephis0,pedphi0, &
+                   pin0,piphi0,pipsi,piphis0,pidphi0, &
+                   peinds,peinde,nct,ilga,leva)
+  cnt   =cnt   *rhoa*1.e-06
+  cn20  =cn20  *rhoa*1.e-06
+  cn50  =cn50  *rhoa*1.e-06
+  cn100 =cn100 *rhoa*1.e-06
+  cn200 =cn200 *rhoa*1.e-06
+  !
+  !     * aerosol number concentration for wet droplet size thresholds
+  !     * at 60% relative humidity.
+  !
+  rhta=0.6
+  call sdaprop (pewetrc,piwetrc,pen0,pephi0,pepsi,peddn, &
+                    pin0,piphi0,pipsi,pifrc,piddn,ta,rhta, &
+                    ilga,leva)
+  if (isaext > 0) then
+    do nc=1,nct
+      do kx=1,kext
+        rads(:,:)=pedryrb(peinds(kx))*pewetrc(:,:,peinds(kx)) &
+                     /pedryrc(peinds(kx))
+        where (radc0(nc) < rads(:,:) )
+          peradc(:,:,kx,nc)=pedryrb(peinds(kx))
+        else where (radc0(nc) < pewetrc(:,:,peinds(kx)) )
+          peradc(:,:,kx,nc)=radc0(nc)*pedryrc(peinds(kx)) &
+                               /pewetrc(:,:,peinds(kx))
+        end where
+        do is=peinds(kx),peinde(kx)-1
+          where (radc0(nc) >= pewetrc(:,:,is) &
+              .and. radc0(nc)  < pewetrc(:,:,is+1) )
+            awgt(:,:)=(radc0(nc)-pewetrc(:,:,is)) &
+                         /(pewetrc(:,:,is+1)-pewetrc(:,:,is))
+            peradc(:,:,kx,nc)=(1.-awgt(:,:))*pedryrc(is) &
+                                 +awgt(:,:)*pedryrc(is+1)
+          end where
+        end do
+        rads(:,:)=pedryrb(peinde(kx))*pewetrc(:,:,peinde(kx)) &
+                     /pedryrc(peinde(kx))
+        where (radc0(nc) >= rads(:,:) )
+          peradc(:,:,kx,nc)=pedryrb(peinde(kx))
+        else where (radc0(nc) >= pewetrc(:,:,peinde(kx)) )
+          peradc(:,:,kx,nc)=radc0(nc)*pedryrc(peinde(kx)) &
+                               /pewetrc(:,:,peinde(kx))
+        end where
+      end do
+    end do
+  end if
+  if (isaint > 0) then
+    do nc=1,nct
+      rads(:,:)=pidryrb(1)*piwetrc(:,:,1)/pidryrc(1)
+      where (radc0(nc) < rads(:,:) )
+        piradc(:,:,nc)=pidryrb(1)
+      else where (radc0(nc) < piwetrc(:,:,1) )
+        piradc(:,:,nc)=radc0(nc)*pidryrc(1)/piwetrc(:,:,1)
+      end where
+      do is=1,isaint-1
+        where (radc0(nc) >= piwetrc(:,:,is) &
+            .and. radc0(nc)  < piwetrc(:,:,is+1) )
+          awgt(:,:)=(radc0(nc)-piwetrc(:,:,is)) &
+                       /(piwetrc(:,:,is+1)-piwetrc(:,:,is))
+          piradc(:,:,nc)=(1.-awgt(:,:))*pidryrc(is) &
+                                +awgt(:,:)*pidryrc(is+1)
+        end where
+      end do
+      rads(:,:)=pidryrb(isaintb)*piwetrc(:,:,isaint) &
+                   /pidryrc(isaint)
+      where (radc0(nc) >= rads(:,:) )
+        piradc(:,:,nc)=pidryrb(isaintb)
+      else where (radc0(nc) >= piwetrc(:,:,isaint) )
+        piradc(:,:,nc)=radc0(nc)*pidryrc(isaint) &
+                          /piwetrc(:,:,isaint)
+      end where
+    end do
+  end if
+  call cndiag (cntw,cn20w,cn50w,cn100w,cn200w,peradc,piradc, &
+                   pen0,pephi0,pepsi,pephis0,pedphi0, &
+                   pin0,piphi0,pipsi,piphis0,pidphi0, &
+                   peinds,peinde,nct,ilga,leva)
+  cntw  =cntw  *rhoa*1.e-06
+  cn20w =cn20w *rhoa*1.e-06
+  cn50w =cn50w *rhoa*1.e-06
+  cn100w=cn100w*rhoa*1.e-06
+  cn200w=cn200w*rhoa*1.e-06
+  !
+  !-----------------------------------------------------------------------
+  !     * aerosol mass concentrations.
+  !
+  call amdiag(acas,acoa,acbc,acss,acmd,pemas,pimas,pifrc, &
+                  rhoa,ilga,leva)
+  !
+  !-----------------------------------------------------------------------
+  !     * cloud indicator flag.
+  !
+  where ( (1.-szclf) < zcthr .and. szmlwc > ysmall)
+    kcldf=.true.
+  else where
+    kcldf=.false.
+  end where
+  !
+  !     * diagnose supersaturation.
+  !
+  where (kcldf)
+    sups=svf
+  else where
+    sups=0.
+  end where
+  !
+  !     * diagnose critical radius and cloud droplet number.
+  !
+  vccn=0.
+  ccn=0.
+  rcri=0.
+  if (kext > 0) then
+    do kx=1,kext
+      where (kcldf)
+        ccn=ccn+pecdnc(:,:,kx)*rhoa*1.e-06
+      end where
+      do l=1,leva
+        do il=1,ilga
+          if (kcldf(il,l) ) then
+            vccn(il)=vccn(il)+vitrm(il,l)*pecdnc(il,l,kx)*1.e-06
+          end if
+        end do
+      end do
+    end do
+  end if
+  if (kint > 0) then
+    rmax=pidryr(isaint)%vr
+    where (kcldf .and. pirci < rmax)
+      rcri=rcri+pirci*1.e+06
+    end where
+    where (kcldf)
+      ccn=ccn+picdnc*rhoa*1.e-06
+    end where
+    do l=1,leva
+      do il=1,ilga
+        if (kcldf(il,l) ) then
+          vccn(il)=vccn(il)+vitrm(il,l)*picdnc(il,l)*1.e-06
+        end if
+      end do
+    end do
+  end if
 
-!
-!-----------------------------------------------------------------------
-!     * CALCULATE CCN CONCENTRATIONS FOR 0.2% SUPERSATURATION.
-!
-      SV=SVREF
-      CALL CCNPAR(CERC,CESC,CIRC,CISC,TA,CEDDNSL,CEDDNIS, &
-                  CENUIO,CEKAPPA,CEMOLW,CIDDNSL,CIDDNIS,CINUIO, &
-                  CIKAPPA,CIMOLW,CIEPSM,SV,ILGA,LEVA, &
-                  IEXKAP,IINKAP)
-      CALL CNCDNCA(CECDNC,CERCIT,CICDNC,CIRCIT,CEWETRB,CERC,CESC, &
-                   CIWETRB,CIRC,CISC,PEN0,PEPHI0,PEPSI,PEPHIS0, &
-                   PEDPHI0,PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0,SV, &
-                   ILGA,LEVA)
-!
-!     * SAVE RESULTS.
-!
-      CC02=0.
-      IF ( KEXT > 0 ) THEN
-        DO KX=1,KEXT
-          CC02=CC02+CECDNC(:,:,KX)*RHOA*1.E-06
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        CC02=CC02+CICDNC*RHOA*1.E-06
-      ENDIF
-!
-!     * CALCULATE CCN CONCENTRATIONS FOR 0.4% SUPERSATURATION.
-!
-      SV=0.004
-      CALL CCNPAR(CERC,CESC,CIRC,CISC,TA,CEDDNSL,CEDDNIS, &
-                  CENUIO,CEKAPPA,CEMOLW,CIDDNSL,CIDDNIS,CINUIO, &
-                  CIKAPPA,CIMOLW,CIEPSM,SV,ILGA,LEVA, &
-                  IEXKAP,IINKAP)
-      CALL CNCDNCA(CECDNC,CERCIT,CICDNC,CIRCIT,CEWETRB,CERC,CESC, &
-                   CIWETRB,CIRC,CISC,PEN0,PEPHI0,PEPSI,PEPHIS0, &
-                   PEDPHI0,PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0,SV, &
-                   ILGA,LEVA)
-!
-!     * SAVE RESULTS.
-!
-      CC04=0.
-      IF ( KEXT > 0 ) THEN
-        DO KX=1,KEXT
-          CC04=CC04+CECDNC(:,:,KX)*RHOA*1.E-06
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        CC04=CC04+CICDNC*RHOA*1.E-06
-      ENDIF
-!
-!     * CALCULATE CCN CONCENTRATIONS FOR 0.8% SUPERSATURATION.
-!
-      SV=0.008
-      CALL CCNPAR(CERC,CESC,CIRC,CISC,TA,CEDDNSL,CEDDNIS, &
-                  CENUIO,CEKAPPA,CEMOLW,CIDDNSL,CIDDNIS,CINUIO, &
-                  CIKAPPA,CIMOLW,CIEPSM,SV,ILGA,LEVA, &
-                  IEXKAP,IINKAP)
-      CALL CNCDNCA(CECDNC,CERCIT,CICDNC,CIRCIT,CEWETRB,CERC,CESC, &
-                   CIWETRB,CIRC,CISC,PEN0,PEPHI0,PEPSI,PEPHIS0, &
-                   PEDPHI0,PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0,SV, &
-                   ILGA,LEVA)
-!
-!     * SAVE RESULTS.
-!
-      CC08=0.
-      IF ( KEXT > 0 ) THEN
-        DO KX=1,KEXT
-          CC08=CC08+CECDNC(:,:,KX)*RHOA*1.E-06
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        CC08=CC08+CICDNC*RHOA*1.E-06
-      ENDIF
-!
-!     * CALCULATE CCN CONCENTRATIONS FOR 1.6% SUPERSATURATION.
-!
-      SV=0.016
-      CALL CCNPAR(CERC,CESC,CIRC,CISC,TA,CEDDNSL,CEDDNIS, &
-                  CENUIO,CEKAPPA,CEMOLW,CIDDNSL,CIDDNIS,CINUIO, &
-                  CIKAPPA,CIMOLW,CIEPSM,SV,ILGA,LEVA, &
-                  IEXKAP,IINKAP)
-      CALL CNCDNCA(CECDNC,CERCIT,CICDNC,CIRCIT,CEWETRB,CERC,CESC, &
-                   CIWETRB,CIRC,CISC,PEN0,PEPHI0,PEPSI,PEPHIS0, &
-                   PEDPHI0,PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0,SV, &
-                   ILGA,LEVA)
-!
-!     * SAVE RESULTS.
-!
-      CC16=0.
-      IF ( KEXT > 0 ) THEN
-        DO KX=1,KEXT
-          CC16=CC16+CECDNC(:,:,KX)*RHOA*1.E-06
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        CC16=CC16+CICDNC*RHOA*1.E-06
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * CLOUD DROPLET NUMBER BASED ON SEMI-EMPIRICAL RELATIONSHIP
-!     * (OLD METHOD).
-!
-      CALL CDNCEM(EMCDNC,PEMAS,PEPSI,PIMAS,PIPSI,PIFRC, &
-                  RHOA,ILGA,LEVA)
-      VCNE=0.
-      WHERE ( KCLDF )
-        CCNE=EMCDNC*RHOA*1.E-06
-      ELSEWHERE
-        CCNE=0.
-      ENDWHERE
-      DO L=1,LEVA
-      DO IL=1,ILGA
-        IF ( KCLDF(IL,L) ) THEN
-          VCNE(IL)=VCNE(IL)+VITRM(IL,L)*EMCDNC(IL,L)*1.E-06
-        ENDIF
-      ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * DEALLOCATION OF ARRAYS.
-!
-      DEALLOCATE(EMCDNC)
-      IF ( ISAEXT > 0 ) THEN
-        DEALLOCATE(PEINDS)
-        DEALLOCATE(PEINDE)
-        DEALLOCATE(PERADC)
-        DEALLOCATE(PEWETRC)
-      ENDIF
-      IF ( KEXT > 0 ) THEN
-        DEALLOCATE(CECDNC)
-        DEALLOCATE(CERCIT)
-      ENDIF
-      IF ( ISEXTB > 0 ) THEN
-        DEALLOCATE(CERC   )
-        DEALLOCATE(CESC   )
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        DEALLOCATE(PIRADC)
-        DEALLOCATE(PIWETRC)
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        DEALLOCATE(CICDNC)
-        DEALLOCATE(CIRCIT)
-      ENDIF
-      IF ( ISINTB > 0 ) THEN
-        DEALLOCATE(CIRC   )
-        DEALLOCATE(CISC   )
-      ENDIF
-!
-      END SUBROUTINE PAMDI
+  !
+  !-----------------------------------------------------------------------
+  !     * calculate ccn concentrations for 0.2% supersaturation.
+  !
+  sv=svref
+  call ccnpar(cerc,cesc,circ,cisc,ta,ceddnsl,ceddnis, &
+                  cenuio,cekappa,cemolw,ciddnsl,ciddnis,cinuio, &
+                  cikappa,cimolw,ciepsm,sv,ilga,leva, &
+                  iexkap,iinkap)
+  call cncdnca(cecdnc,cercit,cicdnc,circit,cewetrb,cerc,cesc, &
+                   ciwetrb,circ,cisc,pen0,pephi0,pepsi,pephis0, &
+                   pedphi0,pin0,piphi0,pipsi,piphis0,pidphi0,sv, &
+                   ilga,leva)
+  !
+  !     * save results.
+  !
+  cc02=0.
+  if (kext > 0) then
+    do kx=1,kext
+      cc02=cc02+cecdnc(:,:,kx)*rhoa*1.e-06
+    end do
+  end if
+  if (kint > 0) then
+    cc02=cc02+cicdnc*rhoa*1.e-06
+  end if
+  !
+  !     * calculate ccn concentrations for 0.4% supersaturation.
+  !
+  sv=0.004
+  call ccnpar(cerc,cesc,circ,cisc,ta,ceddnsl,ceddnis, &
+                  cenuio,cekappa,cemolw,ciddnsl,ciddnis,cinuio, &
+                  cikappa,cimolw,ciepsm,sv,ilga,leva, &
+                  iexkap,iinkap)
+  call cncdnca(cecdnc,cercit,cicdnc,circit,cewetrb,cerc,cesc, &
+                   ciwetrb,circ,cisc,pen0,pephi0,pepsi,pephis0, &
+                   pedphi0,pin0,piphi0,pipsi,piphis0,pidphi0,sv, &
+                   ilga,leva)
+  !
+  !     * save results.
+  !
+  cc04=0.
+  if (kext > 0) then
+    do kx=1,kext
+      cc04=cc04+cecdnc(:,:,kx)*rhoa*1.e-06
+    end do
+  end if
+  if (kint > 0) then
+    cc04=cc04+cicdnc*rhoa*1.e-06
+  end if
+  !
+  !     * calculate ccn concentrations for 0.8% supersaturation.
+  !
+  sv=0.008
+  call ccnpar(cerc,cesc,circ,cisc,ta,ceddnsl,ceddnis, &
+                  cenuio,cekappa,cemolw,ciddnsl,ciddnis,cinuio, &
+                  cikappa,cimolw,ciepsm,sv,ilga,leva, &
+                  iexkap,iinkap)
+  call cncdnca(cecdnc,cercit,cicdnc,circit,cewetrb,cerc,cesc, &
+                   ciwetrb,circ,cisc,pen0,pephi0,pepsi,pephis0, &
+                   pedphi0,pin0,piphi0,pipsi,piphis0,pidphi0,sv, &
+                   ilga,leva)
+  !
+  !     * save results.
+  !
+  cc08=0.
+  if (kext > 0) then
+    do kx=1,kext
+      cc08=cc08+cecdnc(:,:,kx)*rhoa*1.e-06
+    end do
+  end if
+  if (kint > 0) then
+    cc08=cc08+cicdnc*rhoa*1.e-06
+  end if
+  !
+  !     * calculate ccn concentrations for 1.6% supersaturation.
+  !
+  sv=0.016
+  call ccnpar(cerc,cesc,circ,cisc,ta,ceddnsl,ceddnis, &
+                  cenuio,cekappa,cemolw,ciddnsl,ciddnis,cinuio, &
+                  cikappa,cimolw,ciepsm,sv,ilga,leva, &
+                  iexkap,iinkap)
+  call cncdnca(cecdnc,cercit,cicdnc,circit,cewetrb,cerc,cesc, &
+                   ciwetrb,circ,cisc,pen0,pephi0,pepsi,pephis0, &
+                   pedphi0,pin0,piphi0,pipsi,piphis0,pidphi0,sv, &
+                   ilga,leva)
+  !
+  !     * save results.
+  !
+  cc16=0.
+  if (kext > 0) then
+    do kx=1,kext
+      cc16=cc16+cecdnc(:,:,kx)*rhoa*1.e-06
+    end do
+  end if
+  if (kint > 0) then
+    cc16=cc16+cicdnc*rhoa*1.e-06
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * cloud droplet number based on semi-empirical relationship
+  !     * (old method).
+  !
+  call cdncem(emcdnc,pemas,pepsi,pimas,pipsi,pifrc, &
+                  rhoa,ilga,leva)
+  vcne=0.
+  where (kcldf)
+    ccne=emcdnc*rhoa*1.e-06
+  else where
+    ccne=0.
+  end where
+  do l=1,leva
+    do il=1,ilga
+      if (kcldf(il,l) ) then
+        vcne(il)=vcne(il)+vitrm(il,l)*emcdnc(il,l)*1.e-06
+      end if
+    end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * deallocation of arrays.
+  !
+  deallocate(emcdnc)
+  if (isaext > 0) then
+    deallocate(peinds)
+    deallocate(peinde)
+    deallocate(peradc)
+    deallocate(pewetrc)
+  end if
+  if (kext > 0) then
+    deallocate(cecdnc)
+    deallocate(cercit)
+  end if
+  if (isextb > 0) then
+    deallocate(cerc)
+    deallocate(cesc)
+  end if
+  if (isaint > 0) then
+    deallocate(piradc)
+    deallocate(piwetrc)
+  end if
+  if (kint > 0) then
+    deallocate(cicdnc)
+    deallocate(circit)
+  end if
+  if (isintb > 0) then
+    deallocate(circ)
+    deallocate(cisc)
+  end if
+  !
+end subroutine pamdi

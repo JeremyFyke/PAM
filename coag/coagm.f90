@@ -1,117 +1,123 @@
-!>\file 
-!>\brief Various terms in coagulation equation for aerosol mass.
+!> \file
+!> \brief Various terms in coagulation equation for aerosol mass.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE COAGM(DMDTS,CTM,KERN,FIFRCS,FIDDN,FMOM0,FMOM3,FMOM6, &
-                       FMOM0I,FMOM0D,FMOM3I,FMOM3D,VOLGF,ILGA,LEVA)
-!
-      USE SDPARM, ONLY : IRO,ISAINT,ISFINT,ISFTRI,ISFTRIM,ITR,ITRM,YCNST
-      USE FPDEF,  ONLY : R8
-!
-      IMPLICIT NONE 
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISFINT,ISAINT) :: DMDTS !< Mass tendency
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFINT) :: FMOM0 !< Moment of size distribution
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFINT) :: FMOM3 !< Moment of size distribution
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFINT) :: FMOM6 !< Moment of size distribution
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISFINT) ::  FIFRCS !< Aerosol species mass fraction for coagulation calculations
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISFINT) ::  FIDDN !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture
-                                                              !< for coagulation calculations
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRIM) :: FMOM0I !< Coefficient for linear volume interpolation of
-                                                                   !< partial moments between adjacent section boundaries
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRIM) :: FMOM0D !< Coefficient for linear volume interpolation of
-                                                                   !< partial moments between adjacent section boundaries
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRIM) :: FMOM3I !< Coefficient for linear volume interpolation of
-                                                                   !< partial moments between adjacent section boundaries
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRIM) :: FMOM3D !< Coefficient for linear volume interpolation of
-                                                                   !< partial moments between adjacent section boundaries
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRI) :: KERN !< Coagulation coefficient (kernel)
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRI) :: CTM !< 
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) ::  VOLGF !< Volume growth factor
-!
-!     INTERNAL WORK VARIABLES
-!
-      REAL(R8), DIMENSION(ILGA,LEVA) ::          DMDTT
-      INTEGER :: IS, IK, ITSM, IRX, ITS, IR1, IR2
 !
 !-----------------------------------------------------------------------
-!
-      DMDTS=0.
-!
-!     * FIRST AND THIRD TERM IN MASS TENDENCY EQUATION.
-!
-      DO IS=2,ISFINT
-        IR1=IS-1
-        IR2=IR1
-        ITS=ITR(IR1,IR2)
-        DMDTT=FIFRCS(:,:,IR1)*CTM(:,:,ITS)
-        IRX=IRO(IR1,IR2)
-        DMDTS(:,:,IS-1,IRX)=DMDTS(:,:,IS-1,IRX)-DMDTT
-        DMDTS(:,:,IS  ,IRX)=DMDTS(:,:,IS  ,IRX)+DMDTT
-      ENDDO
-      IS=ISFINT+1
-      IR1=IS-1
-      IR2=IR1
-      ITS=ITR(IR1,IR2)
-      DMDTT=FIFRCS(:,:,IR1)*CTM(:,:,ITS)
-      IRX=IRO(IR1,IR2)
-      DMDTS(:,:,IS-1,IRX)=DMDTS(:,:,IS-1,IRX)-DMDTT
-!
-!     * SECOND AND FOURTH TERM IN MASS TENDENCY EQUATION.
-!
-      DO IS=3,ISFINT
-        IR1=IS-1
-        DO IK=1,IS-2
-          IR2=IK
-          ITS=ITR(IR1,IR2)
-          ITSM=ITRM(IR1,IR2)
-          DMDTT= FIFRCS(:,:,IS-1) &
-                 *(FMOM0(:,:,IK)*KERN(:,:,ITS)*FMOM3I(:,:,ITSM) &
-                  +FMOM3(:,:,IK)*KERN(:,:,ITS)*FMOM3D(:,:,ITSM)) &
-                +FIFRCS(:,:,IK) &
-                 *(FMOM3(:,:,IK)*KERN(:,:,ITS)*FMOM0I(:,:,ITSM) &
-                  +FMOM6(:,:,IK)*KERN(:,:,ITS)*FMOM0D(:,:,ITSM))
-          IRX=IRO(IR1,IR2)
-          DMDTS(:,:,IS-1,IRX)=DMDTS(:,:,IS-1,IRX)-DMDTT
-          DMDTS(:,:,IS  ,IRX)=DMDTS(:,:,IS  ,IRX)+DMDTT
-        ENDDO
-      ENDDO
-      IS=ISFINT+1
-      IR1=IS-1
-      DO IK=1,IS-2
-        IR2=IK
-        ITS=ITR(IR1,IR2)
-        ITSM=ITRM(IR1,IR2)
-        DMDTT= FIFRCS(:,:,IS-1) &
-                 *(FMOM0(:,:,IK)*KERN(:,:,ITS)*FMOM3I(:,:,ITSM) &
-                  +FMOM3(:,:,IK)*KERN(:,:,ITS)*FMOM3D(:,:,ITSM)) &
-                +FIFRCS(:,:,IK) &
-                 *(FMOM3(:,:,IK)*KERN(:,:,ITS)*FMOM0I(:,:,ITSM) &
-                  +FMOM6(:,:,IK)*KERN(:,:,ITS)*FMOM0D(:,:,ITSM))
-        IRX=IRO(IR1,IR2)
-        DMDTS(:,:,IS-1,IRX)=DMDTS(:,:,IS-1,IRX)-DMDTT
-      ENDDO
-!
-!     * FIFTH AND SIXTH TERM IN MASS TENDENCY EQUATION.
-!
-      IS=1
-      IR1=IS
-      DO IK=1,IS-1
-        IR2=IK
-        ITS=ITR(IR1,IR2)
-        DMDTT=-FIFRCS(:,:,IR2)*CTM(:,:,ITS)
-        IRX=IRO(IR1,IR2)
-        DMDTS(:,:,IS,IRX)=DMDTS(:,:,IS,IRX)+DMDTT
-      ENDDO
-      DO IRX=1,ISAINT
-      DO IS=1,ISFINT
-        DMDTS(:,:,IS,IRX)=DMDTS(:,:,IS,IRX) &
-                                        *YCNST*FIDDN(:,:,IS)/VOLGF(:,:)
-      ENDDO
-      ENDDO
-!
-      END SUBROUTINE COAGM
+subroutine coagm(dmdts,ctm,kern,fifrcs,fiddn,fmom0,fmom3,fmom6, &
+                       fmom0i,fmom0d,fmom3i,fmom3d,volgf,ilga,leva)
+  !
+  use sdparm, only : iro,isaint,isfint,isftri,isftrim,itr,itrm,ycnst
+  use fpdef,  only : r8
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  real, intent(out), dimension(ilga,leva,isfint,isaint) :: dmdts !< Mass tendency
+  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom0 !< Moment of size distribution
+  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom3 !< Moment of size distribution
+  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom6 !< Moment of size distribution
+  real, intent(in), dimension(ilga,leva,isfint) :: fifrcs !< Aerosol species mass fraction for coagulation calculations
+  real, intent(in), dimension(ilga,leva,isfint) :: fiddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture
+  !< for coagulation calculations
+  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom0i !< Coefficient for linear volume interpolation of
+  !< partial moments between adjacent section boundaries
+  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom0d !< Coefficient for linear volume interpolation of
+  !< partial moments between adjacent section boundaries
+  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom3i !< Coefficient for linear volume interpolation of
+  !< partial moments between adjacent section boundaries
+  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom3d !< Coefficient for linear volume interpolation of
+  !< partial moments between adjacent section boundaries
+  real, intent(in), dimension(ilga,leva,isftri) :: kern !< Coagulation coefficient (kernel)
+  real, intent(in), dimension(ilga,leva,isftri) :: ctm !<
+  real, intent(in), dimension(ilga,leva) :: volgf !< Volume growth factor
+  !
+  !     internal work variables
+  !
+  real(r8), dimension(ilga,leva) :: dmdtt !<
+  integer :: is !<
+  integer :: ik !<
+  integer :: itsm !<
+  integer :: irx !<
+  integer :: its !<
+  integer :: ir1 !<
+  integer :: ir2 !<
+  !
+  !-----------------------------------------------------------------------
+  !
+  dmdts=0.
+  !
+  !     * first and third term in mass tendency equation.
+  !
+  do is=2,isfint
+    ir1=is-1
+    ir2=ir1
+    its=itr(ir1,ir2)
+    dmdtt=fifrcs(:,:,ir1)*ctm(:,:,its)
+    irx=iro(ir1,ir2)
+    dmdts(:,:,is-1,irx)=dmdts(:,:,is-1,irx)-dmdtt
+    dmdts(:,:,is  ,irx)=dmdts(:,:,is  ,irx)+dmdtt
+  end do
+  is=isfint+1
+  ir1=is-1
+  ir2=ir1
+  its=itr(ir1,ir2)
+  dmdtt=fifrcs(:,:,ir1)*ctm(:,:,its)
+  irx=iro(ir1,ir2)
+  dmdts(:,:,is-1,irx)=dmdts(:,:,is-1,irx)-dmdtt
+  !
+  !     * second and fourth term in mass tendency equation.
+  !
+  do is=3,isfint
+    ir1=is-1
+    do ik=1,is-2
+      ir2=ik
+      its=itr(ir1,ir2)
+      itsm=itrm(ir1,ir2)
+      dmdtt= fifrcs(:,:,is-1) &
+                 *(fmom0(:,:,ik)*kern(:,:,its)*fmom3i(:,:,itsm) &
+                 +fmom3(:,:,ik)*kern(:,:,its)*fmom3d(:,:,itsm)) &
+                 +fifrcs(:,:,ik) &
+                 *(fmom3(:,:,ik)*kern(:,:,its)*fmom0i(:,:,itsm) &
+                 +fmom6(:,:,ik)*kern(:,:,its)*fmom0d(:,:,itsm))
+      irx=iro(ir1,ir2)
+      dmdts(:,:,is-1,irx)=dmdts(:,:,is-1,irx)-dmdtt
+      dmdts(:,:,is  ,irx)=dmdts(:,:,is  ,irx)+dmdtt
+    end do
+  end do
+  is=isfint+1
+  ir1=is-1
+  do ik=1,is-2
+    ir2=ik
+    its=itr(ir1,ir2)
+    itsm=itrm(ir1,ir2)
+    dmdtt= fifrcs(:,:,is-1) &
+               *(fmom0(:,:,ik)*kern(:,:,its)*fmom3i(:,:,itsm) &
+               +fmom3(:,:,ik)*kern(:,:,its)*fmom3d(:,:,itsm)) &
+               +fifrcs(:,:,ik) &
+               *(fmom3(:,:,ik)*kern(:,:,its)*fmom0i(:,:,itsm) &
+               +fmom6(:,:,ik)*kern(:,:,its)*fmom0d(:,:,itsm))
+    irx=iro(ir1,ir2)
+    dmdts(:,:,is-1,irx)=dmdts(:,:,is-1,irx)-dmdtt
+  end do
+  !
+  !     * fifth and sixth term in mass tendency equation.
+  !
+  is=1
+  ir1=is
+  do ik=1,is-1
+    ir2=ik
+    its=itr(ir1,ir2)
+    dmdtt=-fifrcs(:,:,ir2)*ctm(:,:,its)
+    irx=iro(ir1,ir2)
+    dmdts(:,:,is,irx)=dmdts(:,:,is,irx)+dmdtt
+  end do
+  do irx=1,isaint
+    do is=1,isfint
+      dmdts(:,:,is,irx)=dmdts(:,:,is,irx) &
+                                        *ycnst*fiddn(:,:,is)/volgf(:,:)
+    end do
+  end do
+  !
+end subroutine coagm

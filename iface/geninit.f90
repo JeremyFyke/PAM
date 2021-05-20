@@ -1,775 +1,825 @@
 !>    \file
-!>    \brief Generates aerosol size distribution information for initialization  
-!>           of PLA calculations based on specified lognormal size disribution 
+!>    \brief Generates aerosol size distribution information for initialization
+!>           of PLA calculations based on specified lognormal size disribution
 !>           information as input
 !
 !-----------------------------------------------------------------------
-      SUBROUTINE GENINIT
-!
-      USE SDINFO, ONLY : CEMODR,CENUM,CESIG,CIMFR,CIMODR,CINUM,CISIG
-      USE SDPARM, ONLY : AEXTF,AINTF,ISAEXT,ISAINT,KEXT,KINT,KPEXT,KPINT, &
-                         PEDPHIS,PEISMAX,PEISMIN,PEPHISS, &
-                         PIDPHIS,PIISMAX,PIISMIN,PIPHISS, &
-                         R0,SEXTF,YCNST,YLARGE,YNA,YPI,YSMALL
-!
-      IMPLICIT NONE
-!
-!     * PLA PARAMETERS
-!
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PEDDNT,PIDDNT
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PEN0T,PEPHI0T,PEPSIT, &
-                                             PENUMT,PEMAST, &
-                                             PIN0T,PIPHI0T,PIPSIT, &
-                                             PINUMT,PIMAST
-      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: PIMASST,PIFRCT
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PEDPHI0,PEPHIS0, &
-                                             PIDPHI0,PIPHIS0
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PEDPHI0T,PEPHIS0T, &
-                                             PIDPHI0T,PIPHIS0T
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PEN0,PEPHI0,PEPSI,PENUM, &
-                                             PEMAS,PEDDN, &
-                                             PIN0,PIPHI0,PIPSI,PINUM, &
-                                             PIMAS,PIDDN
-      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: PIFRC
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: CORNT,CORMT,RESNT,RESMT
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: PENUMR,PEMASR,PINUMR,PIMASR
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: PENUMD,PEMASD,PINUMD,PIMASD
-      REAL, ALLOCATABLE, DIMENSION(:) :: TMPSDN
-      CHARACTER(LEN=2) :: CFNX,CFKX,CFIS
-!
-      INTEGER, PARAMETER :: ISDBIN=300
-      INTEGER, PARAMETER :: ISDBINM=ISDBIN-1 ! NUMBER OF DIAGNOSTIC BINS
-      REAL, DIMENSION(ISDBIN) :: FPHIS0,FDPHI0
-      INTEGER :: NUOUT1, NUOUT2, NUOUT3, NUOUT4, &
-                 NPNT, KEXTT, KINTT, IMODEE, IMODEI
-      INTEGER :: IM, IS, ISD, KX, NP, NX
-      REAL :: RMSEE, RMSEI, &
-              FPH, FPH1, FPH2, &
-              FPHIE, FPHIT, FPHIS, FDPHI0S 
-!
-!     * INPUT/OUTPUT FILE UNIT NUMBERS.
-!
-      DATA NUOUT1 /10/
-      DATA NUOUT2 /11/
-      DATA NUOUT3 /12/
-      DATA NUOUT4 /13/
-!
-!-----------------------------------------------------------------------
-!     * SIZE DISTRIBUTION DATA.
-!
-      CALL SDINP(NPNT,KEXTT,KINTT,IMODEE,IMODEI)
-!
-!    Check input information.
-!
-      IF ( KINTT /= KINT .OR. KEXTT /= KEXT ) THEN
-        CALL XIT('MAIN',-1)
-      ENDIF
-!
-!     * ALLOCATE MEMORY.
-!
-      IF ( ISAEXT > 0 ) THEN
-        ALLOCATE(PEPHIS0(NPNT,IMODEE,ISAEXT))
-        ALLOCATE(PEDPHI0(NPNT,IMODEE,ISAEXT))
-        ALLOCATE(PEDDN  (NPNT,IMODEE,ISAEXT))
-        ALLOCATE(PEN0   (NPNT,IMODEE,ISAEXT))
-        ALLOCATE(PEPHI0 (NPNT,IMODEE,ISAEXT))
-        ALLOCATE(PEPSI  (NPNT,IMODEE,ISAEXT))
-        ALLOCATE(PENUM  (NPNT,IMODEE,ISAEXT))
-        ALLOCATE(PEMAS  (NPNT,IMODEE,ISAEXT))
-        ALLOCATE(PEPHIS0T(NPNT,1,ISAEXT))
-        ALLOCATE(PEDPHI0T(NPNT,1,ISAEXT))
-        ALLOCATE(PEN0T  (NPNT,1,ISAEXT))
-        ALLOCATE(PEPHI0T(NPNT,1,ISAEXT))
-        ALLOCATE(PEPSIT (NPNT,1,ISAEXT))
-        ALLOCATE(PENUMT (NPNT,1,ISAEXT))
-        ALLOCATE(PEMAST (NPNT,1,ISAEXT))
-        ALLOCATE(PEDDNT (NPNT,1,ISAEXT))
-        ALLOCATE(PENUMR (NPNT,ISDBINM))
-        ALLOCATE(PEMASR (NPNT,ISDBINM))
-        ALLOCATE(PENUMD (NPNT,ISDBINM))
-        ALLOCATE(PEMASD (NPNT,ISDBINM))
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        ALLOCATE(PIPHIS0(NPNT,IMODEI,ISAINT))
-        ALLOCATE(PIDPHI0(NPNT,IMODEI,ISAINT))
-        ALLOCATE(PIDDN  (NPNT,IMODEI,ISAINT))
-        ALLOCATE(PIN0   (NPNT,IMODEI,ISAINT))
-        ALLOCATE(PIPHI0 (NPNT,IMODEI,ISAINT))
-        ALLOCATE(PIPSI  (NPNT,IMODEI,ISAINT))
-        ALLOCATE(PINUM  (NPNT,IMODEI,ISAINT))
-        ALLOCATE(PIMAS  (NPNT,IMODEI,ISAINT))
-        ALLOCATE(PIFRC  (NPNT,IMODEI,ISAINT,KINT))
-        ALLOCATE(PIPHIS0T(NPNT,1,ISAINT))
-        ALLOCATE(PIDPHI0T(NPNT,1,ISAINT))
-        ALLOCATE(PIN0T  (NPNT,1,ISAINT))
-        ALLOCATE(PIPHI0T(NPNT,1,ISAINT))
-        ALLOCATE(PIPSIT (NPNT,1,ISAINT))
-        ALLOCATE(PINUMT (NPNT,1,ISAINT))
-        ALLOCATE(PIMAST (NPNT,1,ISAINT))
-        ALLOCATE(PIMASST(NPNT,1,ISAINT,KINT))
-        ALLOCATE(PIFRCT (NPNT,1,ISAINT,KINT))
-        ALLOCATE(PIDDNT (NPNT,1,ISAINT))
-        ALLOCATE(PINUMR (NPNT,ISDBINM))
-        ALLOCATE(PIMASR (NPNT,ISDBINM))
-        ALLOCATE(PINUMD (NPNT,ISDBINM))
-        ALLOCATE(PIMASD (NPNT,ISDBINM))
-      ENDIF
-      ALLOCATE(TMPSDN(NPNT))
-!
-!-----------------------------------------------------------------------
-!     Aerosol size information.
-!
-      DO IS=1,ISAEXT
-        PEDPHI0(:,:,IS)=PEDPHIS(IS)
-        PEPHIS0(:,:,IS)=PEPHISS(IS)
-        PEDPHI0T(:,:,IS)=PEDPHIS(IS)
-        PEPHIS0T(:,:,IS)=PEPHISS(IS)
-      ENDDO
-      DO IS=1,ISAINT
-        PIDPHI0(:,:,IS)=PIDPHIS(IS)
-        PIPHIS0(:,:,IS)=PIPHISS(IS)
-        PIDPHI0T(:,:,IS)=PIDPHIS(IS)
-        PIPHIS0T(:,:,IS)=PIPHISS(IS)
-      ENDDO
-!
-!     Dry particle densities for externally mixed aerosol types.
-!
-      DO IS=1,ISAEXT
-        KX=SEXTF%ISAER(IS)%ITYP
-        PEDDN  (:,:,IS)=AEXTF%TP(KX)%DENS
-      ENDDO
-!
-!     Initialize dry particle densities for internally mixed
-!     aerosol types. the densities are later calculated as a
-!     function of aerosol mass.
-!
-      DO IS=1,ISAINT
-        PIDDN  (:,:,IS)=YNA
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     PLA size distribution parameters.
-!
-      IF ( KEXT > 0 ) THEN
-        DO IS=1,ISAEXT
-          KX=SEXTF%ISAER(IS)%ITYP
-          PEN0(:,:,IS)=CENUM(:,:,KX)*1.E+06 &
-                      /(SQRT(2.*YPI)*LOG(CESIG(:,:,KX)))
-          PEPHI0(:,:,IS)=LOG((CEMODR(:,:,KX)*1.E-06)/R0)
-          PEPSI(:,:,IS)=1./(2.*LOG(CESIG(:,:,KX))**2)
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        DO KX=1,KINT
-        DO IS=1,ISAINT
-          PIN0(:,:,IS)=CINUM(:,:)*1.E+06 &
-                      /(SQRT(2.*YPI)*LOG(CISIG(:,:)))
-          PIPHI0(:,:,IS)=LOG((CIMODR(:,:)*1.E-06)/R0)
-          PIPSI(:,:,IS)=1./(2.*LOG(CISIG(:,:))**2)
-          PIFRC(:,:,IS,KX)=CIMFR(:,:,KX)
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!     Write PLA parameters for each mode.
-!
-      OPEN(NUOUT1,FILE='OUT1')
-      WRITE(NUOUT1,'(A5)') '&INIT'
-      WRITE(NUOUT1,'(1X)')
-      WRITE(NUOUT1,'(A8)') 'SDIMOD=1'
-      WRITE(NUOUT1,'(1X)')
-      IF ( KEXT > 0 ) THEN
-        NX=0
-        DO NP=1,NPNT
-        DO IM=1,IMODEE
-          NX=NX+1
-          IF ( NX < 10 ) THEN
-            CFNX='I1'
-          ELSE IF ( NX < 100 ) THEN
-            CFNX='I2'
-          ELSE
-            CFNX='I3'
-          ENDIF
-          DO KX=1,KEXT
-          DO IS=1,AEXTF%TP(KX)%ISEC
-            IF ( KX < 10 ) THEN
-              CFKX='I1'
-            ELSE IF ( KX < 100 ) THEN
-              CFKX='I2'
-            ELSE
-              CFKX='I3'
-            ENDIF
-            IF ( IS < 10 ) THEN
-              CFIS='I1'
-            ELSE IF ( IS < 100 ) THEN
-              CFIS='I2'
-            ELSE
-              CFIS='I3'
-            ENDIF
-            WRITE(NUOUT1, &
-               '(A5,'//CFNX//',A5,'//CFKX//',A6,'//CFIS//',A2,E15.9)') &
-               'BEXT(',NX,')%TP(',KX,')%PN0(',IS,')=',PEN0(NP,IM,IS)
-            WRITE(NUOUT1, &
-               '(A5,'//CFNX//',A5,'//CFKX//',A8,'//CFIS//',A2,E15.9)') &
-               'BEXT(',NX,')%TP(',KX,')%PPHI0(',IS,')=',PEPHI0(NP,IM,IS)
-            WRITE(NUOUT1, &
-               '(A5,'//CFNX//',A5,'//CFKX//',A7,'//CFIS//',A2,E15.9)') &
-               'BEXT(',NX,')%TP(',KX,')%PPSI(',IS,')=',PEPSI(NP,IM,IS)
-            WRITE(NUOUT1,'(1X)')
-          ENDDO
-          ENDDO
-        ENDDO
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        NX=0
-        DO NP=1,NPNT
-        DO IM=1,IMODEI
-          NX=NX+1
-          IF ( NX < 10 ) THEN
-            CFNX='I1'
-          ELSE IF ( NX < 100 ) THEN
-            CFNX='I2'
-          ELSE
-            CFNX='I3'
-          ENDIF
-          DO IS=1,ISAINT
-            IF ( IS < 10 ) THEN
-              CFIS='I1'
-            ELSE IF ( IS < 100 ) THEN
-              CFIS='I2'
-            ELSE
-              CFIS='I3'
-            ENDIF
-            WRITE(NUOUT1, &
-                '(A5,'//CFNX//',A6,'//CFIS//',A2,E15.9)') &
-                 'BINT(',NX,')%PN0(',IS,')=',PIN0(NP,IM,IS)
-            WRITE(NUOUT1, &
-                '(A5,'//CFNX//',A8,'//CFIS//',A2,E15.9)') &
-                 'BINT(',NX,')%PPHI0(',IS,')=',PIPHI0(NP,IM,IS)
-            WRITE(NUOUT1, &
-                '(A5,'//CFNX//',A7,'//CFIS//',A2,E15.9)') &
-                 'BINT(',NX,')%PPSI(',IS,')=',PIPSI(NP,IM,IS)
-            DO KX=1,KINT
-              IF ( KX < 10 ) THEN
-                CFKX='I1'
-              ELSE IF ( KX < 100 ) THEN
-                CFKX='I2'
-              ELSE
-                CFKX='I3'
-              ENDIF
-              WRITE(NUOUT1, &
-              '(A5,'//CFNX//',A5,'//CFKX//',A7,'//CFIS//',A2,E15.9)') &
-              'BINT(',NX,')%TP(',KX,')%CONC(',IS,')=',PIFRC(NP,IM,IS,KX)
-            ENDDO
-            WRITE(NUOUT1,'(1X)')
-          ENDDO
-        ENDDO
-        ENDDO
-      ENDIF
-      WRITE(NUOUT1,'(A1)') '/'
-      CLOSE(NUOUT1)
-!
-!-----------------------------------------------------------------------
-!     Get dry particle density (internally mixed aerosol).
-!
-      IF ( ISAINT > 0 ) CALL SDDENS(PIDDN,PIFRC,NPNT,IMODEI)
-!
-!     Convert PLA parameters to mass and number.
-!
-      IF ( ISAEXT > 0 ) &
-        CALL PLA2NM(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
-                    PEDDN,NPNT,IMODEE,ISAEXT)
-      IF ( ISAINT > 0 ) &
-        CALL PLA2NM(PINUM,PIMAS,PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0, &
-                    PIDDN,NPNT,IMODEI,ISAINT)
-!
-!     Add size distributions from each mode.
-!
-      IF ( KEXT > 0 ) THEN
-        PENUMT=0.
-        PEMAST=0.
-        DO IM=1,IMODEE
-          PENUMT(:,1,:)=PENUMT(:,1,:)+PENUM(:,IM,:)
-          PEMAST(:,1,:)=PEMAST(:,1,:)+PEMAS(:,IM,:)
-        ENDDO
-        PRINT*,'TOTAL EXT. NUMBER = ',SUM(PENUMT(1,1,:))/1.E+06
-        PRINT*,'TOTAL EXT. MASS   = ',SUM(PEMAST(1,1,:))*1.E+09
-      ENDIF
-      DO IS=1,ISAEXT
-        KX=SEXTF%ISAER(IS)%ITYP
-        PEDDNT(:,1,IS)=AEXTF%TP(KX)%DENS
-      ENDDO
-      IF ( KINT > 0 ) THEN
-        PINUMT=0.
-        PIMAST=0.
-        PIMASST=0.
-        DO IM=1,IMODEI
-          PINUMT(:,1,:)=PINUMT(:,1,:)+PINUM(:,IM,:)
-          PIMAST(:,1,:)=PIMAST(:,1,:)+PIMAS(:,IM,:)
-          DO KX=1,KINT
-            PIMASST(:,1,:,KX)=PIMASST(:,1,:,KX) &
-                           +PIFRC(:,IM,:,KX)*PIMAS(:,IM,:)
-          ENDDO
-        ENDDO
-        PRINT*,'TOTAL INT. NUMBER = ',SUM(PINUMT(1,1,:))/1.E+06
-        PRINT*,'TOTAL INT. MASS   = ',SUM(PIMAST(1,1,:))*1.E+09
-        DO KX=1,KINT
-          WHERE ( PIMAST(:,1,:) > YSMALL )
-            PIFRCT(:,1,:,KX)=PIMASST(:,1,:,KX)/PIMAST(:,1,:)
-          ELSEWHERE
-            PIFRCT(:,1,:,KX)=0.
-          ENDWHERE
-        ENDDO
-      ENDIF
-      PRINT*,' '
-      IF ( ISAINT > 0 ) CALL SDDENS(PIDDNT,PIFRCT,NPNT,1)
-!
-!     Write mass and number size distributions for all modes.
-!
-      OPEN(NUOUT2,FILE='OUT2')
-      WRITE(NUOUT2,'(A5)') '&INIT'
-      WRITE(NUOUT2,'(1X)')
-      WRITE(NUOUT2,'(A8)') 'SDIMOD=2'
-      WRITE(NUOUT2,'(1X)')
-      IF ( KEXT > 0 ) THEN
-        DO NP=1,NPNT
-          IF ( NP < 10 ) THEN
-            CFNX='I1'
-          ELSE IF ( NP < 100 ) THEN
-            CFNX='I2'
-          ELSE
-            CFNX='I3'
-          ENDIF
-          DO KX=1,KEXT
-          DO IS=1,AEXTF%TP(KX)%ISEC
-            IF ( KX < 10 ) THEN
-              CFKX='I1'
-            ELSE IF ( KX < 100 ) THEN
-              CFKX='I2'
-            ELSE
-              CFKX='I3'
-            ENDIF
-            IF ( IS < 10 ) THEN
-              CFIS='I1'
-            ELSE IF ( IS < 100 ) THEN
-              CFIS='I2'
-            ELSE
-              CFIS='I3'
-            ENDIF
-            WRITE(NUOUT2, &
-               '(A5,'//CFNX//',A5,'//CFKX//',A6,'//CFIS//',A2,E15.9)') &
-               'BEXT(',NP,')%TP(',KX,')%NUM(',IS,')=',PENUMT(NP,1,IS)
-            WRITE(NUOUT2, &
-               '(A5,'//CFNX//',A5,'//CFKX//',A6,'//CFIS//',A2,E15.9)') &
-               'BEXT(',NP,')%TP(',KX,')%MAS(',IS,')=',PEMAST(NP,1,IS)
-            WRITE(NUOUT2,'(1X)')
-          ENDDO
-          ENDDO
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        DO NP=1,NPNT
-          IF ( NP < 10 ) THEN
-            CFNX='I1'
-          ELSE IF ( NP < 100 ) THEN
-            CFNX='I2'
-          ELSE
-            CFNX='I3'
-          ENDIF
-          DO IS=1,ISAINT
-            IF ( IS < 10 ) THEN
-              CFIS='I1'
-            ELSE IF ( IS < 100 ) THEN
-              CFIS='I2'
-            ELSE
-              CFIS='I3'
-            ENDIF
-            WRITE(NUOUT2, &
-               '(A5,'//CFNX//',A6,'//CFIS//',A2,E15.9)') &
-               'BINT(',NP,')%NUM(',IS,')=',PINUMT(NP,1,IS)
-            DO KX=1,KINT
-              IF ( KX < 10 ) THEN
-                CFKX='I1'
-              ELSE IF ( KX < 100 ) THEN
-                CFKX='I2'
-              ELSE
-                CFKX='I3'
-              ENDIF
-              WRITE(NUOUT2, &
-               '(A5,'//CFNX//',A5,'//CFKX//',A6,'//CFIS//',A2,E15.9)') &
-               'BINT(',NP,')%TP(',KX,')%MAS(',IS,')=', &
-                  PIMAST(NP,1,IS)*PIFRCT(NP,1,IS,KX)
-            ENDDO
-            WRITE(NUOUT2,'(1X)')
-          ENDDO
-        ENDDO
-      ENDIF
-      WRITE(NUOUT2,'(A1)') '/'
-      CLOSE(NUOUT2)
-!
-!-----------------------------------------------------------------------
-!     Make aerosol number and mass adjustments.
-!
-      ALLOCATE(RESMT(NPNT,1))
-      ALLOCATE(RESNT(NPNT,1))
-      ALLOCATE(CORMT(NPNT,1))
-      ALLOCATE(CORNT(NPNT,1))
-      IF ( ISAEXT > 0 ) THEN
-        CALL CORNMI(RESMT,RESNT,CORMT,CORNT,PENUMT,PEMAST,PEDDNT, &
-                    PEISMIN,PEISMAX,PEPHISS,PEDPHIS,NPNT,1,ISAEXT)
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        CALL CORNMI(RESMT,RESNT,CORMT,CORNT,PINUMT,PIMAST,PIDDNT, &
-                    PIISMIN,PIISMAX,PIPHISS,PIDPHIS,NPNT,1,ISAINT)
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     Convert input number and mass mixing ratios to PLA
-!     parameters.
-!
-      IF ( ISAEXT > 0 ) THEN
-        CALL NM2PLA(PEN0T,PEPHI0T,PEPSIT,RESNT,RESMT,PENUMT,PEMAST, &
-                    PEDDNT,PEPHISS,PEDPHIS,PEPHIS0T,PEDPHI0T, &
-                    NPNT,1,ISAEXT,KPEXT)
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        CALL NM2PLA(PIN0T,PIPHI0T,PIPSIT,RESNT,RESMT,PINUMT,PIMAST, &
-                    PIDDNT,PIPHISS,PIDPHIS,PIPHIS0T,PIDPHI0T, &
-                    NPNT,1,ISAINT,KPINT)
-      ENDIF
-!
-!     Write PLA parameters for all modes.
-!
-      OPEN(NUOUT3,FILE='OUT3')
-      WRITE(NUOUT3,'(A5)') '&INIT'
-      WRITE(NUOUT3,'(1X)')
-      WRITE(NUOUT3,'(A8)') 'SDIMOD=1'
-      WRITE(NUOUT3,'(1X)')
-      IF ( KEXT > 0 ) THEN
-        DO NP=1,NPNT
-          IF ( NP < 10 ) THEN
-            CFNX='I1'
-          ELSE IF ( NP < 100 ) THEN
-            CFNX='I2'
-          ELSE
-            CFNX='I3'
-          ENDIF
-          DO KX=1,KEXT
-          DO IS=1,AEXTF%TP(KX)%ISEC
-            IF ( KX < 10 ) THEN
-              CFKX='I1'
-            ELSE IF ( KX < 100 ) THEN
-              CFKX='I2'
-            ELSE
-              CFKX='I3'
-            ENDIF
-            IF ( IS < 10 ) THEN
-              CFIS='I1'
-            ELSE IF ( IS < 100 ) THEN
-              CFIS='I2'
-            ELSE
-              CFIS='I3'
-            ENDIF
-            WRITE(NUOUT3, &
-               '(A5,'//CFNX//',A5,'//CFKX//',A6,'//CFIS//',A2,E15.9)') &
-               'BEXT(',NP,')%TP(',KX,')%PN0(',IS,')=',PEN0T(NP,1,IS)
-            WRITE(NUOUT3, &
-               '(A5,'//CFNX//',A5,'//CFKX//',A8,'//CFIS//',A2,E15.9)') &
-               'BEXT(',NP,')%TP(',KX,')%PPHI0(',IS,')=',PEPHI0T(NP,1,IS)
-            WRITE(NUOUT3, &
-               '(A5,'//CFNX//',A5,'//CFKX//',A7,'//CFIS//',A2,E15.9)') &
-               'BEXT(',NP,')%TP(',KX,')%PPSI(',IS,')=',PEPSIT(NP,1,IS)
-            WRITE(NUOUT3,'(1X)')
-          ENDDO
-          ENDDO
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        DO NP=1,NPNT
-          IF ( NP < 10 ) THEN
-            CFNX='I1'
-          ELSE IF ( NP < 100 ) THEN
-            CFNX='I2'
-          ELSE
-            CFNX='I3'
-          ENDIF
-          DO IS=1,ISAINT
-            IF ( IS < 10 ) THEN
-              CFIS='I1'
-            ELSE IF ( IS < 100 ) THEN
-              CFIS='I2'
-            ELSE
-              CFIS='I3'
-            ENDIF
-            WRITE(NUOUT3, &
-                '(A5,'//CFNX//',A6,'//CFIS//',A2,E15.9)') &
-                 'BINT(',NP,')%PN0(',IS,')=',PIN0T(NP,1,IS)
-            WRITE(NUOUT3, &
-                '(A5,'//CFNX//',A8,'//CFIS//',A2,E15.9)') &
-                 'BINT(',NP,')%PPHI0(',IS,')=',PIPHI0T(NP,1,IS)
-            WRITE(NUOUT3, &
-                '(A5,'//CFNX//',A7,'//CFIS//',A2,E15.9)') &
-                 'BINT(',NP,')%PPSI(',IS,')=',PIPSIT(NP,1,IS)
-            DO KX=1,KINT
-              IF ( KX < 10 ) THEN
-                CFKX='I1'
-              ELSE IF ( KX < 100 ) THEN
-                CFKX='I2'
-              ELSE
-                CFKX='I3'
-              ENDIF
-              WRITE(NUOUT3, &
-              '(A5,'//CFNX//',A5,'//CFKX//',A7,'//CFIS//',A2,E15.9)') &
-              'BINT(',NP,')%TP(',KX,')%CONC(',IS,')=',PIFRCT(NP,1,IS,KX)
-            ENDDO
-            WRITE(NUOUT3,'(1X)')
-          ENDDO
-        ENDDO
-      ENDIF
-      WRITE(NUOUT3,'(A1)') '/'
-      CLOSE(NUOUT3)
-!
-!-----------------------------------------------------------------------
-!     Get dry particle density (internally mixed aerosol).
-!
-      IF ( ISAINT > 0 ) CALL SDDENS(PIDDNT,PIFRCT,NPNT,1)
-!
-!     Convert PLA parameters to mass and number.
-!
-      IF ( ISAEXT > 0 ) &
-        CALL PLA2NM(PENUMT,PEMAST,PEN0T,PEPHI0T,PEPSIT,PEPHIS0T, &
-                    PEDPHI0T,PEDDNT,NPNT,1,ISAEXT)
-      IF ( ISAINT > 0 ) &
-        CALL PLA2NM(PINUMT,PIMAST,PIN0T,PIPHI0T,PIPSIT,PIPHIS0T, &
-                    PIDPHI0T,PIDDNT,NPNT,1,ISAINT)
-!
-!     Write mass and number size distributions for all modes.
-!
-      OPEN(NUOUT4,FILE='OUT4')
-      WRITE(NUOUT4,'(A5)') '&INIT'
-      WRITE(NUOUT4,'(1X)')
-      WRITE(NUOUT4,'(A8)') 'SDIMOD=2'
-      WRITE(NUOUT4,'(1X)')
-      IF ( KEXT > 0 ) THEN
-        DO NP=1,NPNT
-          IF ( NP < 10 ) THEN
-            CFNX='I1'
-          ELSE IF ( NP < 100 ) THEN
-            CFNX='I2'
-          ELSE
-            CFNX='I3'
-          ENDIF
-          DO KX=1,KEXT
-          DO IS=1,AEXTF%TP(KX)%ISEC
-            IF ( KX < 10 ) THEN
-              CFKX='I1'
-            ELSE IF ( KX < 100 ) THEN
-              CFKX='I2'
-            ELSE
-              CFKX='I3'
-            ENDIF
-            IF ( IS < 10 ) THEN
-              CFIS='I1'
-            ELSE IF ( IS < 100 ) THEN
-              CFIS='I2'
-            ELSE
-              CFIS='I3'
-            ENDIF
-            WRITE(NUOUT4, &
-               '(A5,'//CFNX//',A5,'//CFKX//',A6,'//CFIS//',A2,E15.9)') &
-               'BEXT(',NP,')%TP(',KX,')%NUM(',IS,')=',PENUMT(NP,1,IS)
-            WRITE(NUOUT4, &
-               '(A5,'//CFNX//',A5,'//CFKX//',A6,'//CFIS//',A2,E15.9)') &
-               'BEXT(',NP,')%TP(',KX,')%MAS(',IS,')=',PEMAST(NP,1,IS)
-            WRITE(NUOUT4,'(1X)')
-          ENDDO
-          ENDDO
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        DO NP=1,NPNT
-          IF ( NP < 10 ) THEN
-            CFNX='I1'
-          ELSE IF ( NP < 100 ) THEN
-            CFNX='I2'
-          ELSE
-            CFNX='I3'
-          ENDIF
-          DO IS=1,ISAINT
-            IF ( IS < 10 ) THEN
-              CFIS='I1'
-            ELSE IF ( IS < 100 ) THEN
-              CFIS='I2'
-            ELSE
-              CFIS='I3'
-            ENDIF
-            WRITE(NUOUT4, &
-               '(A5,'//CFNX//',A6,'//CFIS//',A2,E15.9)') &
-               'BINT(',NP,')%NUM(',IS,')=',PINUMT(NP,1,IS)
-            DO KX=1,KINT
-              IF ( KX < 10 ) THEN
-                CFKX='I1'
-              ELSE IF ( KX < 100 ) THEN
-                CFKX='I2'
-              ELSE
-                CFKX='I3'
-              ENDIF
-              WRITE(NUOUT4, &
-               '(A5,'//CFNX//',A5,'//CFKX//',A6,'//CFIS//',A2,E15.9)') &
-               'BINT(',NP,')%TP(',KX,')%MAS(',IS,')=', &
-                  PIMAST(NP,1,IS)*PIFRCT(NP,1,IS,KX)
-            ENDDO
-            WRITE(NUOUT4,'(1X)')
-          ENDDO
-        ENDDO
-      ENDIF
-      WRITE(NUOUT4,'(A1)') '/'
-      CLOSE(NUOUT4)
-!
-!-----------------------------------------------------------------------
-!     Width of diagnostic sections. The size range covered
-!     by the diagnostic size distribution spans the range from
-!     the smallest to the largest simulated particle size for
-!     internally and externally mixed aerosol.
-!
-      FPHIS= YLARGE
-      FPHIE=-YLARGE
-      IF ( ISAINT > 0 ) THEN
-        FPHIS=LOG(AINTF%RADB/R0)
-        FPHIE=FPHIS+ISAINT*AINTF%DPSTAR
-      ENDIF
-      IF ( ISAEXT > 0 ) THEN
-        DO KX=1,KEXT
-          FPHIT=LOG(AEXTF%TP(KX)%RADB/R0)
-          FPHIS=MIN(FPHIT,FPHIS)
-          FPHIE=MAX(FPHIT+REAL(AEXTF%TP(KX)%ISEC)*AEXTF%TP(KX)%DPSTAR, &
-                                                                 FPHIE)
-        ENDDO
-      ENDIF
-      FDPHI0S=(FPHIE-FPHIS)/REAL(ISDBIN)
-      FDPHI0=FDPHI0S
-!
-!     Get particle sizes corresponding to section boundaries.
-!
-      FPHIS0(1)=FPHIS
-      DO IS=2,ISDBIN
-        FPHIS0(IS)=FPHIS0(1)+REAL(IS-1)*FDPHI0(IS-1)
-      ENDDO
-!
-!     Get diagnostic size distribution for input data.
-!
-      IF ( KEXT > 0 ) THEN
-        PENUMR=0.
-        PEMASR=0.
-        DO IM=1,IMODEE
-        DO IS=1,ISAEXT
-        DO ISD=1,ISDBIN-1
-          FPH1=PEPHISS(IS)
-          FPH2=PEPHISS(IS)+PEDPHIS(IS)
-          FPH=0.5*(FPHIS0(ISD)+FPHIS0(ISD+1))
-          IF ( FPH >= FPH1 .AND. FPH <= FPH2 ) THEN
-            TMPSDN=PEN0(:,IM,IS)*EXP(-PEPSI(:,IM,IS)*(FPH &
-                                                  -PEPHI0(:,IM,IS))**2)
-            PENUMR(:,ISD)=PENUMR(:,ISD)+TMPSDN
-            PEMASR(:,ISD)=PEMASR(:,ISD) &
-                         +YCNST*PEDDN(:,IM,IS)*TMPSDN*(R0*EXP(FPH))**3
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        PINUMR=0.
-        PIMASR=0.
-        DO IM=1,IMODEI
-        DO IS=1,ISAINT
-        DO ISD=1,ISDBIN-1
-          FPH1=PIPHISS(IS)
-          FPH2=PIPHISS(IS)+PIDPHIS(IS)
-          FPH=0.5*(FPHIS0(ISD)+FPHIS0(ISD+1))
-          IF ( FPH >= FPH1 .AND. FPH <= FPH2 ) THEN
-            TMPSDN=PIN0(:,IM,IS)*EXP(-PIPSI(:,IM,IS)*(FPH &
-                                                  -PIPHI0(:,IM,IS))**2)
-            PINUMR(:,ISD)=PINUMR(:,ISD)+TMPSDN
-            PIMASR(:,ISD)=PIMASR(:,ISD) &
-                         +YCNST*PIDDN(:,IM,IS)*TMPSDN*(R0*EXP(FPH))**3
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!     Get diagnostic size distribution for model data.
-!
-      IF ( KEXT > 0 ) THEN
-        PENUMD=0.
-        PEMASD=0.
-        DO IS=1,ISAEXT
-        DO ISD=1,ISDBIN-1
-          FPH1=PEPHISS(IS)
-          FPH2=PEPHISS(IS)+PEDPHIS(IS)
-          FPH=0.5*(FPHIS0(ISD)+FPHIS0(ISD+1))
-          IF ( FPH >= FPH1 .AND. FPH <= FPH2 &
-               .AND. ABS(PEPSIT(1,1,IS)-YNA) > YSMALL ) THEN
-            TMPSDN=PEN0T(:,1,IS)*EXP(-PEPSIT(:,1,IS)*(FPH &
-                                                  -PEPHI0T(:,1,IS))**2)
-            PENUMD(:,ISD)=PENUMD(:,ISD)+TMPSDN
-            PEMASD(:,ISD)=PEMASD(:,ISD) &
-                         +YCNST*PEDDNT(:,1,IS)*TMPSDN*(R0*EXP(FPH))**3
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        PINUMD=0.
-        PIMASD=0.
-        DO IS=1,ISAINT
-        DO ISD=1,ISDBIN-1
-          FPH1=PIPHISS(IS)
-          FPH2=PIPHISS(IS)+PIDPHIS(IS)
-          FPH=0.5*(FPHIS0(ISD)+FPHIS0(ISD+1))
-          IF ( FPH >= FPH1 .AND. FPH <= FPH2 &
-               .AND. ABS(PIPSIT(1,1,IS)-YNA) > YSMALL ) THEN
-            TMPSDN=PIN0T(:,1,IS)*EXP(-PIPSIT(:,1,IS)*(FPH &
-                                                  -PIPHI0T(:,1,IS))**2)
-            PINUMD(:,ISD)=PINUMD(:,ISD)+TMPSDN
-            PIMASD(:,ISD)=PIMASD(:,ISD) &
-                         +YCNST*PIDDNT(:,1,IS)*TMPSDN*(R0*EXP(FPH))**3
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!     Get RMS error.
-!
-      IF ( KEXT > 0 ) THEN
-        RMSEE=0.
-        DO ISD=1,ISDBINM
-          RMSEE=RMSEE+(PENUMR(1,ISD)-PENUMD(1,ISD))**2
-        ENDDO
-        RMSEE=SQRT(RMSEE/REAL(ISDBINM))/1.E+06
-        PRINT*,'RMS ERR. FOR EXT. NUMBER = ',RMSEE
-        RMSEE=0.
-        DO ISD=1,ISDBINM
-          RMSEE=RMSEE+(PEMASR(1,ISD)-PEMASD(1,ISD))**2
-        ENDDO
-        RMSEE=SQRT(RMSEE/REAL(ISDBINM))*1.E+09
-        PRINT*,'RMS ERR. FOR EXT. MASS   = ',RMSEE
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        RMSEI=0.
-        DO ISD=1,ISDBINM
-          RMSEI=RMSEI+(PINUMR(1,ISD)-PINUMD(1,ISD))**2
-        ENDDO
-        RMSEI=SQRT(RMSEI/REAL(ISDBINM))/1.E+06
-        PRINT*,'RMS ERR. FOR INT. NUMBER = ',RMSEI
-        RMSEI=0.
-        DO ISD=1,ISDBINM
-          RMSEI=RMSEI+(PIMASR(1,ISD)-PIMASD(1,ISD))**2
-        ENDDO
-        RMSEI=SQRT(RMSEI/REAL(ISDBINM))*1.E+09
-        PRINT*,'RMS ERR. FOR INT. MASS   = ',RMSEI
-      ENDIF
-!
-      END SUBROUTINE GENINIT
+subroutine geninit
+  !
+  use sdinfo, only : cemodr,cenum,cesig,cimfr,cimodr,cinum,cisig
+  use sdparm, only : aextf,aintf,isaext,isaint,kext,kint,kpext,kpint, &
+                         pedphis,peismax,peismin,pephiss, &
+                         pidphis,piismax,piismin,piphiss, &
+                         r0,sextf,ycnst,ylarge,yna,ypi,ysmall
+  !
+  implicit none
+  !
+  !     * pla parameters
+  !
+  real, allocatable, dimension(:,:,:) :: peddnt !<
+  real, allocatable, dimension(:,:,:) :: piddnt !<
+  real, allocatable, dimension(:,:,:) :: pen0t !<
+  real, allocatable, dimension(:,:,:) :: pephi0t !<
+  real, allocatable, dimension(:,:,:) :: pepsit !<
+  real, allocatable, dimension(:,:,:) :: penumt !<
+  real, allocatable, dimension(:,:,:) :: pemast !<
+  real, allocatable, dimension(:,:,:) :: pin0t !<
+  real, allocatable, dimension(:,:,:) :: piphi0t !<
+  real, allocatable, dimension(:,:,:) :: pipsit !<
+  real, allocatable, dimension(:,:,:) :: pinumt !<
+  real, allocatable, dimension(:,:,:) :: pimast !<
+  real, allocatable, dimension(:,:,:,:) :: pimasst !<
+  real, allocatable, dimension(:,:,:,:) :: pifrct !<
+  real, allocatable, dimension(:,:,:) :: pedphi0 !<
+  real, allocatable, dimension(:,:,:) :: pephis0 !<
+  real, allocatable, dimension(:,:,:) :: pidphi0 !<
+  real, allocatable, dimension(:,:,:) :: piphis0 !<
+  real, allocatable, dimension(:,:,:) :: pedphi0t !<
+  real, allocatable, dimension(:,:,:) :: pephis0t !<
+  real, allocatable, dimension(:,:,:) :: pidphi0t !<
+  real, allocatable, dimension(:,:,:) :: piphis0t !<
+  real, allocatable, dimension(:,:,:) :: pen0 !<
+  real, allocatable, dimension(:,:,:) :: pephi0 !<
+  real, allocatable, dimension(:,:,:) :: pepsi !<
+  real, allocatable, dimension(:,:,:) :: penum !<
+  real, allocatable, dimension(:,:,:) :: pemas !<
+  real, allocatable, dimension(:,:,:) :: peddn !<
+  real, allocatable, dimension(:,:,:) :: pin0 !<
+  real, allocatable, dimension(:,:,:) :: piphi0 !<
+  real, allocatable, dimension(:,:,:) :: pipsi !<
+  real, allocatable, dimension(:,:,:) :: pinum !<
+  real, allocatable, dimension(:,:,:) :: pimas !<
+  real, allocatable, dimension(:,:,:) :: piddn !<
+  real, allocatable, dimension(:,:,:,:) :: pifrc !<
+  real, allocatable, dimension(:,:) :: cornt !<
+  real, allocatable, dimension(:,:) :: cormt !<
+  real, allocatable, dimension(:,:) :: resnt !<
+  real, allocatable, dimension(:,:) :: resmt !<
+  real, allocatable, dimension(:,:) :: penumr !<
+  real, allocatable, dimension(:,:) :: pemasr !<
+  real, allocatable, dimension(:,:) :: pinumr !<
+  real, allocatable, dimension(:,:) :: pimasr !<
+  real, allocatable, dimension(:,:) :: penumd !<
+  real, allocatable, dimension(:,:) :: pemasd !<
+  real, allocatable, dimension(:,:) :: pinumd !<
+  real, allocatable, dimension(:,:) :: pimasd !<
+  real, allocatable, dimension(:) :: tmpsdn !<
+  character(len=2) :: cfnx !<
+  character(len=2) :: cfkx !<
+  character(len=2) :: cfis !<
+  !
+  integer, parameter :: isdbin=300 !<
+  integer, parameter :: isdbinm=isdbin-1 ! number of diagnostic bins
+  real, dimension(isdbin) :: fphis0 !<
+  real, dimension(isdbin) :: fdphi0 !<
+  integer :: nuout1 !<
+  integer :: nuout2 !<
+  integer :: nuout3 !<
+  integer :: nuout4 !<
+  integer :: npnt !<
+  integer :: kextt !<
+  integer :: kintt !<
+  integer :: imodee !<
+  integer :: imodei !<
+  integer :: im !<
+  integer :: is !<
+  integer :: isd !<
+  integer :: kx !<
+  integer :: np !<
+  integer :: nx !<
+  real :: rmsee !<
+  real :: rmsei !<
+  real :: fph !<
+  real :: fph1 !<
+  real :: fph2 !<
+  real :: fphie !<
+  real :: fphit !<
+  real :: fphis !<
+  real :: fdphi0s !<
+  !
+  !     * input/output file unit numbers.
+  !
+  data nuout1 /10/
+  data nuout2 /11/
+  data nuout3 /12/
+  data nuout4 /13/
+  !
+  !-----------------------------------------------------------------------
+  !     * size distribution data.
+  !
+  call sdinp(npnt,kextt,kintt,imodee,imodei)
+  !
+  !    check input information.
+  !
+  if (kintt /= kint .or. kextt /= kext) then
+    call xit('MAIN',-1)
+  end if
+  !
+  !     * allocate memory.
+  !
+  if (isaext > 0) then
+    allocate(pephis0(npnt,imodee,isaext))
+    allocate(pedphi0(npnt,imodee,isaext))
+    allocate(peddn  (npnt,imodee,isaext))
+    allocate(pen0   (npnt,imodee,isaext))
+    allocate(pephi0 (npnt,imodee,isaext))
+    allocate(pepsi  (npnt,imodee,isaext))
+    allocate(penum  (npnt,imodee,isaext))
+    allocate(pemas  (npnt,imodee,isaext))
+    allocate(pephis0t(npnt,1,isaext))
+    allocate(pedphi0t(npnt,1,isaext))
+    allocate(pen0t  (npnt,1,isaext))
+    allocate(pephi0t(npnt,1,isaext))
+    allocate(pepsit (npnt,1,isaext))
+    allocate(penumt (npnt,1,isaext))
+    allocate(pemast (npnt,1,isaext))
+    allocate(peddnt (npnt,1,isaext))
+    allocate(penumr (npnt,isdbinm))
+    allocate(pemasr (npnt,isdbinm))
+    allocate(penumd (npnt,isdbinm))
+    allocate(pemasd (npnt,isdbinm))
+  end if
+  if (isaint > 0) then
+    allocate(piphis0(npnt,imodei,isaint))
+    allocate(pidphi0(npnt,imodei,isaint))
+    allocate(piddn  (npnt,imodei,isaint))
+    allocate(pin0   (npnt,imodei,isaint))
+    allocate(piphi0 (npnt,imodei,isaint))
+    allocate(pipsi  (npnt,imodei,isaint))
+    allocate(pinum  (npnt,imodei,isaint))
+    allocate(pimas  (npnt,imodei,isaint))
+    allocate(pifrc  (npnt,imodei,isaint,kint))
+    allocate(piphis0t(npnt,1,isaint))
+    allocate(pidphi0t(npnt,1,isaint))
+    allocate(pin0t  (npnt,1,isaint))
+    allocate(piphi0t(npnt,1,isaint))
+    allocate(pipsit (npnt,1,isaint))
+    allocate(pinumt (npnt,1,isaint))
+    allocate(pimast (npnt,1,isaint))
+    allocate(pimasst(npnt,1,isaint,kint))
+    allocate(pifrct (npnt,1,isaint,kint))
+    allocate(piddnt (npnt,1,isaint))
+    allocate(pinumr (npnt,isdbinm))
+    allocate(pimasr (npnt,isdbinm))
+    allocate(pinumd (npnt,isdbinm))
+    allocate(pimasd (npnt,isdbinm))
+  end if
+  allocate(tmpsdn(npnt))
+  !
+  !-----------------------------------------------------------------------
+  !     aerosol size information.
+  !
+  do is=1,isaext
+    pedphi0(:,:,is)=pedphis(is)
+    pephis0(:,:,is)=pephiss(is)
+    pedphi0t(:,:,is)=pedphis(is)
+    pephis0t(:,:,is)=pephiss(is)
+  end do
+  do is=1,isaint
+    pidphi0(:,:,is)=pidphis(is)
+    piphis0(:,:,is)=piphiss(is)
+    pidphi0t(:,:,is)=pidphis(is)
+    piphis0t(:,:,is)=piphiss(is)
+  end do
+  !
+  !     dry particle densities for externally mixed aerosol types.
+  !
+  do is=1,isaext
+    kx=sextf%isaer(is)%ityp
+    peddn  (:,:,is)=aextf%tp(kx)%dens
+  end do
+  !
+  !     initialize dry particle densities for internally mixed
+  !     aerosol types. the densities are later calculated as a
+  !     function of aerosol mass.
+  !
+  do is=1,isaint
+    piddn  (:,:,is)=yna
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     pla size distribution parameters.
+  !
+  if (kext > 0) then
+    do is=1,isaext
+      kx=sextf%isaer(is)%ityp
+      pen0(:,:,is)=cenum(:,:,kx)*1.e+06 &
+                      /(sqrt(2.*ypi)*log(cesig(:,:,kx)))
+      pephi0(:,:,is)=log((cemodr(:,:,kx)*1.e-06)/r0)
+      pepsi(:,:,is)=1./(2.*log(cesig(:,:,kx))**2)
+    end do
+  end if
+  if (kint > 0) then
+    do kx=1,kint
+      do is=1,isaint
+        pin0(:,:,is)=cinum(:,:)*1.e+06 &
+                      /(sqrt(2.*ypi)*log(cisig(:,:)))
+        piphi0(:,:,is)=log((cimodr(:,:)*1.e-06)/r0)
+        pipsi(:,:,is)=1./(2.*log(cisig(:,:))**2)
+        pifrc(:,:,is,kx)=cimfr(:,:,kx)
+      end do
+    end do
+  end if
+  !
+  !     write pla parameters for each mode.
+  !
+  open(nuout1,file='OUT1')
+  write(nuout1,'(A5)') ' &INIT'
+      write(nuout1,'(1X)')
+  write(nuout1,'(A8)') 'SDIMOD=1'
+  write(nuout1,'(1X)')
+  if (kext > 0) then
+    nx=0
+    do np=1,npnt
+      do im=1,imodee
+        nx=nx+1
+        if (nx < 10) then
+          cfnx='I1'
+        else if (nx < 100) then
+          cfnx='I2'
+        else
+          cfnx='I3'
+        end if
+        do kx=1,kext
+          do is=1,aextf%tp(kx)%isec
+            if (kx < 10) then
+              cfkx='I1'
+            else if (kx < 100) then
+              cfkx='I2'
+            else
+              cfkx='I3'
+            end if
+            if (is < 10) then
+              cfis='I1'
+            else if (is < 100) then
+              cfis='I2'
+            else
+              cfis='I3'
+            end if
+            write(nuout1, &
+               '(A5,'//cfnx//',A5,'//cfkx//',A6,'//cfis//',A2,E15.9)') &
+               'BEXT(',nx,')%TP(',kx,')%PN0(',is,')=',pen0(np,im,is)
+            write(nuout1, &
+               '(A5,'//cfnx//',A5,'//cfkx//',A8,'//cfis//',A2,E15.9)') &
+               'BEXT(',nx,')%TP(',kx,')%PPHI0(',is,')=',pephi0(np,im,is)
+            write(nuout1, &
+               '(A5,'//cfnx//',A5,'//cfkx//',A7,'//cfis//',A2,E15.9)') &
+               'BEXT(',nx,')%TP(',kx,')%PPSI(',is,')=',pepsi(np,im,is)
+            write(nuout1,'(1X)')
+          end do
+        end do
+      end do
+    end do
+  end if
+  if (kint > 0) then
+    nx=0
+    do np=1,npnt
+      do im=1,imodei
+        nx=nx+1
+        if (nx < 10) then
+          cfnx='I1'
+        else if (nx < 100) then
+          cfnx='I2'
+        else
+          cfnx='I3'
+        end if
+        do is=1,isaint
+          if (is < 10) then
+            cfis='I1'
+          else if (is < 100) then
+            cfis='I2'
+          else
+            cfis='I3'
+          end if
+          write(nuout1, &
+                '(A5,'//cfnx//',A6,'//cfis//',A2,E15.9)') &
+                 'BINT(',nx,')%PN0(',is,')=',pin0(np,im,is)
+          write(nuout1, &
+                '(A5,'//cfnx//',A8,'//cfis//',A2,E15.9)') &
+                 'BINT(',nx,')%PPHI0(',is,')=',piphi0(np,im,is)
+          write(nuout1, &
+                '(A5,'//cfnx//',A7,'//cfis//',A2,E15.9)') &
+                 'BINT(',nx,')%PPSI(',is,')=',pipsi(np,im,is)
+          do kx=1,kint
+            if (kx < 10) then
+              cfkx='I1'
+            else if (kx < 100) then
+              cfkx='I2'
+            else
+              cfkx='I3'
+            end if
+            write(nuout1, &
+              '(A5,'//cfnx//',A5,'//cfkx//',A7,'//cfis//',A2,E15.9)') &
+              'BINT(',nx,')%TP(',kx,')%CONC(',is,')=',pifrc(np,im,is,kx)
+          end do
+          write(nuout1,'(1X)')
+        end do
+      end do
+    end do
+  end if
+  write(nuout1,'(A1)') '/'
+  close(nuout1)
+  !
+  !-----------------------------------------------------------------------
+  !     get dry particle density (internally mixed aerosol).
+  !
+  if (isaint > 0) call sddens(piddn,pifrc,npnt,imodei)
+  !
+  !     convert pla parameters to mass and number.
+  !
+  if (isaext > 0) &
+      call pla2nm(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
+      peddn,npnt,imodee,isaext)
+  if (isaint > 0) &
+      call pla2nm(pinum,pimas,pin0,piphi0,pipsi,piphis0,pidphi0, &
+      piddn,npnt,imodei,isaint)
+  !
+  !     add size distributions from each mode.
+  !
+  if (kext > 0) then
+    penumt=0.
+    pemast=0.
+    do im=1,imodee
+      penumt(:,1,:)=penumt(:,1,:)+penum(:,im,:)
+      pemast(:,1,:)=pemast(:,1,:)+pemas(:,im,:)
+    end do
+    print*,'TOTAL EXT. NUMBER = ',sum(penumt(1,1,:))/1.e+06
+    print*,'TOTAL EXT. MASS   = ',sum(pemast(1,1,:))*1.e+09
+  end if
+  do is=1,isaext
+    kx=sextf%isaer(is)%ityp
+    peddnt(:,1,is)=aextf%tp(kx)%dens
+  end do
+  if (kint > 0) then
+    pinumt=0.
+    pimast=0.
+    pimasst=0.
+    do im=1,imodei
+      pinumt(:,1,:)=pinumt(:,1,:)+pinum(:,im,:)
+      pimast(:,1,:)=pimast(:,1,:)+pimas(:,im,:)
+      do kx=1,kint
+        pimasst(:,1,:,kx)=pimasst(:,1,:,kx) &
+                           +pifrc(:,im,:,kx)*pimas(:,im,:)
+      end do
+    end do
+    print*,'TOTAL INT. NUMBER = ',sum(pinumt(1,1,:))/1.e+06
+    print*,'TOTAL INT. MASS   = ',sum(pimast(1,1,:))*1.e+09
+    do kx=1,kint
+      where (pimast(:,1,:) > ysmall)
+        pifrct(:,1,:,kx)=pimasst(:,1,:,kx)/pimast(:,1,:)
+      else where
+        pifrct(:,1,:,kx)=0.
+      end where
+    end do
+  end if
+  print*,' '
+  if (isaint > 0) call sddens(piddnt,pifrct,npnt,1)
+  !
+  !     write mass and number size distributions for all modes.
+  !
+  open(nuout2,file='OUT2')
+  write(nuout2,'(A5)') ' &INIT'
+      write(nuout2,'(1X)')
+  write(nuout2,'(A8)') 'SDIMOD=2'
+  write(nuout2,'(1X)')
+  if (kext > 0) then
+    do np=1,npnt
+      if (np < 10) then
+        cfnx='I1'
+      else if (np < 100) then
+        cfnx='I2'
+      else
+        cfnx='I3'
+      end if
+      do kx=1,kext
+        do is=1,aextf%tp(kx)%isec
+          if (kx < 10) then
+            cfkx='I1'
+          else if (kx < 100) then
+            cfkx='I2'
+          else
+            cfkx='I3'
+          end if
+          if (is < 10) then
+            cfis='I1'
+          else if (is < 100) then
+            cfis='I2'
+          else
+            cfis='I3'
+          end if
+          write(nuout2, &
+               '(A5,'//cfnx//',A5,'//cfkx//',A6,'//cfis//',A2,E15.9)') &
+               'BEXT(',np,')%TP(',kx,')%NUM(',is,')=',penumt(np,1,is)
+          write(nuout2, &
+               '(A5,'//cfnx//',A5,'//cfkx//',A6,'//cfis//',A2,E15.9)') &
+               'BEXT(',np,')%TP(',kx,')%MAS(',is,')=',pemast(np,1,is)
+          write(nuout2,'(1X)')
+        end do
+      end do
+    end do
+  end if
+  if (kint > 0) then
+    do np=1,npnt
+      if (np < 10) then
+        cfnx='I1'
+      else if (np < 100) then
+        cfnx='I2'
+      else
+        cfnx='I3'
+      end if
+      do is=1,isaint
+        if (is < 10) then
+          cfis='I1'
+        else if (is < 100) then
+          cfis='I2'
+        else
+          cfis='I3'
+        end if
+        write(nuout2, &
+               '(A5,'//cfnx//',A6,'//cfis//',A2,E15.9)') &
+               'BINT(',np,')%NUM(',is,')=',pinumt(np,1,is)
+        do kx=1,kint
+          if (kx < 10) then
+            cfkx='I1'
+          else if (kx < 100) then
+            cfkx='I2'
+          else
+            cfkx='I3'
+          end if
+          write(nuout2, &
+               '(A5,'//cfnx//',A5,'//cfkx//',A6,'//cfis//',A2,E15.9)') &
+               'BINT(',np,')%TP(',kx,')%MAS(',is,')=', &
+                  pimast(np,1,is)*pifrct(np,1,is,kx)
+        end do
+        write(nuout2,'(1X)')
+      end do
+    end do
+  end if
+  write(nuout2,'(A1)') '/'
+  close(nuout2)
+  !
+  !-----------------------------------------------------------------------
+  !     make aerosol number and mass adjustments.
+  !
+  allocate(resmt(npnt,1))
+  allocate(resnt(npnt,1))
+  allocate(cormt(npnt,1))
+  allocate(cornt(npnt,1))
+  if (isaext > 0) then
+    call cornmi(resmt,resnt,cormt,cornt,penumt,pemast,peddnt, &
+                    peismin,peismax,pephiss,pedphis,npnt,1,isaext)
+  end if
+  if (isaint > 0) then
+    call cornmi(resmt,resnt,cormt,cornt,pinumt,pimast,piddnt, &
+                    piismin,piismax,piphiss,pidphis,npnt,1,isaint)
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     convert input number and mass mixing ratios to pla
+  !     parameters.
+  !
+  if (isaext > 0) then
+    call nm2pla(pen0t,pephi0t,pepsit,resnt,resmt,penumt,pemast, &
+                    peddnt,pephiss,pedphis,pephis0t,pedphi0t, &
+                    npnt,1,isaext,kpext)
+  end if
+  if (isaint > 0) then
+    call nm2pla(pin0t,piphi0t,pipsit,resnt,resmt,pinumt,pimast, &
+                    piddnt,piphiss,pidphis,piphis0t,pidphi0t, &
+                    npnt,1,isaint,kpint)
+  end if
+  !
+  !     write pla parameters for all modes.
+  !
+  open(nuout3,file='OUT3')
+  write(nuout3,'(A5)') ' &INIT'
+      write(nuout3,'(1X)')
+  write(nuout3,'(A8)') 'SDIMOD=1'
+  write(nuout3,'(1X)')
+  if (kext > 0) then
+    do np=1,npnt
+      if (np < 10) then
+        cfnx='I1'
+      else if (np < 100) then
+        cfnx='I2'
+      else
+        cfnx='I3'
+      end if
+      do kx=1,kext
+        do is=1,aextf%tp(kx)%isec
+          if (kx < 10) then
+            cfkx='I1'
+          else if (kx < 100) then
+            cfkx='I2'
+          else
+            cfkx='I3'
+          end if
+          if (is < 10) then
+            cfis='I1'
+          else if (is < 100) then
+            cfis='I2'
+          else
+            cfis='I3'
+          end if
+          write(nuout3, &
+               '(A5,'//cfnx//',A5,'//cfkx//',A6,'//cfis//',A2,E15.9)') &
+               'BEXT(',np,')%TP(',kx,')%PN0(',is,')=',pen0t(np,1,is)
+          write(nuout3, &
+               '(A5,'//cfnx//',A5,'//cfkx//',A8,'//cfis//',A2,E15.9)') &
+               'BEXT(',np,')%TP(',kx,')%PPHI0(',is,')=',pephi0t(np,1,is)
+          write(nuout3, &
+               '(A5,'//cfnx//',A5,'//cfkx//',A7,'//cfis//',A2,E15.9)') &
+               'BEXT(',np,')%TP(',kx,')%PPSI(',is,')=',pepsit(np,1,is)
+          write(nuout3,'(1X)')
+        end do
+      end do
+    end do
+  end if
+  if (kint > 0) then
+    do np=1,npnt
+      if (np < 10) then
+        cfnx='I1'
+      else if (np < 100) then
+        cfnx='I2'
+      else
+        cfnx='I3'
+      end if
+      do is=1,isaint
+        if (is < 10) then
+          cfis='I1'
+        else if (is < 100) then
+          cfis='I2'
+        else
+          cfis='I3'
+        end if
+        write(nuout3, &
+                '(A5,'//cfnx//',A6,'//cfis//',A2,E15.9)') &
+                 'BINT(',np,')%PN0(',is,')=',pin0t(np,1,is)
+        write(nuout3, &
+                '(A5,'//cfnx//',A8,'//cfis//',A2,E15.9)') &
+                 'BINT(',np,')%PPHI0(',is,')=',piphi0t(np,1,is)
+        write(nuout3, &
+                '(A5,'//cfnx//',A7,'//cfis//',A2,E15.9)') &
+                 'BINT(',np,')%PPSI(',is,')=',pipsit(np,1,is)
+        do kx=1,kint
+          if (kx < 10) then
+            cfkx='I1'
+          else if (kx < 100) then
+            cfkx='I2'
+          else
+            cfkx='I3'
+          end if
+          write(nuout3, &
+              '(A5,'//cfnx//',A5,'//cfkx//',A7,'//cfis//',A2,E15.9)') &
+              'BINT(',np,')%TP(',kx,')%CONC(',is,')=',pifrct(np,1,is,kx)
+        end do
+        write(nuout3,'(1X)')
+      end do
+    end do
+  end if
+  write(nuout3,'(A1)') '/'
+  close(nuout3)
+  !
+  !-----------------------------------------------------------------------
+  !     get dry particle density (internally mixed aerosol).
+  !
+  if (isaint > 0) call sddens(piddnt,pifrct,npnt,1)
+  !
+  !     convert pla parameters to mass and number.
+  !
+  if (isaext > 0) &
+      call pla2nm(penumt,pemast,pen0t,pephi0t,pepsit,pephis0t, &
+      pedphi0t,peddnt,npnt,1,isaext)
+  if (isaint > 0) &
+      call pla2nm(pinumt,pimast,pin0t,piphi0t,pipsit,piphis0t, &
+      pidphi0t,piddnt,npnt,1,isaint)
+  !
+  !     write mass and number size distributions for all modes.
+  !
+  open(nuout4,file='OUT4')
+  write(nuout4,'(A5)') ' &INIT'
+      write(nuout4,'(1X)')
+  write(nuout4,'(A8)') 'SDIMOD=2'
+  write(nuout4,'(1X)')
+  if (kext > 0) then
+    do np=1,npnt
+      if (np < 10) then
+        cfnx='I1'
+      else if (np < 100) then
+        cfnx='I2'
+      else
+        cfnx='I3'
+      end if
+      do kx=1,kext
+        do is=1,aextf%tp(kx)%isec
+          if (kx < 10) then
+            cfkx='I1'
+          else if (kx < 100) then
+            cfkx='I2'
+          else
+            cfkx='I3'
+          end if
+          if (is < 10) then
+            cfis='I1'
+          else if (is < 100) then
+            cfis='I2'
+          else
+            cfis='I3'
+          end if
+          write(nuout4, &
+               '(A5,'//cfnx//',A5,'//cfkx//',A6,'//cfis//',A2,E15.9)') &
+               'BEXT(',np,')%TP(',kx,')%NUM(',is,')=',penumt(np,1,is)
+          write(nuout4, &
+               '(A5,'//cfnx//',A5,'//cfkx//',A6,'//cfis//',A2,E15.9)') &
+               'BEXT(',np,')%TP(',kx,')%MAS(',is,')=',pemast(np,1,is)
+          write(nuout4,'(1X)')
+        end do
+      end do
+    end do
+  end if
+  if (kint > 0) then
+    do np=1,npnt
+      if (np < 10) then
+        cfnx='I1'
+      else if (np < 100) then
+        cfnx='I2'
+      else
+        cfnx='I3'
+      end if
+      do is=1,isaint
+        if (is < 10) then
+          cfis='I1'
+        else if (is < 100) then
+          cfis='I2'
+        else
+          cfis='I3'
+        end if
+        write(nuout4, &
+               '(A5,'//cfnx//',A6,'//cfis//',A2,E15.9)') &
+               'BINT(',np,')%NUM(',is,')=',pinumt(np,1,is)
+        do kx=1,kint
+          if (kx < 10) then
+            cfkx='I1'
+          else if (kx < 100) then
+            cfkx='I2'
+          else
+            cfkx='I3'
+          end if
+          write(nuout4, &
+               '(A5,'//cfnx//',A5,'//cfkx//',A6,'//cfis//',A2,E15.9)') &
+               'BINT(',np,')%TP(',kx,')%MAS(',is,')=', &
+                  pimast(np,1,is)*pifrct(np,1,is,kx)
+        end do
+        write(nuout4,'(1X)')
+      end do
+    end do
+  end if
+  write(nuout4,'(A1)') '/'
+  close(nuout4)
+  !
+  !-----------------------------------------------------------------------
+  !     width of diagnostic sections. the size range covered
+  !     by the diagnostic size distribution spans the range from
+  !     the smallest to the largest simulated particle size for
+  !     internally and externally mixed aerosol.
+  !
+  fphis= ylarge
+  fphie=-ylarge
+  if (isaint > 0) then
+    fphis=log(aintf%radb/r0)
+    fphie=fphis+isaint*aintf%dpstar
+  end if
+  if (isaext > 0) then
+    do kx=1,kext
+      fphit=log(aextf%tp(kx)%radb/r0)
+      fphis=min(fphit,fphis)
+      fphie=max(fphit+real(aextf%tp(kx)%isec)*aextf%tp(kx)%dpstar, &
+                                                                 fphie)
+    end do
+  end if
+  fdphi0s=(fphie-fphis)/real(isdbin)
+  fdphi0=fdphi0s
+  !
+  !     get particle sizes corresponding to section boundaries.
+  !
+  fphis0(1)=fphis
+  do is=2,isdbin
+    fphis0(is)=fphis0(1)+real(is-1)*fdphi0(is-1)
+  end do
+  !
+  !     get diagnostic size distribution for input data.
+  !
+  if (kext > 0) then
+    penumr=0.
+    pemasr=0.
+    do im=1,imodee
+      do is=1,isaext
+        do isd=1,isdbin-1
+          fph1=pephiss(is)
+          fph2=pephiss(is)+pedphis(is)
+          fph=0.5*(fphis0(isd)+fphis0(isd+1))
+          if (fph >= fph1 .and. fph <= fph2) then
+            tmpsdn=pen0(:,im,is)*exp(-pepsi(:,im,is)*(fph &
+                                                  -pephi0(:,im,is))**2)
+            penumr(:,isd)=penumr(:,isd)+tmpsdn
+            pemasr(:,isd)=pemasr(:,isd) &
+                         +ycnst*peddn(:,im,is)*tmpsdn*(r0*exp(fph))**3
+          end if
+        end do
+      end do
+    end do
+  end if
+  if (kint > 0) then
+    pinumr=0.
+    pimasr=0.
+    do im=1,imodei
+      do is=1,isaint
+        do isd=1,isdbin-1
+          fph1=piphiss(is)
+          fph2=piphiss(is)+pidphis(is)
+          fph=0.5*(fphis0(isd)+fphis0(isd+1))
+          if (fph >= fph1 .and. fph <= fph2) then
+            tmpsdn=pin0(:,im,is)*exp(-pipsi(:,im,is)*(fph &
+                                                  -piphi0(:,im,is))**2)
+            pinumr(:,isd)=pinumr(:,isd)+tmpsdn
+            pimasr(:,isd)=pimasr(:,isd) &
+                         +ycnst*piddn(:,im,is)*tmpsdn*(r0*exp(fph))**3
+          end if
+        end do
+      end do
+    end do
+  end if
+  !
+  !     get diagnostic size distribution for model data.
+  !
+  if (kext > 0) then
+    penumd=0.
+    pemasd=0.
+    do is=1,isaext
+      do isd=1,isdbin-1
+        fph1=pephiss(is)
+        fph2=pephiss(is)+pedphis(is)
+        fph=0.5*(fphis0(isd)+fphis0(isd+1))
+        if (fph >= fph1 .and. fph <= fph2 &
+            .and. abs(pepsit(1,1,is)-yna) > ysmall) then
+          tmpsdn=pen0t(:,1,is)*exp(-pepsit(:,1,is)*(fph &
+                                                  -pephi0t(:,1,is))**2)
+          penumd(:,isd)=penumd(:,isd)+tmpsdn
+          pemasd(:,isd)=pemasd(:,isd) &
+                         +ycnst*peddnt(:,1,is)*tmpsdn*(r0*exp(fph))**3
+        end if
+      end do
+    end do
+  end if
+  if (kint > 0) then
+    pinumd=0.
+    pimasd=0.
+    do is=1,isaint
+      do isd=1,isdbin-1
+        fph1=piphiss(is)
+        fph2=piphiss(is)+pidphis(is)
+        fph=0.5*(fphis0(isd)+fphis0(isd+1))
+        if (fph >= fph1 .and. fph <= fph2 &
+            .and. abs(pipsit(1,1,is)-yna) > ysmall) then
+          tmpsdn=pin0t(:,1,is)*exp(-pipsit(:,1,is)*(fph &
+                                                  -piphi0t(:,1,is))**2)
+          pinumd(:,isd)=pinumd(:,isd)+tmpsdn
+          pimasd(:,isd)=pimasd(:,isd) &
+                         +ycnst*piddnt(:,1,is)*tmpsdn*(r0*exp(fph))**3
+        end if
+      end do
+    end do
+  end if
+  !
+  !     get rms error.
+  !
+  if (kext > 0) then
+    rmsee=0.
+    do isd=1,isdbinm
+      rmsee=rmsee+(penumr(1,isd)-penumd(1,isd))**2
+    end do
+    rmsee=sqrt(rmsee/real(isdbinm))/1.e+06
+    print*,'RMS ERR. FOR EXT. NUMBER = ',rmsee
+    rmsee=0.
+    do isd=1,isdbinm
+      rmsee=rmsee+(pemasr(1,isd)-pemasd(1,isd))**2
+    end do
+    rmsee=sqrt(rmsee/real(isdbinm))*1.e+09
+    print*,'RMS ERR. FOR EXT. MASS   = ',rmsee
+  end if
+  if (kint > 0) then
+    rmsei=0.
+    do isd=1,isdbinm
+      rmsei=rmsei+(pinumr(1,isd)-pinumd(1,isd))**2
+    end do
+    rmsei=sqrt(rmsei/real(isdbinm))/1.e+06
+    print*,'RMS ERR. FOR INT. NUMBER = ',rmsei
+    rmsei=0.
+    do isd=1,isdbinm
+      rmsei=rmsei+(pimasr(1,isd)-pimasd(1,isd))**2
+    end do
+    rmsei=sqrt(rmsei/real(isdbinm))*1.e+09
+    print*,'RMS ERR. FOR INT. MASS   = ',rmsei
+  end if
+  !
+end subroutine geninit

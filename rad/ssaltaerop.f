@@ -1,167 +1,190 @@
-      SUBROUTINE SSALTAEROP(EXTA, EXOMA, EXOMGA, FA, ABSA, EXTA055,
-     1                      EXTA086, SSA055, RHIN, ALOAD, RE, VE,
-     2                      IL1, IL2, ILG, LAY)
-C
-C     * FEB 07/2015 - K.VONSALZEN. Revised version for GCM18:
-C     *                            - Expanded sizes for RHNODE,RENODE,
-C     *                              VENODE,FR2NODE.
-C     *                            - Changes to max/min bounds for
-C     *                              VE and RH.
-C     * 2012.4 - J.LI.   PLA VERSION BASED ON KNUT'S GROWTH METHOD,
-C                        NO CRYSTALAZATION POINT.
-C     * 2006.9 - LI & MA CONTINUOUS SIZE SCHEME
-C----------------------------------------------------------------------C
-C     CALCULATION OF OPTICAL PROPERTIES FOR SEA SALT AEROSOL           C
-C     BASED ON WET SSALT CONCENTRATION, WITH LOG NORM DISTRIBUTION     C
-C                                                                      C
-C     EXTA:    EXTINCTION COEFFICIENT * ALOAD                          C
-C     EXOMA:   EXTA TIMES SINGLE SCATTERING ALBEDO                     C
-C     EXOMGA:  EXOMA TIMES ASYMMETRY FACTOR                            C
-C     FA:      SQUARE OF ASYMMETRY FACTOR                              C
-C     ABSA:    ABSORPTION COEFFICIENT * ALBEDO                         C
-C                                                                      C
-C     EXTA055: EXTINCTION COEFFICIENT AT 0.55 UM * ALOAD               C
-C     EXTA086: EXTINCTION COEFFICIENT AT 0.865 UM * ALOAD              C
-C     SSA055:  SINGLE SCATTERING ALBEDO AT 0.55 UM                     C
-C     GA055:   ASYMMETRY FACTOR AT 0.55 UM                             C
-C                                                                      C
-C     RHIN:    INPUT RELATIVE HUMIDITY                                 C
-C     ALOAD:   SEA SALT AEROSOL MASS RATIO FOR EACH LAYER (KG/KG)      C
-C     RE:      EFFECTIVE RADIUS                                        C
-C     RH:      RELATIVE HUMIDITY                                       C
-C                                                                      C
-C     SEXT:    FIRST 4 ARE RESULTS FOR 4 SOLAR BANDS, THE FIFTH IS     C
-C              FOR 0.55 UM, THE LAST IS FOR 0.865 UM                   C
-C     SOMG/SG: FOR 4 ARE FOR 4 SOLAR BANDS, THE LAST FOR 0.55 UM       C
-C     SABS:    FIRST 9 ARE RESULTS FOR 9 LW BANDS                      C
-C----------------------------------------------------------------------C
-C
-      USE RDMOD
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL, DIMENSION(ILG,LAY,NBS):: EXTA, EXOMA, EXOMGA, FA
-      REAL, DIMENSION(ILG,LAY,NBL):: ABSA
-      REAL, DIMENSION(NBS):: SEXTA, SOMGA, SGA
-      REAL                   SEXT(6), SOMG(5), SG(5), SABS(9)
-      REAL, DIMENSION(NBL):: SABSA
-      REAL, DIMENSION(ILG,LAY):: EXTA055, EXTA086, SSA055, GA055,
-     &                           RH, RE, VE, FR1, FR2, ALOAD,
-     &                           RHIN, SLOAD
-      REAL  RHNODE(NHS), RENODE(NRS), VENODE(NVS)
-      REAL, DIMENSION(2):: TH, TR, TV
-C
-      DATA RHNODE  /0.1, 0.5, 0.75, 0.85, 0.9, 0.93, 0.95, 0.96, 0.97,
-     &              0.98, 0.99/
-      DATA RENODE  /0.7, 1.7, 2.7, 3.7, 4.7, 5.7/
-      DATA VENODE  /0.4, 0.6, 0.8/
-C
-C----------------------------------------------------------------------C
-C     FACTOR 10000, BECAUSE THE UNIT OF SPECIFIC EXTINCTION FOR AEROSOLC
-C     IS M^2/GRAM, WHILE FOR GAS IS CM^2/GRAM, IN RADDRIV THE SAME DP  C
-C     (AIR DENSITY * LAYER THICKNESS) IS USED FOR BOTH GAS AND AEROSOL.C
-C     ALOAD IS DRY LOADING IN UNIT G (AEROSOL) / G(AIR).               C
-C----------------------------------------------------------------------C
-C
-      DO 200 K = 1, LAY
-      DO 200 I = IL1, IL2
-        IF (ALOAD(I,K) .GT. 1.E-12)                                 THEN
-C
-        SLOAD(I,K)      =  10000. * ALOAD(I,K)
-        RH(I,K)         =  MAX(MIN (RHIN(I,K), 0.95), 0.1)
-        RE(I,K)         =  MAX(MIN (RE(I,K), 5.7), 0.7)
-        VE(I,K)         =  MAX(MIN (VE(I,K), 0.8), 0.4)
-C
-        IH              =  MVIDX(RHNODE, NHS, RH(I,K))
-        IR              =  MVIDX(RENODE, NRS, RE(I,K))
-        IV              =  MVIDX(VENODE, NVS, VE(I,K))
-C
-        TH(2)           = (RH(I,K) - RHNODE(IH)) /
-     1                                       (RHNODE(IH+1) - RHNODE(IH))
-        TH(1)           =  1.0 - TH(2)
-        TR(2)           = (RE(I,K) - RENODE(IR)) /
-     1                                       (RENODE(IR+1) - RENODE(IR))
-        TR(1)           =  1.0 - TR(2)
-        TV(2)           = (VE(I,K) - VENODE(IV)) /
-     1                                       (VENODE(IV+1) - VENODE(IV))
-        TV(1)           =  1.0 - TV(2)
-C
-        DO J = 1, NBS
-          SEXTA(J)      =  0.0
-          SOMGA(J)      =  0.0
-          SGA(J)        =  0.0
-        ENDDO
-        SEXTA055        =  0.0
-        SEXTA086        =  0.0
-        SOMGA055        =  0.0
-        SGA055          =  0.0
-C
-        DO J = 1, NBL
-          SABSA(J)      =  0.0
-        ENDDO
-C
-        DO 100 IHH      =  IH, IH + 1
-        DO 100 IRR      =  IR, IR + 1
-        DO 100 IVV      =  IV, IV + 1
-C
-          IREC          = (IHH - 1) * NRS * NVS +
-     1                    (IRR - 1) * NVS + IV
-C
-          SEXT=SEXTT2(IREC,:)
-          SOMG=SOMGT2(IREC,:)
-          SG=SGT2(IREC,:)
-          SABS=SABST2(IREC,:)
-C
-          WTT           =  TH(IHH - IH + 1) * TR(IRR - IR + 1) *
-     1                     TV(IVV - IV + 1)
-C
-          DO J = 1, NBS
-            SEXTA(J)    =  SEXTA(J) + SEXT(J) * WTT
-            SOMGA(J)    =  SOMGA(J) + SOMG(J) * WTT
-            SGA(J)      =  SGA(J) + SG(J) * WTT
-          ENDDO
-            SEXTA055    =  SEXTA055 + SEXT(5) * WTT
-            SEXTA086    =  SEXTA086 + SEXT(6) * WTT
-            SOMGA055    =  SOMGA055 + SOMG(5) * WTT
-            SGA055      =  SGA055   + SG(5) * WTT
-C
-          DO J = 1, NBL
-            SABSA(J)    =  SABSA(J) + SABS(J) * WTT
-          ENDDO
-C
-  100   CONTINUE
-C
-C----------------------------------------------------------------------C
-C     THE RESULTS OF EXTA, EXOMA, EXOMGA, FA, ABSA ARE ACCUMULATED     C
-C     WITH DUST & SSALT CALCULATED IN OTHER SUBROUTINES                C
-C----------------------------------------------------------------------C
-C
-        DO J = 1, NBS
-          EXTLOAD       =  SEXTA(J) * SLOAD(I,K)
-          EXTA(I,K,J)   =  EXTA(I,K,J) + EXTLOAD
-          EXTOMLOAD     =  EXTLOAD * SOMGA(J)
-          EXOMA(I,K,J)  =  EXOMA(I,K,J) + EXTOMLOAD
-          EXTOMGLOAD    =  EXTOMLOAD * SGA(J)
-          EXOMGA(I,K,J) =  EXOMGA(I,K,J) + EXTOMGLOAD
-          FA(I,K,J)     =  FA(I,K,J) + EXTOMGLOAD * SGA(J)
-        ENDDO
-          EXTA055(I,K)  =  SEXTA055
-          SSA055(I,K)   =  SOMGA055
-          GA055(I,K)    =  SGA055
-          EXTA086(I,K)  =  SEXTA086
-C
-        DO J = 1, NBL
-          ABSA(I,K,J)   =  ABSA(I,K,J) + SABSA(J) * SLOAD(I,K)
-        ENDDO
-C
-        ELSE
-          EXTA055(I,K)  =  0.0
-          SSA055(I,K)   =  0.0
-          GA055(I,K)    =  0.0
-          EXTA086(I,K)  =  0.0
-        ENDIF
-  200 CONTINUE
-C
-      RETURN
-      END
+subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
+                            exta086, ssa055, rhin, aload, re, ve, &
+                            il1, il2, ilg, lay)
+  !
+  !     * feb 07/2015 - k.vonsalzen. revised version for gcm18:
+  !     *                            - expanded sizes for rhnode,renode,
+  !     *                              venode,fr2node.
+  !     *                            - changes to max/min bounds for
+  !     *                              ve and rh.
+  !     * 2012.4 - J.LI.   PLA VERSION BASED ON KNUT'S GROWTH METHOD,
+  !                        no crystalazation point.
+  !     * 2006.9 - li & ma continuous size scheme
+  !----------------------------------------------------------------------c
+  !     calculation of optical properties for sea salt aerosol           c
+  !     based on wet ssalt concentration, with log norm distribution     c
+  !                                                                      c
+  !     exta:    extinction coefficient * aload                          c
+  !     exoma:   exta times single scattering albedo                     c
+  !     exomga:  exoma times asymmetry factor                            c
+  !     fa:      square of asymmetry factor                              c
+  !     absa:    absorption coefficient * albedo                         c
+  !                                                                      c
+  !     exta055: extinction coefficient at 0.55 um * aload               c
+  !     exta086: extinction coefficient at 0.865 um * aload              c
+  !     ssa055:  single scattering albedo at 0.55 um                     c
+  !     ga055:   asymmetry factor at 0.55 um                             c
+  !                                                                      c
+  !     rhin:    input relative humidity                                 c
+  !     aload:   sea salt aerosol mass ratio for each layer (kg/kg)      c
+  !     re:      effective radius                                        c
+  !     rh:      relative humidity                                       c
+  !                                                                      c
+  !     sext:    first 4 are results for 4 solar bands, the fifth is     c
+  !              for 0.55 um, the last is for 0.865 um                   c
+  !     somg/sg: for 4 are for 4 solar bands, the last for 0.55 um       c
+  !     sabs:    first 9 are results for 9 lw bands                      c
+  !----------------------------------------------------------------------c
+  !
+  use rdmod
+  !
+  implicit real (a-h,o-z),  integer (i-n)
+  !
+  real, dimension(ilg,lay,nbs) :: exta !<
+  real, dimension(ilg,lay,nbs) :: exoma !<
+  real, dimension(ilg,lay,nbs) :: exomga !<
+  real, dimension(ilg,lay,nbs) :: fa !<
+  real, dimension(ilg,lay,nbl) :: absa !<
+  real, dimension(nbs) :: sexta !<
+  real, dimension(nbs) :: somga !<
+  real, dimension(nbs) :: sga !<
+  real                   :: sext(6) !<
+  real                   :: somg(5) !<
+  real                   :: sg(5) !<
+  real                   :: sabs(9) !<
+  real, dimension(nbl) :: sabsa !<
+  real, dimension(ilg,lay) :: exta055 !<
+  real, dimension(ilg,lay) :: exta086 !<
+  real, dimension(ilg,lay) :: ssa055 !<
+  real, dimension(ilg,lay) :: ga055 !<
+  real, dimension(ilg,lay) :: rh !<
+  real, dimension(ilg,lay) :: re !<
+  real, dimension(ilg,lay) :: ve !<
+  real, dimension(ilg,lay) :: fr1 !<
+  real, dimension(ilg,lay) :: fr2 !<
+  real, dimension(ilg,lay) :: aload !<
+  real, dimension(ilg,lay) :: rhin !<
+  real, dimension(ilg,lay) :: sload !<
+  real  :: rhnode(nhs) !<
+  real  :: renode(nrs) !<
+  real  :: venode(nvs) !<
+  real, dimension(2) :: th !<
+  real, dimension(2) :: tr !<
+  real, dimension(2) :: tv !<
+  !
+  data rhnode  /0.1, 0.5, 0.75, 0.85, 0.9, 0.93, 0.95, 0.96, 0.97, &
+               0.98, 0.99/
+  data renode  /0.7, 1.7, 2.7, 3.7, 4.7, 5.7/
+  data venode  /0.4, 0.6, 0.8/
+  !
+  !----------------------------------------------------------------------c
+  !     factor 10000, because the unit of specific extinction for aerosolc
+  !     is m^2/gram, while for gas is cm^2/gram, in raddriv the same dp  c
+  !     (air density * layer thickness) is used for both gas and aerosol.c
+  !     aload is dry loading in unit g (aerosol) / g(air).               c
+  !----------------------------------------------------------------------c
+  !
+  do k = 1, lay
+    do i = il1, il2
+      if (aload(i,k) > 1.e-12) then
+        !
+        sload(i,k)      =  10000. * aload(i,k)
+        rh(i,k)         =  max(min (rhin(i,k), 0.95), 0.1)
+        re(i,k)         =  max(min (re(i,k), 5.7), 0.7)
+        ve(i,k)         =  max(min (ve(i,k), 0.8), 0.4)
+        !
+        ih              =  mvidx(rhnode, nhs, rh(i,k))
+        ir              =  mvidx(renode, nrs, re(i,k))
+        iv              =  mvidx(venode, nvs, ve(i,k))
+        !
+        th(2)           = (rh(i,k) - rhnode(ih)) / &
+                          (rhnode(ih+1) - rhnode(ih))
+        th(1)           =  1.0 - th(2)
+        tr(2)           = (re(i,k) - renode(ir)) / &
+                          (renode(ir+1) - renode(ir))
+        tr(1)           =  1.0 - tr(2)
+        tv(2)           = (ve(i,k) - venode(iv)) / &
+                          (venode(iv+1) - venode(iv))
+        tv(1)           =  1.0 - tv(2)
+        !
+        do j = 1, nbs
+          sexta(j)      =  0.0
+          somga(j)      =  0.0
+          sga(j)        =  0.0
+        end do
+        sexta055        =  0.0
+        sexta086        =  0.0
+        somga055        =  0.0
+        sga055          =  0.0
+        !
+        do j = 1, nbl
+          sabsa(j)      =  0.0
+        end do
+        !
+        do ihh      =  ih, ih + 1
+          do irr      =  ir, ir + 1
+            do ivv      =  iv, iv + 1
+              !
+              irec          = (ihh - 1) * nrs * nvs + &
+                          (irr - 1) * nvs + iv
+              !
+              sext=sextt2(irec,:)
+              somg=somgt2(irec,:)
+              sg=sgt2(irec,:)
+              sabs=sabst2(irec,:)
+              !
+              wtt           =  th(ihh - ih + 1) * tr(irr - ir + 1) * &
+                          tv(ivv - iv + 1)
+              !
+              do j = 1, nbs
+                sexta(j)    =  sexta(j) + sext(j) * wtt
+                somga(j)    =  somga(j) + somg(j) * wtt
+                sga(j)      =  sga(j) + sg(j) * wtt
+              end do
+              sexta055    =  sexta055 + sext(5) * wtt
+              sexta086    =  sexta086 + sext(6) * wtt
+              somga055    =  somga055 + somg(5) * wtt
+              sga055      =  sga055   + sg(5) * wtt
+              !
+              do j = 1, nbl
+                sabsa(j)    =  sabsa(j) + sabs(j) * wtt
+              end do
+              !
+            end do
+          end do
+        end do ! loop 100
+        !
+        !----------------------------------------------------------------------c
+        !     the results of exta, exoma, exomga, fa, absa are accumulated     c
+        !     with dust & ssalt calculated in other subroutines                c
+        !----------------------------------------------------------------------c
+        !
+        do j = 1, nbs
+          extload       =  sexta(j) * sload(i,k)
+          exta(i,k,j)   =  exta(i,k,j) + extload
+          extomload     =  extload * somga(j)
+          exoma(i,k,j)  =  exoma(i,k,j) + extomload
+          extomgload    =  extomload * sga(j)
+          exomga(i,k,j) =  exomga(i,k,j) + extomgload
+          fa(i,k,j)     =  fa(i,k,j) + extomgload * sga(j)
+        end do
+        exta055(i,k)  =  sexta055
+        ssa055(i,k)   =  somga055
+        ga055(i,k)    =  sga055
+        exta086(i,k)  =  sexta086
+        !
+        do j = 1, nbl
+          absa(i,k,j)   =  absa(i,k,j) + sabsa(j) * sload(i,k)
+        end do
+        !
+      else
+        exta055(i,k)  =  0.0
+        ssa055(i,k)   =  0.0
+        ga055(i,k)    =  0.0
+        exta086(i,k)  =  0.0
+      end if
+    end do
+  end do ! loop 200
+  !
+  return
+end

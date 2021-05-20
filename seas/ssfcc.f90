@@ -1,62 +1,62 @@
 !> \file
 !> \brief Calculates sea salt concentrations in the first model layer
-!!    
+!!
 !! @authors M. Lazare, K. von Salzen, and X.Y. Ma
 !
 !-----------------------------------------------------------------------
-      SUBROUTINE SSFCC (PN0,PHI0,PSI,ZSPD,FWAT,ILGA,ISEC)
-!
-      USE SDPARM, ONLY : YNA
-!
-      IMPLICIT NONE 
-!
-      REAL, INTENT(IN),  DIMENSION(ILGA) :: ZSPD !< Surface wind speed \f$[m/sec]\f$
-      REAL, INTENT(IN),  DIMENSION(ILGA) :: FWAT !< Fraction water 
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PN0 !< First PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) 
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PHI0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PSI !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: ISEC !< Number of size sections 
-!
-!     INTERNAL WORK VARIABLES
-!
-      INTEGER :: IL
-!
-!==================================================================
-!     PHYSICAL (ADJUSTABLE) PARAMETERS
-!
-      REAL, PARAMETER :: TUNESS=12. !< This is the adjustable parameter for computing sea salt  
-                                    !! concentration in the first model layer
-                                    !! Its minimum/default/maximum is (?/12/?).
-!
-!==================================================================
-!
-!     * INITIALIZATION OF PLA PARAMETERS.
-!
-      PN0 =0.
-      PHI0=YNA
-      PSI =YNA
-!
-!    WIND-SPEED DEPENDENT CALCULATION OF PLA PARAMETERS
-!    BASED ON THE PARAMETERIZATION BY LEWIS AND SCHWARTZ.
-!    A GROWTH FACTOR OF 2.1859 IS ASSUMED TO CONVERT THE PARTICLE SIZE 
-!    AT 80% TO 0% RELATIVE HUMIDITY.
-!
-      DO IL=1,ILGA
-        IF (FWAT(IL).GT.0.) THEN
-          PN0 (IL,:)=TUNESS*30400.*ZSPD(IL)**2
-!          PHI0(IL,:)=-0.3085E+01
-          PHI0(IL,:)=-0.2679E+01
-!          PHI0(IL,:)=-0.2391E+01
-!          PHI0(IL,:)=-0.1986E+01
-          PSI (IL,:)=0.4716E+00
-        ENDIF
-      ENDDO
-!
-      END SUBROUTINE SSFCC
+subroutine ssfcc (pn0,phi0,psi,zspd,fwat,ilga,isec)
+  !
+  use sdparm, only : yna
+  !
+  implicit none
+  !
+  real, intent(in),  dimension(ilga) :: zspd !< Surface wind speed \f$[m/sec]\f$
+  real, intent(in),  dimension(ilga) :: fwat !< Fraction water
+  real, intent(out), dimension(ilga,isec) :: pn0 !< First PLA size distribution parameter (\f$n_{0,i}\f$, amplitude)
+  real, intent(out), dimension(ilga,isec) :: phi0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
+  real, intent(out), dimension(ilga,isec) :: psi !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: isec !< Number of size sections
+  !
+  !     internal work variables
+  !
+  integer :: il !<
+  !
+  !==================================================================
+  !     physical (adjustable) parameters
+  !
+  real, parameter :: tuness=12. !< This is the adjustable parameter for computing sea salt
+  !! concentration in the first model layer
+  !! Its minimum/default/maximum is (?/12/?).
+  !
+  !==================================================================
+  !
+  !     * initialization of pla parameters.
+  !
+  pn0 =0.
+  phi0=yna
+  psi =yna
+  !
+  !    wind-speed dependent calculation of pla parameters
+  !    based on the parameterization by lewis and schwartz.
+  !    a growth factor of 2.1859 is assumed to convert the particle size
+  !    at 80% to 0% relative humidity.
+  !
+  do il=1,ilga
+    if (fwat(il)>0.) then
+      pn0 (il,:)=tuness*30400.*zspd(il)**2
+      !          phi0(il,:)=-0.3085e+01
+      phi0(il,:)=-0.2679e+01
+      !          phi0(il,:)=-0.2391e+01
+      !          phi0(il,:)=-0.1986e+01
+      psi (il,:)=0.4716e+00
+    end if
+  end do
+  !
+end subroutine ssfcc
 !
 !> \file
-!! \subsection ssec_details Details 
-!! This routine performs a wind-speed dependent calculation of PLA parameters based 
+!! \subsection ssec_details Details
+!! This routine performs a wind-speed dependent calculation of PLA parameters based
 !! on the parameterization by Lewis and Schwartz. A growth factor of 2.1859 is assumed to convert the particle size
 !! at 80% to 0% relative humidity.

@@ -1,323 +1,362 @@
-!>\file 
-!>\brief Transformation of number and mass to PLA-parameters. Subroutine
+!> \file
+!> \brief Transformation of number and mass to PLA-parameters. Subroutine
 !>       cornm should be called before this subroutine.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE NM2PLA (PN0,PHI0,PSI,RESN,RESM,BNUM,BMASS, &
-                         DRYDN,PHISS,DPHIS,PHIS0,DPHI0, &
-                         ILGA,LEVA,ISEC,KPT)
-!
-      USE SDPARM, ONLY : IDRBM,ILARGE,ISATR,KPEXT,PEXT,PINT,PTRANT,R0,YCNST,YLARGE,YLARGES,YNA,YTINY 
-      USE SDCODE, ONLY : SDINT, SDINT0
-      USE FPDEF,  ONLY : R8
-!
-      IMPLICIT NONE
-!
-      LOGICAL, INTENT(IN) :: KPT !< flag to distinguish between externally and internally mixed types of aerosol
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
-      REAL, INTENT(IN), DIMENSION(ISEC) :: PHISS !< Dry particle size \f$(ln(Rp/R0))\f$ at the boundaries of the size sections
-      REAL, INTENT(IN), DIMENSION(ISEC) :: DPHIS !< Section width
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: BNUM !< Aerosol number concentration \f$[1/kg]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: BMASS !< Aerosol number concentration \f$[kg/kg]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DRYDN !< Density of dry aerosol particle \f$[kg/m^3]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DPHI0 !< Section width 
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RESM !<Mass residuum from numerical truncation in growth calculations
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RESN !< Number residuum from numerical truncation in growth calculations
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: PN0 !< First PLA size distribution parameter (\f$n_{0,i}\f$, amplitude)
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: PSI !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size) 
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: PHI0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
-!
-!     INTERNAL WORK VARIABLES      
-!
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PN0N,PN0M,SDFN,SDFM,RAT0S, &
-                                             ARG,PHIHAT,ATMP,AMASS
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: TOTN,TOTM
-      TYPE(PTRANT), ALLOCATABLE, DIMENSION(:) :: PTRANS
-!
-      REAL, PARAMETER :: ONETHIRD=1./3.
-      REAL, PARAMETER :: YSCAL=1.E+09
-      REAL, PARAMETER :: RWEIGH=1.              ! WEIGHTING FACTOR
-      INTEGER, PARAMETER :: ITMAX=8  !5         ! NUMBER OF ITERATIONS FOR INCREASED ACCURACY
-      INTEGER, PARAMETER :: ICONSM=2            ! DETERMINES IF NUMERICAL TRUNCATION WILL 
-                                                ! PRIMARILY AFFECT MASS OR NUMBER RESULTS
-      LOGICAL, PARAMETER :: KITER=.FALSE.       ! ITERATIONS FOR INCREASED ACCURACY
-      INTEGER, PARAMETER :: IDEF=-1             
-      INTEGER :: I,IL,IS,L,IDRB,IR,IOK,IT
-      REAL :: R0P,ACNST,DRATB,RAT0,DRATX,WEIGF,PHILX,RMOM,PHIRX,ATERM2,FRCM,FRCN
-      REAL(R8) :: RMOM3,TRM1,TRM2,SQRTPSI,DPHI,ARG4(4),AIERF(4),ADERF(4),ATERM1,ADFUN,AFUN,NRINC
-      REAL(R8) :: PID = 3.141592653589793238_R8, SQRTPID = 1.7724538509055160273_8, NREPS = 1.D-8
 !
 !-----------------------------------------------------------------------
-!     * ALLOCATE WORK ARRAYS.
-!
-      ALLOCATE(PN0N  (ILGA,LEVA,ISEC))
-      ALLOCATE(PN0M  (ILGA,LEVA,ISEC))
-      ALLOCATE(SDFN  (ILGA,LEVA,ISEC))
-      ALLOCATE(SDFM  (ILGA,LEVA,ISEC))
-      ALLOCATE(RAT0S (ILGA,LEVA,ISEC))
-      ALLOCATE(ARG   (ILGA,LEVA,ISEC))
-      ALLOCATE(PHIHAT(ILGA,LEVA,ISEC))
-      ALLOCATE(ATMP  (ILGA,LEVA,ISEC))
-      ALLOCATE(AMASS (ILGA,LEVA,ISEC))
-      ALLOCATE(PTRANS(ISATR))
-      DO IS=1,ISATR
-        ALLOCATE(PTRANS(IS)%FLG  (IDRBM))
-        ALLOCATE(PTRANS(IS)%PSIB (IDRBM))
-        ALLOCATE(PTRANS(IS)%PHIB (IDRBM))
-        ALLOCATE(PTRANS(IS)%DPHIB(IDRBM))
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * INITIALIZATIONS.
-!
-      PN0 =0.
-      PN0M=0.
-      PN0N=0.
-      PSI =YNA
-      PHI0=YNA
-      R0P=R0**3
-      ACNST=YCNST*R0P*YSCAL
-!
-!     * COPY PARAMETERS SPECIFIC TO INTERNALLY RESP. EXTERNALLY
-!     * MIXED TYPES OF AEROSOL FROM PERMANENT TO TEMPORARY MEMORY.
-!
-      IF ( KPT .EQV. KPEXT ) THEN
-        DO IS=1,ISATR
-          PTRANS(IS)%IDRB       =PEXT(IS)%IDRB
-          PTRANS(IS)%FLG  (:)   =PEXT(IS)%FLG  (:)
-          PTRANS(IS)%PSIB (:)%VL=PEXT(IS)%PSIB (:)%VL
-          PTRANS(IS)%PSIB (:)%VR=PEXT(IS)%PSIB (:)%VR
-          PTRANS(IS)%PHIB (:)%VL=PEXT(IS)%PHIB (:)%VL
-          PTRANS(IS)%PHIB (:)%VR=PEXT(IS)%PHIB (:)%VR
-          PTRANS(IS)%DPHIB(:)%VL=PEXT(IS)%DPHIB(:)%VL
-          PTRANS(IS)%DPHIB(:)%VR=PEXT(IS)%DPHIB(:)%VR
-        ENDDO
-      ELSE
-        DO IS=1,ISATR
-          PTRANS(IS)%IDRB       =PINT(IS)%IDRB
-          PTRANS(IS)%FLG  (:)   =PINT(IS)%FLG  (:)
-          PTRANS(IS)%PSIB (:)%VL=PINT(IS)%PSIB (:)%VL
-          PTRANS(IS)%PSIB (:)%VR=PINT(IS)%PSIB (:)%VR
-          PTRANS(IS)%PHIB (:)%VL=PINT(IS)%PHIB (:)%VL
-          PTRANS(IS)%PHIB (:)%VR=PINT(IS)%PHIB (:)%VR
-          PTRANS(IS)%DPHIB(:)%VL=PINT(IS)%DPHIB(:)%VL
-          PTRANS(IS)%DPHIB(:)%VR=PINT(IS)%DPHIB(:)%VR
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * VALUES OF PSI AND PHI0.
-!
-      ARG=1.
-      ATMP=ACNST*DRYDN*BNUM
-      AMASS=BMASS*YSCAL
-      WHERE ( BNUM > YTINY .AND. BMASS > YTINY &
-           .AND. 2+ABS(EXPONENT(AMASS) - EXPONENT(ATMP)) &
-           < MAXEXPONENT(AMASS) .AND. ATMP/=0. )
-        ARG=AMASS/ATMP
-      ENDWHERE
-      PHIHAT=ONETHIRD*LOG(ARG)
-      DO IS=1,ISEC
-        IDRB=PTRANS(IS)%IDRB
-        DRATB=1./REAL(IDRB)
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IF ( BNUM(IL,L,IS) > YTINY .AND. BMASS(IL,L,IS) > YTINY ) THEN
-!
-!           * SIZE RATIO FROM MASS AND NUMBER IN EACH SECTION.
-!
-            RAT0 = (PHIHAT(IL,L,IS) - PHISS(IS)) / DPHIS(IS)
-            RAT0S(IL,L,IS)=MAX(0.,MIN(1.,RAT0))
-            IR=MIN(NINT(RAT0*IDRB+0.5),IDRB)
-!
-!           * CHECK IF SIZE RATIO IS VALID. ABORT IF THIS IS NOT THE CASE
-!           * SUBROUTINE CORNM WILL PREVENT THIS FROM HAPPENING IF
-!           * CALLED BEFORE THIS SUBROUTINE.
-!
-            IF ( RAT0>1 .OR. RAT0<0 ) THEN
-                print '("RAT0 error in NM2PLA:",3i4,4es16.8)', IS, L, IL,  RAT0, PHIHAT(IL,L,IS), PHISS(IS), DPHIS(IS)
-                CALL XIT ('NM2PLA',-1)
-            ENDIF
-            IF ( PTRANS(IS)%FLG(IR) ) THEN
-!
-!             * USE TABULATED RESULTS TO CALCULATE PHI-PARAMETER FROM
-!             * LINEAR INTERPOLATION AND TO SET PSI-PARAMETER.
-!
-              PSI(IL,L,IS)=PTRANS(IS)%PSIB(IR)%VL
-              DRATX=RAT0-REAL(IR-1)*DRATB
-              WEIGF=1.-DRATX/DRATB
-              PHILX = PTRANS(IS)%PHIB(IR)%VL + DRATX*PTRANS(IS)%DPHIB(IR)%VL
-              PHIRX = PTRANS(IS)%PHIB(IR)%VR - (DRATB-DRATX)*PTRANS(IS)%DPHIB(IR)%VR
-              PHI0(IL,L,IS)=PHISS(IS)+WEIGF*PHILX+(1.-WEIGF)*PHIRX
-            ELSE
-!
-!             * SIZE DISTRIBUTION IS A DELTA-FUNCTION
-!
-              PSI (IL,L,IS) = YLARGE
-              PHI0(IL,L,IS) = PHIHAT(IL,L,IS)
-            ENDIF
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * DEALLOCATE WORK ARRAYS.
-!
-      DEALLOCATE(ARG)
-      DEALLOCATE(PHIHAT)
-      DEALLOCATE(PTRANS)
-!
-!-----------------------------------------------------------------------
-!     * ITERATIONS TO INCREASE ACCURACY.
-!
-      IF ( KITER ) THEN
-        RMOM=3.0
-        TRM1=0.50_R8*DBLE(RMOM)
-        TRM2=0.25_R8*DBLE(RMOM)**2._R8
-        DO IS=1,ISEC
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IF ( PSI(IL,L,IS) < YLARGES .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
-            SQRTPSI=SQRT(ABS(DBLE(PSI(IL,L,IS))))
-            DPHI=DBLE(PHI0(IL,L,IS))-DBLE(PHISS(IS))
-            IOK=1
-            DO IT=1,ITMAX
-              ARG4(3)= SQRTPSI*(DBLE(DPHIS(IS))-DBLE(DPHI))
-              ARG4(4)=-SQRTPSI*DPHI
-              ARG4(1)=ARG4(3)-TRM1/SQRTPSI
-              ARG4(2)=ARG4(4)-TRM1/SQRTPSI
-              AIERF(1:4) = ERF(ARG4(1:4))
-!              AERF1 = ERF(ARG1)               !PROC-DEPEND
-!              AERF2 = ERF(ARG2)               !PROC-DEPEND
-!              AERF3 = ERF(ARG3)               !PROC-DEPEND
-!              AERF4 = ERF(ARG4)               !PROC-DEPEND
-!
-!             * CRITICAL FUNCTION.
-!
-              ARG4(1)=3._R8*(DBLE(RAT0S(IL,L,IS))*DBLE(DPHIS(IS))-DPHI)-9._R8/(4._R8*DBLE(PSI(IL,L,IS)))
-              IF (ARG4(1)>100._R8) THEN
-                  PRINT '("WARNING: large exp arg in nm2pla: ", 4i3, 7es10.2)', is,l,il,it, RAT0S(IL,L,IS), DPHIS(IS),&
-                          DPHI, PSI(IL,L,IS), ARG4(1), PHI0(IL,L,IS), PHISS(IS)
-                  EXIT
-              END IF
-              ATERM1 = EXP(ARG4(1))                !PROC-DEPEND
-              IF ( ABS(AIERF(3)-AIERF(4)) > YTINY ) THEN
-                ATERM2=(AIERF(1)-AIERF(2))/(AIERF(3)-AIERF(4))
-                AFUN=ATERM1-ATERM2
-!
-!               * DERIVATIVE.
-!
-                ARG4(1:4)=-ARG4(1:4)**2._R8
-                ADERF(1:4)=-2._R8*EXP(ARG4(1:4))*SQRTPSI/SQRTPID
-!                ARG1=-ARG1**2._R8
-!                ARG2=-ARG2**2._R8
-!                ARG3=-ARG3**2._R8
-!                ARG4=-ARG4**2._R8
-!                ADERF1=-2._R8*EXP(ARG1)*SQRTPSI/SQRTPID             !PROC-DEPEND
-!                ADERF2=-2._R8*EXP(ARG2)*SQRTPSI/SQRTPID             !PROC-DEPEND
-!                ADERF3=-2._R8*EXP(ARG3)*SQRTPSI/SQRTPID             !PROC-DEPEND
-!                ADERF4=-2._R8*EXP(ARG4)*SQRTPSI/SQRTPID             !PROC-DEPEND
-                ADFUN =-3._R8*ATERM1-( (ADERF(1)-ADERF(2))*(AIERF(3)-AIERF(4))   &
-                                      -(ADERF(3)-ADERF(4))*(AIERF(1)-AIERF(2)) ) &
-                                     / (AIERF(3)-AIERF(4))**2._R8
-!
-!               * UPDATE DPHI
-!
-                NRINC = AFUN / ADFUN
-                DPHI = DPHI - NRINC
-                IF ( ABS(NRINC) < NREPS ) EXIT
-              ELSE
-                IOK=IDEF
-              ENDIF
-            ENDDO   ! ITMAX
-            IF ( IOK /= IDEF ) PHI0(IL,L,IS) = PHISS(IS) + REAL(DPHI)
-          ENDIF
-        ENDDO ! IL
-        ENDDO ! L
-        ENDDO ! IS
-      ENDIF   ! KITER
-!
-!-----------------------------------------------------------------------
-!     * DEALLOCATE WORK ARRAY.
-!
-      DEALLOCATE(RAT0S)
-!
-!-----------------------------------------------------------------------
-!     * CALCULATE REMAINING THIRD PARAMETER OF GAUSSIAN DISTRIBUTION.
-!     * THE CALCULATION OF THE PHI-PARAMETER FROM TABULATED RESULTS
-!     * WILL LEAD TO INACCURACIES FOR THIS PARAMETER.
-!
-      SDFN=SDINT0(PHI0,PSI,PHIS0,DPHI0,ILGA,LEVA,ISEC)
-      RMOM=3.
-      SDFM=DRYDN*YCNST*SDINT(PHI0,PSI,RMOM,PHIS0,DPHI0,ILGA,LEVA,ISEC)
-      WHERE ( 2+ABS(EXPONENT(BNUM) - EXPONENT(SDFN)) &
-           < MAXEXPONENT(BNUM) .AND. SDFN/=0. .AND. &
-           2+ABS(EXPONENT(BMASS) - EXPONENT(SDFM)) &
-           < MAXEXPONENT(BMASS) .AND. SDFM/=0. )
-        PN0N=BNUM /SDFN
-        PN0M=BMASS/SDFM
-      ENDWHERE
-      IF ( ICONSM==1 ) THEN
-!
-!       * TRUNCATION ERRORS ARE ASSUMED TO ONLY AFFECT THE MASS
-!       * SIZE DISTRIBUTION.
-!
-        PN0=PN0N
-        RESN=0.
-        RESM=SUM(PN0*SDFM-BMASS,DIM=3)
-      ELSE IF ( ICONSM==2 ) THEN
-!
-!       * TRUNCATION ERRORS ARE ASSUMED TO ONLY AFFECT THE NUMBER
-!       * SIZE DISTRIBUTION.
-!
-        PN0=PN0M
-        RESN=SUM(PN0*SDFN-BNUM ,DIM=3)
-        RESM=0.
-      ELSE IF ( ICONSM==3 ) THEN
-!
-!       * REDUCE THE IMPACT OF INACCURACIES ON TOTAL MASS AND NUMBER
-!       * BY USING A WEIGHTED AVERAGE OF THE PARAMETERS THAT WOULD
-!       * RESULT FOR MASS AND NUMBER ONLY.
-!
-        ALLOCATE(TOTN(ILGA,LEVA))
-        ALLOCATE(TOTM(ILGA,LEVA))
-        TOTM=SUM(BMASS,DIM=3)
-        TOTN=SUM(BNUM ,DIM=3)
-        DO IS=1,ISEC
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IF ( BNUM(IL,L,IS) > YTINY .AND. BMASS(IL,L,IS) > YTINY ) THEN
-            FRCM=RWEIGH*BMASS(IL,L,IS)/TOTM(IL,L)
-            FRCN=BNUM(IL,L,IS)/TOTN(IL,L)
-            WEIGF=FRCN/(FRCN+FRCM)
-            PN0(IL,L,IS)=WEIGF*PN0N(IL,L,IS)+(1.-WEIGF)*PN0M(IL,L,IS)
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-        RESN=SUM(PN0*SDFN-BNUM ,DIM=3)
-        RESM=SUM(PN0*SDFM-BMASS,DIM=3)
-        DEALLOCATE(TOTN)
-        DEALLOCATE(TOTM)
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * DEALLOCATE WORK ARRAYS.
-!
-      DEALLOCATE(PN0N )
-      DEALLOCATE(PN0M )
-      DEALLOCATE(SDFN )
-      DEALLOCATE(SDFM )
-      DEALLOCATE(ATMP )
-      DEALLOCATE(AMASS)
-!
-      END SUBROUTINE NM2PLA
+subroutine nm2pla (pn0,phi0,psi,resn,resm,bnum,bmass, &
+                         drydn,phiss,dphis,phis0,dphi0, &
+                         ilga,leva,isec,kpt)
+  !
+  use sdparm, only : idrbm,ilarge,isatr,kpext,pext,pint,ptrant,r0,ycnst,ylarge,ylarges,yna,ytiny
+  use sdcode, only : sdint, sdint0
+  use fpdef,  only : r8
+  !
+  implicit none
+  !
+  logical, intent(in) :: kpt !< flag to distinguish between externally and internally mixed types of aerosol
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: isec !< Number of separate aerosol tracers
+  real, intent(in), dimension(isec) :: phiss !< Dry particle size \f$(ln(Rp/R0))\f$ at the boundaries of the size sections
+  real, intent(in), dimension(isec) :: dphis !< Section width
+  real, intent(in), dimension(ilga,leva,isec) :: bnum !< Aerosol number concentration \f$[1/kg]\f$
+  real, intent(in), dimension(ilga,leva,isec) :: bmass !< Aerosol number concentration \f$[kg/kg]\f$
+  real, intent(in), dimension(ilga,leva,isec) :: drydn !< Density of dry aerosol particle \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilga,leva,isec) :: phis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
+  real, intent(in), dimension(ilga,leva,isec) :: dphi0 !< Section width
+  real, intent(out), dimension(ilga,leva) :: resm !< Mass residuum from numerical truncation in growth calculations
+  real, intent(out), dimension(ilga,leva) :: resn !< Number residuum from numerical truncation in growth calculations
+  real, intent(out), dimension(ilga,leva,isec) :: pn0 !< First PLA size distribution parameter (\f$n_{0,i}\f$, amplitude)
+  real, intent(out), dimension(ilga,leva,isec) :: psi !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
+  real, intent(out), dimension(ilga,leva,isec) :: phi0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
+  !
+  !     internal work variables
+  !
+  real, allocatable, dimension(:,:,:) :: pn0n !<
+  real, allocatable, dimension(:,:,:) :: pn0m !<
+  real, allocatable, dimension(:,:,:) :: sdfn !<
+  real, allocatable, dimension(:,:,:) :: sdfm !<
+  real, allocatable, dimension(:,:,:) :: rat0s !<
+  real, allocatable, dimension(:,:,:) :: arg !<
+  real, allocatable, dimension(:,:,:) :: phihat !<
+  real, allocatable, dimension(:,:,:) :: atmp !<
+  real, allocatable, dimension(:,:,:) :: amass !<
+  real, allocatable, dimension(:,:) :: totn !<
+  real, allocatable, dimension(:,:) :: totm !<
+  type(ptrant), allocatable, dimension(:) :: ptrans
+  !
+  real, parameter :: onethird=1./3. !<
+  real, parameter :: yscal=1.e+09 !<
+  real, parameter :: rweigh=1. ! weighting factor
+  integer, parameter :: itmax=8 ! 5         ! number of iterations for increased accuracy
+  integer, parameter :: iconsm=2 ! determines if numerical truncation will
+  ! primarily affect mass or number results
+  logical, parameter :: kiter=.false. ! iterations for increased accuracy
+  integer, parameter :: idef=-1 !<
+  integer :: i !<
+  integer :: il !<
+  integer :: is !<
+  integer :: l !<
+  integer :: idrb !<
+  integer :: ir !<
+  integer :: iok !<
+  integer :: it !<
+  real :: r0p !<
+  real :: acnst !<
+  real :: dratb !<
+  real :: rat0 !<
+  real :: dratx !<
+  real :: weigf !<
+  real :: philx !<
+  real :: rmom !<
+  real :: phirx !<
+  real :: aterm2 !<
+  real :: frcm !<
+  real :: frcn !<
+  real(r8) :: rmom3 !<
+  real(r8) :: trm1 !<
+  real(r8) :: trm2 !<
+  real(r8) :: sqrtpsi !<
+  real(r8) :: dphi !<
+  real(r8) :: arg4(4) !<
+  real(r8) :: aierf(4) !<
+  real(r8) :: aderf(4) !<
+  real(r8) :: aterm1 !<
+  real(r8) :: adfun !<
+  real(r8) :: afun !<
+  real(r8) :: nrinc !<
+  real(r8) :: pid = 3.141592653589793238_r8 !<
+  real(r8) :: sqrtpid = 1.7724538509055160273_8 !<
+  real(r8) :: nreps = 1.d-8 !<
+  !
+  !-----------------------------------------------------------------------
+  !     * allocate work arrays.
+  !
+  allocate(pn0n  (ilga,leva,isec))
+  allocate(pn0m  (ilga,leva,isec))
+  allocate(sdfn  (ilga,leva,isec))
+  allocate(sdfm  (ilga,leva,isec))
+  allocate(rat0s (ilga,leva,isec))
+  allocate(arg   (ilga,leva,isec))
+  allocate(phihat(ilga,leva,isec))
+  allocate(atmp  (ilga,leva,isec))
+  allocate(amass (ilga,leva,isec))
+  allocate(ptrans(isatr))
+  do is=1,isatr
+    allocate(ptrans(is)%flg  (idrbm))
+    allocate(ptrans(is)%psib (idrbm))
+    allocate(ptrans(is)%phib (idrbm))
+    allocate(ptrans(is)%dphib(idrbm))
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * initializations.
+  !
+  pn0 =0.
+  pn0m=0.
+  pn0n=0.
+  psi =yna
+  phi0=yna
+  r0p=r0**3
+  acnst=ycnst*r0p*yscal
+  !
+  !     * copy parameters specific to internally resp. externally
+  !     * mixed types of aerosol from permanent to temporary memory.
+  !
+  if (kpt .eqv. kpext) then
+    do is=1,isatr
+      ptrans(is)%idrb       =pext(is)%idrb
+      ptrans(is)%flg  (:)   =pext(is)%flg  (:)
+      ptrans(is)%psib (:)%vl=pext(is)%psib (:)%vl
+      ptrans(is)%psib (:)%vr=pext(is)%psib (:)%vr
+      ptrans(is)%phib (:)%vl=pext(is)%phib (:)%vl
+      ptrans(is)%phib (:)%vr=pext(is)%phib (:)%vr
+      ptrans(is)%dphib(:)%vl=pext(is)%dphib(:)%vl
+      ptrans(is)%dphib(:)%vr=pext(is)%dphib(:)%vr
+    end do
+  else
+    do is=1,isatr
+      ptrans(is)%idrb       =pint(is)%idrb
+      ptrans(is)%flg  (:)   =pint(is)%flg  (:)
+      ptrans(is)%psib (:)%vl=pint(is)%psib (:)%vl
+      ptrans(is)%psib (:)%vr=pint(is)%psib (:)%vr
+      ptrans(is)%phib (:)%vl=pint(is)%phib (:)%vl
+      ptrans(is)%phib (:)%vr=pint(is)%phib (:)%vr
+      ptrans(is)%dphib(:)%vl=pint(is)%dphib(:)%vl
+      ptrans(is)%dphib(:)%vr=pint(is)%dphib(:)%vr
+    end do
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * values of psi and phi0.
+  !
+  arg=1.
+  atmp=acnst*drydn*bnum
+  amass=bmass*yscal
+  where (bnum > ytiny .and. bmass > ytiny &
+      .and. 2+abs(exponent(amass) - exponent(atmp)) &
+      < maxexponent(amass) .and. atmp/=0. )
+    arg=amass/atmp
+  end where
+  phihat=onethird*log(arg)
+  do is=1,isec
+    idrb=ptrans(is)%idrb
+    dratb=1./real(idrb)
+    do l=1,leva
+      do il=1,ilga
+        if (bnum(il,l,is) > ytiny .and. bmass(il,l,is) > ytiny) then
+          !
+          !           * size ratio from mass and number in each section.
+          !
+          rat0 = (phihat(il,l,is) - phiss(is)) / dphis(is)
+          rat0s(il,l,is)=max(0.,min(1.,rat0))
+          ir=min(nint(rat0*idrb+0.5),idrb)
+          !
+          !           * check if size ratio is valid. abort if this is not the case
+          !           * subroutine cornm will prevent this from happening if
+          !           * called before this subroutine.
+          !
+          if (rat0>1 .or. rat0<0) then
+            print '("RAT0 error in NM2PLA:",3i4,4es16.8)', IS, L, IL,  RAT0, PHIHAT(IL,L,IS), PHISS(IS), DPHIS(IS)
+            call xit ('NM2PLA',-1)
+          end if
+          if (ptrans(is)%flg(ir) ) then
+            !
+            !             * use tabulated results to calculate phi-parameter from
+            !             * linear interpolation and to set psi-parameter.
+            !
+            psi(il,l,is)=ptrans(is)%psib(ir)%vl
+            dratx=rat0-real(ir-1)*dratb
+            weigf=1.-dratx/dratb
+            philx = ptrans(is)%phib(ir)%vl + dratx*ptrans(is)%dphib(ir)%vl
+            phirx = ptrans(is)%phib(ir)%vr - (dratb-dratx)*ptrans(is)%dphib(ir)%vr
+            phi0(il,l,is)=phiss(is)+weigf*philx+(1.-weigf)*phirx
+          else
+            !
+            !             * size distribution is a delta-function
+            !
+            psi (il,l,is) = ylarge
+            phi0(il,l,is) = phihat(il,l,is)
+          end if
+        end if
+      end do
+    end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * deallocate work arrays.
+  !
+  deallocate(arg)
+  deallocate(phihat)
+  deallocate(ptrans)
+  !
+  !-----------------------------------------------------------------------
+  !     * iterations to increase accuracy.
+  !
+  if (kiter) then
+    rmom=3.0
+    trm1=0.50_r8*dble(rmom)
+    trm2=0.25_r8*dble(rmom)**2._r8
+    do is=1,isec
+      do l=1,leva
+        do il=1,ilga
+          if (psi(il,l,is) < ylarges .and. abs(psi(il,l,is)-yna) > ytiny) then
+            sqrtpsi=sqrt(abs(dble(psi(il,l,is))))
+            dphi=dble(phi0(il,l,is))-dble(phiss(is))
+            iok=1
+            do it=1,itmax
+              arg4(3)= sqrtpsi*(dble(dphis(is))-dble(dphi))
+              arg4(4)=-sqrtpsi*dphi
+              arg4(1)=arg4(3)-trm1/sqrtpsi
+              arg4(2)=arg4(4)-trm1/sqrtpsi
+              aierf(1:4) = erf(arg4(1:4))
+              !              aerf1 = erf(arg1)               ! proc-depend
+              !              aerf2 = erf(arg2)               ! proc-depend
+              !              aerf3 = erf(arg3)               ! proc-depend
+              !              aerf4 = erf(arg4)               ! proc-depend
+              !
+              !             * critical function.
+              !
+              arg4(1)=3._r8*(dble(rat0s(il,l,is))*dble(dphis(is))-dphi)-9._r8/(4._r8*dble(psi(il,l,is)))
+              if (arg4(1)>100._r8) then
+                PRINT '("WARNING: large exp arg in nm2pla: ", 4i3, 7es10.2)', is,l,il,it, RAT0S(IL,L,IS), DPHIS(IS), &
+                          dphi, psi(il,l,is), arg4(1), phi0(il,l,is), phiss(is)
+                exit
+              end if
+              aterm1 = exp(arg4(1))                ! proc-depend
+              if (abs(aierf(3)-aierf(4)) > ytiny) then
+                aterm2=(aierf(1)-aierf(2))/(aierf(3)-aierf(4))
+                afun=aterm1-aterm2
+                !
+                !               * derivative.
+                !
+                arg4(1:4)=-arg4(1:4)**2._r8
+                aderf(1:4)=-2._r8*exp(arg4(1:4))*sqrtpsi/sqrtpid
+                !                arg1=-arg1**2._r8
+                !                arg2=-arg2**2._r8
+                !                arg3=-arg3**2._r8
+                !                arg4=-arg4**2._r8
+                !                aderf1=-2._r8*exp(arg1)*sqrtpsi/sqrtpid             ! proc-depend
+                !                aderf2=-2._r8*exp(arg2)*sqrtpsi/sqrtpid             ! proc-depend
+                !                aderf3=-2._r8*exp(arg3)*sqrtpsi/sqrtpid             ! proc-depend
+                !                aderf4=-2._r8*exp(arg4)*sqrtpsi/sqrtpid             ! proc-depend
+                adfun =-3._r8*aterm1-( (aderf(1)-aderf(2))*(aierf(3)-aierf(4)) &
+                                      -(aderf(3)-aderf(4))*(aierf(1)-aierf(2)) ) &
+                                     / (aierf(3)-aierf(4))**2._r8
+                !
+                !               * update dphi
+                !
+                nrinc = afun / adfun
+                dphi = dphi - nrinc
+                if (abs(nrinc) < nreps) exit
+              else
+                iok=idef
+              end if
+            end do   ! itmax
+            if (iok /= idef) phi0(il,l,is) = phiss(is) + real(dphi)
+          end if
+        end do ! il
+      end do ! l
+    end do ! is
+  end if   ! kiter
+  !
+  !-----------------------------------------------------------------------
+  !     * deallocate work array.
+  !
+  deallocate(rat0s)
+  !
+  !-----------------------------------------------------------------------
+  !     * calculate remaining third parameter of gaussian distribution.
+  !     * the calculation of the phi-parameter from tabulated results
+  !     * will lead to inaccuracies for this parameter.
+  !
+  sdfn=sdint0(phi0,psi,phis0,dphi0,ilga,leva,isec)
+  rmom=3.
+  sdfm=drydn*ycnst*sdint(phi0,psi,rmom,phis0,dphi0,ilga,leva,isec)
+  where (2+abs(exponent(bnum) - exponent(sdfn)) &
+      < maxexponent(bnum) .and. sdfn/=0. .and. &
+      2+abs(exponent(bmass) - exponent(sdfm)) &
+      < maxexponent(bmass) .and. sdfm/=0. )
+    pn0n=bnum /sdfn
+    pn0m=bmass/sdfm
+  end where
+  if (iconsm==1) then
+    !
+    !       * truncation errors are assumed to only affect the mass
+    !       * size distribution.
+    !
+    pn0=pn0n
+    resn=0.
+    resm=sum(pn0*sdfm-bmass,dim=3)
+  else if (iconsm==2) then
+    !
+    !       * truncation errors are assumed to only affect the number
+    !       * size distribution.
+    !
+    pn0=pn0m
+    resn=sum(pn0*sdfn-bnum ,dim=3)
+    resm=0.
+  else if (iconsm==3) then
+    !
+    !       * reduce the impact of inaccuracies on total mass and number
+    !       * by using a weighted average of the parameters that would
+    !       * result for mass and number only.
+    !
+    allocate(totn(ilga,leva))
+    allocate(totm(ilga,leva))
+    totm=sum(bmass,dim=3)
+    totn=sum(bnum ,dim=3)
+    do is=1,isec
+      do l=1,leva
+        do il=1,ilga
+          if (bnum(il,l,is) > ytiny .and. bmass(il,l,is) > ytiny) then
+            frcm=rweigh*bmass(il,l,is)/totm(il,l)
+            frcn=bnum(il,l,is)/totn(il,l)
+            weigf=frcn/(frcn+frcm)
+            pn0(il,l,is)=weigf*pn0n(il,l,is)+(1.-weigf)*pn0m(il,l,is)
+          end if
+        end do
+      end do
+    end do
+    resn=sum(pn0*sdfn-bnum ,dim=3)
+    resm=sum(pn0*sdfm-bmass,dim=3)
+    deallocate(totn)
+    deallocate(totm)
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * deallocate work arrays.
+  !
+  deallocate(pn0n)
+  deallocate(pn0m)
+  deallocate(sdfn)
+  deallocate(sdfm)
+  deallocate(atmp)
+  deallocate(amass)
+  !
+end subroutine nm2pla
 !> \file
 !! \subsection ssec_details Details
 !! PRIMARY INPUT/OUTPUT VARIABLES (ARGUMENT LIST):

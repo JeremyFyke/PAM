@@ -1,138 +1,149 @@
-!>\file 
-!>\brief Check and correct number and mass in each section of the size
+!> \file
+!> \brief Check and correct number and mass in each section of the size
 !>       disributions in order to avoid invalid inputs to microphysics
 !>       and/or chemistry calculations. This subroutine should be used
 !>       for externally mixed aerosol species.
 !!
 !! @author K. von Salzen
-!     
+!
 !-----------------------------------------------------------------------
-      SUBROUTINE CORNME (RESM,RESN,CORM,CORN,BNUM,BMASS,DRYDN, &
-                         ISMIN,ISMAX,PHISS,DPHIS,ILGA,LEVA,ISEC)
-!
-      USE SDPARM, ONLY : YCNST,YTINY,R0,YNA
-!
-      IMPLICIT NONE 
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RESM !<Mass residuum from numerical truncation in growth calculations
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RESN !< Number residuum from numerical truncation in growth calculations
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CORM !< Corrected mass 
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CORN !< Corrected number
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEC) :: BNUM !< Aerosol number concentration \f$[1/kg]\f$
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEC) :: BMASS !< Aerosol number concentration \f$[kg/kg]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DRYDN !< Density of dry aerosol particle \f$[kg/m^3]\f$
-      REAL, INTENT(IN), DIMENSION(ISEC) :: PHISS !< Dry particle size \f$(ln(Rp/R0))\f$ at the boundaries of the size sections
-      REAL, INTENT(IN), DIMENSION(ISEC) :: DPHIS !< Section width
-      INTEGER, INTENT(IN), DIMENSION(ISEC) :: ISMAX !< Maximum number of sections 
-      INTEGER, INTENT(IN), DIMENSION(ISEC) :: ISMIN !< Minimum number of sections
+subroutine cornme (resm,resn,corm,corn,bnum,bmass,drydn, &
+                         ismin,ismax,phiss,dphis,ilga,leva,isec)
+  !
+  use sdparm, only : ycnst,ytiny,r0,yna
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: isec !< Number of separate aerosol tracers
+  real, intent(out), dimension(ilga,leva) :: resm !< Mass residuum from numerical truncation in growth calculations
+  real, intent(out), dimension(ilga,leva) :: resn !< Number residuum from numerical truncation in growth calculations
+  real, intent(out), dimension(ilga,leva) :: corm !< Corrected mass
+  real, intent(out), dimension(ilga,leva) :: corn !< Corrected number
+  real, intent(inout), dimension(ilga,leva,isec) :: bnum !< Aerosol number concentration \f$[1/kg]\f$
+  real, intent(inout), dimension(ilga,leva,isec) :: bmass !< Aerosol number concentration \f$[kg/kg]\f$
+  real, intent(in), dimension(ilga,leva,isec) :: drydn !< Density of dry aerosol particle \f$[kg/m^3]\f$
+  real, intent(in), dimension(isec) :: phiss !< Dry particle size \f$(ln(Rp/R0))\f$ at the boundaries of the size sections
+  real, intent(in), dimension(isec) :: dphis !< Section width
+  integer, intent(in), dimension(isec) :: ismax !< Maximum number of sections
+  integer, intent(in), dimension(isec) :: ismin !< Minimum number of sections
 
-!
-!     INTERNAL WORK VARIABLES
-!
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: ANUM,AMASS,PHIHAT,ARG,TERM
-      REAL, PARAMETER :: YSCAL=1.E+09
-      INTEGER :: IL, IS, ISO, IBOFF, L
-      REAL :: ONETHIRD, R0P, ACNST, RAT0
-!
-!-----------------------------------------------------------------------
-!     * ALLOCATE WORK ARRAYS.
-!
-      ALLOCATE(ANUM  (ILGA,LEVA,ISEC))
-      ALLOCATE(AMASS (ILGA,LEVA,ISEC))
-      ALLOCATE(PHIHAT(ILGA,LEVA,ISEC))
-      ALLOCATE(ARG   (ILGA,LEVA,ISEC))
-      ALLOCATE(TERM  (ILGA,LEVA,ISEC))
-!
-!-----------------------------------------------------------------------
-!     * INITIALIZATIONS.
-!
-      ONETHIRD=1./3.
-      R0P=R0**3
-      ACNST=YCNST*R0P*YSCAL
-      RESN=0.
-      RESM=0.
-      CORN=0.
-      CORM=0.
-!
-!-----------------------------------------------------------------------
-!     * MAKE SURE THERE ARE ONLY POSITIVE VALUES FOR NUMBER AND MASS
-!     * IN EACH SECTION. ALSO MAKE SURE THAT NUMBER AND MASS FALL
-!     * INTO THE CORRECT SECTION BY CHECKING WHETHER THE RATIO
-!     * MASS/NUMBER IS IN THE CORRECT RANGE, I.E. THE MAXIMUM AND
-!     * MINIMUM POSSIBLE PARTICLE SIZES FOR DELTA-FUNCTION SIZE
-!     * DISTRIBUTIONS ARE NOT SMALLER OR BIGGER THAN THE PARTICLE SIZE
-!     * RANGE DEFINED BY THE BOUNDARIES OF THE SECTIONS. MOVE MASS AND
-!     * NUMBER TO THE CORRECT SECTION IN CASE THERE IS NO PHYSICAL
-!     * SOLUTION.
-!
-      ARG=YNA
-      TERM=ACNST*DRYDN*BNUM
-      AMASS=BMASS*YSCAL
-      WHERE ( BNUM > YTINY .AND. BMASS > YTINY &
-           .AND. 2+ABS(EXPONENT(AMASS) - EXPONENT(TERM)) &
-           < MAXEXPONENT(AMASS) .AND. TERM/=0. )
-        ARG=AMASS/TERM
-      ENDWHERE
-      ANUM=0.
-      AMASS=0.
-      WHERE ( ABS(ARG-YNA) <= YTINY )
-        ARG=1.
-        ANUM=BNUM
-        AMASS=BMASS
-        BNUM =0.
-        BMASS=0.
-      ENDWHERE
-      DO IS=1,ISEC
-        RESN(:,:)=RESN(:,:)+ANUM (:,:,IS)
-        RESM(:,:)=RESM(:,:)+AMASS(:,:,IS)
-      ENDDO
-      CORN=CORN+RESN
-      CORM=CORM+RESM
-      PHIHAT=ONETHIRD*LOG(ARG)
-!
-!-----------------------------------------------------------------------
-!     * RESIDUALS.
-!
-      ANUM =0.
-      AMASS=0.
-      DO IS=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-        IF ( BNUM(IL,L,IS) > YTINY .AND. BMASS(IL,L,IS) > YTINY ) THEN
-          RAT0=(PHIHAT(IL,L,IS)-PHISS(IS))/DPHIS(IS)
-          IBOFF=INT(RAT0)
-          IF ( RAT0 < 0. ) IBOFF=IBOFF-1
-          IF ( IBOFF /= 0 ) THEN
-            ISO=IS+IBOFF
-            IF ( ISO < ISMIN(IS) .OR. ISO > ISMAX(IS) ) THEN
-              RESN(IL,L)=RESN(IL,L)+BNUM (IL,L,IS)
-              RESM(IL,L)=RESM(IL,L)+BMASS(IL,L,IS)
-            ELSE
-              ANUM (IL,L,ISO)=ANUM (IL,L,ISO)+BNUM (IL,L,IS)
-              AMASS(IL,L,ISO)=AMASS(IL,L,ISO)+BMASS(IL,L,IS)
-            ENDIF
-            CORN(IL,L)=CORN(IL,L)+BNUM (IL,L,IS)
-            CORM(IL,L)=CORM(IL,L)+BMASS(IL,L,IS)
-            BNUM (IL,L,IS)=0.
-            BMASS(IL,L,IS)=0.
-          ENDIF
-        ENDIF
-      ENDDO
-      ENDDO
-      ENDDO
-      BNUM =BNUM +ANUM
-      BMASS=BMASS+AMASS
-!
-!-----------------------------------------------------------------------
-!     * DEALLOCATE WORK ARRAYS.
-!
-      DEALLOCATE(ANUM)
-      DEALLOCATE(AMASS)
-      DEALLOCATE(PHIHAT)
-      DEALLOCATE(ARG)
-      DEALLOCATE(TERM)
-!
-      END SUBROUTINE CORNME
+  !
+  !     internal work variables
+  !
+  real, allocatable, dimension(:,:,:) :: anum !<
+  real, allocatable, dimension(:,:,:) :: amass !<
+  real, allocatable, dimension(:,:,:) :: phihat !<
+  real, allocatable, dimension(:,:,:) :: arg !<
+  real, allocatable, dimension(:,:,:) :: term !<
+  real, parameter :: yscal=1.e+09 !<
+  integer :: il !<
+  integer :: is !<
+  integer :: iso !<
+  integer :: iboff !<
+  integer :: l !<
+  real :: onethird !<
+  real :: r0p !<
+  real :: acnst !<
+  real :: rat0 !<
+  !
+  !-----------------------------------------------------------------------
+  !     * allocate work arrays.
+  !
+  allocate(anum  (ilga,leva,isec))
+  allocate(amass (ilga,leva,isec))
+  allocate(phihat(ilga,leva,isec))
+  allocate(arg   (ilga,leva,isec))
+  allocate(term  (ilga,leva,isec))
+  !
+  !-----------------------------------------------------------------------
+  !     * initializations.
+  !
+  onethird=1./3.
+  r0p=r0**3
+  acnst=ycnst*r0p*yscal
+  resn=0.
+  resm=0.
+  corn=0.
+  corm=0.
+  !
+  !-----------------------------------------------------------------------
+  !     * make sure there are only positive values for number and mass
+  !     * in each section. also make sure that number and mass fall
+  !     * into the correct section by checking whether the ratio
+  !     * mass/number is in the correct range, i.e. the maximum and
+  !     * minimum possible particle sizes for delta-function size
+  !     * distributions are not smaller or bigger than the particle size
+  !     * range defined by the boundaries of the sections. move mass and
+  !     * number to the correct section in case there is no physical
+  !     * solution.
+  !
+  arg=yna
+  term=acnst*drydn*bnum
+  amass=bmass*yscal
+  where (bnum > ytiny .and. bmass > ytiny &
+      .and. 2+abs(exponent(amass) - exponent(term)) &
+      < maxexponent(amass) .and. term/=0. )
+    arg=amass/term
+  end where
+  anum=0.
+  amass=0.
+  where (abs(arg-yna) <= ytiny)
+    arg=1.
+    anum=bnum
+    amass=bmass
+    bnum =0.
+    bmass=0.
+  end where
+  do is=1,isec
+    resn(:,:)=resn(:,:)+anum (:,:,is)
+    resm(:,:)=resm(:,:)+amass(:,:,is)
+  end do
+  corn=corn+resn
+  corm=corm+resm
+  phihat=onethird*log(arg)
+  !
+  !-----------------------------------------------------------------------
+  !     * residuals.
+  !
+  anum =0.
+  amass=0.
+  do is=1,isec
+    do l=1,leva
+      do il=1,ilga
+        if (bnum(il,l,is) > ytiny .and. bmass(il,l,is) > ytiny) then
+          rat0=(phihat(il,l,is)-phiss(is))/dphis(is)
+          iboff=int(rat0)
+          if (rat0 < 0. ) iboff=iboff-1
+          if (iboff /= 0) then
+            iso=is+iboff
+            if (iso < ismin(is) .or. iso > ismax(is) ) then
+              resn(il,l)=resn(il,l)+bnum (il,l,is)
+              resm(il,l)=resm(il,l)+bmass(il,l,is)
+            else
+              anum (il,l,iso)=anum (il,l,iso)+bnum (il,l,is)
+              amass(il,l,iso)=amass(il,l,iso)+bmass(il,l,is)
+            end if
+            corn(il,l)=corn(il,l)+bnum (il,l,is)
+            corm(il,l)=corm(il,l)+bmass(il,l,is)
+            bnum (il,l,is)=0.
+            bmass(il,l,is)=0.
+          end if
+        end if
+      end do
+    end do
+  end do
+  bnum =bnum +anum
+  bmass=bmass+amass
+  !
+  !-----------------------------------------------------------------------
+  !     * deallocate work arrays.
+  !
+  deallocate(anum)
+  deallocate(amass)
+  deallocate(phihat)
+  deallocate(arg)
+  deallocate(term)
+  !
+end subroutine cornme

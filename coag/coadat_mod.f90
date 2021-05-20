@@ -1,16 +1,19 @@
-!>\file 
-!>\brief Brownian coagulation coefficient (kernel) for aerosol coagulation
+!> \file
+!> \brief Brownian coagulation coefficient (kernel) for aerosol coagulation
 !        calculations.
 !!
 !! @author K. von Salzen
-!     
+!
 !-----------------------------------------------------------------------
-      MODULE COADAT
-!
-      INTEGER :: IDA,IDB,IDC,IDD
-      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: CKER
-      REAL, ALLOCATABLE, DIMENSION(:) :: CPRE
-      REAL, ALLOCATABLE, DIMENSION(:) :: CTEM
-      REAL, ALLOCATABLE, DIMENSION(:) :: CPHI
-!
-      END MODULE COADAT
+module coadat
+  !
+  integer :: ida !<
+  integer :: idb !<
+  integer :: idc !<
+  integer :: idd !<
+  real, allocatable, dimension(:,:,:,:) :: cker !<
+  real, allocatable, dimension(:) :: cpre !<
+  real, allocatable, dimension(:) :: ctem !<
+  real, allocatable, dimension(:) :: cphi !<
+  !
+end module coadat

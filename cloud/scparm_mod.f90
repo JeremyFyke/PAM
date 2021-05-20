@@ -1,31 +1,41 @@
-!>\file 
-!>\brief Arrays for characterisation of properties of internally and
+!> \file
+!> \brief Arrays for characterisation of properties of internally and
 !>       externally mixed aerosols. These arrays use a different (i.e.
 !>       generally higher) number of sections than the basic PLA arrays.
 !!
 !! @author K. von Salzen
-!     
+!
 !-----------------------------------------------------------------------
-      MODULE SCPARM
-!
-      USE MBNDS, ONLY : BNDS
-!
-      IMPLICIT NONE
-!
-      INTEGER, PARAMETER :: ISESCB=3
-!      INTEGER, PARAMETER :: ISESCB=1
-      INTEGER, PARAMETER :: ISESC=2*ISESCB ! TOTAL NUMBER OF SUB-SECTIONS
-      INTEGER :: ISEXT,ISINT,ISEXTB,ISINTB
-      DATA ISEXT  / 0 /
-      DATA ISINT  / 0 /
-      DATA ISEXTB / 0 /
-      DATA ISINTB / 0 /
-!
-      INTEGER, ALLOCATABLE,  DIMENSION(:) :: CEKX,CEIS,CEISVL,CEISVR
-      INTEGER, ALLOCATABLE,  DIMENSION(:) :: CIIS,CIISVL,CIISVR
-      REAL, ALLOCATABLE, DIMENSION(:) :: CIDRYRC,CIDRYRB, &
-                                         CEDRYRC,CEDRYRB
-      TYPE(BNDS), ALLOCATABLE, DIMENSION(:) :: CIPHI,CIDRYR, &
-                                               CEPHI,CEDRYR
-!
-      END MODULE SCPARM
+module scparm
+  !
+  use mbnds, only : bnds
+  !
+  implicit none
+  !
+  integer, parameter :: isescb=3 !<
+  !      integer, parameter :: isescb=1
+  integer, parameter :: isesc=2*isescb ! total number of sub-sections
+  integer :: isext !<
+  integer :: isint !<
+  integer :: isextb !<
+  integer :: isintb !<
+  data isext  / 0 /
+  data isint  / 0 /
+  data isextb / 0 /
+  data isintb / 0 /
+  !
+  integer, allocatable,  dimension(:) :: cekx !<
+  integer, allocatable,  dimension(:) :: ceis !<
+  integer, allocatable,  dimension(:) :: ceisvl !<
+  integer, allocatable,  dimension(:) :: ceisvr !<
+  integer, allocatable,  dimension(:) :: ciis !<
+  integer, allocatable,  dimension(:) :: ciisvl !<
+  integer, allocatable,  dimension(:) :: ciisvr !<
+  real, allocatable, dimension(:) :: cidryrc !<
+  real, allocatable, dimension(:) :: cidryrb !<
+  real, allocatable, dimension(:) :: cedryrc !<
+  real, allocatable, dimension(:) :: cedryrb !<
+  type(bnds), allocatable, dimension(:) :: ciphi,cidryr, &
+                                               cephi,cedryr
+  !
+end module scparm

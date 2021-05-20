@@ -1,540 +1,600 @@
-      SUBROUTINE AEROMX3OP (EXTA, EXOMA, EXOMGA, FA, ABSA, TAUA055, 
-     1                      ABSA055, TAUA086, RHIN, SO4LOAD, BCOLOAD, 
-     2                      BCYLOAD, OCOLOAD, OCYLOAD, REAM3, VEAM3, 
-     3                      RESO4, VESO4, REBCY, VEBCY, REOCY, VEOCY, 
-     4                      REBCO, VEBCO, REOCO, VEOCO, 
-     5                      IL1, IL2, ILG, LAY) 
-C
-C     JULY. 2017, J. LI & K.VON SALZEN
-C----------------------------------------------------------------------C
-C     INTERNAL MIXING OF SULFATE (NH4)2SO4, BC AND OC AND ALSO CONSIDERC
-C     PARIAL INTERNAL MIXING EFFECT, APPLY TO BULK AND PLA             C
-C     NEW BC REFRACTIVE INDEX (FOLLOWING BOND) IS USED                 C
-C                                                                      C
-C     EXTA:    EXTINCTION COEFFICIENT                                  C
-C     EXOMA:   EXTINCTION COEFFICIENT TIMES SINGLE SCATTERING ALBEDO   C
-C     EXOMGA:  EXOMA TIMES ASYMMETRY FACTOR                            C
-C     FA:      SQUARE OF ASYMMETRY FACTOR                              C
-C     TAUA055: OPTICAL DEPTH AT 0.55/0.86 UM, 4: TOTAL OF THREE AS     C
-C        /086  MIXING + HYDROPHOBIC, 1, 2, 3: PURE SULFATE, BC, OC     C
-C     ABSA:    ABSORPTION COEFFICIENT                                  C
-C              WITH DP FACTOR                                          C
-C     RHIN:    INPUT RELATIVE HUMIDITY                                 C
-C     SO4LOAD, BCOLOAD, BCYLOAD, OCOLOAD, OCYLOAD,                     C
-C              Y/O: HYDROPHYLIC/HYDROPHOBIC                            C
-C     RE:      EFFECTIVE RADIUS, LIKE RESO4 IS THE EFFECTIVE R FOR SO4 C
-C     VE:      EFFECTIVE VARIANCE                                      C
-C     REAM3/VEAM3:   EFFECTIVE RADIUS FOR THE MIXED THREE              C
-C     RH:      RELATIVE HUMIDITY                                       C
-C                                                                      C
-C     SEXT:    AEROMX3S(1:17,IREC), 1 THE GROWTH FACTOR, 2-5 EXT FOR 4 C
-C              SOLAR BANDS, 6-7 FOR 0.55 AND 0.86 UM, 8-11 SINGLE SCATTC
-C              ALBEDO FOR 4 BANDS, 12 FOR 0.55 UM, 13-16 G FOR 4 BANDS C
-C              17 G FOR 0.55 UM                                        C
-C     LABS:    FIRST 9 ARE RESULTS FOR 9 LW BANDS                      C
-C----------------------------------------------------------------------C
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-      PARAMETER (NBS = 4, NBL = 9, NH = 6, NR = 4, NV = 3, NF1 = 6,
-     &           NF2 = 6)
-      REAL, DIMENSION(ILG,LAY,NBS):: EXTA, EXOMA, EXOMGA, FA
-      REAL, DIMENSION(ILG,LAY,NBL):: ABSA
-      REAL, DIMENSION(NBS,6):: SEXTA, SOMGA, SGA
-      REAL, DIMENSION(ILG,LAY):: RHIN, SO4LOAD, BCOLOAD, BCYLOAD,
-     &                           OCOLOAD, OCYLOAD, REAM3, VEAM3, RESO4,
-     &                           VESO4, REBCY, VEBCY, REOCY, VEOCY,
-     &                           REBCO, VEBCO, REOCO, VEOCO
-      REAL, DIMENSION(ILG,LAY,4):: TAUA055, ABSA055, TAUA086
-      REAL  RHNODE(NH), RENODE(NR), VENODE(NV), FR1NODE(NF1),
-     &      FR2NODE(NF2), SEXT(6), SOMG(5), SG(5), LABS(9), SEXTA055(6),
-     &      SABSA055(6), SEXTA086(6), LABSA(NBL,6), SS(17)
-      REAL, DIMENSION(2):: TH, TR, TV, TF1, TF2
-      REAL :: REA1
-C
-      DATA RHNODE  /0.1, 0.6, 0.8, 0.9, 0.94, 0.98/
-      DATA RENODE  /0.06, 0.14, 0.22, 0.3/
-      DATA VENODE  /0.6, 1.5, 2.4/
-      DATA FR1NODE /1.0, 0.8, 0.6, 0.4, 0.2, 0.0/
-      DATA FR2NODE /0.0, 0.05, 0.1, 0.3, 0.7, 1.0/
-C
-      COMMON /AMIX3OPT/AEROMX3S(17,2592), AEROMX3L(9,2592)
-C
-C----------------------------------------------------------------------C
-C     FACTOR 10000, BECAUSE THE UNIT OF SPECIFIC EXTINCTION FOR AEROSOLC
-C     IS M^2/GRAM, WHILE FOR GAS IS CM^2/GRAM, IN RADDRIV THE SAME DP  C
-C     (AIR DENSITY * LAYER THICKNESS) IS USED FOR BOTH GAS AND AEROSOL.C
-C     ALOAD IS DRY LOADING IN UNIT G (AEROSOL) / G(AIR).               C
-C----------------------------------------------------------------------C
-C
-      YTINY = 10. * TINY(REA1)
-C
-C     FRACSO4, FRACBCY, FRACOCY DETERMINE HOW MANY PERCENT (NH)4SO4, 
-C     BCY, OCY JOIN THE MIXING, AS SO4M, BCYM, OCYM, AND HOW MANY ARE
-C     INTERNAL MIXING, AS SO4N, BCYN, OCYN
-C
-      FRACSO4  = 1.
-      FRACBCY  = 1.
-      FRACOCY  = 1.
-      DO 200 K = 1, LAY
-      DO 200 I = IL1, IL2
-        RH               =  MAX(MIN (RHIN(I,K), 0.98), 0.1)
-        SO4M             =  10000. * SO4LOAD(I,K) * FRACSO4
-        SO4N             =  10000. * SO4LOAD(I,K) * (1.0 - FRACSO4)
-        BCO              =  10000. * BCOLOAD(I,K)
-        BCYM             =  10000. * BCYLOAD(I,K) * FRACBCY
-        BCYN             =  10000. * BCYLOAD(I,K) * (1.0 - FRACBCY)
-        OCO              =  10000. * OCOLOAD(I,K)
-        OCYM             =  10000. * OCYLOAD(I,K) * FRACOCY
-        OCYN             =  10000. * OCYLOAD(I,K) * (1.0 - FRACOCY)
-C
-        SEXTA(:,:)       =  0.0
-        SOMGA(:,:)       =  0.0
-        SGA(:,:)         =  0.0
-        SEXTA055(:)      =  0.0
-        SABSA055(:)      =  0.0
-        SEXTA086(:)      =  0.0
-        LABSA(:,:)       =  0.0
-C
-        SBO              =  SO4M + BCYM + OCYM
-        TOT              =  SBO + SO4N + BCYN  + OCYN + BCO  + OCO
-        IF (TOT .GT. 5.E-09)                                        THEN
-C 
-        RE               =  MAX(MIN (REAM3(I,K), 0.3), 0.06)
-        VE               =  MAX(MIN (VEAM3(I,K), 2.4), 0.6)
-C
-        IH               =  MVIDX(RHNODE, NH, RH)
-        IR               =  MVIDX(RENODE, NR, RE)
-        IV               =  MVIDX(VENODE, NV, VE)
-        TH(2)            = (RH - RHNODE(IH)) /
-     1                                       (RHNODE(IH+1) - RHNODE(IH))
-        TH(1)            =  1.0 - TH(2)
-        TR(2)            = (RE - RENODE(IR)) /
-     1                                       (RENODE(IR+1) - RENODE(IR))
-        TR(1)            =  1.0 - TR(2)
-        TV(2)            = (VE - VENODE(IV)) /
-     1                                       (VENODE(IV+1) - VENODE(IV))
-        TV(1)            =  1.0 - TV(2)
-C
-        IF (SBO .GT. YTINY)                                         THEN 
-          FR1            =  MAX(MIN (SO4M / SBO, 1.0), 0.0)
-          FR2            =  MAX(MIN (BCYM / SBO, 1.0), 0.0)
-        ELSE
-          FR1            =  0.0
-          FR2            =  0.0
-        ENDIF
-        IF1              =  MVIDX(FR1NODE, NF1, FR1)
-        IF2              =  MVIDX(FR2NODE, NF2, FR2)
-C
-        TF1(2)           = (FR1 - FR1NODE(IF1)) /
-     1                                   (FR1NODE(IF1+1) - FR1NODE(IF1))
-        TF1(1)           =  1.0 - TF1(2)
-        TF2(2)           = (FR2 - FR2NODE(IF2)) /
-     1                                   (FR2NODE(IF2+1) - FR2NODE(IF2))
-        TF2(1)           =  1.0 - TF2(2)
-C
-        DO 101 IHH       =  IH, IH + 1
-        DO 101 IRR       =  IR, IR + 1
-        DO 101 IVV       =  IV, IV + 1
-        DO 101 IFF1      =  IF1, IF1 + 1
-        DO 101 IFF2      =  IF2, IF2 + 1
-C
-          IREC           = (IHH - 1) * NR * NV * NF1 * NF2 +
-     1                     (IRR - 1) * NV * NF1 * NF2 +
-     2                     (IVV - 1) * NF1 * NF2 +
-     3                     (IFF1 - 1) * NF2 + IFF2
-C
-          SS(1:17)       =  AEROMX3S(1:17,IREC)
-          SEXT(1:6)      =  SS(2:7)
-          SOMG(1:5)      =  SS(8:12)
-          SG(1:5)        =  SS(13:17)
-          LABS(1:9)      =  AEROMX3L(1:9,IREC)
-C
-          WTT            =  TH(IHH - IH + 1) * TR(IRR - IR + 1) *
-     1                      TV(IVV - IV + 1) * TF1(IFF1 - IF1 + 1) *
-     2                      TF2(IFF2 - IF2 + 1)
-          DO J  = 1, NBS
-            SEXTA(J,1)   =  SEXTA(J,1) + SEXT(J) * SS(1) * WTT
-            SOMGA(J,1)   =  SOMGA(J,1) + SOMG(J) * WTT
-            SGA(J,1)     =  SGA(J,1) + SG(J) * WTT
-          ENDDO
-            FACT         =  SEXT(5) * SS(1) * WTT
-            SEXTA055(1)  =  SEXTA055(1) + FACT
-            SABSA055(1)  =  SABSA055(1) + FACT * (1.0 - SOMG(5))
-            SEXTA086(1)  =  SEXTA086(1) + SEXT(6) * SS(1) * WTT
-            LABSA(1:9,1) =  LABSA(1:9,1) + LABS(1:9) * SS(1) * WTT
-  101   CONTINUE
-C
-C PURE SOLFATE, THE EXTERNAL MIXING PART, HYDROSCOPIC
-C
-        IF (SO4M .GT. 1.E-10 .OR. SO4N .GT. 1.E-10)                 THEN
-        RE               =  MAX(MIN (RESO4(I,K), 0.3), 0.06)
-        VE               =  MAX(MIN (VESO4(I,K), 2.4), 0.6)
-C
-        IR               =  MVIDX(RENODE, NR, RE)
-        IV               =  MVIDX(VENODE, NV, VE)
-        TR(2)            = (RE - RENODE(IR)) /
-     1                                       (RENODE(IR+1) - RENODE(IR))
-        TR(1)            =  1.0 - TR(2)
-        TV(2)            = (VE - VENODE(IV)) /
-     1                                       (VENODE(IV+1) - VENODE(IV))
-        TV(1)            =  1.0 - TV(2)
-C
-        TF1(1)           =  1.0
-        TF1(2)           =  0.0
-        TF2(1)           =  1.0
-        TF2(2)           =  0.0
-        IF1              =  1
-        IF2              =  1
-C
-        DO 102 IHH       =  IH, IH + 1
-        DO 102 IRR       =  IR, IR + 1
-        DO 102 IVV       =  IV, IV + 1
-        DO 102 IFF1      =  IF1, IF1 + 1
-        DO 102 IFF2      =  IF2, IF2 + 1
-C
-          IREC           = (IHH - 1) * NR * NV * NF1 * NF2 +
-     1                     (IRR - 1) * NV * NF1 * NF2 +
-     2                     (IVV - 1) * NF1 * NF2 +
-     3                     (IFF1 - 1) * NF2 + IFF2
-C
-          SS(1:17)       =  AEROMX3S(1:17,IREC)
-          SEXT(1:6)      =  SS(2:7)
-          SOMG(1:5)      =  SS(8:12)
-          SG(1:5)        =  SS(13:17)
-          LABS(1:9)      =  AEROMX3L(1:9,IREC)
-C
-          WTT            =  TH(IHH - IH + 1) * TR(IRR - IR + 1) *
-     1                      TV(IVV - IV + 1) * TF1(IFF1 - IF1 + 1) *
-     2                      TF2(IFF2 - IF2 + 1)
-          DO J  = 1, NBS
-            SEXTA(J,2)   =  SEXTA(J,2) + SEXT(J) * SS(1) * WTT
-            SOMGA(J,2)   =  SOMGA(J,2) + SOMG(J) * WTT
-            SGA(J,2)     =  SGA(J,2) + SG(J) * WTT
-          ENDDO
-            FACT         =  SEXT(5) * SS(1) * WTT
-            SEXTA055(2)  =  SEXTA055(2) + FACT
-            SABSA055(2)  =  SABSA055(2) + FACT * (1.0 - SOMG(5))
-            SEXTA086(2)  =  SEXTA086(2) + SEXT(6) * SS(1) * WTT
-            LABSA(1:9,2) =  LABSA(1:9,2) + LABS(1:9) * SS(1) * WTT
-  102   CONTINUE
-        ENDIF
-C
-C PURE BCY EXTERNAL MIXING, HYDROSCPIC
-C
-        IF (BCYM .GT. 1.E-10 .OR. BCYN .GT. 1.E-10)                 THEN
-        RE               =  MAX(MIN (REBCY(I,K), 0.3), 0.06)
-        VE               =  MAX(MIN (VEBCY(I,K), 2.4), 0.6)
-        IR               =  MVIDX(RENODE, NR, RE)
-        IV               =  MVIDX(VENODE, NV, VE)
-        TR(2)            = (RE - RENODE(IR)) /
-     1                                       (RENODE(IR+1) - RENODE(IR))
-        TR(1)            =  1.0 - TR(2)
-        TV(2)            = (VE - VENODE(IV)) /
-     1                                       (VENODE(IV+1) - VENODE(IV))
-        TV(1)            =  1.0 - TV(2)
-        TF1(1)           =  0.0
-        TF1(2)           =  1.0
-        TF2(1)           =  0.0
-        TF2(2)           =  1.0
-        IF1              =  5
-        IF2              =  5
-C
-        DO 103 IHH       =  IH, IH + 1
-        DO 103 IRR       =  IR, IR + 1
-        DO 103 IVV       =  IV, IV + 1
-        DO 103 IFF1      =  IF1, IF1 + 1
-        DO 103 IFF2      =  IF2, IF2 + 1
-C
-          IREC           = (IHH - 1) * NR * NV * NF1 * NF2 +
-     1                     (IRR - 1) * NV * NF1 * NF2 +
-     2                     (IVV - 1) * NF1 * NF2 +
-     3                     (IFF1 - 1) * NF2 + IFF2
-C
-          SS(1:17)       =  AEROMX3S(1:17,IREC)
-          SEXT(1:6)      =  SS(2:7)
-          SOMG(1:5)      =  SS(8:12)
-          SG(1:5)        =  SS(13:17)
-          LABS(1:9)      =  AEROMX3L(1:9,IREC)
-C
-          WTT            =  TH(IHH - IH + 1) * TR(IRR - IR + 1) *
-     1                      TV(IVV - IV + 1) * TF1(IFF1 - IF1 + 1) *
-     2                      TF2(IFF2 - IF2 + 1)
-          DO J  = 1, NBS
-            SEXTA(J,3)   =  SEXTA(J,3) + SEXT(J) * SS(1) * WTT
-            SOMGA(J,3)   =  SOMGA(J,3) + SOMG(J) * WTT
-            SGA(J,3)     =  SGA(J,3) + SG(J) * WTT
-           ENDDO
-            FACT         =  SEXT(5) * SS(1) * WTT
-            SEXTA055(3)  =  SEXTA055(3) + FACT
-            SABSA055(3)  =  SABSA055(3) + FACT * (1.0 - SOMG(5))
-            SEXTA086(3)  =  SEXTA086(3) + SEXT(6) * SS(1) * WTT
-            LABSA(1:9,3) =  LABSA(1:9,3) + LABS(1:9) * SS(1) * WTT
-  103   CONTINUE
-        ENDIF
-C
-C PURE BCO EXTERNAL MIXING, NON-HYDROSCPIC
-C
-        IF (BCO .GT. 1.E-10)                                        THEN
-        RE               =  MAX(MIN (REBCO(I,K), 0.3), 0.06)
-        VE               =  MAX(MIN (VEBCO(I,K), 2.4), 0.6)
-        IR               =  MVIDX(RENODE, NR, RE)
-        IV               =  MVIDX(VENODE, NV, VE)
-        TR(2)            = (RE - RENODE(IR)) /
-     1                                       (RENODE(IR+1) - RENODE(IR))
-        TR(1)            =  1.0 - TR(2)
-        TV(2)            = (VE - VENODE(IV)) /
-     1                                       (VENODE(IV+1) - VENODE(IV))
-        TV(1)            =  1.0 - TV(2)
-        TH(1)            =  1.0
-        TH(2)            =  0.0
-        IH               =  1
-        TF1(1)           =  0.0
-        TF1(2)           =  1.0
-        TF2(1)           =  0.0
-        TF2(2)           =  1.0
-        IF1              =  5
-        IF2              =  5
-C
-        DO 104 IHH       =  IH, IH + 1
-        DO 104 IRR       =  IR, IR + 1
-        DO 104 IVV       =  IV, IV + 1
-        DO 104 IFF1      =  IF1, IF1 + 1
-        DO 104 IFF2      =  IF2, IF2 + 1
-C
-          IREC           = (IHH - 1) * NR * NV * NF1 * NF2 +
-     1                     (IRR - 1) * NV * NF1 * NF2 +
-     2                     (IVV - 1) * NF1 * NF2 +
-     3                     (IFF1 - 1) * NF2 + IFF2
-C
-          SS(1:17)       =  AEROMX3S(1:17,IREC)
-          SEXT(1:6)      =  SS(2:7)
-          SOMG(1:5)      =  SS(8:12)
-          SG(1:5)        =  SS(13:17)
-          LABS(1:9)      =  AEROMX3L(1:9,IREC)
-C
-          WTT            =  TH(IHH - IH + 1) * TR(IRR - IR + 1) *
-     1                      TV(IVV - IV + 1) * TF1(IFF1 - IF1 + 1) *
-     2                      TF2(IFF2 - IF2 + 1)
-          DO J  = 1, NBS
-            SEXTA(J,4)   =  SEXTA(J,4) + SEXT(J) * SS(1) * WTT
-            SOMGA(J,4)   =  SOMGA(J,4) + SOMG(J) * WTT
-            SGA(J,4)     =  SGA(J,4) + SG(J) * WTT
-           ENDDO
-            FACT         =  SEXT(5) * SS(1) * WTT
-            SEXTA055(4)  =  SEXTA055(4) + FACT
-            SABSA055(4)  =  SABSA055(4) + FACT * (1.0 - SOMG(5))
-            SEXTA086(4)  =  SEXTA086(4) + SEXT(6) * SS(1) * WTT
-            LABSA(1:9,4) =  LABSA(1:9,4) + LABS(1:9) * SS(1) * WTT
-  104   CONTINUE
-        ENDIF
-C
-C PURE OCY EXTERNAL MIXING, HYDROSCPIC
-C
-        IF (OCYM .GT. 1.E-10 .OR. OCYN .GT. 1.E-10)                 THEN
-        RE               =  MAX(MIN (REOCY(I,K), 0.3), 0.06)
-        VE               =  MAX(MIN (VEOCY(I,K), 2.4), 0.6)
-        IH               =  MVIDX(RHNODE, NH, RH)
-        IR               =  MVIDX(RENODE, NR, RE)
-        IV               =  MVIDX(VENODE, NV, VE)
-        TH(2)            = (RH - RHNODE(IH)) /
-     1                                       (RHNODE(IH+1) - RHNODE(IH))
-        TH(1)            =  1.0 - TH(2)
-        TR(2)            = (RE - RENODE(IR)) /
-     1                                       (RENODE(IR+1) - RENODE(IR))
-        TR(1)            =  1.0 - TR(2)
-        TV(2)            = (VE - VENODE(IV)) /
-     1                                       (VENODE(IV+1) - VENODE(IV))
-        TV(1)            =  1.0 - TV(2)
-        TF1(1)           =  0.0
-        TF1(2)           =  1.0
-        TF2(1)           =  1.0
-        TF2(2)           =  0.0
-        IF1              =  5
-        IF2              =  1
-C
-        DO 105 IHH       =  IH, IH + 1
-        DO 105 IRR       =  IR, IR + 1
-        DO 105 IVV       =  IV, IV + 1
-        DO 105 IFF1      =  IF1, IF1 + 1
-        DO 105 IFF2      =  IF2, IF2 + 1
-C
-          IREC           = (IHH - 1) * NR * NV * NF1 * NF2 +
-     1                     (IRR - 1) * NV * NF1 * NF2 +
-     2                     (IVV - 1) * NF1 * NF2 +
-     3                     (IFF1 - 1) * NF2 + IFF2
-C
-          SS(1:17)       =  AEROMX3S(1:17,IREC)
-          SEXT(1:6)      =  SS(2:7)
-          SOMG(1:5)      =  SS(8:12)
-          SG(1:5)        =  SS(13:17)
-          LABS(1:9)      =  AEROMX3L(1:9,IREC)
-C
-          WTT            =  TH(IHH - IH + 1) * TR(IRR - IR + 1) *
-     1                      TV(IVV - IV + 1) * TF1(IFF1 - IF1 + 1) *
-     2                      TF2(IFF2 - IF2 + 1)
-C
-          DO J  = 1, NBS
-            SEXTA(J,5)   =  SEXTA(J,5) + SEXT(J) * SS(1) * WTT
-            SOMGA(J,5)   =  SOMGA(J,5) + SOMG(J) * WTT
-            SGA(J,5)     =  SGA(J,5) + SG(J) * WTT
-          ENDDO
-            FACT         =  SEXT(5) * SS(1) * WTT
-            SEXTA055(5)  =  SEXTA055(5) + FACT
-            SABSA055(5)  =  SABSA055(5) + FACT * (1.0 - SOMG(5))
-            SEXTA086(5)  =  SEXTA086(5) + SEXT(6) * SS(1) * WTT
-            LABSA(1:9,5) =  LABSA(1:9,5) + LABS(1:9) * SS(1) * WTT
-  105   CONTINUE
-        ENDIF
-C
-C PURE OCO EXTERNAL MIXING, NON-HYDROSCPIC
-C
-        IF (OCO .GT. 1.E-10)                                        THEN
-        RE               =  MAX(MIN (REOCY(I,K), 0.3), 0.06)
-        VE               =  MAX(MIN (VEOCY(I,K), 2.4), 0.6)
-        IR               =  MVIDX(RENODE, NR, RE)
-        IV               =  MVIDX(VENODE, NV, VE)
-        TR(2)            = (RE - RENODE(IR)) /
-     1                                       (RENODE(IR+1) - RENODE(IR))
-        TR(1)            =  1.0 - TR(2)
-        TV(2)            = (VE - VENODE(IV)) /
-     1                                       (VENODE(IV+1) - VENODE(IV))
-        TV(1)            =  1.0 - TV(2)
-        TH(1)            =  1.0
-        TH(2)            =  0.0
-        IH               =  1
-        TF1(1)           =  0.0
-        TF1(2)           =  1.0
-        TF2(1)           =  1.0
-        TF2(2)           =  0.0
-        IF1              =  5
-        IF2              =  1
-C
-        DO 106 IHH       =  IH, IH + 1
-        DO 106 IRR       =  IR, IR + 1
-        DO 106 IVV       =  IV, IV + 1
-        DO 106 IFF1      =  IF1, IF1 + 1
-        DO 106 IFF2      =  IF2, IF2 + 1
-C
-          IREC           = (IHH - 1) * NR * NV * NF1 * NF2 +
-     1                     (IRR - 1) * NV * NF1 * NF2 +
-     2                     (IVV - 1) * NF1 * NF2 +
-     3                     (IFF1 - 1) * NF2 + IFF2
-C
-          SS(1:17)       =  AEROMX3S(1:17,IREC)
-          SEXT(1:6)      =  SS(2:7)
-          SOMG(1:5)      =  SS(8:12)
-          SG(1:5)        =  SS(13:17)
-          LABS(1:9)      =  AEROMX3L(1:9,IREC)
-C
-          WTT            =  TH(IHH - IH + 1) * TR(IRR - IR + 1) *
-     1                      TV(IVV - IV + 1) * TF1(IFF1 - IF1 + 1) *
-     2                      TF2(IFF2 - IF2 + 1)
-C
-          DO J  = 1, NBS
-            SEXTA(J,6)   =  SEXTA(J,6) + SEXT(J) * SS(1) * WTT
-            SOMGA(J,6)   =  SOMGA(J,6) + SOMG(J) * WTT
-            SGA(J,6)     =  SGA(J,6) + SG(J) * WTT
-          ENDDO
-            FACT         =  SEXT(5) * SS(1) * WTT
-            SEXTA055(6)  =  SEXTA055(6) + FACT
-            SABSA055(6)  =  SABSA055(6) + FACT * (1.0 - SOMG(5))
-            SEXTA086(6)  =  SEXTA086(6) + SEXT(6) * SS(1) * WTT
-            LABSA(1:9,6) =  LABSA(1:9,6) + LABS(1:9) * SS(1) * WTT
-  106   CONTINUE
-        ENDIF
-C
-C----------------------------------------------------------------------C
-C     THE RESULTS OF EXTA, EXOMA, EXOMGA, FA, ABSA ARE ACCUMULATED     C
-C     WITH DUST & SSALT CALCULATED IN OTHER SUBROUTINES                C
-C----------------------------------------------------------------------C
-C
-        DO J  = 1, NBS
-          EXT1           =  SEXTA(J,1) * SBO
-          EXT2           =  SEXTA(J,2) * SO4N
-          EXT3           =  SEXTA(J,3) * BCYN
-          EXT4           =  SEXTA(J,4) * BCO
-          EXT5           =  SEXTA(J,5) * OCYN
-          EXT6           =  SEXTA(J,6) * OCO
-          EXTA(I,K,J)    =  EXTA(I,K,J) + EXT1 + EXT2 + EXT3 +
-     1                                    EXT4 + EXT5 + EXT6
-          EXTOM1         =  EXT1 * SOMGA(J,1)
-          EXTOM2         =  EXT2 * SOMGA(J,2)
-          EXTOM3         =  EXT3 * SOMGA(J,3)
-          EXTOM4         =  EXT4 * SOMGA(J,4)
-          EXTOM5         =  EXT5 * SOMGA(J,5)
-          EXTOM6         =  EXT6 * SOMGA(J,6)
-          EXOMA(I,K,J)   =  EXOMA(I,K,J) + EXTOM1 + EXTOM2 + EXTOM3 +
-     1                                     EXTOM4 + EXTOM5 + EXTOM6
-          EXTOMG1        =  EXTOM1 * SGA(J,1)
-          EXTOMG2        =  EXTOM2 * SGA(J,2)
-          EXTOMG3        =  EXTOM3 * SGA(J,3)
-          EXTOMG4        =  EXTOM4 * SGA(J,4)
-          EXTOMG5        =  EXTOM5 * SGA(J,5)
-          EXTOMG6        =  EXTOM6 * SGA(J,6)
-          EXOMGA(I,K,J)  =  EXOMGA(I,K,J) + EXTOMG1 + EXTOMG2 +
-     1                            EXTOMG3 + EXTOMG4 + EXTOMG5 + EXTOMG6
-C
-          FA(I,K,J)      =  FA(I,K,J) + EXTOMG1 * SGA(J,1) +
-     1                                  EXTOMG2 * SGA(J,2) +
-     2                                  EXTOMG3 * SGA(J,3) +
-     3                                  EXTOMG4 * SGA(J,4) +
-     4                                  EXTOMG5 * SGA(J,5) +
-     5                                  EXTOMG6 * SGA(J,6)
-        ENDDO
-C
-C----------------------------------------------------------------------C
-C     4: THE TOTAL MIXED THREE; 1: SULFATE; 2: BC; 3: OC               C
-C----------------------------------------------------------------------C
-C
-          XM             =  SEXTA055(1) * SBO
-          XS             =  SEXTA055(2) * SO4M
-          XB             =  SEXTA055(3) * BCYM
-          XO             =  SEXTA055(5) * OCYM
-          TAUA055(I,K,1) =  SEXTA055(2) * SO4N + (XM - XB - XO)
-          TAUA055(I,K,2) =  SEXTA055(3) * BCYN + SEXTA055(4) * BCO +
-     1                     (XM - XS - XO)
-          TAUA055(I,K,3) =  SEXTA055(5) * OCYN + SEXTA055(6) * OCO +
-     1                     (XM - XS - XB)
-          TAUA055(I,K,4) =  TAUA055(I,K,1) + TAUA055(I,K,2) + 
-     1                      TAUA055(I,K,3)
-C
-          XM             =  SABSA055(1) * SBO
-          XS             =  SABSA055(2) * SO4M
-          XB             =  SABSA055(3) * BCYM
-          XO             =  SABSA055(5) * OCYM
-          ABSA055(I,K,1) =  SABSA055(2) * SO4N + (XM - XB - XO)
-          ABSA055(I,K,2) =  SABSA055(3) * BCYN + SABSA055(4) * BCO +
-     1                     (XM - XS - XO)
-          ABSA055(I,K,3) =  SABSA055(5) * OCYN + SABSA055(6) * OCO +
-     1                     (XM - XS - XB)
-          ABSA055(I,K,4) =  ABSA055(I,K,1) + ABSA055(I,K,2) + 
-     1                      ABSA055(I,K,3)
-C
-          XM             =  SEXTA086(1) * SBO
-          XS             =  SEXTA086(2) * SO4M
-          XB             =  SEXTA086(3) * BCYM
-          XO             =  SEXTA086(5) * OCYM
-          TAUA086(I,K,1) =  SEXTA086(2) * SO4N + (XM - XB - XO)
-          TAUA086(I,K,2) =  SEXTA086(3) * BCYN + SEXTA086(4) * BCO +
-     1                     (XM - XS - XO)
-          TAUA086(I,K,3) =  SEXTA086(5) * OCYN + SEXTA086(6) * OCO +
-     1                     (XM - XS - XB)
-          TAUA086(I,K,4) =  TAUA086(I,K,1) + TAUA086(I,K,2) + 
-     1                      TAUA086(I,K,3)
-C
-        DO J  = 1, NBL
-          ABSA(I,K,J)    =  ABSA(I,K,J) + LABSA(J,1) * SBO +
-     1                      LABSA(J,2) * SO4N + LABSA(J,3) * BCYN + 
-     2                      LABSA(J,4) * BCO  + LABSA(J,5) * OCYN +                                    
-     2                      LABSA(J,6) * OCO
-        ENDDO
-C
-        ELSE
-          TAUA055(I,K,:) =  0.0
-          ABSA055(I,K,:) =  0.0
-          TAUA086(I,K,:) =  0.0
-        ENDIF
-  200 CONTINUE
-      RETURN
-      END
+subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
+                            absa055, taua086, rhin, so4load, bcoload, &
+                            bcyload, ocoload, ocyload, ream3, veam3, &
+                            reso4, veso4, rebcy, vebcy, reocy, veocy, &
+                            rebco, vebco, reoco, veoco, &
+                            il1, il2, ilg, lay)
+  !
+  !     july. 2017, j. li & k.von salzen
+  !----------------------------------------------------------------------c
+  !     internal mixing of sulfate (nh4)2so4, bc and oc and also considerc
+  !     parial internal mixing effect, apply to bulk and pla             c
+  !     new bc refractive index (following bond) is used                 c
+  !                                                                      c
+  !     exta:    extinction coefficient                                  c
+  !     exoma:   extinction coefficient times single scattering albedo   c
+  !     exomga:  exoma times asymmetry factor                            c
+  !     fa:      square of asymmetry factor                              c
+  !     taua055: optical depth at 0.55/0.86 um, 4: total of three as     c
+  !        /086  mixing + hydrophobic, 1, 2, 3: pure sulfate, bc, oc     c
+  !     absa:    absorption coefficient                                  c
+  !              with dp factor                                          c
+  !     rhin:    input relative humidity                                 c
+  !     so4load, bcoload, bcyload, ocoload, ocyload,                     c
+  !              y/o: hydrophylic/hydrophobic                            c
+  !     re:      effective radius, like reso4 is the effective r for so4 c
+  !     ve:      effective variance                                      c
+  !     ream3/veam3:   effective radius for the mixed three              c
+  !     rh:      relative humidity                                       c
+  !                                                                      c
+  !     sext:    aeromx3s(1:17,irec), 1 the growth factor, 2-5 ext for 4 c
+  !              solar bands, 6-7 for 0.55 and 0.86 um, 8-11 single scattc
+  !              albedo for 4 bands, 12 for 0.55 um, 13-16 g for 4 bands c
+  !              17 g for 0.55 um                                        c
+  !     labs:    first 9 are results for 9 lw bands                      c
+  !----------------------------------------------------------------------c
+  !
+  implicit real (a-h,o-z),  integer (i-n)
+  parameter (nbs = 4, nbl = 9, nh = 6, nr = 4, nv = 3, nf1 = 6, &
+                       nf2 = 6)
+  real, dimension(ilg,lay,nbs) :: exta !<
+  real, dimension(ilg,lay,nbs) :: exoma !<
+  real, dimension(ilg,lay,nbs) :: exomga !<
+  real, dimension(ilg,lay,nbs) :: fa !<
+  real, dimension(ilg,lay,nbl) :: absa !<
+  real, dimension(nbs,6) :: sexta !<
+  real, dimension(nbs,6) :: somga !<
+  real, dimension(nbs,6) :: sga !<
+  real, dimension(ilg,lay) :: rhin !<
+  real, dimension(ilg,lay) :: so4load !<
+  real, dimension(ilg,lay) :: bcoload !<
+  real, dimension(ilg,lay) :: bcyload !<
+  real, dimension(ilg,lay) :: ocoload !<
+  real, dimension(ilg,lay) :: ocyload !<
+  real, dimension(ilg,lay) :: ream3 !<
+  real, dimension(ilg,lay) :: veam3 !<
+  real, dimension(ilg,lay) :: reso4 !<
+  real, dimension(ilg,lay) :: veso4 !<
+  real, dimension(ilg,lay) :: rebcy !<
+  real, dimension(ilg,lay) :: vebcy !<
+  real, dimension(ilg,lay) :: reocy !<
+  real, dimension(ilg,lay) :: veocy !<
+  real, dimension(ilg,lay) :: rebco !<
+  real, dimension(ilg,lay) :: vebco !<
+  real, dimension(ilg,lay) :: reoco !<
+  real, dimension(ilg,lay) :: veoco !<
+  real, dimension(ilg,lay,4) :: taua055 !<
+  real, dimension(ilg,lay,4) :: absa055 !<
+  real, dimension(ilg,lay,4) :: taua086 !<
+  real  :: rhnode(nh) !<
+  real  :: renode(nr) !<
+  real  :: venode(nv) !<
+  real  :: fr1node(nf1) !<
+  real  :: fr2node(nf2) !<
+  real  :: sext(6) !<
+  real  :: somg(5) !<
+  real  :: sg(5) !<
+  real  :: labs(9) !<
+  real  :: sexta055(6) !<
+  real  :: sabsa055(6) !<
+  real  :: sexta086(6) !<
+  real  :: labsa(nbl,6) !<
+  real  :: ss(17) !<
+  real, dimension(2) :: th !<
+  real, dimension(2) :: tr !<
+  real, dimension(2) :: tv !<
+  real, dimension(2) :: tf1 !<
+  real, dimension(2) :: tf2 !<
+  real :: rea1 !<
+  !
+  data rhnode  /0.1, 0.6, 0.8, 0.9, 0.94, 0.98/
+  data renode  /0.06, 0.14, 0.22, 0.3/
+  data venode  /0.6, 1.5, 2.4/
+  data fr1node /1.0, 0.8, 0.6, 0.4, 0.2, 0.0/
+  data fr2node /0.0, 0.05, 0.1, 0.3, 0.7, 1.0/
+  !
+  common /amix3opt/aeromx3s(17,2592), aeromx3l(9,2592)
+  !
+  !----------------------------------------------------------------------c
+  !     factor 10000, because the unit of specific extinction for aerosolc
+  !     is m^2/gram, while for gas is cm^2/gram, in raddriv the same dp  c
+  !     (air density * layer thickness) is used for both gas and aerosol.c
+  !     aload is dry loading in unit g (aerosol) / g(air).               c
+  !----------------------------------------------------------------------c
+  !
+  ytiny = 10. * tiny(rea1)
+  !
+  !     fracso4, fracbcy, fracocy determine how many percent (nh)4so4,
+  !     bcy, ocy join the mixing, as so4m, bcym, ocym, and how many are
+  !     internal mixing, as so4n, bcyn, ocyn
+  !
+  fracso4  = 1.
+  fracbcy  = 1.
+  fracocy  = 1.
+  do k = 1, lay
+    do i = il1, il2
+      rh               =  max(min (rhin(i,k), 0.98), 0.1)
+      so4m             =  10000. * so4load(i,k) * fracso4
+      so4n             =  10000. * so4load(i,k) * (1.0 - fracso4)
+      bco              =  10000. * bcoload(i,k)
+      bcym             =  10000. * bcyload(i,k) * fracbcy
+      bcyn             =  10000. * bcyload(i,k) * (1.0 - fracbcy)
+      oco              =  10000. * ocoload(i,k)
+      ocym             =  10000. * ocyload(i,k) * fracocy
+      ocyn             =  10000. * ocyload(i,k) * (1.0 - fracocy)
+      !
+      sexta(:,:)       =  0.0
+      somga(:,:)       =  0.0
+      sga(:,:)         =  0.0
+      sexta055(:)      =  0.0
+      sabsa055(:)      =  0.0
+      sexta086(:)      =  0.0
+      labsa(:,:)       =  0.0
+      !
+      sbo              =  so4m + bcym + ocym
+      tot              =  sbo + so4n + bcyn  + ocyn + bco  + oco
+      if (tot > 5.e-09) then
+        !
+        re               =  max(min (ream3(i,k), 0.3), 0.06)
+        ve               =  max(min (veam3(i,k), 2.4), 0.6)
+        !
+        ih               =  mvidx(rhnode, nh, rh)
+        ir               =  mvidx(renode, nr, re)
+        iv               =  mvidx(venode, nv, ve)
+        th(2)            = (rh - rhnode(ih)) / &
+                           (rhnode(ih+1) - rhnode(ih))
+        th(1)            =  1.0 - th(2)
+        tr(2)            = (re - renode(ir)) / &
+                           (renode(ir+1) - renode(ir))
+        tr(1)            =  1.0 - tr(2)
+        tv(2)            = (ve - venode(iv)) / &
+                           (venode(iv+1) - venode(iv))
+        tv(1)            =  1.0 - tv(2)
+        !
+        if (sbo > ytiny) then
+          fr1            =  max(min (so4m / sbo, 1.0), 0.0)
+          fr2            =  max(min (bcym / sbo, 1.0), 0.0)
+        else
+          fr1            =  0.0
+          fr2            =  0.0
+        end if
+        if1              =  mvidx(fr1node, nf1, fr1)
+        if2              =  mvidx(fr2node, nf2, fr2)
+        !
+        tf1(2)           = (fr1 - fr1node(if1)) / &
+                           (fr1node(if1+1) - fr1node(if1))
+        tf1(1)           =  1.0 - tf1(2)
+        tf2(2)           = (fr2 - fr2node(if2)) / &
+                           (fr2node(if2+1) - fr2node(if2))
+        tf2(1)           =  1.0 - tf2(2)
+        !
+        do ihh       =  ih, ih + 1
+          do irr       =  ir, ir + 1
+            do ivv       =  iv, iv + 1
+              do iff1      =  if1, if1 + 1
+                do iff2      =  if2, if2 + 1
+                  !
+                  irec           = (ihh - 1) * nr * nv * nf1 * nf2 + &
+                           (irr - 1) * nv * nf1 * nf2 + &
+                           (ivv - 1) * nf1 * nf2 + &
+                           (iff1 - 1) * nf2 + iff2
+                  !
+                  ss(1:17)       =  aeromx3s(1:17,irec)
+                  sext(1:6)      =  ss(2:7)
+                  somg(1:5)      =  ss(8:12)
+                  sg(1:5)        =  ss(13:17)
+                  labs(1:9)      =  aeromx3l(1:9,irec)
+                  !
+                  wtt            =  th(ihh - ih + 1) * tr(irr - ir + 1) * &
+                           tv(ivv - iv + 1) * tf1(iff1 - if1 + 1) * &
+                           tf2(iff2 - if2 + 1)
+                  do j  = 1, nbs
+                    sexta(j,1)   =  sexta(j,1) + sext(j) * ss(1) * wtt
+                    somga(j,1)   =  somga(j,1) + somg(j) * wtt
+                    sga(j,1)     =  sga(j,1) + sg(j) * wtt
+                  end do
+                  fact         =  sext(5) * ss(1) * wtt
+                  sexta055(1)  =  sexta055(1) + fact
+                  sabsa055(1)  =  sabsa055(1) + fact * (1.0 - somg(5))
+                  sexta086(1)  =  sexta086(1) + sext(6) * ss(1) * wtt
+                  labsa(1:9,1) =  labsa(1:9,1) + labs(1:9) * ss(1) * wtt
+                end do
+              end do
+            end do
+          end do
+        end do ! loop 101
+        !
+        ! pure solfate, the external mixing part, hydroscopic
+        !
+        if (so4m > 1.e-10 .or. so4n > 1.e-10) then
+          re               =  max(min (reso4(i,k), 0.3), 0.06)
+          ve               =  max(min (veso4(i,k), 2.4), 0.6)
+          !
+          ir               =  mvidx(renode, nr, re)
+          iv               =  mvidx(venode, nv, ve)
+          tr(2)            = (re - renode(ir)) / &
+                           (renode(ir+1) - renode(ir))
+          tr(1)            =  1.0 - tr(2)
+          tv(2)            = (ve - venode(iv)) / &
+                           (venode(iv+1) - venode(iv))
+          tv(1)            =  1.0 - tv(2)
+          !
+          tf1(1)           =  1.0
+          tf1(2)           =  0.0
+          tf2(1)           =  1.0
+          tf2(2)           =  0.0
+          if1              =  1
+          if2              =  1
+          !
+          do ihh       =  ih, ih + 1
+            do irr       =  ir, ir + 1
+              do ivv       =  iv, iv + 1
+                do iff1      =  if1, if1 + 1
+                  do iff2      =  if2, if2 + 1
+                    !
+                    irec           = (ihh - 1) * nr * nv * nf1 * nf2 + &
+                           (irr - 1) * nv * nf1 * nf2 + &
+                           (ivv - 1) * nf1 * nf2 + &
+                           (iff1 - 1) * nf2 + iff2
+                    !
+                    ss(1:17)       =  aeromx3s(1:17,irec)
+                    sext(1:6)      =  ss(2:7)
+                    somg(1:5)      =  ss(8:12)
+                    sg(1:5)        =  ss(13:17)
+                    labs(1:9)      =  aeromx3l(1:9,irec)
+                    !
+                    wtt            =  th(ihh - ih + 1) * tr(irr - ir + 1) * &
+                           tv(ivv - iv + 1) * tf1(iff1 - if1 + 1) * &
+                           tf2(iff2 - if2 + 1)
+                    do j  = 1, nbs
+                      sexta(j,2)   =  sexta(j,2) + sext(j) * ss(1) * wtt
+                      somga(j,2)   =  somga(j,2) + somg(j) * wtt
+                      sga(j,2)     =  sga(j,2) + sg(j) * wtt
+                    end do
+                    fact         =  sext(5) * ss(1) * wtt
+                    sexta055(2)  =  sexta055(2) + fact
+                    sabsa055(2)  =  sabsa055(2) + fact * (1.0 - somg(5))
+                    sexta086(2)  =  sexta086(2) + sext(6) * ss(1) * wtt
+                    labsa(1:9,2) =  labsa(1:9,2) + labs(1:9) * ss(1) * wtt
+                  end do
+                end do
+              end do
+            end do
+          end do ! loop 102
+        end if
+        !
+        ! pure bcy external mixing, hydroscpic
+        !
+        if (bcym > 1.e-10 .or. bcyn > 1.e-10) then
+          re               =  max(min (rebcy(i,k), 0.3), 0.06)
+          ve               =  max(min (vebcy(i,k), 2.4), 0.6)
+          ir               =  mvidx(renode, nr, re)
+          iv               =  mvidx(venode, nv, ve)
+          tr(2)            = (re - renode(ir)) / &
+                           (renode(ir+1) - renode(ir))
+          tr(1)            =  1.0 - tr(2)
+          tv(2)            = (ve - venode(iv)) / &
+                           (venode(iv+1) - venode(iv))
+          tv(1)            =  1.0 - tv(2)
+          tf1(1)           =  0.0
+          tf1(2)           =  1.0
+          tf2(1)           =  0.0
+          tf2(2)           =  1.0
+          if1              =  5
+          if2              =  5
+          !
+          do ihh       =  ih, ih + 1
+            do irr       =  ir, ir + 1
+              do ivv       =  iv, iv + 1
+                do iff1      =  if1, if1 + 1
+                  do iff2      =  if2, if2 + 1
+                    !
+                    irec           = (ihh - 1) * nr * nv * nf1 * nf2 + &
+                           (irr - 1) * nv * nf1 * nf2 + &
+                           (ivv - 1) * nf1 * nf2 + &
+                           (iff1 - 1) * nf2 + iff2
+                    !
+                    ss(1:17)       =  aeromx3s(1:17,irec)
+                    sext(1:6)      =  ss(2:7)
+                    somg(1:5)      =  ss(8:12)
+                    sg(1:5)        =  ss(13:17)
+                    labs(1:9)      =  aeromx3l(1:9,irec)
+                    !
+                    wtt            =  th(ihh - ih + 1) * tr(irr - ir + 1) * &
+                           tv(ivv - iv + 1) * tf1(iff1 - if1 + 1) * &
+                           tf2(iff2 - if2 + 1)
+                    do j  = 1, nbs
+                      sexta(j,3)   =  sexta(j,3) + sext(j) * ss(1) * wtt
+                      somga(j,3)   =  somga(j,3) + somg(j) * wtt
+                      sga(j,3)     =  sga(j,3) + sg(j) * wtt
+                    end do
+                    fact         =  sext(5) * ss(1) * wtt
+                    sexta055(3)  =  sexta055(3) + fact
+                    sabsa055(3)  =  sabsa055(3) + fact * (1.0 - somg(5))
+                    sexta086(3)  =  sexta086(3) + sext(6) * ss(1) * wtt
+                    labsa(1:9,3) =  labsa(1:9,3) + labs(1:9) * ss(1) * wtt
+                  end do
+                end do
+              end do
+            end do
+          end do ! loop 103
+        end if
+        !
+        ! pure bco external mixing, non-hydroscpic
+        !
+        if (bco > 1.e-10) then
+          re               =  max(min (rebco(i,k), 0.3), 0.06)
+          ve               =  max(min (vebco(i,k), 2.4), 0.6)
+          ir               =  mvidx(renode, nr, re)
+          iv               =  mvidx(venode, nv, ve)
+          tr(2)            = (re - renode(ir)) / &
+                           (renode(ir+1) - renode(ir))
+          tr(1)            =  1.0 - tr(2)
+          tv(2)            = (ve - venode(iv)) / &
+                           (venode(iv+1) - venode(iv))
+          tv(1)            =  1.0 - tv(2)
+          th(1)            =  1.0
+          th(2)            =  0.0
+          ih               =  1
+          tf1(1)           =  0.0
+          tf1(2)           =  1.0
+          tf2(1)           =  0.0
+          tf2(2)           =  1.0
+          if1              =  5
+          if2              =  5
+          !
+          do ihh       =  ih, ih + 1
+            do irr       =  ir, ir + 1
+              do ivv       =  iv, iv + 1
+                do iff1      =  if1, if1 + 1
+                  do iff2      =  if2, if2 + 1
+                    !
+                    irec           = (ihh - 1) * nr * nv * nf1 * nf2 + &
+                           (irr - 1) * nv * nf1 * nf2 + &
+                           (ivv - 1) * nf1 * nf2 + &
+                           (iff1 - 1) * nf2 + iff2
+                    !
+                    ss(1:17)       =  aeromx3s(1:17,irec)
+                    sext(1:6)      =  ss(2:7)
+                    somg(1:5)      =  ss(8:12)
+                    sg(1:5)        =  ss(13:17)
+                    labs(1:9)      =  aeromx3l(1:9,irec)
+                    !
+                    wtt            =  th(ihh - ih + 1) * tr(irr - ir + 1) * &
+                           tv(ivv - iv + 1) * tf1(iff1 - if1 + 1) * &
+                           tf2(iff2 - if2 + 1)
+                    do j  = 1, nbs
+                      sexta(j,4)   =  sexta(j,4) + sext(j) * ss(1) * wtt
+                      somga(j,4)   =  somga(j,4) + somg(j) * wtt
+                      sga(j,4)     =  sga(j,4) + sg(j) * wtt
+                    end do
+                    fact         =  sext(5) * ss(1) * wtt
+                    sexta055(4)  =  sexta055(4) + fact
+                    sabsa055(4)  =  sabsa055(4) + fact * (1.0 - somg(5))
+                    sexta086(4)  =  sexta086(4) + sext(6) * ss(1) * wtt
+                    labsa(1:9,4) =  labsa(1:9,4) + labs(1:9) * ss(1) * wtt
+                  end do
+                end do
+              end do
+            end do
+          end do ! loop 104
+        end if
+        !
+        ! pure ocy external mixing, hydroscpic
+        !
+        if (ocym > 1.e-10 .or. ocyn > 1.e-10) then
+          re               =  max(min (reocy(i,k), 0.3), 0.06)
+          ve               =  max(min (veocy(i,k), 2.4), 0.6)
+          ih               =  mvidx(rhnode, nh, rh)
+          ir               =  mvidx(renode, nr, re)
+          iv               =  mvidx(venode, nv, ve)
+          th(2)            = (rh - rhnode(ih)) / &
+                           (rhnode(ih+1) - rhnode(ih))
+          th(1)            =  1.0 - th(2)
+          tr(2)            = (re - renode(ir)) / &
+                           (renode(ir+1) - renode(ir))
+          tr(1)            =  1.0 - tr(2)
+          tv(2)            = (ve - venode(iv)) / &
+                           (venode(iv+1) - venode(iv))
+          tv(1)            =  1.0 - tv(2)
+          tf1(1)           =  0.0
+          tf1(2)           =  1.0
+          tf2(1)           =  1.0
+          tf2(2)           =  0.0
+          if1              =  5
+          if2              =  1
+          !
+          do ihh       =  ih, ih + 1
+            do irr       =  ir, ir + 1
+              do ivv       =  iv, iv + 1
+                do iff1      =  if1, if1 + 1
+                  do iff2      =  if2, if2 + 1
+                    !
+                    irec           = (ihh - 1) * nr * nv * nf1 * nf2 + &
+                           (irr - 1) * nv * nf1 * nf2 + &
+                           (ivv - 1) * nf1 * nf2 + &
+                           (iff1 - 1) * nf2 + iff2
+                    !
+                    ss(1:17)       =  aeromx3s(1:17,irec)
+                    sext(1:6)      =  ss(2:7)
+                    somg(1:5)      =  ss(8:12)
+                    sg(1:5)        =  ss(13:17)
+                    labs(1:9)      =  aeromx3l(1:9,irec)
+                    !
+                    wtt            =  th(ihh - ih + 1) * tr(irr - ir + 1) * &
+                           tv(ivv - iv + 1) * tf1(iff1 - if1 + 1) * &
+                           tf2(iff2 - if2 + 1)
+                    !
+                    do j  = 1, nbs
+                      sexta(j,5)   =  sexta(j,5) + sext(j) * ss(1) * wtt
+                      somga(j,5)   =  somga(j,5) + somg(j) * wtt
+                      sga(j,5)     =  sga(j,5) + sg(j) * wtt
+                    end do
+                    fact         =  sext(5) * ss(1) * wtt
+                    sexta055(5)  =  sexta055(5) + fact
+                    sabsa055(5)  =  sabsa055(5) + fact * (1.0 - somg(5))
+                    sexta086(5)  =  sexta086(5) + sext(6) * ss(1) * wtt
+                    labsa(1:9,5) =  labsa(1:9,5) + labs(1:9) * ss(1) * wtt
+                  end do
+                end do
+              end do
+            end do
+          end do ! loop 105
+        end if
+        !
+        ! pure oco external mixing, non-hydroscpic
+        !
+        if (oco > 1.e-10) then
+          re               =  max(min (reocy(i,k), 0.3), 0.06)
+          ve               =  max(min (veocy(i,k), 2.4), 0.6)
+          ir               =  mvidx(renode, nr, re)
+          iv               =  mvidx(venode, nv, ve)
+          tr(2)            = (re - renode(ir)) / &
+                           (renode(ir+1) - renode(ir))
+          tr(1)            =  1.0 - tr(2)
+          tv(2)            = (ve - venode(iv)) / &
+                           (venode(iv+1) - venode(iv))
+          tv(1)            =  1.0 - tv(2)
+          th(1)            =  1.0
+          th(2)            =  0.0
+          ih               =  1
+          tf1(1)           =  0.0
+          tf1(2)           =  1.0
+          tf2(1)           =  1.0
+          tf2(2)           =  0.0
+          if1              =  5
+          if2              =  1
+          !
+          do ihh       =  ih, ih + 1
+            do irr       =  ir, ir + 1
+              do ivv       =  iv, iv + 1
+                do iff1      =  if1, if1 + 1
+                  do iff2      =  if2, if2 + 1
+                    !
+                    irec           = (ihh - 1) * nr * nv * nf1 * nf2 + &
+                           (irr - 1) * nv * nf1 * nf2 + &
+                           (ivv - 1) * nf1 * nf2 + &
+                           (iff1 - 1) * nf2 + iff2
+                    !
+                    ss(1:17)       =  aeromx3s(1:17,irec)
+                    sext(1:6)      =  ss(2:7)
+                    somg(1:5)      =  ss(8:12)
+                    sg(1:5)        =  ss(13:17)
+                    labs(1:9)      =  aeromx3l(1:9,irec)
+                    !
+                    wtt            =  th(ihh - ih + 1) * tr(irr - ir + 1) * &
+                           tv(ivv - iv + 1) * tf1(iff1 - if1 + 1) * &
+                           tf2(iff2 - if2 + 1)
+                    !
+                    do j  = 1, nbs
+                      sexta(j,6)   =  sexta(j,6) + sext(j) * ss(1) * wtt
+                      somga(j,6)   =  somga(j,6) + somg(j) * wtt
+                      sga(j,6)     =  sga(j,6) + sg(j) * wtt
+                    end do
+                    fact         =  sext(5) * ss(1) * wtt
+                    sexta055(6)  =  sexta055(6) + fact
+                    sabsa055(6)  =  sabsa055(6) + fact * (1.0 - somg(5))
+                    sexta086(6)  =  sexta086(6) + sext(6) * ss(1) * wtt
+                    labsa(1:9,6) =  labsa(1:9,6) + labs(1:9) * ss(1) * wtt
+                  end do
+                end do
+              end do
+            end do
+          end do ! loop 106
+        end if
+        !
+        !----------------------------------------------------------------------c
+        !     the results of exta, exoma, exomga, fa, absa are accumulated     c
+        !     with dust & ssalt calculated in other subroutines                c
+        !----------------------------------------------------------------------c
+        !
+        do j  = 1, nbs
+          ext1           =  sexta(j,1) * sbo
+          ext2           =  sexta(j,2) * so4n
+          ext3           =  sexta(j,3) * bcyn
+          ext4           =  sexta(j,4) * bco
+          ext5           =  sexta(j,5) * ocyn
+          ext6           =  sexta(j,6) * oco
+          exta(i,k,j)    =  exta(i,k,j) + ext1 + ext2 + ext3 + &
+                           ext4 + ext5 + ext6
+          extom1         =  ext1 * somga(j,1)
+          extom2         =  ext2 * somga(j,2)
+          extom3         =  ext3 * somga(j,3)
+          extom4         =  ext4 * somga(j,4)
+          extom5         =  ext5 * somga(j,5)
+          extom6         =  ext6 * somga(j,6)
+          exoma(i,k,j)   =  exoma(i,k,j) + extom1 + extom2 + extom3 + &
+                           extom4 + extom5 + extom6
+          extomg1        =  extom1 * sga(j,1)
+          extomg2        =  extom2 * sga(j,2)
+          extomg3        =  extom3 * sga(j,3)
+          extomg4        =  extom4 * sga(j,4)
+          extomg5        =  extom5 * sga(j,5)
+          extomg6        =  extom6 * sga(j,6)
+          exomga(i,k,j)  =  exomga(i,k,j) + extomg1 + extomg2 + &
+                           extomg3 + extomg4 + extomg5 + extomg6
+          !
+          fa(i,k,j)      =  fa(i,k,j) + extomg1 * sga(j,1) + &
+                           extomg2 * sga(j,2) + &
+                           extomg3 * sga(j,3) + &
+                           extomg4 * sga(j,4) + &
+                           extomg5 * sga(j,5) + &
+                           extomg6 * sga(j,6)
+        end do
+        !
+        !----------------------------------------------------------------------c
+        !     4: the total mixed three; 1: sulfate; 2: bc; 3: oc               c
+        !----------------------------------------------------------------------c
+        !
+        xm             =  sexta055(1) * sbo
+        xs             =  sexta055(2) * so4m
+        xb             =  sexta055(3) * bcym
+        xo             =  sexta055(5) * ocym
+        taua055(i,k,1) =  sexta055(2) * so4n + (xm - xb - xo)
+        taua055(i,k,2) =  sexta055(3) * bcyn + sexta055(4) * bco + &
+                           (xm - xs - xo)
+        taua055(i,k,3) =  sexta055(5) * ocyn + sexta055(6) * oco + &
+                           (xm - xs - xb)
+        taua055(i,k,4) =  taua055(i,k,1) + taua055(i,k,2) + &
+                           taua055(i,k,3)
+        !
+        xm             =  sabsa055(1) * sbo
+        xs             =  sabsa055(2) * so4m
+        xb             =  sabsa055(3) * bcym
+        xo             =  sabsa055(5) * ocym
+        absa055(i,k,1) =  sabsa055(2) * so4n + (xm - xb - xo)
+        absa055(i,k,2) =  sabsa055(3) * bcyn + sabsa055(4) * bco + &
+                           (xm - xs - xo)
+        absa055(i,k,3) =  sabsa055(5) * ocyn + sabsa055(6) * oco + &
+                           (xm - xs - xb)
+        absa055(i,k,4) =  absa055(i,k,1) + absa055(i,k,2) + &
+                           absa055(i,k,3)
+        !
+        xm             =  sexta086(1) * sbo
+        xs             =  sexta086(2) * so4m
+        xb             =  sexta086(3) * bcym
+        xo             =  sexta086(5) * ocym
+        taua086(i,k,1) =  sexta086(2) * so4n + (xm - xb - xo)
+        taua086(i,k,2) =  sexta086(3) * bcyn + sexta086(4) * bco + &
+                           (xm - xs - xo)
+        taua086(i,k,3) =  sexta086(5) * ocyn + sexta086(6) * oco + &
+                           (xm - xs - xb)
+        taua086(i,k,4) =  taua086(i,k,1) + taua086(i,k,2) + &
+                           taua086(i,k,3)
+        !
+        do j  = 1, nbl
+          absa(i,k,j)    =  absa(i,k,j) + labsa(j,1) * sbo + &
+                           labsa(j,2) * so4n + labsa(j,3) * bcyn + &
+                           labsa(j,4) * bco  + labsa(j,5) * ocyn + &
+                           labsa(j,6) * oco
+        end do
+        !
+      else
+        taua055(i,k,:) =  0.0
+        absa055(i,k,:) =  0.0
+        taua086(i,k,:) =  0.0
+      end if
+    end do
+  end do ! loop 200
+  return
+end

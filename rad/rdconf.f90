@@ -1,32 +1,33 @@
 !>    \file
 !>    \brief Read in PAM configuration data
-!!    
+!!
 !
 !-----------------------------------------------------------------------
-    SUBROUTINE RDCONF(NURAD)
-!
-    USE RDMOD, ONLY : SOMGT2,IDIM2,SABST2,SEXTT2,SGT2
-!
-    IMPLICIT NONE
-!
-    INTEGER, INTENT(IN) :: NURAD !< File unit number
-    INTEGER :: ISTATUS, IREC 
-!
-     IF (NURAD>0) THEN
-        DO IREC=1,IDIM2
-            READ(NURAD,'(6(1X,E14.7))') SEXTT2(IREC,:)
-            READ(NURAD,'(5(1X,E14.7))') SOMGT2(IREC,:)
-            READ(NURAD,'(5(1X,E14.7))')   SGT2(IREC,:)
-            READ(NURAD,'(9(1X,E14.7))') SABST2(IREC,:)
-        ENDDO
-    ENDIF
+subroutine rdconf(nurad)
+  !
+  use rdmod, only : somgt2,idim2,sabst2,sextt2,sgt2
+  !
+  implicit none
+  !
+  integer, intent(in) :: nurad !< File unit number
+  integer :: istatus !<
+  integer :: irec !<
+  !
+  if (nurad>0) then
+    do irec=1,idim2
+      read(nurad,'(6(1X,E14.7))') sextt2(irec,:)
+      read(nurad,'(5(1X,E14.7))') somgt2(irec,:)
+      read(nurad,'(5(1X,E14.7))')   sgt2(irec,:)
+      read(nurad,'(9(1X,E14.7))') sabst2(irec,:)
+    end do
+  end if
 
 #ifdef GM_PAM
-    ! Broadcast read variables to all processes
-    call RPN_COMM_bcast(SEXTT2, IDIM2*6, "MPI_REAL", 0, "GRID", istatus)
-    call RPN_COMM_bcast(SOMGT2, IDIM2*5, "MPI_REAL", 0, "GRID", istatus)
-    call RPN_COMM_bcast(  SGT2, IDIM2*5, "MPI_REAL", 0, "GRID", istatus)
-    call RPN_COMM_bcast(SABST2, IDIM2*9, "MPI_REAL", 0, "GRID", istatus)
+    ! broadcast read variables to all processes
+    call rpn_comm_bcast(sextt2, idim2*6, "MPI_REAL", 0, "GRID", istatus)
+    call rpn_comm_bcast(somgt2, idim2*5, "MPI_REAL", 0, "GRID", istatus)
+    call rpn_comm_bcast(sgt2, idim2*5, "MPI_REAL", 0, "GRID", istatus)
+    call rpn_comm_bcast(sabst2, idim2*9, "MPI_REAL", 0, "GRID", istatus)
 #endif
 
-    END SUBROUTINE RDCONF
+end subroutine rdconf

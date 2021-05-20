@@ -1,163 +1,180 @@
-!>\file 
-!>\brief PM2.5 and PM10 concentrations.
+!> \file
+!> \brief PM2.5 and PM10 concentrations.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE INTSDPM(FMASS,FMASSD,PNUM,PMAS,PN0,PHI0,PSI, &
-                         PHIS0,DPHI0,PFRC,DRYDN,WETRC,DRYRC,RADC, &
-                         RHOA,ISN,ILGA,LEVA,ISEC,ISPC)
-!
-      USE SDPARM, ONLY : DNH2O,R0,YCNST,YNA,YTINY
-      USE SDCODE, ONLY : SDINTB
-!
-      IMPLICIT NONE 
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers 
-      INTEGER, INTENT(IN) :: ISN !< Number of particle cutoff sizes
-      INTEGER, INTENT(IN) :: ISPC !< Number of chemical species
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DPHI0 !< Section width
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PNUM !< Aerosol number concentration \f$[1/kg]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PMAS !< Aerosol (dry) mass concentration \f$[kg/kg]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PN0 !< First PLA size distribution parameter (\f$n_{0,i}\f$, amplitude)
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PSI !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size) 
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: WETRC !< Radius for total (wet), externally mixed aerosol particles \f$[m]\f$
-      REAL, INTENT(IN), DIMENSION(ISEC)           :: DRYRC !< Dry particle radius in the centres of the size sections \f$[m]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DRYDN !< Density of dry aerosol particle \f$[kg/m^3]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA)      :: RHOA !< Air density \f$[kg/m^3]\f$
-      REAL, INTENT(IN), DIMENSION(ISN)            :: RADC !< Cutoff radius 
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC,ISPC) ::  PFRC !< Aerosol mass fraction for each aerosol type
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISPC,ISN) :: FMASS !< Total aerosol mass concentration with size below the cutoff
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISPC,ISN) :: FMASSD !< Dry aerosol mass concentration with size below the cutoff
-!
-!     INTERNAL WORK VARIABLES
-!
-      REAL, DIMENSION(ILGA,LEVA,ISPC,ISN) :: FMOM3,FMOM3D
-      REAL, DIMENSION(:,:,:), ALLOCATABLE :: TPHIS0,TPHI0,WETDN,ALFGR
-      REAL, DIMENSION(ISN) :: TPHIC
-      INTEGER :: IL, IS, ISD, KX, L
-      REAL :: FDPHI, FDPHID, FPHIE, FPHIED, FPHISD, FPHIS, TCUTD, RMOM3, FGR, FGR3I
 !
 !-----------------------------------------------------------------------
-!     * INTEGRATE PLA SIZE DISTRIBUTION OVER GIVEN SUB-SECTIONS.
-!
-      TPHIC=LOG(RADC/R0)
-      RMOM3=3.
-      FMASS=0.
-      FMASSD=0.
-      FMOM3=0.
-      FMOM3D=0.
-      IF ( ISEC > 0 ) THEN
-        ALLOCATE(TPHIS0(ILGA,LEVA,ISEC))
-        ALLOCATE(TPHI0(ILGA,LEVA,ISEC))
-        ALLOCATE(WETDN(ILGA,LEVA,ISEC))
-        ALLOCATE(ALFGR(ILGA,LEVA,ISEC))
-!
-!       * SECTION BOUNDARIES AND DENSITY FOR WET SIZE DISTRIBUTION.
-!
-        DO IS=1,ISEC
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          TPHIS0(IL,L,IS)=PHIS0(IL,L,IS)
-          TPHI0(IL,L,IS)=PHI0(IL,L,IS)
-          WETDN(IL,L,IS)=DRYDN(IL,L,IS)
-          ALFGR(IL,L,IS)=0.
-          IF ( PNUM(IL,L,IS) > YTINY .AND. PMAS(IL,L,IS) > YTINY &
-                             .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
-            FGR=WETRC(IL,L,IS)/DRYRC(IS)
-            ALFGR(IL,L,IS)=LOG(FGR)
-            TPHIS0(IL,L,IS)=TPHIS0(IL,L,IS)+ALFGR(IL,L,IS)
-            TPHI0(IL,L,IS)=TPHI0(IL,L,IS)+ALFGR(IL,L,IS)
-            FGR3I=1./FGR**3
-            WETDN(IL,L,IS)=DNH2O*(1.-FGR3I)+DRYDN(IL,L,IS)*FGR3I
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-!
-!       * INTEGRATE DRY MASS SIZE DISTRIBUTION BETWEEN SMALLEST
-!       * AVAILABLE PARTICLE RADIUS AND DRY CUTOFF SIZE.
-!
-        DO ISD=1,ISN
-        DO KX=1,ISPC
-        DO IS=1,ISEC
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          FPHIS=TPHIS0(IL,L,IS)
-          FPHISD=PHIS0(IL,L,IS)
-!
-!         * THIS ASSUMES THAT THE AIR IN THE INSTRUMENT INLET IS 
-!         * NOT PREHEATED AND PARTICLES ARE COLLECTED AT SPECIFIED
-!         * RELATIVE HUMDITY. FILTER SAMPLES ARE SUBJECT TO
-!         * TO GRAVITMETRIC ANALYSIS AT THE SAME RELATIVE HUMDIITY
-!         * (I.E. AEROSOL WATER CONTENT IS INCLUDED).
-!
-          IF ( TPHIC(ISD) >= FPHIS ) THEN
-            FPHIE=MIN(TPHIS0(IL,L,IS)+DPHI0(IL,L,IS), &
-                       TPHIC(ISD))
-            FDPHI=MAX(FPHIE-FPHIS,0.)
-            IF ( ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
-              FMOM3(IL,L,KX,ISD)=FMOM3(IL,L,KX,ISD) &
-                      +YCNST*WETDN(IL,L,IS)*PN0(IL,L,IS) &
-                      *SDINTB(TPHI0(IL,L,IS),PSI(IL,L,IS), &
-                              RMOM3,FPHIS,FDPHI)*PFRC(IL,L,IS,KX)
-            ENDIF
-          ENDIF
-!
-!         * THIS ASSUMES THAT THE AIR IN THE INSTRUMENT INLET IS 
-!         * PREHEATED SO THAT ONLY DRY PARTICLES ARE SAMPLED.
-!
-          IF ( TPHIC(ISD) >= FPHISD ) THEN
-            FPHIED=MIN(PHIS0(IL,L,IS)+DPHI0(IL,L,IS), &
-                       TPHIC(ISD))
-            FDPHID=MAX(FPHIED-FPHISD,0.)
-            IF ( ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
-              FMOM3D(IL,L,KX,ISD)=FMOM3D(IL,L,KX,ISD) &
-                      +YCNST*DRYDN(IL,L,IS)*PN0(IL,L,IS) &
-                      *SDINTB(PHI0(IL,L,IS),PSI(IL,L,IS), &
-                              RMOM3,FPHISD,FDPHID)*PFRC(IL,L,IS,KX)
-            ENDIF
-          ENDIF
-!
-!         * THIS ASSUMES THAT THE AIR IN THE INSTRUMENT INLET IS 
-!         * NOT PREHEATED AND PARTICLES ARE COLLECTED AT SPECIFIED
-!         * RELATIVE HUMDITY. FILTER SAMPLES ARE SUBJECT TO
-!         * TO GRAVITMETRIC ANALYSIS IN A DRY LABORATORY.
-!
-!          IF ( TPHIC(ISD) >= FPHIS ) THEN
-!            TCUTD=TPHIC(ISD)-ALFGR(IL,L,IS)
-!            FPHIED=MIN(PHIS0(IL,L,IS)+DPHI0(IL,L,IS), &
-!                       TCUTD)
-!            FDPHID=MAX(FPHIED-FPHISD,0.)
-!            IF ( ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
-!              FMOM3(IL,L,KX,ISD)=FMOM3(IL,L,KX,ISD) &
-!                      +YCNST*DRYDN(IL,L,IS)*PN0(IL,L,IS) &
-!                      *SDINTB(PHI0(IL,L,IS),PSI(IL,L,IS), &
-!                              RMOM3,FPHISD,FDPHID)*PFRC(IL,L,IS,KX)
-!            ENDIF
-!          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-        ENDDO
-        ENDDO
-        DEALLOCATE(TPHIS0)
-        DEALLOCATE(TPHI0)
-        DEALLOCATE(WETDN)
-        DEALLOCATE(ALFGR)
-      ENDIF
-!
-!     * CONVERT FROM MASS MIXING RATIO TO CONCENTRATION.
-!
-      DO IS=1,ISN
-        DO KX=1,ISPC
-          FMASS(:,:,KX,IS)=FMOM3(:,:,KX,IS)*RHOA
-          FMASSD(:,:,KX,IS)=FMOM3D(:,:,KX,IS)*RHOA
-        ENDDO
-      ENDDO
-!
-      END SUBROUTINE INTSDPM
+subroutine intsdpm(fmass,fmassd,pnum,pmas,pn0,phi0,psi, &
+                         phis0,dphi0,pfrc,drydn,wetrc,dryrc,radc, &
+                         rhoa,isn,ilga,leva,isec,ispc)
+  !
+  use sdparm, only : dnh2o,r0,ycnst,yna,ytiny
+  use sdcode, only : sdintb
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: isec !< Number of separate aerosol tracers
+  integer, intent(in) :: isn !< Number of particle cutoff sizes
+  integer, intent(in) :: ispc !< Number of chemical species
+  real, intent(in), dimension(ilga,leva,isec) :: phis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
+  real, intent(in), dimension(ilga,leva,isec) :: dphi0 !< Section width
+  real, intent(in), dimension(ilga,leva,isec) :: pnum !< Aerosol number concentration \f$[1/kg]\f$
+  real, intent(in), dimension(ilga,leva,isec) :: pmas !< Aerosol (dry) mass concentration \f$[kg/kg]\f$
+  real, intent(in), dimension(ilga,leva,isec) :: pn0 !< First PLA size distribution parameter (\f$n_{0,i}\f$, amplitude)
+  real, intent(in), dimension(ilga,leva,isec) :: psi !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
+  real, intent(in), dimension(ilga,leva,isec) :: phi0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
+  real, intent(in), dimension(ilga,leva,isec) :: wetrc !< Radius for total (wet), externally mixed aerosol particles \f$[m]\f$
+  real, intent(in), dimension(isec)           :: dryrc !< Dry particle radius in the centres of the size sections \f$[m]\f$
+  real, intent(in), dimension(ilga,leva,isec) :: drydn !< Density of dry aerosol particle \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilga,leva)      :: rhoa !< Air density \f$[kg/m^3]\f$
+  real, intent(in), dimension(isn)            :: radc !< Cutoff radius
+  real, intent(in), dimension(ilga,leva,isec,ispc) :: pfrc !< Aerosol mass fraction for each aerosol type
+  real, intent(out), dimension(ilga,leva,ispc,isn) :: fmass !< Total aerosol mass concentration with size below the cutoff
+  real, intent(out), dimension(ilga,leva,ispc,isn) :: fmassd !< Dry aerosol mass concentration with size below the cutoff
+  !
+  !     internal work variables
+  !
+  real, dimension(ilga,leva,ispc,isn) :: fmom3 !<
+  real, dimension(ilga,leva,ispc,isn) :: fmom3d !<
+  real, dimension(:,:,:), allocatable :: tphis0 !<
+  real, dimension(:,:,:), allocatable :: tphi0 !<
+  real, dimension(:,:,:), allocatable :: wetdn !<
+  real, dimension(:,:,:), allocatable :: alfgr !<
+  real, dimension(isn) :: tphic !<
+  integer :: il !<
+  integer :: is !<
+  integer :: isd !<
+  integer :: kx !<
+  integer :: l !<
+  real :: fdphi !<
+  real :: fdphid !<
+  real :: fphie !<
+  real :: fphied !<
+  real :: fphisd !<
+  real :: fphis !<
+  real :: tcutd !<
+  real :: rmom3 !<
+  real :: fgr !<
+  real :: fgr3i !<
+  !
+  !-----------------------------------------------------------------------
+  !     * integrate pla size distribution over given sub-sections.
+  !
+  tphic=log(radc/r0)
+  rmom3=3.
+  fmass=0.
+  fmassd=0.
+  fmom3=0.
+  fmom3d=0.
+  if (isec > 0) then
+    allocate(tphis0(ilga,leva,isec))
+    allocate(tphi0(ilga,leva,isec))
+    allocate(wetdn(ilga,leva,isec))
+    allocate(alfgr(ilga,leva,isec))
+    !
+    !       * section boundaries and density for wet size distribution.
+    !
+    do is=1,isec
+      do l=1,leva
+        do il=1,ilga
+          tphis0(il,l,is)=phis0(il,l,is)
+          tphi0(il,l,is)=phi0(il,l,is)
+          wetdn(il,l,is)=drydn(il,l,is)
+          alfgr(il,l,is)=0.
+          if (pnum(il,l,is) > ytiny .and. pmas(il,l,is) > ytiny &
+              .and. abs(psi(il,l,is)-yna) > ytiny) then
+            fgr=wetrc(il,l,is)/dryrc(is)
+            alfgr(il,l,is)=log(fgr)
+            tphis0(il,l,is)=tphis0(il,l,is)+alfgr(il,l,is)
+            tphi0(il,l,is)=tphi0(il,l,is)+alfgr(il,l,is)
+            fgr3i=1./fgr**3
+            wetdn(il,l,is)=dnh2o*(1.-fgr3i)+drydn(il,l,is)*fgr3i
+          end if
+        end do
+      end do
+    end do
+    !
+    !       * integrate dry mass size distribution between smallest
+    !       * available particle radius and dry cutoff size.
+    !
+    do isd=1,isn
+      do kx=1,ispc
+        do is=1,isec
+          do l=1,leva
+            do il=1,ilga
+              fphis=tphis0(il,l,is)
+              fphisd=phis0(il,l,is)
+              !
+              !         * this assumes that the air in the instrument inlet is
+              !         * not preheated and particles are collected at specified
+              !         * relative humdity. filter samples are subject to
+              !         * to gravitmetric analysis at the same relative humdiity
+              !         * (i.e. aerosol water content is included).
+              !
+              if (tphic(isd) >= fphis) then
+                fphie=min(tphis0(il,l,is)+dphi0(il,l,is), &
+                       tphic(isd))
+                fdphi=max(fphie-fphis,0.)
+                if (abs(psi(il,l,is)-yna) > ytiny) then
+                  fmom3(il,l,kx,isd)=fmom3(il,l,kx,isd) &
+                      +ycnst*wetdn(il,l,is)*pn0(il,l,is) &
+                      *sdintb(tphi0(il,l,is),psi(il,l,is), &
+                              rmom3,fphis,fdphi)*pfrc(il,l,is,kx)
+                end if
+              end if
+              !
+              !         * this assumes that the air in the instrument inlet is
+              !         * preheated so that only dry particles are sampled.
+              !
+              if (tphic(isd) >= fphisd) then
+                fphied=min(phis0(il,l,is)+dphi0(il,l,is), &
+                       tphic(isd))
+                fdphid=max(fphied-fphisd,0.)
+                if (abs(psi(il,l,is)-yna) > ytiny) then
+                  fmom3d(il,l,kx,isd)=fmom3d(il,l,kx,isd) &
+                      +ycnst*drydn(il,l,is)*pn0(il,l,is) &
+                      *sdintb(phi0(il,l,is),psi(il,l,is), &
+                              rmom3,fphisd,fdphid)*pfrc(il,l,is,kx)
+                end if
+              end if
+              !
+              !         * this assumes that the air in the instrument inlet is
+              !         * not preheated and particles are collected at specified
+              !         * relative humdity. filter samples are subject to
+              !         * to gravitmetric analysis in a dry laboratory.
+              !
+              !          if ( tphic(isd) >= fphis) then
+              !            tcutd=tphic(isd)-alfgr(il,l,is)
+              !            fphied=min(phis0(il,l,is)+dphi0(il,l,is), &
+              !                       tcutd)
+              !            fdphid=max(fphied-fphisd,0.)
+              !            if ( abs(psi(il,l,is)-yna) > ytiny) then
+              !              fmom3(il,l,kx,isd)=fmom3(il,l,kx,isd) &
+              !                      +ycnst*drydn(il,l,is)*pn0(il,l,is) &
+              !                      *sdintb(phi0(il,l,is),psi(il,l,is), &
+              !                              rmom3,fphisd,fdphid)*pfrc(il,l,is,kx)
+              !            end if
+              !          end if
+            end do
+          end do
+        end do
+      end do
+    end do
+    deallocate(tphis0)
+    deallocate(tphi0)
+    deallocate(wetdn)
+    deallocate(alfgr)
+  end if
+  !
+  !     * convert from mass mixing ratio to concentration.
+  !
+  do is=1,isn
+    do kx=1,ispc
+      fmass(:,:,kx,is)=fmom3(:,:,kx,is)*rhoa
+      fmassd(:,:,kx,is)=fmom3d(:,:,kx,is)*rhoa
+    end do
+  end do
+  !
+end subroutine intsdpm

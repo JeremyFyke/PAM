@@ -1,473 +1,508 @@
-!>\file 
-!>\brief Contains routines for integration and for calculating the error function
+!> \file
+!> \brief Contains routines for integration and for calculating the error function
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      MODULE SDCODE
-!-----------------------------------------------------------------------
-!
-      CONTAINS
-!!    @{
-!>    Calculates the integral of
-!>              R0**RMOM*EXP(-PSI*(PHI-PHI0)**2)*EXP(RMOM*PHI)
-!>    over the size range DPHI0 with the lower limit at PHIS0. 
-!>    this is the 3-dimensional equivalent to function
-!>    SDINTB.
-!!
-!!    @author K. von Salzen
 !
 !-----------------------------------------------------------------------
-      FUNCTION SDINT (PHI0,PSI,RMOM,PHIS0,DPHI0,ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * APR 07/2006 - K.VONSALZEN   COMPLETELY REVISED FOR USE WITH
-!     *                             INTERNALLY AND EXTERNALLY MIXED
-!     *                             TYPES OF AEROSOLS.
-!     * DEC 11/2005 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM, ONLY : R0,SQRTPI,YLARGE,YLARGES,YNA,YPI,YTINY
-      USE FPDEF,  ONLY : R8
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
-      REAL(R8), DIMENSION(ILGA,LEVA,ISEC) :: SDINT
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PSI !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DPHI0 !< Section width
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
-      REAL, INTENT(IN) :: RMOM !< Moment
-!
-      INTEGER :: IS, IL, L
-      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: SDARG1,SDARG2,SDARG3,DPHI
-      REAL(R8) :: R0P,TRM1,TRM2,SQRTPSI,ARG1,ARG2,AERF1,AERF2
-!
-!-----------------------------------------------------------------------
-!
-!     * ALLOCATE WORK ARRAYS.
-!
-      ALLOCATE(SDARG1(ILGA,LEVA,ISEC))
-      ALLOCATE(SDARG2(ILGA,LEVA,ISEC))
-      ALLOCATE(SDARG3(ILGA,LEVA,ISEC))
-      ALLOCATE(DPHI  (ILGA,LEVA,ISEC))
-!
-!     * INTEGRATE OVER LOG-NORMAL SIZE DISTRIBUTION. ASSUME
-!     * DELTA-DISTRIBUTION FOR SPECIAL CASE NINT(PSI)==YLARGE.
-!
-      DO IS=1,ISEC
-        DPHI(:,:,IS)=PHI0(:,:,IS)-PHIS0(:,:,IS)
-      ENDDO
-      R0P=R0**RMOM
-      TRM1=0.50_R8*DBLE(RMOM)
-      TRM2=0.25_R8*DBLE(RMOM)**2
-      SDARG1=YNA
-      SDARG2=0._R8
-      DO IS=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-        IF ( PSI(IL,L,IS) < YLARGES .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
-          SQRTPSI=SQRT(ABS(PSI(IL,L,IS)))
-          ARG1= SQRTPSI*(DPHI0(IL,L,IS)-DPHI(IL,L,IS))
-          ARG2=-SQRTPSI*DPHI(IL,L,IS)
-          IF ( PSI(IL,L,IS) > YTINY ) THEN
-            ARG1=ARG1-TRM1/SQRTPSI
-            ARG2=ARG2-TRM1/SQRTPSI
-            AERF1=                                                     &!PROC-DEPEND
-                 AERF(ARG1)
-            AERF2=                                                     &!PROC-DEPEND
-                 AERF(ARG2)
-          ELSE
-            ARG1=ARG1+TRM1/SQRTPSI
-            ARG2=ARG2+TRM1/SQRTPSI
-            AERF1=ERFI(ARG1)
-            AERF2=ERFI(ARG2)
-          ENDIF
-          SDARG1(IL,L,IS)=0.5_R8*SQRTPI/SQRTPSI*(AERF1-AERF2)*R0P
-          SDARG2(IL,L,IS)=RMOM*PHI0(IL,L,IS)+TRM2/PSI(IL,L,IS)
-        ELSE IF ( PSI(IL,L,IS) >= YLARGES ) THEN
-          IF ( DPHI(IL,L,IS) >= 0._R8 .AND. DPHI(IL,L,IS) < DPHI0(IL,L,IS) ) THEN
-            SDARG1(IL,L,IS)=R0P
-            SDARG2(IL,L,IS)=RMOM*PHI0(IL,L,IS)
-          ELSE
-            SDARG1(IL,L,IS)=0._R8
-          ENDIF
-        ENDIF
-        IF (SDARG2(IL,L,IS) > 100._R8) THEN
-            SDARG2(IL,L,IS) = 100._R8
-            IF (SDARG2(IL,L,IS) > YTINY) PRINT '("WARNING: large exp arg in SDINT: ", 3i4, 7es10.2)', IL,L,IS,&
-                PHI0(IL,L,IS), PSI(IL,L,IS), DPHI0(IL,L,IS), PHIS0(IL,L,IS), RMOM, SDARG1(IL,L,IS), SDARG2(IL,L,IS)
-        ENDIF
-      ENDDO
-      ENDDO
-      ENDDO
-      WHERE ( SDARG1 > YTINY )
-        SDINT=EXP(SDARG2)*SDARG1
-      ELSEWHERE
-        SDINT=0._R8
-      ENDWHERE
-!
-!     * DEALLOCATE WORK ARRAYS.
-!
-      DEALLOCATE(SDARG1)
-      DEALLOCATE(SDARG2)
-      DEALLOCATE(SDARG3)
-      DEALLOCATE(DPHI)
-!
-      END FUNCTION SDINT
-!!    @}
-!!    @{
-!>     Calculates the integral of
-!>              EXP(-PSI*(PHI-PHI0)**2)
-!>     Over the size range DPHI0 with the lower limit at PHIS0.
-!>     this is the 3-dimensional equivalent to function
-!>     SDINTB0.
-!!
-!!    @author K. von Salzen
-!
-!-----------------------------------------------------------------------
-      FUNCTION SDINT0 (PHI0,PSI,PHIS0,DPHI0,ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * APR 07/2006 - K.VONSALZEN   COMPLETELY REVISED FOR USE WITH
-!     *                             INTERNALLY AND EXTERNALLY MIXED
-!     *                             TYPES OF AEROSOLS.
-!     * DEC 11/2005 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM, ONLY : R0,SQRTPI,YLARGE,YLARGES,YNA,YPI,YTINY
-      USE FPDEF,  ONLY : R8
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
-      REAL(R8), DIMENSION(ILGA,LEVA,ISEC) :: SDINT0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PSI !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DPHI0 !< Section width
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
-!      
-      INTEGER :: IS, IL, L
-      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: DPHI
-      REAL(R8) :: SQRTPSI,ARG1,ARG2,AERF1,AERF2
-!
-!-----------------------------------------------------------------------
-!
-!     * ALLOCATE WORK ARRAY.
-!
-      ALLOCATE(DPHI(ILGA,LEVA,ISEC))
-!
-!     * INTEGRATE OVER LOG-NORMAL SIZE DISTRIBUTION. ASSUME
-!     * DELTA-DISTRIBUTION FOR SPECIAL CASE NINT(PSI)==YLARGE.
-!
-      DO IS=1,ISEC
-        DPHI(:,:,IS)=PHI0(:,:,IS)-PHIS0(:,:,IS)
-      ENDDO
-      SDINT0=YNA
-      DO IS=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-        IF ( PSI(IL,L,IS) < YLARGES &
-                             .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
-          SQRTPSI=SQRT(ABS(PSI(IL,L,IS)))
-          ARG1= SQRTPSI*(DPHI0(IL,L,IS)-DPHI(IL,L,IS))
-          ARG2=-SQRTPSI*DPHI(IL,L,IS)
-          IF ( PSI(IL,L,IS) > YTINY ) THEN
-            AERF1=                                                     &!PROC-DEPEND
-                  AERF(ARG1)
-            AERF2=                                                     &!PROC-DEPEND
-                  AERF(ARG2)
-          ELSE
-            AERF1=ERFI(ARG1)
-            AERF2=ERFI(ARG2)
-          ENDIF
-          SDINT0(IL,L,IS)=.5_R8*SQRTPI/SQRTPSI*(AERF1-AERF2)
-        ELSE IF ( PSI(IL,L,IS) >= YLARGES ) THEN
-          IF ( DPHI(IL,L,IS) >= 0._R8 &
-                            .AND. DPHI(IL,L,IS) < DPHI0(IL,L,IS) ) THEN
-            SDINT0(IL,L,IS)=1._R8
-          ELSE
-            SDINT0(IL,L,IS)=0._R8
-          ENDIF
-        ENDIF
-      ENDDO
-      ENDDO
-      ENDDO
-!
-!     * DEALLOCATE WORK ARRAY.
-!
-      DEALLOCATE(DPHI)
-!
-      END FUNCTION SDINT0
-!!    @}
-!!    @{
-!>    Calculates the integral of
-!>               R0**RMOM*EXP(-PSI*(PHI-PHI0)**2)*EXP(RMOM*PHI)
-!>    Over the size range DPHI0 with the lower limit at PHIS0.
-!>    This is the zero-dimensional equivalent to function
-!>    SDINT.
-!!
-!!    @author K. von Salzen
-!
-!-----------------------------------------------------------------------
-      FUNCTION SDINTB (PHI0,PSI,RMOM,PHIS0,DPHI0)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * APR 07/2006 - K.VONSALZEN   SLIGHTLY REVISED FOR USE WITH
-!     *                             INTERNALLY AND EXTERNALLY MIXED
-!     *                             TYPES OF AEROSOLS.
-!     * DEC 11/2005 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM, ONLY : R0,SQRTPI,YLARGE,YLARGES,YNA,YPI,YTINY
-      USE FPDEF,  ONLY : R8
-!
-      IMPLICIT NONE
-!
-      REAL(R8) :: SDINTB
-      REAL, INTENT(IN) :: PHI0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
-      REAL, INTENT(IN) :: PSI !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
-      REAL, INTENT(IN) :: DPHI0 !< Section width
-      REAL, INTENT(IN) :: PHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
-      REAL, INTENT(IN) :: RMOM !< Moment
-!      
-      REAL(R8) :: SDARG1,SDARG2,DPHI,R0P,TRM1,TRM2,SQRTPSI,ARG1, &
-                  ARG2,AERF1,AERF2
-!
-!-----------------------------------------------------------------------
-!
-      DPHI=PHI0-PHIS0
-      R0P=R0**RMOM
-      TRM1=.5_R8*RMOM
-      TRM2=0.25_R8*RMOM**2
-      SDARG1=YNA
-      SDARG2=0._R8
-      IF ( PSI < YLARGES .AND. ABS(PSI-YNA) > YTINY ) THEN
-        SQRTPSI=SQRT(ABS(PSI))
-        ARG1= SQRTPSI*(DPHI0-DPHI)
-        ARG2=-SQRTPSI*DPHI
-        IF ( PSI > YTINY ) THEN
-          ARG1=ARG1-TRM1/SQRTPSI
-          ARG2=ARG2-TRM1/SQRTPSI
-          AERF1=                                                       &!PROC-DEPEND
-                AERF(ARG1)
-          AERF2=                                                       &!PROC-DEPEND
-                AERF(ARG2)
-        ELSE
-          ARG1=ARG1+TRM1/SQRTPSI
-          ARG2=ARG2+TRM1/SQRTPSI
-          AERF1=ERFI(ARG1)
-          AERF2=ERFI(ARG2)
-        ENDIF
-        SDARG1=.5_R8*SQRTPI/SQRTPSI*(AERF1-AERF2)*R0P
-        SDARG2=RMOM*PHI0+TRM2/PSI
-      ELSE IF ( PSI >= YLARGES ) THEN
-        IF ( DPHI >= 0._R8 .AND. DPHI < DPHI0 ) THEN
-          SDARG1=R0P
-          SDARG2=RMOM*PHI0
-        ELSE
-          SDARG1=0._R8
-        ENDIF
-      ENDIF
-      IF ( SDARG1 > YTINY ) THEN
-        SDINTB=                                                        &!PROC-DEPEND
-               EXP(SDARG2)*SDARG1
-      ELSE
-        SDINTB=0._R8
-      ENDIF
-!
-      END FUNCTION SDINTB
-!!    @}
-!!    @{
-!>    Calculates the integral of
-!>               EXP(-PSI*(PHI-PHI0)**2)
-!>    Over the size range DPHI0 with the lower limit at PHIS0.
-!>    This is the zero-dimensional equivalent to function
-!>    SDINT0.
-!!
-!!    @author K. von Salzen
-!
-!-----------------------------------------------------------------------
-      FUNCTION SDINTB0 (PHI0,PSI,PHIS0,DPHI0)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * APR 07/2006 - K.VONSALZEN   SLIGHTLY REVISED FOR USE WITH
-!     *                             INTERNALLY AND EXTERNALLY MIXED
-!     *                             TYPES OF AEROSOLS.
-!     * DEC 11/2005 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM, ONLY : R0,SQRTPI,YLARGE,YLARGES,YNA,YPI,YTINY
-      USE FPDEF,  ONLY : R8
-!
-      IMPLICIT NONE 
-!
-      REAL, INTENT(IN) :: PHI0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
-      REAL, INTENT(IN) :: PSI !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
-      REAL, INTENT(IN) :: DPHI0 !< Section width
-      REAL, INTENT(IN) :: PHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
-!      
-      REAL(R8) :: SDINTB0
-      REAL(R8) :: DPHI
-      REAL(R8) :: SQRTPSI,ARG1,ARG2,AERF1,AERF2
-!
-!-----------------------------------------------------------------------
-!
-      DPHI=PHI0-PHIS0
-      SDINTB0=YNA
-      IF ( PSI < YLARGES .AND. ABS(PSI-YNA) > YTINY ) THEN
-        SQRTPSI=SQRT(ABS(PSI))
-        ARG1= SQRTPSI*(DPHI0-DPHI)
-        ARG2=-SQRTPSI*DPHI
-        IF ( PSI > YTINY ) THEN
-          AERF1=                                                       &!PROC-DEPEND
-                AERF(ARG1)
-          AERF2=                                                       &!PROC-DEPEND
-                AERF(ARG2)
-        ELSE
-          AERF1=ERFI(ARG1)
-          AERF2=ERFI(ARG2)
-        ENDIF
-        SDINTB0=.5_R8*SQRTPI/SQRTPSI*(AERF1-AERF2)
-      ELSE IF ( PSI >= YLARGES ) THEN
-        IF ( DPHI >= 0._R8 .AND. DPHI < DPHI0 ) THEN
-          SDINTB0=1._R8
-        ELSE
-          SDINTB0=0._R8
-        ENDIF
-      ENDIF
-!
-      END FUNCTION SDINTB0
-!!    @}
-!!    @{
-!>    Calculates the integral of
-!>               VOL**IMOM*(FIL1+FIL2*VOL)
-!!
-!!    @author K. von Salzen
-!
-!-----------------------------------------------------------------------
-      FUNCTION SDINTL (FIL1,FIL2,IMOM,VOLL,VOLR,ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * JUN 29/2009 - K.VONSALZEN   REVISED FOR LATEST PLA CODE.
-!     * DEC 11/2005 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      USE FPDEF, ONLY : R8
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
-      REAL, INTENT(IN) :: IMOM !< Moment
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: FIL1 !< Particle size at lower boundary of section
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: FIL2 !< Particle size at lower boundary of section
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: VOLL !< Volume
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: VOLR !< Volume
-      REAL(R8), DIMENSION(ILGA,LEVA,ISEC) :: SDINTL
-!
-      REAL(R8) :: AREX,AREXP
-      INTEGER :: IREX, IREXP
-!
-!-----------------------------------------------------------------------
-!
-      IREX =IMOM+1
-      IREXP=IMOM+2
-      AREX =IREX
-      AREXP=IREXP
-      SDINTL=(1._R8/AREX )*FIL1*(VOLR**IREX -VOLL**IREX ) &
-            +(1._R8/AREXP)*FIL2*(VOLR**IREXP-VOLL**IREXP)
-!
-      END FUNCTION SDINTL
-!!    @}
-!!    @{
-!>    Calculates the integral of
-!>               FIL1+FIL2*VOL
-!!
-!!    @author K. von Salzen
-!
-!-----------------------------------------------------------------------
-      FUNCTION SDINTL0 (FIL1,FIL2,VOLL,VOLR,ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     HISTORY:
-!     --------
-!     * JUN 29/2009 - K.VONSALZEN   REVISED FOR LATEST PLA CODE.
-!     * DEC 11/2005 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      USE FPDEF, ONLY : R8
-!
-      IMPLICIT NONE 
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: FIL1 !< Particle size at lower boundary of section
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: FIL2 !< Particle size at lower boundary of section
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: VOLL !< Volume
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: VOLR !< Volume
-      REAL(R8), DIMENSION(ILGA,LEVA,ISEC) :: SDINTL0
-!
-!-----------------------------------------------------------------------
-!
-      SDINTL0=   FIL1*(VOLR   -VOLL   ) &
-          +.5_R8*FIL2*(VOLR**2-VOLL**2)
-!
-      END FUNCTION SDINTL0
-!!    @}
-!!    @{
-!>     IMAGINARY ERROR FUNCTION.
-!>     NOTE THAT THE USE OF THIS FUNCTION MAY LEAD TO NON-
-!>     VECTORIZATION OF LOOPS. IT IS RECOMMENDED TO USE STANDARD
-!>     CODE AVAILABLE IN MATHEMATICAL LIBRARIES INSTEAD.
-!!
-!!    @author K. von Salzen
-!
-!-----------------------------------------------------------------------
-      FUNCTION ERFI(AIN)
-!-----------------------------------------------------------------------
-!     created with maple using
-!     > Digits := 20:
-!     > fortran(convert(series(-I*erf(I*x)/(exp(x2)/(x*sqrt(3.14)))-erf(x),x=y,5),polynom)) ;
-!     and
-!     >  convert(series(-I*erf(I*x)/(exp(x2)/(x*sqrt(3.14)))-erf(x),x=y,5),polynom);
-!     tables:
-!     > for i from 1 by 2 to 149 do
-!     > lprint(`     7`,-I*erf(I*(0.05*i)),`,`,-I*erf(I*(0.05*(i+1))),`,`);
-!     > od;
-!     > for i from 1 by 2 to 149 do
-!     > lprint(`     7`,exp((0.05*i)**2),`,`,exp((0.05*(i+1))**2),`,`);
-!     > od;
-!     > for i from 1 by 2 to 149 do
-!     > lprint(`     7`,erf(0.05*i),`,`,erf(0.05*(i+1)),`,`);
-!     > od;
-!====================================================================
+module sdcode
+  !-----------------------------------------------------------------------
+  !
+contains
+  !!    @{
+  !>    Calculates the integral of
+  !>              R0**RMOM*EXP(-PSI*(PHI-PHI0)**2)*EXP(RMOM*PHI)
+  !>    over the size range DPHI0 with the lower limit at PHIS0.
+  !>    this is the 3-dimensional equivalent to function
+  !>    SDINTB.
+  !!
+  !!    @author K. von Salzen
+  !
+  !-----------------------------------------------------------------------
+  function sdint (phi0,psi,rmom,phis0,dphi0,ilga,leva,isec)
+    !-----------------------------------------------------------------------
+    !     history:
+    !     --------
+    !     * apr 07/2006 - k.vonsalzen   completely revised for use with
+    !     *                             internally and externally mixed
+    !     *                             types of aerosols.
+    !     * dec 11/2005 - k.vonsalzen   new.
+    !
+    !-----------------------------------------------------------------------
+    !
+    use sdparm, only : r0,sqrtpi,ylarge,ylarges,yna,ypi,ytiny
+    use fpdef,  only : r8
+    !
+    implicit none
+    !
+    integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+    integer, intent(in) :: leva !< Number of grid points in the vertical direction
+    integer, intent(in) :: isec !< Number of separate aerosol tracers
+    real(r8), dimension(ilga,leva,isec) :: sdint !<
+    real, intent(in), dimension(ilga,leva,isec) :: phi0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
+    real, intent(in), dimension(ilga,leva,isec) :: psi !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
+    real, intent(in), dimension(ilga,leva,isec) :: dphi0 !< Section width
+    real, intent(in), dimension(ilga,leva,isec) :: phis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
+    real, intent(in) :: rmom !< Moment
+    !
+    integer :: is !<
+    integer :: il !<
+    integer :: l !<
+    real(r8), allocatable, dimension(:,:,:) :: sdarg1 !<
+    real(r8), allocatable, dimension(:,:,:) :: sdarg2 !<
+    real(r8), allocatable, dimension(:,:,:) :: sdarg3 !<
+    real(r8), allocatable, dimension(:,:,:) :: dphi !<
+    real(r8) :: r0p !<
+    real(r8) :: trm1 !<
+    real(r8) :: trm2 !<
+    real(r8) :: sqrtpsi !<
+    real(r8) :: arg1 !<
+    real(r8) :: arg2 !<
+    real(r8) :: aerf1 !<
+    real(r8) :: aerf2 !<
+    !
+    !-----------------------------------------------------------------------
+    !
+    !     * allocate work arrays.
+    !
+    allocate(sdarg1(ilga,leva,isec))
+    allocate(sdarg2(ilga,leva,isec))
+    allocate(sdarg3(ilga,leva,isec))
+    allocate(dphi  (ilga,leva,isec))
+    !
+    !     * integrate over log-normal size distribution. assume
+    !     * delta-distribution for special case nint(psi)==ylarge.
+    !
+    do is=1,isec
+      dphi(:,:,is)=phi0(:,:,is)-phis0(:,:,is)
+    end do
+    r0p=r0**rmom
+    trm1=0.50_r8*dble(rmom)
+    trm2=0.25_r8*dble(rmom)**2
+    sdarg1=yna
+    sdarg2=0._r8
+    do is=1,isec
+      do l=1,leva
+        do il=1,ilga
+          if (psi(il,l,is) < ylarges .and. abs(psi(il,l,is)-yna) > ytiny) then
+            sqrtpsi=sqrt(abs(psi(il,l,is)))
+            arg1= sqrtpsi*(dphi0(il,l,is)-dphi(il,l,is))
+            arg2=-sqrtpsi*dphi(il,l,is)
+            if (psi(il,l,is) > ytiny) then
+              arg1=arg1-trm1/sqrtpsi
+              arg2=arg2-trm1/sqrtpsi
+              aerf1= &! proc-depend
+                   aerf(arg1)
+              aerf2= &! proc-depend
+                   aerf(arg2)
+            else
+              arg1=arg1+trm1/sqrtpsi
+              arg2=arg2+trm1/sqrtpsi
+              aerf1=erfi(arg1)
+              aerf2=erfi(arg2)
+            end if
+            sdarg1(il,l,is)=0.5_r8*sqrtpi/sqrtpsi*(aerf1-aerf2)*r0p
+            sdarg2(il,l,is)=rmom*phi0(il,l,is)+trm2/psi(il,l,is)
+          else if (psi(il,l,is) >= ylarges) then
+            if (dphi(il,l,is) >= 0._r8 .and. dphi(il,l,is) < dphi0(il,l,is) ) then
+              sdarg1(il,l,is)=r0p
+              sdarg2(il,l,is)=rmom*phi0(il,l,is)
+            else
+              sdarg1(il,l,is)=0._r8
+            end if
+          end if
+          if (sdarg2(il,l,is) > 100._r8) then
+            sdarg2(il,l,is) = 100._r8
+            IF (SDARG2(IL,L,IS) > YTINY) PRINT '("WARNING: large exp arg in SDINT: ", 3i4, 7es10.2)', IL,L,IS, &
+                phi0(il,l,is), psi(il,l,is), dphi0(il,l,is), phis0(il,l,is), rmom, sdarg1(il,l,is), sdarg2(il,l,is)
+          end if
+        end do
+      end do
+    end do
+    where (sdarg1 > ytiny)
+      sdint=exp(sdarg2)*sdarg1
+    else where
+      sdint=0._r8
+    end where
+    !
+    !     * deallocate work arrays.
+    !
+    deallocate(sdarg1)
+    deallocate(sdarg2)
+    deallocate(sdarg3)
+    deallocate(dphi)
+    !
+  end function sdint
+  !!    @}
+  !!    @{
+  !>     Calculates the integral of
+  !>              EXP(-PSI*(PHI-PHI0)**2)
+  !>     Over the size range DPHI0 with the lower limit at PHIS0.
+  !>     this is the 3-dimensional equivalent to function
+  !>     SDINTB0.
+  !!
+  !!    @author K. von Salzen
+  !
+  !-----------------------------------------------------------------------
+  function sdint0 (phi0,psi,phis0,dphi0,ilga,leva,isec)
+    !-----------------------------------------------------------------------
+    !     history:
+    !     --------
+    !     * apr 07/2006 - k.vonsalzen   completely revised for use with
+    !     *                             internally and externally mixed
+    !     *                             types of aerosols.
+    !     * dec 11/2005 - k.vonsalzen   new.
+    !
+    !-----------------------------------------------------------------------
+    !
+    use sdparm, only : r0,sqrtpi,ylarge,ylarges,yna,ypi,ytiny
+    use fpdef,  only : r8
+    !
+    implicit none
+    !
+    integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+    integer, intent(in) :: leva !< Number of grid points in the vertical direction
+    integer, intent(in) :: isec !< Number of separate aerosol tracers
+    real(r8), dimension(ilga,leva,isec) :: sdint0 !<
+    real, intent(in), dimension(ilga,leva,isec) :: phi0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
+    real, intent(in), dimension(ilga,leva,isec) :: psi !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
+    real, intent(in), dimension(ilga,leva,isec) :: dphi0 !< Section width
+    real, intent(in), dimension(ilga,leva,isec) :: phis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
+    !
+    integer :: is !<
+    integer :: il !<
+    integer :: l !<
+    real(r8), allocatable, dimension(:,:,:) :: dphi !<
+    real(r8) :: sqrtpsi !<
+    real(r8) :: arg1 !<
+    real(r8) :: arg2 !<
+    real(r8) :: aerf1 !<
+    real(r8) :: aerf2 !<
+    !
+    !-----------------------------------------------------------------------
+    !
+    !     * allocate work array.
+    !
+    allocate(dphi(ilga,leva,isec))
+    !
+    !     * integrate over log-normal size distribution. assume
+    !     * delta-distribution for special case nint(psi)==ylarge.
+    !
+    do is=1,isec
+      dphi(:,:,is)=phi0(:,:,is)-phis0(:,:,is)
+    end do
+    sdint0=yna
+    do is=1,isec
+      do l=1,leva
+        do il=1,ilga
+          if (psi(il,l,is) < ylarges &
+              .and. abs(psi(il,l,is)-yna) > ytiny) then
+            sqrtpsi=sqrt(abs(psi(il,l,is)))
+            arg1= sqrtpsi*(dphi0(il,l,is)-dphi(il,l,is))
+            arg2=-sqrtpsi*dphi(il,l,is)
+            if (psi(il,l,is) > ytiny) then
+              aerf1= &! proc-depend
+                   aerf(arg1)
+              aerf2= &! proc-depend
+                   aerf(arg2)
+            else
+              aerf1=erfi(arg1)
+              aerf2=erfi(arg2)
+            end if
+            sdint0(il,l,is)=.5_r8*sqrtpi/sqrtpsi*(aerf1-aerf2)
+          else if (psi(il,l,is) >= ylarges) then
+            if (dphi(il,l,is) >= 0._r8 &
+                .and. dphi(il,l,is) < dphi0(il,l,is) ) then
+              sdint0(il,l,is)=1._r8
+            else
+              sdint0(il,l,is)=0._r8
+            end if
+          end if
+        end do
+      end do
+    end do
+    !
+    !     * deallocate work array.
+    !
+    deallocate(dphi)
+    !
+  end function sdint0
+  !!    @}
+  !!    @{
+  !>    Calculates the integral of
+  !>               R0**RMOM*EXP(-PSI*(PHI-PHI0)**2)*EXP(RMOM*PHI)
+  !>    Over the size range DPHI0 with the lower limit at PHIS0.
+  !>    This is the zero-dimensional equivalent to function
+  !>    SDINT.
+  !!
+  !!    @author K. von Salzen
+  !
+  !-----------------------------------------------------------------------
+  function sdintb (phi0,psi,rmom,phis0,dphi0)
+    !-----------------------------------------------------------------------
+    !     history:
+    !     --------
+    !     * apr 07/2006 - k.vonsalzen   slightly revised for use with
+    !     *                             internally and externally mixed
+    !     *                             types of aerosols.
+    !     * dec 11/2005 - k.vonsalzen   new.
+    !
+    !-----------------------------------------------------------------------
+    !
+    use sdparm, only : r0,sqrtpi,ylarge,ylarges,yna,ypi,ytiny
+    use fpdef,  only : r8
+    !
+    implicit none
+    !
+    real(r8) :: sdintb !<
+    real, intent(in) :: phi0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
+    real, intent(in) :: psi !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
+    real, intent(in) :: dphi0 !< Section width
+    real, intent(in) :: phis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
+    real, intent(in) :: rmom !< Moment
+    !
+    real(r8) :: sdarg1 !<
+    real(r8) :: sdarg2 !<
+    real(r8) :: dphi !<
+    real(r8) :: r0p !<
+    real(r8) :: trm1 !<
+    real(r8) :: trm2 !<
+    real(r8) :: sqrtpsi !<
+    real(r8) :: arg1 !<
+    real(r8) :: arg2 !<
+    real(r8) :: aerf1 !<
+    real(r8) :: aerf2 !<
+    !
+    !-----------------------------------------------------------------------
+    !
+    dphi=phi0-phis0
+    r0p=r0**rmom
+    trm1=.5_r8*rmom
+    trm2=0.25_r8*rmom**2
+    sdarg1=yna
+    sdarg2=0._r8
+    if (psi < ylarges .and. abs(psi-yna) > ytiny) then
+      sqrtpsi=sqrt(abs(psi))
+      arg1= sqrtpsi*(dphi0-dphi)
+      arg2=-sqrtpsi*dphi
+      if (psi > ytiny) then
+        arg1=arg1-trm1/sqrtpsi
+        arg2=arg2-trm1/sqrtpsi
+        aerf1= &! proc-depend
+                 aerf(arg1)
+        aerf2= &! proc-depend
+                 aerf(arg2)
+      else
+        arg1=arg1+trm1/sqrtpsi
+        arg2=arg2+trm1/sqrtpsi
+        aerf1=erfi(arg1)
+        aerf2=erfi(arg2)
+      end if
+      sdarg1=.5_r8*sqrtpi/sqrtpsi*(aerf1-aerf2)*r0p
+      sdarg2=rmom*phi0+trm2/psi
+    else if (psi >= ylarges) then
+      if (dphi >= 0._r8 .and. dphi < dphi0) then
+        sdarg1=r0p
+        sdarg2=rmom*phi0
+      else
+        sdarg1=0._r8
+      end if
+    end if
+    if (sdarg1 > ytiny) then
+      sdintb= &! proc-depend
+                exp(sdarg2)*sdarg1
+    else
+      sdintb=0._r8
+    end if
+    !
+  end function sdintb
+  !!    @}
+  !!    @{
+  !>    Calculates the integral of
+  !>               EXP(-PSI*(PHI-PHI0)**2)
+  !>    Over the size range DPHI0 with the lower limit at PHIS0.
+  !>    This is the zero-dimensional equivalent to function
+  !>    SDINT0.
+  !!
+  !!    @author K. von Salzen
+  !
+  !-----------------------------------------------------------------------
+  function sdintb0 (phi0,psi,phis0,dphi0)
+    !-----------------------------------------------------------------------
+    !     history:
+    !     --------
+    !     * apr 07/2006 - k.vonsalzen   slightly revised for use with
+    !     *                             internally and externally mixed
+    !     *                             types of aerosols.
+    !     * dec 11/2005 - k.vonsalzen   new.
+    !
+    !-----------------------------------------------------------------------
+    !
+    use sdparm, only : r0,sqrtpi,ylarge,ylarges,yna,ypi,ytiny
+    use fpdef,  only : r8
+    !
+    implicit none
+    !
+    real, intent(in) :: phi0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
+    real, intent(in) :: psi !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
+    real, intent(in) :: dphi0 !< Section width
+    real, intent(in) :: phis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
+    !
+    real(r8) :: sdintb0 !<
+    real(r8) :: dphi !<
+    real(r8) :: sqrtpsi !<
+    real(r8) :: arg1 !<
+    real(r8) :: arg2 !<
+    real(r8) :: aerf1 !<
+    real(r8) :: aerf2 !<
+    !
+    !-----------------------------------------------------------------------
+    !
+    dphi=phi0-phis0
+    sdintb0=yna
+    if (psi < ylarges .and. abs(psi-yna) > ytiny) then
+      sqrtpsi=sqrt(abs(psi))
+      arg1= sqrtpsi*(dphi0-dphi)
+      arg2=-sqrtpsi*dphi
+      if (psi > ytiny) then
+        aerf1= &! proc-depend
+                 aerf(arg1)
+        aerf2= &! proc-depend
+                 aerf(arg2)
+      else
+        aerf1=erfi(arg1)
+        aerf2=erfi(arg2)
+      end if
+      sdintb0=.5_r8*sqrtpi/sqrtpsi*(aerf1-aerf2)
+    else if (psi >= ylarges) then
+      if (dphi >= 0._r8 .and. dphi < dphi0) then
+        sdintb0=1._r8
+      else
+        sdintb0=0._r8
+      end if
+    end if
+    !
+  end function sdintb0
+  !!    @}
+  !!    @{
+  !>    Calculates the integral of
+  !>               VOL**IMOM*(FIL1+FIL2*VOL)
+  !!
+  !!    @author K. von Salzen
+  !
+  !-----------------------------------------------------------------------
+  function sdintl (fil1,fil2,imom,voll,volr,ilga,leva,isec)
+    !-----------------------------------------------------------------------
+    !     history:
+    !     --------
+    !     * jun 29/2009 - k.vonsalzen   revised for latest pla code.
+    !     * dec 11/2005 - k.vonsalzen   new.
+    !
+    !-----------------------------------------------------------------------
+    !
+    use fpdef, only : r8
+    !
+    implicit none
+    !
+    integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+    integer, intent(in) :: leva !< Number of grid points in the vertical direction
+    integer, intent(in) :: isec !< Number of separate aerosol tracers
+    real, intent(in) :: imom !< Moment
+    real(r8), intent(in), dimension(ilga,leva,isec) :: fil1 !< Particle size at lower boundary of section
+    real(r8), intent(in), dimension(ilga,leva,isec) :: fil2 !< Particle size at lower boundary of section
+    real(r8), intent(in), dimension(ilga,leva,isec) :: voll !< Volume
+    real(r8), intent(in), dimension(ilga,leva,isec) :: volr !< Volume
+    real(r8), dimension(ilga,leva,isec) :: sdintl !<
+    !
+    real(r8) :: arex !<
+    real(r8) :: arexp !<
+    integer :: irex !<
+    integer :: irexp !<
+    !
+    !-----------------------------------------------------------------------
+    !
+    irex =imom+1
+    irexp=imom+2
+    arex =irex
+    arexp=irexp
+    sdintl=(1._r8/arex)*fil1*(volr**irex -voll**irex) &
+            +(1._r8/arexp)*fil2*(volr**irexp-voll**irexp)
+    !
+  end function sdintl
+  !!    @}
+  !!    @{
+  !>    Calculates the integral of
+  !>               FIL1+FIL2*VOL
+  !!
+  !!    @author K. von Salzen
+  !
+  !-----------------------------------------------------------------------
+  function sdintl0 (fil1,fil2,voll,volr,ilga,leva,isec)
+    !-----------------------------------------------------------------------
+    !     history:
+    !     --------
+    !     * jun 29/2009 - k.vonsalzen   revised for latest pla code.
+    !     * dec 11/2005 - k.vonsalzen   new.
+    !
+    !-----------------------------------------------------------------------
+    !
+    use fpdef, only : r8
+    !
+    implicit none
+    !
+    integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+    integer, intent(in) :: leva !< Number of grid points in the vertical direction
+    integer, intent(in) :: isec !< Number of separate aerosol tracers
+    real(r8), intent(in), dimension(ilga,leva,isec) :: fil1 !< Particle size at lower boundary of section
+    real(r8), intent(in), dimension(ilga,leva,isec) :: fil2 !< Particle size at lower boundary of section
+    real(r8), intent(in), dimension(ilga,leva,isec) :: voll !< Volume
+    real(r8), intent(in), dimension(ilga,leva,isec) :: volr !< Volume
+    real(r8), dimension(ilga,leva,isec) :: sdintl0 !<
+    !
+    !-----------------------------------------------------------------------
+    !
+    sdintl0=   fil1*(volr   -voll) &
+               +.5_r8*fil2*(volr**2-voll**2)
+    !
+  end function sdintl0
+  !!    @}
+  !!    @{
+  !>     IMAGINARY ERROR FUNCTION.
+  !>     NOTE THAT THE USE OF THIS FUNCTION MAY LEAD TO NON-
+  !>     VECTORIZATION OF LOOPS. IT IS RECOMMENDED TO USE STANDARD
+  !>     CODE AVAILABLE IN MATHEMATICAL LIBRARIES INSTEAD.
+  !!
+  !!    @author K. von Salzen
+  !
+  !-----------------------------------------------------------------------
+  function erfi(ain)
+    !-----------------------------------------------------------------------
+    !     created with maple using
+    !     > digits := 20:
+    !     > fortran(convert(series(-i*erf(i*x)/(exp(x2)/(x*sqrt(3.14)))-erf(x),x=y,5),polynom))
+    !     and
+    !     >  convert(series(-i*erf(i*x)/(exp(x2)/(x*sqrt(3.14)))-erf(x),x=y,5),polynom)
+    !     tables:
+    !     > for i from 1 by 2 to 149 do
+    !     > lprint(`     7`,-i*erf(i*(0.05*i)),`,`,-i*erf(i*(0.05*(i+1))),`,`)
+    !     > od
+    !     > for i from 1 by 2 to 149 do
+    !     > lprint(`     7`,exp((0.05*i)**2),`,`,exp((0.05*(i+1))**2),`,`)
+    !     > od
+    !     > for i from 1 by 2 to 149 do
+    !     > lprint(`     7`,erf(0.05*i),`,`,erf(0.05*(i+1)),`,`)
+    !     > od
+    !====================================================================
 
-      USE FPDEF, ONLY : R8
+    use fpdef, only : r8
 
-      IMPLICIT NONE
+    implicit none
 
-      INTEGER, PARAMETER :: IPNTS=151
-      REAL(R8) :: ERFI0(IPNTS),EXP20(IPNTS),ERF0(IPNTS)
-!
-      DATA ERFI0 /0., &
+    integer, parameter :: ipnts=151 !<
+    real(r8) :: erfi0(ipnts) !<
+    real(r8) :: exp20(ipnts) !<
+    real(r8) :: erf0(ipnts) !<
+    !
+    data erfi0 /0., &
          .56466009436252983193e-1   ,   .11321517416959979296   , &
          .17053491636154973138   ,   .22872129924397129557   , &
          .28808361979497198403   ,   .34894933875893618041   , &
@@ -545,7 +580,7 @@
          .97208214033788459330e23   ,   .20388187191786211308e24 &
          /
 
-      DATA EXP20 / 1., &
+    data exp20 / 1., &
          1.0025031276057950850   ,   1.0100501670841680575   , &
          1.0227550341644459208   ,   1.0408107741923882268   , &
          1.0644944589178594296   ,   1.0941742837052103579   , &
@@ -623,7 +658,7 @@
          .12718312209006346375e25   ,   .26857439559369587339e25 &
          /
 
-      DATA ERF0 / 0., &
+    data erf0 / 0., &
          .56371977797016623831e-1   ,   .11246291601828489220   , &
          .16799597142736349477   ,   .22270258921047845414   , &
          .27632639016823693299   ,   .32862675945912742764   , &
@@ -700,225 +735,318 @@
          1.   ,   1.   , &
          1.   ,   1. &
          /
-!
-      REAL(R8), PARAMETER :: YPI=3.141592653589793
-      REAL(R8) :: ERFI,ASQTPI,AIN,ABSIN,AXLIM,WEIG1,WEIG2,REST,EPS, &
-                  ER0,EP0,AEXP2,A1,A2,A3,A4,AV1,AV2,AV3,AV4,AV5,AP0, &
-                  AP1,AP2,AP3,AP4,AP5,DI1,DI2,DI3,DI4,T0,T1,T2,T3,T4, &
-                  AINCR
-!
-      INTEGER :: ITMP, INDEX
-      REAL :: AREF, DIFF 
-!
-!====================================================================
-      AINCR=0.05
-      ASQTPI=                                                          &!PROC-DEPEND
-             SQRT(YPI)
-      AXLIM=AINCR*REAL(IPNTS-1)
-      ABSIN=ABS(AIN)
-      WEIG1=-9.
-      WEIG2=-9.
-      IF ( ABSIN.LE.AXLIM ) THEN
-         IF ( ABSIN.LT.AINCR ) THEN
-            REST=ABSIN
-            ITMP=0
-         ELSE
-            REST=                                                      &!PROC-DEPEND
-                 MOD(ABSIN,AINCR)
-            ITMP=INT((ABSIN-REST)/AINCR)
-         END IF
-         WEIG1=1.-REST/AINCR
-         WEIG2=REST/AINCR
-         IF ( WEIG1.LT.WEIG2 ) THEN
-            INDEX=ITMP+2
-         ELSE
-            INDEX=ITMP+1
-         END IF
-      ELSE
-         INDEX=IPNTS
-      END IF
-      AREF=(INDEX-1)*AINCR
-      DIFF=ABSIN-AREF
-      IF ( INDEX.EQ.IPNTS.AND.(DIFF.GE..5*AINCR) ) THEN
-        EPS=0.
-      ELSE
-        ER0=ERF0(INDEX)
-        EP0=ERFI0(INDEX)
-        AEXP2=EXP20(INDEX)
-        A1=AREF
-        A2=A1*AREF
-        A3=A2*AREF
-        A4=A3*AREF
-        AV1 = 1.1283791670955125739_R8
-        AV2 = .37612638903183752464_R8
-        AV3 = 1.7720045146669350402_R8
-        AV4 = .28209479177387814348_R8
-        AV5 = .75225277806367504926_R8
-        AP0 = AV1*AEXP2
-        AP1 = EP0-2._R8*EP0*A2+AP0*A1
-        AP2 = 2._R8*A1+(4._R8/3._R8)*A3
-        AP3 = AP0-2._R8*EP0*A1
-        AP4 = 1._R8+2._R8*A2
-        AP5 = -1._R8+2._R8*A2
-        DI1=DIFF
-        DI2=DI1*DIFF
-        DI3=DI2*DIFF
-        DI4=DI3*DIFF
-        T0 = ASQTPI*EP0*A1/AEXP2-ER0
-        T1 = (-AV1/AEXP2+ASQTPI*EP0/AEXP2-ASQTPI*((-AP0 &
-             +2._R8*EP0*A1)*A1)/AEXP2)*DI1
-        T2 = (AV1*A1/AEXP2-ASQTPI*(-AP0+2._R8*EP0*A1)/AEXP2-ASQTPI &
-             *((EP0*AP4-AP0*A1+2._R8*AP3*A1)*A1)/AEXP2)*DI2
-        T3 = (-AV2/AEXP2*AP5-ASQTPI*(EP0*AP4-AP0*A1+2._R8*AP3*A1)/AEXP2 &
-            -ASQTPI*(EP0*(2._R8*A1+(4._R8/3._R8)*A3)-AV2*AEXP2*AP4 &
-            +AP3*AP4-2._R8*(EP0-2._R8*EP0*A2+AP0*A1)*A1)*A1/AEXP2)*DI3
-        T4 = (-AV3*(EP0*AP2-AV2*AEXP2*AP4+AP3*AP4-2._R8*AP1*A1)/AEXP2 &
-            -AV3*(EP0*(.5_R8+2._R8*A2+(2._R8/3._R8)*A4)-AV4*AEXP2*AP2 &
-            +AP3*AP2-AP1*AP4+2._R8*(2.*EP0*A1-(4._R8/3._R8)*EP0*A3 &
-            -AV5*AEXP2+AV5*AEXP2*A2) &
-            *A1)*A1/AEXP2-AV4/AEXP2*(2._R8*A1-(4._R8/3._R8)*A3))*DI4
-        EPS=T0+T1+T2+T3+T4
-      END IF
-      IF ( AIN.NE.0. ) THEN
-        ERFI=(EPS+                                                     &!PROC-DEPEND
-                  AERF(ABSIN))*(                                        &!PROC-DEPEND
-                               EXP(ABSIN**2)/(ASQTPI*ABSIN))
-      ELSE
-         ERFI=0.
-      END IF
-      IF ( AIN.LT.0. ) ERFI=-ERFI
-!
-      RETURN
-      END FUNCTION ERFI
-!!    @}
-!!    @{
-!>    Approximation of the Error Function
-!!
-!!    @author K. von Salzen
-!
-!-----------------------------------------------------------------------
-      FUNCTION AERF(x)
-!
-! * ====================================================
-! * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
-! *
-! * Developed at SunSoft, a Sun Microsystems, Inc. business.
-! * Permission to use, copy, modify, and distribute this
-! * software is freely granted, provided that this notice 
-! * is preserved.
-! * ====================================================
+    !
+    real(r8), parameter :: ypi=3.141592653589793 !<
+    real(r8) :: erfi !<
+    real(r8) :: asqtpi !<
+    real(r8) :: ain !<
+    real(r8) :: absin !<
+    real(r8) :: axlim !<
+    real(r8) :: weig1 !<
+    real(r8) :: weig2 !<
+    real(r8) :: rest !<
+    real(r8) :: eps !<
+    real(r8) :: er0 !<
+    real(r8) :: ep0 !<
+    real(r8) :: aexp2 !<
+    real(r8) :: a1 !<
+    real(r8) :: a2 !<
+    real(r8) :: a3 !<
+    real(r8) :: a4 !<
+    real(r8) :: av1 !<
+    real(r8) :: av2 !<
+    real(r8) :: av3 !<
+    real(r8) :: av4 !<
+    real(r8) :: av5 !<
+    real(r8) :: ap0 !<
+    real(r8) :: ap1 !<
+    real(r8) :: ap2 !<
+    real(r8) :: ap3 !<
+    real(r8) :: ap4 !<
+    real(r8) :: ap5 !<
+    real(r8) :: di1 !<
+    real(r8) :: di2 !<
+    real(r8) :: di3 !<
+    real(r8) :: di4 !<
+    real(r8) :: t0 !<
+    real(r8) :: t1 !<
+    real(r8) :: t2 !<
+    real(r8) :: t3 !<
+    real(r8) :: t4 !<
+    real(r8) :: aincr !<
+    !
+    integer :: itmp !<
+    integer :: index !<
+    real :: aref !<
+    real :: diff !<
+    !
+    !====================================================================
+    aincr=0.05
+    asqtpi= &! proc-depend
+              sqrt(ypi)
+    axlim=aincr*real(ipnts-1)
+    absin=abs(ain)
+    weig1=-9.
+    weig2=-9.
+    if (absin<=axlim) then
+      if (absin<aincr) then
+        rest=absin
+        itmp=0
+      else
+        rest= &! proc-depend
+                  mod(absin,aincr)
+        itmp=int((absin-rest)/aincr)
+      end if
+      weig1=1.-rest/aincr
+      weig2=rest/aincr
+      if (weig1<weig2) then
+        index=itmp+2
+      else
+        index=itmp+1
+      end if
+    else
+      index=ipnts
+    end if
+    aref=(index-1)*aincr
+    diff=absin-aref
+    if (index==ipnts.and.(diff>=.5*aincr) ) then
+      eps=0.
+    else
+      er0=erf0(index)
+      ep0=erfi0(index)
+      aexp2=exp20(index)
+      a1=aref
+      a2=a1*aref
+      a3=a2*aref
+      a4=a3*aref
+      av1 = 1.1283791670955125739_r8
+      av2 = .37612638903183752464_r8
+      av3 = 1.7720045146669350402_r8
+      av4 = .28209479177387814348_r8
+      av5 = .75225277806367504926_r8
+      ap0 = av1*aexp2
+      ap1 = ep0-2._r8*ep0*a2+ap0*a1
+      ap2 = 2._r8*a1+(4._r8/3._r8)*a3
+      ap3 = ap0-2._r8*ep0*a1
+      ap4 = 1._r8+2._r8*a2
+      ap5 = -1._r8+2._r8*a2
+      di1=diff
+      di2=di1*diff
+      di3=di2*diff
+      di4=di3*diff
+      t0 = asqtpi*ep0*a1/aexp2-er0
+      t1 = (-av1/aexp2+asqtpi*ep0/aexp2-asqtpi*((-ap0 &
+             +2._r8*ep0*a1)*a1)/aexp2)*di1
+      t2 = (av1*a1/aexp2-asqtpi*(-ap0+2._r8*ep0*a1)/aexp2-asqtpi &
+             *((ep0*ap4-ap0*a1+2._r8*ap3*a1)*a1)/aexp2)*di2
+      t3 = (-av2/aexp2*ap5-asqtpi*(ep0*ap4-ap0*a1+2._r8*ap3*a1)/aexp2 &
+             -asqtpi*(ep0*(2._r8*a1+(4._r8/3._r8)*a3)-av2*aexp2*ap4 &
+             +ap3*ap4-2._r8*(ep0-2._r8*ep0*a2+ap0*a1)*a1)*a1/aexp2)*di3
+      t4 = (-av3*(ep0*ap2-av2*aexp2*ap4+ap3*ap4-2._r8*ap1*a1)/aexp2 &
+             -av3*(ep0*(.5_r8+2._r8*a2+(2._r8/3._r8)*a4)-av4*aexp2*ap2 &
+             +ap3*ap2-ap1*ap4+2._r8*(2.*ep0*a1-(4._r8/3._r8)*ep0*a3 &
+             -av5*aexp2+av5*aexp2*a2) &
+             *a1)*a1/aexp2-av4/aexp2*(2._r8*a1-(4._r8/3._r8)*a3))*di4
+      eps=t0+t1+t2+t3+t4
+    end if
+    if (ain/=0. ) then
+      erfi=(eps+ &! proc-depend
+                  aerf(absin))*( &! proc-depend
+                               exp(absin**2)/(asqtpi*absin))
+    else
+      erfi=0.
+    end if
+    if (ain<0. ) erfi=-erfi
+    !
+    return
+  end function erfi
+  !!    @}
+  !!    @{
+  !>    Approximation of the Error Function
+  !!
+  !!    @author K. von Salzen
+  !
+  !-----------------------------------------------------------------------
+  function aerf(x)
+    !
+    ! * ====================================================
+    ! * copyright (c) 1993 by sun microsystems, inc. all rights reserved.
+    ! *
+    ! * developed at sunsoft, a sun microsystems, inc. business.
+    ! * permission to use, copy, modify, and distribute this
+    ! * software is freely granted, provided that this notice
+    ! * is preserved.
+    ! * ====================================================
 
-      implicit none
-    
-      real*8 :: AERF
-      real*8, intent(in) :: x
-      real*8 :: f, z, r, s, erx, efx, efx8, pp0, pp1, pp2, pp3, pp4, pp5, qq1, qq2, qq3, qq4, qq5
-      real*8 :: pa0, pa1, pa2, pa3, pa4, pa5, pa6, qa1, qa2, qa3, qa4, qa5, qa6, ra0, ra1, ra2, ra3, ra4, ra5, ra6, ra7
-      real*8 :: sa1, sa2, sa3, sa4, sa5, sa6, sa7, sa8, rb0, rb1, rb2, rb3, rb4, rb5, rb6, sb1, sb2, sb3, sb4, sb5, sb6, sb7
+    implicit none
 
-      erx =  8.45062911510467529297d-01
+    real*8 :: aerf !<
+    real*8, intent(in) :: x !<
+    real*8 :: f !<
+    real*8 :: z !<
+    real*8 :: r !<
+    real*8 :: s !<
+    real*8 :: erx !<
+    real*8 :: efx !<
+    real*8 :: efx8 !<
+    real*8 :: pp0 !<
+    real*8 :: pp1 !<
+    real*8 :: pp2 !<
+    real*8 :: pp3 !<
+    real*8 :: pp4 !<
+    real*8 :: pp5 !<
+    real*8 :: qq1 !<
+    real*8 :: qq2 !<
+    real*8 :: qq3 !<
+    real*8 :: qq4 !<
+    real*8 :: qq5 !<
+    real*8 :: pa0 !<
+    real*8 :: pa1 !<
+    real*8 :: pa2 !<
+    real*8 :: pa3 !<
+    real*8 :: pa4 !<
+    real*8 :: pa5 !<
+    real*8 :: pa6 !<
+    real*8 :: qa1 !<
+    real*8 :: qa2 !<
+    real*8 :: qa3 !<
+    real*8 :: qa4 !<
+    real*8 :: qa5 !<
+    real*8 :: qa6 !<
+    real*8 :: ra0 !<
+    real*8 :: ra1 !<
+    real*8 :: ra2 !<
+    real*8 :: ra3 !<
+    real*8 :: ra4 !<
+    real*8 :: ra5 !<
+    real*8 :: ra6 !<
+    real*8 :: ra7 !<
+    real*8 :: sa1 !<
+    real*8 :: sa2 !<
+    real*8 :: sa3 !<
+    real*8 :: sa4 !<
+    real*8 :: sa5 !<
+    real*8 :: sa6 !<
+    real*8 :: sa7 !<
+    real*8 :: sa8 !<
+    real*8 :: rb0 !<
+    real*8 :: rb1 !<
+    real*8 :: rb2 !<
+    real*8 :: rb3 !<
+    real*8 :: rb4 !<
+    real*8 :: rb5 !<
+    real*8 :: rb6 !<
+    real*8 :: sb1 !<
+    real*8 :: sb2 !<
+    real*8 :: sb3 !<
+    real*8 :: sb4 !<
+    real*8 :: sb5 !<
+    real*8 :: sb6 !<
+    real*8 :: sb7 !<
 
-      ! Coefficients for approximation to erf on [0, 0.84375]
-      efx  =  1.28379167095512586316d-01
-      efx8 =  1.02703333676410069053d+00
-      pp0  =  1.28379167095512558561d-01
-      pp1  = -3.25042107247001499370d-01
-      pp2  = -2.84817495755985104766d-02
-      pp3  = -5.77027029648944159157d-03
-      pp4  = -2.37630166566501626084d-05
-      qq1  =  3.97917223959155352819d-01
-      qq2  =  6.50222499887672944485d-02
-      qq3  =  5.08130628187576562776d-03
-      qq4  =  1.32494738004321644526d-04
-      qq5  = -3.96022827877536812320d-06
+    erx =  8.45062911510467529297d-01
 
-      ! Coefficients for approximation to erf in [0.84375, 1.25] 
-      pa0  = -2.36211856075265944077d-03
-      pa1  =  4.14856118683748331666d-01
-      pa2  = -3.72207876035701323847d-01
-      pa3  =  3.18346619901161753674d-01
-      pa4  = -1.10894694282396677476d-01
-      pa5  =  3.54783043256182359371d-02
-      pa6  = -2.16637559486879084300d-03
-      qa1  =  1.06420880400844228286d-01
-      qa2  =  5.40397917702171048937d-01
-      qa3  =  7.18286544141962662868d-02
-      qa4  =  1.26171219808761642112d-01
-      qa5  =  1.36370839120290507362d-02
-      qa6  =  1.19844998467991074170d-02
+    ! coefficients for approximation to erf on [0, 0.84375]
+    efx  =  1.28379167095512586316d-01
+    efx8 =  1.02703333676410069053d+00
+    pp0  =  1.28379167095512558561d-01
+    pp1  = -3.25042107247001499370d-01
+    pp2  = -2.84817495755985104766d-02
+    pp3  = -5.77027029648944159157d-03
+    pp4  = -2.37630166566501626084d-05
+    qq1  =  3.97917223959155352819d-01
+    qq2  =  6.50222499887672944485d-02
+    qq3  =  5.08130628187576562776d-03
+    qq4  =  1.32494738004321644526d-04
+    qq5  = -3.96022827877536812320d-06
 
-      ! Coefficients for approximation to erfc in [1.25, 1/0.35]
-      ra0  = -9.86494403484714822705d-03
-      ra1  = -6.93858572707181764372d-01
-      ra2  = -1.05586262253232909814d+01
-      ra3  = -6.23753324503260060396d+01
-      ra4  = -1.62396669462573470355d+02
-      ra5  = -1.84605092906711035994d+02
-      ra6  = -8.12874355063065934246d+01
-      ra7  = -9.81432934416914548592d+00
-      sa1  =  1.96512716674392571292d+01
-      sa2  =  1.37657754143519042600d+02
-      sa3  =  4.34565877475229228821d+02
-      sa4  =  6.45387271733267880336d+02
-      sa5  =  4.29008140027567833386d+02
-      sa6  =  1.08635005541779435134d+02
-      sa7  =  6.57024977031928170135d+00
-      sa8  = -6.04244152148580987438d-02
+    ! coefficients for approximation to erf in [0.84375, 1.25]
+    pa0  = -2.36211856075265944077d-03
+    pa1  =  4.14856118683748331666d-01
+    pa2  = -3.72207876035701323847d-01
+    pa3  =  3.18346619901161753674d-01
+    pa4  = -1.10894694282396677476d-01
+    pa5  =  3.54783043256182359371d-02
+    pa6  = -2.16637559486879084300d-03
+    qa1  =  1.06420880400844228286d-01
+    qa2  =  5.40397917702171048937d-01
+    qa3  =  7.18286544141962662868d-02
+    qa4  =  1.26171219808761642112d-01
+    qa5  =  1.36370839120290507362d-02
+    qa6  =  1.19844998467991074170d-02
 
-      ! Coefficients for approximation to erfc in [1/0.35,2.8]
-      rb0  = -9.86494292470009928597d-03
-      rb1  = -7.99283237680523006574d-01
-      rb2  = -1.77579549177547519889d+01
-      rb3  = -1.60636384855821916062d+02
-      rb4  = -6.37566443368389627722d+02
-      rb5  = -1.02509513161107724954d+03
-      rb6  = -4.83519191608651397019d+02
-      sb1  =  3.03380607434824582924d+01
-      sb2  =  3.25792512996573918826d+02
-      sb3  =  1.53672958608443695994d+03
-      sb4  =  3.19985821950859553908d+03
-      sb5  =  2.55305040643316442583d+03
-      sb6  =  4.74528541206955367215d+02
-      sb7  = -2.24409524465858183362d+01
+    ! coefficients for approximation to erfc in [1.25, 1/0.35]
+    ra0  = -9.86494403484714822705d-03
+    ra1  = -6.93858572707181764372d-01
+    ra2  = -1.05586262253232909814d+01
+    ra3  = -6.23753324503260060396d+01
+    ra4  = -1.62396669462573470355d+02
+    ra5  = -1.84605092906711035994d+02
+    ra6  = -8.12874355063065934246d+01
+    ra7  = -9.81432934416914548592d+00
+    sa1  =  1.96512716674392571292d+01
+    sa2  =  1.37657754143519042600d+02
+    sa3  =  4.34565877475229228821d+02
+    sa4  =  6.45387271733267880336d+02
+    sa5  =  4.29008140027567833386d+02
+    sa6  =  1.08635005541779435134d+02
+    sa7  =  6.57024977031928170135d+00
+    sa8  = -6.04244152148580987438d-02
 
-      if (abs(x) < 0.84375d0) then                                            ! [0, 0.84375]
-          if (abs(x) < 2.d0**(-28)) then
-              if (abs(x) < 2.d0**(-126)) then
-                  AERF = 0.125d0*(8.0d0*x+efx8*x)
-                  return
-              else
-                  AERF = x + efx*x
-                  return
-              end if
-          else
-              z = x*x
-              AERF = x + x * ((pp0+z*(pp1+z*(pp2+z*(pp3+z*pp4)))) / &
+    ! coefficients for approximation to erfc in [1/0.35,2.8]
+    rb0  = -9.86494292470009928597d-03
+    rb1  = -7.99283237680523006574d-01
+    rb2  = -1.77579549177547519889d+01
+    rb3  = -1.60636384855821916062d+02
+    rb4  = -6.37566443368389627722d+02
+    rb5  = -1.02509513161107724954d+03
+    rb6  = -4.83519191608651397019d+02
+    sb1  =  3.03380607434824582924d+01
+    sb2  =  3.25792512996573918826d+02
+    sb3  =  1.53672958608443695994d+03
+    sb4  =  3.19985821950859553908d+03
+    sb5  =  2.55305040643316442583d+03
+    sb6  =  4.74528541206955367215d+02
+    sb7  = -2.24409524465858183362d+01
+
+    if (abs(x) < 0.84375d0) then                                            ! [0, 0.84375]
+      if (abs(x) < 2.d0**(-28)) then
+        if (abs(x) < 2.d0**(-126)) then
+          aerf = 0.125d0*(8.0d0*x+efx8*x)
+          return
+        else
+          aerf = x + efx*x
+          return
+        end if
+      else
+        z = x*x
+        aerf = x + x * ((pp0+z*(pp1+z*(pp2+z*(pp3+z*pp4)))) / &
                      (1.0d0+z*(qq1+z*(qq2+z*(qq3+z*(qq4+z*qq5))))))
-              return
-          end if
-      else if ((abs(x) >= 0.84375d0) .and. (abs(x) < 1.25d0)) then            ! [0.84375, 1.25]
-          s = abs(x)-1.0d0
-          f = erx + (pa0+s*(pa1+s*(pa2+s*(pa3+s*(pa4+s*(pa5+s*pa6)))))) / &
-               (1.0d0+s*(qa1+s*(qa2+s*(qa3+s*(qa4+s*(qa5+s*qa6))))))
-      else if (abs(x) >= 6d0) then                                            ! [6, inf]
-          f = 1.0d0
-      else
-          s = 1.0d0 / (x*x)
-          if (abs(x) < 1d0/0.35d0) then                                       ! [1.25, 1/0.35=2.(857142)]
-              r = (ra0+s*(ra1+s*(ra2+s*(ra3+s*(ra4+s*(ra5+s*(ra6+s*ra7))))))) / & 
+        return
+      end if
+    else if ((abs(x) >= 0.84375d0) .and. (abs(x) < 1.25d0)) then            ! [0.84375, 1.25]
+      s = abs(x)-1.0d0
+      f = erx + (pa0+s*(pa1+s*(pa2+s*(pa3+s*(pa4+s*(pa5+s*pa6)))))) / &
+              (1.0d0+s*(qa1+s*(qa2+s*(qa3+s*(qa4+s*(qa5+s*qa6))))))
+    else if (abs(x) >= 6d0) then                                            ! [6, inf]
+      f = 1.0d0
+    else
+      s = 1.0d0 / (x*x)
+      if (abs(x) < 1d0/0.35d0) then                                       ! [1.25, 1/0.35=2.(857142)]
+        r = (ra0+s*(ra1+s*(ra2+s*(ra3+s*(ra4+s*(ra5+s*(ra6+s*ra7))))))) / &
                   (1.0d0+s*(sa1+s*(sa2+s*(sa3+s*(sa4+s*(sa5+s*(sa6+s*(sa7+s*sa8))))))))
-          else                                                                ! [1/0.35, 6]
-              r = (rb0+s*(rb1+s*(rb2+s*(rb3+s*(rb4+s*(rb5+s*rb6)))))) / &
+      else                                                                ! [1/0.35, 6]
+        r = (rb0+s*(rb1+s*(rb2+s*(rb3+s*(rb4+s*(rb5+s*rb6)))))) / &
                   (1.0d0+s*(sb1+s*(sb2+s*(sb3+s*(sb4+s*(sb5+s*(sb6+s*sb7)))))))
-          end if
-          r = exp(-x*x-0.5625d0) * exp(r)
-          f = 1.0d0 - r / abs(x)
       end if
-      if (x >= 0) then
-          AERF =  f
-      else
-          AERF = -f
-      end if
-      END FUNCTION AERF
-!!    @}
-      END MODULE SDCODE
+      r = exp(-x*x-0.5625d0) * exp(r)
+      f = 1.0d0 - r / abs(x)
+    end if
+    if (x >= 0) then
+      aerf =  f
+    else
+      aerf = -f
+    end if
+  end function aerf
+  !!    @}
+end module sdcode

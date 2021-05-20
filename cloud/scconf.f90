@@ -1,240 +1,247 @@
-!>\file 
-!>\brief Initialization of basic parameters for aerosol calculations with
-!i>      PLA method for activation calculations.
+!> \file
+!> \brief Initialization of basic parameters for aerosol calculations with
+! i>      pla method for activation calculations.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE SCCONF
-!
-      USE SCPARM, ONLY : CEDRYR,CEDRYRB,CEDRYRC,CEIS,CEISVL,CEISVR,CEKX,CEPHI, &
-                         CIDRYR,CIDRYRB,CIDRYRC,CIIS,CIISVL,CIISVR,CIPHI, &
-                         ISESC,ISEXT,ISEXTB,ISINT,ISINTB
-      USE SDPARM, ONLY : AEXTF,AINTF,ISWEXT,ISWINT,KWEXT,KWINT,R0,SEXTF,SINTF
-!
-      IMPLICIT NONE
-!
-      INTEGER :: IS, ISC, IST, ISI, ISX, KX, KXP
-      REAL :: DPHIC, DPHI
 !
 !-----------------------------------------------------------------------
-!
-!     * TOTAL NUMBER OF AEROSOL SECTIONS FOR EVAPORATION/CONDENSATION
-!     * CALCULATIONS.
-!
-      ISEXT=ISESC*ISWEXT
-      ISEXTB=ISEXT+KWEXT
-      ISINT=ISESC*ISWINT
-      ISINTB=ISINT+KWINT
-!
-!     * ALLOCATE ARRAYS THAT CONTAIN INFORMATION ABOUT THE SECTION
-!     * BOUNDARIES, SIZES, AND DENSITIES FOR WETTABLE AEROSOLS FOR
-!     * GRID-CELL INVARIANT INFORMATION.
-!
-      IF ( ISEXT > 0 ) THEN
-        IF ( ALLOCATED(CEPHI) ) DEALLOCATE(CEPHI)
-        ALLOCATE(CEPHI  (ISEXT))
-        IF ( ALLOCATED(CEDRYR) ) DEALLOCATE(CEDRYR)
-        ALLOCATE(CEDRYR (ISEXT))
-        IF ( ALLOCATED(CEDRYRC) ) DEALLOCATE(CEDRYRC)
-        ALLOCATE(CEDRYRC(ISEXT))
-        IF ( ALLOCATED(CEISVL) ) DEALLOCATE(CEISVL)
-        ALLOCATE(CEISVL (ISEXT))
-        IF ( ALLOCATED(CEISVR) ) DEALLOCATE(CEISVR)
-        ALLOCATE(CEISVR (ISEXT))
-      ENDIF
-      IF ( ISEXTB > 0 ) THEN
-        IF ( ALLOCATED(CEDRYRB) ) DEALLOCATE(CEDRYRB)
-        ALLOCATE(CEDRYRB(ISEXTB))
-        IF ( ALLOCATED(CEKX) ) DEALLOCATE(CEKX)
-        ALLOCATE(CEKX   (ISEXTB))
-        IF ( ALLOCATED(CEIS) ) DEALLOCATE(CEIS)
-        ALLOCATE(CEIS   (ISEXTB))
-      ENDIF
-      IF ( ISINT > 0 ) THEN
-        IF ( ALLOCATED(CIPHI) ) DEALLOCATE(CIPHI)
-        ALLOCATE(CIPHI  (ISINT))
-        IF ( ALLOCATED(CIDRYR) ) DEALLOCATE(CIDRYR)
-        ALLOCATE(CIDRYR (ISINT))
-        IF ( ALLOCATED(CIDRYRC) ) DEALLOCATE(CIDRYRC)
-        ALLOCATE(CIDRYRC(ISINT))
-        IF ( ALLOCATED(CIISVL) ) DEALLOCATE(CIISVL)
-        ALLOCATE(CIISVL (ISINT))
-        IF ( ALLOCATED(CIISVR) ) DEALLOCATE(CIISVR)
-        ALLOCATE(CIISVR (ISINT))
-      ENDIF
-      IF ( ISINTB > 0 ) THEN
-        IF ( ALLOCATED(CIDRYRB) ) DEALLOCATE(CIDRYRB)
-        ALLOCATE(CIDRYRB(ISINTB))
-        IF ( ALLOCATED(CIIS) ) DEALLOCATE(CIIS)
-        ALLOCATE(CIIS   (ISINTB))
-      ENDIF
-!
-!     * CALCULATE SIZES FOR DRY SIZE DISTRIBUTION FOR EXTERNALLY MIXED
-!     * AEROSOL TYPES.
-!
-      ISC=0
-      DO IS=1,ISWEXT
-        ISI=SEXTF%ISWET(IS)%ISI
-        KX=SEXTF%ISWET(IS)%ITYP
-        DPHI=AEXTF%TP(KX)%DPSTAR
-        DPHIC=DPHI/REAL(ISESC)
-        ISC=ISC+1
-        CEPHI(ISC)%VL=AEXTF%TP(KX)%PHI(ISI)%VL
-        CEPHI(ISC)%VR=AEXTF%TP(KX)%PHI(ISI)%VL+DPHIC
-        DO IST=2,ISESC
-          ISC=ISC+1
-          CEPHI(ISC)%VL=CEPHI(ISC-1)%VR
-          CEPHI(ISC)%VR=CEPHI(ISC-1)%VR+DPHIC
-        ENDDO
-      ENDDO
-!
-!     * CALCULATE SIZES FOR DRY SIZE DISTRIBUTION FOR INTERNALLY MIXED
-!     * AEROSOL TYPES.
-!
-      ISC=0
-      DO IS=1,ISWINT
-        ISI=SINTF%ISWET(IS)%ISI
-        DPHI=AINTF%DPSTAR
-        DPHIC=DPHI/REAL(ISESC)
-        ISC=ISC+1
-        CIPHI(ISC)%VL=AINTF%PHI(ISI)%VL
-        CIPHI(ISC)%VR=AINTF%PHI(ISI)%VL+DPHIC
-        DO IST=2,ISESC
-          ISC=ISC+1
-          CIPHI(ISC)%VL=CIPHI(ISC-1)%VR
-          CIPHI(ISC)%VR=CIPHI(ISC-1)%VR+DPHIC
-        ENDDO
-      ENDDO
-!
-!     * CALCULATE RADII FOR DRY SIZE DISTRIBUTION FOR EXTERNALLY MIXED
-!     * AEROSOL TYPES. THE FIRST GROUP OF PARTICLE SIZES (DRYR, DRYRC)
-!     * ARE FOR EACH SECTION WHILE THE SECOND GROUP (DRYRB) IS FOR
-!     * SECTION BOUNDARIES.
-!
-      DO ISC=1,ISEXT
-        CEDRYR(ISC)%VL=R0*EXP(CEPHI(ISC)%VL)
-        CEDRYR(ISC)%VR=R0*EXP(CEPHI(ISC)%VR)
-      ENDDO
-      DO ISC=1,ISEXT
-        DPHIC=CEPHI(ISC)%VR-CEPHI(ISC)%VL
-        CEDRYRC(ISC)=R0*EXP(CEPHI(ISC)%VL+.5*DPHIC)
-      ENDDO
-      IF ( ISEXTB > 0 ) THEN
-        ISC=0
-        ISX=0
-        DO IS=1,ISWEXT-1
-          KX=SEXTF%ISWET(IS)%ITYP
-          KXP=SEXTF%ISWET(IS+1)%ITYP
-          DO IST=1,ISESC
-            ISC=ISC+1
-            ISX=ISX+1
-            CEDRYRB(ISC)=CEDRYR(ISX)%VL
-          ENDDO
-          IF ( KXP /= KX ) THEN
-            ISC=ISC+1
-            CEDRYRB(ISC)=CEDRYR(ISX)%VR
-          ENDIF
-        ENDDO
-        DO IST=1,ISESC
-          ISC=ISC+1
-          ISX=ISX+1
-          CEDRYRB(ISC)=CEDRYR(ISX)%VL
-        ENDDO
-        ISC=ISC+1
-        CEDRYRB(ISC)=CEDRYR(ISX)%VR
-      ENDIF
-!
-!     * CALCULATE RADII FOR DRY SIZE DISTRIBUTION FOR INTERNALLY MIXED
-!     * AEROSOL TYPES.
-!
-      DO ISC=1,ISINT
-        CIDRYR(ISC)%VL=R0*EXP(CIPHI(ISC)%VL)
-        CIDRYR(ISC)%VR=R0*EXP(CIPHI(ISC)%VR)
-      ENDDO
-      DO ISC=1,ISINT
-        DPHIC=CIPHI(ISC)%VR-CIPHI(ISC)%VL
-        CIDRYRC(ISC)=R0*EXP(CIPHI(ISC)%VL+.5*DPHIC)
-      ENDDO
-      IF ( ISINTB > 0 ) THEN
-        ISC=0
-        ISX=0
-        DO IS=1,ISWINT-1
-        DO IST=1,ISESC
-          ISC=ISC+1
-          ISX=ISX+1
-          CIDRYRB(ISC)=CIDRYR(ISX)%VL
-        ENDDO
-        ENDDO
-        DO IST=1,ISESC
-          ISC=ISC+1
-          ISX=ISX+1
-          CIDRYRB(ISC)=CIDRYR(ISX)%VL
-        ENDDO
-        ISC=ISC+1
-        CIDRYRB(ISC)=CIDRYR(ISX)%VR
-      ENDIF
-!
-!     * AEROSOL TYPE INDEX (CEKX), CORRESPONDING SECTION INDEX (CEIS),
-!     * LOWER SECTION BOUNDARY INDEX (CEISVL), AND UPPER SECTION BOUNDARY
-!     * INDEX (CEISVR) FOR SECTION BOUNDARIES FOR EXTERNALLY MIXED TYPES
-!     * OF AEROSOL.
-!
-      IF ( ISEXTB > 0 ) THEN
-        ISC=0
-        ISX=0
-        DO IS=1,ISWEXT-1
-          KX=SEXTF%ISWET(IS)%ITYP
-          KXP=SEXTF%ISWET(IS+1)%ITYP
-          DO IST=1,ISESC
-            ISC=ISC+1
-            CEKX(ISC)=KX
-            CEIS(ISC)=IS
-            ISX=ISX+1
-            CEISVL(ISX)=ISC
-            CEISVR(ISX)=ISC+1
-          ENDDO
-          IF ( KXP /= KX ) THEN
-            ISC=ISC+1
-            CEKX(ISC)=KX
-            CEIS(ISC)=IS
-          ENDIF
-        ENDDO
-        IS=ISWEXT
-        KX=SEXTF%ISWET(IS)%ITYP
-        DO IST=1,ISESC
-          ISC=ISC+1
-          CEKX(ISC)=KX
-          CEIS(ISC)=IS
-          ISX=ISX+1
-          CEISVL(ISX)=ISC
-          CEISVR(ISX)=ISC+1
-        ENDDO
-        ISC=ISC+1
-        CEKX(ISC)=KX
-        CEIS(ISC)=IS
-      ENDIF
-!
-!     * SECTION INDEX (CIIS), LOWER SECTION BOUNDARY INDEX (CIISVL),
-!     * AND UPPER SECTION BOUNDARY INDEX (CIISVR) FOR SECTION
-!     * BOUNDARIES FOR INTERNALLY MIXED TYPES OF AEROSOL.
-!
-      IF ( ISINTB > 0 ) THEN
-        ISC=0
-        DO IS=1,ISWINT
-          DO IST=1,ISESC
-            ISC=ISC+1
-            CIIS(ISC)=IS
-            CIISVL(ISC)=ISC
-            CIISVR(ISC)=ISC+1
-          ENDDO
-        ENDDO
-        IS=ISWINT
-        ISC=ISC+1
-        CIIS(ISC)=IS
-      ENDIF
-!
-      END SUBROUTINE SCCONF
+subroutine scconf
+  !
+  use scparm, only : cedryr,cedryrb,cedryrc,ceis,ceisvl,ceisvr,cekx,cephi, &
+                         cidryr,cidryrb,cidryrc,ciis,ciisvl,ciisvr,ciphi, &
+                         isesc,isext,isextb,isint,isintb
+  use sdparm, only : aextf,aintf,iswext,iswint,kwext,kwint,r0,sextf,sintf
+  !
+  implicit none
+  !
+  integer :: is !<
+  integer :: isc !<
+  integer :: ist !<
+  integer :: isi !<
+  integer :: isx !<
+  integer :: kx !<
+  integer :: kxp !<
+  real :: dphic !<
+  real :: dphi !<
+  !
+  !-----------------------------------------------------------------------
+  !
+  !     * total number of aerosol sections for evaporation/condensation
+  !     * calculations.
+  !
+  isext=isesc*iswext
+  isextb=isext+kwext
+  isint=isesc*iswint
+  isintb=isint+kwint
+  !
+  !     * allocate arrays that contain information about the section
+  !     * boundaries, sizes, and densities for wettable aerosols for
+  !     * grid-cell invariant information.
+  !
+  if (isext > 0) then
+    if (allocated(cephi) ) deallocate(cephi)
+    allocate(cephi  (isext))
+    if (allocated(cedryr) ) deallocate(cedryr)
+    allocate(cedryr (isext))
+    if (allocated(cedryrc) ) deallocate(cedryrc)
+    allocate(cedryrc(isext))
+    if (allocated(ceisvl) ) deallocate(ceisvl)
+    allocate(ceisvl (isext))
+    if (allocated(ceisvr) ) deallocate(ceisvr)
+    allocate(ceisvr (isext))
+  end if
+  if (isextb > 0) then
+    if (allocated(cedryrb) ) deallocate(cedryrb)
+    allocate(cedryrb(isextb))
+    if (allocated(cekx) ) deallocate(cekx)
+    allocate(cekx   (isextb))
+    if (allocated(ceis) ) deallocate(ceis)
+    allocate(ceis   (isextb))
+  end if
+  if (isint > 0) then
+    if (allocated(ciphi) ) deallocate(ciphi)
+    allocate(ciphi  (isint))
+    if (allocated(cidryr) ) deallocate(cidryr)
+    allocate(cidryr (isint))
+    if (allocated(cidryrc) ) deallocate(cidryrc)
+    allocate(cidryrc(isint))
+    if (allocated(ciisvl) ) deallocate(ciisvl)
+    allocate(ciisvl (isint))
+    if (allocated(ciisvr) ) deallocate(ciisvr)
+    allocate(ciisvr (isint))
+  end if
+  if (isintb > 0) then
+    if (allocated(cidryrb) ) deallocate(cidryrb)
+    allocate(cidryrb(isintb))
+    if (allocated(ciis) ) deallocate(ciis)
+    allocate(ciis   (isintb))
+  end if
+  !
+  !     * calculate sizes for dry size distribution for externally mixed
+  !     * aerosol types.
+  !
+  isc=0
+  do is=1,iswext
+    isi=sextf%iswet(is)%isi
+    kx=sextf%iswet(is)%ityp
+    dphi=aextf%tp(kx)%dpstar
+    dphic=dphi/real(isesc)
+    isc=isc+1
+    cephi(isc)%vl=aextf%tp(kx)%phi(isi)%vl
+    cephi(isc)%vr=aextf%tp(kx)%phi(isi)%vl+dphic
+    do ist=2,isesc
+      isc=isc+1
+      cephi(isc)%vl=cephi(isc-1)%vr
+      cephi(isc)%vr=cephi(isc-1)%vr+dphic
+    end do
+  end do
+  !
+  !     * calculate sizes for dry size distribution for internally mixed
+  !     * aerosol types.
+  !
+  isc=0
+  do is=1,iswint
+    isi=sintf%iswet(is)%isi
+    dphi=aintf%dpstar
+    dphic=dphi/real(isesc)
+    isc=isc+1
+    ciphi(isc)%vl=aintf%phi(isi)%vl
+    ciphi(isc)%vr=aintf%phi(isi)%vl+dphic
+    do ist=2,isesc
+      isc=isc+1
+      ciphi(isc)%vl=ciphi(isc-1)%vr
+      ciphi(isc)%vr=ciphi(isc-1)%vr+dphic
+    end do
+  end do
+  !
+  !     * calculate radii for dry size distribution for externally mixed
+  !     * aerosol types. the first group of particle sizes (dryr, dryrc)
+  !     * are for each section while the second group (dryrb) is for
+  !     * section boundaries.
+  !
+  do isc=1,isext
+    cedryr(isc)%vl=r0*exp(cephi(isc)%vl)
+    cedryr(isc)%vr=r0*exp(cephi(isc)%vr)
+  end do
+  do isc=1,isext
+    dphic=cephi(isc)%vr-cephi(isc)%vl
+    cedryrc(isc)=r0*exp(cephi(isc)%vl+.5*dphic)
+  end do
+  if (isextb > 0) then
+    isc=0
+    isx=0
+    do is=1,iswext-1
+      kx=sextf%iswet(is)%ityp
+      kxp=sextf%iswet(is+1)%ityp
+      do ist=1,isesc
+        isc=isc+1
+        isx=isx+1
+        cedryrb(isc)=cedryr(isx)%vl
+      end do
+      if (kxp /= kx) then
+        isc=isc+1
+        cedryrb(isc)=cedryr(isx)%vr
+      end if
+    end do
+    do ist=1,isesc
+      isc=isc+1
+      isx=isx+1
+      cedryrb(isc)=cedryr(isx)%vl
+    end do
+    isc=isc+1
+    cedryrb(isc)=cedryr(isx)%vr
+  end if
+  !
+  !     * calculate radii for dry size distribution for internally mixed
+  !     * aerosol types.
+  !
+  do isc=1,isint
+    cidryr(isc)%vl=r0*exp(ciphi(isc)%vl)
+    cidryr(isc)%vr=r0*exp(ciphi(isc)%vr)
+  end do
+  do isc=1,isint
+    dphic=ciphi(isc)%vr-ciphi(isc)%vl
+    cidryrc(isc)=r0*exp(ciphi(isc)%vl+.5*dphic)
+  end do
+  if (isintb > 0) then
+    isc=0
+    isx=0
+    do is=1,iswint-1
+      do ist=1,isesc
+        isc=isc+1
+        isx=isx+1
+        cidryrb(isc)=cidryr(isx)%vl
+      end do
+    end do
+    do ist=1,isesc
+      isc=isc+1
+      isx=isx+1
+      cidryrb(isc)=cidryr(isx)%vl
+    end do
+    isc=isc+1
+    cidryrb(isc)=cidryr(isx)%vr
+  end if
+  !
+  !     * aerosol type index (cekx), corresponding section index (ceis),
+  !     * lower section boundary index (ceisvl), and upper section boundary
+  !     * index (ceisvr) for section boundaries for externally mixed types
+  !     * of aerosol.
+  !
+  if (isextb > 0) then
+    isc=0
+    isx=0
+    do is=1,iswext-1
+      kx=sextf%iswet(is)%ityp
+      kxp=sextf%iswet(is+1)%ityp
+      do ist=1,isesc
+        isc=isc+1
+        cekx(isc)=kx
+        ceis(isc)=is
+        isx=isx+1
+        ceisvl(isx)=isc
+        ceisvr(isx)=isc+1
+      end do
+      if (kxp /= kx) then
+        isc=isc+1
+        cekx(isc)=kx
+        ceis(isc)=is
+      end if
+    end do
+    is=iswext
+    kx=sextf%iswet(is)%ityp
+    do ist=1,isesc
+      isc=isc+1
+      cekx(isc)=kx
+      ceis(isc)=is
+      isx=isx+1
+      ceisvl(isx)=isc
+      ceisvr(isx)=isc+1
+    end do
+    isc=isc+1
+    cekx(isc)=kx
+    ceis(isc)=is
+  end if
+  !
+  !     * section index (ciis), lower section boundary index (ciisvl),
+  !     * and upper section boundary index (ciisvr) for section
+  !     * boundaries for internally mixed types of aerosol.
+  !
+  if (isintb > 0) then
+    isc=0
+    do is=1,iswint
+      do ist=1,isesc
+        isc=isc+1
+        ciis(isc)=is
+        ciisvl(isc)=isc
+        ciisvr(isc)=isc+1
+      end do
+    end do
+    is=iswint
+    isc=isc+1
+    ciis(isc)=is
+  end if
+  !
+end subroutine scconf
 !> \file
-!! \subsection ssec_details Details 
+!! \subsection ssec_details Details
 !! This subroutine needs to be called after SDCONF.

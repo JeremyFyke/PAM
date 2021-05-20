@@ -1,60 +1,67 @@
-!>\file 
-!>\brief Chemical parameters required for in-cloud oxidation of S(IV).
+!> \file
+!> \brief Chemical parameters required for in-cloud oxidation of S(IV).
 !        This subroutine provides Henry's law constant and reaction rates.
 !!
 !! @author K. von Salzen
-!     
+!
 !-----------------------------------------------------------------------
-      SUBROUTINE EQUIP (ILG,ILEV,NEQP,ILEVI,IL1,IL2,ACHPA,ATEMP)
-!
-      USE FPDEF, ONLY : R8
-!
-      IMPLICIT NONE
-!
-      REAL, DIMENSION(ILG,ILEV) :: ATEMP
-      REAL(R8), DIMENSION(ILG,ILEV,NEQP) :: ACHPA(ILG,ILEV,NEQP)
-!
-      REAL(R8) :: TEMP
-      INTEGER :: ILG,ILEV,NEQP,ILEVI,IL1,IL2,L,IL
-!-----------------------------------------------------------------------
-!
-      DO L=ILEVI,ILEV
-      DO IL=IL1,IL2
-        TEMP=ATEMP(IL,L)
-!
-        ACHPA(IL,L,1) = TEMP*1.0093E-01_R8*                            &!PROC-DEPEND
-                                EXP(3120._R8*(1._R8/TEMP-1._R8/298._R8))
-        ACHPA(IL,L,2) = TEMP*1.7158E-03_R8*                            &!PROC-DEPEND
-                                EXP(5210._R8*(1._R8/TEMP-1._R8/298._R8))
-        ACHPA(IL,L,3) = TEMP*1.0295E-10_R8*                            &!PROC-DEPEND
-                                EXP(6330._R8*(1._R8/TEMP-1._R8/298._R8))
-        ACHPA(IL,L,4) = TEMP*2.5520E-03_R8*                            &!PROC-DEPEND
-                                EXP(2423._R8*(1._R8/TEMP-1._R8/298._R8))
-        ACHPA(IL,L,5) = TEMP*1.0973E-09_R8*                            &!PROC-DEPEND
-                                EXP(1510._R8*(1._R8/TEMP-1._R8/298._R8))
-        ACHPA(IL,L,6) = TEMP*7.9595E+03_R8*                            &!PROC-DEPEND
-                                EXP(6600._R8*(1._R8/TEMP-1._R8/298._R8))
-        ACHPA(IL,L,7) = TEMP*9.4366E-04_R8*                            &!PROC-DEPEND
-                                EXP(2560._R8*(1._R8/TEMP-1._R8/298._R8))
-        ACHPA(IL,L,8) = TEMP*206.032E+03_R8*                           &!PROC-DEPEND
-                                    EXP( 29.1657_R8*(298._R8/TEMP-1._R8) &
-                                       + 16.8322_R8*(1._R8+            &!PROC-DEPEND
-                                        LOG(298._R8/TEMP)-298._R8/TEMP))
-        ACHPA(IL,L,9) = TEMP*8.44851E+09_R8*                           &!PROC-DEPEND
-                                     EXP(34.8536_R8*(298._R8/TEMP-1._R8) &
-                                         -5.3930_R8*(1._R8+            &!PROC-DEPEND
-                                        LOG(298._R8/TEMP)-298._R8/TEMP))
-        ACHPA(IL,L,10) = TEMP*161.675E+03_R8*                          &!PROC-DEPEND
-                                     EXP(30.2355_R8*(298._R8/TEMP-1._R8) &
-                                       + 19.9083_R8*(1._R8+            &!PROC-DEPEND
-                                        LOG(298._R8/TEMP)-298._R8/TEMP))
-        ACHPA(IL,L,11) = 4.4E+11_R8*                                   &!PROC-DEPEND
-                                    EXP(-4131._R8/TEMP)
-        ACHPA(IL,L,12) = 2.6E+03_R8*                                   &!PROC-DEPEND
-                                    EXP(-966._R8 /TEMP)
-        ACHPA(IL,L,13) = 8.0E+04_R8*                                   &!PROC-DEPEND
-                               EXP(-3650._R8*(1._R8/TEMP-1._R8/298._R8))
-      ENDDO
-      ENDDO
-!
-      END SUBROUTINE EQUIP
+subroutine equip (ilg,ilev,neqp,ilevi,il1,il2,achpa,atemp)
+  !
+  use fpdef, only : r8
+  !
+  implicit none
+  !
+  real, dimension(ilg,ilev) :: atemp !<
+  real(r8), dimension(ilg,ilev,neqp) , dimension(ilg,ilev,neqp) :: achpa !<
+  !
+  real(r8) :: temp !<
+  integer :: ilg !<
+  integer :: ilev !<
+  integer :: neqp !<
+  integer :: ilevi !<
+  integer :: il1 !<
+  integer :: il2 !<
+  integer :: l !<
+  integer :: il !<
+  !-----------------------------------------------------------------------
+  !
+  do l=ilevi,ilev
+    do il=il1,il2
+      temp=atemp(il,l)
+      !
+      achpa(il,l,1) = temp*1.0093e-01_r8* &! proc-depend
+                        exp(3120._r8*(1._r8/temp-1._r8/298._r8))
+      achpa(il,l,2) = temp*1.7158e-03_r8* &! proc-depend
+                        exp(5210._r8*(1._r8/temp-1._r8/298._r8))
+      achpa(il,l,3) = temp*1.0295e-10_r8* &! proc-depend
+                        exp(6330._r8*(1._r8/temp-1._r8/298._r8))
+      achpa(il,l,4) = temp*2.5520e-03_r8* &! proc-depend
+                        exp(2423._r8*(1._r8/temp-1._r8/298._r8))
+      achpa(il,l,5) = temp*1.0973e-09_r8* &! proc-depend
+                        exp(1510._r8*(1._r8/temp-1._r8/298._r8))
+      achpa(il,l,6) = temp*7.9595e+03_r8* &! proc-depend
+                        exp(6600._r8*(1._r8/temp-1._r8/298._r8))
+      achpa(il,l,7) = temp*9.4366e-04_r8* &! proc-depend
+                        exp(2560._r8*(1._r8/temp-1._r8/298._r8))
+      achpa(il,l,8) = temp*206.032e+03_r8* &! proc-depend
+                        exp(29.1657_r8*(298._r8/temp-1._r8) &
+                        + 16.8322_r8*(1._r8+ &! proc-depend
+                        log(298._r8/temp)-298._r8/temp))
+      achpa(il,l,9) = temp*8.44851e+09_r8* &! proc-depend
+                        exp(34.8536_r8*(298._r8/temp-1._r8) &
+                        -5.3930_r8*(1._r8+ &! proc-depend
+                        log(298._r8/temp)-298._r8/temp))
+      achpa(il,l,10) = temp*161.675e+03_r8* &! proc-depend
+                         exp(30.2355_r8*(298._r8/temp-1._r8) &
+                         + 19.9083_r8*(1._r8+ &! proc-depend
+                         log(298._r8/temp)-298._r8/temp))
+      achpa(il,l,11) = 4.4e+11_r8* &! proc-depend
+                         exp(-4131._r8/temp)
+      achpa(il,l,12) = 2.6e+03_r8* &! proc-depend
+                         exp(-966._r8 /temp)
+      achpa(il,l,13) = 8.0e+04_r8* &! proc-depend
+                         exp(-3650._r8*(1._r8/temp-1._r8/298._r8))
+    end do
+  end do
+  !
+end subroutine equip
