@@ -1,39 +1,51 @@
-!>    \file
-!>    \brief Calculation of optical properties for dust aerosol
-!!
-!!     @authors J. Li and Y.Peng
-!
-!-----------------------------------------------------------------------
 subroutine dustaerop(exta, exoma, exomga, fa, absa, exta055, &
                            exta086, ssa055, aload, re, ve, &
                            il1, il2, ilg, lay)
   !
-  implicit none
+  !     march 2012 j. li & y.peng. pla version based on the new
+  !                                dust refractive index.
+  !                                data from acp 2011.
+  !----------------------------------------------------------------------c
+  !     calculation of optical properties for dust aerosol               c
+  !                                                                      c
+  !     exta:    extinction coefficient * aload                          c
+  !     exoma:   exta times single scattering albedo                     c
+  !     exomga:  exoma times asymmetry factor                            c
+  !     fa:      square of asymmetry factor                              c
+  !     absa:    absorption coefficient * albedo                         c
+  !                                                                      c
+  !     exta055: extinction coefficient at 0.55 um * aload               c
+  !     exta086: extinction coefficient at 0.865 um * aload              c
+  !     ssa055:  single scattering albedo at 0.55 um                     c
+  !     ga055:   asymmetry factor at 0.55 um                             c
+  !                                                                      c
+  !     aload:   sea salt aerosol mass ratio for each layer (kg/kg)      c
+  !     re:      effective radius                                        c
+  !     ve:      effective variance                                      c
+  !     fv1-3:   interpolation factors for ve                            c
+  !----------------------------------------------------------------------c
   !
   parameter (nbs = 4, nbl = 9)
-  real, dimension(ilg,lay,nbs) :: exta !< Extinction Coefficient * ALOAD
-  real, dimension(ilg,lay,nbs) :: exoma !< EXTA Times Single Scattering Albedo
-  real, dimension(ilg,lay,nbs) :: exomga !< EXOMA Times Asymmetry Factor
-  real, dimension(ilg,lay,nbs) :: fa !< Square Of Asymmetry Factor
-  real, dimension(ilg,lay,nbl) :: absa !< Absorption Coefficient * Albedo
-  real, dimension(ilg,lay) :: exta055 !< Extinction Coefficient At 0.55 um * ALOAD
-  real, dimension(ilg,lay) :: ssa055 !< Single Scattering Albedo At 0.55 um
-  real, dimension(ilg,lay) :: g055 !< Asymmetry Factor At 0.55 Um
-  real, dimension(ilg,lay) :: exta086 !< Extinction Coefficient At 0.865 um * ALOAD
-  real, dimension(ilg,lay) :: aload !< Aerosol Mass Ratio For Each Layer (Kg/Kg)
-  real, dimension(ilg,lay) :: re !< Effective Radius
-  real, dimension(ilg,lay) :: ve !< Effective Variance
-  integer, intent(in) :: ilg !< Number of grid points in the horizontal direction
-  integer, intent(in) :: lay !< Number of grid points in the vertical direction
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
   !
+  real, dimension(ilg,lay,nbs) :: exta !<
+  real, dimension(ilg,lay,nbs) :: exoma !<
+  real, dimension(ilg,lay,nbs) :: exomga !<
+  real, dimension(ilg,lay,nbs) :: fa !<
+  real, dimension(ilg,lay,nbl) :: absa !<
+  real, dimension(ilg,lay) :: exta055 !<
+  real, dimension(ilg,lay) :: ssa055 !<
+  real, dimension(ilg,lay) :: g055 !<
+  real, dimension(ilg,lay) :: exta086 !<
+  real, dimension(ilg,lay) :: aload !<
+  real, dimension(ilg,lay) :: re !<
+  real, dimension(ilg,lay) :: ve !<
   real, dimension(ilg,lay) :: delta !<
   real, dimension(ilg,lay) :: fr1 !<
   real, dimension(ilg,lay) :: fr2 !<
   real, dimension(ilg,lay) :: fr3 !<
   real, dimension(ilg,lay) :: sload !<
   integer, dimension(ilg,lay) :: re_num !<
+  !
   real, dimension(nbs,10) :: de1 !<
   real, dimension(nbs,10) :: de2 !<
   real, dimension(nbs,10) :: de3 !<
@@ -267,23 +279,22 @@ subroutine dustaerop(exta, exoma, exomga, fa, absa, exta055, &
                            0.5294e-01, 0.3582e-01, 0.4771e-01, 0.4816e-01                  /
   !
   data re_tab /0.1, 0.425, 0.75, 1.075, 1.4, 1.725, 2.05, 2.375, &
-                   2.7, 3.025/
+              2.7, 3.025/
   !
-  !----------------------------------------------------------------------
-  !     solar, de55: specific extinction, omas: single scattering albedo,
-  !     gas: asymmetry factor, extas: extinction coefficient
-  !     10000, because the unit of specific extinction for aerosol
-  !     is m^2/gram, while for gas is cm^2/gram, in raddriv the same
-  !     dp (air density * layer thickness) is used for both gas and
-  !     aerosol. aload is dry loading in unit g(aerosol) / g(air).
-  !     tau = aload * specific extinction * air density *
-  !     layer thickness
-  !
-  !     linear interpolation for reff and lagrange interpolation for
-  !     veffc, data based on 10 reff points from 0.1 to 3.25 with
-  !     interval 0.325, 3 veff points 0.1, 0.4 and 0.7
-  !
-  !----------------------------------------------------------------------
+  !----------------------------------------------------------------------c
+  !     solar, de55: specific extinction, omas: single scattering albedo,c
+  !     gas: asymmetry factor, extas: extinction coefficient             c
+  !     10000, because the unit of specific extinction for aerosol       c
+  !     is m^2/gram, while for gas is cm^2/gram, in raddriv we same      c
+  !     dp (air density * layer thickness) is usd for both gas and       c
+  !     aerosol. aload sea salt aerosol loading in unit g (aerosol) / g  c
+  !     (air). tau = aload * specific extinction * air density *         c
+  !     layer thickness                                                  c
+  !                                                                      c
+  !     linear interpolation for reff and lagrange interpolation for     c
+  !     veffc, data based on 10 reff points from 0.1 to 3.25 with        c
+  !     interval 0.325, 3 veff points 0.1, 0.4 and 0.7                   c
+  !----------------------------------------------------------------------c
   !
   do k = 1, lay
     do i = il1, il2
@@ -338,9 +349,9 @@ subroutine dustaerop(exta, exoma, exomga, fa, absa, exta055, &
         fa(i,k,j)     =  fa(i,k,j) + exomg * g
         !
         if (j == 1) then
-          !----------------------------------------------------------------------
-          !     calculation of 0.55 um
-          !----------------------------------------------------------------------
+          !----------------------------------------------------------------------c
+          !     calculation of 0.55 um                                           c
+          !----------------------------------------------------------------------c
           !
           ext1        =  de551(l) + delta(i,k) * (de551(lp1) - de551(l))
           ext2        =  de552(l) + delta(i,k) * (de552(lp1) - de552(l))
@@ -361,11 +372,10 @@ subroutine dustaerop(exta, exoma, exomga, fa, absa, exta055, &
           g055(i,k)   =  cg1 * fr1(i,k) + cg2 * fr2(i,k) + &
                         cg3 * fr3(i,k)
           !
-          !----------------------------------------------------------------------
-          !    calculation of 0.865 um
-          !
-          !    angstrom = lambda1/lambda2 log (aod_2/aod_1), 1: 0.55, 2: 0.865
-          !----------------------------------------------------------------------
+          !----------------------------------------------------------------------c
+          !     calculation of 0.865 um                                          c
+          !     angstrom = lambda1/lambda2 log (aod_2/aod_1), 1: 0.55, 2: 0.865  c
+          !----------------------------------------------------------------------c
           !
           ext1        =  de861(l) + delta(i,k) * (de861(lp1) - de861(l))
           ext2        =  de862(l) + delta(i,k) * (de862(lp1) - de862(l))
@@ -379,9 +389,9 @@ subroutine dustaerop(exta, exoma, exomga, fa, absa, exta055, &
     end do
   end do ! loop 200
   !
-  !----------------------------------------------------------------------
-  !    infrared, sa: specific absorptance, absas: absorption
-  !----------------------------------------------------------------------
+  !----------------------------------------------------------------------c
+  !     infrared, sa: specific absorptance, absas: absorption            c
+  !----------------------------------------------------------------------c
   !
   do j = 1, nbl
     do k = 1, lay
@@ -402,23 +412,4 @@ subroutine dustaerop(exta, exoma, exomga, fa, absa, exta055, &
   end do ! loop 400
   !
   return
-end subroutine dustaerop
-!
-!>    \file
-!!    \subsection ssec_details Details
-!!    Variable details:
-!!    | Name        | Details                                                  |
-!!    |:------------|:---------------------------------------------------------|
-!!    | EXTA        | EXTINCTION COEFFICIENT * ALOAD|
-!!    | EXOMA       | EXTA TIMES SINGLE SCATTERING ALBEDO|
-!!    | EXOMGA      | EXOMA TIMES ASYMMETRY FACTOR|
-!!    | FA          | SQUARE OF ASYMMETRY FACTOR|
-!!    | ABSA        | ABSORPTION COEFFICIENT * ALBEDO|
-!!    | EXTA055     | EXTINCTION COEFFICIENT AT 0.55 UM * ALOAD|
-!!    | EXTA086     | EXTINCTION COEFFICIENT AT 0.865 UM * ALOAD|
-!!    | SSA055      | SINGLE SCATTERING ALBEDO AT 0.55 UM|
-!!    | G055        | ASYMMETRY FACTOR AT 0.55 UM|
-!!    | ALOAD       | AEROSOL MASS RATIO FOR EACH LAYER (KG/KG)|
-!!    | RE          | EFFECTIVE RADIUS|
-!!    | VE          | EFFECTIVE VARIANCE|
-!!    | FV1-3       | INTERPOLATION FACTORS FOR VE|
+end

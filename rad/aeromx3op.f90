@@ -1,11 +1,3 @@
-!>    \file
-!>    \brief Internal mixing of sulfate (NH4)2SO4, BC and OC and also considers
-!>    partial internal mixing effect. Applied to bulk and PLA. New BC refractive
-!>    index (following Bond) is used.
-!!
-!!    @authors J. Li and K. von Salzen
-!
-!-----------------------------------------------------------------------
 subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
                             absa055, taua086, rhin, so4load, bcoload, &
                             bcyload, ocoload, ocyload, ream3, veam3, &
@@ -13,55 +5,81 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
                             rebco, vebco, reoco, veoco, &
                             il1, il2, ilg, lay)
   !
-  implicit none
+  !     july. 2017, j. li & k.von salzen
+  !----------------------------------------------------------------------c
+  !     internal mixing of sulfate (nh4)2so4, bc and oc and also considerc
+  !     parial internal mixing effect, apply to bulk and pla             c
+  !     new bc refractive index (following bond) is used                 c
+  !                                                                      c
+  !     exta:    extinction coefficient                                  c
+  !     exoma:   extinction coefficient times single scattering albedo   c
+  !     exomga:  exoma times asymmetry factor                            c
+  !     fa:      square of asymmetry factor                              c
+  !     taua055: optical depth at 0.55/0.86 um, 4: total of three as     c
+  !        /086  mixing + hydrophobic, 1, 2, 3: pure sulfate, bc, oc     c
+  !     absa:    absorption coefficient                                  c
+  !              with dp factor                                          c
+  !     rhin:    input relative humidity                                 c
+  !     so4load, bcoload, bcyload, ocoload, ocyload,                     c
+  !              y/o: hydrophylic/hydrophobic                            c
+  !     re:      effective radius, like reso4 is the effective r for so4 c
+  !     ve:      effective variance                                      c
+  !     ream3/veam3:   effective radius for the mixed three              c
+  !     rh:      relative humidity                                       c
+  !                                                                      c
+  !     sext:    aeromx3s(1:17,irec), 1 the growth factor, 2-5 ext for 4 c
+  !              solar bands, 6-7 for 0.55 and 0.86 um, 8-11 single scattc
+  !              albedo for 4 bands, 12 for 0.55 um, 13-16 g for 4 bands c
+  !              17 g for 0.55 um                                        c
+  !     labs:    first 9 are results for 9 lw bands                      c
+  !----------------------------------------------------------------------c
   !
-  real, dimension(ilg,lay,nbs) :: exta !< Extinction coefficient
-  real, dimension(ilg,lay,nbs) :: exoma !< Extinction coefficient times single scattering albedo
-  real, dimension(ilg,lay,nbs) :: exomga !< Exoma times asymmetry factor
-  real, dimension(ilg,lay,nbs) :: fa !< Square of asymmetry factor
-  real, dimension(ilg,lay,nbl) :: absa !< Absorption coefficient with DP factor
-  real, dimension(ilg,lay) :: rhin !< Input relative humidity
-  real, dimension(ilg,lay) :: so4load !< SO4 load
-  real, dimension(ilg,lay) :: bcoload !< Hydrophobic BC load
-  real, dimension(ilg,lay) :: bcyload !< Hydrophilic BC load
-  real, dimension(ilg,lay) :: ocoload !< Hydrophobic OC load
-  real, dimension(ilg,lay) :: ocyload !< Hydrophilic OC load
-  real, dimension(ilg,lay) :: ream3 !< Effective radius for the mixed three
-  real, dimension(ilg,lay) :: veam3 !< Effective variance for the mixed three
-  real, dimension(ilg,lay) :: reso4 !< Effective radius for SO4
-  real, dimension(ilg,lay) :: veso4 !< Effective variance for SO4
-  real, dimension(ilg,lay) :: rebcy !< Effective radius for hydrophilic BC
-  real, dimension(ilg,lay) :: vebcy !< Effective variance for hydrophilic BC
-  real, dimension(ilg,lay) :: reocy !< Effective radius for hydrophilic OC
-  real, dimension(ilg,lay) :: veocy !< Effective variance for hydrophilic OC
-  real, dimension(ilg,lay) :: rebco !< Effective radius for hydrophobic BC
-  real, dimension(ilg,lay) :: vebco !< Effective variance for hydrophobic BC
-  real, dimension(ilg,lay) :: reoco !< Effective radius for hydrophobic OC
-  real, dimension(ilg,lay) :: veoco !< Effective variance for hydrophobic OC
-  real, dimension(ilg,lay,4) :: taua055 !< Optical depth at 0.55 um
-  real, dimension(ilg,lay,4) :: absa055 !< Absorption coefficient with dp factor at 0.55 um
-  real, dimension(ilg,lay,4) :: taua086 !< Optical depth at 0.86 um
-  !
-  !     internal work variables
-  !
-  parameter (nbs = 4, nbl = 9, nh = 6, nr = 4, nv = 3, nf1 = 6, nf2 = 6)
-  real, dimension(nbs,6) :: somga !<
+  implicit real (a-h,o-z),  integer (i-n)
+  parameter (nbs = 4, nbl = 9, nh = 6, nr = 4, nv = 3, nf1 = 6, &
+                       nf2 = 6)
+  real, dimension(ilg,lay,nbs) :: exta !<
+  real, dimension(ilg,lay,nbs) :: exoma !<
+  real, dimension(ilg,lay,nbs) :: exomga !<
+  real, dimension(ilg,lay,nbs) :: fa !<
+  real, dimension(ilg,lay,nbl) :: absa !<
   real, dimension(nbs,6) :: sexta !<
+  real, dimension(nbs,6) :: somga !<
   real, dimension(nbs,6) :: sga !<
-  real :: rhnode(nh) !<
-  real :: renode(nr) !<
-  real :: venode(nv) !<
-  real :: fr1node(nf1) !<
-  real :: fr2node(nf2) !<
-  real :: sext(6) !<
-  real :: somg(5) !<
-  real :: sg(5) !<
-  real :: labs(9) !<
-  real :: sexta055(6) !<
-  real :: sabsa055(6) !<
-  real :: sexta086(6) !<
-  real :: labsa(nbl,6) !<
-  real :: ss(17) !<
+  real, dimension(ilg,lay) :: rhin !<
+  real, dimension(ilg,lay) :: so4load !<
+  real, dimension(ilg,lay) :: bcoload !<
+  real, dimension(ilg,lay) :: bcyload !<
+  real, dimension(ilg,lay) :: ocoload !<
+  real, dimension(ilg,lay) :: ocyload !<
+  real, dimension(ilg,lay) :: ream3 !<
+  real, dimension(ilg,lay) :: veam3 !<
+  real, dimension(ilg,lay) :: reso4 !<
+  real, dimension(ilg,lay) :: veso4 !<
+  real, dimension(ilg,lay) :: rebcy !<
+  real, dimension(ilg,lay) :: vebcy !<
+  real, dimension(ilg,lay) :: reocy !<
+  real, dimension(ilg,lay) :: veocy !<
+  real, dimension(ilg,lay) :: rebco !<
+  real, dimension(ilg,lay) :: vebco !<
+  real, dimension(ilg,lay) :: reoco !<
+  real, dimension(ilg,lay) :: veoco !<
+  real, dimension(ilg,lay,4) :: taua055 !<
+  real, dimension(ilg,lay,4) :: absa055 !<
+  real, dimension(ilg,lay,4) :: taua086 !<
+  real  :: rhnode(nh) !<
+  real  :: renode(nr) !<
+  real  :: venode(nv) !<
+  real  :: fr1node(nf1) !<
+  real  :: fr2node(nf2) !<
+  real  :: sext(6) !<
+  real  :: somg(5) !<
+  real  :: sg(5) !<
+  real  :: labs(9) !<
+  real  :: sexta055(6) !<
+  real  :: sabsa055(6) !<
+  real  :: sexta086(6) !<
+  real  :: labsa(nbl,6) !<
+  real  :: ss(17) !<
   real, dimension(2) :: th !<
   real, dimension(2) :: tr !<
   real, dimension(2) :: tv !<
@@ -77,10 +95,12 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
   !
   common /amix3opt/aeromx3s(17,2592), aeromx3l(9,2592)
   !
-  !     factor 10000, because the unit of specific extinction for aerosol
-  !     is m^2/gram, while for gas is cm^2/gram, in raddriv the same dp
-  !     (air density * layer thickness) is used for both gas and aerosol.
-  !     aload is dry loading in unit g(aerosol) / g(air).
+  !----------------------------------------------------------------------c
+  !     factor 10000, because the unit of specific extinction for aerosolc
+  !     is m^2/gram, while for gas is cm^2/gram, in raddriv the same dp  c
+  !     (air density * layer thickness) is used for both gas and aerosol.c
+  !     aload is dry loading in unit g (aerosol) / g(air).               c
+  !----------------------------------------------------------------------c
   !
   ytiny = 10. * tiny(rea1)
   !
@@ -184,7 +204,7 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
           end do
         end do ! loop 101
         !
-        !      pure sulfate, the external mixing part, hydroscopic
+        ! pure solfate, the external mixing part, hydroscopic
         !
         if (so4m > 1.e-10 .or. so4n > 1.e-10) then
           re               =  max(min (reso4(i,k), 0.3), 0.06)
@@ -243,7 +263,7 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
           end do ! loop 102
         end if
         !
-        !      pure  bcy external mixing, hydroscopic
+        ! pure bcy external mixing, hydroscpic
         !
         if (bcym > 1.e-10 .or. bcyn > 1.e-10) then
           re               =  max(min (rebcy(i,k), 0.3), 0.06)
@@ -300,7 +320,7 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
           end do ! loop 103
         end if
         !
-        !      pure  bco external mixing, non-hydroscpic
+        ! pure bco external mixing, non-hydroscpic
         !
         if (bco > 1.e-10) then
           re               =  max(min (rebco(i,k), 0.3), 0.06)
@@ -360,7 +380,7 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
           end do ! loop 104
         end if
         !
-        !      pure  ocy external mixing, hydroscpic
+        ! pure ocy external mixing, hydroscpic
         !
         if (ocym > 1.e-10 .or. ocyn > 1.e-10) then
           re               =  max(min (reocy(i,k), 0.3), 0.06)
@@ -422,7 +442,7 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
           end do ! loop 105
         end if
         !
-        !      pure  oco external mixing, non-hydroscpic
+        ! pure oco external mixing, non-hydroscpic
         !
         if (oco > 1.e-10) then
           re               =  max(min (reocy(i,k), 0.3), 0.06)
@@ -483,10 +503,10 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
           end do ! loop 106
         end if
         !
-        !----------------------------------------------------------------------
-        !    the results of exta, exoma, exomga, fa, absa are accumulated
-        !    with dust & ssalt calculated in other subroutines
-        !----------------------------------------------------------------------
+        !----------------------------------------------------------------------c
+        !     the results of exta, exoma, exomga, fa, absa are accumulated     c
+        !     with dust & ssalt calculated in other subroutines                c
+        !----------------------------------------------------------------------c
         !
         do j  = 1, nbs
           ext1           =  sexta(j,1) * sbo
@@ -522,9 +542,9 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
                            extomg6 * sga(j,6)
         end do
         !
-        !----------------------------------------------------------------------
-        !     4: the total mixed three; 1: sulfate; 2: bc; 3: oc
-        !----------------------------------------------------------------------
+        !----------------------------------------------------------------------c
+        !     4: the total mixed three; 1: sulfate; 2: bc; 3: oc               c
+        !----------------------------------------------------------------------c
         !
         xm             =  sexta055(1) * sbo
         xs             =  sexta055(2) * so4m
@@ -577,29 +597,4 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
     end do
   end do ! loop 200
   return
-end subroutine aeromx3op
-!
-!> \file
-!! \subsection ssec_details Details
-!!    Variable details:
-!!    | Name        | Details                                                  |
-!!    |:------------|:---------------------------------------------------------|
-!!    | EXTA        | EXTINCTION COEFFICIENT|
-!!    | EXOMA       | EXTINCTION COEFFICIENT TIMES SINGLE SCATTERING ALBEDO|
-!!    | EXOMGA      | EXOMA TIMES ASYMMETRY FACTOR|
-!!    | FA          | SQUARE OF ASYMMETRY FACTOR|
-!!    | TAUA055     | OPTICAL DEPTH AT 0.55 UM, 4: TOTAL OF THREE AS MIXING + HYDROPHOBIC, 1, 2, 3: PURE SULFATE, BC, OC|
-!!    | TAUA086     | OPTICAL DEPTH AT 0.86 UM, 4: TOTAL OF THREE AS MIXING + HYDROPHOBIC, 1, 2, 3: PURE SULFATE, BC, OC|
-!!    | ABSA        | ABSORPTION COEFFICIENT WITH DP FACTOR|
-!!    | RHIN        | INPUT RELATIVE HUMIDITY|
-!!    | SO4LOAD     | SO4 LOAD|
-!!    | BCOLOAD     | HYDROPHOBIC BC LOAD|
-!!    | BCYLOAD     | HYDROPHYLIC BC LOAD|
-!!    | OCOLOAD     | HYDROPHOBIC OC LOAD|
-!!    | OCYLOAD     | HYDROPHYLIC OC LOAD|
-!!    | RE          | EFFECTIVE RADIUS, LIKE RESO4 IS THE EFFECTIVE R FOR SO4|
-!!    | VE          | EFFECTIVE VARIANCE|
-!!    | REAM3/VEAM3 | EFFECTIVE RADIUS FOR THE MIXED THREE|
-!!    | RH          | RELATIVE HUMIDITY|
-!!    | SEXT        | AEROMX3S(1:17,IREC), 1 THE GROWTH FACTOR, 2-5 EXT FOR 4 SOLAR BANDS, 6-7 FOR 0.55 AND 0.86 UM, 8-11 SINGLE SCATT ALBEDO FOR 4 BANDS, 12 FOR 0.55 UM, 13-16 G FOR 4 BANDS 17 G FOR 0.55 UM|
-!!    | LABS        | FIRST 9 ARE RESULTS FOR 9 LW BANDS|
+end

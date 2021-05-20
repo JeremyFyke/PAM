@@ -1,66 +1,88 @@
-!>    \file
-!>    \brief Calculation of optical properties for sea salt aerosol
-!>           based on wet SSALT concentration, with log norm distribution
-!!
-!!    @authors K. von Salzen, J. Li, and X. Ma
-!
-!-----------------------------------------------------------------------
 subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
                             exta086, ssa055, rhin, aload, re, ve, &
                             il1, il2, ilg, lay)
   !
-  use rdmod, only : nbs,nhs,sabst2,sextt2,sgt2
+  !     * feb 07/2015 - k.vonsalzen. revised version for gcm18:
+  !     *                            - expanded sizes for rhnode,renode,
+  !     *                              venode,fr2node.
+  !     *                            - changes to max/min bounds for
+  !     *                              ve and rh.
+  !     * 2012.4 - J.LI.   PLA VERSION BASED ON KNUT'S GROWTH METHOD,
+  !                        no crystalazation point.
+  !     * 2006.9 - li & ma continuous size scheme
+  !----------------------------------------------------------------------c
+  !     calculation of optical properties for sea salt aerosol           c
+  !     based on wet ssalt concentration, with log norm distribution     c
+  !                                                                      c
+  !     exta:    extinction coefficient * aload                          c
+  !     exoma:   exta times single scattering albedo                     c
+  !     exomga:  exoma times asymmetry factor                            c
+  !     fa:      square of asymmetry factor                              c
+  !     absa:    absorption coefficient * albedo                         c
+  !                                                                      c
+  !     exta055: extinction coefficient at 0.55 um * aload               c
+  !     exta086: extinction coefficient at 0.865 um * aload              c
+  !     ssa055:  single scattering albedo at 0.55 um                     c
+  !     ga055:   asymmetry factor at 0.55 um                             c
+  !                                                                      c
+  !     rhin:    input relative humidity                                 c
+  !     aload:   sea salt aerosol mass ratio for each layer (kg/kg)      c
+  !     re:      effective radius                                        c
+  !     rh:      relative humidity                                       c
+  !                                                                      c
+  !     sext:    first 4 are results for 4 solar bands, the fifth is     c
+  !              for 0.55 um, the last is for 0.865 um                   c
+  !     somg/sg: for 4 are for 4 solar bands, the last for 0.55 um       c
+  !     sabs:    first 9 are results for 9 lw bands                      c
+  !----------------------------------------------------------------------c
   !
-  implicit none
+  use rdmod
   !
-  real, dimension(ilg,lay,nbs) :: exta !< Extinction Coefficient * ALOAD
-  real, dimension(ilg,lay,nbs) :: exoma !< EXTA Times Single Scattering Albedo
-  real, dimension(ilg,lay,nbs) :: exomga !< EXOMA Times Asymmetry Factor
-  real, dimension(ilg,lay,nbs) :: fa !< Square Of Asymmetry Factor
-  real, dimension(ilg,lay,nbl) :: absa !< Absorption Coefficient * Albedo
-  real, dimension(ilg,lay) :: exta055 !< Extinction Coefficient At 0.55 um * ALOAD
-  real, dimension(ilg,lay) :: exta086 !< Extinction Coefficient At 0.865 um * ALOAD
-  real, dimension(ilg,lay) :: ssa055 !< Single Scattering Albedo At 0.55 um
-  real, dimension(ilg,lay) :: rhin !< Input relative humidity
-  real, dimension(ilg,lay) :: aload !< Sea Salt Aerosol Mass Ratio For Each Layer (Kg/Kg)
-  real, dimension(ilg,lay) :: re !< Effective Radius
-  real, dimension(ilg,lay) :: ve !< Effective Variance
-  integer, intent(in) :: ilg !< Number of grid points in the horizontal direction
-  integer, intent(in) :: lay !< Number of grid points in the vertical direction
-  integer, intent(in) :: il1 !<
-  integer, intent(in) :: il2 !<
+  implicit real (a-h,o-z),  integer (i-n)
   !
-  real, dimension(ilg,lay) :: ga055 !<
-  real, dimension(ilg,lay) :: rh !<
-  real, dimension(ilg,lay) :: fr1 !<
-  real, dimension(ilg,lay) :: fr2 !<
-  real, dimension(ilg,lay) :: sload !<
+  real, dimension(ilg,lay,nbs) :: exta !<
+  real, dimension(ilg,lay,nbs) :: exoma !<
+  real, dimension(ilg,lay,nbs) :: exomga !<
+  real, dimension(ilg,lay,nbs) :: fa !<
+  real, dimension(ilg,lay,nbl) :: absa !<
   real, dimension(nbs) :: sexta !<
   real, dimension(nbs) :: somga !<
   real, dimension(nbs) :: sga !<
+  real                   :: sext(6) !<
+  real                   :: somg(5) !<
+  real                   :: sg(5) !<
+  real                   :: sabs(9) !<
   real, dimension(nbl) :: sabsa !<
+  real, dimension(ilg,lay) :: exta055 !<
+  real, dimension(ilg,lay) :: exta086 !<
+  real, dimension(ilg,lay) :: ssa055 !<
+  real, dimension(ilg,lay) :: ga055 !<
+  real, dimension(ilg,lay) :: rh !<
+  real, dimension(ilg,lay) :: re !<
+  real, dimension(ilg,lay) :: ve !<
+  real, dimension(ilg,lay) :: fr1 !<
+  real, dimension(ilg,lay) :: fr2 !<
+  real, dimension(ilg,lay) :: aload !<
+  real, dimension(ilg,lay) :: rhin !<
+  real, dimension(ilg,lay) :: sload !<
+  real  :: rhnode(nhs) !<
+  real  :: renode(nrs) !<
+  real  :: venode(nvs) !<
   real, dimension(2) :: th !<
   real, dimension(2) :: tr !<
   real, dimension(2) :: tv !<
-  real :: sext(6) !<
-  real :: somg(5) !<
-  real :: sg(5) !<
-  real :: sabs(9) !<
-  real :: rhnode(nhs) !<
-  real :: renode(nrs) !<
-  real :: venode(nvs) !<
   !
   data rhnode  /0.1, 0.5, 0.75, 0.85, 0.9, 0.93, 0.95, 0.96, 0.97, &
-                    0.98, 0.99/
+               0.98, 0.99/
   data renode  /0.7, 1.7, 2.7, 3.7, 4.7, 5.7/
   data venode  /0.4, 0.6, 0.8/
   !
-  !----------------------------------------------------------------------
-  !     factor 10000, because the unit of specific extinction for aerosol
-  !     is m^2/gram, while for gas is cm^2/gram, in raddriv the same dp
-  !     (air density * layer thickness) is used for both gas and aerosol.
-  !     aload is dry loading in unit g(aerosol) / g(air).
-  !----------------------------------------------------------------------
+  !----------------------------------------------------------------------c
+  !     factor 10000, because the unit of specific extinction for aerosolc
+  !     is m^2/gram, while for gas is cm^2/gram, in raddriv the same dp  c
+  !     (air density * layer thickness) is used for both gas and aerosol.c
+  !     aload is dry loading in unit g (aerosol) / g(air).               c
+  !----------------------------------------------------------------------c
   !
   do k = 1, lay
     do i = il1, il2
@@ -132,10 +154,10 @@ subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
           end do
         end do ! loop 100
         !
-        !----------------------------------------------------------------------
-        !     the results of exta, exoma, exomga, fa, absa are accumulated
-        !     with dust & ssalt calculated in other subroutines
-        !----------------------------------------------------------------------
+        !----------------------------------------------------------------------c
+        !     the results of exta, exoma, exomga, fa, absa are accumulated     c
+        !     with dust & ssalt calculated in other subroutines                c
+        !----------------------------------------------------------------------c
         !
         do j = 1, nbs
           extload       =  sexta(j) * sload(i,k)
@@ -165,26 +187,4 @@ subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
   end do ! loop 200
   !
   return
-end subroutine ssaltaerop
-!
-!>    \file
-!!    \subsection ssec_details Details
-!!    Variable details:
-!!    | Name        | Details                                                  |
-!!    |:------------|:---------------------------------------------------------|
-!!    | EXTA        | EXTINCTION COEFFICIENT * ALOAD|
-!!    | EXOMA       | EXTA TIMES SINGLE SCATTERING ALBEDO|
-!!    | EXOMGA      | EXOMA TIMES ASYMMETRY FACTOR|
-!!    | FA          | SQUARE OF ASYMMETRY FACTOR|
-!!    | ABSA        | ABSORPTION COEFFICIENT * ALBEDO|
-!!    | EXTA055     | EXTINCTION COEFFICIENT AT 0.55 UM * ALOAD|
-!!    | EXTA086     | EXTINCTION COEFFICIENT AT 0.865 UM * ALOAD|
-!!    | SSA055      | SINGLE SCATTERING ALBEDO AT 0.55 UM|
-!!    | GA055       | ASYMMETRY FACTOR AT 0.55 UM|
-!!    | RHIN        | INPUT RELATIVE HUMIDITY|
-!!    | ALOAD       | SEA SALT AEROSOL MASS RATIO FOR EACH LAYER (KG/KG)|
-!!    | RE          | EFFECTIVE RADIUS|
-!!    | RH          | RELATIVE HUMIDITY|
-!!    | SEXT        | FIRST 4 ARE RESULTS FOR 4 SOLAR BANDS, THE FIFTH IS FOR 0.55 UM, THE LAST IS FOR 0.865 UM|
-!!    | SOMG/SG     | FOR 4 ARE FOR 4 SOLAR BANDS, THE LAST FOR 0.55 UM|
-!!    | SABS        | FIRST 9 ARE RESULTS FOR 9 LW BANDS|
+end
