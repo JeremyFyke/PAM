@@ -22,17 +22,19 @@ subroutine sdcopye(penum,pemas,pen0,pephi0,pepsi, &
   integer, intent(in), dimension(ns0:nsampl) :: indv !<
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: nsampl !< Number of points in the file
+  integer, intent(in) :: ns0 !< First index to be selected
   !
   !     internal work variables
   !
   integer :: isi !<
-  integer :: nsampl !<
+  
   integer :: il !<
   integer :: is !<
   integer :: l !<
   integer :: nx !<
   integer :: kx !<
-  integer :: ns0 !<
+  
   !
   !-----------------------------------------------------------------------
   !     copy results for externally mixed aerosol into corresponding

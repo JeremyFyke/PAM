@@ -11,8 +11,8 @@ subroutine sdinit(nsampl,ismod)
   !
   implicit none
   !
-  integer :: nsampl !<
-  integer :: ismod !<
+  integer, intent(inout) :: nsampl !< Number of points in the file
+  integer, intent(inout) :: ismod !<
   integer :: is !<
   integer :: kx !<
   integer :: nx !<

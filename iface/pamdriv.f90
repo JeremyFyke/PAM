@@ -68,269 +68,270 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !-----------------------------------------------------------------------
   !     * input variables.
   !
-  integer, intent(in) :: il1 !< START INDEX OF FIRST HORIZONTAL GRID CELL
-  integer, intent(in) :: il2 !< INDEX OF LAST HORIZONTAL GRID CELL
-  integer, intent(in) :: kount !< TIME STEP NUMBER
-  integer, intent(in) :: isvdust !< SWITCH FOR TURNING ON/OFF EXTRA DIAGNOSTIC CALCULATIONS FOR MINERAL DUST PROCESSES
-  integer, intent(in) :: ilg !< HORIZONTAL (LAT/LON) GRID CELL INDEX
-  integer, intent(in) :: ilevp1 !< NUMBER OF VERTICAL GRID CELLS
-  integer, intent(in) :: ntrac !< NUMBER OF TRACERS
-  integer, intent(in) :: msgp1 !< CURRENTLY UNUSED PARAMETER
-  integer, intent(in) :: msgp2 !< INDEX OF HIGHEST VERTICAL GRID CELL
-  integer, intent(in) :: ntracp !< NUMBER OF AEROSOL TRACERS
-  integer, intent(in) :: ilev !< NUMBER OF VERTICAL GRID CELLS
-  integer, intent(in) :: ican !< NUMBER OF LAND SURFACE SCHEME CANOPY TYPES
-  integer, intent(in) :: iso2 !< TRACER INDEX FOR SULPHUR DIOXIDE GAS
-  integer, intent(in) :: ihpo !< TRACER INDEX FOR HYDROGEN PEROXIDE GAS
-  integer, intent(in) :: igs6 !< TRACER INDEX FOR SULPHURIC ACID GAS
-  integer, intent(in) :: igsp !< TRACER INDEX FOR SECONDARY ORGANIC AEROSOL PRECURSOR GAS
-  integer, intent(in), dimension(ntracp) :: iaind !< AEROSOL TRACER INDEX ARRAY
-  real, intent(in) :: timst !< MODEL TIME STEP
-  real, intent(in) :: co2_ppm !< CARBON DIOXIDE VOLUME MIXING RATIO (PPM)
-  real, intent(in) :: sicn_crt !< CRITICAL SEA ICE FRACTION
-  real, intent(in) :: saverad !< WEIGHTING FACTOR FOR TIME INTEGRATION OF PLA DIAGNOSTIC RESULTS OVER 1/SAVERAD NUMBER OF MODEL TIME STEPS
-  real, intent(in), dimension(ntrac) :: tmin !< MINIMUM TRACER MASS MIXING RATIO (KG/KG)
-  real, intent(in), dimension(ilg,ilevp1) :: throw !< GRID-CELL MEAN TEMPERATURE OF AIR (K)
-  real, intent(in), dimension(ilg,ilevp1) :: qrow !< GRID-CELL MEAN WATER VAPOUR MASS MIXING RATIO (KG/KG)
-  real, intent(in), dimension(ilg,ilev) :: zh !< HEIGHT OF GRID CELL CENTRES
-  real, intent(in), dimension(ilg,ilev) :: zf !< HEIGHT OF GRID CELL INTERFACES (M)
-  real, intent(in), dimension(ilg,ilev) :: ph !< PRESSURE OF GRID CELL CENTRES (PA)
-  real, intent(in), dimension(ilg,ilev) :: pf !< PRESSURE OF GRID CELL INTERFACES (PA)
-  real, intent(in), dimension(ilg,ilev) :: dp !< DEPTH OF GRID CELLS (PA)
-  real, intent(in), dimension(ilg,ilev) :: qtn !< TOTAL WATER MASS MIXING RATIO IN CLOUD UPDRAFT (KG/KG)
-  real, intent(in), dimension(ilg,ilev) :: hmn !< CLOUD WATER STATIC ENERGY IN CLOUD UPDRAFT (J/KG)
-  real, intent(in), dimension(ilg,ilev) :: rhc !< RELATIVE HUMIDITY FOR CLEAR SKY PORTION OF GRID CELL
-  real, intent(in), dimension(ilg,ilev) :: rht !< GRID-CELL MEAN RELATIVE HUMIDITY
-  real, intent(in), dimension(ilg,ilev) :: wg !< GRID-CELL MEAN VERTICAL VELOCITY (M/SEC)
-  real, intent(in), dimension(ilg,ilev) :: wsub !< SUBGRID-SCALE COMPONENT OF VERTICAL VELOCITY IN CLOUD UPDRAFT (M/SEC)
-  real, intent(in), dimension(ilg,ilev) :: zmratep !< AUTOCONVERSION + ACCRETION RATE IN CLOUDY PORTION OF GRID CELL
-  real, intent(in), dimension(ilg,ilev) :: zmlwc !< CLOUD LIQUID WATER MASS MIXING RATIO IN CLOUDY PORTION OF GRID CELL (KG/KG)
-  real, intent(in), dimension(ilg,ilev) :: zfsnow !< GRID-CELL MEAN SNOWFALL RATE (KG/M2/SEC), AT BOTTOM OF EACH GRID CELL
-  real, intent(in), dimension(ilg,ilev) :: zfrain !< GRID-CELL MEAN RAINFALL RATE (KG/M2/SEC), AT BOTTOM OF EACH GRID CELL
-  real, intent(in), dimension(ilg,ilev) :: zclf !< CLOUD FRACTION
-  real, intent(in), dimension(ilg,ilev) :: clrfr !< RAIN FRACTION (CLEAR-SKY PART OF GRID CELL THAT CONTAINS RAIN)
-  real, intent(in), dimension(ilg,ilev) :: clrfs !< SNOW FRACTION (CLEAR-SKY PART OF GRID CELL THAT CONTAINS SNOW)
-  real, intent(in), dimension(ilg,ilev) :: zfevap !< FRACTION OF RAIN THAT EVAPORATES IN A MODEL TIME STEP
-  real, intent(in), dimension(ilg,ilev) :: zfsubl !< FRACTION OF SNOW THAT SUBLIMATES IN A MODEL TIME STEP
-  real, intent(in), dimension(ilg,ilev) :: sgpp !< SULPHURIC ACID (GAS) CHEMICAL PRODUCTION OR EMISSION RATE (KG OF SULPHUR/KG/SEC)
-  real, intent(in), dimension(ilg,ilev) :: ogpp !< SECONDARY ORGANIC AEROSOL PRECURSOR GAS CHEMICAL PRODUCTION OR EMISSION RATE (KG/KG/SEC)
-  real, intent(in), dimension(ilg,ilev) :: docem1 !< ORGANIC AEROSOL EMISSION RATE FOR OPEN VEGETATION AND BIOFUEL BURNING (KG/KG/SEC)
-  real, intent(in), dimension(ilg,ilev) :: docem2 !< ORGANIC AEROSOL EMISSION RATE FOR FOSSIL FUEL BURNING (KG/KG/SEC)
-  real, intent(in), dimension(ilg,ilev) :: docem3 !< ORGANIC AEROSOL EMISSION RATE FOR AIRCRAFT (KG/KG/SEC)
-  real, intent(in), dimension(ilg,ilev) :: docem4 !< ORGANIC AEROSOL EMISSION RATE FOR SHIPPING (KG/KG/SEC)
-  real, intent(in), dimension(ilg,ilev) :: dbcem1 !< BLACK AEROSOL EMISSION RATE FOR OPEN VEGETATION AND BIOFUEL BURNING (KG/KG/SEC)
-  real, intent(in), dimension(ilg,ilev) :: dbcem2 !< BLACK AEROSOL EMISSION RATE FOR FOSSIL FUEL BURNING (KG/KG/SEC)
-  real, intent(in), dimension(ilg,ilev) :: dbcem3 !< BLACK AEROSOL EMISSION RATE FOR AIRCRAFT (KG/KG/SEC)
-  real, intent(in), dimension(ilg,ilev) :: dbcem4 !< BLACK AEROSOL EMISSION RATE FOR SHIPPING (KG/KG/SEC)
-  real, intent(in), dimension(ilg,ilev) :: dsuem1 !< AMMONIUM SULPHATE EMISSION RATE FOR OPEN VEGETATION AND BIOFUEL BURNING (KG/KG/SEC)
-  real, intent(in), dimension(ilg,ilev) :: dsuem2 !< AMMONIUM SULPHATE EMISSION RATE FOR FOSSIL FUEL BURNING (KG/KG/SEC)
-  real, intent(in), dimension(ilg,ilev) :: dsuem3 !< AMMONIUM SULPHATE EMISSION RATE FOR AIRCRAFT (KG/KG/SEC)
-  real, intent(in), dimension(ilg,ilev) :: dsuem4 !< AMMONIUM SULPHATE EMISSION RATE FOR SHIPPING (KG/KG/SEC)
-  real, intent(in), dimension(ilg,ilev) :: o3row !< OZONE VOLUME MIXING RATIO (M3/M3)
-  real, intent(in), dimension(ilg,ilev) :: hno3row !< NITRIC ACID VOLUME MIXING RATIO (M3/M3)
-  real, intent(in), dimension(ilg,ilev) :: nh3row !< AMMONIA VOLUME MIXING RATIO (M3/M3)
-  real, intent(in), dimension(ilg,ilev) :: nh4row !< AMMONIUM VOLUME MIXING RATIO (M3/M3)
-  real, intent(in), dimension(ilg,ican+1) :: fcanrow !<  FRACTION OF CANOPY TYPE (1: TALL CONIFEROUS,  2: TALL BROADLEAF, 3: ARABLE AND CROPS, 4: GRASS, SWAMP AND TUNDRA)
-  real, intent(in), dimension(ilg) :: smfrac !< SOIL MOISTURE FRACTION
-  real, intent(in), dimension(ilg) :: fcs !< FRACTION OF CANOPY OVER SNOW ON GROUND IN A GRID CELL
-  real, intent(in), dimension(ilg) :: fgs !< FRACTION OF SNOW ON BARE GROUND IN A GRID CELL
-  real, intent(in), dimension(ilg) :: fc !< FRACTION OF SNOW-FREE CANOPY IN A GRID CELL
-  real, intent(in), dimension(ilg) :: fg !< FRACTION OF SNOW-FREE BARE GROUND IN A GRID CELL
-  real, intent(in), dimension(ilg) :: pbltrow !< VERTICAL INDEX OF GRID CELL IMMEDIATELY BELOW THE PLANETARY BOUNDARY LAYER
-  real, intent(in), dimension(ilg) :: zspd !< MODEL SURFACE HORIZONTAL WIND SPEED (M/SEC)
-  real, intent(in), dimension(ilg) :: zspdso !< MODEL SURFACE HORIZONTAL WIND SPEED OVER OPEN OCEAN (M/SEC)
-  real, intent(in), dimension(ilg) :: zspdsbs !< MODEL SURFACE HORIZONTAL WIND SPEED OVER BARE GROUND (M/SEC)
-  real, intent(in), dimension(ilg) :: cdml !< SURFACE DRAG COEFFICIENT OVER LAND (M2/SEC2)
-  real, intent(in), dimension(ilg) :: cdmnl !< SURFACE DRAG COEFFICIENT OVER WATER, ICE, AND OPEN OCEAN (M2/SEC2)
-  real, intent(in), dimension(ilg) :: ustarbs !< FRICTION VELOCITY OVER BARE GROUND (M/SEC)
-  real, intent(in), dimension(ilg) :: flnd !< FRACTION OF LAND IN A GRID CELL
-  real, intent(in), dimension(ilg) :: focn !< FRACTION OF OPEN OCEAN IN A GRID CELL
-  real, intent(in), dimension(ilg) :: sicn !< SEA ICE FRACTION
-  real, intent(in), dimension(ilg) :: gtrow !< TEMPERATURE IN BARE GROUND (K)
-  real, intent(in), dimension(ilg) :: fnrol !< FRACTION OF SNOW ON GROUND
-  real, intent(in), dimension(ilg) :: suz0row !< AERODYNAMIC ROUGHNESS LENGTH FOR BARE GROUND
-  real, intent(in), dimension(ilg) :: spotrow !< FRACTION OF PALEO LAKE BEDS
-  real, intent(in), dimension(ilg) :: st02row !< FRACTION OF BARE GROUND WITH MEDIUM GRAIN SIZE
-  real, intent(in), dimension(ilg) :: st03row !< FRACTION OF BARE GROUND WITH FINE GRAIN SIZE
-  real, intent(in), dimension(ilg) :: st04row !< FRACTION OF BARE GROUND WITH COARSE TO MEDIUM GRAIN SIZE
-  real, intent(in), dimension(ilg) :: st06row !< FRACTION OF BARE GROUND WITH FINE TO MEDIUM GRAIN SIZE
-  real, intent(in), dimension(ilg) :: st13row !< FRACTION OF BARE GROUND FOR ASIAN TAKLIMAKAN
-  real, intent(in), dimension(ilg) :: st14row !< FRACTION OF BARE GROUND FOR ASIAN LOESS
-  real, intent(in), dimension(ilg) :: st15row !< FRACTION OF BARE GROUND FOR ASIAN GOBI
-  real, intent(in), dimension(ilg) :: st16row !< FRACTION OF BARE GROUND FOR ASIAN DESERT AND SANDLAND
-  real, intent(in), dimension(ilg) :: st17row !< FRACTION OF BARE GROUND FOR ASIAN OTHER MIXTURE SOIL
-  real, intent(in), dimension(ilg) :: bsfrac !< FRACTION OF BARE GROUND, METHOD 1 (DEFAULT)
-  real, intent(in), dimension(ilg) :: pdsfrow !< FRACTION OF BARE GROUND, METHOD 2
-  real, intent(in), dimension(ilg) :: atau !< AGING TIME SCALE OF HYDROPHOBIC BLACK CARBON (SEC)
-  real, intent(in), dimension(ilg) :: zfs !< HEIGHT OF SURFACE (BOTTOM OF ATMOSPHERE) (M)
-  real, intent(in), dimension(ilg) :: pfs !< PRESSURE AT SURFACE (BOTTOM OF ATMOSPHERE) (PA)
-  integer, intent(in) :: mynode !< PROCESSOR ID
+  integer, intent(in) :: il1 !< start index of first horizontal grid cell
+  integer, intent(in) :: il2 !< index of last horizontal grid cell
+  integer, intent(in) :: kount !< time step number
+  integer, intent(in) :: isvdust !< switch for turning on/off extra diagnostic calculations for mineral dust processes
+  integer, intent(in) :: ilg !< horizontal (lat/lon) grid cell index
+  integer, intent(in) :: ilevp1 !< number of vertical grid cells
+  integer, intent(in) :: ntrac !< number of tracers
+  integer, intent(in) :: msgp1 !< currently unused parameter
+  integer, intent(in) :: msgp2 !< index of highest vertical grid cell
+  integer, intent(in) :: ntracp !< number of aerosol tracers
+  integer, intent(in) :: ilev !< number of vertical grid cells
+  integer, intent(in) :: leva !< number of grid points in the vertical direction
+  integer, intent(in) :: ican !< number of land surface scheme canopy types
+  integer, intent(in) :: iso2 !< tracer index for sulphur dioxide gas
+  integer, intent(in) :: ihpo !< tracer index for hydrogen peroxide gas
+  integer, intent(in) :: igs6 !< tracer index for sulphuric acid gas
+  integer, intent(in) :: igsp !< tracer index for secondary organic aerosol precursor gas
+  integer, intent(in), dimension(ntracp) :: iaind !< aerosol tracer index array
+  real, intent(in) :: timst !< model time step
+  real, intent(in) :: co2_ppm !< carbon dioxide volume mixing ratio (ppm)
+  real, intent(in) :: sicn_crt !< critical sea ice fraction
+  real, intent(in) :: saverad !< weighting factor for time integration of pla diagnostic results over 1/saverad number of model time steps
+  real, intent(in), dimension(ntrac) :: tmin !< minimum tracer mass mixing ratio (kg/kg)
+  real, intent(in), dimension(ilg,ilevp1) :: throw !< grid-cell mean temperature of air (k)
+  real, intent(in), dimension(ilg,ilevp1) :: qrow !< grid-cell mean water vapour mass mixing ratio (kg/kg)
+  real, intent(in), dimension(ilg,ilev) :: zh !< height of grid cell centres
+  real, intent(in), dimension(ilg,ilev) :: zf !< height of grid cell interfaces (m)
+  real, intent(in), dimension(ilg,ilev) :: ph !< pressure of grid cell centres (pa)
+  real, intent(in), dimension(ilg,ilev) :: pf !< pressure of grid cell interfaces (pa)
+  real, intent(in), dimension(ilg,ilev) :: dp !< depth of grid cells (pa)
+  real, intent(in), dimension(ilg,ilev) :: qtn !< total water mass mixing ratio in cloud updraft (kg/kg)
+  real, intent(in), dimension(ilg,ilev) :: hmn !< cloud water static energy in cloud updraft (j/kg)
+  real, intent(in), dimension(ilg,ilev) :: rhc !< relative humidity for clear sky portion of grid cell
+  real, intent(in), dimension(ilg,ilev) :: rht !< grid-cell mean relative humidity
+  real, intent(in), dimension(ilg,ilev) :: wg !< grid-cell mean vertical velocity (m/sec)
+  real, intent(in), dimension(ilg,ilev) :: wsub !< subgrid-scale component of vertical velocity in cloud updraft (m/sec)
+  real, intent(in), dimension(ilg,ilev) :: zmratep !< autoconversion + accretion rate in cloudy portion of grid cell
+  real, intent(in), dimension(ilg,ilev) :: zmlwc !< cloud liquid water mass mixing ratio in cloudy portion of grid cell (kg/kg)
+  real, intent(in), dimension(ilg,ilev) :: zfsnow !< grid-cell mean snowfall rate (kg/m2/sec), at bottom of each grid cell
+  real, intent(in), dimension(ilg,ilev) :: zfrain !< grid-cell mean rainfall rate (kg/m2/sec), at bottom of each grid cell
+  real, intent(in), dimension(ilg,ilev) :: zclf !< cloud fraction
+  real, intent(in), dimension(ilg,ilev) :: clrfr !< rain fraction (clear-sky part of grid cell that contains rain)
+  real, intent(in), dimension(ilg,ilev) :: clrfs !< snow fraction (clear-sky part of grid cell that contains snow)
+  real, intent(in), dimension(ilg,ilev) :: zfevap !< fraction of rain that evaporates in a model time step
+  real, intent(in), dimension(ilg,ilev) :: zfsubl !< fraction of snow that sublimates in a model time step
+  real, intent(in), dimension(ilg,ilev) :: sgpp !< sulphuric acid (gas) chemical production or emission rate (kg of sulphur/kg/sec)
+  real, intent(in), dimension(ilg,ilev) :: ogpp !< secondary organic aerosol precursor gas chemical production or emission rate (kg/kg/sec)
+  real, intent(in), dimension(ilg,ilev) :: docem1 !< organic aerosol emission rate for open vegetation and biofuel burning (kg/kg/sec)
+  real, intent(in), dimension(ilg,ilev) :: docem2 !< organic aerosol emission rate for fossil fuel burning (kg/kg/sec)
+  real, intent(in), dimension(ilg,ilev) :: docem3 !< organic aerosol emission rate for aircraft (kg/kg/sec)
+  real, intent(in), dimension(ilg,ilev) :: docem4 !< organic aerosol emission rate for shipping (kg/kg/sec)
+  real, intent(in), dimension(ilg,ilev) :: dbcem1 !< black aerosol emission rate for open vegetation and biofuel burning (kg/kg/sec)
+  real, intent(in), dimension(ilg,ilev) :: dbcem2 !< black aerosol emission rate for fossil fuel burning (kg/kg/sec)
+  real, intent(in), dimension(ilg,ilev) :: dbcem3 !< black aerosol emission rate for aircraft (kg/kg/sec)
+  real, intent(in), dimension(ilg,ilev) :: dbcem4 !< black aerosol emission rate for shipping (kg/kg/sec)
+  real, intent(in), dimension(ilg,ilev) :: dsuem1 !< ammonium sulphate emission rate for open vegetation and biofuel burning (kg/kg/sec)
+  real, intent(in), dimension(ilg,ilev) :: dsuem2 !< ammonium sulphate emission rate for fossil fuel burning (kg/kg/sec)
+  real, intent(in), dimension(ilg,ilev) :: dsuem3 !< ammonium sulphate emission rate for aircraft (kg/kg/sec)
+  real, intent(in), dimension(ilg,ilev) :: dsuem4 !< ammonium sulphate emission rate for shipping (kg/kg/sec)
+  real, intent(in), dimension(ilg,ilev) :: o3row !< ozone volume mixing ratio (m3/m3)
+  real, intent(in), dimension(ilg,ilev) :: hno3row !< nitric acid volume mixing ratio (m3/m3)
+  real, intent(in), dimension(ilg,ilev) :: nh3row !< ammonia volume mixing ratio (m3/m3)
+  real, intent(in), dimension(ilg,ilev) :: nh4row !< ammonium volume mixing ratio (m3/m3)
+  real, intent(in), dimension(ilg,ican+1) :: fcanrow !<  fraction of canopy type (1: tall coniferous,  2: tall broadleaf, 3: arable and crops, 4: grass, swamp and tundra)
+  real, intent(in), dimension(ilg) :: smfrac !< soil moisture fraction
+  real, intent(in), dimension(ilg) :: fcs !< fraction of canopy over snow on ground in a grid cell
+  real, intent(in), dimension(ilg) :: fgs !< fraction of snow on bare ground in a grid cell
+  real, intent(in), dimension(ilg) :: fc !< fraction of snow-free canopy in a grid cell
+  real, intent(in), dimension(ilg) :: fg !< fraction of snow-free bare ground in a grid cell
+  real, intent(in), dimension(ilg) :: pbltrow !< vertical index of grid cell immediately below the planetary boundary layer
+  real, intent(in), dimension(ilg) :: zspd !< model surface horizontal wind speed (m/sec)
+  real, intent(in), dimension(ilg) :: zspdso !< model surface horizontal wind speed over open ocean (m/sec)
+  real, intent(in), dimension(ilg) :: zspdsbs !< model surface horizontal wind speed over bare ground (m/sec)
+  real, intent(in), dimension(ilg) :: cdml !< surface drag coefficient over land (m2/sec2)
+  real, intent(in), dimension(ilg) :: cdmnl !< surface drag coefficient over water, ice, and open ocean (m2/sec2)
+  real, intent(in), dimension(ilg) :: ustarbs !< friction velocity over bare ground (m/sec)
+  real, intent(in), dimension(ilg) :: flnd !< fraction of land in a grid cell
+  real, intent(in), dimension(ilg) :: focn !< fraction of open ocean in a grid cell
+  real, intent(in), dimension(ilg) :: sicn !< sea ice fraction
+  real, intent(in), dimension(ilg) :: gtrow !< temperature in bare ground (k)
+  real, intent(in), dimension(ilg) :: fnrol !< fraction of snow on ground
+  real, intent(in), dimension(ilg) :: suz0row !< aerodynamic roughness length for bare ground
+  real, intent(in), dimension(ilg) :: spotrow !< fraction of paleo lake beds
+  real, intent(in), dimension(ilg) :: st02row !< fraction of bare ground with medium grain size
+  real, intent(in), dimension(ilg) :: st03row !< fraction of bare ground with fine grain size
+  real, intent(in), dimension(ilg) :: st04row !< fraction of bare ground with coarse to medium grain size
+  real, intent(in), dimension(ilg) :: st06row !< fraction of bare ground with fine to medium grain size
+  real, intent(in), dimension(ilg) :: st13row !< fraction of bare ground for asian taklimakan
+  real, intent(in), dimension(ilg) :: st14row !< fraction of bare ground for asian loess
+  real, intent(in), dimension(ilg) :: st15row !< fraction of bare ground for asian gobi
+  real, intent(in), dimension(ilg) :: st16row !< fraction of bare ground for asian desert and sandland
+  real, intent(in), dimension(ilg) :: st17row !< fraction of bare ground for asian other mixture soil
+  real, intent(in), dimension(ilg) :: bsfrac !< fraction of bare ground, method 1 (default)
+  real, intent(in), dimension(ilg) :: pdsfrow !< fraction of bare ground, method 2
+  real, intent(in), dimension(ilg) :: atau !< aging time scale of hydrophobic black carbon (sec)
+  real, intent(in), dimension(ilg) :: zfs !< height of surface (bottom of atmosphere) (m)
+  real, intent(in), dimension(ilg) :: pfs !< pressure at surface (bottom of atmosphere) (pa)
+  integer, intent(in) :: mynode !< processor id
 #if defined(GM_PAM)
-integer(kind=4), intent(in)    :: busper_size !<
-integer(kind=4), intent(in)    :: busvol_size !<
-real(kind=4)   , intent(inout) :: busper(busper_size) !<
-real(kind=4)   , intent(inout) :: busvol(busvol_size) !<
+  integer(kind=4), intent(in)    :: busper_size !<
+  integer(kind=4), intent(in)    :: busvol_size !<
+  real(kind=4)   , intent(inout) :: busper(busper_size) !<
+  real(kind=4)   , intent(inout) :: busvol(busvol_size) !<
 #endif
   !
   !     * input/output variables.
   !
-  real, intent(inout), dimension(ilg,ilev,kextt) :: oednrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,kextt) :: oercrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev) :: oidnrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev) :: oircrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev) :: svvbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev) :: psvvrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: svmbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: svcbrow !< PLA INTERNAL ARRAY
+  real, intent(inout), dimension(ilg,ilev,kextt) :: oednrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,kextt) :: oercrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev) :: oidnrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev) :: oircrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev) :: svvbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev) :: psvvrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,nrmfld) :: svmbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,nrmfld) :: svcbrow !< pla internal array
   !
-  real, intent(inout), dimension(ilg,ilev,isaintt) :: pnvbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: pnmbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: pncbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt) :: psvbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: psmbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: pscbrow !< PLA INTERNAL ARRAY
+  real, intent(inout), dimension(ilg,ilev,isaintt) :: pnvbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: pnmbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: pncbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,isaintt,kintt) :: psvbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: psmbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: pscbrow !< pla internal array
   !
-  real, intent(inout), dimension(ilg,ilev,isaintt) :: qnvbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: qnmbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: qncbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt) :: qsvbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: qsmbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: qscbrow !< PLA INTERNAL ARRAY
+  real, intent(inout), dimension(ilg,ilev,isaintt) :: qnvbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: qnmbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: qncbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,isaintt,kintt) :: qsvbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: qsmbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: qscbrow !< pla internal array
   !
-  real, intent(inout), dimension(ilg,ilev) :: qgvbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: qgmbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: qgcbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev) :: qdvbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: qdmbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: qdcbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,isaintt) :: onvbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: onmbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: oncbrow !< PLA INTERNAL ARRAY
+  real, intent(inout), dimension(ilg,ilev) :: qgvbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,nrmfld) :: qgmbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,nrmfld) :: qgcbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev) :: qdvbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,nrmfld) :: qdmbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,nrmfld) :: qdcbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,isaintt) :: onvbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: onmbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: oncbrow !< pla internal array
   !
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt) :: osvbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: osmbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: oscbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev) :: ogvbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: ogmbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: ogcbrow !< PLA INTERNAL ARRAY
+  real, intent(inout), dimension(ilg,ilev,isaintt,kintt) :: osvbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: osmbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: oscbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev) :: ogvbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,nrmfld) :: ogmbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,nrmfld) :: ogcbrow !< pla internal array
   !
-  real, intent(inout), dimension(ilg,ilev,kextt) :: devbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,kextt) :: pdevrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,kextt,nrmfld) :: dembrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,kextt,nrmfld) :: decbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev) :: divbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev) :: pdivrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: dimbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: dicbrow !< PLA INTERNAL ARRAY
+  real, intent(inout), dimension(ilg,ilev,kextt) :: devbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,kextt) :: pdevrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,kextt,nrmfld) :: dembrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,kextt,nrmfld) :: decbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev) :: divbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev) :: pdivrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,nrmfld) :: dimbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,nrmfld) :: dicbrow !< pla internal array
   !
-  real, intent(inout), dimension(ilg,ilev,kextt) :: revbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,kextt) :: prevrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,kextt,nrmfld) :: rembrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,kextt,nrmfld) :: recbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev) :: rivbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev) :: privrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: rimbrow !< PLA INTERNAL ARRAY
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: ricbrow !< PLA INTERNAL ARRAY
+  real, intent(inout), dimension(ilg,ilev,kextt) :: revbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,kextt) :: prevrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,kextt,nrmfld) :: rembrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,kextt,nrmfld) :: recbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev) :: rivbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev) :: privrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,nrmfld) :: rimbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,nrmfld) :: ricbrow !< pla internal array
   !
-  real, intent(inout), dimension(ilg,ilev) :: cornrow !< PLA NUMERICAL DIAGNOSTIC ARRAY (NUMBER CORRECTION)
-  real, intent(inout), dimension(ilg,ilev) :: cormrow !< PLA NUMERICAL DIAGNOSTIC ARRAY (MASS CORRECTION)
-  real, intent(inout), dimension(ilg,ilev) :: rsn1row !< PLA NUMERICAL DIAGNOSTIC ARRAY (NUMBER RESIDUUM 1)
-  real, intent(inout), dimension(ilg,ilev) :: rsm1row !< PLA NUMERICAL DIAGNOSTIC ARRAY (MASS RESIDUUM 1)
-  real, intent(inout), dimension(ilg,ilev) :: rsn2row !< PLA NUMERICAL DIAGNOSTIC ARRAY (NUMBER RESIDUUM 2)
-  real, intent(inout), dimension(ilg,ilev) :: rsm2row !< PLA NUMERICAL DIAGNOSTIC ARRAY (MASS RESIDUUM 2)
-  real, intent(inout), dimension(ilg,ilev) :: rsn3row !< PLA NUMERICAL DIAGNOSTIC ARRAY (NUMBER RESIDUUM 3)
-  real, intent(inout), dimension(ilg,ilev) :: rsm3row !< PLA NUMERICAL DIAGNOSTIC ARRAY (MASS RESIDUUM 3)
-  real, intent(inout), dimension(ilg)   :: vrn1row !< PLA NUMERICAL DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED NUMBER RESIDUUM 1)
-  real, intent(inout), dimension(ilg)   :: vrm1row !< PLA NUMERICAL DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED MASS RESIDUUM 1)
-  real, intent(inout), dimension(ilg)   :: vrn2row !< PLA NUMERICAL DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED NUMBER RESIDUUM 2)
-  real, intent(inout), dimension(ilg)   :: vrm2row !< PLA NUMERICAL DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED MASS RESIDUUM 2)
-  real, intent(inout), dimension(ilg)   :: vrn3row !< PLA NUMERICAL DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED NUMBER RESIDUUM 3)
-  real, intent(inout), dimension(ilg)   :: vrm3row !< PLA NUMERICAL DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED MASS RESIDUUM 3)
-  real, intent(inout), dimension(ilg) :: vncnrow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED NUCLEATION RATE FOR AMMONIUM SULPHATE NUMBER) (/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vasnrow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED NUCLEATION RATE FOR AMMOINUM SULPHATE MASS) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vscdrow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED CONDENSATION RATE FOR AMMONIUM SULPHATE MASS) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vgsprow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED GAS-PHASE PRODUCTION RATE OF SULPHURIC ACID) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg,ilevp1,ntrac) :: xrow !< GRID-CELL MEAN TRACER MASS MIXING RATIO (KG/KG)
-  real, intent(inout), dimension(ilg,ilev,ntrac) :: sfrcrol !< PLA INTERNAL ARRAY
+  real, intent(inout), dimension(ilg,ilev) :: cornrow !< pla numerical diagnostic array (number correction)
+  real, intent(inout), dimension(ilg,ilev) :: cormrow !< pla numerical diagnostic array (mass correction)
+  real, intent(inout), dimension(ilg,ilev) :: rsn1row !< pla numerical diagnostic array (number residuum 1)
+  real, intent(inout), dimension(ilg,ilev) :: rsm1row !< pla numerical diagnostic array (mass residuum 1)
+  real, intent(inout), dimension(ilg,ilev) :: rsn2row !< pla numerical diagnostic array (number residuum 2)
+  real, intent(inout), dimension(ilg,ilev) :: rsm2row !< pla numerical diagnostic array (mass residuum 2)
+  real, intent(inout), dimension(ilg,ilev) :: rsn3row !< pla numerical diagnostic array (number residuum 3)
+  real, intent(inout), dimension(ilg,ilev) :: rsm3row !< pla numerical diagnostic array (mass residuum 3)
+  real, intent(inout), dimension(ilg)   :: vrn1row !< pla numerical diagnostic array (vertically integrated number residuum 1)
+  real, intent(inout), dimension(ilg)   :: vrm1row !< pla numerical diagnostic array (vertically integrated mass residuum 1)
+  real, intent(inout), dimension(ilg)   :: vrn2row !< pla numerical diagnostic array (vertically integrated number residuum 2)
+  real, intent(inout), dimension(ilg)   :: vrm2row !< pla numerical diagnostic array (vertically integrated mass residuum 2)
+  real, intent(inout), dimension(ilg)   :: vrn3row !< pla numerical diagnostic array (vertically integrated number residuum 3)
+  real, intent(inout), dimension(ilg)   :: vrm3row !< pla numerical diagnostic array (vertically integrated mass residuum 3)
+  real, intent(inout), dimension(ilg) :: vncnrow !< pla diagnostic array (vertically integrated nucleation rate for ammonium sulphate number) (/m2/sec)
+  real, intent(inout), dimension(ilg) :: vasnrow !< pla diagnostic array (vertically integrated nucleation rate for ammoinum sulphate mass) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vscdrow !< pla diagnostic array (vertically integrated condensation rate for ammonium sulphate mass) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vgsprow !< pla diagnostic array (vertically integrated gas-phase production rate of sulphuric acid) (kg/m2/sec)
+  real, intent(inout), dimension(ilg,ilevp1,ntrac) :: xrow !< grid-cell mean tracer mass mixing ratio (kg/kg)
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: sfrcrol !< pla internal array
   !
   !     * output variables.
   !
-  real, intent(out), dimension(ilg,ilev) :: zcdnrow !< CLOUD DROPLET NUMBER CONCENTRATION, HOLE-FILLED AND TIME INTEPOLATED (1/M3)
-  real, intent(out), dimension(ilg,ilev) :: bcicrow !< ACTIVATED BLACK CARBON MASS MIXING RATIO IN CLOUDY PORTION OF GRID CELL (KG/KG)
-  real, intent(inout), dimension(ilg,ilev) :: sncnrow !< PLA DIAGNOSTIC ARRAY (NUCLEATION RATE FOR AMMONIUM SULPHATE NUMBER) (/M3/SEC)
-  real, intent(inout), dimension(ilg,ilev) :: ssunrow !< PLA DIAGNOSTIC ARRAY (NUCLEATION RATE FOR AMMONIUM SULPHATE MASS) (KG/M3/SEC)
-  real, intent(inout), dimension(ilg,ilev) :: scndrow !< PLA DIAGNOSTIC ARRAY (CONDENSATION RATE FOR AMMONIUM SULPHATE MASS) (KG/M3/SEC)
-  real, intent(inout), dimension(ilg,ilev) :: sgsprow !< PLA DIAGNOSTIC ARRAY (GAS-PHASE PRODUCTION RATE OF SULPHURIC ACID) (KG/M3/SEC)
-  real, intent(inout), dimension(ilg,ilev) :: ccnrow !< PLA DIAGNOSTIC ARRAY (INSTANTANEOUS CLOUD DROPLET NUMBER CONCENTRATION) (/CM3)
-  real, intent(inout), dimension(ilg,ilev) :: ccnerow !< PLA DIAGNOSTIC ARRAY (CLOUD DROPLET NUMBER CONCENTRATION, EMPIRICAL APPROACH) (/CM3)
-  real, intent(inout), dimension(ilg,ilev) :: cc02row !< PLA DIAGNOSTIC ARRAY (CLOUD CONDENSATION NUCLEI CONCENTRATION AT 0.2% SUPERSATURATION) (/CM3)
-  real, intent(inout), dimension(ilg,ilev) :: cc04row !< PLA DIAGNOSTIC ARRAY (CLOUD CONDENSATION NUCLEI CONCENTRATION AT 0.4% SUPERSATURATION) (/CM3)
-  real, intent(inout), dimension(ilg,ilev) :: cc08row !< PLA DIAGNOSTIC ARRAY (CLOUD CONDENSATION NUCLEI CONCENTRATION AT 0.8% SUPERSATURATION) (/CM3)
-  real, intent(inout), dimension(ilg,ilev) :: cc16row !< PLA DIAGNOSTIC ARRAY (CLOUD CONDENSATION NUCLEI CONCENTRATION AT 1.6% SUPERSATURATION) (/CM3)
-  real, intent(inout), dimension(ilg,ilev) :: rcrirow !< PLA DIAGNOSTIC ARRAY (CRITICAL AEROSOL RADIUS FOR CLOUD ACTIVATION) (M)
-  real, intent(inout), dimension(ilg,ilev) :: supsrow !< PLA DIAGNOSTIC ARRAY (MAXIMUM WATER VAPOUR SUPERSATURATION IN CLOUD) (%)
-  real, intent(inout), dimension(ilg,ilev) :: henrrow !< PLA DIAGNOSTIC ARRAY (HENRYS LAW CONSTANT FOR SULPHUR DIOXIDE)
-  real, intent(inout), dimension(ilg,ilev) :: o3frow !< PLA DIAGNOSTIC ARRAY (AMMONIUM SULPHATE PRODUCTION RATE DUE TO IN-CLOUD OZONE OXIDATION) (KG/KG/SEC)
-  real, intent(inout), dimension(ilg,ilev) :: wparrow !< PLA DIAGNOSTIC ARRAY (VERTICAL VELOCITY IN CLOUD UPDRAFT) (M/SEC)
-  real, intent(inout), dimension(ilg,ilev) :: ntrow !< PLA DIAGNOSTIC ARRAY (AEROSOL NUMBER CONCENTRATION) (/CM3)
-  real, intent(inout), dimension(ilg,ilev) :: n20row !< PLA DIAGNOSTIC ARRAY (AEROSOL NUMBER CONCENTRATION, DIAMETER > 20NM) (/CM3)
-  real, intent(inout), dimension(ilg,ilev) :: n50row !< PLA DIAGNOSTIC ARRAY (AEROSOL NUMBER CONCENTRATION, DIAMETER > 50NM) (/CM3)
-  real, intent(inout), dimension(ilg,ilev) :: n100row !< PLA DIAGNOSTIC ARRAY (AEROSOL NUMBER CONCENTRATION, DIAMETER > 100NM) (/CM3)
-  real, intent(inout), dimension(ilg,ilev) :: n200row !< PLA DIAGNOSTIC ARRAY (AEROSOL NUMBER CONCENTRATION, DIAMETER > 200NM) (/CM3)
-  real, intent(inout), dimension(ilg,ilev) :: wtrow !< PLA DIAGNOSTIC ARRAY (WET AEROSOL NUMBER CONCENTRATION) (/CM3)
-  real, intent(inout), dimension(ilg,ilev) :: w20row !< PLA DIAGNOSTIC ARRAY (WET AEROSOL NUMBER CONCENTRATION, DIAMETER > 20NM) (/CM3)
-  real, intent(inout), dimension(ilg,ilev) :: w50row !< PLA DIAGNOSTIC ARRAY (WET AEROSOL NUMBER CONCENTRATION, DIAMETER > 50NM) (/CM3)
-  real, intent(inout), dimension(ilg,ilev) :: w100row !< PLA DIAGNOSTIC ARRAY (WET AEROSOL NUMBER CONCENTRATION, DIAMETER > 100NM) (/CM3)
-  real, intent(inout), dimension(ilg,ilev) :: w200row !< PLA DIAGNOSTIC ARRAY (WET AEROSOL NUMBER CONCENTRATION, DIAMETER > 200NM) (/CM3)
-  real, intent(inout), dimension(ilg,ilev) :: acasrow !< PLA DIAGNOSTIC ARRAY (AMMONIUM SULPHATE MASS MIXING RATIO) (KG/KG)
-  real, intent(inout), dimension(ilg,ilev) :: acoarow !< PLA DIAGNOSTIC ARRAY (ORGANIC AEROSOL MASS MIXING RATIO) (KG/KG)
-  real, intent(inout), dimension(ilg,ilev) :: acbcrow !< PLA DIAGNOSTIC ARRAY (BLACK CARBON MASS MIXING RATIO) (KG/KG)
-  real, intent(inout), dimension(ilg,ilev) :: acssrow !< PLA DIAGNOSTIC ARRAY (SEA SALT MASS MIXING RATIO) (KG/KG)
-  real, intent(inout), dimension(ilg,ilev) :: acmdrow !< PLA DIAGNOSTIC ARRAY (MINERAL DUST MASS MIXING RATIO) (KG/KG)
-  real, intent(inout), dimension(ilg,ilev) :: h2o2frow !< PLA DIAGNOSTIC ARRAY (AMMONIUM SULPHATE PRODUCTION RATE DUE TO IN-CLOUD HYDROGEN PEROXIDE OXIDATION) (KG/KG/SEC)
-  real, intent(inout), dimension(ilg) :: depbrol !< TOTAL (DRY + WET) BLACK CARBON DEPOSITION FLUX (KG/M2/SEC)
-  real, intent(inout), dimension(ilg,isdiag) :: defxrow !< PLA DIAGNOSTIC ARRAY (EMISSION SIZE DISTRIBUTION FOR MINERAL DUST MASS) (MICRO-G/M3)
-  real, intent(inout), dimension(ilg,isdiag) :: defnrow !< PLA DIAGNOSTIC ARRAY (EMISSION SIZE DISTRIBUTION FOR MINERAL DUST NUMBER) (/CM3)
-  real, intent(inout), dimension(ilg) :: voaerow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED EMISSION FLUX OF ORGANIC AEROSOL) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vbcerow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED EMISSION FLUX OF BLACK CARBON) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vaserow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED EMISSION FLUX OF AMMONIUM SULPHATE) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vmderow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED EMISSION FLUX OF MINERAL DUST) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vsserow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED EMISSION FLUX OF SEA SALT) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: voawrow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED WET DEPOSITION FLUX OF ORGANIC AEROSOL) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vbcwrow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED WET DEPOSITION FLUX OF BLACK CARBON) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vaswrow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED WET DEPOSITION FLUX OF AMMONIUM SULPHATE) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vmdwrow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED WET DEPOSITION FLUX OF MINERAL DUST) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vsswrow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED WET DEPOSITION FLUX OF SEA SALT) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: voadrow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED DRY DEPOSITION FLUX OF ORGANIC AEROSOL) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vbcdrow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED DRY DEPOSITION FLUX OF BLACK CARBON) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vasdrow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED DRY DEPOSITION FLUX OF AMMONIUM SULPHATE) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vmddrow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED DRY DEPOSITION FLUX OF MINERAL DUST) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vssdrow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED DRY DEPOSITION FLUX OF SEA SALT) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: voagrow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED GAS-TO-PARTICLE CONVERSION FLUX OF ORGANIC AEROSOL) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vbcgrow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED GAS-TO-PARTICLE CONVERSION FLUX OF BLACK CARBON) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vasgrow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED GAS-TO-PARTICLE CONVERSION FLUX OF AMMONIUM SULPHATE) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vmdgrow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED GAS-TO-PARTICLE CONVERSION FLUX OF MINERAL DUST) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vssgrow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED GAS-TO-PARTICLE CONVERSION FLUX OF SEA SALT) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vasirow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED IN-CLOUD OXIDATION FLUX OF AMMONIUM SULPHATE) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vas1row !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED IN-CLOUD SCAVENGING FLUX OF AMMONIUM SULPHATE) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vas2row !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED BELOW-CLOUD SCAVENGING FLUX OF AMMONIUM SULPHATE) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vas3row !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED RE-EVAPORATION OF AMMONIUM SULPHATE IN RAIN) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: vccnrow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED INSTANTANEOUS CLOUD DROPLET NUMBER CONCENTRATION) (/M2)
-  real, intent(inout), dimension(ilg) :: vcnerow !< PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED INSTANTANEOUS CLOUD DROPLET NUMBER CONCENTRATION, EMPIRICAL APPROACH) (/M2)
-  real, intent(inout), dimension(ilg,isdust) :: dmacrow !< PLA DIAGNOSTIC ARRAY (EMISSION MASS SIZE DISTRIBUTION FLUX FOR MINERAL DUST 1) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg,isdust) :: dmcorow !< PLA DIAGNOSTIC ARRAY (EMISSION MASS SIZE DISTRIBUTION FLUX FOR MINERAL DUST 2) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg,isdust) :: dnacrow !< PLA DIAGNOSTIC ARRAY (EMISSION NUMBER SIZE DISTRIBUTION FLUX FOR MINERAL DUST 1) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg,isdust) :: dncorow !< PLA DIAGNOSTIC ARRAY (EMISSION NUMBER SIZE DISTRIBUTION FLUX FOR MINERAL DUST 2) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: duwdrow !< PLA DIAGNOSTIC ARRAY (WIND SPEED IN MINERAL DUST CALCULATION) (M/SEC)
-  real, intent(inout), dimension(ilg) :: dustrow !< PLA DIAGNOSTIC ARRAY (FRICTION VELOCITY IN MINERAL DUST CALCULATION (M/SEC)
-  real, intent(inout), dimension(ilg) :: duthrow !< PLA DIAGNOSTIC ARRAY (FRICTION VELOCITY THRESHOLD IN MINERAL DUST CALCULATION) (M/SEC)
-  real, intent(inout), dimension(ilg) :: fallrow !< PLA DIAGNOSTIC ARRAY (FLUXALL ARRAY IN MINERAL DUST CALCULATION)
-  real, intent(inout), dimension(ilg) :: fa10row !< PLA DIAGNOSTIC ARRAY (FA10 ARRAY IN MINERAL DUST CALCULATION)
-  real, intent(inout), dimension(ilg) :: fa2row !< PLA DIAGNOSTIC ARRAY (FA2 ARRAY IN MINERAL DUST CALCULATION)
-  real, intent(inout), dimension(ilg) :: fa1row !< PLA DIAGNOSTIC ARRAY (FA1 ARRAY IN MINERAL DUST CALCULATION)
-  real, intent(inout), dimension(ilg) :: usmkrow !< PLA DIAGNOSTIC ARRAY (TIME FRACTION OF THRESHOLD EXCEEDENCE IN MINERAL DUST CALCULATION)
-  real, intent(inout), dimension(ilg) :: defarow !< PLA DIAGNOSTIC ARRAY (EMISSION FLUX OF MINERAL DUST MASS FOR ACCUMULATION MODE) (KG/M2/SEC)
-  real, intent(inout), dimension(ilg) :: defcrow !< PLA DIAGNOSTIC ARRAY (EMISSION FLUX OF MINERAL DUST MASS FOR COARSE MODE) (KG/M2/SEC)
+  real, intent(out), dimension(ilg,ilev) :: zcdnrow !< cloud droplet number concentration, hole-filled and time intepolated (1/m3)
+  real, intent(out), dimension(ilg,ilev) :: bcicrow !< activated black carbon mass mixing ratio in cloudy portion of grid cell (kg/kg)
+  real, intent(inout), dimension(ilg,ilev) :: sncnrow !< pla diagnostic array (nucleation rate for ammonium sulphate number) (/m3/sec)
+  real, intent(inout), dimension(ilg,ilev) :: ssunrow !< pla diagnostic array (nucleation rate for ammonium sulphate mass) (kg/m3/sec)
+  real, intent(inout), dimension(ilg,ilev) :: scndrow !< pla diagnostic array (condensation rate for ammonium sulphate mass) (kg/m3/sec)
+  real, intent(inout), dimension(ilg,ilev) :: sgsprow !< pla diagnostic array (gas-phase production rate of sulphuric acid) (kg/m3/sec)
+  real, intent(inout), dimension(ilg,ilev) :: ccnrow !< pla diagnostic array (instantaneous cloud droplet number concentration) (/cm3)
+  real, intent(inout), dimension(ilg,ilev) :: ccnerow !< pla diagnostic array (cloud droplet number concentration, empirical approach) (/cm3)
+  real, intent(inout), dimension(ilg,ilev) :: cc02row !< pla diagnostic array (cloud condensation nuclei concentration at 0.2% supersaturation) (/cm3)
+  real, intent(inout), dimension(ilg,ilev) :: cc04row !< pla diagnostic array (cloud condensation nuclei concentration at 0.4% supersaturation) (/cm3)
+  real, intent(inout), dimension(ilg,ilev) :: cc08row !< pla diagnostic array (cloud condensation nuclei concentration at 0.8% supersaturation) (/cm3)
+  real, intent(inout), dimension(ilg,ilev) :: cc16row !< pla diagnostic array (cloud condensation nuclei concentration at 1.6% supersaturation) (/cm3)
+  real, intent(inout), dimension(ilg,ilev) :: rcrirow !< pla diagnostic array (critical aerosol radius for cloud activation) (m)
+  real, intent(inout), dimension(ilg,ilev) :: supsrow !< pla diagnostic array (maximum water vapour supersaturation in cloud) (%)
+  real, intent(inout), dimension(ilg,ilev) :: henrrow !< pla diagnostic array (henrys law constant for sulphur dioxide)
+  real, intent(inout), dimension(ilg,ilev) :: o3frow !< pla diagnostic array (ammonium sulphate production rate due to in-cloud ozone oxidation) (kg/kg/sec)
+  real, intent(inout), dimension(ilg,ilev) :: wparrow !< pla diagnostic array (vertical velocity in cloud updraft) (m/sec)
+  real, intent(inout), dimension(ilg,ilev) :: ntrow !< pla diagnostic array (aerosol number concentration) (/cm3)
+  real, intent(inout), dimension(ilg,ilev) :: n20row !< pla diagnostic array (aerosol number concentration, diameter > 20nm) (/cm3)
+  real, intent(inout), dimension(ilg,ilev) :: n50row !< pla diagnostic array (aerosol number concentration, diameter > 50nm) (/cm3)
+  real, intent(inout), dimension(ilg,ilev) :: n100row !< pla diagnostic array (aerosol number concentration, diameter > 100nm) (/cm3)
+  real, intent(inout), dimension(ilg,ilev) :: n200row !< pla diagnostic array (aerosol number concentration, diameter > 200nm) (/cm3)
+  real, intent(inout), dimension(ilg,ilev) :: wtrow !< pla diagnostic array (wet aerosol number concentration) (/cm3)
+  real, intent(inout), dimension(ilg,ilev) :: w20row !< pla diagnostic array (wet aerosol number concentration, diameter > 20nm) (/cm3)
+  real, intent(inout), dimension(ilg,ilev) :: w50row !< pla diagnostic array (wet aerosol number concentration, diameter > 50nm) (/cm3)
+  real, intent(inout), dimension(ilg,ilev) :: w100row !< pla diagnostic array (wet aerosol number concentration, diameter > 100nm) (/cm3)
+  real, intent(inout), dimension(ilg,ilev) :: w200row !< pla diagnostic array (wet aerosol number concentration, diameter > 200nm) (/cm3)
+  real, intent(inout), dimension(ilg,ilev) :: acasrow !< pla diagnostic array (ammonium sulphate mass mixing ratio) (kg/kg)
+  real, intent(inout), dimension(ilg,ilev) :: acoarow !< pla diagnostic array (organic aerosol mass mixing ratio) (kg/kg)
+  real, intent(inout), dimension(ilg,ilev) :: acbcrow !< pla diagnostic array (black carbon mass mixing ratio) (kg/kg)
+  real, intent(inout), dimension(ilg,ilev) :: acssrow !< pla diagnostic array (sea salt mass mixing ratio) (kg/kg)
+  real, intent(inout), dimension(ilg,ilev) :: acmdrow !< pla diagnostic array (mineral dust mass mixing ratio) (kg/kg)
+  real, intent(inout), dimension(ilg,ilev) :: h2o2frow !< pla diagnostic array (ammonium sulphate production rate due to in-cloud hydrogen peroxide oxidation) (kg/kg/sec)
+  real, intent(inout), dimension(ilg) :: depbrol !< total (dry + wet) black carbon deposition flux (kg/m2/sec)
+  real, intent(inout), dimension(ilg,isdiag) :: defxrow !< pla diagnostic array (emission size distribution for mineral dust mass) (micro-g/m3)
+  real, intent(inout), dimension(ilg,isdiag) :: defnrow !< pla diagnostic array (emission size distribution for mineral dust number) (/cm3)
+  real, intent(inout), dimension(ilg) :: voaerow !< pla diagnostic array (vertically integrated emission flux of organic aerosol) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vbcerow !< pla diagnostic array (vertically integrated emission flux of black carbon) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vaserow !< pla diagnostic array (vertically integrated emission flux of ammonium sulphate) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vmderow !< pla diagnostic array (vertically integrated emission flux of mineral dust) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vsserow !< pla diagnostic array (vertically integrated emission flux of sea salt) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: voawrow !< pla diagnostic array (vertically integrated wet deposition flux of organic aerosol) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vbcwrow !< pla diagnostic array (vertically integrated wet deposition flux of black carbon) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vaswrow !< pla diagnostic array (vertically integrated wet deposition flux of ammonium sulphate) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vmdwrow !< pla diagnostic array (vertically integrated wet deposition flux of mineral dust) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vsswrow !< pla diagnostic array (vertically integrated wet deposition flux of sea salt) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: voadrow !< pla diagnostic array (vertically integrated dry deposition flux of organic aerosol) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vbcdrow !< pla diagnostic array (vertically integrated dry deposition flux of black carbon) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vasdrow !< pla diagnostic array (vertically integrated dry deposition flux of ammonium sulphate) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vmddrow !< pla diagnostic array (vertically integrated dry deposition flux of mineral dust) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vssdrow !< pla diagnostic array (vertically integrated dry deposition flux of sea salt) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: voagrow !< pla diagnostic array (vertically integrated gas-to-particle conversion flux of organic aerosol) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vbcgrow !< pla diagnostic array (vertically integrated gas-to-particle conversion flux of black carbon) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vasgrow !< pla diagnostic array (vertically integrated gas-to-particle conversion flux of ammonium sulphate) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vmdgrow !< pla diagnostic array (vertically integrated gas-to-particle conversion flux of mineral dust) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vssgrow !< pla diagnostic array (vertically integrated gas-to-particle conversion flux of sea salt) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vasirow !< pla diagnostic array (vertically integrated in-cloud oxidation flux of ammonium sulphate) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vas1row !< pla diagnostic array (vertically integrated in-cloud scavenging flux of ammonium sulphate) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vas2row !< pla diagnostic array (vertically integrated below-cloud scavenging flux of ammonium sulphate) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vas3row !< pla diagnostic array (vertically integrated re-evaporation of ammonium sulphate in rain) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: vccnrow !< pla diagnostic array (vertically integrated instantaneous cloud droplet number concentration) (/m2)
+  real, intent(inout), dimension(ilg) :: vcnerow !< pla diagnostic array (vertically integrated instantaneous cloud droplet number concentration, empirical approach) (/m2)
+  real, intent(inout), dimension(ilg,isdust) :: dmacrow !< pla diagnostic array (emission mass size distribution flux for mineral dust 1) (kg/m2/sec)
+  real, intent(inout), dimension(ilg,isdust) :: dmcorow !< pla diagnostic array (emission mass size distribution flux for mineral dust 2) (kg/m2/sec)
+  real, intent(inout), dimension(ilg,isdust) :: dnacrow !< pla diagnostic array (emission number size distribution flux for mineral dust 1) (kg/m2/sec)
+  real, intent(inout), dimension(ilg,isdust) :: dncorow !< pla diagnostic array (emission number size distribution flux for mineral dust 2) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: duwdrow !< pla diagnostic array (wind speed in mineral dust calculation) (m/sec)
+  real, intent(inout), dimension(ilg) :: dustrow !< pla diagnostic array (friction velocity in mineral dust calculation (m/sec)
+  real, intent(inout), dimension(ilg) :: duthrow !< pla diagnostic array (friction velocity threshold in mineral dust calculation) (m/sec)
+  real, intent(inout), dimension(ilg) :: fallrow !< pla diagnostic array (fluxall array in mineral dust calculation)
+  real, intent(inout), dimension(ilg) :: fa10row !< pla diagnostic array (fa10 array in mineral dust calculation)
+  real, intent(inout), dimension(ilg) :: fa2row !< pla diagnostic array (fa2 array in mineral dust calculation)
+  real, intent(inout), dimension(ilg) :: fa1row !< pla diagnostic array (fa1 array in mineral dust calculation)
+  real, intent(inout), dimension(ilg) :: usmkrow !< pla diagnostic array (time fraction of threshold exceedence in mineral dust calculation)
+  real, intent(inout), dimension(ilg) :: defarow !< pla diagnostic array (emission flux of mineral dust mass for accumulation mode) (kg/m2/sec)
+  real, intent(inout), dimension(ilg) :: defcrow !< pla diagnostic array (emission flux of mineral dust mass for coarse mode) (kg/m2/sec)
   !
   !     * pam in/output variables and parameters
   !
@@ -380,7 +381,6 @@ real(kind=4)   , intent(inout) :: busvol(busvol_size) !<
   !     * pam input variables and parameters.
   !
   integer :: icana !<
-  integer :: leva !<
   integer :: ilga !<
   integer :: knt !<
   real :: dt !<
