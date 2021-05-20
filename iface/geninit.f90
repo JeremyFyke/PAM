@@ -224,8 +224,8 @@ subroutine geninit
   !     write pla parameters for each mode.
   !
   open(nuout1,file='OUT1')
-  write(nuout1,'(A5)') ' &INIT'
-      write(nuout1,'(1X)')
+  write(nuout1,'(A5)') '&INIT'
+  write(nuout1,'(1X)')
   write(nuout1,'(A8)') 'SDIMOD=1'
   write(nuout1,'(1X)')
   if (kext > 0) then
@@ -378,8 +378,8 @@ subroutine geninit
   !     write mass and number size distributions for all modes.
   !
   open(nuout2,file='OUT2')
-  write(nuout2,'(A5)') ' &INIT'
-      write(nuout2,'(1X)')
+  write(nuout2,'(A5)') '&INIT'
+  write(nuout2,'(1X)')
   write(nuout2,'(A8)') 'SDIMOD=2'
   write(nuout2,'(1X)')
   if (kext > 0) then
@@ -492,8 +492,8 @@ subroutine geninit
   !     write pla parameters for all modes.
   !
   open(nuout3,file='OUT3')
-  write(nuout3,'(A5)') ' &INIT'
-      write(nuout3,'(1X)')
+  write(nuout3,'(A5)') '&INIT'
+  write(nuout3,'(1X)')
   write(nuout3,'(A8)') 'SDIMOD=1'
   write(nuout3,'(1X)')
   if (kext > 0) then
@@ -597,8 +597,8 @@ subroutine geninit
   !     write mass and number size distributions for all modes.
   !
   open(nuout4,file='OUT4')
-  write(nuout4,'(A5)') ' &INIT'
-      write(nuout4,'(1X)')
+  write(nuout4,'(A5)') '&INIT'
+  write(nuout4,'(1X)')
   write(nuout4,'(A8)') 'SDIMOD=2'
   write(nuout4,'(1X)')
   if (kext > 0) then

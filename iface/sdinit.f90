@@ -80,7 +80,7 @@ subroutine sdinit(nsampl,ismod)
   !     read namelist.
   !
   open(10,file='OUT1')
-  read(10,nml=init)
+  read(10,nml=INIT)
   close(10)
   !
   !-----------------------------------------------------------------------
