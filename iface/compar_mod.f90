@@ -1,43 +1,44 @@
 !>    \file
 !>    \brief Initial aerosol information
 !
-!----------------------------------------------------------------------- 
-      MODULE COMPAR
-!
-      IMPLICIT NONE
-!
-!     * BASIC PARAMETERS.
-!
-      INTEGER, PARAMETER :: KEXTT   =  4   !< Number of externally mixed species
-      INTEGER, PARAMETER :: KINTT   =  3   !< Number of internally mixed species
-      INTEGER, PARAMETER :: ISAINTT =  3   !< Internally mixed section index
-      INTEGER, PARAMETER :: NRMFLD  =  2   !< Maximum number of fields for averaging of results
-      INTEGER, PARAMETER :: IAVGPRD = 24   !< Number of time steps in averaging time period
-      INTEGER, PARAMETER :: IUPDATP = 12   !< Number of time steps between updates of averaged results
-      INTEGER, PARAMETER :: ICFRQ   = 12   !< Number of time steps between calls of activation code
-!
-!     * EXTRA OUTPUT.
-!
+!-----------------------------------------------------------------------
+module compar
+  !
+  implicit none
+  !
+  !     * basic parameters.
+  !
+  integer, parameter :: kextt   =  4 !< Number of externally mixed species
+  integer, parameter :: kintt   =  3 !< Number of internally mixed species
+  integer, parameter :: isaintt =  3 !< Internally mixed section index
+  integer, parameter :: nrmfld  =  2 !< Maximum number of fields for averaging of results
+  integer, parameter :: iavgprd = 24 !< Number of time steps in averaging time period
+  integer, parameter :: iupdatp = 12 !< Number of time steps between updates of averaged results
+  integer, parameter :: icfrq   = 12 !< Number of time steps between calls of activation code
+  !
+  !     * extra output.
+  !
 #if defined(GM_PAM)
-      INTEGER, PARAMETER :: ISDNUM  = 30
+integer, parameter :: isdnum  = 30 !<
 #else
-      INTEGER, PARAMETER :: ISDNUM  = 22
+integer, parameter :: isdnum  = 22 !<
 #endif
 
 #if defined(GM_PAM)
-      INTEGER, PARAMETER :: ISDIAG  = 30
+integer, parameter :: isdiag  = 30 !<
 #else
-      INTEGER, PARAMETER :: ISDIAG  = 22
+integer, parameter :: isdiag  = 22 !<
 #endif
 
-      LOGICAL :: KXTRA1, KXTRA2
-!
-!     * EXTRA OUTPUT FOR MINERAL DUST.
-!
+  logical :: kxtra1 !<
+  logical :: kxtra2 !<
+  !
+  !     * extra output for mineral dust.
+  !
 #if defined(GM_PAM)
-      INTEGER, PARAMETER :: ISDUST  = 96
+integer, parameter :: isdust  = 96 !<
 #else
-      INTEGER, PARAMETER :: ISDUST  = 22
+integer, parameter :: isdust  = 22 !<
 #endif
-!
-      END MODULE COMPAR
+  !
+end module compar

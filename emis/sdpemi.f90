@@ -1,847 +1,907 @@
-!>\file
-!>\brief Initialization of basic parameters for primary aerosol emissions.
+!> \file
+!> \brief Initialization of basic parameters for primary aerosol emissions.
 !!
 !! @author K. von Salzen
-!      
-!-----------------------------------------------------------------------
-      SUBROUTINE SDPEMI
-!
-      USE SDCODE, ONLY : SDINTB, SDINTB0 
-      USE SDPARM, ONlY : AEXTF,AINTF,IEXBC,IEXOC,IEXSO4,IINBC,IINOC,IINSO4, &
-                         ISEXTBC,ISEXTOC,ISEXTSO4, &
-                         ISINTBC,ISINTOC,ISINTSO4, & 
-                         KEXTBC,KEXTOC,KEXTSO4, &
-                         KINTBC,KINTOC,KINTSO4, &
-                         PEDPHIS,PEPHISS,PIDPHIS,PIPHISS,R0,YCNST,YTINY
-      USE SDEMI,  ONLY : BCE1,BCE2,BCE3,BCE4, &
-                         OCE1,OCE2,OCE3,OCE4, &
-                         PEBCT1,PEBCT2,PEBCT3,PEBCT4, &
-                         PEOCT1,PEOCT2,PEOCT3,PEOCT4, &
-                         PESUT1,PESUT2,PESUT3,PESUT4, &
-                         PIBCT1,PIBCT2,PIBCT3,PIBCT4, &
-                         PIOCT1,PIOCT2,PIOCT3,PIOCT4, &
-                         PISUT1,PISUT2,PISUT3,PISUT4, &
-                         SUE1,SUE2,SUE3,SUE4
-!
-      IMPLICIT NONE    
-! 
-      REAL :: RMOM, OCDDN, &
-              PHIS0, DPHI0, BCDDN, SUDDN, &
-              PEOCM1T, PEOCM2T, PEOCM3T, PEOCM4T, &
-              PEBCM1T, PEBCM2T, PEBCM3T, PEBCM4T, &
-              PESUM1T, PESUM2T, PESUM3T, PESUM4T, &
-              PIOCM1T, PIOCM2T, PIOCM3T, PIOCM4T, &
-              PIBCM1T, PIBCM2T, PIBCM3T, PIBCM4T, &
-              PISUM1T, PISUM2T, PISUM3T, PISUM4T
-      INTEGER :: IS        
-!
-!     * WORK ARRAYS.
-!
-      REAL, ALLOCATABLE, DIMENSION(:) :: PEOCM1,PEOCN1,PEOCM2,PEOCN2, &
-                                         PEOCM3,PEOCN3,PEOCM4,PEOCN4, &
-                                         PEBCM1,PEBCN1,PEBCM2,PEBCN2, &
-                                         PEBCM3,PEBCN3,PEBCM4,PEBCN4, &
-                                         PESUM1,PESUN1,PESUM2,PESUN2, &
-                                         PESUM3,PESUN3,PESUM4,PESUN4
-      REAL, ALLOCATABLE, DIMENSION(:) :: PIOCM1,PIOCN1,PIOCM2,PIOCN2, &
-                                         PIOCM3,PIOCN3,PIOCM4,PIOCN4, &
-                                         PIBCM1,PIBCN1,PIBCM2,PIBCN2, &
-                                         PIBCM3,PIBCN3,PIBCM4,PIBCN4, &
-                                         PISUM1,PISUN1,PISUM2,PISUN2, &
-                                         PISUM3,PISUN3,PISUM4,PISUN4
-!
-!     * INTRINSIC FUNCTIONS.
-!
-      !ZPSI(ARG)=1./(2.*LOG(ARG)**2)
-      !ZPHI(ARG)=LOG(ARG/R0)
 !
 !-----------------------------------------------------------------------
-!     Size distribution parameters (mode radius, variance)
-!     for primary emissions of organic carbon. Sources: Dentener
-!     et al. (2006)\cite Dentener2006, Bond et al. (2013)\cite Bond2013, Kondo et al. (2011)\cite Kondo2011,
-!     Petzold et al. (1998)\cite Petzold1998, Shiraiwa et al. (2008)\cite Shiraiwa2008, Seinfeld\cite Seinfeld1998.
-!
-!     Natural and anthropogenic emissions in following order:
-!     1 - Open vegetation and biofuel burning
-!     2 - Fossil fuel burning
-!     3 - Aircraft
-!     4 - Shipping
-!
-      OCE1%RADMS=0.050E-06
-      OCE1%SIGMS=1.3
-      OCE2%RADMS=0.020E-06
-      OCE2%SIGMS=1.8
-      OCE3%RADMS=0.250E-06
-      OCE3%SIGMS=1.3
-      OCE4%RADMS=0.250E-06
-      OCE4%SIGMS=1.3
-!
-!     THE SAME AS ABOVE FOR BLACK CARBON.
-!
-      BCE1%RADMS=0.050E-06
-      BCE1%SIGMS=1.3
-      BCE2%RADMS=0.020E-06
-      BCE2%SIGMS=1.8
-      BCE3%RADMS=0.250E-06
-      BCE3%SIGMS=1.3
-      BCE4%RADMS=0.250E-06
-      BCE4%SIGMS=1.3
-!
-!     THE SAME AS ABOVE FOR SULPHATE.
-!
-      SUE1%RADMS=0.050E-06
-      SUE1%SIGMS=1.3
-      SUE2%RADMS=0.020E-06
-      SUE2%SIGMS=1.8
-      SUE3%RADMS=0.250E-06
-      SUE3%SIGMS=1.3
-      SUE4%RADMS=0.250E-06
-      SUE4%SIGMS=1.3
-!
-!     Fraction of emissions that go into primary particle emissions
-!     vs. total (gas-phase + primary) emissions.
-!
-      OCE1%CNVEFF=1.
-      OCE2%CNVEFF=1.
-      OCE3%CNVEFF=1.
-      OCE4%CNVEFF=1.
-      BCE1%CNVEFF=1.
-      BCE2%CNVEFF=1.
-      BCE3%CNVEFF=1.
-      BCE4%CNVEFF=1.
-      SUE1%CNVEFF=0.025
-      SUE2%CNVEFF=0.025
-      SUE3%CNVEFF=0.025
-      SUE4%CNVEFF=0.025
-!
-!-----------------------------------------------------------------------
-!     * ALLOCATE WORK ARRAYS AND INITIALIZATION OF CONTSTANTS.
-!
-      IF ( ISEXTOC > 0 ) THEN
-        ALLOCATE(PEOCM1(ISEXTOC))
-        ALLOCATE(PEOCN1(ISEXTOC))
-        ALLOCATE(PEOCM2(ISEXTOC))
-        ALLOCATE(PEOCN2(ISEXTOC))
-        ALLOCATE(PEOCM3(ISEXTOC))
-        ALLOCATE(PEOCN3(ISEXTOC))
-        ALLOCATE(PEOCM4(ISEXTOC))
-        ALLOCATE(PEOCN4(ISEXTOC))
-      ENDIF
-      IF ( ISEXTBC > 0 ) THEN
-        ALLOCATE(PEBCM1(ISEXTBC))
-        ALLOCATE(PEBCN1(ISEXTBC))
-        ALLOCATE(PEBCM2(ISEXTBC))
-        ALLOCATE(PEBCN2(ISEXTBC))
-        ALLOCATE(PEBCM3(ISEXTBC))
-        ALLOCATE(PEBCN3(ISEXTBC))
-        ALLOCATE(PEBCM4(ISEXTBC))
-        ALLOCATE(PEBCN4(ISEXTBC))
-      ENDIF
-      IF ( ISEXTSO4 > 0 ) THEN
-        ALLOCATE(PESUM1(ISEXTSO4))
-        ALLOCATE(PESUN1(ISEXTSO4))
-        ALLOCATE(PESUM2(ISEXTSO4))
-        ALLOCATE(PESUN2(ISEXTSO4))
-        ALLOCATE(PESUM3(ISEXTSO4))
-        ALLOCATE(PESUN3(ISEXTSO4))
-        ALLOCATE(PESUM4(ISEXTSO4))
-        ALLOCATE(PESUN4(ISEXTSO4))
-      ENDIF
-      IF ( ISINTOC > 0 ) THEN
-        ALLOCATE(PIOCM1(ISINTOC))
-        ALLOCATE(PIOCN1(ISINTOC))
-        ALLOCATE(PIOCM2(ISINTOC))
-        ALLOCATE(PIOCN2(ISINTOC))
-        ALLOCATE(PIOCM3(ISINTOC))
-        ALLOCATE(PIOCN3(ISINTOC))
-        ALLOCATE(PIOCM4(ISINTOC))
-        ALLOCATE(PIOCN4(ISINTOC))
-      ENDIF
-      IF ( ISINTBC > 0 ) THEN
-        ALLOCATE(PIBCM1(ISINTBC))
-        ALLOCATE(PIBCN1(ISINTBC))
-        ALLOCATE(PIBCM2(ISINTBC))
-        ALLOCATE(PIBCN2(ISINTBC))
-        ALLOCATE(PIBCM3(ISINTBC))
-        ALLOCATE(PIBCN3(ISINTBC))
-        ALLOCATE(PIBCM4(ISINTBC))
-        ALLOCATE(PIBCN4(ISINTBC))
-      ENDIF
-      IF ( ISINTSO4 > 0 ) THEN
-        ALLOCATE(PISUM1(ISINTSO4))
-        ALLOCATE(PISUN1(ISINTSO4))
-        ALLOCATE(PISUM2(ISINTSO4))
-        ALLOCATE(PISUN2(ISINTSO4))
-        ALLOCATE(PISUM3(ISINTSO4))
-        ALLOCATE(PISUN3(ISINTSO4))
-        ALLOCATE(PISUM4(ISINTSO4))
-        ALLOCATE(PISUN4(ISINTSO4))
-      ENDIF
-      RMOM=3.
-!
-!-----------------------------------------------------------------------
-!     PLA parameters for primary emissions of organic carbon.
-!
-      IF ( KEXTOC > 0 ) THEN
-        PEOCT1%PHI0=ZPHI(OCE1%RADMS)
-        PEOCT1%PSI =ZPSI(OCE1%SIGMS)
-        PEOCT2%PHI0=ZPHI(OCE2%RADMS)
-        PEOCT2%PSI =ZPSI(OCE2%SIGMS)
-        PEOCT3%PHI0=ZPHI(OCE3%RADMS)
-        PEOCT3%PSI =ZPSI(OCE3%SIGMS)
-        PEOCT4%PHI0=ZPHI(OCE4%RADMS)
-        PEOCT4%PSI =ZPSI(OCE4%SIGMS)
-      ENDIF
-      IF ( KINTOC > 0 ) THEN
-        PIOCT1%PHI0=ZPHI(OCE1%RADMS)
-        PIOCT1%PSI =ZPSI(OCE1%SIGMS)
-        PIOCT2%PHI0=ZPHI(OCE2%RADMS)
-        PIOCT2%PSI =ZPSI(OCE2%SIGMS)
-        PIOCT3%PHI0=ZPHI(OCE3%RADMS)
-        PIOCT3%PSI =ZPSI(OCE3%SIGMS)
-        PIOCT4%PHI0=ZPHI(OCE4%RADMS)
-        PIOCT4%PSI =ZPSI(OCE4%SIGMS)
-      ENDIF
-!
-!     PLA parameters for primary emissions of black carbon.
-!
-      IF ( KEXTBC > 0 ) THEN
-        PEBCT1%PHI0=ZPHI(BCE1%RADMS)
-        PEBCT1%PSI =ZPSI(BCE1%SIGMS)
-        PEBCT2%PHI0=ZPHI(BCE2%RADMS)
-        PEBCT2%PSI =ZPSI(BCE2%SIGMS)
-        PEBCT3%PHI0=ZPHI(BCE3%RADMS)
-        PEBCT3%PSI =ZPSI(BCE3%SIGMS)
-        PEBCT4%PHI0=ZPHI(BCE4%RADMS)
-        PEBCT4%PSI =ZPSI(BCE4%SIGMS)
-      ENDIF
-      IF ( KINTBC > 0 ) THEN
-        PIBCT1%PHI0=ZPHI(BCE1%RADMS)
-        PIBCT1%PSI =ZPSI(BCE1%SIGMS)
-        PIBCT2%PHI0=ZPHI(BCE2%RADMS)
-        PIBCT2%PSI =ZPSI(BCE2%SIGMS)
-        PIBCT3%PHI0=ZPHI(BCE3%RADMS)
-        PIBCT3%PSI =ZPSI(BCE3%SIGMS)
-        PIBCT4%PHI0=ZPHI(BCE4%RADMS)
-        PIBCT4%PSI =ZPSI(BCE4%SIGMS)
-      ENDIF
-!
-!     PLA parameters for primary emissions of sulphate.
-!
-      IF ( KEXTSO4 > 0 ) THEN
-        PESUT1%PHI0=ZPHI(SUE1%RADMS)
-        PESUT1%PSI =ZPSI(SUE1%SIGMS)
-        PESUT2%PHI0=ZPHI(SUE2%RADMS)
-        PESUT2%PSI =ZPSI(SUE2%SIGMS)
-        PESUT3%PHI0=ZPHI(SUE3%RADMS)
-        PESUT3%PSI =ZPSI(SUE3%SIGMS)
-        PESUT4%PHI0=ZPHI(SUE4%RADMS)
-        PESUT4%PSI =ZPSI(SUE4%SIGMS)
-      ENDIF
-      IF ( KINTSO4 > 0 ) THEN
-        PISUT1%PHI0=ZPHI(SUE1%RADMS)
-        PISUT1%PSI =ZPSI(SUE1%SIGMS)
-        PISUT2%PHI0=ZPHI(SUE2%RADMS)
-        PISUT2%PSI =ZPSI(SUE2%SIGMS)
-        PISUT3%PHI0=ZPHI(SUE3%RADMS)
-        PISUT3%PSI =ZPSI(SUE3%SIGMS)
-        PISUT4%PHI0=ZPHI(SUE4%RADMS)
-        PISUT4%PSI =ZPSI(SUE4%SIGMS)
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     Integrate over emission size distributions for natural
-!     and anthropogenic emissions of organic and black carbon.
-!     For externally mixed types of aerosol.
-!
-      IF ( KEXTOC > 0 ) THEN
-        OCDDN=AEXTF%TP(KEXTOC)%DENS
-        PEOCM1T=0.
-        PEOCM2T=0.
-        PEOCM3T=0.
-        PEOCM4T=0.
-        DO IS=1,ISEXTOC
-          PHIS0=PEPHISS(IEXOC(IS))
-          DPHI0=PEDPHIS(IEXOC(IS))
-          PEOCN1(IS)=SDINTB0(PEOCT1%PHI0,PEOCT1%PSI,PHIS0,DPHI0)
-          PEOCM1(IS)=OCDDN*YCNST &
-                   *SDINTB(PEOCT1%PHI0,PEOCT1%PSI,RMOM,PHIS0,DPHI0)
-          PEOCM1T=PEOCM1T+PEOCM1(IS)
-          PEOCN2(IS)=SDINTB0(PEOCT2%PHI0,PEOCT2%PSI,PHIS0,DPHI0)
-          PEOCM2(IS)=OCDDN*YCNST &
-                   *SDINTB(PEOCT2%PHI0,PEOCT2%PSI,RMOM,PHIS0,DPHI0)
-          PEOCM2T=PEOCM2T+PEOCM2(IS)
-          PEOCN3(IS)=SDINTB0(PEOCT3%PHI0,PEOCT3%PSI,PHIS0,DPHI0)
-          PEOCM3(IS)=OCDDN*YCNST &
-                   *SDINTB(PEOCT3%PHI0,PEOCT3%PSI,RMOM,PHIS0,DPHI0)
-          PEOCM3T=PEOCM3T+PEOCM3(IS)
-          PEOCN4(IS)=SDINTB0(PEOCT4%PHI0,PEOCT4%PSI,PHIS0,DPHI0)
-          PEOCM4(IS)=OCDDN*YCNST &
-                   *SDINTB(PEOCT4%PHI0,PEOCT4%PSI,RMOM,PHIS0,DPHI0)
-          PEOCM4T=PEOCM4T+PEOCM4(IS)
-        ENDDO
-      ENDIF
-      IF ( KEXTBC > 0 ) THEN
-        BCDDN=AEXTF%TP(KEXTBC)%DENS
-        PEBCM1T=0.
-        PEBCM2T=0.
-        PEBCM3T=0.
-        PEBCM4T=0.
-        DO IS=1,ISEXTBC
-          PHIS0=PEPHISS(IEXBC(IS))
-          DPHI0=PEDPHIS(IEXBC(IS))
-          PEBCN1(IS)=SDINTB0(PEBCT1%PHI0,PEBCT1%PSI,PHIS0,DPHI0)
-          PEBCM1(IS)=BCDDN*YCNST &
-                   *SDINTB(PEBCT1%PHI0,PEBCT1%PSI,RMOM,PHIS0,DPHI0)
-          PEBCM1T=PEBCM1T+PEBCM1(IS)
-          PEBCN2(IS)=SDINTB0(PEBCT2%PHI0,PEBCT2%PSI,PHIS0,DPHI0)
-          PEBCM2(IS)=BCDDN*YCNST &
-                   *SDINTB(PEBCT2%PHI0,PEBCT2%PSI,RMOM,PHIS0,DPHI0)
-          PEBCM2T=PEBCM2T+PEBCM2(IS)
-          PEBCN3(IS)=SDINTB0(PEBCT3%PHI0,PEBCT3%PSI,PHIS0,DPHI0)
-          PEBCM3(IS)=BCDDN*YCNST &
-                   *SDINTB(PEBCT3%PHI0,PEBCT3%PSI,RMOM,PHIS0,DPHI0)
-          PEBCM3T=PEBCM3T+PEBCM3(IS)
-          PEBCN4(IS)=SDINTB0(PEBCT4%PHI0,PEBCT4%PSI,PHIS0,DPHI0)
-          PEBCM4(IS)=BCDDN*YCNST &
-                   *SDINTB(PEBCT4%PHI0,PEBCT4%PSI,RMOM,PHIS0,DPHI0)
-          PEBCM4T=PEBCM4T+PEBCM4(IS)
-        ENDDO
-      ENDIF
-      IF ( KEXTSO4 > 0 ) THEN
-        SUDDN=AEXTF%TP(KEXTSO4)%DENS
-        PESUM1T=0.
-        PESUM2T=0.
-        PESUM3T=0.
-        PESUM4T=0.
-        DO IS=1,ISEXTSO4
-          PHIS0=PEPHISS(IEXSO4(IS))
-          DPHI0=PEDPHIS(IEXSO4(IS))
-          PESUN1(IS)=SDINTB0(PESUT1%PHI0,PESUT1%PSI,PHIS0,DPHI0)
-          PESUM1(IS)=SUDDN*YCNST &
-                   *SDINTB(PESUT1%PHI0,PESUT1%PSI,RMOM,PHIS0,DPHI0)
-          PESUM1T=PESUM1T+PESUM1(IS)
-          PESUN2(IS)=SDINTB0(PESUT2%PHI0,PESUT2%PSI,PHIS0,DPHI0)
-          PESUM2(IS)=SUDDN*YCNST &
-                   *SDINTB(PESUT2%PHI0,PESUT2%PSI,RMOM,PHIS0,DPHI0)
-          PESUM2T=PESUM2T+PESUM2(IS)
-          PESUN3(IS)=SDINTB0(PESUT3%PHI0,PESUT3%PSI,PHIS0,DPHI0)
-          PESUM3(IS)=SUDDN*YCNST &
-                   *SDINTB(PESUT3%PHI0,PESUT3%PSI,RMOM,PHIS0,DPHI0)
-          PESUM3T=PESUM3T+PESUM3(IS)
-          PESUN4(IS)=SDINTB0(PESUT4%PHI0,PESUT4%PSI,PHIS0,DPHI0)
-          PESUM4(IS)=SUDDN*YCNST &
-                   *SDINTB(PESUT4%PHI0,PESUT4%PSI,RMOM,PHIS0,DPHI0)
-          PESUM4T=PESUM4T+PESUM4(IS)
-        ENDDO
-      ENDIF
-!
-!      The same as above for internally mixed aerosol.
-!
-      IF ( KINTOC > 0 ) THEN
-        OCDDN=AINTF%TP(KINTOC)%DENS
-        PIOCM1T=0.
-        PIOCM2T=0.
-        PIOCM3T=0.
-        PIOCM4T=0.
-        DO IS=1,ISINTOC
-          PHIS0=PIPHISS(IINOC(IS))
-          DPHI0=PIDPHIS(IINOC(IS))
-          PIOCN1(IS)=SDINTB0(PIOCT1%PHI0,PIOCT1%PSI,PHIS0,DPHI0)
-          PIOCM1(IS)=OCDDN*YCNST &
-                   *SDINTB(PIOCT1%PHI0,PIOCT1%PSI,RMOM,PHIS0,DPHI0)
-          PIOCM1T=PIOCM1T+PIOCM1(IS)
-          PIOCN2(IS)=SDINTB0(PIOCT2%PHI0,PIOCT2%PSI,PHIS0,DPHI0)
-          PIOCM2(IS)=OCDDN*YCNST &
-                   *SDINTB(PIOCT2%PHI0,PIOCT2%PSI,RMOM,PHIS0,DPHI0)
-          PIOCM2T=PIOCM2T+PIOCM2(IS)
-          PIOCN3(IS)=SDINTB0(PIOCT3%PHI0,PIOCT3%PSI,PHIS0,DPHI0)
-          PIOCM3(IS)=OCDDN*YCNST &
-                   *SDINTB(PIOCT3%PHI0,PIOCT3%PSI,RMOM,PHIS0,DPHI0)
-          PIOCM3T=PIOCM3T+PIOCM3(IS)
-          PIOCN4(IS)=SDINTB0(PIOCT4%PHI0,PIOCT4%PSI,PHIS0,DPHI0)
-          PIOCM4(IS)=OCDDN*YCNST &
-                   *SDINTB(PIOCT4%PHI0,PIOCT4%PSI,RMOM,PHIS0,DPHI0)
-          PIOCM4T=PIOCM4T+PIOCM4(IS)
-        ENDDO
-      ENDIF
-      IF ( KINTBC > 0 ) THEN
-        BCDDN=AINTF%TP(KINTBC)%DENS
-        PIBCM1T=0.
-        PIBCM2T=0.
-        PIBCM3T=0.
-        PIBCM4T=0.
-        DO IS=1,ISINTBC
-          PHIS0=PIPHISS(IINBC(IS))
-          DPHI0=PIDPHIS(IINBC(IS))
-          PIBCN1(IS)=SDINTB0(PIBCT1%PHI0,PIBCT1%PSI,PHIS0,DPHI0)
-          PIBCM1(IS)=BCDDN*YCNST &
-                   *SDINTB(PIBCT1%PHI0,PIBCT1%PSI,RMOM,PHIS0,DPHI0)
-          PIBCM1T=PIBCM1T+PIBCM1(IS)
-          PIBCN2(IS)=SDINTB0(PIBCT2%PHI0,PIBCT2%PSI,PHIS0,DPHI0)
-          PIBCM2(IS)=BCDDN*YCNST &
-                   *SDINTB(PIBCT2%PHI0,PIBCT2%PSI,RMOM,PHIS0,DPHI0)
-          PIBCM2T=PIBCM2T+PIBCM2(IS)
-          PIBCN3(IS)=SDINTB0(PIBCT3%PHI0,PIBCT3%PSI,PHIS0,DPHI0)
-          PIBCM3(IS)=BCDDN*YCNST &
-                   *SDINTB(PIBCT3%PHI0,PIBCT3%PSI,RMOM,PHIS0,DPHI0)
-          PIBCM3T=PIBCM3T+PIBCM3(IS)
-          PIBCN4(IS)=SDINTB0(PIBCT4%PHI0,PIBCT4%PSI,PHIS0,DPHI0)
-          PIBCM4(IS)=BCDDN*YCNST &
-                   *SDINTB(PIBCT4%PHI0,PIBCT4%PSI,RMOM,PHIS0,DPHI0)
-          PIBCM4T=PIBCM4T+PIBCM4(IS)
-        ENDDO
-      ENDIF
-      IF ( KINTSO4 > 0 ) THEN
-        SUDDN=AINTF%TP(KINTSO4)%DENS
-        PISUM1T=0.
-        PISUM2T=0.
-        PISUM3T=0.
-        PISUM4T=0.
-        DO IS=1,ISINTSO4
-          PHIS0=PIPHISS(IINSO4(IS))
-          DPHI0=PIDPHIS(IINSO4(IS))
-          PISUN1(IS)=SDINTB0(PISUT1%PHI0,PISUT1%PSI,PHIS0,DPHI0)
-          PISUM1(IS)=SUDDN*YCNST &
-                   *SDINTB(PISUT1%PHI0,PISUT1%PSI,RMOM,PHIS0,DPHI0)
-          PISUM1T=PISUM1T+PISUM1(IS)
-          PISUN2(IS)=SDINTB0(PISUT2%PHI0,PISUT2%PSI,PHIS0,DPHI0)
-          PISUM2(IS)=SUDDN*YCNST &
-                   *SDINTB(PISUT2%PHI0,PISUT2%PSI,RMOM,PHIS0,DPHI0)
-          PISUM2T=PISUM2T+PISUM2(IS)
-          PISUN3(IS)=SDINTB0(PISUT3%PHI0,PISUT3%PSI,PHIS0,DPHI0)
-          PISUM3(IS)=SUDDN*YCNST &
-                   *SDINTB(PISUT3%PHI0,PISUT3%PSI,RMOM,PHIS0,DPHI0)
-          PISUM3T=PISUM3T+PISUM3(IS)
-          PISUN4(IS)=SDINTB0(PISUT4%PHI0,PISUT4%PSI,PHIS0,DPHI0)
-          PISUM4(IS)=SUDDN*YCNST &
-                   *SDINTB(PISUT4%PHI0,PISUT4%PSI,RMOM,PHIS0,DPHI0)
-          PISUM4T=PISUM4T+PISUM4(IS)
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     Allocate emission mass fractions.
-!
-      IF ( ISEXTOC > 0 ) THEN
-        IF(ALLOCATED(PEOCT1%EFMAS)) DEALLOCATE(PEOCT1%EFMAS)
-        ALLOCATE(PEOCT1%EFMAS(ISEXTOC))
-        IF(ALLOCATED(PEOCT1%EFNUM)) DEALLOCATE(PEOCT1%EFNUM)
-        ALLOCATE(PEOCT1%EFNUM(ISEXTOC))
-        IF(ALLOCATED(PEOCT2%EFMAS)) DEALLOCATE(PEOCT2%EFMAS)
-        ALLOCATE(PEOCT2%EFMAS(ISEXTOC))
-        IF(ALLOCATED(PEOCT2%EFNUM)) DEALLOCATE(PEOCT2%EFNUM)
-        ALLOCATE(PEOCT2%EFNUM(ISEXTOC))
-        IF(ALLOCATED(PEOCT3%EFMAS)) DEALLOCATE(PEOCT3%EFMAS)
-        ALLOCATE(PEOCT3%EFMAS(ISEXTOC))
-        IF(ALLOCATED(PEOCT3%EFNUM)) DEALLOCATE(PEOCT3%EFNUM)
-        ALLOCATE(PEOCT3%EFNUM(ISEXTOC))
-        IF(ALLOCATED(PEOCT4%EFMAS)) DEALLOCATE(PEOCT4%EFMAS)
-        ALLOCATE(PEOCT4%EFMAS(ISEXTOC))
-        IF(ALLOCATED(PEOCT4%EFNUM)) DEALLOCATE(PEOCT4%EFNUM)
-        ALLOCATE(PEOCT4%EFNUM(ISEXTOC))
-      ENDIF
-      IF ( ISEXTBC > 0 ) THEN
-        IF(ALLOCATED(PEBCT1%EFMAS)) DEALLOCATE(PEBCT1%EFMAS)
-        ALLOCATE(PEBCT1%EFMAS(ISEXTBC))
-        IF(ALLOCATED(PEBCT1%EFNUM)) DEALLOCATE(PEBCT1%EFNUM)
-        ALLOCATE(PEBCT1%EFNUM(ISEXTBC))
-        IF(ALLOCATED(PEBCT2%EFMAS)) DEALLOCATE(PEBCT2%EFMAS)
-        ALLOCATE(PEBCT2%EFMAS(ISEXTBC))
-        IF(ALLOCATED(PEBCT2%EFNUM)) DEALLOCATE(PEBCT2%EFNUM)
-        ALLOCATE(PEBCT2%EFNUM(ISEXTBC))
-        IF(ALLOCATED(PEBCT3%EFMAS)) DEALLOCATE(PEBCT3%EFMAS)
-        ALLOCATE(PEBCT3%EFMAS(ISEXTBC))
-        IF(ALLOCATED(PEBCT3%EFNUM)) DEALLOCATE(PEBCT3%EFNUM)
-        ALLOCATE(PEBCT3%EFNUM(ISEXTBC))
-        IF(ALLOCATED(PEBCT4%EFMAS)) DEALLOCATE(PEBCT4%EFMAS)
-        ALLOCATE(PEBCT4%EFMAS(ISEXTBC))
-        IF(ALLOCATED(PEBCT4%EFNUM)) DEALLOCATE(PEBCT4%EFNUM)
-        ALLOCATE(PEBCT4%EFNUM(ISEXTBC))
-      ENDIF
-      IF ( ISEXTSO4 > 0 ) THEN
-        IF(ALLOCATED(PESUT1%EFMAS)) DEALLOCATE(PESUT1%EFMAS)
-        ALLOCATE(PESUT1%EFMAS(ISEXTSO4))
-        IF(ALLOCATED(PESUT1%EFNUM)) DEALLOCATE(PESUT1%EFNUM)
-        ALLOCATE(PESUT1%EFNUM(ISEXTSO4))
-        IF(ALLOCATED(PESUT2%EFMAS)) DEALLOCATE(PESUT2%EFMAS)
-        ALLOCATE(PESUT2%EFMAS(ISEXTSO4))
-        IF(ALLOCATED(PESUT2%EFNUM)) DEALLOCATE(PESUT2%EFNUM)
-        ALLOCATE(PESUT2%EFNUM(ISEXTSO4))
-        IF(ALLOCATED(PESUT3%EFMAS)) DEALLOCATE(PESUT3%EFMAS)
-        ALLOCATE(PESUT3%EFMAS(ISEXTSO4))
-        IF(ALLOCATED(PESUT3%EFNUM)) DEALLOCATE(PESUT3%EFNUM)
-        ALLOCATE(PESUT3%EFNUM(ISEXTSO4))
-        IF(ALLOCATED(PESUT4%EFMAS)) DEALLOCATE(PESUT4%EFMAS)
-        ALLOCATE(PESUT4%EFMAS(ISEXTSO4))
-        IF(ALLOCATED(PESUT4%EFNUM)) DEALLOCATE(PESUT4%EFNUM)
-        ALLOCATE(PESUT4%EFNUM(ISEXTSO4))
-      ENDIF
-      IF ( ISINTOC > 0 ) THEN
-        IF(ALLOCATED(PIOCT1%EFMAS)) DEALLOCATE(PIOCT1%EFMAS)
-        ALLOCATE(PIOCT1%EFMAS(ISINTOC))
-        IF(ALLOCATED(PIOCT1%EFNUM)) DEALLOCATE(PIOCT1%EFNUM)
-        ALLOCATE(PIOCT1%EFNUM(ISINTOC))
-        IF(ALLOCATED(PIOCT2%EFMAS)) DEALLOCATE(PIOCT2%EFMAS)
-        ALLOCATE(PIOCT2%EFMAS(ISINTOC))
-        IF(ALLOCATED(PIOCT2%EFNUM)) DEALLOCATE(PIOCT2%EFNUM)
-        ALLOCATE(PIOCT2%EFNUM(ISINTOC))
-        IF(ALLOCATED(PIOCT3%EFMAS)) DEALLOCATE(PIOCT3%EFMAS)
-        ALLOCATE(PIOCT3%EFMAS(ISINTOC))
-        IF(ALLOCATED(PIOCT3%EFNUM)) DEALLOCATE(PIOCT3%EFNUM)
-        ALLOCATE(PIOCT3%EFNUM(ISINTOC))
-        IF(ALLOCATED(PIOCT4%EFMAS)) DEALLOCATE(PIOCT4%EFMAS)
-        ALLOCATE(PIOCT4%EFMAS(ISINTOC))
-        IF(ALLOCATED(PIOCT4%EFNUM)) DEALLOCATE(PIOCT4%EFNUM)
-        ALLOCATE(PIOCT4%EFNUM(ISINTOC))
-      ENDIF
-      IF ( ISINTBC > 0 ) THEN
-        IF(ALLOCATED(PIBCT1%EFMAS)) DEALLOCATE(PIBCT1%EFMAS)
-        ALLOCATE(PIBCT1%EFMAS(ISINTBC))
-        IF(ALLOCATED(PIBCT1%EFNUM)) DEALLOCATE(PIBCT1%EFNUM)
-        ALLOCATE(PIBCT1%EFNUM(ISINTBC))
-        IF(ALLOCATED(PIBCT2%EFMAS)) DEALLOCATE(PIBCT2%EFMAS)
-        ALLOCATE(PIBCT2%EFMAS(ISINTBC))
-        IF(ALLOCATED(PIBCT2%EFNUM)) DEALLOCATE(PIBCT2%EFNUM)
-        ALLOCATE(PIBCT2%EFNUM(ISINTBC))
-        IF(ALLOCATED(PIBCT3%EFMAS)) DEALLOCATE(PIBCT3%EFMAS)
-        ALLOCATE(PIBCT3%EFMAS(ISINTBC))
-        IF(ALLOCATED(PIBCT3%EFNUM)) DEALLOCATE(PIBCT3%EFNUM)
-        ALLOCATE(PIBCT3%EFNUM(ISINTBC))
-        IF(ALLOCATED(PIBCT4%EFMAS)) DEALLOCATE(PIBCT4%EFMAS)
-        ALLOCATE(PIBCT4%EFMAS(ISINTBC))
-        IF(ALLOCATED(PIBCT4%EFNUM)) DEALLOCATE(PIBCT4%EFNUM)
-        ALLOCATE(PIBCT4%EFNUM(ISINTBC))
-      ENDIF
-      IF ( ISINTSO4 > 0 ) THEN
-        IF(ALLOCATED(PISUT1%EFMAS)) DEALLOCATE(PISUT1%EFMAS)
-        ALLOCATE(PISUT1%EFMAS(ISINTSO4))
-        IF(ALLOCATED(PISUT1%EFNUM)) DEALLOCATE(PISUT1%EFNUM)
-        ALLOCATE(PISUT1%EFNUM(ISINTSO4))
-        IF(ALLOCATED(PISUT2%EFMAS)) DEALLOCATE(PISUT2%EFMAS)
-        ALLOCATE(PISUT2%EFMAS(ISINTSO4))
-        IF(ALLOCATED(PISUT2%EFNUM)) DEALLOCATE(PISUT2%EFNUM)
-        ALLOCATE(PISUT2%EFNUM(ISINTSO4))
-        IF(ALLOCATED(PISUT3%EFMAS)) DEALLOCATE(PISUT3%EFMAS)
-        ALLOCATE(PISUT3%EFMAS(ISINTSO4))
-        IF(ALLOCATED(PISUT3%EFNUM)) DEALLOCATE(PISUT3%EFNUM)
-        ALLOCATE(PISUT3%EFNUM(ISINTSO4))
-        IF(ALLOCATED(PISUT4%EFMAS)) DEALLOCATE(PISUT4%EFMAS)
-        ALLOCATE(PISUT4%EFMAS(ISINTSO4))
-        IF(ALLOCATED(PISUT4%EFNUM)) DEALLOCATE(PISUT4%EFNUM)
-        ALLOCATE(PISUT4%EFNUM(ISINTSO4))
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     Determine emission mass and number fractions. Multiplication
-!     with total mass concentration yields the mass resp. number
-!     concentration in each aerosol size section. First, for
-!     externally mixed types of aerosol.
-!
-      IF ( ISEXTOC > 0 ) THEN
-        IF ( PEOCM1T > YTINY ) THEN
-          DO IS=1,ISEXTOC
-            PEOCT1%EFMAS(IS)=PEOCM1(IS)/PEOCM1T
-            PEOCT1%EFNUM(IS)=PEOCN1(IS)/PEOCM1T
-          ENDDO
-        ELSE
-          PEOCT1%EFMAS=0.
-          PEOCT1%EFNUM=0.
-        ENDIF
-        IF ( PEOCM2T > YTINY ) THEN
-          DO IS=1,ISEXTOC
-            PEOCT2%EFMAS(IS)=PEOCM2(IS)/PEOCM2T
-            PEOCT2%EFNUM(IS)=PEOCN2(IS)/PEOCM2T
-          ENDDO
-        ELSE
-          PEOCT2%EFMAS=0.
-          PEOCT2%EFNUM=0.
-        ENDIF
-        IF ( PEOCM3T > YTINY ) THEN
-          DO IS=1,ISEXTOC
-            PEOCT3%EFMAS(IS)=PEOCM3(IS)/PEOCM3T
-            PEOCT3%EFNUM(IS)=PEOCN3(IS)/PEOCM3T
-          ENDDO
-        ELSE
-          PEOCT3%EFMAS=0.
-          PEOCT3%EFNUM=0.
-        ENDIF
-        IF ( PEOCM4T > YTINY ) THEN
-          DO IS=1,ISEXTOC
-            PEOCT4%EFMAS(IS)=PEOCM4(IS)/PEOCM4T
-            PEOCT4%EFNUM(IS)=PEOCN4(IS)/PEOCM4T
-          ENDDO
-        ELSE
-          PEOCT4%EFMAS=0.
-          PEOCT4%EFNUM=0.
-        ENDIF
-      ENDIF
-      IF ( ISEXTBC > 0 ) THEN
-        IF ( PEBCM1T > YTINY ) THEN
-          DO IS=1,ISEXTBC
-            PEBCT1%EFMAS(IS)=PEBCM1(IS)/PEBCM1T
-            PEBCT1%EFNUM(IS)=PEBCN1(IS)/PEBCM1T
-          ENDDO
-        ELSE
-          PEBCT1%EFMAS=0.
-          PEBCT1%EFNUM=0.
-        ENDIF
-        IF ( PEBCM2T > YTINY ) THEN
-          DO IS=1,ISEXTBC
-            PEBCT2%EFMAS(IS)=PEBCM2(IS)/PEBCM2T
-            PEBCT2%EFNUM(IS)=PEBCN2(IS)/PEBCM2T
-          ENDDO
-        ELSE
-          PEBCT2%EFMAS=0.
-          PEBCT2%EFNUM=0.
-        ENDIF
-        IF ( PEBCM3T > YTINY ) THEN
-          DO IS=1,ISEXTBC
-            PEBCT3%EFMAS(IS)=PEBCM3(IS)/PEBCM3T
-            PEBCT3%EFNUM(IS)=PEBCN3(IS)/PEBCM3T
-          ENDDO
-        ELSE
-          PEBCT3%EFMAS=0.
-          PEBCT3%EFNUM=0.
-        ENDIF
-        IF ( PEBCM4T > YTINY ) THEN
-          DO IS=1,ISEXTBC
-            PEBCT4%EFMAS(IS)=PEBCM4(IS)/PEBCM4T
-            PEBCT4%EFNUM(IS)=PEBCN4(IS)/PEBCM4T
-          ENDDO
-        ELSE
-          PEBCT4%EFMAS=0.
-          PEBCT4%EFNUM=0.
-        ENDIF
-      ENDIF
-      IF ( ISEXTSO4 > 0 ) THEN
-        IF ( PESUM1T > YTINY ) THEN
-          DO IS=1,ISEXTSO4
-            PESUT1%EFMAS(IS)=PESUM1(IS)/PESUM1T
-            PESUT1%EFNUM(IS)=PESUN1(IS)/PESUM1T
-          ENDDO
-        ELSE
-          PESUT1%EFMAS=0.
-          PESUT1%EFNUM=0.
-        ENDIF
-        IF ( PESUM2T > YTINY ) THEN
-          DO IS=1,ISEXTSO4
-            PESUT2%EFMAS(IS)=PESUM2(IS)/PESUM2T
-            PESUT2%EFNUM(IS)=PESUN2(IS)/PESUM2T
-          ENDDO
-        ELSE
-          PESUT2%EFMAS=0.
-          PESUT2%EFNUM=0.
-        ENDIF
-        IF ( PESUM3T > YTINY ) THEN
-          DO IS=1,ISEXTSO4
-            PESUT3%EFMAS(IS)=PESUM3(IS)/PESUM3T
-            PESUT3%EFNUM(IS)=PESUN3(IS)/PESUM3T
-          ENDDO
-        ELSE
-          PESUT3%EFMAS=0.
-          PESUT3%EFNUM=0.
-        ENDIF
-        IF ( PESUM4T > YTINY ) THEN
-          DO IS=1,ISEXTSO4
-            PESUT4%EFMAS(IS)=PESUM4(IS)/PESUM4T
-            PESUT4%EFNUM(IS)=PESUN4(IS)/PESUM4T
-          ENDDO
-        ELSE
-          PESUT4%EFMAS=0.
-          PESUT4%EFNUM=0.
-        ENDIF
-      ENDIF
-!
-!     The same as above for internally mixed types of aerosol.
-!
-      IF ( ISINTOC > 0 ) THEN
-        IF ( PIOCM1T > YTINY ) THEN
-          DO IS=1,ISINTOC
-            PIOCT1%EFMAS(IS)=PIOCM1(IS)/PIOCM1T
-            PIOCT1%EFNUM(IS)=PIOCN1(IS)/PIOCM1T
-          ENDDO
-        ELSE
-          PIOCT1%EFMAS=0.
-          PIOCT1%EFNUM=0.
-        ENDIF
-        IF ( PIOCM2T > YTINY ) THEN
-          DO IS=1,ISINTOC
-            PIOCT2%EFMAS(IS)=PIOCM2(IS)/PIOCM2T
-            PIOCT2%EFNUM(IS)=PIOCN2(IS)/PIOCM2T
-          ENDDO
-        ELSE
-          PIOCT2%EFMAS=0.
-          PIOCT2%EFNUM=0.
-        ENDIF
-        IF ( PIOCM3T > YTINY ) THEN
-          DO IS=1,ISINTOC
-            PIOCT3%EFMAS(IS)=PIOCM3(IS)/PIOCM3T
-            PIOCT3%EFNUM(IS)=PIOCN3(IS)/PIOCM3T
-          ENDDO
-        ELSE
-          PIOCT3%EFMAS=0.
-          PIOCT3%EFNUM=0.
-        ENDIF
-        IF ( PIOCM4T > YTINY ) THEN
-          DO IS=1,ISINTOC
-            PIOCT4%EFMAS(IS)=PIOCM4(IS)/PIOCM4T
-            PIOCT4%EFNUM(IS)=PIOCN4(IS)/PIOCM4T
-          ENDDO
-        ELSE
-          PIOCT4%EFMAS=0.
-          PIOCT4%EFNUM=0.
-        ENDIF
-      ENDIF
-      IF ( ISINTBC > 0 ) THEN
-        IF ( PIBCM1T > YTINY ) THEN
-          DO IS=1,ISINTBC
-            PIBCT1%EFMAS(IS)=PIBCM1(IS)/PIBCM1T
-            PIBCT1%EFNUM(IS)=PIBCN1(IS)/PIBCM1T
-          ENDDO
-        ELSE
-          PIBCT1%EFMAS=0.
-          PIBCT1%EFNUM=0.
-        ENDIF
-        IF ( PIBCM2T > YTINY ) THEN
-          DO IS=1,ISINTBC
-            PIBCT2%EFMAS(IS)=PIBCM2(IS)/PIBCM2T
-            PIBCT2%EFNUM(IS)=PIBCN2(IS)/PIBCM2T
-          ENDDO
-        ELSE
-          PIBCT2%EFMAS=0.
-          PIBCT2%EFNUM=0.
-        ENDIF
-        IF ( PIBCM3T > YTINY ) THEN
-          DO IS=1,ISINTBC
-            PIBCT3%EFMAS(IS)=PIBCM3(IS)/PIBCM3T
-            PIBCT3%EFNUM(IS)=PIBCN3(IS)/PIBCM3T
-          ENDDO
-        ELSE
-          PIBCT3%EFMAS=0.
-          PIBCT3%EFNUM=0.
-        ENDIF
-        IF ( PIBCM4T > YTINY ) THEN
-          DO IS=1,ISINTBC
-            PIBCT4%EFMAS(IS)=PIBCM4(IS)/PIBCM4T
-            PIBCT4%EFNUM(IS)=PIBCN4(IS)/PIBCM4T
-          ENDDO
-        ELSE
-          PIBCT4%EFMAS=0.
-          PIBCT4%EFNUM=0.
-        ENDIF
-      ENDIF
-      IF ( ISINTSO4 > 0 ) THEN
-        IF ( PISUM1T > YTINY ) THEN
-          DO IS=1,ISINTSO4
-            PISUT1%EFMAS(IS)=PISUM1(IS)/PISUM1T
-            PISUT1%EFNUM(IS)=PISUN1(IS)/PISUM1T
-          ENDDO
-        ELSE
-          PISUT1%EFMAS=0.
-          PISUT1%EFNUM=0.
-        ENDIF
-        IF ( PISUM2T > YTINY ) THEN
-          DO IS=1,ISINTSO4
-            PISUT2%EFMAS(IS)=PISUM2(IS)/PISUM2T
-            PISUT2%EFNUM(IS)=PISUN2(IS)/PISUM2T
-          ENDDO
-        ELSE
-          PISUT2%EFMAS=0.
-          PISUT2%EFNUM=0.
-        ENDIF
-        IF ( PISUM3T > YTINY ) THEN
-          DO IS=1,ISINTSO4
-            PISUT3%EFMAS(IS)=PISUM3(IS)/PISUM3T
-            PISUT3%EFNUM(IS)=PISUN3(IS)/PISUM3T
-          ENDDO
-        ELSE
-          PISUT3%EFMAS=0.
-          PISUT3%EFNUM=0.
-        ENDIF
-        IF ( PISUM4T > YTINY ) THEN
-          DO IS=1,ISINTSO4
-            PISUT4%EFMAS(IS)=PISUM4(IS)/PISUM4T
-            PISUT4%EFNUM(IS)=PISUN4(IS)/PISUM4T
-          ENDDO
-        ELSE
-          PISUT4%EFMAS=0.
-          PISUT4%EFNUM=0.
-        ENDIF
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * DEALLOCATE WORK ARRAYS.
-!
-      IF ( ISEXTOC > 0 ) THEN
-        DEALLOCATE(PEOCM1)
-        DEALLOCATE(PEOCN1)
-        DEALLOCATE(PEOCM2)
-        DEALLOCATE(PEOCN2)
-        DEALLOCATE(PEOCM3)
-        DEALLOCATE(PEOCN3)
-        DEALLOCATE(PEOCM4)
-        DEALLOCATE(PEOCN4)
-      ENDIF
-      IF ( ISEXTBC > 0 ) THEN
-        DEALLOCATE(PEBCM1)
-        DEALLOCATE(PEBCN1)
-        DEALLOCATE(PEBCM2)
-        DEALLOCATE(PEBCN2)
-        DEALLOCATE(PEBCM3)
-        DEALLOCATE(PEBCN3)
-        DEALLOCATE(PEBCM4)
-        DEALLOCATE(PEBCN4)
-      ENDIF
-      IF ( ISEXTSO4 > 0 ) THEN
-        DEALLOCATE(PESUM1)
-        DEALLOCATE(PESUN1)
-        DEALLOCATE(PESUM2)
-        DEALLOCATE(PESUN2)
-        DEALLOCATE(PESUM3)
-        DEALLOCATE(PESUN3)
-        DEALLOCATE(PESUM4)
-        DEALLOCATE(PESUN4)
-      ENDIF
-      IF ( ISINTOC > 0 ) THEN
-        DEALLOCATE(PIOCM1)
-        DEALLOCATE(PIOCN1)
-        DEALLOCATE(PIOCM2)
-        DEALLOCATE(PIOCN2)
-        DEALLOCATE(PIOCM3)
-        DEALLOCATE(PIOCN3)
-        DEALLOCATE(PIOCM4)
-        DEALLOCATE(PIOCN4)
-      ENDIF
-      IF ( ISINTBC > 0 ) THEN
-        DEALLOCATE(PIBCM1)
-        DEALLOCATE(PIBCN1)
-        DEALLOCATE(PIBCM2)
-        DEALLOCATE(PIBCN2)
-        DEALLOCATE(PIBCM3)
-        DEALLOCATE(PIBCN3)
-        DEALLOCATE(PIBCM4)
-        DEALLOCATE(PIBCN4)
-      ENDIF
-      IF ( ISINTSO4 > 0 ) THEN
-        DEALLOCATE(PISUM1)
-        DEALLOCATE(PISUN1)
-        DEALLOCATE(PISUM2)
-        DEALLOCATE(PISUN2)
-        DEALLOCATE(PISUM3)
-        DEALLOCATE(PISUN3)
-        DEALLOCATE(PISUM4)
-        DEALLOCATE(PISUN4)
-      ENDIF
-!
-      CONTAINS
-         FUNCTION ZPSI(ARG)
-            REAL :: ZPSI, ARG
-            ZPSI=1./(2.*LOG(ARG)**2)
-         END FUNCTION ZPSI
-         FUNCTION ZPHI(ARG)
-            REAL :: ZPHI, ARG
-            ZPHI=LOG(ARG/R0)
-         END FUNCTION ZPHI
-!
-      END SUBROUTINE SDPEMI
+subroutine sdpemi
+  !
+  use sdcode, only : sdintb, sdintb0
+  use sdparm, only : aextf,aintf,iexbc,iexoc,iexso4,iinbc,iinoc,iinso4, &
+                         isextbc,isextoc,isextso4, &
+                         isintbc,isintoc,isintso4, &
+                         kextbc,kextoc,kextso4, &
+                         kintbc,kintoc,kintso4, &
+                         pedphis,pephiss,pidphis,piphiss,r0,ycnst,ytiny
+  use sdemi,  only : bce1,bce2,bce3,bce4, &
+                         oce1,oce2,oce3,oce4, &
+                         pebct1,pebct2,pebct3,pebct4, &
+                         peoct1,peoct2,peoct3,peoct4, &
+                         pesut1,pesut2,pesut3,pesut4, &
+                         pibct1,pibct2,pibct3,pibct4, &
+                         pioct1,pioct2,pioct3,pioct4, &
+                         pisut1,pisut2,pisut3,pisut4, &
+                         sue1,sue2,sue3,sue4
+  !
+  implicit none
+  !
+  real :: rmom !<
+  real :: ocddn !<
+  real :: phis0 !<
+  real :: dphi0 !<
+  real :: bcddn !<
+  real :: suddn !<
+  real :: peocm1t !<
+  real :: peocm2t !<
+  real :: peocm3t !<
+  real :: peocm4t !<
+  real :: pebcm1t !<
+  real :: pebcm2t !<
+  real :: pebcm3t !<
+  real :: pebcm4t !<
+  real :: pesum1t !<
+  real :: pesum2t !<
+  real :: pesum3t !<
+  real :: pesum4t !<
+  real :: piocm1t !<
+  real :: piocm2t !<
+  real :: piocm3t !<
+  real :: piocm4t !<
+  real :: pibcm1t !<
+  real :: pibcm2t !<
+  real :: pibcm3t !<
+  real :: pibcm4t !<
+  real :: pisum1t !<
+  real :: pisum2t !<
+  real :: pisum3t !<
+  real :: pisum4t !<
+  integer :: is !<
+  !
+  !     * work arrays.
+  !
+  real, allocatable, dimension(:) :: peocm1 !<
+  real, allocatable, dimension(:) :: peocn1 !<
+  real, allocatable, dimension(:) :: peocm2 !<
+  real, allocatable, dimension(:) :: peocn2 !<
+  real, allocatable, dimension(:) :: peocm3 !<
+  real, allocatable, dimension(:) :: peocn3 !<
+  real, allocatable, dimension(:) :: peocm4 !<
+  real, allocatable, dimension(:) :: peocn4 !<
+  real, allocatable, dimension(:) :: pebcm1 !<
+  real, allocatable, dimension(:) :: pebcn1 !<
+  real, allocatable, dimension(:) :: pebcm2 !<
+  real, allocatable, dimension(:) :: pebcn2 !<
+  real, allocatable, dimension(:) :: pebcm3 !<
+  real, allocatable, dimension(:) :: pebcn3 !<
+  real, allocatable, dimension(:) :: pebcm4 !<
+  real, allocatable, dimension(:) :: pebcn4 !<
+  real, allocatable, dimension(:) :: pesum1 !<
+  real, allocatable, dimension(:) :: pesun1 !<
+  real, allocatable, dimension(:) :: pesum2 !<
+  real, allocatable, dimension(:) :: pesun2 !<
+  real, allocatable, dimension(:) :: pesum3 !<
+  real, allocatable, dimension(:) :: pesun3 !<
+  real, allocatable, dimension(:) :: pesum4 !<
+  real, allocatable, dimension(:) :: pesun4 !<
+  real, allocatable, dimension(:) :: piocm1 !<
+  real, allocatable, dimension(:) :: piocn1 !<
+  real, allocatable, dimension(:) :: piocm2 !<
+  real, allocatable, dimension(:) :: piocn2 !<
+  real, allocatable, dimension(:) :: piocm3 !<
+  real, allocatable, dimension(:) :: piocn3 !<
+  real, allocatable, dimension(:) :: piocm4 !<
+  real, allocatable, dimension(:) :: piocn4 !<
+  real, allocatable, dimension(:) :: pibcm1 !<
+  real, allocatable, dimension(:) :: pibcn1 !<
+  real, allocatable, dimension(:) :: pibcm2 !<
+  real, allocatable, dimension(:) :: pibcn2 !<
+  real, allocatable, dimension(:) :: pibcm3 !<
+  real, allocatable, dimension(:) :: pibcn3 !<
+  real, allocatable, dimension(:) :: pibcm4 !<
+  real, allocatable, dimension(:) :: pibcn4 !<
+  real, allocatable, dimension(:) :: pisum1 !<
+  real, allocatable, dimension(:) :: pisun1 !<
+  real, allocatable, dimension(:) :: pisum2 !<
+  real, allocatable, dimension(:) :: pisun2 !<
+  real, allocatable, dimension(:) :: pisum3 !<
+  real, allocatable, dimension(:) :: pisun3 !<
+  real, allocatable, dimension(:) :: pisum4 !<
+  real, allocatable, dimension(:) :: pisun4 !<
+  !
+  !     * intrinsic functions.
+  !
+  ! zpsi(arg)=1./(2.*log(arg)**2)
+  ! zphi(arg)=log(arg/r0)
+  !
+  !-----------------------------------------------------------------------
+  !     size distribution parameters (mode radius, variance)
+  !     for primary emissions of organic carbon. sources: dentener
+  !     et al. (2006)\cite dentener2006, bond et al. (2013)\cite bond2013, kondo et al. (2011)\cite kondo2011,
+  !     petzold et al. (1998)\cite petzold1998, shiraiwa et al. (2008)\cite shiraiwa2008, seinfeld\cite seinfeld1998.
+  !
+  !     natural and anthropogenic emissions in following order:
+  !     1 - open vegetation and biofuel burning
+  !     2 - fossil fuel burning
+  !     3 - aircraft
+  !     4 - shipping
+  !
+  oce1%radms=0.050e-06
+  oce1%sigms=1.3
+  oce2%radms=0.020e-06
+  oce2%sigms=1.8
+  oce3%radms=0.250e-06
+  oce3%sigms=1.3
+  oce4%radms=0.250e-06
+  oce4%sigms=1.3
+  !
+  !     the same as above for black carbon.
+  !
+  bce1%radms=0.050e-06
+  bce1%sigms=1.3
+  bce2%radms=0.020e-06
+  bce2%sigms=1.8
+  bce3%radms=0.250e-06
+  bce3%sigms=1.3
+  bce4%radms=0.250e-06
+  bce4%sigms=1.3
+  !
+  !     the same as above for sulphate.
+  !
+  sue1%radms=0.050e-06
+  sue1%sigms=1.3
+  sue2%radms=0.020e-06
+  sue2%sigms=1.8
+  sue3%radms=0.250e-06
+  sue3%sigms=1.3
+  sue4%radms=0.250e-06
+  sue4%sigms=1.3
+  !
+  !     fraction of emissions that go into primary particle emissions
+  !     vs. total (gas-phase + primary) emissions.
+  !
+  oce1%cnveff=1.
+  oce2%cnveff=1.
+  oce3%cnveff=1.
+  oce4%cnveff=1.
+  bce1%cnveff=1.
+  bce2%cnveff=1.
+  bce3%cnveff=1.
+  bce4%cnveff=1.
+  sue1%cnveff=0.025
+  sue2%cnveff=0.025
+  sue3%cnveff=0.025
+  sue4%cnveff=0.025
+  !
+  !-----------------------------------------------------------------------
+  !     * allocate work arrays and initialization of contstants.
+  !
+  if (isextoc > 0) then
+    allocate(peocm1(isextoc))
+    allocate(peocn1(isextoc))
+    allocate(peocm2(isextoc))
+    allocate(peocn2(isextoc))
+    allocate(peocm3(isextoc))
+    allocate(peocn3(isextoc))
+    allocate(peocm4(isextoc))
+    allocate(peocn4(isextoc))
+  end if
+  if (isextbc > 0) then
+    allocate(pebcm1(isextbc))
+    allocate(pebcn1(isextbc))
+    allocate(pebcm2(isextbc))
+    allocate(pebcn2(isextbc))
+    allocate(pebcm3(isextbc))
+    allocate(pebcn3(isextbc))
+    allocate(pebcm4(isextbc))
+    allocate(pebcn4(isextbc))
+  end if
+  if (isextso4 > 0) then
+    allocate(pesum1(isextso4))
+    allocate(pesun1(isextso4))
+    allocate(pesum2(isextso4))
+    allocate(pesun2(isextso4))
+    allocate(pesum3(isextso4))
+    allocate(pesun3(isextso4))
+    allocate(pesum4(isextso4))
+    allocate(pesun4(isextso4))
+  end if
+  if (isintoc > 0) then
+    allocate(piocm1(isintoc))
+    allocate(piocn1(isintoc))
+    allocate(piocm2(isintoc))
+    allocate(piocn2(isintoc))
+    allocate(piocm3(isintoc))
+    allocate(piocn3(isintoc))
+    allocate(piocm4(isintoc))
+    allocate(piocn4(isintoc))
+  end if
+  if (isintbc > 0) then
+    allocate(pibcm1(isintbc))
+    allocate(pibcn1(isintbc))
+    allocate(pibcm2(isintbc))
+    allocate(pibcn2(isintbc))
+    allocate(pibcm3(isintbc))
+    allocate(pibcn3(isintbc))
+    allocate(pibcm4(isintbc))
+    allocate(pibcn4(isintbc))
+  end if
+  if (isintso4 > 0) then
+    allocate(pisum1(isintso4))
+    allocate(pisun1(isintso4))
+    allocate(pisum2(isintso4))
+    allocate(pisun2(isintso4))
+    allocate(pisum3(isintso4))
+    allocate(pisun3(isintso4))
+    allocate(pisum4(isintso4))
+    allocate(pisun4(isintso4))
+  end if
+  rmom=3.
+  !
+  !-----------------------------------------------------------------------
+  !     pla parameters for primary emissions of organic carbon.
+  !
+  if (kextoc > 0) then
+    peoct1%phi0=zphi(oce1%radms)
+    peoct1%psi =zpsi(oce1%sigms)
+    peoct2%phi0=zphi(oce2%radms)
+    peoct2%psi =zpsi(oce2%sigms)
+    peoct3%phi0=zphi(oce3%radms)
+    peoct3%psi =zpsi(oce3%sigms)
+    peoct4%phi0=zphi(oce4%radms)
+    peoct4%psi =zpsi(oce4%sigms)
+  end if
+  if (kintoc > 0) then
+    pioct1%phi0=zphi(oce1%radms)
+    pioct1%psi =zpsi(oce1%sigms)
+    pioct2%phi0=zphi(oce2%radms)
+    pioct2%psi =zpsi(oce2%sigms)
+    pioct3%phi0=zphi(oce3%radms)
+    pioct3%psi =zpsi(oce3%sigms)
+    pioct4%phi0=zphi(oce4%radms)
+    pioct4%psi =zpsi(oce4%sigms)
+  end if
+  !
+  !     pla parameters for primary emissions of black carbon.
+  !
+  if (kextbc > 0) then
+    pebct1%phi0=zphi(bce1%radms)
+    pebct1%psi =zpsi(bce1%sigms)
+    pebct2%phi0=zphi(bce2%radms)
+    pebct2%psi =zpsi(bce2%sigms)
+    pebct3%phi0=zphi(bce3%radms)
+    pebct3%psi =zpsi(bce3%sigms)
+    pebct4%phi0=zphi(bce4%radms)
+    pebct4%psi =zpsi(bce4%sigms)
+  end if
+  if (kintbc > 0) then
+    pibct1%phi0=zphi(bce1%radms)
+    pibct1%psi =zpsi(bce1%sigms)
+    pibct2%phi0=zphi(bce2%radms)
+    pibct2%psi =zpsi(bce2%sigms)
+    pibct3%phi0=zphi(bce3%radms)
+    pibct3%psi =zpsi(bce3%sigms)
+    pibct4%phi0=zphi(bce4%radms)
+    pibct4%psi =zpsi(bce4%sigms)
+  end if
+  !
+  !     pla parameters for primary emissions of sulphate.
+  !
+  if (kextso4 > 0) then
+    pesut1%phi0=zphi(sue1%radms)
+    pesut1%psi =zpsi(sue1%sigms)
+    pesut2%phi0=zphi(sue2%radms)
+    pesut2%psi =zpsi(sue2%sigms)
+    pesut3%phi0=zphi(sue3%radms)
+    pesut3%psi =zpsi(sue3%sigms)
+    pesut4%phi0=zphi(sue4%radms)
+    pesut4%psi =zpsi(sue4%sigms)
+  end if
+  if (kintso4 > 0) then
+    pisut1%phi0=zphi(sue1%radms)
+    pisut1%psi =zpsi(sue1%sigms)
+    pisut2%phi0=zphi(sue2%radms)
+    pisut2%psi =zpsi(sue2%sigms)
+    pisut3%phi0=zphi(sue3%radms)
+    pisut3%psi =zpsi(sue3%sigms)
+    pisut4%phi0=zphi(sue4%radms)
+    pisut4%psi =zpsi(sue4%sigms)
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     integrate over emission size distributions for natural
+  !     and anthropogenic emissions of organic and black carbon.
+  !     for externally mixed types of aerosol.
+  !
+  if (kextoc > 0) then
+    ocddn=aextf%tp(kextoc)%dens
+    peocm1t=0.
+    peocm2t=0.
+    peocm3t=0.
+    peocm4t=0.
+    do is=1,isextoc
+      phis0=pephiss(iexoc(is))
+      dphi0=pedphis(iexoc(is))
+      peocn1(is)=sdintb0(peoct1%phi0,peoct1%psi,phis0,dphi0)
+      peocm1(is)=ocddn*ycnst &
+                   *sdintb(peoct1%phi0,peoct1%psi,rmom,phis0,dphi0)
+      peocm1t=peocm1t+peocm1(is)
+      peocn2(is)=sdintb0(peoct2%phi0,peoct2%psi,phis0,dphi0)
+      peocm2(is)=ocddn*ycnst &
+                   *sdintb(peoct2%phi0,peoct2%psi,rmom,phis0,dphi0)
+      peocm2t=peocm2t+peocm2(is)
+      peocn3(is)=sdintb0(peoct3%phi0,peoct3%psi,phis0,dphi0)
+      peocm3(is)=ocddn*ycnst &
+                   *sdintb(peoct3%phi0,peoct3%psi,rmom,phis0,dphi0)
+      peocm3t=peocm3t+peocm3(is)
+      peocn4(is)=sdintb0(peoct4%phi0,peoct4%psi,phis0,dphi0)
+      peocm4(is)=ocddn*ycnst &
+                   *sdintb(peoct4%phi0,peoct4%psi,rmom,phis0,dphi0)
+      peocm4t=peocm4t+peocm4(is)
+    end do
+  end if
+  if (kextbc > 0) then
+    bcddn=aextf%tp(kextbc)%dens
+    pebcm1t=0.
+    pebcm2t=0.
+    pebcm3t=0.
+    pebcm4t=0.
+    do is=1,isextbc
+      phis0=pephiss(iexbc(is))
+      dphi0=pedphis(iexbc(is))
+      pebcn1(is)=sdintb0(pebct1%phi0,pebct1%psi,phis0,dphi0)
+      pebcm1(is)=bcddn*ycnst &
+                   *sdintb(pebct1%phi0,pebct1%psi,rmom,phis0,dphi0)
+      pebcm1t=pebcm1t+pebcm1(is)
+      pebcn2(is)=sdintb0(pebct2%phi0,pebct2%psi,phis0,dphi0)
+      pebcm2(is)=bcddn*ycnst &
+                   *sdintb(pebct2%phi0,pebct2%psi,rmom,phis0,dphi0)
+      pebcm2t=pebcm2t+pebcm2(is)
+      pebcn3(is)=sdintb0(pebct3%phi0,pebct3%psi,phis0,dphi0)
+      pebcm3(is)=bcddn*ycnst &
+                   *sdintb(pebct3%phi0,pebct3%psi,rmom,phis0,dphi0)
+      pebcm3t=pebcm3t+pebcm3(is)
+      pebcn4(is)=sdintb0(pebct4%phi0,pebct4%psi,phis0,dphi0)
+      pebcm4(is)=bcddn*ycnst &
+                   *sdintb(pebct4%phi0,pebct4%psi,rmom,phis0,dphi0)
+      pebcm4t=pebcm4t+pebcm4(is)
+    end do
+  end if
+  if (kextso4 > 0) then
+    suddn=aextf%tp(kextso4)%dens
+    pesum1t=0.
+    pesum2t=0.
+    pesum3t=0.
+    pesum4t=0.
+    do is=1,isextso4
+      phis0=pephiss(iexso4(is))
+      dphi0=pedphis(iexso4(is))
+      pesun1(is)=sdintb0(pesut1%phi0,pesut1%psi,phis0,dphi0)
+      pesum1(is)=suddn*ycnst &
+                   *sdintb(pesut1%phi0,pesut1%psi,rmom,phis0,dphi0)
+      pesum1t=pesum1t+pesum1(is)
+      pesun2(is)=sdintb0(pesut2%phi0,pesut2%psi,phis0,dphi0)
+      pesum2(is)=suddn*ycnst &
+                   *sdintb(pesut2%phi0,pesut2%psi,rmom,phis0,dphi0)
+      pesum2t=pesum2t+pesum2(is)
+      pesun3(is)=sdintb0(pesut3%phi0,pesut3%psi,phis0,dphi0)
+      pesum3(is)=suddn*ycnst &
+                   *sdintb(pesut3%phi0,pesut3%psi,rmom,phis0,dphi0)
+      pesum3t=pesum3t+pesum3(is)
+      pesun4(is)=sdintb0(pesut4%phi0,pesut4%psi,phis0,dphi0)
+      pesum4(is)=suddn*ycnst &
+                   *sdintb(pesut4%phi0,pesut4%psi,rmom,phis0,dphi0)
+      pesum4t=pesum4t+pesum4(is)
+    end do
+  end if
+  !
+  !      the same as above for internally mixed aerosol.
+  !
+  if (kintoc > 0) then
+    ocddn=aintf%tp(kintoc)%dens
+    piocm1t=0.
+    piocm2t=0.
+    piocm3t=0.
+    piocm4t=0.
+    do is=1,isintoc
+      phis0=piphiss(iinoc(is))
+      dphi0=pidphis(iinoc(is))
+      piocn1(is)=sdintb0(pioct1%phi0,pioct1%psi,phis0,dphi0)
+      piocm1(is)=ocddn*ycnst &
+                   *sdintb(pioct1%phi0,pioct1%psi,rmom,phis0,dphi0)
+      piocm1t=piocm1t+piocm1(is)
+      piocn2(is)=sdintb0(pioct2%phi0,pioct2%psi,phis0,dphi0)
+      piocm2(is)=ocddn*ycnst &
+                   *sdintb(pioct2%phi0,pioct2%psi,rmom,phis0,dphi0)
+      piocm2t=piocm2t+piocm2(is)
+      piocn3(is)=sdintb0(pioct3%phi0,pioct3%psi,phis0,dphi0)
+      piocm3(is)=ocddn*ycnst &
+                   *sdintb(pioct3%phi0,pioct3%psi,rmom,phis0,dphi0)
+      piocm3t=piocm3t+piocm3(is)
+      piocn4(is)=sdintb0(pioct4%phi0,pioct4%psi,phis0,dphi0)
+      piocm4(is)=ocddn*ycnst &
+                   *sdintb(pioct4%phi0,pioct4%psi,rmom,phis0,dphi0)
+      piocm4t=piocm4t+piocm4(is)
+    end do
+  end if
+  if (kintbc > 0) then
+    bcddn=aintf%tp(kintbc)%dens
+    pibcm1t=0.
+    pibcm2t=0.
+    pibcm3t=0.
+    pibcm4t=0.
+    do is=1,isintbc
+      phis0=piphiss(iinbc(is))
+      dphi0=pidphis(iinbc(is))
+      pibcn1(is)=sdintb0(pibct1%phi0,pibct1%psi,phis0,dphi0)
+      pibcm1(is)=bcddn*ycnst &
+                   *sdintb(pibct1%phi0,pibct1%psi,rmom,phis0,dphi0)
+      pibcm1t=pibcm1t+pibcm1(is)
+      pibcn2(is)=sdintb0(pibct2%phi0,pibct2%psi,phis0,dphi0)
+      pibcm2(is)=bcddn*ycnst &
+                   *sdintb(pibct2%phi0,pibct2%psi,rmom,phis0,dphi0)
+      pibcm2t=pibcm2t+pibcm2(is)
+      pibcn3(is)=sdintb0(pibct3%phi0,pibct3%psi,phis0,dphi0)
+      pibcm3(is)=bcddn*ycnst &
+                   *sdintb(pibct3%phi0,pibct3%psi,rmom,phis0,dphi0)
+      pibcm3t=pibcm3t+pibcm3(is)
+      pibcn4(is)=sdintb0(pibct4%phi0,pibct4%psi,phis0,dphi0)
+      pibcm4(is)=bcddn*ycnst &
+                   *sdintb(pibct4%phi0,pibct4%psi,rmom,phis0,dphi0)
+      pibcm4t=pibcm4t+pibcm4(is)
+    end do
+  end if
+  if (kintso4 > 0) then
+    suddn=aintf%tp(kintso4)%dens
+    pisum1t=0.
+    pisum2t=0.
+    pisum3t=0.
+    pisum4t=0.
+    do is=1,isintso4
+      phis0=piphiss(iinso4(is))
+      dphi0=pidphis(iinso4(is))
+      pisun1(is)=sdintb0(pisut1%phi0,pisut1%psi,phis0,dphi0)
+      pisum1(is)=suddn*ycnst &
+                   *sdintb(pisut1%phi0,pisut1%psi,rmom,phis0,dphi0)
+      pisum1t=pisum1t+pisum1(is)
+      pisun2(is)=sdintb0(pisut2%phi0,pisut2%psi,phis0,dphi0)
+      pisum2(is)=suddn*ycnst &
+                   *sdintb(pisut2%phi0,pisut2%psi,rmom,phis0,dphi0)
+      pisum2t=pisum2t+pisum2(is)
+      pisun3(is)=sdintb0(pisut3%phi0,pisut3%psi,phis0,dphi0)
+      pisum3(is)=suddn*ycnst &
+                   *sdintb(pisut3%phi0,pisut3%psi,rmom,phis0,dphi0)
+      pisum3t=pisum3t+pisum3(is)
+      pisun4(is)=sdintb0(pisut4%phi0,pisut4%psi,phis0,dphi0)
+      pisum4(is)=suddn*ycnst &
+                   *sdintb(pisut4%phi0,pisut4%psi,rmom,phis0,dphi0)
+      pisum4t=pisum4t+pisum4(is)
+    end do
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     allocate emission mass fractions.
+  !
+  if (isextoc > 0) then
+    if (allocated(peoct1%efmas)) deallocate(peoct1%efmas)
+    allocate(peoct1%efmas(isextoc))
+    if (allocated(peoct1%efnum)) deallocate(peoct1%efnum)
+    allocate(peoct1%efnum(isextoc))
+    if (allocated(peoct2%efmas)) deallocate(peoct2%efmas)
+    allocate(peoct2%efmas(isextoc))
+    if (allocated(peoct2%efnum)) deallocate(peoct2%efnum)
+    allocate(peoct2%efnum(isextoc))
+    if (allocated(peoct3%efmas)) deallocate(peoct3%efmas)
+    allocate(peoct3%efmas(isextoc))
+    if (allocated(peoct3%efnum)) deallocate(peoct3%efnum)
+    allocate(peoct3%efnum(isextoc))
+    if (allocated(peoct4%efmas)) deallocate(peoct4%efmas)
+    allocate(peoct4%efmas(isextoc))
+    if (allocated(peoct4%efnum)) deallocate(peoct4%efnum)
+    allocate(peoct4%efnum(isextoc))
+  end if
+  if (isextbc > 0) then
+    if (allocated(pebct1%efmas)) deallocate(pebct1%efmas)
+    allocate(pebct1%efmas(isextbc))
+    if (allocated(pebct1%efnum)) deallocate(pebct1%efnum)
+    allocate(pebct1%efnum(isextbc))
+    if (allocated(pebct2%efmas)) deallocate(pebct2%efmas)
+    allocate(pebct2%efmas(isextbc))
+    if (allocated(pebct2%efnum)) deallocate(pebct2%efnum)
+    allocate(pebct2%efnum(isextbc))
+    if (allocated(pebct3%efmas)) deallocate(pebct3%efmas)
+    allocate(pebct3%efmas(isextbc))
+    if (allocated(pebct3%efnum)) deallocate(pebct3%efnum)
+    allocate(pebct3%efnum(isextbc))
+    if (allocated(pebct4%efmas)) deallocate(pebct4%efmas)
+    allocate(pebct4%efmas(isextbc))
+    if (allocated(pebct4%efnum)) deallocate(pebct4%efnum)
+    allocate(pebct4%efnum(isextbc))
+  end if
+  if (isextso4 > 0) then
+    if (allocated(pesut1%efmas)) deallocate(pesut1%efmas)
+    allocate(pesut1%efmas(isextso4))
+    if (allocated(pesut1%efnum)) deallocate(pesut1%efnum)
+    allocate(pesut1%efnum(isextso4))
+    if (allocated(pesut2%efmas)) deallocate(pesut2%efmas)
+    allocate(pesut2%efmas(isextso4))
+    if (allocated(pesut2%efnum)) deallocate(pesut2%efnum)
+    allocate(pesut2%efnum(isextso4))
+    if (allocated(pesut3%efmas)) deallocate(pesut3%efmas)
+    allocate(pesut3%efmas(isextso4))
+    if (allocated(pesut3%efnum)) deallocate(pesut3%efnum)
+    allocate(pesut3%efnum(isextso4))
+    if (allocated(pesut4%efmas)) deallocate(pesut4%efmas)
+    allocate(pesut4%efmas(isextso4))
+    if (allocated(pesut4%efnum)) deallocate(pesut4%efnum)
+    allocate(pesut4%efnum(isextso4))
+  end if
+  if (isintoc > 0) then
+    if (allocated(pioct1%efmas)) deallocate(pioct1%efmas)
+    allocate(pioct1%efmas(isintoc))
+    if (allocated(pioct1%efnum)) deallocate(pioct1%efnum)
+    allocate(pioct1%efnum(isintoc))
+    if (allocated(pioct2%efmas)) deallocate(pioct2%efmas)
+    allocate(pioct2%efmas(isintoc))
+    if (allocated(pioct2%efnum)) deallocate(pioct2%efnum)
+    allocate(pioct2%efnum(isintoc))
+    if (allocated(pioct3%efmas)) deallocate(pioct3%efmas)
+    allocate(pioct3%efmas(isintoc))
+    if (allocated(pioct3%efnum)) deallocate(pioct3%efnum)
+    allocate(pioct3%efnum(isintoc))
+    if (allocated(pioct4%efmas)) deallocate(pioct4%efmas)
+    allocate(pioct4%efmas(isintoc))
+    if (allocated(pioct4%efnum)) deallocate(pioct4%efnum)
+    allocate(pioct4%efnum(isintoc))
+  end if
+  if (isintbc > 0) then
+    if (allocated(pibct1%efmas)) deallocate(pibct1%efmas)
+    allocate(pibct1%efmas(isintbc))
+    if (allocated(pibct1%efnum)) deallocate(pibct1%efnum)
+    allocate(pibct1%efnum(isintbc))
+    if (allocated(pibct2%efmas)) deallocate(pibct2%efmas)
+    allocate(pibct2%efmas(isintbc))
+    if (allocated(pibct2%efnum)) deallocate(pibct2%efnum)
+    allocate(pibct2%efnum(isintbc))
+    if (allocated(pibct3%efmas)) deallocate(pibct3%efmas)
+    allocate(pibct3%efmas(isintbc))
+    if (allocated(pibct3%efnum)) deallocate(pibct3%efnum)
+    allocate(pibct3%efnum(isintbc))
+    if (allocated(pibct4%efmas)) deallocate(pibct4%efmas)
+    allocate(pibct4%efmas(isintbc))
+    if (allocated(pibct4%efnum)) deallocate(pibct4%efnum)
+    allocate(pibct4%efnum(isintbc))
+  end if
+  if (isintso4 > 0) then
+    if (allocated(pisut1%efmas)) deallocate(pisut1%efmas)
+    allocate(pisut1%efmas(isintso4))
+    if (allocated(pisut1%efnum)) deallocate(pisut1%efnum)
+    allocate(pisut1%efnum(isintso4))
+    if (allocated(pisut2%efmas)) deallocate(pisut2%efmas)
+    allocate(pisut2%efmas(isintso4))
+    if (allocated(pisut2%efnum)) deallocate(pisut2%efnum)
+    allocate(pisut2%efnum(isintso4))
+    if (allocated(pisut3%efmas)) deallocate(pisut3%efmas)
+    allocate(pisut3%efmas(isintso4))
+    if (allocated(pisut3%efnum)) deallocate(pisut3%efnum)
+    allocate(pisut3%efnum(isintso4))
+    if (allocated(pisut4%efmas)) deallocate(pisut4%efmas)
+    allocate(pisut4%efmas(isintso4))
+    if (allocated(pisut4%efnum)) deallocate(pisut4%efnum)
+    allocate(pisut4%efnum(isintso4))
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     determine emission mass and number fractions. multiplication
+  !     with total mass concentration yields the mass resp. number
+  !     concentration in each aerosol size section. first, for
+  !     externally mixed types of aerosol.
+  !
+  if (isextoc > 0) then
+    if (peocm1t > ytiny) then
+      do is=1,isextoc
+        peoct1%efmas(is)=peocm1(is)/peocm1t
+        peoct1%efnum(is)=peocn1(is)/peocm1t
+      end do
+    else
+      peoct1%efmas=0.
+      peoct1%efnum=0.
+    end if
+    if (peocm2t > ytiny) then
+      do is=1,isextoc
+        peoct2%efmas(is)=peocm2(is)/peocm2t
+        peoct2%efnum(is)=peocn2(is)/peocm2t
+      end do
+    else
+      peoct2%efmas=0.
+      peoct2%efnum=0.
+    end if
+    if (peocm3t > ytiny) then
+      do is=1,isextoc
+        peoct3%efmas(is)=peocm3(is)/peocm3t
+        peoct3%efnum(is)=peocn3(is)/peocm3t
+      end do
+    else
+      peoct3%efmas=0.
+      peoct3%efnum=0.
+    end if
+    if (peocm4t > ytiny) then
+      do is=1,isextoc
+        peoct4%efmas(is)=peocm4(is)/peocm4t
+        peoct4%efnum(is)=peocn4(is)/peocm4t
+      end do
+    else
+      peoct4%efmas=0.
+      peoct4%efnum=0.
+    end if
+  end if
+  if (isextbc > 0) then
+    if (pebcm1t > ytiny) then
+      do is=1,isextbc
+        pebct1%efmas(is)=pebcm1(is)/pebcm1t
+        pebct1%efnum(is)=pebcn1(is)/pebcm1t
+      end do
+    else
+      pebct1%efmas=0.
+      pebct1%efnum=0.
+    end if
+    if (pebcm2t > ytiny) then
+      do is=1,isextbc
+        pebct2%efmas(is)=pebcm2(is)/pebcm2t
+        pebct2%efnum(is)=pebcn2(is)/pebcm2t
+      end do
+    else
+      pebct2%efmas=0.
+      pebct2%efnum=0.
+    end if
+    if (pebcm3t > ytiny) then
+      do is=1,isextbc
+        pebct3%efmas(is)=pebcm3(is)/pebcm3t
+        pebct3%efnum(is)=pebcn3(is)/pebcm3t
+      end do
+    else
+      pebct3%efmas=0.
+      pebct3%efnum=0.
+    end if
+    if (pebcm4t > ytiny) then
+      do is=1,isextbc
+        pebct4%efmas(is)=pebcm4(is)/pebcm4t
+        pebct4%efnum(is)=pebcn4(is)/pebcm4t
+      end do
+    else
+      pebct4%efmas=0.
+      pebct4%efnum=0.
+    end if
+  end if
+  if (isextso4 > 0) then
+    if (pesum1t > ytiny) then
+      do is=1,isextso4
+        pesut1%efmas(is)=pesum1(is)/pesum1t
+        pesut1%efnum(is)=pesun1(is)/pesum1t
+      end do
+    else
+      pesut1%efmas=0.
+      pesut1%efnum=0.
+    end if
+    if (pesum2t > ytiny) then
+      do is=1,isextso4
+        pesut2%efmas(is)=pesum2(is)/pesum2t
+        pesut2%efnum(is)=pesun2(is)/pesum2t
+      end do
+    else
+      pesut2%efmas=0.
+      pesut2%efnum=0.
+    end if
+    if (pesum3t > ytiny) then
+      do is=1,isextso4
+        pesut3%efmas(is)=pesum3(is)/pesum3t
+        pesut3%efnum(is)=pesun3(is)/pesum3t
+      end do
+    else
+      pesut3%efmas=0.
+      pesut3%efnum=0.
+    end if
+    if (pesum4t > ytiny) then
+      do is=1,isextso4
+        pesut4%efmas(is)=pesum4(is)/pesum4t
+        pesut4%efnum(is)=pesun4(is)/pesum4t
+      end do
+    else
+      pesut4%efmas=0.
+      pesut4%efnum=0.
+    end if
+  end if
+  !
+  !     the same as above for internally mixed types of aerosol.
+  !
+  if (isintoc > 0) then
+    if (piocm1t > ytiny) then
+      do is=1,isintoc
+        pioct1%efmas(is)=piocm1(is)/piocm1t
+        pioct1%efnum(is)=piocn1(is)/piocm1t
+      end do
+    else
+      pioct1%efmas=0.
+      pioct1%efnum=0.
+    end if
+    if (piocm2t > ytiny) then
+      do is=1,isintoc
+        pioct2%efmas(is)=piocm2(is)/piocm2t
+        pioct2%efnum(is)=piocn2(is)/piocm2t
+      end do
+    else
+      pioct2%efmas=0.
+      pioct2%efnum=0.
+    end if
+    if (piocm3t > ytiny) then
+      do is=1,isintoc
+        pioct3%efmas(is)=piocm3(is)/piocm3t
+        pioct3%efnum(is)=piocn3(is)/piocm3t
+      end do
+    else
+      pioct3%efmas=0.
+      pioct3%efnum=0.
+    end if
+    if (piocm4t > ytiny) then
+      do is=1,isintoc
+        pioct4%efmas(is)=piocm4(is)/piocm4t
+        pioct4%efnum(is)=piocn4(is)/piocm4t
+      end do
+    else
+      pioct4%efmas=0.
+      pioct4%efnum=0.
+    end if
+  end if
+  if (isintbc > 0) then
+    if (pibcm1t > ytiny) then
+      do is=1,isintbc
+        pibct1%efmas(is)=pibcm1(is)/pibcm1t
+        pibct1%efnum(is)=pibcn1(is)/pibcm1t
+      end do
+    else
+      pibct1%efmas=0.
+      pibct1%efnum=0.
+    end if
+    if (pibcm2t > ytiny) then
+      do is=1,isintbc
+        pibct2%efmas(is)=pibcm2(is)/pibcm2t
+        pibct2%efnum(is)=pibcn2(is)/pibcm2t
+      end do
+    else
+      pibct2%efmas=0.
+      pibct2%efnum=0.
+    end if
+    if (pibcm3t > ytiny) then
+      do is=1,isintbc
+        pibct3%efmas(is)=pibcm3(is)/pibcm3t
+        pibct3%efnum(is)=pibcn3(is)/pibcm3t
+      end do
+    else
+      pibct3%efmas=0.
+      pibct3%efnum=0.
+    end if
+    if (pibcm4t > ytiny) then
+      do is=1,isintbc
+        pibct4%efmas(is)=pibcm4(is)/pibcm4t
+        pibct4%efnum(is)=pibcn4(is)/pibcm4t
+      end do
+    else
+      pibct4%efmas=0.
+      pibct4%efnum=0.
+    end if
+  end if
+  if (isintso4 > 0) then
+    if (pisum1t > ytiny) then
+      do is=1,isintso4
+        pisut1%efmas(is)=pisum1(is)/pisum1t
+        pisut1%efnum(is)=pisun1(is)/pisum1t
+      end do
+    else
+      pisut1%efmas=0.
+      pisut1%efnum=0.
+    end if
+    if (pisum2t > ytiny) then
+      do is=1,isintso4
+        pisut2%efmas(is)=pisum2(is)/pisum2t
+        pisut2%efnum(is)=pisun2(is)/pisum2t
+      end do
+    else
+      pisut2%efmas=0.
+      pisut2%efnum=0.
+    end if
+    if (pisum3t > ytiny) then
+      do is=1,isintso4
+        pisut3%efmas(is)=pisum3(is)/pisum3t
+        pisut3%efnum(is)=pisun3(is)/pisum3t
+      end do
+    else
+      pisut3%efmas=0.
+      pisut3%efnum=0.
+    end if
+    if (pisum4t > ytiny) then
+      do is=1,isintso4
+        pisut4%efmas(is)=pisum4(is)/pisum4t
+        pisut4%efnum(is)=pisun4(is)/pisum4t
+      end do
+    else
+      pisut4%efmas=0.
+      pisut4%efnum=0.
+    end if
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * deallocate work arrays.
+  !
+  if (isextoc > 0) then
+    deallocate(peocm1)
+    deallocate(peocn1)
+    deallocate(peocm2)
+    deallocate(peocn2)
+    deallocate(peocm3)
+    deallocate(peocn3)
+    deallocate(peocm4)
+    deallocate(peocn4)
+  end if
+  if (isextbc > 0) then
+    deallocate(pebcm1)
+    deallocate(pebcn1)
+    deallocate(pebcm2)
+    deallocate(pebcn2)
+    deallocate(pebcm3)
+    deallocate(pebcn3)
+    deallocate(pebcm4)
+    deallocate(pebcn4)
+  end if
+  if (isextso4 > 0) then
+    deallocate(pesum1)
+    deallocate(pesun1)
+    deallocate(pesum2)
+    deallocate(pesun2)
+    deallocate(pesum3)
+    deallocate(pesun3)
+    deallocate(pesum4)
+    deallocate(pesun4)
+  end if
+  if (isintoc > 0) then
+    deallocate(piocm1)
+    deallocate(piocn1)
+    deallocate(piocm2)
+    deallocate(piocn2)
+    deallocate(piocm3)
+    deallocate(piocn3)
+    deallocate(piocm4)
+    deallocate(piocn4)
+  end if
+  if (isintbc > 0) then
+    deallocate(pibcm1)
+    deallocate(pibcn1)
+    deallocate(pibcm2)
+    deallocate(pibcn2)
+    deallocate(pibcm3)
+    deallocate(pibcn3)
+    deallocate(pibcm4)
+    deallocate(pibcn4)
+  end if
+  if (isintso4 > 0) then
+    deallocate(pisum1)
+    deallocate(pisun1)
+    deallocate(pisum2)
+    deallocate(pisun2)
+    deallocate(pisum3)
+    deallocate(pisun3)
+    deallocate(pisum4)
+    deallocate(pisun4)
+  end if
+  !
+contains
+  function zpsi(arg)
+    real :: zpsi !<
+    real :: arg !<
+    zpsi=1./(2.*log(arg)**2)
+  end function zpsi
+  function zphi(arg)
+    real :: zphi !<
+    real :: arg !<
+    zphi=log(arg/r0)
+  end function zphi
+  !
+end subroutine sdpemi

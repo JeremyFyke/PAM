@@ -1,2444 +1,2755 @@
-      MODULE RUNINFO
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     BASIC INFORMATION ABOUT EXPERIMENT AND AIR PROPERIES.
-!
-!     HISTORY:
-!     --------
-!     * SEP 19/2008 - K.VONSALZEN   ADD MUTLI LEVEL INFO
-!     * AUG 11/2006 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-!-----------------------------------------------------------------------
-!     * GENERAL MODEL INFORMATION (NAME, LEVELS, TIME STEP).
-!
-      INTEGER, PARAMETER :: IMAXL=50
-      TYPE MPRP
-        CHARACTER(LEN=IMAXL) :: RUNNAME
-        REAL :: NUGALT, NUGVD, TAUX, TAUT, TAUQ, TAUM
-        REAL :: CDN, CDNN, ZREF
-        INTEGER :: PLTFQ, TRAX, TRAT, TRAQ, TRUP, CASE
-      END TYPE MPRP
-      TYPE(MPRP) :: MODL
-      NAMELIST /MODNML/ MODL
-!
-      END MODULE RUNINFO
+module runinfo
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     basic information about experiment and air properies.
+  !
+  !     history:
+  !     --------
+  !     * sep 19/2008 - k.vonsalzen   add mutli level info
+  !     * aug 11/2006 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  implicit real (a-h,o-z), integer (i-n)
+  !
+  !-----------------------------------------------------------------------
+  !     * general model information (name, levels, time step).
+  !
+  integer, parameter :: imaxl=50 !<
+  type mprp
+    character(len=imaxl) :: runname !<
+    real :: nugalt !<
+    real :: nugvd !<
+    real :: taux !<
+    real :: taut !<
+    real :: tauq !<
+    real :: taum !<
+    real :: cdn !<
+    real :: cdnn !<
+    real :: zref !<
+    integer :: pltfq !<
+    integer :: trax !<
+    integer :: trat !<
+    integer :: traq !<
+    integer :: trup !<
+    integer :: case !<
+    end type mprp
+    type(mprp) :: modl
+    namelist /modnml/ modl
+    !
+  end module runinfo
 
 #ifndef GM_PAM
-!       MODULE SDPHYS
+!       module sdphys
 ! !-----------------------------------------------------------------------
-! !     PURPOSE:
+! !     purpose:
 ! !     --------
-! !     BASIC PHYISCAL CONSTANTS.
+! !     basic phyiscal constants.
 ! !
-! !     HISTORY:
+! !     history:
 ! !     --------
-! !     * AUG 10/2006 - K.VONSALZEN   NEW.
+! !     * aug 10/2006 - k.vonsalzen   new.
 ! !
 ! !-----------------------------------------------------------------------
 ! !
-!       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+!       implicit real (a-h,o-z), integer (i-n)
 ! !
-! !     * BASIC PHYSICAL CONSTANTS.
+! !     * basic physical constants.
 ! !
-!       REAL, PARAMETER :: RHOH2O = 1.E+03         ! DENSITY OF WATER (KG/M3)
-!       REAL, PARAMETER :: WH2O   = 18.015E-03     ! MOLECULAR WEIGHT OF H2O (KG/MOL)
-!       REAL, PARAMETER :: WA     = 28.97E-03      ! MOLECULAR WEIGHT OF AIR (KG/MOL)
-!       REAL, PARAMETER :: RGASM  = 8.31441        ! MOLAR GAS CONSTANT (J/MOL/K)
-!       REAL, PARAMETER :: RGAS   = 287.04         ! GAS CONSTANT OF DRY AIR (J/KG/K)
-!       REAL, PARAMETER :: RGOCP  = 2./7.
-!       REAL, PARAMETER :: CPRES  = RGAS/RGOCP     ! HEAT CAPACITY AT CONSTANT PRESSURE
-!                                                  ! FOR DRY AIR (J/KG/K)
-!       REAL, PARAMETER :: EPS1   = 0.622          ! RATIO OF GAS CONSTANT FOR DRY
-!                                                  ! AIR OVER GAS CONSTANT FOR VAPOUR
-!       REAL, PARAMETER :: GRAV   = 9.80616        ! GRAVITATIONAL CONTSTANT (M/S2)
-!       REAL, PARAMETER :: RL     = 2.501E+06      ! LATENT HEAT OF VAPOURIZATION (J/KG)
+!       real, parameter :: rhoh2o = 1.e+03         ! density of water (kg/m3)
+!       real, parameter :: wh2o   = 18.015e-03     ! molecular weight of h2o (kg/mol)
+!       real, parameter :: wa     = 28.97e-03      ! molecular weight of air (kg/mol)
+!       real, parameter :: rgasm  = 8.31441        ! molar gas constant (j/mol/k)
+!       real, parameter :: rgas   = 287.04         ! gas constant of dry air (j/kg/k)
+!       real, parameter :: rgocp  = 2./7.
+!       real, parameter :: cpres  = rgas/rgocp     ! heat capacity at constant pressure
+!                                                  ! for dry air (j/kg/k)
+!       real, parameter :: eps1   = 0.622          ! ratio of gas constant for dry
+!                                                  ! air over gas constant for vapour
+!       real, parameter :: grav   = 9.80616        ! gravitational contstant (m/s2)
+!       real, parameter :: rl     = 2.501e+06      ! latent heat of vapourization (j/kg)
 ! !
-! !     * FITTING PARAMETERS FOR CALCULATION OF WATER VAPOUR SATURATION
-! !     * MIXING RATIO.
+! !     * fitting parameters for calculation of water vapour saturation
+! !     * mixing ratio.
 ! !
-!       REAL, PARAMETER :: RW1    = 53.67957
-!       REAL, PARAMETER :: RW2    = -6743.769
-!       REAL, PARAMETER :: RW3    = -4.8451
-!       REAL, PARAMETER :: RI1    = 23.33086
-!       REAL, PARAMETER :: RI2    = -6111.72784
-!       REAL, PARAMETER :: RI3    = 0.15215
+!       real, parameter :: rw1    = 53.67957
+!       real, parameter :: rw2    = -6743.769
+!       real, parameter :: rw3    = -4.8451
+!       real, parameter :: ri1    = 23.33086
+!       real, parameter :: ri2    = -6111.72784
+!       real, parameter :: ri3    = 0.15215
 ! !
-!       REAL, PARAMETER :: PPA    = 21.656
-!       REAL, PARAMETER :: PPB    = 5418.
+!       real, parameter :: ppa    = 21.656
+!       real, parameter :: ppb    = 5418.
 ! !
-!       END MODULE SDPHYS
+!       end module sdphys
 
 
-      MODULE IODAT
+      module iodat
 !
-      USE FPDEF
+      use fpdef
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      INTEGER, PARAMETER :: IMAXL=100  ! MAXIMUM LENGTH OF VARIABLE LONG NAMES
-      INTEGER, PARAMETER :: ITOT=1000  ! MAXIMUM NUMBER OF FIELDS PER FILE
-      INTEGER, PARAMETER :: ISMX=20    ! MAXIMUM NUMBER OF DIMENSIONS FOR IO FIELDS
+integer, parameter :: imaxl=100 ! maximum length of variable long names
+integer, parameter :: itot=1000 ! maximum number of fields per file
+integer, parameter :: ismx=20 ! maximum number of dimensions for io fields
 !
-      INTEGER, PARAMETER :: INAX=-9
-      REAL(R4), PARAMETER :: YNAX=-9999., YSMALLX=1.E-20
-      INTEGER, DIMENSION(ISMX) :: IDIMA
-      CHARACTER(LEN=IMAXL) :: CNA, CTMP
-      TYPE MODPRPV
-        REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: FLD4D
-        REAL, ALLOCATABLE, DIMENSION(:,:,:) :: FLD3D
-        REAL, ALLOCATABLE, DIMENSION(:,:) :: FLD2D
-        REAL, ALLOCATABLE, DIMENSION(:) :: FLD1D
-        REAL :: FLD0D
-      END TYPE MODPRPV
-      TYPE(MODPRPV), DIMENSION(ITOT) :: IVARV,OVARV,RVARV
-      TYPE MODPRP
-        CHARACTER(LEN=IMAXL) :: NAME,LNAME,UNITS
-        CHARACTER(LEN=IMAXL), DIMENSION(ISMX) :: DIM
-      END TYPE MODPRP
-      TYPE(MODPRP), DIMENSION(ITOT) :: IVAR,OVAR,RVAR
-      NAMELIST /IVARNML/ IVAR
-      NAMELIST /OVARNML/ OVAR
-      NAMELIST /RVARNML/ RVAR
+integer, parameter :: inax=-9 !<
+real(r4), parameter :: ynax=-9999. !<
+real(r4), parameter :: ysmallx=1.e-20 !<
+integer, dimension(ismx) :: idima !<
+character(len=imaxl) :: cna !<
+character(len=imaxl) :: ctmp !<
+      type modprpv
+real, allocatable, dimension(:,:,:,:) :: fld4d !<
+real, allocatable, dimension(:,:,:) :: fld3d !<
+real, allocatable, dimension(:,:) :: fld2d !<
+real, allocatable, dimension(:) :: fld1d !<
+real :: fld0d !<
+      end type modprpv
+      type(modprpv), dimension(itot) :: ivarv,ovarv,rvarv
+      type modprp
+character(len=imaxl) :: name !<
+character(len=imaxl) :: lname !<
+character(len=imaxl) :: units !<
+character(len=imaxl), dimension(ismx) :: dim !<
+      end type modprp
+      type(modprp), dimension(itot) :: ivar,ovar,rvar
+      namelist /ivarnml/ ivar
+      namelist /ovarnml/ ovar
+      namelist /rvarnml/ rvar
 !
-      INTEGER :: NDIM
-      TYPE DIMPRP
-        CHARACTER(LEN=IMAXL) :: NAME,LNAME,UNITS
-        INTEGER :: SIZE,FLGI,FLGO,FLGRS,FLGX
-        REAL, ALLOCATABLE, DIMENSION(:) :: VAL
-      END TYPE DIMPRP
-      TYPE(DIMPRP), ALLOCATABLE, DIMENSION(:) :: DIM,DIMT
+integer :: ndim !<
+      type dimprp
+character(len=imaxl) :: name !<
+character(len=imaxl) :: lname !<
+character(len=imaxl) :: units !<
+integer :: size !<
+integer :: flgi !<
+integer :: flgo !<
+integer :: flgrs !<
+integer :: flgx !<
+real, allocatable, dimension(:) :: val !<
+      end type dimprp
+      type(dimprp), allocatable, dimension(:) :: dim,dimt
 !
-      END MODULE IODAT
+      end module iodat
 
 
-      MODULE IODATIF
+      module iodatif
 !
-      INTERFACE
-        SUBROUTINE W1DDIM(CNAME,AVAR,IDIM1,J1,J2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(OUT), DIMENSION(IDIM1) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1
-        INTEGER, OPTIONAL :: J1,J2
-        END SUBROUTINE W1DDIM
+      interface
+        subroutine w1ddim(cname,avar,idim1,j1,j2)
+character(len=*), intent(in) :: cname !<
+real, intent(out), dimension(idim1) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+        end subroutine w1ddim
 !
-        SUBROUTINE W1DFLD(CNAME,AVAR,IDIM1,J1,J2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1
-        INTEGER, OPTIONAL :: J1,J2
-        END SUBROUTINE W1DFLD
+        subroutine w1dfld(cname,avar,idim1,j1,j2)
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+        end subroutine w1dfld
 !
-        SUBROUTINE W2DFLD(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2
-        INTEGER, OPTIONAL :: J1,J2,K1,K2
-        END SUBROUTINE W2DFLD
+        subroutine w2dfld(cname,avar,idim1,idim2,j1,j2,k1,k2)
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1,idim2) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+        end subroutine w2dfld
 !
-        SUBROUTINE W3DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
-                          J1,J2,K1,K2,L1,L2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
-        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
-        END SUBROUTINE W3DFLD
+        subroutine w3dfld(cname,avar,idim1,idim2,idim3, &
+                          j1,j2,k1,k2,l1,l2)
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1,idim2,idim3) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, intent(in) :: idim3 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer, optional :: l1 !<
+integer, optional :: l2 !<
+        end subroutine w3dfld
 !
-        SUBROUTINE W4DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
-                          J1,J2,K1,K2,L1,L2,M1,M2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
-        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
-        END SUBROUTINE W4DFLD
+        subroutine w4dfld(cname,avar,idim1,idim2,idim3,idim4, &
+                          j1,j2,k1,k2,l1,l2,m1,m2)
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1,idim2,idim3,idim4) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, intent(in) :: idim3 !<
+integer, intent(in) :: idim4 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer, optional :: l1 !<
+integer, optional :: l2 !<
+integer, optional :: m1 !<
+integer, optional :: m2 !<
+        end subroutine w4dfld
 !
-        SUBROUTINE W1DFLDRS(CNAME,AVAR,IDIM1,J1,J2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1
-        INTEGER, OPTIONAL :: J1,J2
-        END SUBROUTINE W1DFLDRS
+        subroutine w1dfldrs(cname,avar,idim1,j1,j2)
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+        end subroutine w1dfldrs
 !
-        SUBROUTINE W2DFLDRS(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2
-        INTEGER, OPTIONAL :: J1,J2,K1,K2
-        END SUBROUTINE W2DFLDRS
+        subroutine w2dfldrs(cname,avar,idim1,idim2,j1,j2,k1,k2)
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1,idim2) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+        end subroutine w2dfldrs
 !
-        SUBROUTINE W3DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
-                            J1,J2,K1,K2,L1,L2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
-        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
-        END SUBROUTINE W3DFLDRS
+        subroutine w3dfldrs(cname,avar,idim1,idim2,idim3, &
+                            j1,j2,k1,k2,l1,l2)
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1,idim2,idim3) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, intent(in) :: idim3 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer, optional :: l1 !<
+integer, optional :: l2 !<
+        end subroutine w3dfldrs
 !
-        SUBROUTINE W4DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
-                            J1,J2,K1,K2,L1,L2,M1,M2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
-        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
-        END SUBROUTINE W4DFLDRS
+        subroutine w4dfldrs(cname,avar,idim1,idim2,idim3,idim4, &
+                            j1,j2,k1,k2,l1,l2,m1,m2)
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1,idim2,idim3,idim4) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, intent(in) :: idim3 !<
+integer, intent(in) :: idim4 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer, optional :: l1 !<
+integer, optional :: l2 !<
+integer, optional :: m1 !<
+integer, optional :: m2 !<
+        end subroutine w4dfldrs
 !
-        SUBROUTINE R1DFLD(CNAME,AVAR,IDIM1,J1,J2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1
-        INTEGER, OPTIONAL :: J1,J2
-        END SUBROUTINE R1DFLD
+        subroutine r1dfld(cname,avar,idim1,j1,j2)
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+        end subroutine r1dfld
 !
-        SUBROUTINE R2DFLD(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2
-        INTEGER, OPTIONAL :: J1,J2,K1,K2
-        END SUBROUTINE R2DFLD
+        subroutine r2dfld(cname,avar,idim1,idim2,j1,j2,k1,k2)
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1,idim2) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+        end subroutine r2dfld
 !
-        SUBROUTINE R3DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
-                          J1,J2,K1,K2,L1,L2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
-        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
-        END SUBROUTINE R3DFLD
+        subroutine r3dfld(cname,avar,idim1,idim2,idim3, &
+                          j1,j2,k1,k2,l1,l2)
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1,idim2,idim3) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, intent(in) :: idim3 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer, optional :: l1 !<
+integer, optional :: l2 !<
+        end subroutine r3dfld
 !
-        SUBROUTINE R4DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
-                          J1,J2,K1,K2,L1,L2,M1,M2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
-        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
-        END SUBROUTINE R4DFLD
+        subroutine r4dfld(cname,avar,idim1,idim2,idim3,idim4, &
+                          j1,j2,k1,k2,l1,l2,m1,m2)
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1,idim2,idim3,idim4) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, intent(in) :: idim3 !<
+integer, intent(in) :: idim4 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer, optional :: l1 !<
+integer, optional :: l2 !<
+integer, optional :: m1 !<
+integer, optional :: m2 !<
+        end subroutine r4dfld
 !
-        SUBROUTINE R1DFLDRS(CNAME,AVAR,IDIM1,J1,J2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1
-        INTEGER, OPTIONAL :: J1,J2
-        END SUBROUTINE R1DFLDRS
+        subroutine r1dfldrs(cname,avar,idim1,j1,j2)
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+        end subroutine r1dfldrs
 !
-        SUBROUTINE R2DFLDRS(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2
-        INTEGER, OPTIONAL :: J1,J2,K1,K2
-        END SUBROUTINE R2DFLDRS
+        subroutine r2dfldrs(cname,avar,idim1,idim2,j1,j2,k1,k2)
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1,idim2) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+        end subroutine r2dfldrs
 !
-        SUBROUTINE R3DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
-                            J1,J2,K1,K2,L1,L2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
-        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
-        END SUBROUTINE R3DFLDRS
+        subroutine r3dfldrs(cname,avar,idim1,idim2,idim3, &
+                            j1,j2,k1,k2,l1,l2)
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1,idim2,idim3) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, intent(in) :: idim3 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer, optional :: l1 !<
+integer, optional :: l2 !<
+        end subroutine r3dfldrs
 !
-        SUBROUTINE R4DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
-                            J1,J2,K1,K2,L1,L2,M1,M2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
-        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
-        END SUBROUTINE R4DFLDRS
-      END INTERFACE
+        subroutine r4dfldrs(cname,avar,idim1,idim2,idim3,idim4, &
+                            j1,j2,k1,k2,l1,l2,m1,m2)
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1,idim2,idim3,idim4) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, intent(in) :: idim3 !<
+integer, intent(in) :: idim4 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer, optional :: l1 !<
+integer, optional :: l2 !<
+integer, optional :: m1 !<
+integer, optional :: m2 !<
+        end subroutine r4dfldrs
+      end interface
 !
-      END MODULE IODATIF
+      end module iodatif
 
 
-      SUBROUTINE RDNCDIMA(FILE1,FILE2,ILEV,ILEV1,ITIME,IRDDR,NTRAC, KEXTT,KINTT,ISAINTT,NRMFLD,ISDUST,KTIME1)
+      subroutine rdncdima(file1,file2,ilev,ilev1,itime,irddr,ntrac, kextt,kintt,isaintt,nrmfld,isdust,ktime1)
 !
-      USE IODAT
-      USE NETCDF
+      use iodat
+      use netcdf
 !
-      IMPLICIT NONE
+      implicit none
 !
-      CHARACTER(LEN=*), INTENT(IN) :: FILE1,FILE2
-      INTEGER, INTENT(OUT) :: ILEV,ILEV1,ITIME,IRDDR,NTRAC,KEXTT, &
-                              KINTT,ISAINTT,NRMFLD,ISDUST
-      LOGICAL, INTENT(IN) :: KTIME1
-      INTEGER, PARAMETER :: NFIL=2
-      INTEGER, DIMENSION(NFIL) :: ncid
-      INTEGER :: status,ND,NF,I
-      INTEGER, DIMENSION(:), ALLOCATABLE :: lvl_dimid
+character(len=*), intent(in) :: file1 !<
+character(len=*), intent(in) :: file2 !<
+integer, intent(out) :: ilev !<
+integer, intent(out) :: ilev1 !<
+integer, intent(out) :: itime !<
+integer, intent(out) :: irddr !<
+integer, intent(out) :: ntrac !<
+integer, intent(out) :: kextt !<
+integer, intent(out) :: kintt !<
+integer, intent(out) :: isaintt !<
+integer, intent(out) :: nrmfld !<
+integer, intent(out) :: isdust !<
+logical, intent(in) :: ktime1 !<
+integer, parameter :: nfil=2 !<
+integer, dimension(nfil) :: ncid !<
+integer :: status !<
+integer :: nd !<
+integer :: nf !<
+integer :: i !<
+integer, dimension(:), allocatable :: lvl_dimid !<
 
       print *, 'RDNCDIMA. Open files:', trim(file1), '   ', trim(file2)
 !
-!     * INITIALIZATION OF FIELD DIMENSIONS.
+!     * initialization of field dimensions.
 !
-      ILEV=INAX
-      ILEV1=INAX
-      ITIME=INAX
-      IRDDR=INAX
-      NTRAC=INAX
-      KEXTT=INAX
-      KINTT=INAX
-      ISAINTT=INAX
-      NRMFLD=INAX
-      ISDUST=INAX
+      ilev=inax
+      ilev1=inax
+      itime=inax
+      irddr=inax
+      ntrac=inax
+      kextt=inax
+      kintt=inax
+      isaintt=inax
+      nrmfld=inax
+      isdust=inax
 !
-!     * OPEN NETCDF FILES WITH INPUT AND RESTART DATA.
+!     * open netcdf files with input and restart data.
 !
-      status=nf90_open(TRIM(FILE1)//'.nc', nf90_nowrite, ncid(1))
-      IF (status /= nf90_NoErr) CALL XIT('RDNCDIM',-1)
-      status=nf90_open(TRIM(FILE2)//'.nc', nf90_nowrite, ncid(2))
-      IF (status /= nf90_NoErr) CALL XIT('RDNCDIM',-2)
+      status=nf90_open(trim(file1)//'.nc', nf90_nowrite, ncid(1))
+      if (status /= nf90_noerr) call xit('RDNCDIM',-1)
+      status=nf90_open(trim(file2)//'.nc', nf90_nowrite, ncid(2))
+      if (status /= nf90_noerr) call xit('RDNCDIM',-2)
 !
-!     * DEFINE 10 NETCDF DIMENSION NAMES. AN ADDITIONAL TIME DIMENSION
-!     * MAY BE GENERATED TO SUPPORT OUTPUT FIELDS, IF NECESSARY.
+!     * define 10 netcdf dimension names. an additional time dimension
+!     * may be generated to support output fields, if necessary.
 !
-      NDIM=10
-      IF ( KTIME1 ) NDIM=NDIM+1
+      ndim=10
+      if (ktime1) ndim=ndim+1
 !
-!     * INITIALIZATION.
+!     * initialization.
 !
-      ALLOCATE(DIM(NDIM))
-      DO ND=1,NDIM
-      DO I=1,IMAXL
-        DIM(ND)%NAME(I:I)=' '
-      ENDDO
-      ENDDO
+      allocate(dim(ndim))
+      do nd=1,ndim
+      do i=1,imaxl
+        dim(nd)%name(i:i)=' '
+      end do
+      end do
 !
-!     * DIMENSION NAMES.
+!     * dimension names.
 !
-      DIM(1 )%NAME(1:10)='level     '
-      DIM(2 )%NAME(1:10)='level1    '
-      DIM(3 )%NAME(1:10)='time      '
-      DIM(4 )%NAME(1:10)='raddry    '
-      DIM(5 )%NAME(1:10)='ntrac     '
-      DIM(6 )%NAME(1:10)='kextt     '
-      DIM(7 )%NAME(1:10)='kintt     '
-      DIM(8 )%NAME(1:10)='isaintt   '
-      DIM(9 )%NAME(1:10)='nrmfld    '
-      DIM(10)%NAME(1:10)='isdust    '
+      dim(1)%name(1:10)='level     '
+      dim(2)%name(1:10)='level1    '
+      dim(3)%name(1:10)='time      '
+      dim(4)%name(1:10)='raddry    '
+      dim(5)%name(1:10)='ntrac     '
+      dim(6)%name(1:10)='kextt     '
+      dim(7)%name(1:10)='kintt     '
+      dim(8)%name(1:10)='isaintt   '
+      dim(9)%name(1:10)='nrmfld    '
+      dim(10)%name(1:10)='isdust    '
 !
-!     * EXTRA TIME DIMENSION FOR OUTPUT.
+!     * extra time dimension for output.
 !
-      IF ( KTIME1 ) DIM(NDIM)%NAME(1:10)='time1     '
+      if (ktime1) dim(ndim)%name(1:10)='time1     '
 !
-!     * INITIALIZATIONS.
+!     * initializations.
 !
-      ALLOCATE(lvl_dimid(NDIM))
-      DIM(:)%FLGI=0
-      DIM(:)%FLGO=0
-      DIM(:)%FLGRS=0
-      DIM(:)%FLGX=0
+      allocate(lvl_dimid(ndim))
+      dim(:)%flgi=0
+      dim(:)%flgo=0
+      dim(:)%flgrs=0
+      dim(:)%flgx=0
 !
-!     * READ THE DIMENSIONS AND COORDINATES FROM THE FILES.
+!     * read the dimensions and coordinates from the files.
 !
-      DO NF=1,NFIL
-      DO ND=1,NDIM
-        IF ( DIM(ND)%FLGX==0 ) THEN
-          status=nf90_inq_dimid(ncid(NF), TRIM(DIM(ND)%NAME), lvl_dimid(ND))
-          IF (status == nf90_NoErr) THEN
-            DIM(ND)%FLGX=1
-            status=nf90_inquire_dimension(ncid(NF), lvl_dimid(ND), len=DIM(ND)%SIZE)
-            status=nf90_get_att  (ncid(NF), lvl_dimid(ND), "units", DIM(ND)%UNITS )
-            status=nf90_get_att  (ncid(NF), lvl_dimid(ND), "long_name", DIM(ND)%LNAME )
-            status=nf90_inq_varid(ncid(NF), TRIM(DIM(ND)%NAME), lvl_dimid(ND))
-            ALLOCATE(DIM(ND)%VAL(DIM(ND)%SIZE))
-            status=nf90_get_var  (ncid(NF), lvl_dimid(ND), DIM(ND)%VAL)
+      do nf=1,nfil
+      do nd=1,ndim
+        if (dim(nd)%flgx==0) then
+          status=nf90_inq_dimid(ncid(nf), trim(dim(nd)%name), lvl_dimid(nd))
+          if (status == nf90_noerr) then
+            dim(nd)%flgx=1
+            status=nf90_inquire_dimension(ncid(nf), lvl_dimid(nd), len=dim(nd)%size)
+            status=nf90_get_att  (ncid(nf), lvl_dimid(nd), "units", dim(nd)%units)
+            status=nf90_get_att  (ncid(nf), lvl_dimid(nd), "long_name", dim(nd)%lname)
+            status=nf90_inq_varid(ncid(nf), trim(dim(nd)%name), lvl_dimid(nd))
+            allocate(dim(nd)%val(dim(nd)%size))
+            status=nf90_get_var  (ncid(nf), lvl_dimid(nd), dim(nd)%val)
 !
-!           * ASSOCIATE DIMENSIONS IN MODEL WITH NETCDF DIMENSIONS.
+!           * associate dimensions in model with netcdf dimensions.
 !
-            SELECT CASE (ND)
-              CASE (1)
-                ILEV =DIM(ND)%SIZE
-              CASE (2)
-                ILEV1=DIM(ND)%SIZE
-              CASE (3)
-                ITIME=DIM(ND)%SIZE
-              CASE (4)
-                IRDDR=DIM(ND)%SIZE
-              CASE (5)
-                NTRAC=DIM(ND)%SIZE
-              CASE (6)
-                KEXTT=DIM(ND)%SIZE
-              CASE (7)
-                KINTT=DIM(ND)%SIZE
-              CASE (8)
-                ISAINTT=DIM(ND)%SIZE
-              CASE (9)
-                NRMFLD=DIM(ND)%SIZE
-              CASE (10)
-                ISDUST=DIM(ND)%SIZE
-            END SELECT
-            print '(a,i3,a,a8,a,i3)', 'RDNCDIMA. nd:', nd, '  dimname:',DIM(nd)%NAME,'  dimsize:', DIM(ND)%SIZE
-          ENDIF
-        ENDIF
-      ENDDO
-      ENDDO
-      DO ND=1,NDIM
-        IF ( DIM(ND)%FLGX==0 ) THEN
-          PRINT *,'COULD NOT FIND DIMENSION ', TRIM(DIM(ND)%NAME), ' IN INPUT FILES'
-        ENDIF
-      ENDDO
+            select case (nd)
+              case (1)
+                ilev =dim(nd)%size
+              case (2)
+                ilev1=dim(nd)%size
+              case (3)
+                itime=dim(nd)%size
+              case (4)
+                irddr=dim(nd)%size
+              case (5)
+                ntrac=dim(nd)%size
+              case (6)
+                kextt=dim(nd)%size
+              case (7)
+                kintt=dim(nd)%size
+              case (8)
+                isaintt=dim(nd)%size
+              case (9)
+                nrmfld=dim(nd)%size
+              case (10)
+                isdust=dim(nd)%size
+            end select
+            print '(a,i3,a,a8,a,i3)', 'RDNCDIMA. nd:', nd, '  dimname:',dim(nd)%name,'  dimsize:', dim(nd)%size
+          end if
+        end if
+      end do
+      end do
+      do nd=1,ndim
+        if (dim(nd)%flgx==0) then
+          print *,'COULD NOT FIND DIMENSION ', trim(dim(nd)%name), ' IN INPUT FILES'
+        end if
+      end do
 !
-      END SUBROUTINE RDNCDIMA
+      end subroutine rdncdima
 
 
-      SUBROUTINE SETNCDIM(NSTPO,IDIM)
+      subroutine setncdim(nstpo,idim)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-!     * DEFINE NETCDF DIMENSIONS AND ASSOCIATE WITH DIMENSIONS
-!     * IN THE MODEL.
+!     * define netcdf dimensions and associate with dimensions
+!     * in the model.
 !
-      PRINT*,'SETTING DIMENSION ',TRIM(DIM(IDIM)%NAME)
-      DIM(IDIM)%LNAME(1:12)='Output time '
-      DIM(IDIM)%UNITS(1:12)='s           '
-      DIM(IDIM)%SIZE=NSTPO
-      ALLOCATE(DIM(IDIM)%VAL(DIM(IDIM)%SIZE))
+      print*,'SETTING DIMENSION ',trim(dim(idim)%name)
+      dim(idim)%lname(1:12)='Output time '
+      dim(idim)%units(1:12)='s           '
+      dim(idim)%size=nstpo
+      allocate(dim(idim)%val(dim(idim)%size))
 !
-      END SUBROUTINE SETNCDIM
+      end subroutine setncdim
 
 
-      SUBROUTINE INITIO(KTIME1)
+      subroutine initio(ktime1)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      LOGICAL, INTENT(IN) :: KTIME1
+logical, intent(in) :: ktime1 !<
 !
-!     * INITIALIZATIONS.
+!     * initializations.
 !
-      DO IT=1,IMAXL
-        CNA(IT:IT) = '*'
-      ENDDO
-      DO IT=1,ITOT
-        IVAR(IT)%NAME=CNA
-        IVAR(IT)%LNAME=CNA
-        IVAR(IT)%UNITS=CNA
-        IVAR(IT)%DIM=CNA
-        IVARV(IT)%FLD0D=-YNAX
-      ENDDO
-      DO IT=1,ITOT
-        OVAR(IT)%NAME=CNA
-        OVAR(IT)%LNAME=CNA
-        OVAR(IT)%UNITS=CNA
-        OVAR(IT)%DIM=CNA
-        OVARV(IT)%FLD0D=-YNAX
-      ENDDO
-      DO IT=1,ITOT
-        RVAR(IT)%NAME=CNA
-        RVAR(IT)%LNAME=CNA
-        RVAR(IT)%UNITS=CNA
-        RVAR(IT)%DIM=CNA
-        RVARV(IT)%FLD0D=-YNAX
-      ENDDO
+      do it=1,imaxl
+        cna(it:it) = '*'
+      end do
+      do it=1,itot
+        ivar(it)%name=cna
+        ivar(it)%lname=cna
+        ivar(it)%units=cna
+        ivar(it)%dim=cna
+        ivarv(it)%fld0d=-ynax
+      end do
+      do it=1,itot
+        ovar(it)%name=cna
+        ovar(it)%lname=cna
+        ovar(it)%units=cna
+        ovar(it)%dim=cna
+        ovarv(it)%fld0d=-ynax
+      end do
+      do it=1,itot
+        rvar(it)%name=cna
+        rvar(it)%lname=cna
+        rvar(it)%units=cna
+        rvar(it)%dim=cna
+        rvarv(it)%fld0d=-ynax
+      end do
 !
-!     * OPEN AND READ NAMELISTS.
+!     * open and read namelists.
 !
-      OPEN(10,FILE='INPUT')
-      OPEN(20,FILE='OUTPUT')
-      OPEN(30,FILE='RESTART')
-      READ(10,NML=IVARNML)
-      READ(20,NML=OVARNML)
-      READ(30,NML=RVARNML)
+      open(10,file='INPUT')
+      open(20,file='OUTPUT')
+      open(30,file='RESTART')
+      read(10,nml=ivarnml)
+      read(20,nml=ovarnml)
+      read(30,nml=rvarnml)
 !
-!     * SAVE DIMENSIONS AND ALLOCATE MEMORY FOR I/O ARRAYS.
+!     * save dimensions and allocate memory for i/o arrays.
 !
-      DO IT=1,ITOT
-        IF ( IVAR(IT)%NAME /= CNA ) THEN
-          IF ( .NOT.(IVAR(IT)%LNAME /= CNA &
-               .AND. IVAR(IT)%UNITS /= CNA) ) THEN
-            PRINT*,'MISSING LNAME OR UNITS FOR INPUT VARIABLE ', &
-                    TRIM(IVAR(IT)%NAME)
-            CALL XIT('INITIO',-1)
-          ENDIF
-          DO ITX=1,IT-1
-            IF ( TRIM(IVAR(IT)%NAME) == TRIM(IVAR(ITX)%NAME) ) THEN
-              PRINT*,'MULTIPLE OCCURRENCES OF INPUT VARIABLE ', &
-                      TRIM(IVAR(IT)%NAME)
-              CALL XIT('INITIO',-2)
-            ENDIF
-          ENDDO
-          IDIM=0
-          DO IS=1,ISMX
-            CTMP=IVAR(IT)%DIM(IS)
-            IF ( CTMP /= CNA ) THEN
-              IDIM=IDIM+1
-              ICHK=0
-              DO ND=1,NDIM
-                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
-                  DIM(ND)%FLGI=1
-                  IDIMA(IDIM)=DIM(ND)%SIZE
-                  IF ( DIM(ND)%SIZE == INAX ) THEN
-                    PRINT*,'DIMENSION ',TRIM(DIM(ND)%NAME),' UNDEFINED'
-                    CALL XIT ('INITIO',-3)
-                  ENDIF
-                  ICHK=1
-                ENDIF
-              ENDDO
-              IF ( ICHK == 0 ) THEN
-                PRINT*,'INCORRECT DIMENSION FOR INPUT VARIABLE ', &
-                       TRIM(IVAR(IT)%NAME)
-                CALL XIT('INITIO',-4)
-              ENDIF
-            ENDIF
-          ENDDO
-          IF ( IDIM == 0 ) THEN
-            IVARV(IT)%FLD0D=YNAX
-          ELSE IF ( IDIM == 1 ) THEN
-            ALLOCATE(IVARV(IT)%FLD1D(IDIMA(1)))
-            IVARV(IT)%FLD1D(:)=YNAX
-          ELSE IF ( IDIM == 2 ) THEN
-            ALLOCATE(IVARV(IT)%FLD2D(IDIMA(1),IDIMA(2)))
-            IVARV(IT)%FLD2D(:,:)=YNAX
-          ELSE IF ( IDIM == 3 ) THEN
-            ALLOCATE(IVARV(IT)%FLD3D(IDIMA(1),IDIMA(2),IDIMA(3)))
-            IVARV(IT)%FLD3D(:,:,:)=YNAX
-          ELSE IF ( IDIM == 4 ) THEN
-            ALLOCATE(IVARV(IT)%FLD4D(IDIMA(1),IDIMA(2),IDIMA(3), &
-                                                            IDIMA(4)))
-            IVARV(IT)%FLD4D(:,:,:,:)=YNAX
-          ELSE
-            CALL XIT('INITIO',-5)
-          ENDIF
-        ENDIF
-      ENDDO
-      DO IT=1,ITOT
-        IF ( OVAR(IT)%NAME /= CNA ) THEN
-          IF ( .NOT.(OVAR(IT)%LNAME /= CNA &
-               .AND. OVAR(IT)%UNITS /= CNA) ) THEN
-            PRINT*,'MISSING LNAME OR UNITS FOR OUTPUT VARIABLE ', &
-                    TRIM(OVAR(IT)%NAME)
-            CALL XIT('INITIO',-6)
-          ENDIF
-          DO ITX=1,IT-1
-            IF ( TRIM(OVAR(IT)%NAME) == TRIM(OVAR(ITX)%NAME) ) THEN
-              PRINT*,'MULTIPLE OCCURRENCES OF OUTPUT VARIABLE ', &
-                      TRIM(OVAR(IT)%NAME)
-              CALL XIT('INITIO',-7)
-            ENDIF
-          ENDDO
-          IDIM=0
-          DO IS=1,ISMX
-            CTMP=OVAR(IT)%DIM(IS)
-            IF ( KTIME1 .AND. TRIM(CTMP) == 'time' ) THEN
-              OVAR(IT)%DIM(IS)='time1'
-              CTMP=OVAR(IT)%DIM(IS)
-            ENDIF
-            IF ( CTMP /= CNA ) THEN
-              IDIM=IDIM+1
-              ICHK=0
-              DO ND=1,NDIM
-                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
-                  DIM(ND)%FLGO=1
-                  IDIMA(IDIM)=DIM(ND)%SIZE
-                  IF ( DIM(ND)%SIZE == INAX ) THEN
-                    PRINT*,'DIMENSION ',TRIM(DIM(ND)%NAME),' UNDEFINED'
-                    CALL XIT ('INITIO',-8)
-                  ENDIF
-                  ICHK=1
-                ENDIF
-              ENDDO
-              IF ( ICHK == 0 ) THEN
-                PRINT*,'INCORRECT DIMENSION FOR OUTPUT VARIABLE ', &
-                       TRIM(OVAR(IT)%NAME)
-                CALL XIT('INITIO',-9)
-              ENDIF
-            ENDIF
-          ENDDO
-          IF ( IDIM == 0 ) THEN
-            OVARV(IT)%FLD0D=YNAX
-          ELSE IF ( IDIM == 1 ) THEN
-            ALLOCATE(OVARV(IT)%FLD1D(IDIMA(1)))
-            OVARV(IT)%FLD1D(:)=YNAX
-          ELSE IF ( IDIM == 2 ) THEN
-            ALLOCATE(OVARV(IT)%FLD2D(IDIMA(1),IDIMA(2)))
-            OVARV(IT)%FLD2D(:,:)=YNAX
-          ELSE IF ( IDIM == 3 ) THEN
-            ALLOCATE(OVARV(IT)%FLD3D(IDIMA(1),IDIMA(2),IDIMA(3)))
-            OVARV(IT)%FLD3D(:,:,:)=YNAX
-          ELSE IF ( IDIM == 4 ) THEN
-            ALLOCATE(OVARV(IT)%FLD4D(IDIMA(1),IDIMA(2),IDIMA(3), &
-                                                            IDIMA(4)))
-            OVARV(IT)%FLD4D(:,:,:,:)=YNAX
-          ELSE
-            CALL XIT('INITIO',-10)
-          ENDIF
-        ENDIF
-      ENDDO
-      DO IT=1,ITOT
-        IF ( RVAR(IT)%NAME /= CNA ) THEN
-          IF ( .NOT.(RVAR(IT)%LNAME /= CNA &
-               .AND. RVAR(IT)%UNITS /= CNA) ) THEN
-            PRINT*,'MISSING LNAME OR UNITS FOR RESTART VARIABLE ', &
-                    TRIM(RVAR(IT)%NAME)
-            CALL XIT('INITIO',-11)
-          ENDIF
-          DO ITX=1,IT-1
-            IF ( TRIM(RVAR(IT)%NAME) == TRIM(RVAR(ITX)%NAME) ) THEN
-              PRINT*,'MULTIPLE OCCURRENCES OF RESTART VARIABLE ', &
-                      TRIM(RVAR(IT)%NAME)
-              CALL XIT('INITIO',-12)
-            ENDIF
-          ENDDO
-          IDIM=0
-          DO IS=1,ISMX
-            CTMP=RVAR(IT)%DIM(IS)
-            IF ( CTMP /= CNA ) THEN
-              IDIM=IDIM+1
-              ICHK=0
-              DO ND=1,NDIM
-                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
-                  DIM(ND)%FLGRS=1
-                  IDIMA(IDIM)=DIM(ND)%SIZE
-                  IF ( DIM(ND)%SIZE == INAX ) THEN
-                    PRINT*,'DIMENSION ',TRIM(DIM(ND)%NAME),' UNDEFINED'
-                    CALL XIT ('INITIO',-13)
-                  ENDIF
-                  ICHK=1
-                ENDIF
-              ENDDO
-              IF ( ICHK == 0 ) THEN
-                PRINT*,'INCORRECT DIMENSION FOR RESTART VARIABLE ', &
-                       TRIM(RVAR(IT)%NAME)
-                CALL XIT('INITIO',-14)
-              ENDIF
-            ENDIF
-          ENDDO
-          IF ( IDIM == 0 ) THEN
-            RVARV(IT)%FLD0D=YNAX
-          ELSE IF ( IDIM == 1 ) THEN
-            ALLOCATE(RVARV(IT)%FLD1D(IDIMA(1)))
-            RVARV(IT)%FLD1D(:)=YNAX
-          ELSE IF ( IDIM == 2 ) THEN
-            ALLOCATE(RVARV(IT)%FLD2D(IDIMA(1),IDIMA(2)))
-            RVARV(IT)%FLD2D(:,:)=YNAX
-          ELSE IF ( IDIM == 3 ) THEN
-            ALLOCATE(RVARV(IT)%FLD3D(IDIMA(1),IDIMA(2),IDIMA(3)))
-            RVARV(IT)%FLD3D(:,:,:)=YNAX
-          ELSE IF ( IDIM == 4 ) THEN
-            ALLOCATE(RVARV(IT)%FLD4D(IDIMA(1),IDIMA(2),IDIMA(3), &
-                                                             IDIMA(4)))
-            RVARV(IT)%FLD4D(:,:,:,:)=YNAX
-          ELSE
-            CALL XIT('INITIO',-15)
-          ENDIF
-        ENDIF
-      ENDDO
+      do it=1,itot
+        if (ivar(it)%name /= cna) then
+          if ( .not.(ivar(it)%lname /= cna &
+               .and. ivar(it)%units /= cna) ) then
+            print*,'MISSING LNAME OR UNITS FOR INPUT VARIABLE ', &
+                    trim(ivar(it)%name)
+            call xit('INITIO',-1)
+          end if
+          do itx=1,it-1
+            if (trim(ivar(it)%name) == trim(ivar(itx)%name) ) then
+              print*,'MULTIPLE OCCURRENCES OF INPUT VARIABLE ', &
+                      trim(ivar(it)%name)
+              call xit('INITIO',-2)
+            end if
+          end do
+          idim=0
+          do is=1,ismx
+            ctmp=ivar(it)%dim(is)
+            if (ctmp /= cna) then
+              idim=idim+1
+              ichk=0
+              do nd=1,ndim
+                if (trim(ctmp) == trim(dim(nd)%name) ) then
+                  dim(nd)%flgi=1
+                  idima(idim)=dim(nd)%size
+                  if (dim(nd)%size == inax) then
+                    print*,'DIMENSION ',trim(dim(nd)%name),' UNDEFINED'
+                    call xit ('INITIO',-3)
+                  end if
+                  ichk=1
+                end if
+              end do
+              if (ichk == 0) then
+                print*,'INCORRECT DIMENSION FOR INPUT VARIABLE ', &
+                       trim(ivar(it)%name)
+                call xit('INITIO',-4)
+              end if
+            end if
+          end do
+          if (idim == 0) then
+            ivarv(it)%fld0d=ynax
+          else if (idim == 1) then
+            allocate(ivarv(it)%fld1d(idima(1)))
+            ivarv(it)%fld1d(:)=ynax
+          else if (idim == 2) then
+            allocate(ivarv(it)%fld2d(idima(1),idima(2)))
+            ivarv(it)%fld2d(:,:)=ynax
+          else if (idim == 3) then
+            allocate(ivarv(it)%fld3d(idima(1),idima(2),idima(3)))
+            ivarv(it)%fld3d(:,:,:)=ynax
+          else if (idim == 4) then
+            allocate(ivarv(it)%fld4d(idima(1),idima(2),idima(3), &
+                                                            idima(4)))
+            ivarv(it)%fld4d(:,:,:,:)=ynax
+          else
+            call xit('INITIO',-5)
+          end if
+        end if
+      end do
+      do it=1,itot
+        if (ovar(it)%name /= cna) then
+          if ( .not.(ovar(it)%lname /= cna &
+               .and. ovar(it)%units /= cna) ) then
+            print*,'MISSING LNAME OR UNITS FOR OUTPUT VARIABLE ', &
+                    trim(ovar(it)%name)
+            call xit('INITIO',-6)
+          end if
+          do itx=1,it-1
+            if (trim(ovar(it)%name) == trim(ovar(itx)%name) ) then
+              print*,'MULTIPLE OCCURRENCES OF OUTPUT VARIABLE ', &
+                      trim(ovar(it)%name)
+              call xit('INITIO',-7)
+            end if
+          end do
+          idim=0
+          do is=1,ismx
+            ctmp=ovar(it)%dim(is)
+            if (ktime1 .and. trim(ctmp) == 'time' ) then
+              ovar(it)%dim(is)='time1'
+              ctmp=ovar(it)%dim(is)
+            end if
+            if (ctmp /= cna) then
+              idim=idim+1
+              ichk=0
+              do nd=1,ndim
+                if (trim(ctmp) == trim(dim(nd)%name) ) then
+                  dim(nd)%flgo=1
+                  idima(idim)=dim(nd)%size
+                  if (dim(nd)%size == inax) then
+                    print*,'DIMENSION ',trim(dim(nd)%name),' UNDEFINED'
+                    call xit ('INITIO',-8)
+                  end if
+                  ichk=1
+                end if
+              end do
+              if (ichk == 0) then
+                print*,'INCORRECT DIMENSION FOR OUTPUT VARIABLE ', &
+                       trim(ovar(it)%name)
+                call xit('INITIO',-9)
+              end if
+            end if
+          end do
+          if (idim == 0) then
+            ovarv(it)%fld0d=ynax
+          else if (idim == 1) then
+            allocate(ovarv(it)%fld1d(idima(1)))
+            ovarv(it)%fld1d(:)=ynax
+          else if (idim == 2) then
+            allocate(ovarv(it)%fld2d(idima(1),idima(2)))
+            ovarv(it)%fld2d(:,:)=ynax
+          else if (idim == 3) then
+            allocate(ovarv(it)%fld3d(idima(1),idima(2),idima(3)))
+            ovarv(it)%fld3d(:,:,:)=ynax
+          else if (idim == 4) then
+            allocate(ovarv(it)%fld4d(idima(1),idima(2),idima(3), &
+                                                            idima(4)))
+            ovarv(it)%fld4d(:,:,:,:)=ynax
+          else
+            call xit('INITIO',-10)
+          end if
+        end if
+      end do
+      do it=1,itot
+        if (rvar(it)%name /= cna) then
+          if ( .not.(rvar(it)%lname /= cna &
+               .and. rvar(it)%units /= cna) ) then
+            print*,'MISSING LNAME OR UNITS FOR RESTART VARIABLE ', &
+                    trim(rvar(it)%name)
+            call xit('INITIO',-11)
+          end if
+          do itx=1,it-1
+            if (trim(rvar(it)%name) == trim(rvar(itx)%name) ) then
+              print*,'MULTIPLE OCCURRENCES OF RESTART VARIABLE ', &
+                      trim(rvar(it)%name)
+              call xit('INITIO',-12)
+            end if
+          end do
+          idim=0
+          do is=1,ismx
+            ctmp=rvar(it)%dim(is)
+            if (ctmp /= cna) then
+              idim=idim+1
+              ichk=0
+              do nd=1,ndim
+                if (trim(ctmp) == trim(dim(nd)%name) ) then
+                  dim(nd)%flgrs=1
+                  idima(idim)=dim(nd)%size
+                  if (dim(nd)%size == inax) then
+                    print*,'DIMENSION ',trim(dim(nd)%name),' UNDEFINED'
+                    call xit ('INITIO',-13)
+                  end if
+                  ichk=1
+                end if
+              end do
+              if (ichk == 0) then
+                print*,'INCORRECT DIMENSION FOR RESTART VARIABLE ', &
+                       trim(rvar(it)%name)
+                call xit('INITIO',-14)
+              end if
+            end if
+          end do
+          if (idim == 0) then
+            rvarv(it)%fld0d=ynax
+          else if (idim == 1) then
+            allocate(rvarv(it)%fld1d(idima(1)))
+            rvarv(it)%fld1d(:)=ynax
+          else if (idim == 2) then
+            allocate(rvarv(it)%fld2d(idima(1),idima(2)))
+            rvarv(it)%fld2d(:,:)=ynax
+          else if (idim == 3) then
+            allocate(rvarv(it)%fld3d(idima(1),idima(2),idima(3)))
+            rvarv(it)%fld3d(:,:,:)=ynax
+          else if (idim == 4) then
+            allocate(rvarv(it)%fld4d(idima(1),idima(2),idima(3), &
+                                                             idima(4)))
+            rvarv(it)%fld4d(:,:,:,:)=ynax
+          else
+            call xit('INITIO',-15)
+          end if
+        end if
+      end do
 !
-!     * CLOSE INPUT FILES.
+!     * close input files.
 !
-      CLOSE(10)
-      CLOSE(11)
-      CLOSE(12)
+      close(10)
+      close(11)
+      close(12)
 !
-      END SUBROUTINE INITIO
+      end subroutine initio
 
 
-      SUBROUTINE W1DDIM(CNAME,AVAR,IDIM1,J1,J2)
+      subroutine w1ddim(cname,avar,idim1,j1,j2)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(IN), DIMENSION(IDIM1) :: AVAR
-      INTEGER, INTENT(IN) :: IDIM1
-      INTEGER, OPTIONAL :: J1,J2
-      INTEGER :: J1T,J2T
-      INTEGER, DIMENSION(1) :: ISHAPE
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer :: j1t !<
+integer :: j2t !<
+integer, dimension(1) :: ishape !<
 !
-      IF ( PRESENT(J1) .AND. PRESENT(J2) ) THEN
-        IF ( J1 < 1 .OR. J2 > IDIM1 ) CALL XIT('W1DDIM',-1)
-        J1T=J1
-        J2T=J2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-      ENDIF
+      if (present(j1) .and. present(j2) ) then
+        if (j1 < 1 .or. j2 > idim1) call xit('W1DDIM',-1)
+        j1t=j1
+        j2t=j2
+      else
+        j1t=1
+        j2t=idim1
+      end if
 !
-      ICHCK=0
-      DO IT=1,NDIM
-        IF ( ALLOCATED(DIM(IT)%VAL) &
-              .AND. TRIM(DIM(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
+      ichck=0
+      do it=1,ndim
+        if (allocated(dim(it)%val) &
+              .and. trim(dim(it)%name) == trim(cname) ) then
+          ichck=1
 !
-          ISHAPE=SHAPE(DIM(IT)%VAL)
-          IF ( ISHAPE(1) == IDIM1 ) THEN
-            DIM(IT)%VAL(J1T:J2T)=AVAR(J1T:J2T)
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('W1DDIM',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO DIMENSION ',TRIM(CNAME),' IN LIST OF DIMENSIONS'
-        CALL XIT('W1DDIM',-3)
-      ENDIF
+          ishape=shape(dim(it)%val)
+          if (ishape(1) == idim1) then
+            dim(it)%val(j1t:j2t)=avar(j1t:j2t)
+          else
+            print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+            call xit('W1DDIM',-2)
+          end if
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO DIMENSION ',trim(cname),' IN LIST OF DIMENSIONS'
+        call xit('W1DDIM',-3)
+      end if
 !
-      END SUBROUTINE W1DDIM
+      end subroutine w1ddim
 
 
-      SUBROUTINE W0DFLD(CNAME,AVAR)
+      subroutine w0dfld(cname,avar)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL :: AVAR
+character(len=*), intent(in) :: cname !<
+real :: avar !<
 !
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ABS(OVARV(IT)%FLD0D+YNAX) > YSMALLX &
-              .AND. TRIM(OVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
-          OVARV(IT)%FLD0D=AVAR
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
-        CALL XIT('W0DFLD',-1)
-      ENDIF
+      ichck=0
+      do it=1,itot
+        if (abs(ovarv(it)%fld0d+ynax) > ysmallx &
+              .and. trim(ovar(it)%name) == trim(cname) ) then
+          ichck=1
+          ovarv(it)%fld0d=avar
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname),' IN LIST OF IO VARIABLES'
+        call xit('W0DFLD',-1)
+      end if
 !
-      END SUBROUTINE W0DFLD
+      end subroutine w0dfld
 
 
-      SUBROUTINE W1DFLD(CNAME,AVAR,IDIM1,J1,J2)
+      subroutine w1dfld(cname,avar,idim1,j1,j2)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(IN), DIMENSION(IDIM1) :: AVAR
-      INTEGER, INTENT(IN) :: IDIM1
-      INTEGER, OPTIONAL :: J1,J2
-      INTEGER :: J1T,J2T
-      INTEGER, DIMENSION(1) :: ISHAPE
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer :: j1t !<
+integer :: j2t !<
+integer, dimension(1) :: ishape !<
 !
-      IF ( PRESENT(J1) .AND. PRESENT(J2) ) THEN
-        IF ( J1 < 1 .OR. J2 > IDIM1 ) CALL XIT('W1DFLD',-1)
-        J1T=J1
-        J2T=J2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-      ENDIF
+      if (present(j1) .and. present(j2) ) then
+        if (j1 < 1 .or. j2 > idim1) call xit('W1DFLD',-1)
+        j1t=j1
+        j2t=j2
+      else
+        j1t=1
+        j2t=idim1
+      end if
 !
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ALLOCATED(OVARV(IT)%FLD1D) &
-              .AND. TRIM(OVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
+      ichck=0
+      do it=1,itot
+        if (allocated(ovarv(it)%fld1d) &
+              .and. trim(ovar(it)%name) == trim(cname) ) then
+          ichck=1
 !
-          ISHAPE=SHAPE(OVARV(IT)%FLD1D)
-          IF ( ISHAPE(1) == IDIM1 ) THEN
-            OVARV(IT)%FLD1D(J1T:J2T)=AVAR(J1T:J2T)
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('W1DFLD',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
-        CALL XIT('W1DFLD',-3)
-      ENDIF
+          ishape=shape(ovarv(it)%fld1d)
+          if (ishape(1) == idim1) then
+            ovarv(it)%fld1d(j1t:j2t)=avar(j1t:j2t)
+          else
+            print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+            call xit('W1DFLD',-2)
+          end if
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname),' IN LIST OF IO VARIABLES'
+        call xit('W1DFLD',-3)
+      end if
 !
-      END SUBROUTINE W1DFLD
+      end subroutine w1dfld
 
 
-      SUBROUTINE W2DFLD(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
+      subroutine w2dfld(cname,avar,idim1,idim2,j1,j2,k1,k2)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2) :: AVAR
-      INTEGER, INTENT(IN) :: IDIM1,IDIM2
-      INTEGER, OPTIONAL :: J1,J2,K1,K2
-      INTEGER :: J1T,J2T,K1T,K2T
-      INTEGER, DIMENSION(2) :: ISHAPE
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1,idim2) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer :: j1t !<
+integer :: j2t !<
+integer :: k1t !<
+integer :: k2t !<
+integer, dimension(2) :: ishape !<
 !
-      IF (       PRESENT(J1) .AND. PRESENT(J2) &
-           .AND. PRESENT(K1) .AND. PRESENT(K2) ) THEN
-        IF ( J1 < 1 .OR. K1 < 1 .OR. J2 > IDIM1 .OR. K2 > IDIM2 ) &
-           CALL XIT('W2DFLD',-1)
-        J1T=J1
-        J2T=J2
-        K1T=K1
-        K2T=K2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-        K1T=1
-        K2T=IDIM2
-      ENDIF
+      if (present(j1) .and. present(j2) &
+           .and. present(k1) .and. present(k2) ) then
+        if (j1 < 1 .or. k1 < 1 .or. j2 > idim1 .or. k2 > idim2) &
+           call xit('W2DFLD',-1)
+        j1t=j1
+        j2t=j2
+        k1t=k1
+        k2t=k2
+      else
+        j1t=1
+        j2t=idim1
+        k1t=1
+        k2t=idim2
+      end if
 !
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ALLOCATED(OVARV(IT)%FLD2D) &
-              .AND. TRIM(OVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
+      ichck=0
+      do it=1,itot
+        if (allocated(ovarv(it)%fld2d) &
+              .and. trim(ovar(it)%name) == trim(cname) ) then
+          ichck=1
 !
-          ISHAPE=SHAPE(OVARV(IT)%FLD2D)
-          IF ( ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 ) THEN
-            OVARV(IT)%FLD2D(J1T:J2T,K1T:K2T)=AVAR(J1T:J2T,K1T:K2T)
-          ELSE IF ( ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM1 ) THEN
-            DO I1=K1T,K2T
-            DO I2=J1T,J2T
-              OVARV(IT)%FLD2D(I1,I2)=AVAR(I2,I1)
-            ENDDO
-            ENDDO
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('W2DFLD',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
-        CALL XIT('W2DFLD',-3)
-      ENDIF
+          ishape=shape(ovarv(it)%fld2d)
+          if (ishape(1) == idim1 .and. ishape(2) == idim2) then
+            ovarv(it)%fld2d(j1t:j2t,k1t:k2t)=avar(j1t:j2t,k1t:k2t)
+          else if (ishape(1) == idim2 .and. ishape(2) == idim1) then
+            do i1=k1t,k2t
+            do i2=j1t,j2t
+              ovarv(it)%fld2d(i1,i2)=avar(i2,i1)
+            end do
+            end do
+          else
+            print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+            call xit('W2DFLD',-2)
+          end if
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname),' IN LIST OF IO VARIABLES'
+        call xit('W2DFLD',-3)
+      end if
 !
-      END SUBROUTINE W2DFLD
+      end subroutine w2dfld
 
 
-      SUBROUTINE W3DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
-                        J1,J2,K1,K2,L1,L2)
+      subroutine w3dfld(cname,avar,idim1,idim2,idim3, &
+                        j1,j2,k1,k2,l1,l2)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
-      INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
-      INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
-      INTEGER :: J1T,J2T,K1T,K2T,L1T,L2T
-      INTEGER, DIMENSION(3) :: ISHAPE
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1,idim2,idim3) :: avar !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer, optional :: l1 !<
+integer, optional :: l2 !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, intent(in) :: idim3 !<
+integer :: j1t !<
+integer :: j2t !<
+integer :: k1t !<
+integer :: k2t !<
+integer :: l1t !<
+integer :: l2t !<
+integer, dimension(3) :: ishape !<
 !
-      IF (       PRESENT(J1) .AND. PRESENT(J2) &
-           .AND. PRESENT(K1) .AND. PRESENT(K2) &
-           .AND. PRESENT(L1) .AND. PRESENT(L2) ) THEN
-        IF (      J1 < 1 .OR. K1 < 1 .OR. L1 < 1 &
-             .OR. J2 > IDIM1 .OR. K2 > IDIM2 .OR. L2 > IDIM3 ) &
-           CALL XIT('W3DFLD',-1)
-        J1T=J1
-        J2T=J2
-        K1T=K1
-        K2T=K2
-        L1T=L1
-        L2T=L2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-        K1T=1
-        K2T=IDIM2
-        L1T=1
-        L2T=IDIM3
-      ENDIF
+      if (present(j1) .and. present(j2) &
+           .and. present(k1) .and. present(k2) &
+           .and. present(l1) .and. present(l2) ) then
+        if (j1 < 1 .or. k1 < 1 .or. l1 < 1 &
+             .or. j2 > idim1 .or. k2 > idim2 .or. l2 > idim3) &
+           call xit('W3DFLD',-1)
+        j1t=j1
+        j2t=j2
+        k1t=k1
+        k2t=k2
+        l1t=l1
+        l2t=l2
+      else
+        j1t=1
+        j2t=idim1
+        k1t=1
+        k2t=idim2
+        l1t=1
+        l2t=idim3
+      end if
 !
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ALLOCATED(OVARV(IT)%FLD3D) &
-              .AND. TRIM(OVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
+      ichck=0
+      do it=1,itot
+        if (allocated(ovarv(it)%fld3d) &
+              .and. trim(ovar(it)%name) == trim(cname) ) then
+          ichck=1
 !
-          ISHAPE=SHAPE(OVARV(IT)%FLD3D)
-          IF (       ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 &
-               .AND. ISHAPE(3) == IDIM3 ) THEN
-            OVARV(IT)%FLD3D(J1T:J2T,K1T:K2T,L1T:L2T)= &
-                       AVAR(J1T:J2T,K1T:K2T,L1T:L2T)
-          ELSE IF (  ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM3 &
-               .AND. ISHAPE(3) == IDIM2 ) THEN
-            DO I2=K1T,K2T
-            DO I3=L1T,L2T
-              OVARV(IT)%FLD3D(J1T:J2T,I3,I2)=AVAR(J1T:J2T,I2,I3)
-            ENDDO
-            ENDDO
-          ELSE IF (  ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM1 &
-               .AND. ISHAPE(3) == IDIM3 ) THEN
-            DO I1=J1T,J2T
-            DO I2=K1T,K2T
-              OVARV(IT)%FLD3D(I2,I1,L1T:L2T)=AVAR(I1,I2,L1T:L2T)
-            ENDDO
-            ENDDO
-          ELSE IF (  ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM3 &
-               .AND. ISHAPE(3) == IDIM1 ) THEN
-            DO I1=J1T,J2T
-            DO I2=K1T,K2T
-            DO I3=L1T,L2T
-              OVARV(IT)%FLD3D(I2,I3,I1)=AVAR(I1,I2,I3)
-            ENDDO
-            ENDDO
-            ENDDO
-          ELSE IF (  ISHAPE(1) == IDIM3 .AND. ISHAPE(2) == IDIM1 &
-               .AND. ISHAPE(3) == IDIM2 ) THEN
-            DO I1=J1T,J2T
-            DO I2=K1T,K2T
-            DO I3=L1T,L2T
-              OVARV(IT)%FLD3D(I3,I1,I2)=AVAR(I1,I2,I3)
-            ENDDO
-            ENDDO
-            ENDDO
-          ELSE IF (  ISHAPE(1) == IDIM3 .AND. ISHAPE(2) == IDIM2 &
-               .AND. ISHAPE(3) == IDIM1 ) THEN
-            DO I1=J1T,J2T
-            DO I3=L1T,L2T
-              OVARV(IT)%FLD3D(I3,K1T:K2T,I1)=AVAR(I1,K1T:K2T,I3)
-            ENDDO
-            ENDDO
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('W3DFLD',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
-        CALL XIT('W3DFLD',-3)
-      ENDIF
+          ishape=shape(ovarv(it)%fld3d)
+          if (ishape(1) == idim1 .and. ishape(2) == idim2 &
+               .and. ishape(3) == idim3) then
+            ovarv(it)%fld3d(j1t:j2t,k1t:k2t,l1t:l2t)= &
+                       avar(j1t:j2t,k1t:k2t,l1t:l2t)
+          else if (ishape(1) == idim1 .and. ishape(2) == idim3 &
+               .and. ishape(3) == idim2) then
+            do i2=k1t,k2t
+            do i3=l1t,l2t
+              ovarv(it)%fld3d(j1t:j2t,i3,i2)=avar(j1t:j2t,i2,i3)
+            end do
+            end do
+          else if (ishape(1) == idim2 .and. ishape(2) == idim1 &
+               .and. ishape(3) == idim3) then
+            do i1=j1t,j2t
+            do i2=k1t,k2t
+              ovarv(it)%fld3d(i2,i1,l1t:l2t)=avar(i1,i2,l1t:l2t)
+            end do
+            end do
+          else if (ishape(1) == idim2 .and. ishape(2) == idim3 &
+               .and. ishape(3) == idim1) then
+            do i1=j1t,j2t
+            do i2=k1t,k2t
+            do i3=l1t,l2t
+              ovarv(it)%fld3d(i2,i3,i1)=avar(i1,i2,i3)
+            end do
+            end do
+            end do
+          else if (ishape(1) == idim3 .and. ishape(2) == idim1 &
+               .and. ishape(3) == idim2) then
+            do i1=j1t,j2t
+            do i2=k1t,k2t
+            do i3=l1t,l2t
+              ovarv(it)%fld3d(i3,i1,i2)=avar(i1,i2,i3)
+            end do
+            end do
+            end do
+          else if (ishape(1) == idim3 .and. ishape(2) == idim2 &
+               .and. ishape(3) == idim1) then
+            do i1=j1t,j2t
+            do i3=l1t,l2t
+              ovarv(it)%fld3d(i3,k1t:k2t,i1)=avar(i1,k1t:k2t,i3)
+            end do
+            end do
+          else
+            print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+            call xit('W3DFLD',-2)
+          end if
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname),' IN LIST OF IO VARIABLES'
+        call xit('W3DFLD',-3)
+      end if
 !
-      END SUBROUTINE W3DFLD
+      end subroutine w3dfld
 
 
-      SUBROUTINE W4DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
-                        J1,J2,K1,K2,L1,L2,M1,M2)
+      subroutine w4dfld(cname,avar,idim1,idim2,idim3,idim4, &
+                        j1,j2,k1,k2,l1,l2,m1,m2)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
-      INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
-      INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
-      INTEGER :: J1T,J2T,K1T,K2T,L1T,L2T,M1T,M2T
-      INTEGER, DIMENSION(4) :: ISHAPE
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1,idim2,idim3,idim4) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, intent(in) :: idim3 !<
+integer, intent(in) :: idim4 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer, optional :: l1 !<
+integer, optional :: l2 !<
+integer, optional :: m1 !<
+integer, optional :: m2 !<
+integer :: j1t !<
+integer :: j2t !<
+integer :: k1t !<
+integer :: k2t !<
+integer :: l1t !<
+integer :: l2t !<
+integer :: m1t !<
+integer :: m2t !<
+integer, dimension(4) :: ishape !<
 !
-      IF (       PRESENT(J1) .AND. PRESENT(J2) &
-           .AND. PRESENT(K1) .AND. PRESENT(K2) &
-           .AND. PRESENT(L1) .AND. PRESENT(L2) &
-           .AND. PRESENT(M1) .AND. PRESENT(M2) ) THEN
-        IF (      J1 < 1 .OR. K1 < 1 .OR. L1 < 1 .OR. M1 < 1 &
-             .OR. J2 > IDIM1 .OR. K2 > IDIM2 .OR. L2 > IDIM3 &
-             .OR. M2 > IDIM4 ) &
-           CALL XIT('W4DFLD',-1)
-        J1T=J1
-        J2T=J2
-        K1T=K1
-        K2T=K2
-        L1T=L1
-        L2T=L2
-        M1T=M1
-        M2T=M2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-        K1T=1
-        K2T=IDIM2
-        L1T=1
-        L2T=IDIM3
-        M1T=1
-        M2T=IDIM4
-      ENDIF
+      if (present(j1) .and. present(j2) &
+           .and. present(k1) .and. present(k2) &
+           .and. present(l1) .and. present(l2) &
+           .and. present(m1) .and. present(m2) ) then
+        if (j1 < 1 .or. k1 < 1 .or. l1 < 1 .or. m1 < 1 &
+             .or. j2 > idim1 .or. k2 > idim2 .or. l2 > idim3 &
+             .or. m2 > idim4) &
+           call xit('W4DFLD',-1)
+        j1t=j1
+        j2t=j2
+        k1t=k1
+        k2t=k2
+        l1t=l1
+        l2t=l2
+        m1t=m1
+        m2t=m2
+      else
+        j1t=1
+        j2t=idim1
+        k1t=1
+        k2t=idim2
+        l1t=1
+        l2t=idim3
+        m1t=1
+        m2t=idim4
+      end if
 !
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ALLOCATED(OVARV(IT)%FLD4D) &
-              .AND. TRIM(OVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
+      ichck=0
+      do it=1,itot
+        if (allocated(ovarv(it)%fld4d) &
+              .and. trim(ovar(it)%name) == trim(cname) ) then
+          ichck=1
 !
-          ISHAPE=SHAPE(OVARV(IT)%FLD4D)
-          IF (       ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 &
-               .AND. ISHAPE(3) == IDIM3 .AND. ISHAPE(4) == IDIM4 ) THEN
-            OVARV(IT)%FLD4D(J1T:J2T,K1T:K2T,L1T:L2T,M1T:M2T)= &
-                       AVAR(J1T:J2T,K1T:K2T,L1T:L2T,M1T:M2T)
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('W4DFLD',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
-        CALL XIT('W4DFLD',-3)
-      ENDIF
+          ishape=shape(ovarv(it)%fld4d)
+          if (ishape(1) == idim1 .and. ishape(2) == idim2 &
+               .and. ishape(3) == idim3 .and. ishape(4) == idim4) then
+            ovarv(it)%fld4d(j1t:j2t,k1t:k2t,l1t:l2t,m1t:m2t)= &
+                       avar(j1t:j2t,k1t:k2t,l1t:l2t,m1t:m2t)
+          else
+            print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+            call xit('W4DFLD',-2)
+          end if
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname),' IN LIST OF IO VARIABLES'
+        call xit('W4DFLD',-3)
+      end if
 !
-      END SUBROUTINE W4DFLD
+      end subroutine w4dfld
 
 
-      SUBROUTINE W0DFLDRS(CNAME,AVAR)
+      subroutine w0dfldrs(cname,avar)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(IN) :: AVAR
+character(len=*), intent(in) :: cname !<
+real, intent(in) :: avar !<
 !
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ABS(RVARV(IT)%FLD0D+YNAX) > YSMALLX &
-              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
-          RVARV(IT)%FLD0D=AVAR
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+      ichck=0
+      do it=1,itot
+        if (abs(rvarv(it)%fld0d+ynax) > ysmallx &
+              .and. trim(rvar(it)%name) == trim(cname) ) then
+          ichck=1
+          rvarv(it)%fld0d=avar
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname), &
                ' IN LIST OF RESTART VARIABLES'
-        CALL XIT('W0DFLDRS',-1)
-      ENDIF
+        call xit('W0DFLDRS',-1)
+      end if
 !
-      END SUBROUTINE W0DFLDRS
+      end subroutine w0dfldrs
 
 
-      SUBROUTINE W1DFLDRS(CNAME,AVAR,IDIM1,J1,J2)
+      subroutine w1dfldrs(cname,avar,idim1,j1,j2)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(IN), DIMENSION(IDIM1) :: AVAR
-      INTEGER, INTENT(IN) :: IDIM1
-      INTEGER, OPTIONAL :: J1,J2
-      INTEGER :: J1T,J2T
-      INTEGER, DIMENSION(1) :: ISHAPE
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer :: j1t !<
+integer :: j2t !<
+integer, dimension(1) :: ishape !<
 !
-      IF ( PRESENT(J1) .AND. PRESENT(J2) ) THEN
-        IF ( J1 < 1 .OR. J2 > IDIM1 ) CALL XIT('W1DFLDRS',-1)
-        J1T=J1
-        J2T=J2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-      ENDIF
+      if (present(j1) .and. present(j2) ) then
+        if (j1 < 1 .or. j2 > idim1) call xit('W1DFLDRS',-1)
+        j1t=j1
+        j2t=j2
+      else
+        j1t=1
+        j2t=idim1
+      end if
 !
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ALLOCATED(RVARV(IT)%FLD1D) &
-              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
+      ichck=0
+      do it=1,itot
+        if (allocated(rvarv(it)%fld1d) &
+              .and. trim(rvar(it)%name) == trim(cname) ) then
+          ichck=1
 !
-          ISHAPE=SHAPE(RVARV(IT)%FLD1D)
-          IF ( ISHAPE(1) == IDIM1 ) THEN
-            RVARV(IT)%FLD1D(J1T:J2T)=AVAR(J1T:J2T)
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('W1DFLDRS',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+          ishape=shape(rvarv(it)%fld1d)
+          if (ishape(1) == idim1) then
+            rvarv(it)%fld1d(j1t:j2t)=avar(j1t:j2t)
+          else
+            print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+            call xit('W1DFLDRS',-2)
+          end if
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname), &
                ' IN LIST OF RESTART VARIABLES'
-        CALL XIT('W1DFLDRS',-3)
-      ENDIF
+        call xit('W1DFLDRS',-3)
+      end if
 !
-      END SUBROUTINE W1DFLDRS
+      end subroutine w1dfldrs
 
 
-      SUBROUTINE W2DFLDRS(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
+      subroutine w2dfldrs(cname,avar,idim1,idim2,j1,j2,k1,k2)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2) :: AVAR
-      INTEGER, INTENT(IN) :: IDIM1,IDIM2
-      INTEGER, OPTIONAL :: J1,J2,K1,K2
-      INTEGER :: J1T,J2T,K1T,K2T
-      INTEGER, DIMENSION(2) :: ISHAPE
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1,idim2) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer :: j1t !<
+integer :: j2t !<
+integer :: k1t !<
+integer :: k2t !<
+integer, dimension(2) :: ishape !<
 !
-      IF (       PRESENT(J1) .AND. PRESENT(J2) &
-           .AND. PRESENT(K1) .AND. PRESENT(K2) ) THEN
-        IF ( J1 < 1 .OR. K1 < 1 .OR. J2 > IDIM1 .OR. K2 > IDIM2 ) &
-           CALL XIT('W2DFLDRS',-1)
-        J1T=J1
-        J2T=J2
-        K1T=K1
-        K2T=K2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-        K1T=1
-        K2T=IDIM2
-      ENDIF
+      if (present(j1) .and. present(j2) &
+           .and. present(k1) .and. present(k2) ) then
+        if (j1 < 1 .or. k1 < 1 .or. j2 > idim1 .or. k2 > idim2) &
+           call xit('W2DFLDRS',-1)
+        j1t=j1
+        j2t=j2
+        k1t=k1
+        k2t=k2
+      else
+        j1t=1
+        j2t=idim1
+        k1t=1
+        k2t=idim2
+      end if
 !
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ALLOCATED(RVARV(IT)%FLD2D) &
-              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
+      ichck=0
+      do it=1,itot
+        if (allocated(rvarv(it)%fld2d) &
+              .and. trim(rvar(it)%name) == trim(cname) ) then
+          ichck=1
 !
-          ISHAPE=SHAPE(RVARV(IT)%FLD2D)
-          IF ( ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 ) THEN
-            RVARV(IT)%FLD2D(J1T:J2T,K1T:K2T)=AVAR(J1T:J2T,K1T:K2T)
-          ELSE IF ( ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM1 ) THEN
-            DO I1=K1T,K2T
-            DO I2=J1T,J2T
-              RVARV(IT)%FLD2D(I1,I2)=AVAR(I2,I1)
-            ENDDO
-            ENDDO
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('W2DFLDRS',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+          ishape=shape(rvarv(it)%fld2d)
+          if (ishape(1) == idim1 .and. ishape(2) == idim2) then
+            rvarv(it)%fld2d(j1t:j2t,k1t:k2t)=avar(j1t:j2t,k1t:k2t)
+          else if (ishape(1) == idim2 .and. ishape(2) == idim1) then
+            do i1=k1t,k2t
+            do i2=j1t,j2t
+              rvarv(it)%fld2d(i1,i2)=avar(i2,i1)
+            end do
+            end do
+          else
+            print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+            call xit('W2DFLDRS',-2)
+          end if
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname), &
                ' IN LIST OF RESTART VARIABLES'
-        CALL XIT('W2DFLDRS',-3)
-      ENDIF
+        call xit('W2DFLDRS',-3)
+      end if
 !
-      END SUBROUTINE W2DFLDRS
+      end subroutine w2dfldrs
 
 
-      SUBROUTINE W3DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
-                          J1,J2,K1,K2,L1,L2)
+      subroutine w3dfldrs(cname,avar,idim1,idim2,idim3, &
+                          j1,j2,k1,k2,l1,l2)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
-      INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
-      INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
-      INTEGER :: J1T,J2T,K1T,K2T,L1T,L2T
-      INTEGER, DIMENSION(3) :: ISHAPE
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1,idim2,idim3) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, intent(in) :: idim3 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer, optional :: l1 !<
+integer, optional :: l2 !<
+integer :: j1t !<
+integer :: j2t !<
+integer :: k1t !<
+integer :: k2t !<
+integer :: l1t !<
+integer :: l2t !<
+integer, dimension(3) :: ishape !<
 !
-      IF (       PRESENT(J1) .AND. PRESENT(J2) &
-           .AND. PRESENT(K1) .AND. PRESENT(K2) &
-           .AND. PRESENT(L1) .AND. PRESENT(L2) ) THEN
-        IF (      J1 < 1 .OR. K1 < 1 .OR. L1 < 1 &
-             .OR. J2 > IDIM1 .OR. K2 > IDIM2 .OR. L2 > IDIM3 ) &
-           CALL XIT('W3DFLDRS',-1)
-        J1T=J1
-        J2T=J2
-        K1T=K1
-        K2T=K2
-        L1T=L1
-        L2T=L2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-        K1T=1
-        K2T=IDIM2
-        L1T=1
-        L2T=IDIM3
-      ENDIF
+      if (present(j1) .and. present(j2) &
+           .and. present(k1) .and. present(k2) &
+           .and. present(l1) .and. present(l2) ) then
+        if (j1 < 1 .or. k1 < 1 .or. l1 < 1 &
+             .or. j2 > idim1 .or. k2 > idim2 .or. l2 > idim3) &
+           call xit('W3DFLDRS',-1)
+        j1t=j1
+        j2t=j2
+        k1t=k1
+        k2t=k2
+        l1t=l1
+        l2t=l2
+      else
+        j1t=1
+        j2t=idim1
+        k1t=1
+        k2t=idim2
+        l1t=1
+        l2t=idim3
+      end if
 !
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ALLOCATED(RVARV(IT)%FLD3D) &
-              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
+      ichck=0
+      do it=1,itot
+        if (allocated(rvarv(it)%fld3d) &
+              .and. trim(rvar(it)%name) == trim(cname) ) then
+          ichck=1
 !
-          ISHAPE=SHAPE(RVARV(IT)%FLD3D)
-          IF (       ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 &
-               .AND. ISHAPE(3) == IDIM3 ) THEN
-            RVARV(IT)%FLD3D(J1T:J2T,K1T:K2T,L1T:L2T)= &
-                        AVAR(J1T:J2T,K1T:K2T,L1T:L2T)
-          ELSE IF (  ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM3 &
-               .AND. ISHAPE(3) == IDIM2 ) THEN
-            DO I2=K1T,K2T
-            DO I3=L1T,L2T
-              RVARV(IT)%FLD3D(J1T:J2T,I3,I2)=AVAR(J1T:J2T,I2,I3)
-            ENDDO
-            ENDDO
-          ELSE IF (  ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM1 &
-               .AND. ISHAPE(3) == IDIM3 ) THEN
-            DO I1=J1T,J2T
-            DO I2=K1T,K2T
-              RVARV(IT)%FLD3D(I2,I1,L1T:L2T)=AVAR(I1,I2,L1T:L2T)
-            ENDDO
-            ENDDO
-          ELSE IF (  ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM3 &
-               .AND. ISHAPE(3) == IDIM1 ) THEN
-            DO I1=J1T,J2T
-            DO I2=K1T,K2T
-            DO I3=L1T,L2T
-              RVARV(IT)%FLD3D(I2,I3,I1)=AVAR(I1,I2,I3)
-            ENDDO
-            ENDDO
-            ENDDO
-          ELSE IF (  ISHAPE(1) == IDIM3 .AND. ISHAPE(2) == IDIM1 &
-               .AND. ISHAPE(3) == IDIM2 ) THEN
-            DO I1=J1T,J2T
-            DO I2=K1T,K2T
-            DO I3=L1T,L2T
-              RVARV(IT)%FLD3D(I3,I1,I2)=AVAR(I1,I2,I3)
-            ENDDO
-            ENDDO
-            ENDDO
-          ELSE IF (  ISHAPE(1) == IDIM3 .AND. ISHAPE(2) == IDIM2 &
-               .AND. ISHAPE(3) == IDIM1 ) THEN
-            DO I1=J1T,J2T
-            DO I3=L1T,L2T
-              RVARV(IT)%FLD3D(I3,K1T:K2T,I1)=AVAR(I1,K1T:K2T,I3)
-            ENDDO
-            ENDDO
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('W3DFLDRS',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+          ishape=shape(rvarv(it)%fld3d)
+          if (ishape(1) == idim1 .and. ishape(2) == idim2 &
+               .and. ishape(3) == idim3) then
+            rvarv(it)%fld3d(j1t:j2t,k1t:k2t,l1t:l2t)= &
+                        avar(j1t:j2t,k1t:k2t,l1t:l2t)
+          else if (ishape(1) == idim1 .and. ishape(2) == idim3 &
+               .and. ishape(3) == idim2) then
+            do i2=k1t,k2t
+            do i3=l1t,l2t
+              rvarv(it)%fld3d(j1t:j2t,i3,i2)=avar(j1t:j2t,i2,i3)
+            end do
+            end do
+          else if (ishape(1) == idim2 .and. ishape(2) == idim1 &
+               .and. ishape(3) == idim3) then
+            do i1=j1t,j2t
+            do i2=k1t,k2t
+              rvarv(it)%fld3d(i2,i1,l1t:l2t)=avar(i1,i2,l1t:l2t)
+            end do
+            end do
+          else if (ishape(1) == idim2 .and. ishape(2) == idim3 &
+               .and. ishape(3) == idim1) then
+            do i1=j1t,j2t
+            do i2=k1t,k2t
+            do i3=l1t,l2t
+              rvarv(it)%fld3d(i2,i3,i1)=avar(i1,i2,i3)
+            end do
+            end do
+            end do
+          else if (ishape(1) == idim3 .and. ishape(2) == idim1 &
+               .and. ishape(3) == idim2) then
+            do i1=j1t,j2t
+            do i2=k1t,k2t
+            do i3=l1t,l2t
+              rvarv(it)%fld3d(i3,i1,i2)=avar(i1,i2,i3)
+            end do
+            end do
+            end do
+          else if (ishape(1) == idim3 .and. ishape(2) == idim2 &
+               .and. ishape(3) == idim1) then
+            do i1=j1t,j2t
+            do i3=l1t,l2t
+              rvarv(it)%fld3d(i3,k1t:k2t,i1)=avar(i1,k1t:k2t,i3)
+            end do
+            end do
+          else
+            print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+            call xit('W3DFLDRS',-2)
+          end if
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname), &
                ' IN LIST OF RESTART VARIABLES'
-        CALL XIT('W3DFLDRS',-3)
-      ENDIF
+        call xit('W3DFLDRS',-3)
+      end if
 !
-      END SUBROUTINE W3DFLDRS
+      end subroutine w3dfldrs
 
 
-      SUBROUTINE W4DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
-                          J1,J2,K1,K2,L1,L2,M1,M2)
+      subroutine w4dfldrs(cname,avar,idim1,idim2,idim3,idim4, &
+                          j1,j2,k1,k2,l1,l2,m1,m2)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
-      INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
-      INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
-      INTEGER :: J1T,J2T,K1T,K2T,L1T,L2T,M1T,M2T
-      INTEGER, DIMENSION(4) :: ISHAPE
+character(len=*), intent(in) :: cname !<
+real, intent(in), dimension(idim1,idim2,idim3,idim4) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, intent(in) :: idim3 !<
+integer, intent(in) :: idim4 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer, optional :: l1 !<
+integer, optional :: l2 !<
+integer, optional :: m1 !<
+integer, optional :: m2 !<
+integer :: j1t !<
+integer :: j2t !<
+integer :: k1t !<
+integer :: k2t !<
+integer :: l1t !<
+integer :: l2t !<
+integer :: m1t !<
+integer :: m2t !<
+integer, dimension(4) :: ishape !<
 !
-      IF (       PRESENT(J1) .AND. PRESENT(J2) &
-           .AND. PRESENT(K1) .AND. PRESENT(K2) &
-           .AND. PRESENT(L1) .AND. PRESENT(L2) &
-           .AND. PRESENT(M1) .AND. PRESENT(M2) ) THEN
-        IF (      J1 < 1 .OR. K1 < 1 .OR. L1 < 1 .OR. M1 < 1 &
-             .OR. J2 > IDIM1 .OR. K2 > IDIM2 .OR. L2 > IDIM3 &
-             .OR. M2 > IDIM4 ) &
-           CALL XIT('W4DFLDRS',-1)
-        J1T=J1
-        J2T=J2
-        K1T=K1
-        K2T=K2
-        L1T=L1
-        L2T=L2
-        M1T=M1
-        M2T=M2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-        K1T=1
-        K2T=IDIM2
-        L1T=1
-        L2T=IDIM3
-        M1T=1
-        M2T=IDIM4
-      ENDIF
+      if (present(j1) .and. present(j2) &
+           .and. present(k1) .and. present(k2) &
+           .and. present(l1) .and. present(l2) &
+           .and. present(m1) .and. present(m2) ) then
+        if (j1 < 1 .or. k1 < 1 .or. l1 < 1 .or. m1 < 1 &
+             .or. j2 > idim1 .or. k2 > idim2 .or. l2 > idim3 &
+             .or. m2 > idim4) &
+           call xit('W4DFLDRS',-1)
+        j1t=j1
+        j2t=j2
+        k1t=k1
+        k2t=k2
+        l1t=l1
+        l2t=l2
+        m1t=m1
+        m2t=m2
+      else
+        j1t=1
+        j2t=idim1
+        k1t=1
+        k2t=idim2
+        l1t=1
+        l2t=idim3
+        m1t=1
+        m2t=idim4
+      end if
 !
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ALLOCATED(RVARV(IT)%FLD4D) .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
+      ichck=0
+      do it=1,itot
+        if (allocated(rvarv(it)%fld4d) .and. trim(rvar(it)%name) == trim(cname) ) then
+          ichck=1
 !
-          ISHAPE=SHAPE(RVARV(IT)%FLD4D)
-          IF (       ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 .AND. ISHAPE(3) == IDIM3 .AND. ISHAPE(4) == IDIM4 ) THEN
-            RVARV(IT)%FLD4D(J1T:J2T,K1T:K2T,L1T:L2T,M1T:M2T) = AVAR(J1T:J2T,K1T:K2T,L1T:L2T,M1T:M2T)
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('W4DFLDRS',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+          ishape=shape(rvarv(it)%fld4d)
+          if (ishape(1) == idim1 .and. ishape(2) == idim2 .and. ishape(3) == idim3 .and. ishape(4) == idim4) then
+            rvarv(it)%fld4d(j1t:j2t,k1t:k2t,l1t:l2t,m1t:m2t) = avar(j1t:j2t,k1t:k2t,l1t:l2t,m1t:m2t)
+          else
+            print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+            call xit('W4DFLDRS',-2)
+          end if
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname), &
                ' IN LIST OF RESTART VARIABLES'
-        CALL XIT('W4DFLDRS',-3)
-      ENDIF
+        call xit('W4DFLDRS',-3)
+      end if
 !
-      END SUBROUTINE W4DFLDRS
+      end subroutine w4dfldrs
 
 
-      SUBROUTINE R0DFLD(CNAME,AVAR)
+      subroutine r0dfld(cname,avar)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL :: AVAR
+character(len=*), intent(in) :: cname !<
+real :: avar !<
 !
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ABS(IVARV(IT)%FLD0D+YNAX) > YSMALLX .AND. TRIM(IVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
-          AVAR=IVARV(IT)%FLD0D
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
-        CALL XIT('R0DFLD',-1)
-      ENDIF
+      ichck=0
+      do it=1,itot
+        if (abs(ivarv(it)%fld0d+ynax) > ysmallx .and. trim(ivar(it)%name) == trim(cname) ) then
+          ichck=1
+          avar=ivarv(it)%fld0d
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname),' IN LIST OF IO VARIABLES'
+        call xit('R0DFLD',-1)
+      end if
 !
-      print *, 'R0DFLD: ', CNAME, avar
+      print *, 'R0DFLD: ', cname, avar
 
-      END SUBROUTINE R0DFLD
+      end subroutine r0dfld
 
 
-      SUBROUTINE R1DFLD(CNAME,AVAR,IDIM1,J1,J2)
+      subroutine r1dfld(cname,avar,idim1,j1,j2)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(OUT), DIMENSION(IDIM1) :: AVAR
-      INTEGER, INTENT(IN) :: IDIM1
-      INTEGER, OPTIONAL :: J1,J2
-      INTEGER :: J1T,J2T
-      INTEGER, DIMENSION(1) :: ISHAPE
+character(len=*), intent(in) :: cname !<
+real, intent(out), dimension(idim1) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer :: j1t !<
+integer :: j2t !<
+integer, dimension(1) :: ishape !<
 !
-      IF ( PRESENT(J1) .AND. PRESENT(J2) ) THEN
-        IF ( J1 < 1 .OR. J2 > IDIM1 ) CALL XIT('R1DFLD',-1)
-        J1T=J1
-        J2T=J2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-      ENDIF
+      if (present(j1) .and. present(j2) ) then
+        if (j1 < 1 .or. j2 > idim1) call xit('R1DFLD',-1)
+        j1t=j1
+        j2t=j2
+      else
+        j1t=1
+        j2t=idim1
+      end if
 !
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ALLOCATED(IVARV(IT)%FLD1D) .AND. TRIM(IVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
+      ichck=0
+      do it=1,itot
+        if (allocated(ivarv(it)%fld1d) .and. trim(ivar(it)%name) == trim(cname) ) then
+          ichck=1
 !
-          ISHAPE=SHAPE(IVARV(IT)%FLD1D)
-          IF ( ISHAPE(1) == IDIM1 ) THEN
-            AVAR(J1T:J2T)=IVARV(IT)%FLD1D(J1T:J2T)
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('R1DFLD',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
-        CALL XIT('R1DFLD',-3)
-      ENDIF
+          ishape=shape(ivarv(it)%fld1d)
+          if (ishape(1) == idim1) then
+            avar(j1t:j2t)=ivarv(it)%fld1d(j1t:j2t)
+          else
+            print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+            call xit('R1DFLD',-2)
+          end if
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname),' IN LIST OF IO VARIABLES'
+        call xit('R1DFLD',-3)
+      end if
 !
       print '("R1DFLD: ", a10, "   [",i2,"]  [",i2,"-",i2,"]", es12.2)', CNAME,IDIM1,J1T,J2T, sum(avar)/size(avar)
 
-      END SUBROUTINE R1DFLD
+      end subroutine r1dfld
 
 
-      SUBROUTINE R2DFLD(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
+      subroutine r2dfld(cname,avar,idim1,idim2,j1,j2,k1,k2)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(OUT), DIMENSION(IDIM1,IDIM2) :: AVAR
-      INTEGER, INTENT(IN) :: IDIM1,IDIM2
-      INTEGER, OPTIONAL :: J1,J2,K1,K2
-      INTEGER :: J1T,J2T,K1T,K2T
-      INTEGER, DIMENSION(2) :: ISHAPE
+character(len=*), intent(in) :: cname !<
+real, intent(out), dimension(idim1,idim2) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer :: j1t !<
+integer :: j2t !<
+integer :: k1t !<
+integer :: k2t !<
+integer, dimension(2) :: ishape !<
 !
-      IF (       PRESENT(J1) .AND. PRESENT(J2) &
-           .AND. PRESENT(K1) .AND. PRESENT(K2) ) THEN
-        IF ( J1 < 1 .OR. K1 < 1 .OR. J2 > IDIM1 .OR. K2 > IDIM2 ) &
-           CALL XIT('R2DFLD',-1)
-        J1T=J1
-        J2T=J2
-        K1T=K1
-        K2T=K2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-        K1T=1
-        K2T=IDIM2
-      ENDIF
+      if (present(j1) .and. present(j2) &
+           .and. present(k1) .and. present(k2) ) then
+        if (j1 < 1 .or. k1 < 1 .or. j2 > idim1 .or. k2 > idim2) &
+           call xit('R2DFLD',-1)
+        j1t=j1
+        j2t=j2
+        k1t=k1
+        k2t=k2
+      else
+        j1t=1
+        j2t=idim1
+        k1t=1
+        k2t=idim2
+      end if
 !
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ALLOCATED(IVARV(IT)%FLD2D) .AND. TRIM(IVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
+      ichck=0
+      do it=1,itot
+        if (allocated(ivarv(it)%fld2d) .and. trim(ivar(it)%name) == trim(cname) ) then
+          ichck=1
 !
-          ISHAPE=SHAPE(IVARV(IT)%FLD2D)
-          IF ( ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 ) THEN
-            AVAR(J1T:J2T,K1T:K2T)=IVARV(IT)%FLD2D(J1T:J2T,K1T:K2T)
-          ELSE IF ( ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM1 ) THEN
-            DO I1=K1T,K2T
-              DO I2=J1T,J2T
-                AVAR(I2,I1)=IVARV(IT)%FLD2D(I1,I2)
-              ENDDO
-            ENDDO
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('R2DFLD',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
-        CALL XIT('R2DFLD',-3)
-      ENDIF
+          ishape=shape(ivarv(it)%fld2d)
+          if (ishape(1) == idim1 .and. ishape(2) == idim2) then
+            avar(j1t:j2t,k1t:k2t)=ivarv(it)%fld2d(j1t:j2t,k1t:k2t)
+          else if (ishape(1) == idim2 .and. ishape(2) == idim1) then
+            do i1=k1t,k2t
+              do i2=j1t,j2t
+                avar(i2,i1)=ivarv(it)%fld2d(i1,i2)
+              end do
+            end do
+          else
+            print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+            call xit('R2DFLD',-2)
+          end if
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname),' IN LIST OF IO VARIABLES'
+        call xit('R2DFLD',-3)
+      end if
 !
       print '("R2DFLD: ", a10, "   [",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', CNAME, IDIM1,IDIM2, J1T,J2T, K1T,K2T, sum(avar)/size(avar)
 
-      END SUBROUTINE R2DFLD
+      end subroutine r2dfld
 
 
-      SUBROUTINE R3DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3,J1,J2,K1,K2,L1,L2)
+      subroutine r3dfld(cname,avar,idim1,idim2,idim3,j1,j2,k1,k2,l1,l2)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(OUT), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
-      INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
-      INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
-      INTEGER :: J1T,J2T,K1T,K2T,L1T,L2T
-      INTEGER, DIMENSION(3) :: ISHAPE
+character(len=*), intent(in) :: cname !<
+real, intent(out), dimension(idim1,idim2,idim3) :: avar !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer, optional :: l1 !<
+integer, optional :: l2 !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, intent(in) :: idim3 !<
+integer :: j1t !<
+integer :: j2t !<
+integer :: k1t !<
+integer :: k2t !<
+integer :: l1t !<
+integer :: l2t !<
+integer, dimension(3) :: ishape !<
 !
-      IF (       PRESENT(J1) .AND. PRESENT(J2) &
-           .AND. PRESENT(K1) .AND. PRESENT(K2) &
-           .AND. PRESENT(L1) .AND. PRESENT(L2) ) THEN
-        IF (      J1 < 1 .OR. K1 < 1 .OR. L1 < 1 &
-             .OR. J2 > IDIM1 .OR. K2 > IDIM2 .OR. L2 > IDIM3 ) &
-           CALL XIT('R3DFLD',-1)
-        J1T=J1
-        J2T=J2
-        K1T=K1
-        K2T=K2
-        L1T=L1
-        L2T=L2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-        K1T=1
-        K2T=IDIM2
-        L1T=1
-        L2T=IDIM3
-      ENDIF
+      if (present(j1) .and. present(j2) &
+           .and. present(k1) .and. present(k2) &
+           .and. present(l1) .and. present(l2) ) then
+        if (j1 < 1 .or. k1 < 1 .or. l1 < 1 &
+             .or. j2 > idim1 .or. k2 > idim2 .or. l2 > idim3) &
+           call xit('R3DFLD',-1)
+        j1t=j1
+        j2t=j2
+        k1t=k1
+        k2t=k2
+        l1t=l1
+        l2t=l2
+      else
+        j1t=1
+        j2t=idim1
+        k1t=1
+        k2t=idim2
+        l1t=1
+        l2t=idim3
+      end if
 !
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ALLOCATED(IVARV(IT)%FLD3D) &
-              .AND. TRIM(IVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
+      ichck=0
+      do it=1,itot
+        if (allocated(ivarv(it)%fld3d) &
+              .and. trim(ivar(it)%name) == trim(cname) ) then
+          ichck=1
 !
-          ISHAPE=SHAPE(IVARV(IT)%FLD3D)
-          IF (       ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 &
-               .AND. ISHAPE(3) == IDIM3 ) THEN
-            AVAR(J1T:J2T,K1T:K2T,L1T:L2T)= &
-                IVARV(IT)%FLD3D(J1T:J2T,K1T:K2T,L1T:L2T)
-          ELSE IF (  ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM3 &
-               .AND. ISHAPE(3) == IDIM2 ) THEN
-            DO I2=K1T,K2T
-            DO I3=L1T,L2T
-              AVAR(J1T:J2T,I2,I3)=IVARV(IT)%FLD3D(J1T:J2T,I3,I2)
-            ENDDO
-            ENDDO
-          ELSE IF (  ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM1 &
-               .AND. ISHAPE(3) == IDIM3 ) THEN
-            DO I1=J1T,J2T
-            DO I2=K1T,K2T
-              AVAR(I1,I2,L1T:L2T)=IVARV(IT)%FLD3D(I2,I1,L1T:L2T)
-            ENDDO
-            ENDDO
-          ELSE IF (  ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM3 &
-               .AND. ISHAPE(3) == IDIM1 ) THEN
-            DO I1=J1T,J2T
-            DO I2=K1T,K2T
-            DO I3=L1T,L2T
-              AVAR(I1,I2,I3)=IVARV(IT)%FLD3D(I2,I3,I1)
-            ENDDO
-            ENDDO
-            ENDDO
-          ELSE IF (  ISHAPE(1) == IDIM3 .AND. ISHAPE(2) == IDIM1 &
-               .AND. ISHAPE(3) == IDIM2 ) THEN
-            DO I1=J1T,J2T
-            DO I2=K1T,K2T
-            DO I3=L1T,L2T
-              AVAR(I1,I2,I3)=IVARV(IT)%FLD3D(I3,I1,I2)
-            ENDDO
-            ENDDO
-            ENDDO
-          ELSE IF (  ISHAPE(1) == IDIM3 .AND. ISHAPE(2) == IDIM2 &
-               .AND. ISHAPE(3) == IDIM1 ) THEN
-            DO I1=J1T,J2T
-            DO I3=L1T,L2T
-              AVAR(I1,K1T:K2T,I3)=IVARV(IT)%FLD3D(I3,K1T:K2T,I1)
-            ENDDO
-            ENDDO
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('R3DFLD',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
-        CALL XIT('R3DFLD',-3)
-      ENDIF
+          ishape=shape(ivarv(it)%fld3d)
+          if (ishape(1) == idim1 .and. ishape(2) == idim2 &
+               .and. ishape(3) == idim3) then
+            avar(j1t:j2t,k1t:k2t,l1t:l2t)= &
+                ivarv(it)%fld3d(j1t:j2t,k1t:k2t,l1t:l2t)
+          else if (ishape(1) == idim1 .and. ishape(2) == idim3 &
+               .and. ishape(3) == idim2) then
+            do i2=k1t,k2t
+            do i3=l1t,l2t
+              avar(j1t:j2t,i2,i3)=ivarv(it)%fld3d(j1t:j2t,i3,i2)
+            end do
+            end do
+          else if (ishape(1) == idim2 .and. ishape(2) == idim1 &
+               .and. ishape(3) == idim3) then
+            do i1=j1t,j2t
+            do i2=k1t,k2t
+              avar(i1,i2,l1t:l2t)=ivarv(it)%fld3d(i2,i1,l1t:l2t)
+            end do
+            end do
+          else if (ishape(1) == idim2 .and. ishape(2) == idim3 &
+               .and. ishape(3) == idim1) then
+            do i1=j1t,j2t
+            do i2=k1t,k2t
+            do i3=l1t,l2t
+              avar(i1,i2,i3)=ivarv(it)%fld3d(i2,i3,i1)
+            end do
+            end do
+            end do
+          else if (ishape(1) == idim3 .and. ishape(2) == idim1 &
+               .and. ishape(3) == idim2) then
+            do i1=j1t,j2t
+            do i2=k1t,k2t
+            do i3=l1t,l2t
+              avar(i1,i2,i3)=ivarv(it)%fld3d(i3,i1,i2)
+            end do
+            end do
+            end do
+          else if (ishape(1) == idim3 .and. ishape(2) == idim2 &
+               .and. ishape(3) == idim1) then
+            do i1=j1t,j2t
+            do i3=l1t,l2t
+              avar(i1,k1t:k2t,i3)=ivarv(it)%fld3d(i3,k1t:k2t,i1)
+            end do
+            end do
+          else
+            print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+            call xit('R3DFLD',-2)
+          end if
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname),' IN LIST OF IO VARIABLES'
+        call xit('R3DFLD',-3)
+      end if
 !
       print '("R3DFLD: ", a10, "   [",i2,"x",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', CNAME,IDIM1,IDIM2,IDIM3,J1T,J2T,K1T,K2T,L1T,L2T, sum(avar)/size(avar)
 
-      END SUBROUTINE R3DFLD
+      end subroutine r3dfld
 
 
-      SUBROUTINE R4DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4,J1,J2,K1,K2,L1,L2,M1,M2)
+      subroutine r4dfld(cname,avar,idim1,idim2,idim3,idim4,j1,j2,k1,k2,l1,l2,m1,m2)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(OUT), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
-      INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
-      INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
-      INTEGER :: J1T,J2T,K1T,K2T,L1T,L2T,M1T,M2T
-      INTEGER, DIMENSION(4) :: ISHAPE
+character(len=*), intent(in) :: cname !<
+real, intent(out), dimension(idim1,idim2,idim3,idim4) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, intent(in) :: idim3 !<
+integer, intent(in) :: idim4 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer, optional :: l1 !<
+integer, optional :: l2 !<
+integer, optional :: m1 !<
+integer, optional :: m2 !<
+integer :: j1t !<
+integer :: j2t !<
+integer :: k1t !<
+integer :: k2t !<
+integer :: l1t !<
+integer :: l2t !<
+integer :: m1t !<
+integer :: m2t !<
+integer, dimension(4) :: ishape !<
 !
-      IF (       PRESENT(J1) .AND. PRESENT(J2) &
-           .AND. PRESENT(K1) .AND. PRESENT(K2) &
-           .AND. PRESENT(L1) .AND. PRESENT(L2) &
-           .AND. PRESENT(M1) .AND. PRESENT(M2) ) THEN
-        IF (      J1 < 1 .OR. K1 < 1 .OR. L1 < 1 .OR. M1 < 1 &
-             .OR. J2 > IDIM1 .OR. K2 > IDIM2 .OR. L2 > IDIM3 &
-             .OR. M2 > IDIM4 ) &
-           CALL XIT('R4DFLD',-1)
-        J1T=J1
-        J2T=J2
-        K1T=K1
-        K2T=K2
-        L1T=L1
-        L2T=L2
-        M1T=M1
-        M2T=M2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-        K1T=1
-        K2T=IDIM2
-        L1T=1
-        L2T=IDIM3
-        M1T=1
-        M2T=IDIM4
-      ENDIF
+      if (present(j1) .and. present(j2) &
+           .and. present(k1) .and. present(k2) &
+           .and. present(l1) .and. present(l2) &
+           .and. present(m1) .and. present(m2) ) then
+        if (j1 < 1 .or. k1 < 1 .or. l1 < 1 .or. m1 < 1 &
+             .or. j2 > idim1 .or. k2 > idim2 .or. l2 > idim3 &
+             .or. m2 > idim4) &
+           call xit('R4DFLD',-1)
+        j1t=j1
+        j2t=j2
+        k1t=k1
+        k2t=k2
+        l1t=l1
+        l2t=l2
+        m1t=m1
+        m2t=m2
+      else
+        j1t=1
+        j2t=idim1
+        k1t=1
+        k2t=idim2
+        l1t=1
+        l2t=idim3
+        m1t=1
+        m2t=idim4
+      end if
 !
-      print '(2a10,32i5)', 'R4DFLD: ', CNAME,IDIM1,IDIM2,IDIM3,IDIM4,J1T,J2T,K1T,K2T,L1T,L2T,M1T,M2T
+      print '(2a10,32i5)', 'R4DFLD: ', cname,idim1,idim2,idim3,idim4,j1t,j2t,k1t,k2t,l1t,l2t,m1t,m2t
 
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ALLOCATED(IVARV(IT)%FLD4D) &
-              .AND. TRIM(IVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
+      ichck=0
+      do it=1,itot
+        if (allocated(ivarv(it)%fld4d) &
+              .and. trim(ivar(it)%name) == trim(cname) ) then
+          ichck=1
 !
-          ISHAPE=SHAPE(IVARV(IT)%FLD4D)
-          IF (       ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 &
-               .AND. ISHAPE(3) == IDIM3 .AND. ISHAPE(4) == IDIM4 ) THEN
-            AVAR(J1T:J2T,K1T:K2T,L1T:L2T,M1T:M2T)= &
-                IVARV(IT)%FLD4D(J1T:J2T,K1T:K2T,L1T:L2T,M1T:M2T)
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('R4DFLD',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
-        CALL XIT('R4DFLD',-3)
-      ENDIF
+          ishape=shape(ivarv(it)%fld4d)
+          if (ishape(1) == idim1 .and. ishape(2) == idim2 &
+               .and. ishape(3) == idim3 .and. ishape(4) == idim4) then
+            avar(j1t:j2t,k1t:k2t,l1t:l2t,m1t:m2t)= &
+                ivarv(it)%fld4d(j1t:j2t,k1t:k2t,l1t:l2t,m1t:m2t)
+          else
+            print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+            call xit('R4DFLD',-2)
+          end if
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname),' IN LIST OF IO VARIABLES'
+        call xit('R4DFLD',-3)
+      end if
 !
-      END SUBROUTINE R4DFLD
-
-
-      SUBROUTINE R0DFLDRS(CNAME,AVAR)
-!
-      USE IODAT
-!
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
-!
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(OUT) :: AVAR
-!
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ABS(RVARV(IT)%FLD0D+YNAX) > YSMALLX .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
-          AVAR=RVARV(IT)%FLD0D
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME), ' IN LIST OF RESTART VARIABLES'
-        CALL XIT('R0DFLDRS',-1)
-      ENDIF
-!
-      print '(2a10,es12.2)', 'R0DFLDRS: ', CNAME, AVAR
-
-      END SUBROUTINE R0DFLDRS
+      end subroutine r4dfld
 
 
-      SUBROUTINE R1DFLDRS(CNAME,AVAR,IDIM1,J1,J2)
+      subroutine r0dfldrs(cname,avar)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(OUT), DIMENSION(IDIM1) :: AVAR
-      INTEGER, INTENT(IN) :: IDIM1
-      INTEGER, OPTIONAL :: J1,J2
-      INTEGER :: J1T,J2T
-      INTEGER, DIMENSION(1) :: ISHAPE
+character(len=*), intent(in) :: cname !<
+real, intent(out) :: avar !<
 !
-      IF ( PRESENT(J1) .AND. PRESENT(J2) ) THEN
-        IF ( J1 < 1 .OR. J2 > IDIM1 ) CALL XIT('R1DFLDRS',-1)
-        J1T=J1
-        J2T=J2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-      ENDIF
+      ichck=0
+      do it=1,itot
+        if (abs(rvarv(it)%fld0d+ynax) > ysmallx .and. trim(rvar(it)%name) == trim(cname) ) then
+          ichck=1
+          avar=rvarv(it)%fld0d
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname), ' IN LIST OF RESTART VARIABLES'
+        call xit('R0DFLDRS',-1)
+      end if
 !
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ALLOCATED(RVARV(IT)%FLD1D) &
-              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
+      print '(2a10,es12.2)', 'R0DFLDRS: ', cname, avar
+
+      end subroutine r0dfldrs
+
+
+      subroutine r1dfldrs(cname,avar,idim1,j1,j2)
 !
-          ISHAPE=SHAPE(RVARV(IT)%FLD1D)
-          IF ( ISHAPE(1) == IDIM1 ) THEN
-            AVAR(J1T:J2T)=RVARV(IT)%FLD1D(J1T:J2T)
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('R1DFLDRS',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+      use iodat
+!
+      implicit real (a-h,o-z),integer (i-n)
+!
+character(len=*), intent(in) :: cname !<
+real, intent(out), dimension(idim1) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer :: j1t !<
+integer :: j2t !<
+integer, dimension(1) :: ishape !<
+!
+      if (present(j1) .and. present(j2) ) then
+        if (j1 < 1 .or. j2 > idim1) call xit('R1DFLDRS',-1)
+        j1t=j1
+        j2t=j2
+      else
+        j1t=1
+        j2t=idim1
+      end if
+!
+      ichck=0
+      do it=1,itot
+        if (allocated(rvarv(it)%fld1d) &
+              .and. trim(rvar(it)%name) == trim(cname) ) then
+          ichck=1
+!
+          ishape=shape(rvarv(it)%fld1d)
+          if (ishape(1) == idim1) then
+            avar(j1t:j2t)=rvarv(it)%fld1d(j1t:j2t)
+          else
+            print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+            call xit('R1DFLDRS',-2)
+          end if
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname), &
                ' IN LIST OF RESTART VARIABLES'
-        CALL XIT('R1DFLDRS',-3)
-      ENDIF
+        call xit('R1DFLDRS',-3)
+      end if
 !
       print '("R1DFLDRS: ", a10, "   [",i2,"]  [",i2,"-",i2,"]", es12.2)', CNAME,IDIM1,J1T,J2T, sum(avar)/size(avar)
 
-      END SUBROUTINE R1DFLDRS
+      end subroutine r1dfldrs
 
 
-      SUBROUTINE R2DFLDRS(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
+      subroutine r2dfldrs(cname,avar,idim1,idim2,j1,j2,k1,k2)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(OUT), DIMENSION(IDIM1,IDIM2) :: AVAR
-      INTEGER, INTENT(IN) :: IDIM1,IDIM2
-      INTEGER, OPTIONAL :: J1,J2,K1,K2
-      INTEGER :: J1T,J2T,K1T,K2T
-      INTEGER, DIMENSION(2) :: ISHAPE
+character(len=*), intent(in) :: cname !<
+real, intent(out), dimension(idim1,idim2) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer :: j1t !<
+integer :: j2t !<
+integer :: k1t !<
+integer :: k2t !<
+integer, dimension(2) :: ishape !<
 !
-      IF (       PRESENT(J1) .AND. PRESENT(J2) &
-           .AND. PRESENT(K1) .AND. PRESENT(K2) ) THEN
-        IF ( J1 < 1 .OR. K1 < 1 .OR. J2 > IDIM1 .OR. K2 > IDIM2 ) &
-           CALL XIT('R2DFLDRS',-1)
-        J1T=J1
-        J2T=J2
-        K1T=K1
-        K2T=K2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-        K1T=1
-        K2T=IDIM2
-      ENDIF
+      if (present(j1) .and. present(j2) &
+           .and. present(k1) .and. present(k2) ) then
+        if (j1 < 1 .or. k1 < 1 .or. j2 > idim1 .or. k2 > idim2) &
+           call xit('R2DFLDRS',-1)
+        j1t=j1
+        j2t=j2
+        k1t=k1
+        k2t=k2
+      else
+        j1t=1
+        j2t=idim1
+        k1t=1
+        k2t=idim2
+      end if
 !
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ALLOCATED(RVARV(IT)%FLD2D) &
-              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
+      ichck=0
+      do it=1,itot
+        if (allocated(rvarv(it)%fld2d) &
+              .and. trim(rvar(it)%name) == trim(cname) ) then
+          ichck=1
 !
-          ISHAPE=SHAPE(RVARV(IT)%FLD2D)
-          IF ( ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 ) THEN
-            AVAR(J1T:J2T,K1T:K2T)=RVARV(IT)%FLD2D(J1T:J2T,K1T:K2T)
-          ELSE IF ( ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM1 ) THEN
-            DO I1=K1T,K2T
-            DO I2=J1T,J2T
-              AVAR(I2,I1)=RVARV(IT)%FLD2D(I1,I2)
-            ENDDO
-            ENDDO
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('R2DFLDRS',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+          ishape=shape(rvarv(it)%fld2d)
+          if (ishape(1) == idim1 .and. ishape(2) == idim2) then
+            avar(j1t:j2t,k1t:k2t)=rvarv(it)%fld2d(j1t:j2t,k1t:k2t)
+          else if (ishape(1) == idim2 .and. ishape(2) == idim1) then
+            do i1=k1t,k2t
+            do i2=j1t,j2t
+              avar(i2,i1)=rvarv(it)%fld2d(i1,i2)
+            end do
+            end do
+          else
+            print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+            call xit('R2DFLDRS',-2)
+          end if
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname), &
                ' IN LIST OF RESTART VARIABLES'
-        CALL XIT('R2DFLDRS',-3)
-      ENDIF
+        call xit('R2DFLDRS',-3)
+      end if
 !
       print '("R2DFLDRS: ", a10, "   [",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', CNAME, IDIM1,IDIM2, J1T,J2T, K1T,K2T, sum(avar)/size(avar)
 
-      END SUBROUTINE R2DFLDRS
+      end subroutine r2dfldrs
 
 
-      SUBROUTINE R3DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3,J1,J2,K1,K2,L1,L2)
+      subroutine r3dfldrs(cname,avar,idim1,idim2,idim3,j1,j2,k1,k2,l1,l2)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(OUT), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
-      INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
-      INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
-      INTEGER :: J1T,J2T,K1T,K2T,L1T,L2T
-      INTEGER, DIMENSION(3) :: ISHAPE
+character(len=*), intent(in) :: cname !<
+real, intent(out), dimension(idim1,idim2,idim3) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, intent(in) :: idim3 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer, optional :: l1 !<
+integer, optional :: l2 !<
+integer :: j1t !<
+integer :: j2t !<
+integer :: k1t !<
+integer :: k2t !<
+integer :: l1t !<
+integer :: l2t !<
+integer, dimension(3) :: ishape !<
 !
-      IF (       PRESENT(J1) .AND. PRESENT(J2) &
-           .AND. PRESENT(K1) .AND. PRESENT(K2) &
-           .AND. PRESENT(L1) .AND. PRESENT(L2) ) THEN
-        IF (      J1 < 1 .OR. K1 < 1 .OR. L1 < 1 &
-             .OR. J2 > IDIM1 .OR. K2 > IDIM2 .OR. L2 > IDIM3 ) &
-           CALL XIT('R3DFLDRS',-1)
-        J1T=J1
-        J2T=J2
-        K1T=K1
-        K2T=K2
-        L1T=L1
-        L2T=L2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-        K1T=1
-        K2T=IDIM2
-        L1T=1
-        L2T=IDIM3
-      ENDIF
+      if (present(j1) .and. present(j2) &
+           .and. present(k1) .and. present(k2) &
+           .and. present(l1) .and. present(l2) ) then
+        if (j1 < 1 .or. k1 < 1 .or. l1 < 1 &
+             .or. j2 > idim1 .or. k2 > idim2 .or. l2 > idim3) &
+           call xit('R3DFLDRS',-1)
+        j1t=j1
+        j2t=j2
+        k1t=k1
+        k2t=k2
+        l1t=l1
+        l2t=l2
+      else
+        j1t=1
+        j2t=idim1
+        k1t=1
+        k2t=idim2
+        l1t=1
+        l2t=idim3
+      end if
 !
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ALLOCATED(RVARV(IT)%FLD3D) &
-              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
+      ichck=0
+      do it=1,itot
+        if (allocated(rvarv(it)%fld3d) &
+              .and. trim(rvar(it)%name) == trim(cname) ) then
+          ichck=1
 !
-          ISHAPE=SHAPE(RVARV(IT)%FLD3D)
-          IF (       ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 &
-               .AND. ISHAPE(3) == IDIM3 ) THEN
-            AVAR(J1T:J2T,K1T:K2T,L1T:L2T)= &
-                RVARV(IT)%FLD3D(J1T:J2T,K1T:K2T,L1T:L2T)
-          ELSE IF (  ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM3 &
-               .AND. ISHAPE(3) == IDIM2 ) THEN
-            DO I2=K1T,K2T
-            DO I3=L1T,L2T
-              AVAR(J1T:J2T,I2,I3)=RVARV(IT)%FLD3D(J1T:J2T,I3,I2)
-            ENDDO
-            ENDDO
-          ELSE IF (  ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM1 &
-               .AND. ISHAPE(3) == IDIM3 ) THEN
-            DO I1=J1T,J2T
-            DO I2=K1T,K2T
-              AVAR(I1,I2,L1T:L2T)=RVARV(IT)%FLD3D(I2,I1,L1T:L2T)
-            ENDDO
-            ENDDO
-          ELSE IF (  ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM3 &
-               .AND. ISHAPE(3) == IDIM1 ) THEN
-            DO I1=J1T,J2T
-            DO I2=K1T,K2T
-            DO I3=L1T,L2T
-              AVAR(I1,I2,I3)=RVARV(IT)%FLD3D(I2,I3,I1)
-            ENDDO
-            ENDDO
-            ENDDO
-          ELSE IF (  ISHAPE(1) == IDIM3 .AND. ISHAPE(2) == IDIM1 &
-               .AND. ISHAPE(3) == IDIM2 ) THEN
-            DO I1=J1T,J2T
-            DO I2=K1T,K2T
-            DO I3=L1T,L2T
-              AVAR(I1,I2,I3)=RVARV(IT)%FLD3D(I3,I1,I2)
-            ENDDO
-            ENDDO
-            ENDDO
-          ELSE IF (  ISHAPE(1) == IDIM3 .AND. ISHAPE(2) == IDIM2 &
-               .AND. ISHAPE(3) == IDIM1 ) THEN
-            DO I1=J1T,J2T
-            DO I3=L1T,L2T
-              AVAR(I1,K1T:K2T,I3)=RVARV(IT)%FLD3D(I3,K1T:K2T,I1)
-            ENDDO
-            ENDDO
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('R3DFLDRS',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+          ishape=shape(rvarv(it)%fld3d)
+          if (ishape(1) == idim1 .and. ishape(2) == idim2 &
+               .and. ishape(3) == idim3) then
+            avar(j1t:j2t,k1t:k2t,l1t:l2t)= &
+                rvarv(it)%fld3d(j1t:j2t,k1t:k2t,l1t:l2t)
+          else if (ishape(1) == idim1 .and. ishape(2) == idim3 &
+               .and. ishape(3) == idim2) then
+            do i2=k1t,k2t
+            do i3=l1t,l2t
+              avar(j1t:j2t,i2,i3)=rvarv(it)%fld3d(j1t:j2t,i3,i2)
+            end do
+            end do
+          else if (ishape(1) == idim2 .and. ishape(2) == idim1 &
+               .and. ishape(3) == idim3) then
+            do i1=j1t,j2t
+            do i2=k1t,k2t
+              avar(i1,i2,l1t:l2t)=rvarv(it)%fld3d(i2,i1,l1t:l2t)
+            end do
+            end do
+          else if (ishape(1) == idim2 .and. ishape(2) == idim3 &
+               .and. ishape(3) == idim1) then
+            do i1=j1t,j2t
+            do i2=k1t,k2t
+            do i3=l1t,l2t
+              avar(i1,i2,i3)=rvarv(it)%fld3d(i2,i3,i1)
+            end do
+            end do
+            end do
+          else if (ishape(1) == idim3 .and. ishape(2) == idim1 &
+               .and. ishape(3) == idim2) then
+            do i1=j1t,j2t
+            do i2=k1t,k2t
+            do i3=l1t,l2t
+              avar(i1,i2,i3)=rvarv(it)%fld3d(i3,i1,i2)
+            end do
+            end do
+            end do
+          else if (ishape(1) == idim3 .and. ishape(2) == idim2 &
+               .and. ishape(3) == idim1) then
+            do i1=j1t,j2t
+            do i3=l1t,l2t
+              avar(i1,k1t:k2t,i3)=rvarv(it)%fld3d(i3,k1t:k2t,i1)
+            end do
+            end do
+          else
+            print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+            call xit('R3DFLDRS',-2)
+          end if
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname), &
                ' IN LIST OF RESTART VARIABLES'
-        CALL XIT('R3DFLDRS',-3)
-      ENDIF
+        call xit('R3DFLDRS',-3)
+      end if
 !
       print '("R3DFLDRS: ", a10, "   [",i2,"x",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', CNAME,IDIM1,IDIM2,IDIM3,J1T,J2T,K1T,K2T,L1T,L2T, sum(avar)/size(avar)
 
-      END SUBROUTINE R3DFLDRS
+      end subroutine r3dfldrs
 
 
-      SUBROUTINE R4DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4,J1,J2,K1,K2,L1,L2,M1,M2)
+      subroutine r4dfldrs(cname,avar,idim1,idim2,idim3,idim4,j1,j2,k1,k2,l1,l2,m1,m2)
 !
-      USE IODAT
+      use iodat
 !
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
+      implicit real (a-h,o-z),integer (i-n)
 !
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(OUT), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
-      INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
-      INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
-      INTEGER :: J1T,J2T,K1T,K2T,L1T,L2T,M1T,M2T
-      INTEGER, DIMENSION(4) :: ISHAPE
+character(len=*), intent(in) :: cname !<
+real, intent(out), dimension(idim1,idim2,idim3,idim4) :: avar !<
+integer, intent(in) :: idim1 !<
+integer, intent(in) :: idim2 !<
+integer, intent(in) :: idim3 !<
+integer, intent(in) :: idim4 !<
+integer, optional :: j1 !<
+integer, optional :: j2 !<
+integer, optional :: k1 !<
+integer, optional :: k2 !<
+integer, optional :: l1 !<
+integer, optional :: l2 !<
+integer, optional :: m1 !<
+integer, optional :: m2 !<
+integer :: j1t !<
+integer :: j2t !<
+integer :: k1t !<
+integer :: k2t !<
+integer :: l1t !<
+integer :: l2t !<
+integer :: m1t !<
+integer :: m2t !<
+integer, dimension(4) :: ishape !<
 !
-      IF (       PRESENT(J1) .AND. PRESENT(J2) &
-           .AND. PRESENT(K1) .AND. PRESENT(K2) &
-           .AND. PRESENT(L1) .AND. PRESENT(L2) &
-           .AND. PRESENT(M1) .AND. PRESENT(M2) ) THEN
-        IF (      J1 < 1 .OR. K1 < 1 .OR. L1 < 1 .OR. M1 < 1 &
-             .OR. J2 > IDIM1 .OR. K2 > IDIM2 .OR. L2 > IDIM3 &
-             .OR. M2 > IDIM4 ) &
-           CALL XIT('R4DFLDRS',-1)
-        J1T=J1
-        J2T=J2
-        K1T=K1
-        K2T=K2
-        L1T=L1
-        L2T=L2
-        M1T=M1
-        M2T=M2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-        K1T=1
-        K2T=IDIM2
-        L1T=1
-        L2T=IDIM3
-        M1T=1
-        M2T=IDIM4
-      ENDIF
+      if (present(j1) .and. present(j2) &
+           .and. present(k1) .and. present(k2) &
+           .and. present(l1) .and. present(l2) &
+           .and. present(m1) .and. present(m2) ) then
+        if (j1 < 1 .or. k1 < 1 .or. l1 < 1 .or. m1 < 1 &
+             .or. j2 > idim1 .or. k2 > idim2 .or. l2 > idim3 &
+             .or. m2 > idim4) &
+           call xit('R4DFLDRS',-1)
+        j1t=j1
+        j2t=j2
+        k1t=k1
+        k2t=k2
+        l1t=l1
+        l2t=l2
+        m1t=m1
+        m2t=m2
+      else
+        j1t=1
+        j2t=idim1
+        k1t=1
+        k2t=idim2
+        l1t=1
+        l2t=idim3
+        m1t=1
+        m2t=idim4
+      end if
 !
-      print '(2a10,32i5)', 'R4DFLDRS',CNAME,IDIM1,IDIM2,IDIM3,IDIM4,J1T,J2T,K1T,K2T,L1T,L2T,M1T,M2T
+      print '(2a10,32i5)', 'R4DFLDRS',cname,idim1,idim2,idim3,idim4,j1t,j2t,k1t,k2t,l1t,l2t,m1t,m2t
 
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ALLOCATED(RVARV(IT)%FLD4D) &
-              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
+      ichck=0
+      do it=1,itot
+        if (allocated(rvarv(it)%fld4d) &
+              .and. trim(rvar(it)%name) == trim(cname) ) then
+          ichck=1
 !
-          ISHAPE=SHAPE(RVARV(IT)%FLD4D)
-          IF (       ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 &
-               .AND. ISHAPE(3) == IDIM3 .AND. ISHAPE(4) == IDIM4 ) THEN
-            AVAR(J1T:J2T,K1T:K2T,L1T:L2T,M1T:M2T)= &
-                RVARV(IT)%FLD4D(J1T:J2T,K1T:K2T,L1T:L2T,M1T:M2T)
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('R4DFLDRS',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+          ishape=shape(rvarv(it)%fld4d)
+          if (ishape(1) == idim1 .and. ishape(2) == idim2 &
+               .and. ishape(3) == idim3 .and. ishape(4) == idim4) then
+            avar(j1t:j2t,k1t:k2t,l1t:l2t,m1t:m2t)= &
+                rvarv(it)%fld4d(j1t:j2t,k1t:k2t,l1t:l2t,m1t:m2t)
+          else
+            print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+            call xit('R4DFLDRS',-2)
+          end if
+        end if
+      end do
+      if (ichck==0) then
+        print*,'NO VARIABLE ',trim(cname), &
                ' IN LIST OF RESTART VARIABLES'
-        CALL XIT('R4DFLDRS',-3)
-      ENDIF
+        call xit('R4DFLDRS',-3)
+      end if
 !
-      END SUBROUTINE R4DFLDRS
+      end subroutine r4dfldrs
 
 
-      SUBROUTINE WNCDAT(FILE_NAME)
+      subroutine wncdat(file_name)
 !
-      USE IODAT
-      USE NETCDF
+      use iodat
+      use netcdf
 !
-      IMPLICIT NONE
+      implicit none
 !
-      INTEGER :: IS,IT,ND,IV,ICHCK,IDIM
+integer :: is !<
+integer :: it !<
+integer :: nd !<
+integer :: iv !<
+integer :: ichck !<
+integer :: idim !<
 
-      CHARACTER(LEN=*), INTENT(IN) :: FILE_NAME
-      INTEGER :: ncid, fil_varid, vartype
-      INTEGER, DIMENSION(NDIM) :: lvl_dimid, lvl_varid
-      INTEGER, DIMENSION(ITOT) :: var_varid
-      INTEGER, DIMENSION(1) :: DIMD1D, CNT1D
-      INTEGER, DIMENSION(2) :: DIMD2D, CNT2D
-      INTEGER, DIMENSION(3) :: DIMD3D, CNT3D
-      INTEGER, DIMENSION(4) :: DIMD4D, CNT4D
+character(len=*), intent(in) :: file_name !<
+integer :: ncid !<
+integer :: fil_varid !<
+integer :: vartype !<
+integer, dimension(ndim) :: lvl_dimid !<
+integer, dimension(ndim) :: lvl_varid !<
+integer, dimension(itot) :: var_varid !<
+integer, dimension(1) :: dimd1d !<
+integer, dimension(1) :: cnt1d !<
+integer, dimension(2) :: dimd2d !<
+integer, dimension(2) :: cnt2d !<
+integer, dimension(3) :: dimd3d !<
+integer, dimension(3) :: cnt3d !<
+integer, dimension(4) :: dimd4d !<
+integer, dimension(4) :: cnt4d !<
 
-      vartype = NF90_REAL8
+      vartype = nf90_real8
 !
-!     * CREATE OUTPUT FILE.
+!     * create output file.
 !
-      CALL CHECK (nf90_create(TRIM(FILE_NAME)//'.nc', NF90_HDF5, ncid) )                ! ??? was nf90_clobber
+      call check (nf90_create(trim(file_name)//'.nc', nf90_hdf5, ncid) )                ! ??? was nf90_clobber
 !
-!     * DEFINE THE DIMENSIONS.
+!     * define the dimensions.
 !
-      DO ND=1,NDIM
-        IF ( DIM(ND)%FLGO == 1 ) THEN
-          CALL CHECK( nf90_def_dim(ncid, TRIM(DIM(ND)%NAME), DIM(ND)%SIZE, lvl_dimid(ND)) )
-        ENDIF
-      ENDDO
+      do nd=1,ndim
+        if (dim(nd)%flgo == 1) then
+          call check(nf90_def_dim(ncid, trim(dim(nd)%name), dim(nd)%size, lvl_dimid(nd)) )
+        end if
+      end do
 !
-!     * DEFINE THE COORDINDATE VARIABLES.
+!     * define the coordindate variables.
 !
-      DO ND=1,NDIM
-        IF ( DIM(ND)%FLGO == 1 ) THEN
-          CALL CHECK( nf90_def_var(ncid, TRIM(DIM(ND)%NAME), &
-                                   vartype, lvl_dimid(ND), &
-                                   lvl_varid(ND)) )
-        ENDIF
-      ENDDO
+      do nd=1,ndim
+        if (dim(nd)%flgo == 1) then
+          call check(nf90_def_var(ncid, trim(dim(nd)%name), &
+                                   vartype, lvl_dimid(nd), &
+                                   lvl_varid(nd)) )
+        end if
+      end do
 !
-!     * ASSIGN ATTRIBUTES TO COORDINATE VARIABLES.
+!     * assign attributes to coordinate variables.
 !
-      DO ND=1,NDIM
-        IF ( DIM(ND)%FLGO == 1 ) THEN
-          CALL CHECK( nf90_put_att(ncid, lvl_varid(ND), "units",     TRIM(DIM(ND)%UNITS)) )
-          CALL CHECK( nf90_put_att(ncid, lvl_varid(ND), "long_name", TRIM(DIM(ND)%LNAME)) )
-        ENDIF
-      ENDDO
+      do nd=1,ndim
+        if (dim(nd)%flgo == 1) then
+          call check(nf90_put_att(ncid, lvl_varid(nd), "units",     trim(dim(nd)%units)) )
+          call check(nf90_put_att(ncid, lvl_varid(nd), "long_name", trim(dim(nd)%lname)) )
+        end if
+      end do
 !
-!      DEFINE THE NETCDF VARIABLES FOR EACH FIELD.
+!      define the netcdf variables for each field.
 !
-      IV=0
-      DO IT=1,ITOT
-        ICHCK=0
-        IF ( ABS(OVARV(IT)%FLD0D+YNAX) > YSMALLX ) THEN
-          ICHCK=1
-          IV=IV+1
-          CALL CHECK( nf90_def_var(ncid,TRIM(OVAR(IT)%NAME), &
-                                   vartype, var_varid(IV)) )
-        ELSE IF ( ALLOCATED(OVARV(IT)%FLD1D) ) THEN
-          ICHCK=1
-          IV=IV+1
-          IDIM=0
-          DO IS=1,ISMX
-            CTMP=OVAR(IT)%DIM(IS)
-            IF ( CTMP /= CNA ) THEN
-              IDIM=IDIM+1
-              DO ND=1,NDIM
-                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
-                  DIMD1D(IDIM)=lvl_varid(ND)
-                ENDIF
-              ENDDO
-            ENDIF
-          ENDDO
-          CALL CHECK( nf90_def_var(ncid,TRIM(OVAR(IT)%NAME), &
-                                   vartype, DIMD1D, var_varid(IV)) )
-        ELSE IF ( ALLOCATED(OVARV(IT)%FLD2D) ) THEN
-          ICHCK=1
-          IV=IV+1
-          IDIM=0
-          DO IS=1,ISMX
-            CTMP=OVAR(IT)%DIM(IS)
-            IF ( CTMP /= CNA ) THEN
-              IDIM=IDIM+1
-              DO ND=1,NDIM
-                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
-                  DIMD2D(IDIM)=lvl_varid(ND)
-                ENDIF
-              ENDDO
-            ENDIF
-          ENDDO
-          CALL CHECK( nf90_def_var(ncid,TRIM(OVAR(IT)%NAME), &
-                                   vartype, DIMD2D, var_varid(IV)) )
-        ELSE IF ( ALLOCATED(OVARV(IT)%FLD3D) ) THEN
-          ICHCK=1
-          IV=IV+1
-          IDIM=0
-          DO IS=1,ISMX
-            CTMP=OVAR(IT)%DIM(IS)
-            IF ( CTMP /= CNA ) THEN
-              IDIM=IDIM+1
-              DO ND=1,NDIM
-                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
-                  DIMD3D(IDIM)=lvl_varid(ND)
-                ENDIF
-              ENDDO
-            ENDIF
-          ENDDO
-          CALL CHECK( nf90_def_var(ncid,TRIM(OVAR(IT)%NAME), &
-                                   vartype, DIMD3D, var_varid(IV)) )
-        ELSE IF ( ALLOCATED(OVARV(IT)%FLD4D) ) THEN
-          ICHCK=1
-          IV=IV+1
-          IDIM=0
-          DO IS=1,ISMX
-            CTMP=OVAR(IT)%DIM(IS)
-            IF ( CTMP /= CNA ) THEN
-              IDIM=IDIM+1
-              DO ND=1,NDIM
-                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
-                  DIMD4D(IDIM)=lvl_varid(ND)
-                ENDIF
-              ENDDO
-            ENDIF
-          ENDDO
-          CALL CHECK( nf90_def_var(ncid,TRIM(OVAR(IT)%NAME), &
-                                   vartype, DIMD4D, var_varid(IV)) )
-        ENDIF
+      iv=0
+      do it=1,itot
+        ichck=0
+        if (abs(ovarv(it)%fld0d+ynax) > ysmallx) then
+          ichck=1
+          iv=iv+1
+          call check(nf90_def_var(ncid,trim(ovar(it)%name), &
+                                   vartype, var_varid(iv)) )
+        else if (allocated(ovarv(it)%fld1d) ) then
+          ichck=1
+          iv=iv+1
+          idim=0
+          do is=1,ismx
+            ctmp=ovar(it)%dim(is)
+            if (ctmp /= cna) then
+              idim=idim+1
+              do nd=1,ndim
+                if (trim(ctmp) == trim(dim(nd)%name) ) then
+                  dimd1d(idim)=lvl_varid(nd)
+                end if
+              end do
+            end if
+          end do
+          call check(nf90_def_var(ncid,trim(ovar(it)%name), &
+                                   vartype, dimd1d, var_varid(iv)) )
+        else if (allocated(ovarv(it)%fld2d) ) then
+          ichck=1
+          iv=iv+1
+          idim=0
+          do is=1,ismx
+            ctmp=ovar(it)%dim(is)
+            if (ctmp /= cna) then
+              idim=idim+1
+              do nd=1,ndim
+                if (trim(ctmp) == trim(dim(nd)%name) ) then
+                  dimd2d(idim)=lvl_varid(nd)
+                end if
+              end do
+            end if
+          end do
+          call check(nf90_def_var(ncid,trim(ovar(it)%name), &
+                                   vartype, dimd2d, var_varid(iv)) )
+        else if (allocated(ovarv(it)%fld3d) ) then
+          ichck=1
+          iv=iv+1
+          idim=0
+          do is=1,ismx
+            ctmp=ovar(it)%dim(is)
+            if (ctmp /= cna) then
+              idim=idim+1
+              do nd=1,ndim
+                if (trim(ctmp) == trim(dim(nd)%name) ) then
+                  dimd3d(idim)=lvl_varid(nd)
+                end if
+              end do
+            end if
+          end do
+          call check(nf90_def_var(ncid,trim(ovar(it)%name), &
+                                   vartype, dimd3d, var_varid(iv)) )
+        else if (allocated(ovarv(it)%fld4d) ) then
+          ichck=1
+          iv=iv+1
+          idim=0
+          do is=1,ismx
+            ctmp=ovar(it)%dim(is)
+            if (ctmp /= cna) then
+              idim=idim+1
+              do nd=1,ndim
+                if (trim(ctmp) == trim(dim(nd)%name) ) then
+                  dimd4d(idim)=lvl_varid(nd)
+                end if
+              end do
+            end if
+          end do
+          call check(nf90_def_var(ncid,trim(ovar(it)%name), &
+                                   vartype, dimd4d, var_varid(iv)) )
+        end if
 !
-!       * ASSIGN ATTRIBUTES TO THE VARIABLE.
+!       * assign attributes to the variable.
 !
-        IF ( ICHCK == 1 ) THEN
-          CALL CHECK( nf90_put_att(ncid, var_varid(IV), "units"     , TRIM(OVAR(IT)%UNITS) ) )
-          CALL CHECK( nf90_put_att(ncid, var_varid(IV), "long_name" , TRIM(OVAR(IT)%LNAME) ) )
-!           CALL CHECK( nf90_put_att(ncid, var_varid(IV), "_FillValue", YNAX) )
-          call check( NF90_DEF_VAR_DEFLATE( ncid, var_varid(IV), 1, 1, 2 ) )                              ! ??? add compression level 2
-        ENDIF
-      ENDDO
+        if (ichck == 1) then
+          call check(nf90_put_att(ncid, var_varid(iv), "units"     , trim(ovar(it)%units) ) )
+          call check(nf90_put_att(ncid, var_varid(iv), "long_name" , trim(ovar(it)%lname) ) )
+!           call check( nf90_put_att(ncid, var_varid(iv), "_FillValue", ynax) )
+          call check(nf90_def_var_deflate(ncid, var_varid(iv), 1, 1, 2) )                              ! ??? add compression level 2
+        end if
+      end do
 !
-!     * END DEFINE MODE.
+!     * end define mode.
 !
-      CALL CHECK( nf90_enddef(ncid) )
+      call check(nf90_enddef(ncid) )
 !
-!     * WRITE THE LEVEL DATA.
+!     * write the level data.
 !
-      DO ND=1,NDIM
-        IF ( DIM(ND)%FLGO == 1 ) THEN
-          CALL CHECK( nf90_put_var(ncid, lvl_varid(ND), DIM(ND)%VAL) )
-        ENDIF
-      ENDDO
+      do nd=1,ndim
+        if (dim(nd)%flgo == 1) then
+          call check(nf90_put_var(ncid, lvl_varid(nd), dim(nd)%val) )
+        end if
+      end do
 !
-!     * WRITE DATA FOR EACH FIELD.
+!     * write data for each field.
 !
-      IV=0
-      DO IT=1,ITOT
-        IF ( ABS(OVARV(IT)%FLD0D+YNAX) > YSMALLX ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
-                      OVARV(IT)%FLD0D) )
-        ELSE IF ( ALLOCATED(OVARV(IT)%FLD1D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
-                      OVARV(IT)%FLD1D) )
-        ELSE IF ( ALLOCATED(OVARV(IT)%FLD2D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
-                      OVARV(IT)%FLD2D) )
-        ELSE IF ( ALLOCATED(OVARV(IT)%FLD3D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
-                      OVARV(IT)%FLD3D) )
-        ELSE IF ( ALLOCATED(OVARV(IT)%FLD4D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
-                      OVARV(IT)%FLD4D) )
-        ENDIF
-      ENDDO
+      iv=0
+      do it=1,itot
+        if (abs(ovarv(it)%fld0d+ynax) > ysmallx) then
+          iv=iv+1
+          call check(nf90_put_var(ncid, var_varid(iv), &
+                      ovarv(it)%fld0d) )
+        else if (allocated(ovarv(it)%fld1d) ) then
+          iv=iv+1
+          call check(nf90_put_var(ncid, var_varid(iv), &
+                      ovarv(it)%fld1d) )
+        else if (allocated(ovarv(it)%fld2d) ) then
+          iv=iv+1
+          call check(nf90_put_var(ncid, var_varid(iv), &
+                      ovarv(it)%fld2d) )
+        else if (allocated(ovarv(it)%fld3d) ) then
+          iv=iv+1
+          call check(nf90_put_var(ncid, var_varid(iv), &
+                      ovarv(it)%fld3d) )
+        else if (allocated(ovarv(it)%fld4d) ) then
+          iv=iv+1
+          call check(nf90_put_var(ncid, var_varid(iv), &
+                      ovarv(it)%fld4d) )
+        end if
+      end do
 !
-!     * CLOSE THE FILE.
+!     * close the file.
 !
-      CALL CHECK( nf90_close(ncid) )
+      call check(nf90_close(ncid) )
 !
-      CONTAINS
-      SUBROUTINE CHECK(status)
-      integer, intent (in) :: status
+      contains
+      subroutine check(status)
+integer, intent (in) :: status !<
 
-      if(status /= nf90_noerr) then
+      if (status /= nf90_noerr) then
         print *, trim(nf90_strerror(status))
         stop 2
       end if
-      END SUBROUTINE CHECK
-      END SUBROUTINE WNCDAT
+      end subroutine check
+      end subroutine wncdat
 
 
-      SUBROUTINE RDNCDATRS(FILE_NAME)
+      subroutine rdncdatrs(file_name)
 !
-      USE IODAT
-      USE NETCDF
+      use iodat
+      use netcdf
 !
-      IMPLICIT NONE
+      implicit none
 !
-      INTEGER :: ND,IT,IV
-      CHARACTER(LEN=*), INTENT(IN) :: FILE_NAME
-      INTEGER :: ncid, fil_varid
-      INTEGER, DIMENSION(NDIM) :: lvl_dimid, lvl_varid
-      INTEGER, DIMENSION(ITOT) :: var_varid
-      character(len=64) :: str_units, str_long
+integer :: nd !<
+integer :: it !<
+integer :: iv !<
+character(len=*), intent(in) :: file_name !<
+integer :: ncid !<
+integer :: fil_varid !<
+integer, dimension(ndim) :: lvl_dimid !<
+integer, dimension(ndim) :: lvl_varid !<
+integer, dimension(itot) :: var_varid !<
+character(len=64) :: str_units !<
+character(len=64) :: str_long !<
 
-      print *,'RDNCDATRS. Open file:', FILE_NAME
+      print *,'RDNCDATRS. Open file:', file_name
 !
-      CALL CHECK( nf90_open(TRIM(FILE_NAME)//'.nc', nf90_nowrite, ncid) )
+      call check(nf90_open(trim(file_name)//'.nc', nf90_nowrite, ncid) )
 !
-!     * ALLOCATE MEMORY.
+!     * allocate memory.
 !
-      ALLOCATE(DIMT(NDIM))
+      allocate(dimt(ndim))
 !
-!     * READ THE DIMENSIONS.
+!     * read the dimensions.
 !
-      DO ND=1,NDIM
-        IF ( DIM(ND)%FLGRS == 1 ) THEN
-          CALL CHECK( nf90_inq_dimid(ncid, TRIM(DIM(ND)%NAME), lvl_dimid(ND)) )
-          CALL CHECK( nf90_inquire_dimension(ncid, lvl_dimid(ND), len=DIMT(ND)%SIZE) )
-          IF ( DIMT(ND)%SIZE /= DIM(ND)%SIZE ) THEN
-            PRINT*,'CONFLICTING FIELD DIMENSION ',TRIM(DIM(ND)%NAME)
-            CALL XIT('RDNCDATRS',-1)
-          ENDIF
-        ENDIF
-      ENDDO
+      do nd=1,ndim
+        if (dim(nd)%flgrs == 1) then
+          call check(nf90_inq_dimid(ncid, trim(dim(nd)%name), lvl_dimid(nd)) )
+          call check(nf90_inquire_dimension(ncid, lvl_dimid(nd), len=dimt(nd)%size) )
+          if (dimt(nd)%size /= dim(nd)%size) then
+            print*,'CONFLICTING FIELD DIMENSION ',trim(dim(nd)%name)
+            call xit('RDNCDATRS',-1)
+          end if
+        end if
+      end do
 !
-!      FIND AND READ FIELDS.
+!      find and read fields.
 !
-      IV=0
-      DO IT=1,ITOT
-        IF ( ABS(RVARV(IT)%FLD0D+YNAX) > YSMALLX ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_inq_varid(ncid, TRIM(RVAR(IT)%NAME), var_varid(IV)) )
-          CALL CHECK( nf90_get_var  (ncid, var_varid(IV), RVARV(IT)%FLD0D) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "units"    , str_units) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "long_name", str_long) )
+      iv=0
+      do it=1,itot
+        if (abs(rvarv(it)%fld0d+ynax) > ysmallx) then
+          iv=iv+1
+          call check(nf90_inq_varid(ncid, trim(rvar(it)%name), var_varid(iv)) )
+          call check(nf90_get_var  (ncid, var_varid(iv), rvarv(it)%fld0d) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "units"    , str_units) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "long_name", str_long) )
           print '(i4," ",a,a8,a60,a12,es16.2)', it, 'RDNCDATRS. Read 0D var: ', RVAR(IT)%NAME, str_long, str_units, RVARV(IT)%FLD0D
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD1D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_inq_varid(ncid,TRIM(RVAR(IT)%NAME), var_varid(IV)) )
-          CALL CHECK( nf90_get_var  (ncid, var_varid(IV), RVARV(IT)%FLD1D) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "units"    , str_units) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "long_name", str_long) )
+        else if (allocated(rvarv(it)%fld1d) ) then
+          iv=iv+1
+          call check(nf90_inq_varid(ncid,trim(rvar(it)%name), var_varid(iv)) )
+          call check(nf90_get_var  (ncid, var_varid(iv), rvarv(it)%fld1d) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "units"    , str_units) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "long_name", str_long) )
           print '(i4," ",a,a8,a60,a12,es16.2)', it, 'RDNCDATRS. Read 1D var: ', RVAR(IT)%NAME, str_long, str_units, sum(RVARV(IT)%FLD1D)/size(RVARV(IT)%FLD1D)
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD2D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_inq_varid(ncid,TRIM(RVAR(IT)%NAME), var_varid(IV)) )
-          CALL CHECK( nf90_get_var(ncid, var_varid(IV), RVARV(IT)%FLD2D) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "units"    , str_units) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "long_name", str_long) )
+        else if (allocated(rvarv(it)%fld2d) ) then
+          iv=iv+1
+          call check(nf90_inq_varid(ncid,trim(rvar(it)%name), var_varid(iv)) )
+          call check(nf90_get_var(ncid, var_varid(iv), rvarv(it)%fld2d) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "units"    , str_units) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "long_name", str_long) )
           print '(i4," ",a,a8,a60,a12,es16.2)', it, 'RDNCDATRS. Read 2D var: ', RVAR(IT)%NAME, str_long, str_units, sum(RVARV(IT)%FLD2D)/size(RVARV(IT)%FLD2D)
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD3D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_inq_varid(ncid,TRIM(RVAR(IT)%NAME), var_varid(IV)) )
-          CALL CHECK( nf90_get_var(ncid, var_varid(IV), RVARV(IT)%FLD3D) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "units"    , str_units) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "long_name", str_long) )
+        else if (allocated(rvarv(it)%fld3d) ) then
+          iv=iv+1
+          call check(nf90_inq_varid(ncid,trim(rvar(it)%name), var_varid(iv)) )
+          call check(nf90_get_var(ncid, var_varid(iv), rvarv(it)%fld3d) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "units"    , str_units) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "long_name", str_long) )
           print '(i4," ",a,a8,a60,a12,es16.2)', it, 'RDNCDATRS. Read 3D var: ', RVAR(IT)%NAME, str_long, str_units, sum(RVARV(IT)%FLD3D)/size(RVARV(IT)%FLD3D)
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD4D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_inq_varid(ncid,TRIM(RVAR(IT)%NAME), var_varid(IV)) )
-          CALL CHECK( nf90_get_var(ncid, var_varid(IV), RVARV(IT)%FLD4D) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "units"    , str_units) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "long_name", str_long) )
+        else if (allocated(rvarv(it)%fld4d) ) then
+          iv=iv+1
+          call check(nf90_inq_varid(ncid,trim(rvar(it)%name), var_varid(iv)) )
+          call check(nf90_get_var(ncid, var_varid(iv), rvarv(it)%fld4d) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "units"    , str_units) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "long_name", str_long) )
           print '(i4," ",a,a8,a60,a12,es16.2)', it, 'RDNCDATRS. Read 4D var: ', RVAR(IT)%NAME, str_long, str_units, sum(RVARV(IT)%FLD4D)/size(RVARV(IT)%FLD4D)
-        ENDIF
-      ENDDO
+        end if
+      end do
 !
-!     * DEALLOCATION.
+!     * deallocation.
 !
-      DEALLOCATE(DIMT)
+      deallocate(dimt)
 !
-      CONTAINS
-      SUBROUTINE CHECK(status)
-      integer, intent (in) :: status
+      contains
+      subroutine check(status)
+integer, intent (in) :: status !<
 
-      if(status /= nf90_noerr) then
+      if (status /= nf90_noerr) then
         print *, trim(nf90_strerror(status))
         stop 2
       end if
-      END SUBROUTINE CHECK
-      END SUBROUTINE RDNCDATRS
+      end subroutine check
+      end subroutine rdncdatrs
 
 
-      SUBROUTINE RDNCDAT(FILE_NAME)
+      subroutine rdncdat(file_name)
 !
-      USE IODAT
-      USE NETCDF
+      use iodat
+      use netcdf
 !
-      IMPLICIT NONE
+      implicit none
 !
-      INTEGER :: ND,IT,IV
-      CHARACTER(LEN=*), INTENT(IN) :: FILE_NAME
-      INTEGER :: ncid, fil_varid
-      INTEGER, DIMENSION(NDIM) :: lvl_dimid, lvl_varid
-      INTEGER, DIMENSION(ITOT) :: var_varid
-      character(len=64) :: str_units, str_long
+integer :: nd !<
+integer :: it !<
+integer :: iv !<
+character(len=*), intent(in) :: file_name !<
+integer :: ncid !<
+integer :: fil_varid !<
+integer, dimension(ndim) :: lvl_dimid !<
+integer, dimension(ndim) :: lvl_varid !<
+integer, dimension(itot) :: var_varid !<
+character(len=64) :: str_units !<
+character(len=64) :: str_long !<
 
-      print *,'RDNCDAT. Open file:', FILE_NAME
+      print *,'RDNCDAT. Open file:', file_name
 !
-      CALL CHECK( nf90_open(TRIM(FILE_NAME)//'.nc', nf90_nowrite, ncid) )
+      call check(nf90_open(trim(file_name)//'.nc', nf90_nowrite, ncid) )
 !
-!     * ALLOCATE MEMORY.
+!     * allocate memory.
 !
-      ALLOCATE(DIMT(NDIM))
+      allocate(dimt(ndim))
 !
-!     * READ THE DIMENSIONS.
+!     * read the dimensions.
 !
-      DO ND=1,NDIM
-        IF ( DIM(ND)%FLGI == 1 ) THEN
-          CALL CHECK( nf90_inq_dimid(ncid, TRIM(DIM(ND)%NAME), lvl_dimid(ND)) )
-          CALL CHECK( nf90_inquire_dimension(ncid, lvl_dimid(ND), len=DIMT(ND)%SIZE) )
-          IF ( DIMT(ND)%SIZE /= DIM(ND)%SIZE ) THEN
-            PRINT *,'CONFLICTING FIELD DIMENSION ',TRIM(DIM(ND)%NAME)
-            CALL XIT('RDNCDATRS',-2)
-          ENDIF
-        ENDIF
-      ENDDO
+      do nd=1,ndim
+        if (dim(nd)%flgi == 1) then
+          call check(nf90_inq_dimid(ncid, trim(dim(nd)%name), lvl_dimid(nd)) )
+          call check(nf90_inquire_dimension(ncid, lvl_dimid(nd), len=dimt(nd)%size) )
+          if (dimt(nd)%size /= dim(nd)%size) then
+            print *,'CONFLICTING FIELD DIMENSION ',trim(dim(nd)%name)
+            call xit('RDNCDATRS',-2)
+          end if
+        end if
+      end do
 !
-!      FIND AND READ FIELDS.
+!      find and read fields.
 !
-      IV=0
-      DO IT=1,ITOT
-        IF ( ABS(IVARV(IT)%FLD0D+YNAX) > YSMALLX ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_inq_varid(ncid, TRIM(IVAR(IT)%NAME), var_varid(IV)) )
-          CALL CHECK( nf90_get_var  (ncid, var_varid(IV), IVARV(IT)%FLD0D) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "units"    , str_units) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "long_name", str_long) )
+      iv=0
+      do it=1,itot
+        if (abs(ivarv(it)%fld0d+ynax) > ysmallx) then
+          iv=iv+1
+          call check(nf90_inq_varid(ncid, trim(ivar(it)%name), var_varid(iv)) )
+          call check(nf90_get_var  (ncid, var_varid(iv), ivarv(it)%fld0d) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "units"    , str_units) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "long_name", str_long) )
           print '(i4," ",a,a8,a60,a12,es16.2)', it, 'RDNCDAT. Read 0D var: ', IVAR(IT)%NAME, str_long, str_units, IVARV(IT)%FLD0D
-        ELSE IF ( ALLOCATED(IVARV(IT)%FLD1D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_inq_varid(ncid, TRIM(IVAR(IT)%NAME), var_varid(IV)) )
-          CALL CHECK( nf90_get_var(ncid, var_varid(IV), IVARV(IT)%FLD1D) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "units"    , str_units) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "long_name", str_long) )
+        else if (allocated(ivarv(it)%fld1d) ) then
+          iv=iv+1
+          call check(nf90_inq_varid(ncid, trim(ivar(it)%name), var_varid(iv)) )
+          call check(nf90_get_var(ncid, var_varid(iv), ivarv(it)%fld1d) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "units"    , str_units) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "long_name", str_long) )
           print '(i4," ",a,a8,a60,a12,es16.2)', it, 'RDNCDAT. Read 1D var: ', IVAR(IT)%NAME, str_long, str_units, sum(IVARV(IT)%FLD1D)/size(IVARV(IT)%FLD1D)
-        ELSE IF ( ALLOCATED(IVARV(IT)%FLD2D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_inq_varid(ncid, TRIM(IVAR(IT)%NAME), var_varid(IV)) )
-          CALL CHECK( nf90_get_var(ncid, var_varid(IV), IVARV(IT)%FLD2D) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "units"    , str_units) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "long_name", str_long) )
+        else if (allocated(ivarv(it)%fld2d) ) then
+          iv=iv+1
+          call check(nf90_inq_varid(ncid, trim(ivar(it)%name), var_varid(iv)) )
+          call check(nf90_get_var(ncid, var_varid(iv), ivarv(it)%fld2d) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "units"    , str_units) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "long_name", str_long) )
           print '(i4," ",a,a8,a60,a12,es16.2)', it, 'RDNCDAT. Read 2D var: ', IVAR(IT)%NAME, str_long, str_units, sum(IVARV(IT)%FLD2D)/size(IVARV(IT)%FLD2D)
-        ELSE IF ( ALLOCATED(IVARV(IT)%FLD3D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_inq_varid(ncid, TRIM(IVAR(IT)%NAME), var_varid(IV)) )
-          CALL CHECK( nf90_get_var(ncid, var_varid(IV), IVARV(IT)%FLD3D) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "units"    , str_units) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "long_name", str_long) )
+        else if (allocated(ivarv(it)%fld3d) ) then
+          iv=iv+1
+          call check(nf90_inq_varid(ncid, trim(ivar(it)%name), var_varid(iv)) )
+          call check(nf90_get_var(ncid, var_varid(iv), ivarv(it)%fld3d) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "units"    , str_units) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "long_name", str_long) )
           print '(i4," ",a,a8,a60,a12,es16.2)', it, 'RDNCDAT. Read 3D var: ', IVAR(IT)%NAME, str_long, str_units, sum(IVARV(IT)%FLD3D)/size(IVARV(IT)%FLD3D)
-        ELSE IF ( ALLOCATED(IVARV(IT)%FLD4D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_inq_varid(ncid, TRIM(IVAR(IT)%NAME), var_varid(IV)) )
-          CALL CHECK( nf90_get_var(ncid, var_varid(IV), IVARV(IT)%FLD4D) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "units"    , str_units) )
-          CALL CHECK( nf90_get_att  (ncid, var_varid(IV), "long_name", str_long) )
+        else if (allocated(ivarv(it)%fld4d) ) then
+          iv=iv+1
+          call check(nf90_inq_varid(ncid, trim(ivar(it)%name), var_varid(iv)) )
+          call check(nf90_get_var(ncid, var_varid(iv), ivarv(it)%fld4d) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "units"    , str_units) )
+          call check(nf90_get_att  (ncid, var_varid(iv), "long_name", str_long) )
           print '(i4," ",a,a8,a60,a12,es16.2)', it, 'RDNCDAT. Read 4D var: ', IVAR(IT)%NAME, str_long, str_units, sum(IVARV(IT)%FLD4D)/size(IVARV(IT)%FLD4D)
-        ENDIF
-      ENDDO
+        end if
+      end do
 !
-!     * DEALLOCATION.
+!     * deallocation.
 !
-      DEALLOCATE(DIMT)
+      deallocate(dimt)
 !
-      CONTAINS
-      SUBROUTINE CHECK(status)
-      integer, intent (in) :: status
+      contains
+      subroutine check(status)
+integer, intent (in) :: status !<
 
-      if(status /= nf90_noerr) then
+      if (status /= nf90_noerr) then
         print *, trim(nf90_strerror(status))
         stop 2
       end if
-      END SUBROUTINE CHECK
-      END SUBROUTINE RDNCDAT
+      end subroutine check
+      end subroutine rdncdat
 
 
-      SUBROUTINE WNCDATRS(FILE_NAME)
+      subroutine wncdatrs(file_name)
 !
-      USE IODAT
-      USE NETCDF
+      use iodat
+      use netcdf
 !
-      IMPLICIT NONE
+      implicit none
 !
-      INTEGER :: IS,IT,ND,IV,ICHCK,IDIM
+integer :: is !<
+integer :: it !<
+integer :: nd !<
+integer :: iv !<
+integer :: ichck !<
+integer :: idim !<
 
-      CHARACTER(LEN=*), INTENT(IN) :: FILE_NAME
-      INTEGER :: ncid, fil_varid, vartype
-      INTEGER, DIMENSION(NDIM) :: lvl_dimid, lvl_varid
-      INTEGER, DIMENSION(ITOT) :: var_varid
-      INTEGER, DIMENSION(1) :: DIMD1D, CNT1D
-      INTEGER, DIMENSION(2) :: DIMD2D, CNT2D
-      INTEGER, DIMENSION(3) :: DIMD3D, CNT3D
-      INTEGER, DIMENSION(4) :: DIMD4D, CNT4D
+character(len=*), intent(in) :: file_name !<
+integer :: ncid !<
+integer :: fil_varid !<
+integer :: vartype !<
+integer, dimension(ndim) :: lvl_dimid !<
+integer, dimension(ndim) :: lvl_varid !<
+integer, dimension(itot) :: var_varid !<
+integer, dimension(1) :: dimd1d !<
+integer, dimension(1) :: cnt1d !<
+integer, dimension(2) :: dimd2d !<
+integer, dimension(2) :: cnt2d !<
+integer, dimension(3) :: dimd3d !<
+integer, dimension(3) :: cnt3d !<
+integer, dimension(4) :: dimd4d !<
+integer, dimension(4) :: cnt4d !<
 
-      vartype = NF90_REAL8
+      vartype = nf90_real8
 !
-!     * CREATE OUTPUT FILE.
+!     * create output file.
 !
-      CALL CHECK (nf90_create(TRIM(FILE_NAME)//'.nc', NF90_HDF5, ncid) )                        ! ??? was nf90_clobber
+      call check (nf90_create(trim(file_name)//'.nc', nf90_hdf5, ncid) )                        ! ??? was nf90_clobber
 
 !
-!     * DEFINE THE DIMENSIONS.
+!     * define the dimensions.
 !
-      DO ND=1,NDIM
-        IF ( DIM(ND)%FLGRS == 1 ) THEN
-          CALL CHECK( nf90_def_dim(ncid, TRIM(DIM(ND)%NAME), DIM(ND)%SIZE, lvl_dimid(ND)) )
-        ENDIF
-      ENDDO
+      do nd=1,ndim
+        if (dim(nd)%flgrs == 1) then
+          call check(nf90_def_dim(ncid, trim(dim(nd)%name), dim(nd)%size, lvl_dimid(nd)) )
+        end if
+      end do
 !
-!     * DEFINE THE COORDINDATE VARIABLES.
+!     * define the coordindate variables.
 !
-      DO ND=1,NDIM
-        IF ( DIM(ND)%FLGRS == 1 ) THEN
-          CALL CHECK( nf90_def_var(ncid, TRIM(DIM(ND)%NAME), &
-                                   vartype, lvl_dimid(ND), &
-                                   lvl_varid(ND)) )
-        ENDIF
-      ENDDO
+      do nd=1,ndim
+        if (dim(nd)%flgrs == 1) then
+          call check(nf90_def_var(ncid, trim(dim(nd)%name), &
+                                   vartype, lvl_dimid(nd), &
+                                   lvl_varid(nd)) )
+        end if
+      end do
 !
-!     * ASSIGN ATTRIBUTES TO COORDINATE VARIABLES.
+!     * assign attributes to coordinate variables.
 !
-      DO ND=1,NDIM
-        IF ( DIM(ND)%FLGRS == 1 ) THEN
-          CALL CHECK( nf90_put_att(ncid, lvl_varid(ND), "units", &
-                                   TRIM(DIM(ND)%UNITS)) )
-          CALL CHECK( nf90_put_att(ncid, lvl_varid(ND), "long_name", &
-                                    TRIM(DIM(ND)%LNAME)) )
-        ENDIF
-      ENDDO
+      do nd=1,ndim
+        if (dim(nd)%flgrs == 1) then
+          call check(nf90_put_att(ncid, lvl_varid(nd), "units", &
+                                   trim(dim(nd)%units)) )
+          call check(nf90_put_att(ncid, lvl_varid(nd), "long_name", &
+                                    trim(dim(nd)%lname)) )
+        end if
+      end do
 !
-!      DEFINE THE NETCDF VARIABLES FOR EACH FIELD.
+!      define the netcdf variables for each field.
 !
-      IV=0
-      DO IT=1,ITOT
-        ICHCK=0
-        IF ( ABS(RVARV(IT)%FLD0D+YNAX) > YSMALLX ) THEN
-          ICHCK=1
-          IV=IV+1
-          CALL CHECK( nf90_def_var(ncid,TRIM(RVAR(IT)%NAME), vartype, var_varid(IV)) )
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD1D) ) THEN
-          ICHCK=1
-          IV=IV+1
-          IDIM=0
-          DO IS=1,ISMX
-            CTMP=RVAR(IT)%DIM(IS)
-            IF ( CTMP /= CNA ) THEN
-              IDIM=IDIM+1
-              DO ND=1,NDIM
-                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
-                  DIMD1D(IDIM)=lvl_varid(ND)
-                ENDIF
-              ENDDO
-            ENDIF
-          ENDDO
-          CALL CHECK( nf90_def_var(ncid,TRIM(RVAR(IT)%NAME), vartype, DIMD1D, var_varid(IV)) )
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD2D) ) THEN
-          ICHCK=1
-          IV=IV+1
-          IDIM=0
-          DO IS=1,ISMX
-            CTMP=RVAR(IT)%DIM(IS)
-            IF ( CTMP /= CNA ) THEN
-              IDIM=IDIM+1
-              DO ND=1,NDIM
-                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
-                  DIMD2D(IDIM)=lvl_varid(ND)
-                ENDIF
-              ENDDO
-            ENDIF
-          ENDDO
-          CALL CHECK( nf90_def_var(ncid,TRIM(RVAR(IT)%NAME), vartype, DIMD2D, var_varid(IV)) )
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD3D) ) THEN
-          ICHCK=1
-          IV=IV+1
-          IDIM=0
-          DO IS=1,ISMX
-            CTMP=RVAR(IT)%DIM(IS)
-            IF ( CTMP /= CNA ) THEN
-              IDIM=IDIM+1
-              DO ND=1,NDIM
-                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
-                  DIMD3D(IDIM)=lvl_varid(ND)
-                ENDIF
-              ENDDO
-            ENDIF
-          ENDDO
-          CALL CHECK( nf90_def_var(ncid,TRIM(RVAR(IT)%NAME), vartype, DIMD3D, var_varid(IV)) )
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD4D) ) THEN
-          ICHCK=1
-          IV=IV+1
-          IDIM=0
-          DO IS=1,ISMX
-            CTMP=RVAR(IT)%DIM(IS)
-            IF ( CTMP /= CNA ) THEN
-              IDIM=IDIM+1
-              DO ND=1,NDIM
-                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
-                  DIMD4D(IDIM)=lvl_varid(ND)
-                ENDIF
-              ENDDO
-            ENDIF
-          ENDDO
-          CALL CHECK( nf90_def_var(ncid,TRIM(RVAR(IT)%NAME), vartype, DIMD4D, var_varid(IV)) )
-        ENDIF
+      iv=0
+      do it=1,itot
+        ichck=0
+        if (abs(rvarv(it)%fld0d+ynax) > ysmallx) then
+          ichck=1
+          iv=iv+1
+          call check(nf90_def_var(ncid,trim(rvar(it)%name), vartype, var_varid(iv)) )
+        else if (allocated(rvarv(it)%fld1d) ) then
+          ichck=1
+          iv=iv+1
+          idim=0
+          do is=1,ismx
+            ctmp=rvar(it)%dim(is)
+            if (ctmp /= cna) then
+              idim=idim+1
+              do nd=1,ndim
+                if (trim(ctmp) == trim(dim(nd)%name) ) then
+                  dimd1d(idim)=lvl_varid(nd)
+                end if
+              end do
+            end if
+          end do
+          call check(nf90_def_var(ncid,trim(rvar(it)%name), vartype, dimd1d, var_varid(iv)) )
+        else if (allocated(rvarv(it)%fld2d) ) then
+          ichck=1
+          iv=iv+1
+          idim=0
+          do is=1,ismx
+            ctmp=rvar(it)%dim(is)
+            if (ctmp /= cna) then
+              idim=idim+1
+              do nd=1,ndim
+                if (trim(ctmp) == trim(dim(nd)%name) ) then
+                  dimd2d(idim)=lvl_varid(nd)
+                end if
+              end do
+            end if
+          end do
+          call check(nf90_def_var(ncid,trim(rvar(it)%name), vartype, dimd2d, var_varid(iv)) )
+        else if (allocated(rvarv(it)%fld3d) ) then
+          ichck=1
+          iv=iv+1
+          idim=0
+          do is=1,ismx
+            ctmp=rvar(it)%dim(is)
+            if (ctmp /= cna) then
+              idim=idim+1
+              do nd=1,ndim
+                if (trim(ctmp) == trim(dim(nd)%name) ) then
+                  dimd3d(idim)=lvl_varid(nd)
+                end if
+              end do
+            end if
+          end do
+          call check(nf90_def_var(ncid,trim(rvar(it)%name), vartype, dimd3d, var_varid(iv)) )
+        else if (allocated(rvarv(it)%fld4d) ) then
+          ichck=1
+          iv=iv+1
+          idim=0
+          do is=1,ismx
+            ctmp=rvar(it)%dim(is)
+            if (ctmp /= cna) then
+              idim=idim+1
+              do nd=1,ndim
+                if (trim(ctmp) == trim(dim(nd)%name) ) then
+                  dimd4d(idim)=lvl_varid(nd)
+                end if
+              end do
+            end if
+          end do
+          call check(nf90_def_var(ncid,trim(rvar(it)%name), vartype, dimd4d, var_varid(iv)) )
+        end if
 !
-!       * ASSIGN ATTRIBUTES TO THE VARIABLE.
+!       * assign attributes to the variable.
 !
-        IF ( ICHCK == 1 ) THEN
-          CALL CHECK( nf90_put_att(ncid, var_varid(IV), "units"     , TRIM(RVAR(IT)%UNITS) ) )
-          CALL CHECK( nf90_put_att(ncid, var_varid(IV), "long_name" , TRIM(RVAR(IT)%LNAME) ) )
-!           CALL CHECK( nf90_put_att(ncid, var_varid(IV), "_FillValue", YNAX) )
-          call check( NF90_DEF_VAR_DEFLATE( ncid, var_varid(IV), 1, 1, 9 ) )                              ! ??? add compression
-        ENDIF
-      ENDDO
+        if (ichck == 1) then
+          call check(nf90_put_att(ncid, var_varid(iv), "units"     , trim(rvar(it)%units) ) )
+          call check(nf90_put_att(ncid, var_varid(iv), "long_name" , trim(rvar(it)%lname) ) )
+!           call check( nf90_put_att(ncid, var_varid(iv), "_FillValue", ynax) )
+          call check(nf90_def_var_deflate(ncid, var_varid(iv), 1, 1, 9) )                              ! ??? add compression
+        end if
+      end do
 !
-!     * END DEFINE MODE.
+!     * end define mode.
 !
-      CALL CHECK( nf90_enddef(ncid) )
+      call check(nf90_enddef(ncid) )
 !
-!     * WRITE THE LEVEL DATA.
+!     * write the level data.
 !
-      DO ND=1,NDIM
-        IF ( DIM(ND)%FLGRS == 1 ) THEN
-          CALL CHECK( nf90_put_var(ncid, lvl_varid(ND), DIM(ND)%VAL) )
-        ENDIF
-      ENDDO
+      do nd=1,ndim
+        if (dim(nd)%flgrs == 1) then
+          call check(nf90_put_var(ncid, lvl_varid(nd), dim(nd)%val) )
+        end if
+      end do
 !
-!     * WRITE DATA FOR EACH FIELD.
+!     * write data for each field.
 !
-      IV=0
-      DO IT=1,ITOT
-        IF ( ABS(RVARV(IT)%FLD0D+YNAX) > YSMALLX ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
-                      RVARV(IT)%FLD0D) )
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD1D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
-                      RVARV(IT)%FLD1D) )
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD2D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
-                      RVARV(IT)%FLD2D) )
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD3D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
-                      RVARV(IT)%FLD3D) )
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD4D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
-                      RVARV(IT)%FLD4D) )
-        ENDIF
-      ENDDO
+      iv=0
+      do it=1,itot
+        if (abs(rvarv(it)%fld0d+ynax) > ysmallx) then
+          iv=iv+1
+          call check(nf90_put_var(ncid, var_varid(iv), &
+                      rvarv(it)%fld0d) )
+        else if (allocated(rvarv(it)%fld1d) ) then
+          iv=iv+1
+          call check(nf90_put_var(ncid, var_varid(iv), &
+                      rvarv(it)%fld1d) )
+        else if (allocated(rvarv(it)%fld2d) ) then
+          iv=iv+1
+          call check(nf90_put_var(ncid, var_varid(iv), &
+                      rvarv(it)%fld2d) )
+        else if (allocated(rvarv(it)%fld3d) ) then
+          iv=iv+1
+          call check(nf90_put_var(ncid, var_varid(iv), &
+                      rvarv(it)%fld3d) )
+        else if (allocated(rvarv(it)%fld4d) ) then
+          iv=iv+1
+          call check(nf90_put_var(ncid, var_varid(iv), &
+                      rvarv(it)%fld4d) )
+        end if
+      end do
 !
-!     * CLOSE THE FILE.
+!     * close the file.
 !
-      CALL CHECK( nf90_close(ncid) )
+      call check(nf90_close(ncid) )
 !
-      CONTAINS
-      SUBROUTINE CHECK(status)
-      integer, intent (in) :: status
+      contains
+      subroutine check(status)
+integer, intent (in) :: status !<
 
-      if(status /= nf90_noerr) then
+      if (status /= nf90_noerr) then
         print *, trim(nf90_strerror(status))
         stop 2
       end if
-      END SUBROUTINE CHECK
-      END SUBROUTINE WNCDATRS
+      end subroutine check
+      end subroutine wncdatrs
 #endif

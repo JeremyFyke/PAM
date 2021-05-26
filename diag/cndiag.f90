@@ -7,342 +7,350 @@
 !!    @author K. von Salzen
 !
 !-----------------------------------------------------------------------
-      SUBROUTINE CNDIAG (CNT,CN20,CN50,CN100,CN200,PERADC,PIRADC, &
-                         PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
-                         PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0, &
-                         PEINDS,PEINDE,NCAT,ILGA,LEVA)
-!
-      USE SDPARM, ONLY : INA,ISAEXT,ISAINT,KEXT,KINT,PEDRYR,PIDRYR,R0,YLARGE,YNA,YTINY
-      USE SDCODE, ONLY : SDINT0
-!
-      IMPLICIT NONE 
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      INTEGER, INTENT(IN) :: NCAT !< Number of diagnosed CN categories
-      INTEGER, INTENT(IN), DIMENSION(KEXT) :: PEINDS !< For externally mixed aerosol, size section range for each individual type
-      INTEGER, INTENT(IN), DIMENSION(KEXT) :: PEINDE !< For externally mixed aerosol, size section range for each individual type
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,KEXT,NCAT) :: PERADC !< Externally mixed aerosol number concentration for dry droplet size thresholds
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,NCAT) :: PIRADC !< Internally mixed aerosol number concentration for dry droplet size thresholds
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
-                                                               !<the size sections for externally mixed aerosol
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Dry particle radius in the centres of the size
-                                                               !< sections for externally mixed aerosol \f$[m]\f$ 
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
-                                                               !< the size sections for internally mixed aerosol
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Dry particle radius in the centres of the size
-                                                               !< sections for internally mixed aerosol \f$[m]\f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CNT !< Total aerosol number concentration
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CN20 !< Aerosol number concentration, particle diameter > 20nm
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CN50 !< Aerosol number concentration, particle diameter > 50nm
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CN100 !< Aerosol number concentration, particle diameter > 100nm
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CN200 !< Aerosol number concentration, particle diameter > 200nm
-!
-!     INTERNAL WORK VARIABLES
-!
-      INTEGER, ALLOCATABLE, DIMENSION(:,:) :: CIISI 
-      INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: CEISI
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: CIRCI
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TIDPHIS
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TIPHISS
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TISDF
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TINUM
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TIPN0
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TIPHI0 
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TIPSI
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CERCI
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TEDPHIS
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TEPHISS
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TESDF
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TENUM
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TEPN0
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TEPHI0
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TEPSI
-      INTEGER :: IL, IS, L, KX, NC, ISX
-      REAL :: APX, DPHIST, PHISRT, PHISST
-!
-!-----------------------------------------------------------------------
-!     * ALLOCATE WORK ARRAYS.
-!
-      IF ( KEXT > 0 ) THEN
-        ALLOCATE(CERCI(ILGA,LEVA,KEXT))
-        ALLOCATE(CEISI(ILGA,LEVA,KEXT))
-      ENDIF
-      IF ( ISAEXT > 0 ) THEN
-        ALLOCATE(TEPN0  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(TEPHI0 (ILGA,LEVA,ISAEXT))
-        ALLOCATE(TEPSI  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(TEDPHIS(ILGA,LEVA,ISAEXT))
-        ALLOCATE(TEPHISS(ILGA,LEVA,ISAEXT))
-        ALLOCATE(TESDF  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(TENUM  (ILGA,LEVA,ISAEXT))
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        ALLOCATE(CIRCI (ILGA,LEVA))
-        ALLOCATE(CIISI (ILGA,LEVA))
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        ALLOCATE(TIPN0  (ILGA,LEVA,ISAINT))
-        ALLOCATE(TIPHI0 (ILGA,LEVA,ISAINT))
-        ALLOCATE(TIPSI  (ILGA,LEVA,ISAINT))
-        ALLOCATE(TIDPHIS(ILGA,LEVA,ISAINT))
-        ALLOCATE(TIPHISS(ILGA,LEVA,ISAINT))
-        ALLOCATE(TISDF  (ILGA,LEVA,ISAINT))
-        ALLOCATE(TINUM  (ILGA,LEVA,ISAINT))
-      ENDIF
-!
-!     * INITIALIZATION OF OUTPUT FIELDS.
-!
-      CNT=0.
-      CN20=0.
-      CN50=0.
-      CN100=0.
-      CN200=0.
-!
-!-----------------------------------------------------------------------
-!     * MATCH PARTICLE SIZE WITH SPECIFIED SIZE CUTOFF TO DETERMINE LOWER
-!     * BOUND OF SIZE SPECTRUM FOR EACH EXTERNALLY MIXED AEROSOL TYPE.
-!
-      DO NC=1,NCAT
-        IF ( ISAEXT > 0 ) THEN
-          CERCI=YLARGE
-          CEISI=INA
-          DO KX=1,KEXT
-            IS=PEINDS(KX)
-            DO L=1,LEVA
-            DO IL=1,ILGA
-              IF ( PEDRYR(IS)%VL > PERADC(IL,L,KX,NC)  ) THEN
-                CEISI(IL,L,KX)=IS
-                CERCI(IL,L,KX)=PEDRYR(IS)%VL
-              ENDIF
-            ENDDO
-            ENDDO
-            DO IS=PEINDS(KX),PEINDE(KX)
-            DO L=1,LEVA
-            DO IL=1,ILGA
-              IF (       PERADC(IL,L,KX,NC)>=PEDRYR(IS)%VL &
-                   .AND. PERADC(IL,L,KX,NC)<=PEDRYR(IS)%VR &
-                   .AND. CEISI(IL,L,KX)==INA             ) THEN
-                APX=(PERADC(IL,L,KX,NC)-PEDRYR(IS)%VL) &
-                   /(PEDRYR(IS)%VR-PEDRYR(IS)%VL)
-                CEISI(IL,L,KX)=IS
-                CERCI(IL,L,KX)=APX*PEDRYR(IS)%VR &
-                              +(1.-APX)*PEDRYR(IS)%VL
-              ENDIF
-            ENDDO
-            ENDDO
-            ENDDO
-          ENDDO
-        ENDIF
-!
-!       * MATCH PARTICLE SIZE WITH SPECIFIED SIZE CUTOFF TO DETERMINE LOWER
-!       * BOUND OF SIZE SPECTRUM FOR EACH INTERNALLY MIXED AEROSOL TYPE.
-!
-        IF ( ISAINT > 0 ) THEN
-          CIRCI=YLARGE
-          CIISI=INA
-          IS=1
-          DO L=1,LEVA
-          DO IL=1,ILGA
-            IF ( PIDRYR(IS)%VL > PIRADC(IL,L,NC) .AND. CIISI(IL,L)==INA &
-                                                                 ) THEN
-              CIISI(IL,L)=IS
-              CIRCI(IL,L)=PIDRYR(IS)%VL
-            ENDIF
-          ENDDO
-          ENDDO
-          DO IS=1,ISAINT
-          DO L=1,LEVA
-          DO IL=1,ILGA
-            IF (       PIRADC(IL,L,NC)>=PIDRYR(IS)%VL &
-                 .AND. PIRADC(IL,L,NC)<=PIDRYR(IS)%VR &
-                 .AND. CIISI(IL,L)==INA                          ) THEN
-              APX=(PIRADC(IL,L,NC)-PIDRYR(IS)%VL) &
-                 /(PIDRYR(IS)%VR-PIDRYR(IS)%VL)
-              CIISI(IL,L)=IS
-              CIRCI(IL,L)=APX*PIDRYR(IS)%VR+(1.-APX)*PIDRYR(IS)%VL
-            ENDIF
-          ENDDO
-          ENDDO
-          ENDDO
-        ENDIF
-!
-!-----------------------------------------------------------------------
-!       * PLA PARAMETERS FOR EXTERNALLY MIXED AEROSOL TYPES.
-!
-        DO IS=1,ISAEXT
-          TEPN0  (:,:,IS)=PEN0   (:,:,IS)
-          TEPHI0 (:,:,IS)=PEPHI0 (:,:,IS)
-          TEPSI  (:,:,IS)=PEPSI  (:,:,IS)
-          TEDPHIS(:,:,IS)=PEDPHI0(:,:,IS)
-          TEPHISS(:,:,IS)=PEPHIS0(:,:,IS)
-        ENDDO
-!
-!       * PLA PARAMETERS FOR INTERNALLY MIXED AEROSOL TYPES.
-!
-        DO IS=1,ISAINT
-          TIPN0  (:,:,IS)=PIN0   (:,:,IS)
-          TIPHI0 (:,:,IS)=PIPHI0 (:,:,IS)
-          TIPSI  (:,:,IS)=PIPSI  (:,:,IS)
-          TIDPHIS(:,:,IS)=PIDPHI0(:,:,IS)
-          TIPHISS(:,:,IS)=PIPHIS0(:,:,IS)
-        ENDDO
-!
-!       * COPY SIZE INFORMATION FOR ACTIVATION SIZE INTO SIZE INFORMATION
-!       * ARRAYS FOR EXTERNALLY MIXED AEROSOL.
-!
-        IF ( ISAEXT > 0 ) THEN
-          DO KX=1,KEXT
-          DO L=1,LEVA
-          DO IL=1,ILGA
-            IS=CEISI(IL,L,KX)
-            IF ( IS /= INA ) THEN
-              PHISRT=TEPHISS(IL,L,IS)+TEDPHIS(IL,L,IS)
-              PHISST=MIN(MAX(LOG(CERCI(IL,L,KX)/R0),TEPHISS(IL,L,IS)), &
-                                                                PHISRT)
-              DPHIST=PHISRT-PHISST
-              TEPHISS(IL,L,IS)=PHISST
-              TEDPHIS(IL,L,IS)=DPHIST
-            ENDIF
-          ENDDO
-          ENDDO
-          ENDDO
-        ENDIF
-!
-!       * COPY SIZE INFORMATION FOR ACTIVATION SIZE INTO SIZE INFORMATION
-!       * ARRAYS FOR INTERNALLY MIXED AEROSOL.
-!
-        IF ( ISAINT > 0 ) THEN
-          DO L=1,LEVA
-          DO IL=1,ILGA
-            IS=CIISI(IL,L)
-            IF ( IS /= INA ) THEN
-              PHISRT=TIPHISS(IL,L,IS)+TIDPHIS(IL,L,IS)
-              PHISST=MIN(MAX(LOG(CIRCI(IL,L)/R0),TIPHISS(IL,L,IS)), &
-                                                                PHISRT)
-              DPHIST=PHISRT-PHISST
-              TIPHISS(IL,L,IS)=PHISST
-              TIDPHIS(IL,L,IS)=DPHIST
-            ENDIF
-          ENDDO
-          ENDDO
-        ENDIF
-!
-!       * OBTAIN NUMBER CONCENTRATIONS FROM INTEGRATION OF SIZE DISRIBUTION
-!       * FOR EXTERNALLY MIXED AEROSOLS.
-!
-        IF ( ISAEXT > 0 ) THEN
-          TESDF=SDINT0(TEPHI0,TEPSI,TEPHISS,TEDPHIS,ILGA,LEVA,ISAEXT)
-          WHERE ( ABS(TEPSI-YNA) > YTINY )
-            TENUM=TEPN0*TESDF
-          ELSEWHERE
-            TENUM=0.
-          ENDWHERE
-        ENDIF
-!
-!       * OBTAIN NUMBER CONCENTRATIONS FROM INTEGRATION OF SIZE DISRIBUTION
-!       * FOR INTERNALLY MIXED AEROSOLS.
-!
-        IF ( ISAINT > 0 ) THEN
-          TISDF=SDINT0(TIPHI0,TIPSI,TIPHISS,TIDPHIS,ILGA,LEVA,ISAINT)
-          WHERE ( ABS(TIPSI-YNA) > YTINY )
-            TINUM=TIPN0*TISDF
-          ELSEWHERE
-            TINUM=0.
-          ENDWHERE
-        ENDIF
-!
-!-----------------------------------------------------------------------
-!       * CLOUD DROPLET NUMBER CONCENTRATION FROM INTEGRATION OF NUMBER
-!       * SIZE DISTRIBUTION FROM CRITICAL SIZE TO SIZE OF LARGEST PARTICLE
-!       * IN THE SIZE DISTRIBUTION. FOR EXTERNALLY MIXED AEROSOLS.
-!
-        DO KX=1,KEXT
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          ISX=CEISI(IL,L,KX)
-          IF ( ISX /= INA ) THEN
-            DO IS=PEINDS(KX),PEINDE(KX)
-              IF ( IS >= ISX ) THEN
-                IF ( NC == 1 ) THEN
-                  CNT(IL,L)=CNT(IL,L)+TENUM(IL,L,IS)
-                ELSE IF ( NC == 2 ) THEN
-                  CN20(IL,L)=CN20(IL,L)+TENUM(IL,L,IS)
-                ELSE IF ( NC == 3 ) THEN
-                  CN50(IL,L)=CN50(IL,L)+TENUM(IL,L,IS)
-                ELSE IF ( NC == 4 ) THEN
-                  CN100(IL,L)=CN100(IL,L)+TENUM(IL,L,IS)
-                ELSE IF ( NC == 5 ) THEN
-                  CN200(IL,L)=CN200(IL,L)+TENUM(IL,L,IS)
-                ENDIF
-              ENDIF
-            ENDDO
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-!
-!       * CLOUD DROPLET NUMBER CONCENTRATION FROM INTEGRATION OF NUMBER
-!       * SIZE DISTRIBUTION. FOR INTERNALLY MIXED AEROSOLS.
-!
-        DO IS=1,ISAINT
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          ISX=CIISI(IL,L)
-          IF ( ISX /= INA ) THEN
-            IF ( IS >= ISX ) THEN
-              IF ( NC == 1 ) THEN
-                CNT(IL,L)=CNT(IL,L)+TINUM(IL,L,IS)
-              ELSE IF ( NC == 2 ) THEN
-                CN20(IL,L)=CN20(IL,L)+TINUM(IL,L,IS)
-              ELSE IF ( NC == 3 ) THEN
-                CN50(IL,L)=CN50(IL,L)+TINUM(IL,L,IS)
-              ELSE IF ( NC == 4 ) THEN
-                CN100(IL,L)=CN100(IL,L)+TINUM(IL,L,IS)
-              ELSE IF ( NC == 5 ) THEN
-                CN200(IL,L)=CN200(IL,L)+TINUM(IL,L,IS)
-              ENDIF
-            ENDIF
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * DEALLOCATE WORK ARRAYS.
-!
-      IF ( KEXT > 0 ) THEN
-        DEALLOCATE(CERCI)
-        DEALLOCATE(CEISI)
-      ENDIF
-      IF ( ISAEXT > 0 ) THEN
-        DEALLOCATE(TEPN0)
-        DEALLOCATE(TEPHI0)
-        DEALLOCATE(TEPSI)
-        DEALLOCATE(TEDPHIS)
-        DEALLOCATE(TEPHISS)
-        DEALLOCATE(TESDF)
-        DEALLOCATE(TENUM)
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        DEALLOCATE(CIRCI)
-        DEALLOCATE(CIISI)
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        DEALLOCATE(TIPN0)
-        DEALLOCATE(TIPHI0)
-        DEALLOCATE(TIPSI)
-        DEALLOCATE(TIDPHIS)
-        DEALLOCATE(TIPHISS)
-        DEALLOCATE(TISDF)
-        DEALLOCATE(TINUM)
-      ENDIF
-!
-      END SUBROUTINE CNDIAG
+subroutine cndiag (cnt,cn20,cn50,cn100,cn200,peradc,piradc, &
+                         pen0,pephi0,pepsi,pephis0,pedphi0, &
+                         pin0,piphi0,pipsi,piphis0,pidphi0, &
+                         peinds,peinde,ncat,ilga,leva)
+  !
+  use sdparm, only : ina,isaext,isaint,kext,kint,pedryr,pidryr,r0,ylarge,yna,ytiny
+  use sdcode, only : sdint0
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: ncat !< Number of diagnosed CN categories
+  integer, intent(in), dimension(kext) :: peinds !< For externally mixed aerosol, size section range for each individual type
+  integer, intent(in), dimension(kext) :: peinde !< For externally mixed aerosol, size section range for each individual type
+  real, intent(in), dimension(ilga,leva,kext,ncat) :: peradc !< Externally mixed aerosol number concentration for dry droplet size thresholds
+  real, intent(in), dimension(ilga,leva,ncat) :: piradc !< Internally mixed aerosol number concentration for dry droplet size thresholds
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of
+  !< the size sections for externally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !< Dry particle radius in the centres of the size
+  !< sections for externally mixed aerosol \f$[m]\f$
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of
+  !< the size sections for internally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !< Dry particle radius in the centres of the size
+  !< sections for internally mixed aerosol \f$[m]\f$
+  real, intent(out), dimension(ilga,leva) :: cnt !< Total aerosol number concentration
+  real, intent(out), dimension(ilga,leva) :: cn20 !< Aerosol number concentration, particle diameter > 20nm
+  real, intent(out), dimension(ilga,leva) :: cn50 !< Aerosol number concentration, particle diameter > 50nm
+  real, intent(out), dimension(ilga,leva) :: cn100 !< Aerosol number concentration, particle diameter > 100nm
+  real, intent(out), dimension(ilga,leva) :: cn200 !< Aerosol number concentration, particle diameter > 200nm
+  !
+  !     internal work variables
+  !
+  integer, allocatable, dimension(:,:) :: ciisi !<
+  integer, allocatable, dimension(:,:,:) :: ceisi !<
+  real, allocatable, dimension(:,:) :: circi !<
+  real, allocatable, dimension(:,:,:) :: tidphis !<
+  real, allocatable, dimension(:,:,:) :: tiphiss !<
+  real, allocatable, dimension(:,:,:) :: tisdf !<
+  real, allocatable, dimension(:,:,:) :: tinum !<
+  real, allocatable, dimension(:,:,:) :: tipn0 !<
+  real, allocatable, dimension(:,:,:) :: tiphi0 !<
+  real, allocatable, dimension(:,:,:) :: tipsi !<
+  real, allocatable, dimension(:,:,:) :: cerci !<
+  real, allocatable, dimension(:,:,:) :: tedphis !<
+  real, allocatable, dimension(:,:,:) :: tephiss !<
+  real, allocatable, dimension(:,:,:) :: tesdf !<
+  real, allocatable, dimension(:,:,:) :: tenum !<
+  real, allocatable, dimension(:,:,:) :: tepn0 !<
+  real, allocatable, dimension(:,:,:) :: tephi0 !<
+  real, allocatable, dimension(:,:,:) :: tepsi !<
+  integer :: il !<
+  integer :: is !<
+  integer :: l !<
+  integer :: kx !<
+  integer :: nc !<
+  integer :: isx !<
+  real :: apx !<
+  real :: dphist !<
+  real :: phisrt !<
+  real :: phisst !<
+  !
+  !-----------------------------------------------------------------------
+  !     * allocate work arrays.
+  !
+  if (kext > 0) then
+    allocate(cerci(ilga,leva,kext))
+    allocate(ceisi(ilga,leva,kext))
+  end if
+  if (isaext > 0) then
+    allocate(tepn0  (ilga,leva,isaext))
+    allocate(tephi0 (ilga,leva,isaext))
+    allocate(tepsi  (ilga,leva,isaext))
+    allocate(tedphis(ilga,leva,isaext))
+    allocate(tephiss(ilga,leva,isaext))
+    allocate(tesdf  (ilga,leva,isaext))
+    allocate(tenum  (ilga,leva,isaext))
+  end if
+  if (kint > 0) then
+    allocate(circi (ilga,leva))
+    allocate(ciisi (ilga,leva))
+  end if
+  if (isaint > 0) then
+    allocate(tipn0  (ilga,leva,isaint))
+    allocate(tiphi0 (ilga,leva,isaint))
+    allocate(tipsi  (ilga,leva,isaint))
+    allocate(tidphis(ilga,leva,isaint))
+    allocate(tiphiss(ilga,leva,isaint))
+    allocate(tisdf  (ilga,leva,isaint))
+    allocate(tinum  (ilga,leva,isaint))
+  end if
+  !
+  !     * initialization of output fields.
+  !
+  cnt=0.
+  cn20=0.
+  cn50=0.
+  cn100=0.
+  cn200=0.
+  !
+  !-----------------------------------------------------------------------
+  !     * match particle size with specified size cutoff to determine lower
+  !     * bound of size spectrum for each externally mixed aerosol type.
+  !
+  do nc=1,ncat
+    if (isaext > 0) then
+      cerci=ylarge
+      ceisi=ina
+      do kx=1,kext
+        is=peinds(kx)
+        do l=1,leva
+          do il=1,ilga
+            if (pedryr(is)%vl > peradc(il,l,kx,nc)  ) then
+              ceisi(il,l,kx)=is
+              cerci(il,l,kx)=pedryr(is)%vl
+            end if
+          end do
+        end do
+        do is=peinds(kx),peinde(kx)
+          do l=1,leva
+            do il=1,ilga
+              if (peradc(il,l,kx,nc)>=pedryr(is)%vl &
+                  .and. peradc(il,l,kx,nc)<=pedryr(is)%vr &
+                  .and. ceisi(il,l,kx)==ina) then
+                apx=(peradc(il,l,kx,nc)-pedryr(is)%vl) &
+                   /(pedryr(is)%vr-pedryr(is)%vl)
+                ceisi(il,l,kx)=is
+                cerci(il,l,kx)=apx*pedryr(is)%vr &
+                              +(1.-apx)*pedryr(is)%vl
+              end if
+            end do
+          end do
+        end do
+      end do
+    end if
+    !
+    !       * match particle size with specified size cutoff to determine lower
+    !       * bound of size spectrum for each internally mixed aerosol type.
+    !
+    if (isaint > 0) then
+      circi=ylarge
+      ciisi=ina
+      is=1
+      do l=1,leva
+        do il=1,ilga
+          if (pidryr(is)%vl > piradc(il,l,nc) .and. ciisi(il,l)==ina &
+              ) then
+            ciisi(il,l)=is
+            circi(il,l)=pidryr(is)%vl
+          end if
+        end do
+      end do
+      do is=1,isaint
+        do l=1,leva
+          do il=1,ilga
+            if (piradc(il,l,nc)>=pidryr(is)%vl &
+                .and. piradc(il,l,nc)<=pidryr(is)%vr &
+                .and. ciisi(il,l)==ina) then
+              apx=(piradc(il,l,nc)-pidryr(is)%vl) &
+                 /(pidryr(is)%vr-pidryr(is)%vl)
+              ciisi(il,l)=is
+              circi(il,l)=apx*pidryr(is)%vr+(1.-apx)*pidryr(is)%vl
+            end if
+          end do
+        end do
+      end do
+    end if
+    !
+    !-----------------------------------------------------------------------
+    !       * pla parameters for externally mixed aerosol types.
+    !
+    do is=1,isaext
+      tepn0  (:,:,is)=pen0   (:,:,is)
+      tephi0 (:,:,is)=pephi0 (:,:,is)
+      tepsi  (:,:,is)=pepsi  (:,:,is)
+      tedphis(:,:,is)=pedphi0(:,:,is)
+      tephiss(:,:,is)=pephis0(:,:,is)
+    end do
+    !
+    !       * pla parameters for internally mixed aerosol types.
+    !
+    do is=1,isaint
+      tipn0  (:,:,is)=pin0   (:,:,is)
+      tiphi0 (:,:,is)=piphi0 (:,:,is)
+      tipsi  (:,:,is)=pipsi  (:,:,is)
+      tidphis(:,:,is)=pidphi0(:,:,is)
+      tiphiss(:,:,is)=piphis0(:,:,is)
+    end do
+    !
+    !       * copy size information for activation size into size information
+    !       * arrays for externally mixed aerosol.
+    !
+    if (isaext > 0) then
+      do kx=1,kext
+        do l=1,leva
+          do il=1,ilga
+            is=ceisi(il,l,kx)
+            if (is /= ina) then
+              phisrt=tephiss(il,l,is)+tedphis(il,l,is)
+              phisst=min(max(log(cerci(il,l,kx)/r0),tephiss(il,l,is)), &
+                                                                phisrt)
+              dphist=phisrt-phisst
+              tephiss(il,l,is)=phisst
+              tedphis(il,l,is)=dphist
+            end if
+          end do
+        end do
+      end do
+    end if
+    !
+    !       * copy size information for activation size into size information
+    !       * arrays for internally mixed aerosol.
+    !
+    if (isaint > 0) then
+      do l=1,leva
+        do il=1,ilga
+          is=ciisi(il,l)
+          if (is /= ina) then
+            phisrt=tiphiss(il,l,is)+tidphis(il,l,is)
+            phisst=min(max(log(circi(il,l)/r0),tiphiss(il,l,is)), &
+                                                                phisrt)
+            dphist=phisrt-phisst
+            tiphiss(il,l,is)=phisst
+            tidphis(il,l,is)=dphist
+          end if
+        end do
+      end do
+    end if
+    !
+    !       * obtain number concentrations from integration of size disribution
+    !       * for externally mixed aerosols.
+    !
+    if (isaext > 0) then
+      tesdf=sdint0(tephi0,tepsi,tephiss,tedphis,ilga,leva,isaext)
+      where (abs(tepsi-yna) > ytiny)
+        tenum=tepn0*tesdf
+      else where
+        tenum=0.
+      end where
+    end if
+    !
+    !       * obtain number concentrations from integration of size disribution
+    !       * for internally mixed aerosols.
+    !
+    if (isaint > 0) then
+      tisdf=sdint0(tiphi0,tipsi,tiphiss,tidphis,ilga,leva,isaint)
+      where (abs(tipsi-yna) > ytiny)
+        tinum=tipn0*tisdf
+      else where
+        tinum=0.
+      end where
+    end if
+    !
+    !-----------------------------------------------------------------------
+    !       * cloud droplet number concentration from integration of number
+    !       * size distribution from critical size to size of largest particle
+    !       * in the size distribution. for externally mixed aerosols.
+    !
+    do kx=1,kext
+      do l=1,leva
+        do il=1,ilga
+          isx=ceisi(il,l,kx)
+          if (isx /= ina) then
+            do is=peinds(kx),peinde(kx)
+              if (is >= isx) then
+                if (nc == 1) then
+                  cnt(il,l)=cnt(il,l)+tenum(il,l,is)
+                else if (nc == 2) then
+                  cn20(il,l)=cn20(il,l)+tenum(il,l,is)
+                else if (nc == 3) then
+                  cn50(il,l)=cn50(il,l)+tenum(il,l,is)
+                else if (nc == 4) then
+                  cn100(il,l)=cn100(il,l)+tenum(il,l,is)
+                else if (nc == 5) then
+                  cn200(il,l)=cn200(il,l)+tenum(il,l,is)
+                end if
+              end if
+            end do
+          end if
+        end do
+      end do
+    end do
+    !
+    !       * cloud droplet number concentration from integration of number
+    !       * size distribution. for internally mixed aerosols.
+    !
+    do is=1,isaint
+      do l=1,leva
+        do il=1,ilga
+          isx=ciisi(il,l)
+          if (isx /= ina) then
+            if (is >= isx) then
+              if (nc == 1) then
+                cnt(il,l)=cnt(il,l)+tinum(il,l,is)
+              else if (nc == 2) then
+                cn20(il,l)=cn20(il,l)+tinum(il,l,is)
+              else if (nc == 3) then
+                cn50(il,l)=cn50(il,l)+tinum(il,l,is)
+              else if (nc == 4) then
+                cn100(il,l)=cn100(il,l)+tinum(il,l,is)
+              else if (nc == 5) then
+                cn200(il,l)=cn200(il,l)+tinum(il,l,is)
+              end if
+            end if
+          end if
+        end do
+      end do
+    end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * deallocate work arrays.
+  !
+  if (kext > 0) then
+    deallocate(cerci)
+    deallocate(ceisi)
+  end if
+  if (isaext > 0) then
+    deallocate(tepn0)
+    deallocate(tephi0)
+    deallocate(tepsi)
+    deallocate(tedphis)
+    deallocate(tephiss)
+    deallocate(tesdf)
+    deallocate(tenum)
+  end if
+  if (kint > 0) then
+    deallocate(circi)
+    deallocate(ciisi)
+  end if
+  if (isaint > 0) then
+    deallocate(tipn0)
+    deallocate(tiphi0)
+    deallocate(tipsi)
+    deallocate(tidphis)
+    deallocate(tiphiss)
+    deallocate(tisdf)
+    deallocate(tinum)
+  end if
+  !
+end subroutine cndiag

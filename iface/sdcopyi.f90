@@ -5,178 +5,183 @@
 !!  @author Knut von Salzen
 !
 !-----------------------------------------------------------------------
-      SUBROUTINE SDCOPYI(PINUM,PIMAS,PIN0,PIPHI0,PIPSI,PIFRC, &
-                         INDH,INDV,NSAMPL,NS0,ILGA,LEVA)
-!
-      USE SDI
-      USE SDPARM
-!
-      IMPLICIT NONE
-!
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed
-                                                              !< aerosol \f$[1/kg]\f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed
-                                                              !< aerosol \f$[kg/kg]\f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,
-                                                             !< amplitude) int. mixture
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,
-                                                               !< width), int. mixture
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$,
-                                                              !< mode size) int. mixture
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type
-                                                                   !< for internally mixed aerosol
-      INTEGER, INTENT(IN), DIMENSION(NS0:NSAMPL) :: INDH 
-      INTEGER, INTENT(IN), DIMENSION(NS0:NSAMPL) :: INDV
-      INTEGER, INTENT(IN)  :: NS0 !< First index to be selected
-      INTEGER, INTENT(IN)  :: NSAMPL !< Number of points in the file
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      REAL, ALLOCATABLE, DIMENSION(:) :: FRC !< Fraction
-!
-!      * INTERNAL WORK FIELDS.
-!
-      INTEGER :: NX, IL, L, IS, ISI, KX 
-!
-!-----------------------------------------------------------------------
-!     Initialize work and io arrays and allocate memory.
-!
-      IF ( ISAINT > 0 ) THEN
-        ALLOCATE(FRC(AINTF%ISEC))
-        PIFRC=0.
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     Copy results for externally mixed aerosol into corresponding
-!     PLA arrays.
-!
-      IF ( ISAINT > 0 ) THEN
-        PIN0  =YNA
-        PIPHI0=YNA
-        PIPSI =YNA
-        PINUM =YNA
-        PIMAS =YNA
-      ENDIF
-      DO NX=NS0,NSAMPL
-        IL=INDH(NX)
-        L =INDV(NX)
-        IF ( L /= INA ) THEN
-          IF ( SDIMOD == 1 ) THEN
-            IF ( ISAINT > 0 ) THEN
-              DO ISI=1,ISAINT
-                IS=SINTF%ISAER(ISI)%ISI
-                PIN0  (IL,L,ISI)=CINT(NX)%PN0  (IS)
-                PIPHI0(IL,L,ISI)=CINT(NX)%PPHI0(IS)
-                PIPSI (IL,L,ISI)=CINT(NX)%PPSI (IS)
-              ENDDO
-            ENDIF
-          ELSE IF ( SDIMOD == 2 ) THEN
-            IF ( ISAINT > 0 ) THEN
-              DO ISI=1,ISAINT
-                IS=SINTF%ISAER(ISI)%ISI
-                PINUM(IL,L,ISI)=CINT(NX)%NUM(IS)
-              ENDDO
-              PIMAS(IL,L,:)=0.
-              DO KX=1,KINT
-              DO IS=AINTF%TP(KX)%ISCB,AINTF%TP(KX)%ISCE
-                PIMAS(IL,L,IS)=PIMAS(IL,L,IS)+CINT(NX)%TP(KX)%MAS(IS)
-              ENDDO
-              ENDDO
-            ENDIF
-          ENDIF
-        ELSE
-          IF ( SDIMOD == 1 ) THEN
-            IF ( ISAINT > 0 ) THEN
-              DO ISI=1,ISAINT
-                IS=SINTF%ISAER(ISI)%ISI
-                PIN0  (IL,:,ISI)=CINT(NX)%PN0  (IS)
-                PIPHI0(IL,:,ISI)=CINT(NX)%PPHI0(IS)
-                PIPSI (IL,:,ISI)=CINT(NX)%PPSI (IS)
-              ENDDO
-            ENDIF
-          ELSE IF ( SDIMOD == 2 ) THEN
-            IF ( ISAINT > 0 ) THEN
-              DO ISI=1,ISAINT
-                IS=SINTF%ISAER(ISI)%ISI
-                PINUM(IL,:,ISI)=CINT(NX)%NUM(IS)
-              ENDDO
-              PIMAS(IL,:,:)=0.
-              DO KX=1,KINT
-              DO IS=AINTF%TP(KX)%ISCB,AINTF%TP(KX)%ISCE
-                PIMAS(IL,:,IS)=PIMAS(IL,:,IS)+CINT(NX)%TP(KX)%MAS(IS)
-              ENDDO
-              ENDDO
-            ENDIF
-          ENDIF
-        ENDIF
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     Mass fraction of each externally mixed aerosol type relative
-!     to the total mass of the externally mixed aerosol.
-!
-      DO NX=NS0,NSAMPL
-        IL=INDH(NX)
-        L =INDV(NX)
-        IF ( L /= INA ) THEN
-          IF ( SDIMOD == 1 ) THEN
-            DO KX=1,KINT
-            DO IS=AINTF%TP(KX)%ISCB,AINTF%TP(KX)%ISCE
-              PIFRC(IL,L,IS,KX)=CINT(NX)%TP(KX)%CONC(IS)
-            ENDDO
-            ENDDO
-          ELSE IF ( SDIMOD == 2 ) THEN
-            DO KX=1,KINT
-            DO IS=AINTF%TP(KX)%ISCB,AINTF%TP(KX)%ISCE
-              PIFRC(IL,L,IS,KX)=CINT(NX)%TP(KX)%MAS(IS)
-            ENDDO
-            ENDDO
-          ENDIF
-          IF ( ISAINT > 0 ) THEN
-            FRC=SUM(PIFRC(IL,L,:,:),DIM=2)
-            DO KX=1,KINT
-            DO IS=AINTF%TP(KX)%ISCB,AINTF%TP(KX)%ISCE
-              IF ( FRC(IS) > 0. ) THEN
-                PIFRC(IL,L,IS,KX)=PIFRC(IL,L,IS,KX)/FRC(IS)
-              ELSE
-                PIFRC(IL,L,IS,KX)=0.
-              ENDIF
-            ENDDO
-            ENDDO
-          ENDIF
-        ELSE
-          IF ( SDIMOD == 1 ) THEN
-            DO KX=1,KINT
-            DO IS=AINTF%TP(KX)%ISCB,AINTF%TP(KX)%ISCE
-              PIFRC(IL,:,IS,KX)=CINT(NX)%TP(KX)%CONC(IS)
-            ENDDO
-            ENDDO
-          ELSE IF ( SDIMOD == 2 ) THEN
-            DO KX=1,KINT
-            DO IS=AINTF%TP(KX)%ISCB,AINTF%TP(KX)%ISCE
-              PIFRC(IL,:,IS,KX)=CINT(NX)%TP(KX)%MAS(IS)
-            ENDDO
-            ENDDO
-          ENDIF
-          IF ( ISAINT > 0 ) THEN
-            FRC=SUM(PIFRC(IL,LEVA,:,:),DIM=2)
-            DO KX=1,KINT
-            DO IS=AINTF%TP(KX)%ISCB,AINTF%TP(KX)%ISCE
-              IF ( FRC(IS) > 0. ) THEN
-                PIFRC(IL,:,IS,KX)=PIFRC(IL,:,IS,KX)/FRC(IS)
-              ELSE
-                PIFRC(IL,:,IS,KX)=0.
-              ENDIF
-            ENDDO
-            ENDDO
-          ENDIF
-        ENDIF
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * DEALLOCATE WORK ARRAY.
-!
-      IF ( ISAINT > 0 ) THEN
-        DEALLOCATE(FRC)
-      ENDIF
-!
-      END SUBROUTINE SDCOPYI
+subroutine sdcopyi(pinum,pimas,pin0,piphi0,pipsi,pifrc, &
+                         indh,indv,nsampl,ns0,ilga,leva)
+  !
+  use sdi
+  use sdparm
+  !
+  implicit none
+  !
+  real, intent(out), dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed
+  !< aerosol \f$[1/kg]\f$
+  real, intent(out), dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed
+  !< aerosol \f$[kg/kg]\f$
+  real, intent(out), dimension(ilga,leva,isaint) :: pin0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,
+  !< amplitude) int. mixture
+  real, intent(out), dimension(ilga,leva,isaint) :: piphi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,
+  !< width), int. mixture
+  real, intent(out), dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$,
+  !< mode size) int. mixture
+  real, intent(out), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
+  !< for internally mixed aerosol
+  integer, intent(in), dimension(ns0:nsampl) :: indh !<
+  integer, intent(in), dimension(ns0:nsampl) :: indv !<
+  integer, intent(in)  :: ns0 !< First index to be selected
+  integer, intent(in)  :: nsampl !< Number of points in the file
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  real, allocatable, dimension(:) :: frc !< Fraction
+  !
+  !      * internal work fields.
+  !
+  integer :: nx !<
+  integer :: il !<
+  integer :: l !<
+  integer :: is !<
+  integer :: isi !<
+  integer :: kx !<
+  !
+  !-----------------------------------------------------------------------
+  !     initialize work and io arrays and allocate memory.
+  !
+  if (isaint > 0) then
+    allocate(frc(aintf%isec))
+    pifrc=0.
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     copy results for externally mixed aerosol into corresponding
+  !     pla arrays.
+  !
+  if (isaint > 0) then
+    pin0  =yna
+    piphi0=yna
+    pipsi =yna
+    pinum =yna
+    pimas =yna
+  end if
+  do nx=ns0,nsampl
+    il=indh(nx)
+    l =indv(nx)
+    if (l /= ina) then
+      if (sdimod == 1) then
+        if (isaint > 0) then
+          do isi=1,isaint
+            is=sintf%isaer(isi)%isi
+            pin0  (il,l,isi)=cint(nx)%pn0  (is)
+            piphi0(il,l,isi)=cint(nx)%pphi0(is)
+            pipsi (il,l,isi)=cint(nx)%ppsi (is)
+          end do
+        end if
+      else if (sdimod == 2) then
+        if (isaint > 0) then
+          do isi=1,isaint
+            is=sintf%isaer(isi)%isi
+            pinum(il,l,isi)=cint(nx)%num(is)
+          end do
+          pimas(il,l,:)=0.
+          do kx=1,kint
+            do is=aintf%tp(kx)%iscb,aintf%tp(kx)%isce
+              pimas(il,l,is)=pimas(il,l,is)+cint(nx)%tp(kx)%mas(is)
+            end do
+          end do
+        end if
+      end if
+    else
+      if (sdimod == 1) then
+        if (isaint > 0) then
+          do isi=1,isaint
+            is=sintf%isaer(isi)%isi
+            pin0  (il,:,isi)=cint(nx)%pn0  (is)
+            piphi0(il,:,isi)=cint(nx)%pphi0(is)
+            pipsi (il,:,isi)=cint(nx)%ppsi (is)
+          end do
+        end if
+      else if (sdimod == 2) then
+        if (isaint > 0) then
+          do isi=1,isaint
+            is=sintf%isaer(isi)%isi
+            pinum(il,:,isi)=cint(nx)%num(is)
+          end do
+          pimas(il,:,:)=0.
+          do kx=1,kint
+            do is=aintf%tp(kx)%iscb,aintf%tp(kx)%isce
+              pimas(il,:,is)=pimas(il,:,is)+cint(nx)%tp(kx)%mas(is)
+            end do
+          end do
+        end if
+      end if
+    end if
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     mass fraction of each externally mixed aerosol type relative
+  !     to the total mass of the externally mixed aerosol.
+  !
+  do nx=ns0,nsampl
+    il=indh(nx)
+    l =indv(nx)
+    if (l /= ina) then
+      if (sdimod == 1) then
+        do kx=1,kint
+          do is=aintf%tp(kx)%iscb,aintf%tp(kx)%isce
+            pifrc(il,l,is,kx)=cint(nx)%tp(kx)%conc(is)
+          end do
+        end do
+      else if (sdimod == 2) then
+        do kx=1,kint
+          do is=aintf%tp(kx)%iscb,aintf%tp(kx)%isce
+            pifrc(il,l,is,kx)=cint(nx)%tp(kx)%mas(is)
+          end do
+        end do
+      end if
+      if (isaint > 0) then
+        frc=sum(pifrc(il,l,:,:),dim=2)
+        do kx=1,kint
+          do is=aintf%tp(kx)%iscb,aintf%tp(kx)%isce
+            if (frc(is) > 0. ) then
+              pifrc(il,l,is,kx)=pifrc(il,l,is,kx)/frc(is)
+            else
+              pifrc(il,l,is,kx)=0.
+            end if
+          end do
+        end do
+      end if
+    else
+      if (sdimod == 1) then
+        do kx=1,kint
+          do is=aintf%tp(kx)%iscb,aintf%tp(kx)%isce
+            pifrc(il,:,is,kx)=cint(nx)%tp(kx)%conc(is)
+          end do
+        end do
+      else if (sdimod == 2) then
+        do kx=1,kint
+          do is=aintf%tp(kx)%iscb,aintf%tp(kx)%isce
+            pifrc(il,:,is,kx)=cint(nx)%tp(kx)%mas(is)
+          end do
+        end do
+      end if
+      if (isaint > 0) then
+        frc=sum(pifrc(il,leva,:,:),dim=2)
+        do kx=1,kint
+          do is=aintf%tp(kx)%iscb,aintf%tp(kx)%isce
+            if (frc(is) > 0. ) then
+              pifrc(il,:,is,kx)=pifrc(il,:,is,kx)/frc(is)
+            else
+              pifrc(il,:,is,kx)=0.
+            end if
+          end do
+        end do
+      end if
+    end if
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * deallocate work array.
+  !
+  if (isaint > 0) then
+    deallocate(frc)
+  end if
+  !
+end subroutine sdcopyi

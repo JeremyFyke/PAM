@@ -4,101 +4,108 @@
 !! @author K. von Salzen
 !
 !-----------------------------------------------------------------------
-      SUBROUTINE TRNUM (CSSN,CMDN,CINN,VSSN,VMDN,VINN,XROW,RHOA, &
-                        IAIND,DSHJ,PRESSG,GRAV,NTRAC,NTRACP, &
-                        IL1,IL2,ILG,ILEV,ILEVP1,MSG)
-!
-      USE SDPARM, ONLY : IEXMD,IEXSS,INFIN,INSIN,ISAINT,ISEXTMD,ISEXTSS,SEXTF
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN), DIMENSION(NTRACP) :: IAIND !< Aerosol tracer index array
-      REAL, INTENT(IN), DIMENSION(ILG) :: PRESSG !< Surface pressure
-      REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: DSHJ !< Vertical depth of the grid cells (hybrid variable)
-      REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: RHOA !< Air density \f$[kg/m^3]\f$
-      REAL, INTENT(IN), DIMENSION(ILG,ILEVP1,NTRAC) :: XROW !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CMDN !< Number concentration of mineral dust aerosol in air \f$[cm^{-3}]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CSSN !< Number concentration of sea salt aerosol in air \f$[cm^{-3}]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CINN !< Number concentration of internally mixed aerosol in air \f$[cm^{-3}]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG) :: VMDN !< Number load mineral dust \f$[m^{-2}]\f$ 
-      REAL, INTENT(OUT), DIMENSION(ILG) :: VSSN !< Number load sea salt \f$[m^{-2}]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG) :: VINN !< Number load internally mixed aerosol \f$[m^{-2}]\f$
-      REAL, INTENT(IN) :: GRAV !<  Gravtiational acceleration \f$[m/s^2]\f$
-      INTEGER, INTENT(IN) :: IL1 !< Start index of first horizontal grid cell
-      INTEGER, INTENT(IN) :: IL2 !< Index of last horizontal grid cell  
-      INTEGER, INTENT(IN) :: ILG !< Horizontal (lat/lon) grid cell index
-      INTEGER, INTENT(IN) :: ILEV !< Number of vertical grid cells
-      INTEGER, INTENT(IN) :: ILEVP1 !< Number of vertical grid cells
-      INTEGER, INTENT(IN) :: MSG !< Array dimension for PLA aerosol calculations 
-      INTEGER, INTENT(IN) :: NTRAC !< Number of tracers
-      INTEGER, INTENT(IN) :: NTRACP !< Number of aerosol tracers
-!
-!     INTERNAL WORK VARIABLES
-!
-      INTEGER :: IS, IL, L, IOFF, ISX, INLEX, INLINS, INLINF
-!
-!     * INITIALIZATION.
-!
-      IOFF=ILEVP1-ILEV
-      CMDN=0.
-      CSSN=0.
-      CINN=0.
-      VMDN=0.
-      VSSN=0.
-      VINN=0.
-!
-!     Externally mixed sea salt number concentration and burden.
-!
-      IF ( ISEXTSS > 0 ) THEN
-        DO ISX=1,ISEXTSS
-          IS=IEXSS(ISX)
-          INLEX=IAIND(SEXTF%ISAER(IS)%ISN)
-          DO IL=IL1,IL2
-          DO L=MSG+1,ILEV
-            CSSN(IL,L)=CSSN(IL,L)+XROW(IL,L+IOFF,INLEX)
-            VSSN(IL)=VSSN(IL)+XROW(IL,L+IOFF,INLEX) &
-                             *PRESSG(IL)*DSHJ(IL,L)/GRAV
-          ENDDO
-          ENDDO
-        ENDDO
-      ENDIF
-!
-!     Externally mixed mineral dust number concentration and burden.
-!
-      IF ( ISEXTMD > 0 ) THEN
-        DO ISX=1,ISEXTMD
-          IS=IEXMD(ISX)
-          INLEX=IAIND(SEXTF%ISAER(IS)%ISN)
-          DO IL=IL1,IL2
-          DO L=MSG+1,ILEV
-            CMDN(IL,L)=CMDN(IL,L)+XROW(IL,L+IOFF,INLEX)
-            VMDN(IL)=VMDN(IL)+XROW(IL,L+IOFF,INLEX) &
-                             *PRESSG(IL)*DSHJ(IL,L)/GRAV
-          ENDDO
-          ENDDO
-        ENDDO
-      ENDIF
-!
-!     Internally mixed aerosol number concentration and burden.
-!
-      IF ( ISAINT > 0 ) THEN
-        INLINS=IAIND(INSIN)
-        INLINF=IAIND(INFIN)
-        DO IS=INLINS,INLINF
-        DO IL=IL1,IL2
-        DO L=MSG+1,ILEV
-          CINN(IL,L)=CINN(IL,L)+XROW(IL,L+IOFF,IS)
-          VINN(IL)=VINN(IL)+XROW(IL,L+IOFF,IS) &
-                                 *PRESSG(IL)*DSHJ(IL,L)/GRAV
-        ENDDO
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!     Convert units from mass mixing ratios to concentrations per cm3.
-!
-      CMDN=CMDN*RHOA*1.E-06
-      CSSN=CSSN*RHOA*1.E-06
-      CINN=CINN*RHOA*1.E-06
-!
-      END SUBROUTINE TRNUM
+subroutine trnum (cssn,cmdn,cinn,vssn,vmdn,vinn,xrow,rhoa, &
+                        iaind,dshj,pressg,grav,ntrac,ntracp, &
+                        il1,il2,ilg,ilev,ilevp1,msg)
+  !
+  use sdparm, only : iexmd,iexss,infin,insin,isaint,isextmd,isextss,sextf
+  !
+  implicit none
+  !
+  integer, intent(in), dimension(ntracp) :: iaind !< Aerosol tracer index array
+  real, intent(in), dimension(ilg) :: pressg !< Surface pressure
+  real, intent(in), dimension(ilg,ilev) :: dshj !< Vertical depth of the grid cells (hybrid variable)
+  real, intent(in), dimension(ilg,ilev) :: rhoa !< Air density \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilg,ilevp1,ntrac) :: xrow !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\f$
+  real, intent(out), dimension(ilg,ilev) :: cmdn !< Number concentration of mineral dust aerosol in air \f$[cm^{-3}]\f$
+  real, intent(out), dimension(ilg,ilev) :: cssn !< Number concentration of sea salt aerosol in air \f$[cm^{-3}]\f$
+  real, intent(out), dimension(ilg,ilev) :: cinn !< Number concentration of internally mixed aerosol in air \f$[cm^{-3}]\f$
+  real, intent(out), dimension(ilg) :: vmdn !< Number load mineral dust \f$[m^{-2}]\f$
+  real, intent(out), dimension(ilg) :: vssn !< Number load sea salt \f$[m^{-2}]\f$
+  real, intent(out), dimension(ilg) :: vinn !< Number load internally mixed aerosol \f$[m^{-2}]\f$
+  real, intent(in) :: grav !<  Gravtiational acceleration \f$[m/s^2]\f$
+  integer, intent(in) :: il1 !< Start index of first horizontal grid cell
+  integer, intent(in) :: il2 !< Index of last horizontal grid cell
+  integer, intent(in) :: ilg !< Horizontal (lat/lon) grid cell index
+  integer, intent(in) :: ilev !< Number of vertical grid cells
+  integer, intent(in) :: ilevp1 !< Number of vertical grid cells
+  integer, intent(in) :: msg !< Array dimension for PLA aerosol calculations
+  integer, intent(in) :: ntrac !< Number of tracers
+  integer, intent(in) :: ntracp !< Number of aerosol tracers
+  !
+  !     internal work variables
+  !
+  integer :: is !<
+  integer :: il !<
+  integer :: l !<
+  integer :: ioff !<
+  integer :: isx !<
+  integer :: inlex !<
+  integer :: inlins !<
+  integer :: inlinf !<
+  !
+  !     * initialization.
+  !
+  ioff=ilevp1-ilev
+  cmdn=0.
+  cssn=0.
+  cinn=0.
+  vmdn=0.
+  vssn=0.
+  vinn=0.
+  !
+  !     externally mixed sea salt number concentration and burden.
+  !
+  if (isextss > 0) then
+    do isx=1,isextss
+      is=iexss(isx)
+      inlex=iaind(sextf%isaer(is)%isn)
+      do il=il1,il2
+        do l=msg+1,ilev
+          cssn(il,l)=cssn(il,l)+xrow(il,l+ioff,inlex)
+          vssn(il)=vssn(il)+xrow(il,l+ioff,inlex) &
+                             *pressg(il)*dshj(il,l)/grav
+        end do
+      end do
+    end do
+  end if
+  !
+  !     externally mixed mineral dust number concentration and burden.
+  !
+  if (isextmd > 0) then
+    do isx=1,isextmd
+      is=iexmd(isx)
+      inlex=iaind(sextf%isaer(is)%isn)
+      do il=il1,il2
+        do l=msg+1,ilev
+          cmdn(il,l)=cmdn(il,l)+xrow(il,l+ioff,inlex)
+          vmdn(il)=vmdn(il)+xrow(il,l+ioff,inlex) &
+                             *pressg(il)*dshj(il,l)/grav
+        end do
+      end do
+    end do
+  end if
+  !
+  !     internally mixed aerosol number concentration and burden.
+  !
+  if (isaint > 0) then
+    inlins=iaind(insin)
+    inlinf=iaind(infin)
+    do is=inlins,inlinf
+      do il=il1,il2
+        do l=msg+1,ilev
+          cinn(il,l)=cinn(il,l)+xrow(il,l+ioff,is)
+          vinn(il)=vinn(il)+xrow(il,l+ioff,is) &
+                                 *pressg(il)*dshj(il,l)/grav
+        end do
+      end do
+    end do
+  end if
+  !
+  !     convert units from mass mixing ratios to concentrations per cm3.
+  !
+  cmdn=cmdn*rhoa*1.e-06
+  cssn=cssn*rhoa*1.e-06
+  cinn=cinn*rhoa*1.e-06
+  !
+end subroutine trnum

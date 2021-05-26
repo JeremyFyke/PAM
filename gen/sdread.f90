@@ -1,421 +1,433 @@
-!>\file 
-!>\brief Input and saving of aerosol type information.
+!> \file
+!> \brief Input and saving of aerosol type information.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE SDREAD(NUPAR)
-!
-      USE SDPIO,  ONLY : AEXT,AINT,ISMAX,KMAX
-      USE SDPARM, ONLY : AEXTF,AINTF,CNA,IEXKAP,IINKAP,INA,KEXT,KINT,YNA,YTINY
-!
-      IMPLICIT NONE 
-!
-      INTEGER, INTENT(IN) :: NUPAR !< File unit number
-      INTEGER, DIMENSION(KMAX) :: KIOEXT,KIOINT
-      NAMELIST /SDBPAR/ AEXT,AINT
-      INTEGER :: IS, KX, KY, ICNTE, ICNTP, ICNT, ICNTK, ISECT, IST, IOK, ISCBT, ISCET
 !
 !-----------------------------------------------------------------------
-!     * INITIALIZE WORK AND IO ARRAYS.
-!
-      KIOEXT=INA
-      KIOINT=INA
-      DO KX=1,KMAX
-        AEXT%TP(KX)%ISEC=INA
-        AEXT%TP(KX)%DPST=YNA
-        AEXT%TP(KX)%RADB=YNA
-        AEXT%TP(KX)%DENS=YNA
-        AEXT%TP(KX)%MOLW=YNA
-        AEXT%TP(KX)%NUIO=YNA
-        AEXT%TP(KX)%KAPPA=YNA
-        AEXT%TP(KX)%STICK=YNA
-        AEXT%TP(KX)%PSIM(:)=YNA
-        AEXT%TP(KX)%NAME(1:1)=CNA
-      ENDDO
-      AINT%ISEC=INA
-      AINT%DPST=YNA
-      AINT%RADB=YNA
-      AINT%STICK=YNA
-      AINT%PSIM(:)=YNA
-      DO KX=1,KMAX
-        AINT%TP(KX)%ISCB=1
-        AINT%TP(KX)%ISCE=INA
-        AINT%TP(KX)%DENS=YNA
-        AINT%TP(KX)%MOLW=YNA
-        AINT%TP(KX)%NUIO=YNA
-        AINT%TP(KX)%KAPPA=YNA
-        AINT%TP(KX)%NAME(1:1)=CNA
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * READ NAMELISTS.
-!
-! *** PROPERTIES OF THE AEROSOL ***
-!
-! PARAMETER DICTIONARY:
-!    DENS  - DRY AEROSOL DENSITY
-!    DPST  - PLA SECTION WIDTH
-!    ISCB  - INDEX OF FIRST SECTION FOR PLA CALCULATIONS
-!    ISCE  - INDEX OF LAST SECTION FOR PLA CALCULATIONS
-!    ISEC  - NUMBER OF SECTIONS FOR PLA CALCULATIONS
-!    KAPPA - KAPPA PARAMETER
-!    MOLW  - DRY AEROSOL MOLECULAR WEIGHT
-!    NAME  - NAME OF THE AEROSOL TYPE
-!    NUIO  - NUMBER OF IONS FROM DISSOCIATION
-!    PSIM  - PLA DISTRIBUTION WIDTH PARAMETER
-!    RADB  - RADIUS OF THE SMALLEST PARTICLE OF THE DISTRIBUTION
-!
-! MANDATORY PARAMETERS: NAME,ISEC,RADB,PSIM,DENS,
-!                       (MOLW, NUIO) OR KAPPA
-!
-! OPTIONAL PARAMETERS:
-!    EXTERNAL MIXTURES: DPST
-!    INTERNAL MIXTURES: DPST,ISCE,ISCB
-!
-! NOTE: SI-UNITS ARE REQUIRED.
+subroutine sdread(nupar)
+  !
+  use sdpio,  only : aext,aint,ismax,kmax
+  use sdparm, only : aextf,aintf,cna,iexkap,iinkap,ina,kext,kint,yna,ytiny
+  !
+  implicit none
+  !
+  integer, intent(in) :: nupar !< File unit number
+  integer, dimension(kmax) :: kioext !<
+  integer, dimension(kmax) :: kioint !<
+  namelist /sdbpar/ aext,aint
+  integer :: is !<
+  integer :: kx !<
+  integer :: ky !<
+  integer :: icnte !<
+  integer :: icntp !<
+  integer :: icnt !<
+  integer :: icntk !<
+  integer :: isect !<
+  integer :: ist !<
+  integer :: iok !<
+  integer :: iscbt !<
+  integer :: iscet !<
+  !
+  !-----------------------------------------------------------------------
+  !     * initialize work and io arrays.
+  !
+  kioext=ina
+  kioint=ina
+  do kx=1,kmax
+    aext%tp(kx)%isec=ina
+    aext%tp(kx)%dpst=yna
+    aext%tp(kx)%radb=yna
+    aext%tp(kx)%dens=yna
+    aext%tp(kx)%molw=yna
+    aext%tp(kx)%nuio=yna
+    aext%tp(kx)%kappa=yna
+    aext%tp(kx)%stick=yna
+    aext%tp(kx)%psim(:)=yna
+    aext%tp(kx)%name(1:1)=cna
+  end do
+  aint%isec=ina
+  aint%dpst=yna
+  aint%radb=yna
+  aint%stick=yna
+  aint%psim(:)=yna
+  do kx=1,kmax
+    aint%tp(kx)%iscb=1
+    aint%tp(kx)%isce=ina
+    aint%tp(kx)%dens=yna
+    aint%tp(kx)%molw=yna
+    aint%tp(kx)%nuio=yna
+    aint%tp(kx)%kappa=yna
+    aint%tp(kx)%name(1:1)=cna
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * read namelists.
+  !
+  ! *** properties of the aerosol ***
+  !
+  ! parameter dictionary:
+  !    dens  - dry aerosol density
+  !    dpst  - pla section width
+  !    iscb  - index of first section for pla calculations
+  !    isce  - index of last section for pla calculations
+  !    isec  - number of sections for pla calculations
+  !    kappa - kappa parameter
+  !    molw  - dry aerosol molecular weight
+  !    name  - name of the aerosol type
+  !    nuio  - number of ions from dissociation
+  !    psim  - pla distribution width parameter
+  !    radb  - radius of the smallest particle of the distribution
+  !
+  ! mandatory parameters: name,isec,radb,psim,dens,
+  !                       (molw, nuio) or kappa
+  !
+  ! optional parameters:
+  !    external mixtures: dpst
+  !    internal mixtures: dpst,isce,iscb
+  !
+  ! note: si-units are required.
 
 #if defined(GM_PAM)
-    ! INTERNALLY MIXED AEROSOL
-    AINT%ISEC=3
-    AINT%RADB=0.008E-06
-    AINT%DPST=1.61734342
-    AINT%PSIM(1:3)=(/2.,2.,2./)
-    AINT%STICK=1.
+    ! internally mixed aerosol
+    aint%isec=3
+    aint%radb=0.008e-06
+    aint%dpst=1.61734342
+    aint%psim(1:3)=(/2.,2.,2./)
+    aint%stick=1.
 
-    ! FIRST INTERNALLY MIXED AEROSOL TYPE
-    AINT%TP(1)%NAME='ORGCARB'
-    AINT%TP(1)%DENS=1400.
-    AINT%TP(1)%KAPPA=0.2
+    ! first internally mixed aerosol type
+    aint%tp(1)%name='ORGCARB'
+    aint%tp(1)%dens=1400.
+    aint%tp(1)%kappa=0.2
 
-    ! SECOND INTERNALLY MIXED AEROSOL TYPE
-    AINT%TP(2)%NAME='BLCCARB'
-    AINT%TP(2)%DENS=1700.
-    AINT%TP(2)%KAPPA=0.
+    ! second internally mixed aerosol type
+    aint%tp(2)%name='BLCCARB'
+    aint%tp(2)%dens=1700.
+    aint%tp(2)%kappa=0.
 
-    ! THIRD INTERNALLY MIXED AEROSOL TYPE
-    AINT%TP(3)%NAME='(NH4)2SO4'
-    AINT%TP(3)%DENS=1769.
-    AINT%TP(3)%KAPPA=0.61
-    AINT%TP(3)%MOLW=.132133
+    ! third internally mixed aerosol type
+    aint%tp(3)%name='(NH4)2SO4'
+    aint%tp(3)%dens=1769.
+    aint%tp(3)%kappa=0.61
+    aint%tp(3)%molw=.132133
 
-    ! FIRST EXTERNALLY MIXED AEROSOL TYPE
-    AEXT%TP(1)%NAME='SEASALT'
-    AEXT%TP(1)%ISEC=2
-    AEXT%TP(1)%RADB=0.017E-06
-    AEXT%TP(1)%DPST=2.80000000
-    AEXT%TP(1)%PSIM(1:2)=(/2.,2./)
-    AEXT%TP(1)%DENS=2165.
-    AEXT%TP(1)%KAPPA=1.28
-    AEXT%TP(1)%STICK=1.
+    ! first externally mixed aerosol type
+    aext%tp(1)%name='SEASALT'
+    aext%tp(1)%isec=2
+    aext%tp(1)%radb=0.017e-06
+    aext%tp(1)%dpst=2.80000000
+    aext%tp(1)%psim(1:2)=(/2.,2./)
+    aext%tp(1)%dens=2165.
+    aext%tp(1)%kappa=1.28
+    aext%tp(1)%stick=1.
 
-    ! SECOND EXTERNALLY MIXED AEROSOL TYPE
-    AEXT%TP(2)%NAME='MINDUST'
-    AEXT%TP(2)%ISEC=2
-    AEXT%TP(2)%RADB=0.05E-06
-    AEXT%TP(2)%DPST=2.80000000
-    AEXT%TP(2)%PSIM(1:2)=(/2.,2./)
-    AEXT%TP(2)%DENS=2650.
-    AEXT%TP(2)%KAPPA=0.05
-    AEXT%TP(2)%STICK=1.
+    ! second externally mixed aerosol type
+    aext%tp(2)%name='MINDUST'
+    aext%tp(2)%isec=2
+    aext%tp(2)%radb=0.05e-06
+    aext%tp(2)%dpst=2.80000000
+    aext%tp(2)%psim(1:2)=(/2.,2./)
+    aext%tp(2)%dens=2650.
+    aext%tp(2)%kappa=0.05
+    aext%tp(2)%stick=1.
 
-    ! THIRD EXTERNALLY MIXED AEROSOL TYPE
-    AEXT%TP(3)%NAME='BLCCARB'
-    AEXT%TP(3)%ISEC=1
-    AEXT%TP(3)%RADB=0.008E-06
-    AEXT%TP(3)%DPST=4.85203026!2.80000000
-    AEXT%TP(3)%PSIM(1)=2.
-    AEXT%TP(3)%DENS=1700.
-    AEXT%TP(3)%KAPPA=0.
-    AEXT%TP(3)%STICK=0.1
+    ! third externally mixed aerosol type
+    aext%tp(3)%name='BLCCARB'
+    aext%tp(3)%isec=1
+    aext%tp(3)%radb=0.008e-06
+    aext%tp(3)%dpst=4.85203026 ! 2.80000000
+    aext%tp(3)%psim(1)=2.
+    aext%tp(3)%dens=1700.
+    aext%tp(3)%kappa=0.
+    aext%tp(3)%stick=0.1
 
-    ! FOURTH EXTERNALLY MIXED AEROSOL TYPE
-    AEXT%TP(4)%NAME='ORGCARB'
-    AEXT%TP(4)%ISEC=1
-    AEXT%TP(4)%RADB=0.008E-06
-    AEXT%TP(4)%DPST=4.85203026
-    AEXT%TP(4)%PSIM(1)=2.
-    AEXT%TP(4)%DENS=1400.
-    AEXT%TP(4)%KAPPA=0.
-    AEXT%TP(4)%STICK=0.1
+    ! fourth externally mixed aerosol type
+    aext%tp(4)%name='ORGCARB'
+    aext%tp(4)%isec=1
+    aext%tp(4)%radb=0.008e-06
+    aext%tp(4)%dpst=4.85203026
+    aext%tp(4)%psim(1)=2.
+    aext%tp(4)%dens=1400.
+    aext%tp(4)%kappa=0.
+    aext%tp(4)%stick=0.1
 !
 #else
-     if (NUPAR>0) READ(NUPAR, NML=SDBPAR, END=1001)
+     if (nupar>0) read(nupar, nml=sdbpar, end=1001)
 #endif
-!
-!-----------------------------------------------------------------------
-!     * CHECK INPUT FOR EXTERNALLY MIXED AEROSOL.
-!
-      DO KX=1,KMAX
-        ICNTE=0
-        ICNTP=0
-        IF ( AEXT%TP(KX)%ISEC /= INA )              ICNTE=ICNTE+1
-        IF ( ABS(AEXT%TP(KX)%RADB-YNA) > YTINY )    ICNTE=ICNTE+1
-        IF ( ABS(AEXT%TP(KX)%PSIM(1)-YNA) > YTINY ) ICNTE=ICNTE+1
-        IF ( AEXT%TP(KX)%NAME(1:1) /= CNA )         ICNTE=ICNTE+1
-        IF ( ABS(AEXT%TP(KX)%DENS-YNA) > YTINY )    ICNTE=ICNTE+1
-        IF ( ABS(AEXT%TP(KX)%STICK-YNA) > YTINY )   ICNTE=ICNTE+1
-        IF ( ABS(AEXT%TP(KX)%MOLW-YNA) > YTINY ) THEN
-          ICNTP=ICNTP+1
-        ENDIF
-        IF ( ABS(AEXT%TP(KX)%NUIO-YNA) > YTINY ) THEN
-          ICNTP=ICNTP+1
-        ENDIF
-        IF ( ABS(AEXT%TP(KX)%KAPPA-YNA) <= YTINY ) THEN
-          IF ( .NOT.((ICNTP == 2 .AND. ICNTE == 6) .OR. ICNTP == 0) &
-                                                                 ) THEN
-            CALL XIT('SDREAD',-2)
-          ENDIF
-        ELSE
-          IF ( .NOT.(ICNTE == 6)                                 ) THEN
-            CALL XIT('SDREAD',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      ICNT=0
-      DO KX=1,KMAX
-      DO KY=KX+1,KMAX
-        IF ( AEXT%TP(KX)%NAME == AEXT%TP(KY)%NAME &
-                            .AND. AEXT%TP(KX)%NAME(1:1) /= CNA ) ICNT=1
-      ENDDO
-      ENDDO
-      IF ( ICNT /= 0 ) THEN
-        CALL XIT('SDREAD',-3)
-      ENDIF
-!
-!     * CHECK INPUT FOR INTERNALLY MIXED AEROSOL.
-!
-      ICNTE=0
-      IF ( AINT%ISEC /= INA )              ICNTE=ICNTE+1
-      IF ( ABS(AINT%RADB-YNA) > YTINY )    ICNTE=ICNTE+1
-      IF ( ABS(AINT%STICK-YNA) > YTINY )   ICNTE=ICNTE+1
-      IF ( ABS(AINT%PSIM(1)-YNA) > YTINY ) ICNTE=ICNTE+1
-      DO KX=1,KMAX
-        ICNTP=0
-        ICNTK=0
-        IF ( AINT%TP(KX)%NAME(1:1) /= CNA ) THEN
-          ICNTP=ICNTP+1
-          ICNTK=ICNTK+1
-        ENDIF
-        IF ( ABS(AINT%TP(KX)%DENS-YNA) > YTINY ) THEN
-          ICNTP=ICNTP+1
-          ICNTK=ICNTK+1
-        ENDIF
-        IF ( ABS(AINT%TP(KX)%MOLW-YNA) > YTINY ) THEN
-          ICNTP=ICNTP+1
-        ENDIF
-        IF ( ABS(AINT%TP(KX)%NUIO-YNA) > YTINY ) THEN
-          ICNTP=ICNTP+1
-        ENDIF
-        IF ( ABS(AINT%TP(KX)%KAPPA-YNA) <= YTINY ) THEN
-          IF ( .NOT.((ICNTP == 4 .AND. ICNTE == 4) .OR. ICNTP == 0) &
-                                                                 ) THEN
-            CALL XIT('SDREAD',-4)
-          ENDIF
-        ELSE
-          IF ( .NOT.((ICNTK == 2 .AND. ICNTE == 4) .OR. ICNTK == 0) &
-                                                                 ) THEN
-            CALL XIT('SDREAD',-4)
-          ENDIF
-        ENDIF
-      ENDDO
-      ICNT=0
-      DO KX=1,KMAX
-      DO KY=KX+1,KMAX
-        IF ( AINT%TP(KX)%NAME == AINT%TP(KY)%NAME &
-                            .AND. AINT%TP(KX)%NAME(1:1) /= CNA ) ICNT=1
-      ENDDO
-      ENDDO
-      IF ( ICNT /= 0 ) THEN
-        CALL XIT('SDREAD',-5)
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * ASSUME SIZE DISTRIBUTION COVERS THE ENTIRE RANGE FOR
-!     * INTERNALLY MIXED AEROSOL SPECIES IF NOT OTHERWISE SPECIFIED.
-!
-      DO KX=1,KMAX
-        IF ( AINT%TP(KX)%ISCE == INA .AND. AINT%ISEC /= INA ) THEN
-          AINT%TP(KX)%ISCE=AINT%ISEC
-        ENDIF
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * DETERMINE LENGTHS OF INDIVIDUAL INPUT ARRAYS FOR EXTERNALLY
-!     * MIXED AEROSOL.
-!
-      DO KX=1,KMAX
-        ISECT=INA
-        DO IS=1,ISMAX
-          IF ( ABS(AEXT%TP(KX)%PSIM(IS)-YNA) > YTINY ) THEN
-            ISECT=IS
-          ENDIF
-        ENDDO
-        IF ( ISECT /= AEXT%TP(KX)%ISEC ) THEN
-          CALL XIT('SDREAD',-6)
-        ENDIF
-      ENDDO
-!
-!     * DETERMINE LENGTHS OF INDIVIDUAL INPUT ARRAYS FOR INTERNALLY
-!     * MIXED AEROSOL.
-!
-      ISECT=INA
-      DO IS=1,ISMAX
-        IF ( ABS(AINT%PSIM(IS)-YNA) > YTINY ) THEN
-          ISECT=IS
-        ENDIF
-      ENDDO
-      IF ( ISECT /= AINT%ISEC ) THEN
-        CALL XIT('SDREAD',-7)
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * DETERMINE TOTAL NUMBER OF EXTERNALLY MIXED AEROSOL TYPES.
-!
-      KEXT=0
-      DO KX=1,KMAX
-        IF ( AEXT%TP(KX)%NAME(1:1) /= CNA ) THEN
-          KEXT=KEXT+1
-          KIOEXT(KEXT)=KX
-        ENDIF
-      ENDDO
-!
-!     * DETERMINE TOTAL NUMBER OF INTERNALLY MIXED AEROSOL TYPES.
-!
-      KINT=0
-      DO KX=1,KMAX
-        IF ( AINT%TP(KX)%NAME(1:1) /= CNA ) THEN
-          KINT=KINT+1
-          KIOINT(KINT)=KX
-        ENDIF
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * CHECK IF THERE IS AT LEAST ONE AEROSOL TYPE IN EACH SECTION
-!     * OF THE INTERNALLY MIXED AEROSOL.
-!
-      IF ( KINT > 0 ) THEN
-        IST=AINT%ISEC
-        DO IS=1,IST
-          IOK=0
-          DO KX=1,KINT
-            ISCBT=AINT%TP(KIOINT(KX))%ISCB
-            ISCET=AINT%TP(KIOINT(KX))%ISCE
-            IF ( IS >= ISCBT .AND. IS <= ISCET ) THEN
-              IOK=IOK+1
-            ENDIF
-          ENDDO
-          IF ( IOK == 0 ) THEN
-            CALL XIT('SDREAD',-8)
-          ENDIF
-        ENDDO
-      ENDIF
-!
-!     * CHECK IF DETAILED CHEMICAL INFORMATION IS USED OR
-!     * KAPPA APPROACH FOR EXTERNALLY MIXED AEROSOL.
-!
-      IF ( KEXT > 0 ) THEN
-        ICNT=0
-        DO KX=1,KEXT
-          IF ( ABS(AEXT%TP(KX)%KAPPA-YNA) > YTINY )   ICNT=ICNT+1
-        ENDDO
-        IF ( ICNT==KEXT ) IEXKAP=1
-        ICNT=0
-        DO KX=1,KEXT
-          IF ( ABS(AEXT%TP(KX)%NUIO-YNA) > YTINY )    ICNT=ICNT+1
-        ENDDO
-        IF ( (ICNT==KEXT .AND. IEXKAP==1) &
-                           .OR. (ICNT /= KEXT .AND. IEXKAP /= 1) ) THEN
-          CALL XIT('SDREAD',-9)
-        ENDIF
-      ENDIF
-!
-!     * CHECK IF DETAILED CHEMICAL INFORMATION IS USED OR
-!     * KAPPA APPROACH FOR INTERNALLY MIXED AEROSOL.
-!
-      IF ( KINT > 0 ) THEN
-        ICNT=0
-        DO KX=1,KINT
-          IF ( ABS(AINT%TP(KX)%KAPPA-YNA) > YTINY )   ICNT=ICNT+1
-        ENDDO
-        IF ( ICNT==KINT ) IINKAP=1
-        ICNT=0
-        DO KX=1,KINT
-          IF ( ABS(AINT%TP(KX)%NUIO-YNA) > YTINY )    ICNT=ICNT+1
-        ENDDO
-        IF ( (ICNT==KINT .AND. IINKAP==1) &
-                           .OR. (ICNT /= KINT .AND. IINKAP /= 1) ) THEN
-          CALL XIT('SDREAD',-9)
-        ENDIF
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * ALLOCATE INTERNALLY USED PARAMETER ARRAYS.
-!
-      IF ( KEXT > 0 ) THEN
-        ALLOCATE(AEXTF%TP(KEXT))
-        DO KX=1,KEXT
-          ALLOCATE(AEXTF%TP(KX)%PSIM(AEXT%TP(KIOEXT(KX))%ISEC))
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        ALLOCATE(AINTF%TP(KINT))
-        ALLOCATE(AINTF%PSIM(AINT%ISEC))
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * COPY RESULTS FOR EXTERNALLY MIXED AEROSOLS INTO CORRESPONDING
-!     * INTENRALLY USED ARRAYS.
-!
-      IF ( KEXT > 0 ) THEN
-        DO KX=1,KEXT
-          AEXTF%TP(KX)%NAME=AEXT%TP(KIOEXT(KX))%NAME
-          IST=AEXT%TP(KIOEXT(KX))%ISEC
-          AEXTF%TP(KX)%ISEC=IST
-          DO IS=1,IST
-            AEXTF%TP(KX)%PSIM(IS)=AEXT%TP(KIOEXT(KX))%PSIM(IS)
-          ENDDO
-          AEXTF%TP(KX)%DPST =AEXT%TP(KIOEXT(KX))%DPST
-          AEXTF%TP(KX)%RADB =AEXT%TP(KIOEXT(KX))%RADB
-          AEXTF%TP(KX)%DENS =AEXT%TP(KIOEXT(KX))%DENS
-          AEXTF%TP(KX)%MOLW =AEXT%TP(KIOEXT(KX))%MOLW
-          AEXTF%TP(KX)%NUIO =AEXT%TP(KIOEXT(KX))%NUIO
-          AEXTF%TP(KX)%KAPPA=AEXT%TP(KIOEXT(KX))%KAPPA
-          AEXTF%TP(KX)%STICK=AEXT%TP(KIOEXT(KX))%STICK
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * COPY RESULTS FOR INTERNALLY MIXED AEROSOLS INTO CORRESPONDING
-!     * INTENRALLY USED ARRAYS.
-!
-      IF ( KINT > 0 ) THEN
-        IST=AINT%ISEC
-        AINTF%ISEC=IST
-        DO IS=1,IST
-          AINTF%PSIM(IS)=AINT%PSIM(IS)
-        ENDDO
-        AINTF%DPST=AINT%DPST
-        AINTF%RADB=AINT%RADB
-        AINTF%STICK=AINT%STICK
-        DO KX=1,KINT
-          AINTF%TP(KX)%NAME=AINT%TP(KIOINT(KX))%NAME
-          ISCBT=AINT%TP(KIOINT(KX))%ISCB
-          ISCET=AINT%TP(KIOINT(KX))%ISCE
-          IF ( ISCBT >= 1 .AND. ISCET <= AINT%ISEC ) THEN
-            AINTF%TP(KX)%ISCB=ISCBT
-            AINTF%TP(KX)%ISCE=ISCET
-          ELSE
-            CALL XIT('SDREAD',-8)
-          ENDIF
-          AINTF%TP(KX)%DENS =AINT%TP(KIOINT(KX))%DENS
-          AINTF%TP(KX)%MOLW =AINT%TP(KIOINT(KX))%MOLW
-          AINTF%TP(KX)%NUIO =AINT%TP(KIOINT(KX))%NUIO
-          AINTF%TP(KX)%KAPPA=AINT%TP(KIOINT(KX))%KAPPA
-        ENDDO
-      ENDIF
-!
-      RETURN
- 1001 CALL XIT('SDREAD',-1)
-!
-      END SUBROUTINE SDREAD
+  !
+  !-----------------------------------------------------------------------
+  !     * check input for externally mixed aerosol.
+  !
+  do kx=1,kmax
+    icnte=0
+    icntp=0
+    if (aext%tp(kx)%isec /= ina)              icnte=icnte+1
+    if (abs(aext%tp(kx)%radb-yna) > ytiny)    icnte=icnte+1
+    if (abs(aext%tp(kx)%psim(1)-yna) > ytiny) icnte=icnte+1
+    if (aext%tp(kx)%name(1:1) /= cna)         icnte=icnte+1
+    if (abs(aext%tp(kx)%dens-yna) > ytiny)    icnte=icnte+1
+    if (abs(aext%tp(kx)%stick-yna) > ytiny)   icnte=icnte+1
+    if (abs(aext%tp(kx)%molw-yna) > ytiny) then
+      icntp=icntp+1
+    end if
+    if (abs(aext%tp(kx)%nuio-yna) > ytiny) then
+      icntp=icntp+1
+    end if
+    if (abs(aext%tp(kx)%kappa-yna) <= ytiny) then
+      if ( .not.((icntp == 2 .and. icnte == 6) .or. icntp == 0) &
+          ) then
+        call xit('SDREAD',-2)
+      end if
+    else
+      if ( .not.(icnte == 6)                                 ) then
+        call xit('SDREAD',-2)
+      end if
+    end if
+  end do
+  icnt=0
+  do kx=1,kmax
+    do ky=kx+1,kmax
+      if (aext%tp(kx)%name == aext%tp(ky)%name &
+          .and. aext%tp(kx)%name(1:1) /= cna) icnt=1
+    end do
+  end do
+  if (icnt /= 0) then
+    call xit('SDREAD',-3)
+  end if
+  !
+  !     * check input for internally mixed aerosol.
+  !
+  icnte=0
+  if (aint%isec /= ina)              icnte=icnte+1
+  if (abs(aint%radb-yna) > ytiny)    icnte=icnte+1
+  if (abs(aint%stick-yna) > ytiny)   icnte=icnte+1
+  if (abs(aint%psim(1)-yna) > ytiny) icnte=icnte+1
+  do kx=1,kmax
+    icntp=0
+    icntk=0
+    if (aint%tp(kx)%name(1:1) /= cna) then
+      icntp=icntp+1
+      icntk=icntk+1
+    end if
+    if (abs(aint%tp(kx)%dens-yna) > ytiny) then
+      icntp=icntp+1
+      icntk=icntk+1
+    end if
+    if (abs(aint%tp(kx)%molw-yna) > ytiny) then
+      icntp=icntp+1
+    end if
+    if (abs(aint%tp(kx)%nuio-yna) > ytiny) then
+      icntp=icntp+1
+    end if
+    if (abs(aint%tp(kx)%kappa-yna) <= ytiny) then
+      if ( .not.((icntp == 4 .and. icnte == 4) .or. icntp == 0) &
+          ) then
+        call xit('SDREAD',-4)
+      end if
+    else
+      if ( .not.((icntk == 2 .and. icnte == 4) .or. icntk == 0) &
+          ) then
+        call xit('SDREAD',-4)
+      end if
+    end if
+  end do
+  icnt=0
+  do kx=1,kmax
+    do ky=kx+1,kmax
+      if (aint%tp(kx)%name == aint%tp(ky)%name &
+          .and. aint%tp(kx)%name(1:1) /= cna) icnt=1
+    end do
+  end do
+  if (icnt /= 0) then
+    call xit('SDREAD',-5)
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * assume size distribution covers the entire range for
+  !     * internally mixed aerosol species if not otherwise specified.
+  !
+  do kx=1,kmax
+    if (aint%tp(kx)%isce == ina .and. aint%isec /= ina) then
+      aint%tp(kx)%isce=aint%isec
+    end if
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * determine lengths of individual input arrays for externally
+  !     * mixed aerosol.
+  !
+  do kx=1,kmax
+    isect=ina
+    do is=1,ismax
+      if (abs(aext%tp(kx)%psim(is)-yna) > ytiny) then
+        isect=is
+      end if
+    end do
+    if (isect /= aext%tp(kx)%isec) then
+      call xit('SDREAD',-6)
+    end if
+  end do
+  !
+  !     * determine lengths of individual input arrays for internally
+  !     * mixed aerosol.
+  !
+  isect=ina
+  do is=1,ismax
+    if (abs(aint%psim(is)-yna) > ytiny) then
+      isect=is
+    end if
+  end do
+  if (isect /= aint%isec) then
+    call xit('SDREAD',-7)
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * determine total number of externally mixed aerosol types.
+  !
+  kext=0
+  do kx=1,kmax
+    if (aext%tp(kx)%name(1:1) /= cna) then
+      kext=kext+1
+      kioext(kext)=kx
+    end if
+  end do
+  !
+  !     * determine total number of internally mixed aerosol types.
+  !
+  kint=0
+  do kx=1,kmax
+    if (aint%tp(kx)%name(1:1) /= cna) then
+      kint=kint+1
+      kioint(kint)=kx
+    end if
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * check if there is at least one aerosol type in each section
+  !     * of the internally mixed aerosol.
+  !
+  if (kint > 0) then
+    ist=aint%isec
+    do is=1,ist
+      iok=0
+      do kx=1,kint
+        iscbt=aint%tp(kioint(kx))%iscb
+        iscet=aint%tp(kioint(kx))%isce
+        if (is >= iscbt .and. is <= iscet) then
+          iok=iok+1
+        end if
+      end do
+      if (iok == 0) then
+        call xit('SDREAD',-8)
+      end if
+    end do
+  end if
+  !
+  !     * check if detailed chemical information is used or
+  !     * kappa approach for externally mixed aerosol.
+  !
+  if (kext > 0) then
+    icnt=0
+    do kx=1,kext
+      if (abs(aext%tp(kx)%kappa-yna) > ytiny)   icnt=icnt+1
+    end do
+    if (icnt==kext) iexkap=1
+    icnt=0
+    do kx=1,kext
+      if (abs(aext%tp(kx)%nuio-yna) > ytiny)    icnt=icnt+1
+    end do
+    if ( (icnt==kext .and. iexkap==1) &
+        .or. (icnt /= kext .and. iexkap /= 1) ) then
+      call xit('SDREAD',-9)
+    end if
+  end if
+  !
+  !     * check if detailed chemical information is used or
+  !     * kappa approach for internally mixed aerosol.
+  !
+  if (kint > 0) then
+    icnt=0
+    do kx=1,kint
+      if (abs(aint%tp(kx)%kappa-yna) > ytiny)   icnt=icnt+1
+    end do
+    if (icnt==kint) iinkap=1
+    icnt=0
+    do kx=1,kint
+      if (abs(aint%tp(kx)%nuio-yna) > ytiny)    icnt=icnt+1
+    end do
+    if ( (icnt==kint .and. iinkap==1) &
+        .or. (icnt /= kint .and. iinkap /= 1) ) then
+      call xit('SDREAD',-9)
+    end if
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * allocate internally used parameter arrays.
+  !
+  if (kext > 0) then
+    allocate(aextf%tp(kext))
+    do kx=1,kext
+      allocate(aextf%tp(kx)%psim(aext%tp(kioext(kx))%isec))
+    end do
+  end if
+  if (kint > 0) then
+    allocate(aintf%tp(kint))
+    allocate(aintf%psim(aint%isec))
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * copy results for externally mixed aerosols into corresponding
+  !     * intenrally used arrays.
+  !
+  if (kext > 0) then
+    do kx=1,kext
+      aextf%tp(kx)%name=aext%tp(kioext(kx))%name
+      ist=aext%tp(kioext(kx))%isec
+      aextf%tp(kx)%isec=ist
+      do is=1,ist
+        aextf%tp(kx)%psim(is)=aext%tp(kioext(kx))%psim(is)
+      end do
+      aextf%tp(kx)%dpst =aext%tp(kioext(kx))%dpst
+      aextf%tp(kx)%radb =aext%tp(kioext(kx))%radb
+      aextf%tp(kx)%dens =aext%tp(kioext(kx))%dens
+      aextf%tp(kx)%molw =aext%tp(kioext(kx))%molw
+      aextf%tp(kx)%nuio =aext%tp(kioext(kx))%nuio
+      aextf%tp(kx)%kappa=aext%tp(kioext(kx))%kappa
+      aextf%tp(kx)%stick=aext%tp(kioext(kx))%stick
+    end do
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * copy results for internally mixed aerosols into corresponding
+  !     * intenrally used arrays.
+  !
+  if (kint > 0) then
+    ist=aint%isec
+    aintf%isec=ist
+    do is=1,ist
+      aintf%psim(is)=aint%psim(is)
+    end do
+    aintf%dpst=aint%dpst
+    aintf%radb=aint%radb
+    aintf%stick=aint%stick
+    do kx=1,kint
+      aintf%tp(kx)%name=aint%tp(kioint(kx))%name
+      iscbt=aint%tp(kioint(kx))%iscb
+      iscet=aint%tp(kioint(kx))%isce
+      if (iscbt >= 1 .and. iscet <= aint%isec) then
+        aintf%tp(kx)%iscb=iscbt
+        aintf%tp(kx)%isce=iscet
+      else
+        call xit('SDREAD',-8)
+      end if
+      aintf%tp(kx)%dens =aint%tp(kioint(kx))%dens
+      aintf%tp(kx)%molw =aint%tp(kioint(kx))%molw
+      aintf%tp(kx)%nuio =aint%tp(kioint(kx))%nuio
+      aintf%tp(kx)%kappa=aint%tp(kioint(kx))%kappa
+    end do
+  end if
+  !
+  return
+  1001 call xit('SDREAD',-1)
+  !
+end subroutine sdread

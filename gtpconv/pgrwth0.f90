@@ -1,92 +1,95 @@
-!> \file 
+!> \file
 !> \brief Particle growth for particle number.
-!! 
+!!
 !! @author K. von Salzen
 !
 !-----------------------------------------------------------------------
-      SUBROUTINE PGRWTH0 (TNUM,RESN,I0L,I0R,DP0L,DP0R,DP0S, &
-                          PN0,ILGA,LEVA,ISEC)
-!
-      USE SDPARM, ONLY : YTINY
-      USE FPDEF,  ONLY : R8
-!
-      IMPLICIT NONE 
-!
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: TNUM !< Number size distribution from N(PHI(T))=N(PHI(T=0))
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: RESN !< Number residuum from numerical truncation in growth
-!                                                       !< calculations (KG/KG), ext. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$)
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DP0L !< Particle diameter
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DP0R !< Particle diameter
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DP0S !< Particle diameter
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers 
-      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: I0L !< Left-hand side part of the modified section
-      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: I0R !< Right-hand side part of the modified section
-!
-!     INTERNAL WORK VARIABLES
-!
-      INTEGER :: IL, IS, ISI, L
-!
-!-----------------------------------------------------------------------
-!     * INITIALIZATION.
-!
-      TNUM=0.
-!
-!-----------------------------------------------------------------------
-!     Calculate number and mass in each section.
-!
-      DO ISI=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-!
-!        Calculate contribution in each section from the left-hand
-!        side part of the modified section.
-!
-         IS=I0L(IL,L,ISI)
-         IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
-                                                                )  THEN
-!
-!          Number size distribution from N(PHI(T))=N(PHI(T=0))
-!
-           TNUM(IL,L,IS)=TNUM(IL,L,IS)+PN0(IL,L,ISI)*DP0L(IL,L,ISI)
-         ENDIF
-!
-!         Calculate contribution in each section from the right-hand
-!         side part of the modified section.
-!
-         IS=I0R(IL,L,ISI)
-         IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
-             .AND. I0L(IL,L,ISI) /= IS                          )  THEN
-!
-!          Number size distribution from N(PHI(T))=N(PHI(T=0))
-!
-           TNUM(IL,L,IS)=TNUM(IL,L,IS)+PN0(IL,L,ISI)*DP0R(IL,L,ISI)
-         ENDIF
-      ENDDO
-      ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     Residuum due to particles growing to sizes larger than
-!     the spectrum cutoff.
-!
-      DO ISI=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-         IF ( (I0R(IL,L,ISI) == (ISEC+1) .OR. I0L(IL,L,ISI) == 0) &
-            .AND. PN0(IL,L,ISI) > YTINY ) THEN
-!
-!        Number size distribution from N(PHI(T))=N(PHI(T=0))
-!
-           RESN(IL,L)=RESN(IL,L)+PN0(IL,L,ISI)*DP0S(IL,L,ISI)
-         ENDIF
-      ENDDO
-      ENDDO
-      ENDDO
-!
-      END SUBROUTINE PGRWTH0
+subroutine pgrwth0 (tnum,resn,i0l,i0r,dp0l,dp0r,dp0s, &
+                          pn0,ilga,leva,isec)
+  !
+  use sdparm, only : ytiny
+  use fpdef,  only : r8
+  !
+  implicit none
+  !
+  real, intent(out), dimension(ilga,leva,isec) :: tnum !< Number size distribution from N(PHI(T))=N(PHI(T=0))
+  real, intent(inout), dimension(ilga,leva) :: resn !< Number residuum from numerical truncation in growth
+  !                                                       !< calculations (KG/KG), ext. mixture
+  real, intent(in), dimension(ilga,leva,isec) :: pn0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$)
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp0l !< Particle diameter
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp0r !< Particle diameter
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp0s !< Particle diameter
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: isec !< Number of separate aerosol tracers
+  integer, intent(in), dimension(ilga,leva,isec) :: i0l !< Left-hand side part of the modified section
+  integer, intent(in), dimension(ilga,leva,isec) :: i0r !< Right-hand side part of the modified section
+  !
+  !     internal work variables
+  !
+  integer :: il !<
+  integer :: is !<
+  integer :: isi !<
+  integer :: l !<
+  !
+  !-----------------------------------------------------------------------
+  !     * initialization.
+  !
+  tnum=0.
+  !
+  !-----------------------------------------------------------------------
+  !     calculate number and mass in each section.
+  !
+  do isi=1,isec
+    do l=1,leva
+      do il=1,ilga
+        !
+        !        calculate contribution in each section from the left-hand
+        !        side part of the modified section.
+        !
+        is=i0l(il,l,isi)
+        if (is >= 1 .and. is <= isec .and. pn0(il,l,isi) > ytiny &
+            ) then
+          !
+          !          number size distribution from n(phi(t))=n(phi(t=0))
+          !
+          tnum(il,l,is)=tnum(il,l,is)+pn0(il,l,isi)*dp0l(il,l,isi)
+        end if
+        !
+        !         calculate contribution in each section from the right-hand
+        !         side part of the modified section.
+        !
+        is=i0r(il,l,isi)
+        if (is >= 1 .and. is <= isec .and. pn0(il,l,isi) > ytiny &
+            .and. i0l(il,l,isi) /= is) then
+          !
+          !          number size distribution from n(phi(t))=n(phi(t=0))
+          !
+          tnum(il,l,is)=tnum(il,l,is)+pn0(il,l,isi)*dp0r(il,l,isi)
+        end if
+      end do
+    end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     residuum due to particles growing to sizes larger than
+  !     the spectrum cutoff.
+  !
+  do isi=1,isec
+    do l=1,leva
+      do il=1,ilga
+        if ( (i0r(il,l,isi) == (isec+1) .or. i0l(il,l,isi) == 0) &
+            .and. pn0(il,l,isi) > ytiny) then
+          !
+          !        number size distribution from n(phi(t))=n(phi(t=0))
+          !
+          resn(il,l)=resn(il,l)+pn0(il,l,isi)*dp0s(il,l,isi)
+        end if
+      end do
+    end do
+  end do
+  !
+end subroutine pgrwth0
 !> \file
 !! \subsection ssec_details Details
 !! It is assumed that sections initially have the same size and that

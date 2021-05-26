@@ -1,313 +1,329 @@
-!>\file 
-!>\brief Sea salt generation
+!> \file
+!> \brief Sea salt generation
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE SSGEN (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PEMAS, &
-                        PENUM,PIMAS,PINUM,PEDPHI0,PEPHIS0,PIDPHI0, &
-                        PIPHIS0,PIFRC,PIDDN,ZSPD,FOCN, &
-                        SICN,DT,SICN_CRT,ILGA,LEVA)
-!
-      USE SDPARM, ONLY : AEXTF,AINTF,IEXSS,IINSS,ISAEXT,ISAINT,ISEXTSS,ISINTSS, &
-                         KEXT,KEXTSS,KINT,KINTSS,YNA,YTINY
-!
-      IMPLICIT NONE
-!
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Section size parameter for externally mixed aerosol
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size (\f$ln(R_p /R_0)\f$) at the boundaries of 
-                                                                !< the size sections for externally mixed aerosol
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Section size parameter for internally mixed
-                                                                !< aerosol
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size (\f$ln(R_p /R_0)\f$) at the boundaries of
-                                                                !< the size sections for internally mixed aerosol
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed
-                                                              !< aerosol \f$[kg/kg]\f$
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed
-                                                              !< aerosol \f$[1/kg]\f$
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIDDN !< (Dry) density for internally mixed aerosol particles 
-                                                              !< \f$[kg/m^3]\f$
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS !< Aerosol (dry) mass concentration for externally mixed
-                                                              !< aerosol \f$[kg/kg]\f$
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM !< Aerosol number concentration for externally mixed
-                                                              !< aerosol \f$[1/kg]\f$ 
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type
-                                                                   !< for internally mixed aerosol
-      REAL, INTENT(IN),  DIMENSION(ILGA) :: ZSPD !< Surface wind speed \f$[m/s]\f$
-      REAL, INTENT(IN),  DIMENSION(ILGA) :: FOCN !< Fraction of ocean
-      REAL, INTENT(IN),  DIMENSION(ILGA) :: SICN !< Fraction of sea ice
-      REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$ 
-      REAL, INTENT(IN) :: SICN_CRT !< Critical sea ice fraction
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT !< Number tendency, external mixture \f$[1/kg/s]\f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDMDT !< Mass tendency, external mixture \f$[kg/kg/s]\f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT !< Number tendency, internal mixture \f$[1/kg/s]\f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDMDT !< Mass tendency, internal mixture \f$[kg/kg/s]\f$ 
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT !< Aerosol species mass fraction tendency internal
-                                                                    !< mixture \f$[1/s]\f$
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-!      
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: AEPHI0,AEN0,AEPSI
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: AIPHI0,AIN0,AIPSI
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BEPHI0,BEN0,BEPSI,BEDDN, &
-                                             BEDPHI0,BEPHIS0,BENUM, &
-                                             BEMAS
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: BIPHI0,BIN0,BIPSI,BIDDN, &
-                                             BIDPHI0,BIPHIS0,BINUM, &
-                                             BIMAS
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: CIMAST,CINUMT
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CIMAF
-      REAL, ALLOCATABLE, DIMENSION(:) :: FWAT
-!
-!     INTERNAL WORK VARIABLES
-!
-      INTEGER :: IL, IS
 !
 !-----------------------------------------------------------------------
-!
-!     * ALLOCATION OF ARRAYS AND INITIALIZATION.
-!
-      ALLOCATE (FWAT (ILGA))
-      IF ( ISEXTSS > 0 ) THEN
-        ALLOCATE (AEPHI0 (ILGA,ISEXTSS))
-        ALLOCATE (AEN0   (ILGA,ISEXTSS))
-        ALLOCATE (AEPSI  (ILGA,ISEXTSS))
-        ALLOCATE (BEPHI0 (ILGA,1,ISEXTSS))
-        ALLOCATE (BEN0   (ILGA,1,ISEXTSS))
-        ALLOCATE (BEPSI  (ILGA,1,ISEXTSS))
-        ALLOCATE (BEDDN  (ILGA,1,ISEXTSS))
-        ALLOCATE (BEDPHI0(ILGA,1,ISEXTSS))
-        ALLOCATE (BEPHIS0(ILGA,1,ISEXTSS))
-        ALLOCATE (BENUM  (ILGA,1,ISEXTSS))
-        ALLOCATE (BEMAS  (ILGA,1,ISEXTSS))
-      ENDIF
-      IF ( ISINTSS > 0 ) THEN
-        ALLOCATE (AIPHI0 (ILGA,ISINTSS))
-        ALLOCATE (AIN0   (ILGA,ISINTSS))
-        ALLOCATE (AIPSI  (ILGA,ISINTSS))
-        ALLOCATE (BIPHI0 (ILGA,1,ISINTSS))
-        ALLOCATE (BIN0   (ILGA,1,ISINTSS))
-        ALLOCATE (BIPSI  (ILGA,1,ISINTSS))
-        ALLOCATE (BIDDN  (ILGA,1,ISINTSS))
-        ALLOCATE (BIDPHI0(ILGA,1,ISINTSS))
-        ALLOCATE (BIPHIS0(ILGA,1,ISINTSS))
-        ALLOCATE (BINUM  (ILGA,1,ISINTSS))
-        ALLOCATE (BIMAS  (ILGA,1,ISINTSS))
-        ALLOCATE (CIMAST (ILGA,ISINTSS))
-        ALLOCATE (CINUMT (ILGA,ISINTSS))
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        ALLOCATE (CIMAF  (ILGA,ISAINT,KINT))
-      ENDIF
-      IF ( KEXT > 0 ) THEN
-        PEDNDT=0.
-        PEDMDT=0.
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        PIDNDT=0.
-        PIDMDT=0.
-        PIDFDT=0.
-      ENDIF
-!
-!     SEA SALT EQUILIBRIUM SIZE DISTRIBUTIONS
-!
-      FWAT=0.
-      DO IL=1,ILGA
-        IF ( SICN(IL) .LT. SICN_CRT ) THEN
-          FWAT(IL)=FOCN(IL)*(1.-SICN(IL))
-        ENDIF
-      ENDDO
-      IF ( KEXTSS > 0 ) THEN
-        CALL SSFCC(AEN0,AEPHI0,AEPSI,ZSPD,FWAT,ILGA,ISEXTSS)
-      ENDIF
-      IF ( KINTSS > 0 ) THEN
-        CALL SSFCC(AIN0,AIPHI0,AIPSI,ZSPD,FWAT,ILGA,ISINTSS)
-      ENDIF
-!
-!     CONVERT RESULTS
-!
-      IF ( KEXTSS > 0 ) THEN
-        BEN0   (:,1,:)=AEN0 (:,:)
-        BEPHI0 (:,1,:)=AEPHI0(:,:)
-        BEPSI  (:,1,:)=AEPSI (:,:)
-        DO IS=1,ISEXTSS
-          BEDDN  (:,1,IS)=AEXTF%TP(KEXTSS)%DENS
-          BEDPHI0(:,1,IS)=PEDPHI0(:,LEVA,IEXSS(IS))
-          BEPHIS0(:,1,IS)=PEPHIS0(:,LEVA,IEXSS(IS))
-        ENDDO
-      ENDIF
-      IF ( KINTSS > 0 ) THEN
-        BIN0   (:,1,:)=AIN0 (:,:)
-        BIPHI0 (:,1,:)=AIPHI0(:,:)
-        BIPSI  (:,1,:)=AIPSI (:,:)
-        DO IS=1,ISINTSS
-          BIDDN  (:,1,IS)=AINTF%TP(KINTSS)%DENS
-          BIDPHI0(:,1,IS)=PIDPHI0(:,LEVA,IINSS(IS))
-          BIPHIS0(:,1,IS)=PIPHIS0(:,LEVA,IINSS(IS))
-        ENDDO
-      ENDIF
-!
-!     MASS AND NUMBER CONCENTRATIONS
-!
-      IF ( KEXTSS > 0 ) THEN
-        CALL PLA2NM(BENUM,BEMAS,BEN0,BEPHI0,BEPSI,BEPHIS0,BEDPHI0, &
-                    BEDDN,ILGA,1,ISEXTSS)
-      ENDIF
-      IF ( KINTSS > 0 ) THEN
-        CALL PLA2NM(BINUM,BIMAS,BIN0,BIPHI0,BIPSI,BIPHIS0,BIDPHI0, &
-                    BIDDN,ILGA,1,ISINTSS)
-      ENDIF
-!
-!     MASS AND NUMBER TENDENCIES FOR EXTERNALLY MIXED AEROSOL.
-!
-      DO IS=1,ISEXTSS
-      DO IL=1,ILGA
-        IF (       ABS(BENUM(IL,1,IS)-YNA) > YTINY &
-             .AND. ABS(BEMAS(IL,1,IS)-YNA) > YTINY ) THEN
-          PEDNDT(IL,LEVA,IEXSS(IS))=FWAT(IL)*(BENUM(IL,1,IS) &
-                                    -PENUM(IL,LEVA,IEXSS(IS)))/DT
-          PEDMDT(IL,LEVA,IEXSS(IS))=FWAT(IL)*(BEMAS(IL,1,IS) &
-                                    -PEMAS(IL,LEVA,IEXSS(IS)))/DT
-        ENDIF
-      ENDDO
-      ENDDO
-!
-!     TOTAL AEROSOL MASS AND NUMBER FOR INTERNALLY MIXED TYPES OF 
-!     AEROSOL AFTER EXTRACTION OF SEA SALT FOR INITIAL AEROSOL
-!     SIZE DISTRIBUTIONS.\N
-!     THE IMPLICIT ASSUMPTION FOR THE CHANGE IN AEROSOL NUMBER IS 
-!     THAT THE AEROSOL NUMBER FOR EACH SPECIES IS PROPORTIONAL TO 
-!     THE VOLUME FRACTION OF THE SPECIES.
-!
-      IF ( KINTSS > 0 ) THEN
-        DO IS=1,ISINTSS
-          CIMAST(:,IS)=PIMAS(:,LEVA,IINSS(IS))
-          CINUMT(:,IS)=PINUM(:,LEVA,IINSS(IS))
-        ENDDO
-        DO IS=1,ISINTSS
-        DO IL=1,ILGA
-          IF (          ABS(BINUM(IL,1,IS)-YNA) > YTINY &
-                  .AND. ABS(BIMAS(IL,1,IS)-YNA) > YTINY ) THEN
-            CIMAST(IL,IS)=CIMAST(IL,IS) &
-              -PIFRC(IL,LEVA,IINSS(IS),KINTSS)*PIMAS(IL,LEVA,IINSS(IS))
-            CINUMT(IL,IS)=CINUMT(IL,IS) &
-             -PINUM(IL,LEVA,IINSS(IS))*(PIFRC(IL,LEVA,IINSS(IS),KINTSS) &
-                       *PIDDN(IL,LEVA,IINSS(IS))/AINTF%TP(KINTSS)%DENS)
-            CIMAST(IL,IS)=MAX(CIMAST(IL,IS),0.)
-            CINUMT(IL,IS)=MAX(CINUMT(IL,IS),0.)
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!     GET TOTAL AEROSOL MASS AND NUMBER AFTER ADDITION OF EQUILIBRIUM
-!     SEA SALT AEROSOL CONCENTRATIONS.
-!
-      IF ( KINTSS > 0 ) THEN
-        DO IS=1,ISINTSS
-        DO IL=1,ILGA
-          IF (          ABS(BINUM(IL,1,IS)-YNA) > YTINY &
-                  .AND. ABS(BIMAS(IL,1,IS)-YNA) > YTINY ) THEN
-            CIMAST(IL,IS)=CIMAST(IL,IS)+BIMAS(IL,1,IS)
-            CINUMT(IL,IS)=CINUMT(IL,IS)+BINUM(IL,1,IS)
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!
-!     ADJUST TOTAL CONCENTRATIONS AFTER EMISSION OF SEA SALT TO
-!     ACCOUNT FOR LACK OF EMISSIONS FROM NON-OCEAN FRACTION OF GRID CELL.
-!
-      IF ( KINTSS > 0 ) THEN
-        DO IS=1,ISINTSS
-          CIMAST(:,IS)=(1.-FWAT(:))*PIMAS(:,LEVA,IINSS(IS)) + &
-                       FWAT(:)*CIMAST(:,IS)
-          CINUMT(:,IS)=(1.-FWAT(:))*PINUM(:,LEVA,IINSS(IS)) + &
-                       FWAT(:)*CINUMT(:,IS)
-        ENDDO
-      ENDIF
-!
-!     GET NEW SEA SALT MASS FRACTION FOR INTERNALLY MIXED TYPES OF
-!     AEROSOL.
-!
-      IF ( KINT > 0 ) THEN
-        CIMAF=PIFRC(:,LEVA,:,:)
-      ENDIF
-      IF ( KINTSS > 0 ) THEN
-        DO IS=1,ISINTSS
-        DO IL=1,ILGA
-          IF (             CIMAST(IL,IS) > YTINY &
-                  .AND. ABS(BINUM(IL,1,IS)-YNA) > YTINY &
-                  .AND. ABS(BIMAS(IL,1,IS)-YNA) > YTINY ) THEN
-            CIMAF(IL,IINSS(IS),:)=CIMAF(IL,IINSS(IS),:) &
-                                *PIMAS(IL,LEVA,IINSS(IS))/CIMAST(IL,IS)
-            CIMAF(IL,IINSS(IS),KINTSS)= &
-                                (1.-FWAT(IL))*CIMAF(IL,IINSS(IS),KINTSS) &
-                                  +FWAT(IL)*BIMAS(IL,1,IS)/CIMAST(IL,IS)
-          ELSE
-            CIMAF(IL,IINSS(IS),:)=PIFRC(IL,LEVA,IINSS(IS),:)
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!     GET MASS, NUMBER, AND MASS FRACTION TENDENCIES FOR INTERNALLY
-!     MIXED TYPES OF AEROSOL.
-!
-      IF ( KINT > 0 ) THEN
-        PIDFDT(:,LEVA,:,:)=(CIMAF-PIFRC(:,LEVA,:,:))/DT
-      ENDIF
-      IF ( KINTSS > 0 ) THEN
-        DO IS=1,ISINTSS
-          PIDNDT(:,LEVA,IINSS(IS))=(CINUMT(:,IS) &
-                                   -PINUM(:,LEVA,IINSS(IS)))/DT
-          PIDMDT(:,LEVA,IINSS(IS))=(CIMAST(:,IS) &
-                                   -PIMAS(:,LEVA,IINSS(IS)))/DT
-        ENDDO
-      ENDIF
-!
-!     * DEALLOCATION OF WORK ARRAYS.
-!
-      DEALLOCATE (FWAT )
-      IF ( ISEXTSS > 0 ) THEN
-        DEALLOCATE (AEPHI0 )
-        DEALLOCATE (AEN0   )
-        DEALLOCATE (AEPSI  )
-        DEALLOCATE (BEPHI0 )
-        DEALLOCATE (BEN0   )
-        DEALLOCATE (BEPSI  )
-        DEALLOCATE (BEDDN  )
-        DEALLOCATE (BEDPHI0)
-        DEALLOCATE (BEPHIS0)
-        DEALLOCATE (BENUM  )
-        DEALLOCATE (BEMAS  )
-      ENDIF
-      IF ( ISINTSS > 0 ) THEN
-        DEALLOCATE (AIPHI0 )
-        DEALLOCATE (AIN0   )
-        DEALLOCATE (AIPSI  )
-        DEALLOCATE (BIPHI0 )
-        DEALLOCATE (BIN0   )
-        DEALLOCATE (BIPSI  )
-        DEALLOCATE (BIDDN  )
-        DEALLOCATE (BIDPHI0)
-        DEALLOCATE (BIPHIS0)
-        DEALLOCATE (BINUM  )
-        DEALLOCATE (BIMAS  )
-        DEALLOCATE (CIMAST )
-        DEALLOCATE (CINUMT )
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        DEALLOCATE (CIMAF)
-      ENDIF
-!
-      END SUBROUTINE SSGEN
+subroutine ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
+                        penum,pimas,pinum,pedphi0,pephis0,pidphi0, &
+                        piphis0,pifrc,piddn,zspd,focn, &
+                        sicn,dt,sicn_crt,ilga,leva)
+  !
+  use sdparm, only : aextf,aintf,iexss,iinss,isaext,isaint,isextss,isintss, &
+                         kext,kextss,kint,kintss,yna,ytiny
+  !
+  implicit none
+  !
+  real, intent(in),  dimension(ilga,leva,isaext) :: pedphi0 !< Section size parameter for externally mixed aerosol
+  real, intent(in),  dimension(ilga,leva,isaext) :: pephis0 !< Dry particle size (\f$ln(R_p /R_0)\f$) at the boundaries of
+  !< the size sections for externally mixed aerosol
+  real, intent(in),  dimension(ilga,leva,isaint) :: pidphi0 !< Section size parameter for internally mixed
+  !< aerosol
+  real, intent(in),  dimension(ilga,leva,isaint) :: piphis0 !< Dry particle size (\f$ln(R_p /R_0)\f$) at the boundaries of
+  !< the size sections for internally mixed aerosol
+  real, intent(in),  dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed
+  !< aerosol \f$[kg/kg]\f$
+  real, intent(in),  dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed
+  !< aerosol \f$[1/kg]\f$
+  real, intent(in),  dimension(ilga,leva,isaint) :: piddn !< (Dry) density for internally mixed aerosol particles
+  !< \f$[kg/m^3]\f$
+  real, intent(in),  dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed
+  !< aerosol \f$[kg/kg]\f$
+  real, intent(in),  dimension(ilga,leva,isaext) :: penum !< Aerosol number concentration for externally mixed
+  !< aerosol \f$[1/kg]\f$
+  real, intent(in),  dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
+  !< for internally mixed aerosol
+  real, intent(in),  dimension(ilga) :: zspd !< Surface wind speed \f$[m/s]\f$
+  real, intent(in),  dimension(ilga) :: focn !< Fraction of ocean
+  real, intent(in),  dimension(ilga) :: sicn !< Fraction of sea ice
+  real, intent(in) :: dt !< Model time step \f$[s]\f$
+  real, intent(in) :: sicn_crt !< Critical sea ice fraction
+  real, intent(out), dimension(ilga,leva,isaext) :: pedndt !< Number tendency, external mixture \f$[1/kg/s]\f$
+  real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !< Mass tendency, external mixture \f$[kg/kg/s]\f$
+  real, intent(out), dimension(ilga,leva,isaint) :: pidndt !< Number tendency, internal mixture \f$[1/kg/s]\f$
+  real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !< Mass tendency, internal mixture \f$[kg/kg/s]\f$
+  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt !< Aerosol species mass fraction tendency internal
+  !< mixture \f$[1/s]\f$
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  !
+  real, allocatable, dimension(:,:) :: aephi0 !<
+  real, allocatable, dimension(:,:) :: aen0 !<
+  real, allocatable, dimension(:,:) :: aepsi !<
+  real, allocatable, dimension(:,:) :: aiphi0 !<
+  real, allocatable, dimension(:,:) :: ain0 !<
+  real, allocatable, dimension(:,:) :: aipsi !<
+  real, allocatable, dimension(:,:,:) :: bephi0 !<
+  real, allocatable, dimension(:,:,:) :: ben0 !<
+  real, allocatable, dimension(:,:,:) :: bepsi !<
+  real, allocatable, dimension(:,:,:) :: beddn !<
+  real, allocatable, dimension(:,:,:) :: bedphi0 !<
+  real, allocatable, dimension(:,:,:) :: bephis0 !<
+  real, allocatable, dimension(:,:,:) :: benum !<
+  real, allocatable, dimension(:,:,:) :: bemas !<
+  real, allocatable, dimension(:,:,:) :: biphi0 !<
+  real, allocatable, dimension(:,:,:) :: bin0 !<
+  real, allocatable, dimension(:,:,:) :: bipsi !<
+  real, allocatable, dimension(:,:,:) :: biddn !<
+  real, allocatable, dimension(:,:,:) :: bidphi0 !<
+  real, allocatable, dimension(:,:,:) :: biphis0 !<
+  real, allocatable, dimension(:,:,:) :: binum !<
+  real, allocatable, dimension(:,:,:) :: bimas !<
+  real, allocatable, dimension(:,:) :: cimast !<
+  real, allocatable, dimension(:,:) :: cinumt !<
+  real, allocatable, dimension(:,:,:) :: cimaf !<
+  real, allocatable, dimension(:) :: fwat !<
+  !
+  !     internal work variables
+  !
+  integer :: il !<
+  integer :: is !<
+  !
+  !-----------------------------------------------------------------------
+  !
+  !     * allocation of arrays and initialization.
+  !
+  allocate (fwat (ilga))
+  if (isextss > 0) then
+    allocate (aephi0 (ilga,isextss))
+    allocate (aen0   (ilga,isextss))
+    allocate (aepsi  (ilga,isextss))
+    allocate (bephi0 (ilga,1,isextss))
+    allocate (ben0   (ilga,1,isextss))
+    allocate (bepsi  (ilga,1,isextss))
+    allocate (beddn  (ilga,1,isextss))
+    allocate (bedphi0(ilga,1,isextss))
+    allocate (bephis0(ilga,1,isextss))
+    allocate (benum  (ilga,1,isextss))
+    allocate (bemas  (ilga,1,isextss))
+  end if
+  if (isintss > 0) then
+    allocate (aiphi0 (ilga,isintss))
+    allocate (ain0   (ilga,isintss))
+    allocate (aipsi  (ilga,isintss))
+    allocate (biphi0 (ilga,1,isintss))
+    allocate (bin0   (ilga,1,isintss))
+    allocate (bipsi  (ilga,1,isintss))
+    allocate (biddn  (ilga,1,isintss))
+    allocate (bidphi0(ilga,1,isintss))
+    allocate (biphis0(ilga,1,isintss))
+    allocate (binum  (ilga,1,isintss))
+    allocate (bimas  (ilga,1,isintss))
+    allocate (cimast (ilga,isintss))
+    allocate (cinumt (ilga,isintss))
+  end if
+  if (isaint > 0) then
+    allocate (cimaf  (ilga,isaint,kint))
+  end if
+  if (kext > 0) then
+    pedndt=0.
+    pedmdt=0.
+  end if
+  if (kint > 0) then
+    pidndt=0.
+    pidmdt=0.
+    pidfdt=0.
+  end if
+  !
+  !     sea salt equilibrium size distributions
+  !
+  fwat=0.
+  do il=1,ilga
+    if (sicn(il) < sicn_crt) then
+      fwat(il)=focn(il)*(1.-sicn(il))
+    end if
+  end do
+  if (kextss > 0) then
+    call ssfcc(aen0,aephi0,aepsi,zspd,fwat,ilga,isextss)
+  end if
+  if (kintss > 0) then
+    call ssfcc(ain0,aiphi0,aipsi,zspd,fwat,ilga,isintss)
+  end if
+  !
+  !     convert results
+  !
+  if (kextss > 0) then
+    ben0   (:,1,:)=aen0 (:,:)
+    bephi0 (:,1,:)=aephi0(:,:)
+    bepsi  (:,1,:)=aepsi (:,:)
+    do is=1,isextss
+      beddn  (:,1,is)=aextf%tp(kextss)%dens
+      bedphi0(:,1,is)=pedphi0(:,leva,iexss(is))
+      bephis0(:,1,is)=pephis0(:,leva,iexss(is))
+    end do
+  end if
+  if (kintss > 0) then
+    bin0   (:,1,:)=ain0 (:,:)
+    biphi0 (:,1,:)=aiphi0(:,:)
+    bipsi  (:,1,:)=aipsi (:,:)
+    do is=1,isintss
+      biddn  (:,1,is)=aintf%tp(kintss)%dens
+      bidphi0(:,1,is)=pidphi0(:,leva,iinss(is))
+      biphis0(:,1,is)=piphis0(:,leva,iinss(is))
+    end do
+  end if
+  !
+  !     mass and number concentrations
+  !
+  if (kextss > 0) then
+    call pla2nm(benum,bemas,ben0,bephi0,bepsi,bephis0,bedphi0, &
+                    beddn,ilga,1,isextss)
+  end if
+  if (kintss > 0) then
+    call pla2nm(binum,bimas,bin0,biphi0,bipsi,biphis0,bidphi0, &
+                    biddn,ilga,1,isintss)
+  end if
+  !
+  !     mass and number tendencies for externally mixed aerosol.
+  !
+  do is=1,isextss
+    do il=1,ilga
+      if (abs(benum(il,1,is)-yna) > ytiny &
+          .and. abs(bemas(il,1,is)-yna) > ytiny) then
+        pedndt(il,leva,iexss(is))=fwat(il)*(benum(il,1,is) &
+                                    -penum(il,leva,iexss(is)))/dt
+        pedmdt(il,leva,iexss(is))=fwat(il)*(bemas(il,1,is) &
+                                    -pemas(il,leva,iexss(is)))/dt
+      end if
+    end do
+  end do
+  !
+  !     total aerosol mass and number for internally mixed types of
+  !     aerosol after extraction of sea salt for initial aerosol
+  !     size distributions.\n
+  !     the implicit assumption for the change in aerosol number is
+  !     that the aerosol number for each species is proportional to
+  !     the volume fraction of the species.
+  !
+  if (kintss > 0) then
+    do is=1,isintss
+      cimast(:,is)=pimas(:,leva,iinss(is))
+      cinumt(:,is)=pinum(:,leva,iinss(is))
+    end do
+    do is=1,isintss
+      do il=1,ilga
+        if (abs(binum(il,1,is)-yna) > ytiny &
+            .and. abs(bimas(il,1,is)-yna) > ytiny) then
+          cimast(il,is)=cimast(il,is) &
+              -pifrc(il,leva,iinss(is),kintss)*pimas(il,leva,iinss(is))
+          cinumt(il,is)=cinumt(il,is) &
+             -pinum(il,leva,iinss(is))*(pifrc(il,leva,iinss(is),kintss) &
+                       *piddn(il,leva,iinss(is))/aintf%tp(kintss)%dens)
+          cimast(il,is)=max(cimast(il,is),0.)
+          cinumt(il,is)=max(cinumt(il,is),0.)
+        end if
+      end do
+    end do
+  end if
+  !
+  !     get total aerosol mass and number after addition of equilibrium
+  !     sea salt aerosol concentrations.
+  !
+  if (kintss > 0) then
+    do is=1,isintss
+      do il=1,ilga
+        if (abs(binum(il,1,is)-yna) > ytiny &
+            .and. abs(bimas(il,1,is)-yna) > ytiny) then
+          cimast(il,is)=cimast(il,is)+bimas(il,1,is)
+          cinumt(il,is)=cinumt(il,is)+binum(il,1,is)
+        end if
+      end do
+    end do
+  end if
+  !
+  !
+  !     adjust total concentrations after emission of sea salt to
+  !     account for lack of emissions from non-ocean fraction of grid cell.
+  !
+  if (kintss > 0) then
+    do is=1,isintss
+      cimast(:,is)=(1.-fwat(:))*pimas(:,leva,iinss(is)) + &
+                       fwat(:)*cimast(:,is)
+      cinumt(:,is)=(1.-fwat(:))*pinum(:,leva,iinss(is)) + &
+                       fwat(:)*cinumt(:,is)
+    end do
+  end if
+  !
+  !     get new sea salt mass fraction for internally mixed types of
+  !     aerosol.
+  !
+  if (kint > 0) then
+    cimaf=pifrc(:,leva,:,:)
+  end if
+  if (kintss > 0) then
+    do is=1,isintss
+      do il=1,ilga
+        if (cimast(il,is) > ytiny &
+            .and. abs(binum(il,1,is)-yna) > ytiny &
+            .and. abs(bimas(il,1,is)-yna) > ytiny) then
+          cimaf(il,iinss(is),:)=cimaf(il,iinss(is),:) &
+                                *pimas(il,leva,iinss(is))/cimast(il,is)
+          cimaf(il,iinss(is),kintss)= &
+                                        (1.-fwat(il))*cimaf(il,iinss(is),kintss) &
+                                        +fwat(il)*bimas(il,1,is)/cimast(il,is)
+        else
+          cimaf(il,iinss(is),:)=pifrc(il,leva,iinss(is),:)
+        end if
+      end do
+    end do
+  end if
+  !
+  !     get mass, number, and mass fraction tendencies for internally
+  !     mixed types of aerosol.
+  !
+  if (kint > 0) then
+    pidfdt(:,leva,:,:)=(cimaf-pifrc(:,leva,:,:))/dt
+  end if
+  if (kintss > 0) then
+    do is=1,isintss
+      pidndt(:,leva,iinss(is))=(cinumt(:,is) &
+                                   -pinum(:,leva,iinss(is)))/dt
+      pidmdt(:,leva,iinss(is))=(cimast(:,is) &
+                                   -pimas(:,leva,iinss(is)))/dt
+    end do
+  end if
+  !
+  !     * deallocation of work arrays.
+  !
+  deallocate (fwat)
+  if (isextss > 0) then
+    deallocate (aephi0)
+    deallocate (aen0)
+    deallocate (aepsi)
+    deallocate (bephi0)
+    deallocate (ben0)
+    deallocate (bepsi)
+    deallocate (beddn)
+    deallocate (bedphi0)
+    deallocate (bephis0)
+    deallocate (benum)
+    deallocate (bemas)
+  end if
+  if (isintss > 0) then
+    deallocate (aiphi0)
+    deallocate (ain0)
+    deallocate (aipsi)
+    deallocate (biphi0)
+    deallocate (bin0)
+    deallocate (bipsi)
+    deallocate (biddn)
+    deallocate (bidphi0)
+    deallocate (biphis0)
+    deallocate (binum)
+    deallocate (bimas)
+    deallocate (cimast)
+    deallocate (cinumt)
+  end if
+  if (isaint > 0) then
+    deallocate (cimaf)
+  end if
+  !
+end subroutine ssgen
 !> \file
-!! \subsection ssec_details Details 
+!! \subsection ssec_details Details
 !! PLA parameters are determined for sea salt equilibrium size distributions.
-!! These are converted to mass and number concentrations followed by calculation 
-!! of mass and number tendencies for externally mixed aerosol. 
+!! These are converted to mass and number concentrations followed by calculation
+!! of mass and number tendencies for externally mixed aerosol.
 !! \n
 !! \n
 !! Total aerosol mass and number for internally mixed types of

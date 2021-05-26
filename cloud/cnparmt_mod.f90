@@ -1,31 +1,42 @@
-!>\file 
-!>\brief Basic temporary work parameters for CCN calculations, relevant
+!> \file
+!> \brief Basic temporary work parameters for CCN calculations, relevant
 !>       to tabulated growth data.
 !!
 !! @author K. von Salzen
-!     
+!
 !-----------------------------------------------------------------------
-      MODULE CNPARMT
-!
-      IMPLICIT NONE
-!
-      TYPE REGO
-        INTEGER :: IBT,IRT
-        REAL, ALLOCATABLE, DIMENSION(:,:) :: BS
-        REAL, ALLOCATABLE, DIMENSION(:,:,:) :: XP,TP
-      END TYPE REGO
-      TYPE(REGO), ALLOCATABLE, DIMENSION(:) :: RGPNO
-      TYPE PNTDPT
-        REAL, ALLOCATABLE, DIMENSION(:) :: PNTL,DERL,PNTU,DERU
-      END TYPE PNTDPT
-      TYPE(PNTDPT), ALLOCATABLE, DIMENSION(:) :: RGBT
-      TYPE REGT
-        LOGICAL, ALLOCATABLE, DIMENSION(:,:,:) :: ICHKB
-        INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: IPLNKA,IPLNKB, &
-                                                  ISLNKA,ISLNKB
-        INTEGER, ALLOCATABLE, DIMENSION(:,:) :: IPL,IPU,IPD,IPM,IPLNKI, &
-                                                IPNL
-      END TYPE REGT
-      TYPE(REGT), ALLOCATABLE, DIMENSION(:) :: ITMP
-!
-      END MODULE CNPARMT
+module cnparmt
+  !
+  implicit none
+  !
+  type rego
+    integer :: ibt !<
+    integer :: irt !<
+    real, allocatable, dimension(:,:) :: bs !<
+    real, allocatable, dimension(:,:,:) :: xp !<
+    real, allocatable, dimension(:,:,:) :: tp !<
+  end type rego
+  type(rego), allocatable, dimension(:) :: rgpno
+  type pntdpt
+    real, allocatable, dimension(:) :: pntl !<
+    real, allocatable, dimension(:) :: derl !<
+    real, allocatable, dimension(:) :: pntu !<
+    real, allocatable, dimension(:) :: deru !<
+  end type pntdpt
+  type(pntdpt), allocatable, dimension(:) :: rgbt
+  type regt
+    logical, allocatable, dimension(:,:,:) :: ichkb !<
+    integer, allocatable, dimension(:,:,:) :: iplnka !<
+    integer, allocatable, dimension(:,:,:) :: iplnkb !<
+    integer, allocatable, dimension(:,:,:) :: islnka !<
+    integer, allocatable, dimension(:,:,:) :: islnkb !<
+    integer, allocatable, dimension(:,:) :: ipl !<
+    integer, allocatable, dimension(:,:) :: ipu !<
+    integer, allocatable, dimension(:,:) :: ipd !<
+    integer, allocatable, dimension(:,:) :: ipm !<
+    integer, allocatable, dimension(:,:) :: iplnki !<
+    integer, allocatable, dimension(:,:) :: ipnl !<
+  end type regt
+  type(regt), allocatable, dimension(:) :: itmp
+  !
+end module cnparmt

@@ -1,27 +1,27 @@
-!>\file 
-!>\brief Basic array dimensions.
+!> \file
+!> \brief Basic array dimensions.
 !!
 !! @author K. von Salzen
-!     
+!
 !-----------------------------------------------------------------------
-      MODULE PSIZES
-!
-      IMPLICIT NONE
-!
-!     * Number of grid points in horizontal direction
-      INTEGER :: ILG
-!     * Vertical levels in driving atmospheric model.
-      INTEGER :: ILEV
-      INTEGER :: ILEVP1
-      INTEGER :: LEVS
-!     * Array dimensions for PLA aerosol calculations
-      INTEGER :: MSGT
-      INTEGER :: MSGP1
-      INTEGER :: MSGP2
-!     * Tracers
-      INTEGER, parameter :: NTRAC  = 29                            ! number of all tracers
-      INTEGER, parameter :: NTRACP = 24                            ! number of aerosol tracers
-!     * Number of distinct canopy types in class
-      INTEGER, PARAMETER :: ICAN = 4
-!
-      END MODULE PSIZES
+module psizes
+  !
+  implicit none
+  !
+  !     * number of grid points in horizontal direction
+  integer :: ilg !<
+  !     * vertical levels in driving atmospheric model.
+  integer :: ilev !<
+  integer :: ilevp1 !<
+  integer :: levs !<
+  !     * array dimensions for pla aerosol calculations
+  integer :: msgt !<
+  integer :: msgp1 !<
+  integer :: msgp2 !<
+  !     * tracers
+  integer, parameter :: ntrac  = 29 ! number of all tracers
+  integer, parameter :: ntracp = 24 ! number of aerosol tracers
+  !     * number of distinct canopy types in class
+  integer, parameter :: ican = 4 !<
+  !
+end module psizes

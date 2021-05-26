@@ -1,82 +1,87 @@
-!>\file 
-!>\brief Extract PLA aerosol number and mass concentrations from basic
-!>       tracer arrays in the GCM. Calculate total mass and mass fractions 
+!> \file
+!> \brief Extract PLA aerosol number and mass concentrations from basic
+!>       tracer arrays in the GCM. Calculate total mass and mass fractions
 !>       for internally mixed types of aerosol.
 !!
-!! @author S. Hanna 
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE TRC2NM (TRAC,PENUM,PEMAS,PINUM,PIMAS,PIFRC,ILGA,LEVA) 
-!
-      USE SDPARM, ONLY : IMFEX,IMSEX,INFEX,INFIN,INSEX,INSIN, &
-                         ISAEXT,ISAINT,KINT,NTRACT,SINTF,YTINY
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed
-                                                                !< aerosol \f$[kg/kg]\f$
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed
-                                                                !< aerosol \f$[1/kg]\f$
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS !< Aerosol (dry) mass concentration for externally mixed
-                                                                !< aerosol \f$[kg/kg]\f$
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM !< Aerosol number concentration for externally mixed
-                                                                !< aerosol \f$[1/kg]\f$ 
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type
-                                                                     !< for internally mixed aerosol
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,NTRACT) :: TRAC !< Tracer array
-!
-!     INTERNAL WORK VARIABLES
-!
-      INTEGER :: KX, IMLIN, IL, L, IS, IST
-      REAL :: XRTMP
-!      
-!-----------------------------------------------------------------------
-!
-!     * EXTRACT PLA AEROSOL NUMBER AND MASS CONCENTRATIONS FROM BASIC
-!     * TRACER ARRAYS IN THE GCM.
-!
-      IF ( ISAEXT > 0 ) THEN
-        PENUM=TRAC(:,:,INSEX:INFEX)
-        PEMAS=TRAC(:,:,IMSEX:IMFEX)
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        PINUM=TRAC(:,:,INSIN:INFIN)
-      ENDIF
+!! @author S. Hanna
 !
 !-----------------------------------------------------------------------
-!     * TOTAL MASS AND MASS FRACTIONS FOR INTERNALLY MIXED TYPES
-!     * OF AEROSOL.
-!
-!
-      IF ( ISAINT > 0 ) PIMAS=0.
-      DO IS=1,ISAINT
-      DO IST=1,SINTF%ISAER(IS)%ITYPT
-        IMLIN=SINTF%ISAER(IS)%ISM(IST)
-        PIMAS(:,:,IS)=PIMAS(:,:,IS)+TRAC(:,:,IMLIN)
-      ENDDO
-      ENDDO
-      DO IS=1,ISAINT
-      DO IST=1,SINTF%ISAER(IS)%ITYPT
-        KX=SINTF%ISAER(IS)%ITYP(IST)
-        IMLIN=SINTF%ISAER(IS)%ISM(IST)
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          XRTMP=TRAC(IL,L,IMLIN)
-          IF ( 2+ABS(EXPONENT(XRTMP) - EXPONENT(PIMAS(IL,L,IS))) &
-              < MAXEXPONENT(XRTMP) .AND. PIMAS(IL,L,IS)/=0. ) THEN
-            IF ( XRTMP > YTINY ) THEN
-              PIFRC(IL,L,IS,KX)=MIN(MAX(XRTMP/PIMAS(IL,L,IS),0.),1.)
-            ELSE
-              PIFRC(IL,L,IS,KX)=0.
-            ENDIF
-          ELSE
-            PIFRC(IL,L,IS,KX)=1./REAL(SINTF%ISAER(IS)%ITYPT)
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDDO
-      ENDDO
-!
-      END SUBROUTINE TRC2NM
+subroutine trc2nm (trac,penum,pemas,pinum,pimas,pifrc,ilga,leva)
+  !
+  use sdparm, only : imfex,imsex,infex,infin,insex,insin, &
+                         isaext,isaint,kint,ntract,sintf,ytiny
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  real, intent(inout), dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed
+  !< aerosol \f$[kg/kg]\f$
+  real, intent(inout), dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed
+  !< aerosol \f$[1/kg]\f$
+  real, intent(inout), dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed
+  !< aerosol \f$[kg/kg]\f$
+  real, intent(inout), dimension(ilga,leva,isaext) :: penum !< Aerosol number concentration for externally mixed
+  !< aerosol \f$[1/kg]\f$
+  real, intent(inout), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
+  !< for internally mixed aerosol
+  real, intent(in), dimension(ilga,leva,ntract) :: trac !< Tracer array
+  !
+  !     internal work variables
+  !
+  integer :: kx !<
+  integer :: imlin !<
+  integer :: il !<
+  integer :: l !<
+  integer :: is !<
+  integer :: ist !<
+  real :: xrtmp !<
+  !
+  !-----------------------------------------------------------------------
+  !
+  !     * extract pla aerosol number and mass concentrations from basic
+  !     * tracer arrays in the gcm.
+  !
+  if (isaext > 0) then
+    penum=trac(:,:,insex:infex)
+    pemas=trac(:,:,imsex:imfex)
+  end if
+  if (isaint > 0) then
+    pinum=trac(:,:,insin:infin)
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * total mass and mass fractions for internally mixed types
+  !     * of aerosol.
+  !
+  !
+  if (isaint > 0) pimas=0.
+  do is=1,isaint
+    do ist=1,sintf%isaer(is)%itypt
+      imlin=sintf%isaer(is)%ism(ist)
+      pimas(:,:,is)=pimas(:,:,is)+trac(:,:,imlin)
+    end do
+  end do
+  do is=1,isaint
+    do ist=1,sintf%isaer(is)%itypt
+      kx=sintf%isaer(is)%ityp(ist)
+      imlin=sintf%isaer(is)%ism(ist)
+      do l=1,leva
+        do il=1,ilga
+          xrtmp=trac(il,l,imlin)
+          if (2+abs(exponent(xrtmp) - exponent(pimas(il,l,is))) &
+              < maxexponent(xrtmp) .and. pimas(il,l,is)/=0. ) then
+            if (xrtmp > ytiny) then
+              pifrc(il,l,is,kx)=min(max(xrtmp/pimas(il,l,is),0.),1.)
+            else
+              pifrc(il,l,is,kx)=0.
+            end if
+          else
+            pifrc(il,l,is,kx)=1./real(sintf%isaer(is)%itypt)
+          end if
+        end do
+      end do
+    end do
+  end do
+  !
+end subroutine trc2nm

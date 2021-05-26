@@ -1,842 +1,900 @@
-      SUBROUTINE CLDPHYS(ZCLF,ZRFLN,CLRFR,CLRFS,ZFRAIN,ZFSNOW,ZFEVAP, &
-                         ZFSUBL,ZMLWC,ZMRATEP,RH,RHC,HMN,QT,QR,QLR, &
-                         ZCDNC,QCWA,TH,PH,ZH,DP,ALMC,ALMX,DT,ILG,ILEV, &
-                         ICASE)
-!
-      USE SDPHYS
-      USE SDCODE
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(INOUT), DIMENSION(ILG,ILEV) :: QR, QLR, TH, ZCLF
-      REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: PH, ZH, ALMC, ALMX, &
-                                               DP, ZCDNC
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: HMN, QT, RH, RHC, &
-                                                ZMLWC, CLRFR, CLRFS, &
-                                                ZFRAIN, ZFSNOW, ZFEVAP, &
-                                                ZFSUBL, ZMRATEP, QCWA
-      REAL, INTENT(OUT), DIMENSION(ILG) :: ZRFLN
-      REAL, DIMENSION(ILG,ILEV) :: QTN, HMNN, CVAR, ZCRAUT, QCWVAR, &
-                                   CVSG, CVDU, ZFRAC, QC
-      REAL, DIMENSION(ILG) :: PMBS, RRL, CPM, ALMIX, DHLDZ, DRWDZ, &
-                              FLAGEST, QCW, SSH
-      REAL, DIMENSION(ILG) :: ZCLFRM, ZCLFR, ZCLRR, ZRNFT, &
-                              ZRCLR, ZCLFSM, ZCLFS, ZSFLN, ZCLRS, &
-                              ZSNFT, ZSCLR, VTR, ZRPR, ZEVP, ZXLB
-      INTEGER, PARAMETER :: ITER=10
-      INTEGER, PARAMETER :: ISPCDNC=0  ! SWITCH TO SPECIFIED CDNC
-      REAL, PARAMETER :: SPCDNC=300.E+06
-!
-      ESW(TTT) = EXP(RW1+RW2/TTT)*TTT**RW3
+subroutine cldphys(zclf,zrfln,clrfr,clrfs,zfrain,zfsnow,zfevap, &
+                         zfsubl,zmlwc,zmratep,rh,rhc,hmn,qt,qr,qlr, &
+                         zcdnc,qcwa,th,ph,zh,dp,almc,almx,dt,ilg,ilev, &
+                         icase)
+  !
+  use sdphys
+  use sdcode
+  !
+  implicit real (a-h,o-z), integer (i-n)
+  !
+  real, intent(inout), dimension(ilg,ilev) :: qr !<
+  real, intent(inout), dimension(ilg,ilev) :: qlr !<
+  real, intent(inout), dimension(ilg,ilev) :: th !<
+  real, intent(inout), dimension(ilg,ilev) :: zclf !<
+  real, intent(in), dimension(ilg,ilev) :: ph !<
+  real, intent(in), dimension(ilg,ilev) :: zh !<
+  real, intent(in), dimension(ilg,ilev) :: almc !<
+  real, intent(in), dimension(ilg,ilev) :: almx !<
+  real, intent(in), dimension(ilg,ilev) :: dp !<
+  real, intent(in), dimension(ilg,ilev) :: zcdnc !<
+  real, intent(out), dimension(ilg,ilev) :: hmn !<
+  real, intent(out), dimension(ilg,ilev) :: qt !<
+  real, intent(out), dimension(ilg,ilev) :: rh !<
+  real, intent(out), dimension(ilg,ilev) :: rhc !<
+  real, intent(out), dimension(ilg,ilev) :: zmlwc !<
+  real, intent(out), dimension(ilg,ilev) :: clrfr !<
+  real, intent(out), dimension(ilg,ilev) :: clrfs !<
+  real, intent(out), dimension(ilg,ilev) :: zfrain !<
+  real, intent(out), dimension(ilg,ilev) :: zfsnow !<
+  real, intent(out), dimension(ilg,ilev) :: zfevap !<
+  real, intent(out), dimension(ilg,ilev) :: zfsubl !<
+  real, intent(out), dimension(ilg,ilev) :: zmratep !<
+  real, intent(out), dimension(ilg,ilev) :: qcwa !<
+  real, intent(out), dimension(ilg) :: zrfln !<
+  real, dimension(ilg,ilev) :: qtn !<
+  real, dimension(ilg,ilev) :: hmnn !<
+  real, dimension(ilg,ilev) :: cvar !<
+  real, dimension(ilg,ilev) :: zcraut !<
+  real, dimension(ilg,ilev) :: qcwvar !<
+  real, dimension(ilg,ilev) :: cvsg !<
+  real, dimension(ilg,ilev) :: cvdu !<
+  real, dimension(ilg,ilev) :: zfrac !<
+  real, dimension(ilg,ilev) :: qc !<
+  real, dimension(ilg) :: pmbs !<
+  real, dimension(ilg) :: rrl !<
+  real, dimension(ilg) :: cpm !<
+  real, dimension(ilg) :: almix !<
+  real, dimension(ilg) :: dhldz !<
+  real, dimension(ilg) :: drwdz !<
+  real, dimension(ilg) :: flagest !<
+  real, dimension(ilg) :: qcw !<
+  real, dimension(ilg) :: ssh !<
+  real, dimension(ilg) :: zclfrm !<
+  real, dimension(ilg) :: zclfr !<
+  real, dimension(ilg) :: zclrr !<
+  real, dimension(ilg) :: zrnft !<
+  real, dimension(ilg) :: zrclr !<
+  real, dimension(ilg) :: zclfsm !<
+  real, dimension(ilg) :: zclfs !<
+  real, dimension(ilg) :: zsfln !<
+  real, dimension(ilg) :: zclrs !<
+  real, dimension(ilg) :: zsnft !<
+  real, dimension(ilg) :: zsclr !<
+  real, dimension(ilg) :: vtr !<
+  real, dimension(ilg) :: zrpr !<
+  real, dimension(ilg) :: zevp !<
+  real, dimension(ilg) :: zxlb !<
+  integer, parameter :: iter=10 !<
+  integer, parameter :: ispcdnc=0 ! switch to specified cdnc
+  real, parameter :: spcdnc=300.e+06 !<
+  !
+  esw(ttt) = exp(rw1+rw2/ttt)*ttt**rw3
 
-!
-!     * ADIABATIC CORE.
-!
-!     * TOTAL WATER MIXING RATIO AND CLOUD WATER STATIC ENERGY.
-!
-      DO L=1,ILEV
-        QTN(:,L)=QR(:,ILEV)+QLR(:,ILEV)
-        HMNN(:,L)=CPRES*TH(:,ILEV)+GRAV*ZH(:,ILEV)-RL*QLR(:,ILEV)
-      ENDDO
-      FACTE=1./EPS1-1.
-      I2NDIE=1
-      FLAGEST=1.
-      CVSG=0.
-      CVDU=0.
-      ZFRAC=0.
-      ICVSG=1
-      ISUBG=0
-      ICALL=1
-      DO JK=1,ILEV
-        DO IL=1,ILG
-          PMBS(IL)=0.01*PH(IL,JK)
-          RRL(IL)=RL
-          CPM(IL)=CPRES
-          ALMIX(IL)=MAX(ALMC(IL,JK),ALMX(IL,JK),10.)
-          IF(JK.GT.1)                              THEN
-            DZ       =ZH   (IL,JK-1)-ZH  (IL,JK)
-            DHLDZ(IL)=(HMNN(IL,JK-1)-HMNN(IL,JK))/DZ
-            DRWDZ(IL)=(QTN (IL,JK-1)-QTN (IL,JK))/DZ
-          ELSE
-            DHLDZ(IL)=0.
-            DRWDZ(IL)=0.
-          ENDIF
-        ENDDO
-        CALL STATCLD (QCW,ZCLF(1,JK),CVAR(1,JK),ZCRAUT(1,JK), &
-                      QCWVAR(1,JK),SSH,CVSG(1,JK),QTN(1,JK), &
-                      HMNN(1,JK),ZFRAC(1,JK),CPM, &
-                      PMBS,ZH(1,JK),RRL,CVDU(1,JK),FLAGEST, &
-                      ALMIX,DHLDZ,DRWDZ,I2NDIE, &
-                      DT,ILEV,ILG,1,ILG,ICVSG,ISUBG, &
-                      JK,ICALL)
-!
-        DO IL=1,ILG
-          QCWA(IL,JK)=QCW(IL)
-        ENDDO
-      ENDDO
-!
-!     * TOTAL WATER MIXING RATIO AND CLOUD WATER STATIC ENERGY.
-!
-      QTN=QR+QLR
-      HMNN=CPRES*TH+GRAV*ZH-RL*QLR
-!
-!     * CLOUD FRACTION, EVAPORATION, AND CONDENSATION FROM STATISTICAL
-!     * CLOUD SCHEME.
-!
-      FACTE=1./EPS1-1.
-      I2NDIE=1
-      FLAGEST=1.
-      CVSG=0.
-      CVDU=0.
-      ZFRAC=0.
-      ICVSG=1
-      ISUBG=0
-      ICALL=1
-      DO JK=1,ILEV
-        DO IL=1,ILG
-          PMBS(IL)=0.01*PH(IL,JK)
-          RRL(IL)=RL
-          CPM(IL)=CPRES
-          ALMIX(IL)=MAX(ALMC(IL,JK),ALMX(IL,JK),10.)
-          IF(JK.GT.1)                              THEN
-            DZ       =ZH   (IL,JK-1)-ZH  (IL,JK)
-            DHLDZ(IL)=(HMNN(IL,JK-1)-HMNN(IL,JK))/DZ
-            DRWDZ(IL)=(QTN (IL,JK-1)-QTN (IL,JK))/DZ
-          ELSE
-            DHLDZ(IL)=0.
-            DRWDZ(IL)=0.
-          ENDIF
-        ENDDO
-        CALL STATCLD (QCW,ZCLF(1,JK),CVAR(1,JK),ZCRAUT(1,JK), &
-                      QCWVAR(1,JK),SSH,CVSG(1,JK),QTN(1,JK), &
-                      HMNN(1,JK),ZFRAC(1,JK),CPM, &
-                      PMBS,ZH(1,JK),RRL,CVDU(1,JK),FLAGEST, &
-                      ALMIX,DHLDZ,DRWDZ,I2NDIE, &
-                      DT,ILEV,ILG,1,ILG,ICVSG,ISUBG, &
-                      JK,ICALL)
-!
-        DO IL=1,ILG
-          QCWI=ZFRAC(IL,JK)*QCW(IL)
-          QCWL=(1.-ZFRAC(IL,JK))*QCW(IL)
-!
-!         * CONDENSATION AND EVAPORATION.
-!
-          ZCND=QCW(IL)-QLR(IL,JK)
-          ZCND=MAX(ZCND,-QLR(IL,JK))
-          ASCL=1.
-          IF ( ZCND.GT.0. ) THEN
-            ASCL=MIN(MAX((QR(IL,JK)-1.E-20)/ZCND,0.),1.)
-          ENDIF
-          ZCND=ASCL*ZCND
-!
-!         * UPDATE TEMPERATURE, VAPOUR, AND CONDENSATE.
-!
-          TH(IL,JK)=TH(IL,JK)+ZCND*RL/CPRES
-          QR(IL,JK)=QR(IL,JK)-ZCND
-          QLR(IL,JK)=QLR(IL,JK)+ZCND
-!
-!         * RELATIVE HUMIDITY FOR ALL- AND CLEAR-SKY. THE RELATIVE
-!         * HUMIDITY IS CALCULATED BASED ON THE VAPOUR PRESSURE IF THE
-!         * SATURATION VAPOUR PRESSURE EXCEEDS THE TOTAL AIR PRESSURE,
-!         * I.E. FOR CONDITIONS THAT DO NOT PERMIT FORMATION OF CLOUDS.
-!         * OTHERWISE, THE RELATIVE HUMIDITY IS CALCULATED BASED ON
-!         * SPECIFIC HUMIDITY (SEE CHAPTER 4 IN EMANUEL'S TEXTBOOK ON
-!         * CONVECTION) IN ORDER TO PERMIT CALCULATIONS FOR CLEAR-SKY.
-!
-          IF(ZCLF(IL,JK).LT..99) THEN
-            QC (IL,JK)=(QR(IL,JK)-ZCLF(IL,JK)*SSH(IL))/(1.-ZCLF(IL,JK))
-            RHC(IL,JK)=MIN(MAX((QC(IL,JK)*(1.+SSH(IL)*FACTE))/(SSH(IL)*(1.+QC(IL,JK)*FACTE)),0.),1.)
-            RH (IL,JK)=ZCLF(IL,JK)+(1.-ZCLF(IL,JK))*RHC(IL,JK)
-          ELSE
-            QC (IL,JK)=QR(IL,JK)
-            RH (IL,JK)=1.
-            RHC(IL,JK)=RH(IL,JK)
-          ENDIF
-!
-!         * DIAGNOSE LIQUID WATER STATIC ENERGY AND TOTAL WATER
-!         * IN THE CLEAR-SKY ENVIRONMENT OF THE CLOUD.
-!
-          QT(IL,JK)=QC(IL,JK)
-          HMN(IL,JK)=CPRES*TH(IL,JK)+GRAV*ZH(IL,JK)
-        ENDDO
-      ENDDO
-!
-!     * CONSTANTS AND INTIALIZATIONS.
-!
-      ZSEC=1.E-9
-      ZEPCLC=1.E-2
-      API=3.1415926535897
-      COAUT=3.
-      COACC=1.15
-      COTMP1=COAUT-2.
-      COTMP2=COACC-1.
-      ZLVDCP=RL/CPRES
-      AKR=141.4
-      ZKA=0.024
-      ZRFLNL_MAX=0.028
-      FACACC=1.
-      ZCONS2=1./(DT*GRAV)
-      RGASV=461.50
-      EPSLIM=0.001
-      ZXSEC=1.-1.E-12
-      ZMRATEP=0.
-      ZMLWC=0.
-      CLRFR=0.
-      CLRFS=0.
-      ZFRAIN=0.
-      ZFSNOW=0.
-      ZFEVAP=0.
-      ZFSUBL=0.
-      ZCLFR=0.
-      ZRFLN=0.
-      ZCLFS=0.
-      ZSFLN=0.
-      ZCLRR=0.
-      ZCLRS=0.
-      DO JK=1,ILEV
-      ZSR=0.
-      DO IL=1,ILG
-!
-!     * RAIN AREA FRACTION FROM MAXIMUM/RANDOM CLOUD OVERLAP ASSUMPTION.
-!     * ONLY CLOUDS THAT ARE SUBJECT TO WARM RAIN PROCESSES ARE
-!     * CONSIDERED.
-!
-       ZCLFRM(IL)=ZCLFR(IL)
-       IF ( ZRFLN(IL) .GT. 1.E-20 ) THEN
-         ZCLFR(IL)=ZCLF(IL,JK)
-       ELSE
-         ZCLFR(IL)=0.
-       ENDIF
-       IF ( ZCLFRM(IL).LT.1. ) THEN
-         ZCLRR(IL)=ZCLRR(IL)*(1.-MAX(ZCLFR(IL),ZCLFRM(IL))) &
-                            /(1.-ZCLFRM(IL))
-       ENDIF
-       ZRNFT(IL)=1.-ZCLRR(IL)
-!
-!      * FRACTION OF GRID CELL FOR WHICH CLEAR-SKY IS AFFECTED BY RAIN.
-!
-       ZRCLR(IL)=MIN(MAX(ZRNFT(IL)-ZCLFR(IL),0.),1.)
-!
-!     * SNOW AREA FRACTION FROM MAXIMUM/RANDOM CLOUD OVERLAP ASSUMPTION.
-!     * ONLY CLOUDS THAT ARE AFFECTED BY SNOW ARE CONSIDERED.
-!
-       ZCLFSM(IL)=ZCLFS(IL)
-       IF ( ZSFLN(IL) .GT. 1.E-20 ) THEN
-         ZCLFS(IL)=ZCLF(IL,JK)
-       ELSE
-         ZCLFS(IL)=0.
-       ENDIF
-       IF ( ZCLFSM(IL).LT.1. ) THEN
-         ZCLRS(IL)=ZCLRS(IL)*(1.-MAX(ZCLFS(IL),ZCLFSM(IL))) &
-                            /(1.-ZCLFSM(IL))
-       ENDIF
-       ZSNFT(IL)=1.-ZCLRS(IL)
-!
-!      * FRACTION OF GRID CELL FOR WHICH CLEAR-SKY IS AFFECTED BY SNOW.
-!
-       ZSCLR(IL)=MIN(MAX(ZSNFT(IL)-ZCLFS(IL),0.),1.)
-!
-!      * RAIN WATER MIXING RATIO FROM RAINFALL RATE (FROM ROTSTAYN)
-!
-       ZRHO0=PH(IL,JK)/(RGAS*TH(IL,JK))
-       ZQRHO0=1.3/ZRHO0
-       ZXRP1=0.
-       VTR(IL)=0.
-       IF ( ZRNFT(IL).GT.ZEPCLC ) THEN
-         ZRFLNL=ZRFLN(IL)/ZRNFT(IL)
-         ZRFLNL=MIN(ZRFLNL,ZRFLNL_MAX)
-         IF ( ZRFLNL.GT.1.E-20 ) THEN
-           ALAMBR=714.*(1.2/ZRHO0)**(1./9.)*ZRFLNL**(-0.22)
-           VTR(IL)=1.94*AKR*SQRT(1.2/(ZRHO0*ALAMBR))
-           ZXRP1=ZRFLNL/(ZRHO0*VTR(IL))
-         ENDIF
-       ENDIF
-!
-!      * AUTOCONVERSION AND ACCRETION. 4 DIFFERENT AUTOCONVERSION
-!      * PARAMETERIZATIONS ARE AVAILABLE.
-!
-       ZXLB(IL)=QLR(IL,JK)
-       IF( ZCLF(IL,JK).GT.ZEPCLC .AND. ZXLB(IL).GT.ZSEC ) THEN
-         ZXLB(IL)=QLR(IL,JK)/ZCLF(IL,JK)
-       ELSE
-         ZXLB(IL)=QLR(IL,JK)
-       ENDIF
-       IF ( ISPCDNC == 1 ) THEN
-         CDNC=SPCDNC
-       ELSE
-         CDNC=ZCDNC(IL,JK)
-       ENDIF
-       IF ( ZXLB(IL)*ZCLF(IL,JK).GE.ZSEC ) THEN
-         IF ( ICASE <= 3 ) THEN
-!
-!          * PARAMETERIZATION BY WOOD (2005)
-!
-           IF ( ICASE .EQ. 1 ) THEN
-!            * WITH CONSTANT CLOUD DROPLET NUMBER.
-!
-             CDNR=120.E+06
-             CDNP=0.
-             FACAUTN=1.3E+09
-           ELSE IF ( ICASE .EQ. 2 ) THEN
-!            * ORIGINAL WOOD PARAMETERIZATION.
-!
-             CDNR=0.
-             CDNP=1.
-             FACAUTN=1.3E+09
-           ELSE IF ( ICASE .EQ. 3 ) THEN
-!            * WITH PARAMETERS SPECIFIED ACCORDING TO LIU AND DAUM (2004).
-!
-             CDNR=0.
-             CDNP=1.
-             FACAUTN=1.08E+10
-           ENDIF
-           CDNE=(CDNR**(1.-CDNP))*CDNC**CDNP
-           RVOL=1.E+06*(3.*ZXLB(IL)/(4.*API*RHOH2O*CDNE))**(1./3.)
-           BETA6=((RVOL+3.)/RVOL)**(1./3.)
-           R6=BETA6*RVOL
-           R6C=7.5/(ZXLB(IL)**(1./6.)*SQRT(R6))
-           EP=FACAUTN*(BETA6**6)
-           IF ( R6 >= R6C ) THEN
-             FAAUT=ZCRAUT(IL,JK)*EP/CDNE
-           ELSE
-             FAAUT=0.
-           ENDIF
-         ELSE IF ( ICASE .EQ. 4 ) THEN
-!          * KHAIROUTDINOV AND KOGAN (2000)
-!
-           COAUT=2.47
-           COTMP1=COAUT-2.
-           FACAUT=2.5
-           FAAUT=FACAUT*ZCRAUT(IL,JK)*1350.
-           FAAUT=FAAUT*(CDNC/1.E+06)**(-1.79)
-         ELSE
-           CALL XIT('CLDPHYS',-1)
-         ENDIF
-!
-!        * INITIAL GUESS AND SUBSEQUENT ITERATIONS.
-!
-         ZQEST1=(ZXLB(IL)**(1.-COAUT) &
-               -DT*FAAUT*(1.-COAUT))**(1./(1.-COAUT))
-         ZQEST=MIN(MAX(ZQEST1,ZSEC),ZXLB(IL))
-         FAACC=0.
-         IF ( ZXRP1.GT.ZSEC ) THEN
-           FAACC=FACACC*67.*ZXRP1**COACC
-           ZQEST2=(ZXLB(IL)**(1.-COACC) &
-                 -DT*FAACC*(1.-COACC))**(1./(1.-COACC))
-           ZQEST=MAX(MIN(ZQEST,ZQEST2),ZSEC)
-           APK=-LOG(ZQEST/ZXLB(IL))/DT
-           IF ( ZQEST.LT.ZXLB(IL) .AND. APK.GT.0. ) THEN
-             ALPHA=((1.-ZQEST/ZXLB(IL))*ZXLB(IL)/(APK*DT)-ZQEST) &
-                  /(ZXLB(IL)-ZQEST)
-             ALPHA=MIN(MAX(ALPHA,0.),1.)
-             DO IT=1,ITER
-               AQHAT =ALPHA*ZXLB(IL)+(1.-ALPHA)*ZQEST
-               AQHAT1=AQHAT**COTMP1
-               AQHAT2=AQHAT**COTMP2
-               ATERM1=FAAUT*AQHAT1*ZXLB(IL)+FAACC*AQHAT2
-               ATERM2=FAAUT*AQHAT1*ZQEST   +FAACC*AQHAT2
-               AEXPF =EXP(-FAACC*AQHAT2*DT)
-               AFUN=ATERM1*ZQEST-AEXPF*ATERM2*ZXLB(IL)
-               DQHDQ=1.-ALPHA
-               ATERM3=FAAUT*COTMP1*AQHAT1*DQHDQ/AQHAT
-               ATERM4=FAACC*COTMP2*AQHAT2*DQHDQ/AQHAT
-               ADFUN=ATERM1+ZQEST*(ATERM3*ZXLB(IL)+ATERM4) &
-                    +AEXPF*ZXLB(IL)*(DT*ATERM4*ATERM2 &
-                                -ATERM3*ZQEST+FAAUT*AQHAT1+ATERM4)
-               ZQEST=MAX(ZQEST-AFUN/ADFUN,ZSEC)
-             ENDDO
-           ENDIF
-         ENDIF
-         ZRPR(IL)=MIN(ZCLF(IL,JK)*ZXLB(IL), &
-                      MAX(-ZCLF(IL,JK)*(ZQEST-ZXLB(IL)),0.))
-       ELSE
-         ZRPR(IL)=ZCLF(IL,JK)*ZXLB(IL)
-       ENDIF
-       IF(ZCLF(IL,JK).GT.ZEPCLC) THEN
-         ZMRATEP(IL,JK)=ZRPR(IL)/ZCLF(IL,JK)
-         ZMLWC(IL,JK)=ZXLB(IL)
-       ENDIF
-       ZZDRR=MAX(0.,ZCONS2*DP(IL,JK)*ZRPR(IL))
-       ZRFLN(IL)=ZRFLN(IL)+ZZDRR
-       ZSR=ZSR+ZRFLN(IL)
-!
-!      * EVAPORATION OF RAIN BELOW CLOUDS (FROM LOHMANN).
-!
-       ZEVP(IL)=0.
-       EPS2=1.-EPS1
-       IF ( ZSR .GT. 0. .AND. ZRFLN(IL).GT.0. .AND. ZRCLR(IL).GT.0. &
-          ) THEN
-         ZRFLNL=ZRFLN(IL)/ZRNFT(IL)
-         ZRFLNL=MIN(ZRFLNL,ZRFLNL_MAX)
-         RHODZ=DP(IL,JK)/GRAV
-         ETMP=ESW(TH(IL,JK))
-         ESTREF=0.01*PH(IL,JK)*(1.-EPSLIM)/(1.-EPSLIM*EPS2)
-         IF ( ETMP.LT.ESTREF ) THEN
-           ESAT=ETMP
-         ELSE
-           ESAT=ESTREF
-         ENDIF
-         QSW=EPS1*ESAT/(0.01*PH(IL,JK)-EPS2*ESAT)
-         RHCW=MIN(MAX((QC(IL,JK)*(1.+QSW*FACTE)) &
-                     /(QSW*(1.+QC(IL,JK)*FACTE)),0.),1.)
-         SUSATW=RHCW-1.
-         ZDV=2.21/PH(IL,JK)
-         ZLV=ZLVDCP*CPRES
-         ZAST=ZLV*(ZLV/(RGASV*TH(IL,JK))-1.)/(ZKA*TH(IL,JK))
-         ZBST=RGASV*TH(IL,JK)/(ZDV*ESAT)
-         ZZEPR1=870.*SUSATW*ZRFLNL**0.61/(SQRT(ZRHO0)*(ZAST+ZBST))
-         ZZEPR=ZZEPR1*RHODZ
-         ZPLIM=-ZXSEC*ZRFLN(IL)/ZRNFT(IL)
-         ITOTEVP=0
-         IF ( ZZEPR .LT. ZPLIM ) THEN
-           ZZEPR=ZPLIM
-           ITOTEVP=1
-         ENDIF
-         ZEVP(IL)=-ZZEPR*DT*ZRCLR(IL)/RHODZ
-         ZEVP(IL)=MIN(ZEVP(IL), &
-                 MAX(ZXSEC*((1.-RHCW)*QC(IL,JK))*ZRCLR(IL),0.))
-         ZEVP(IL)=MAX(ZEVP(IL),0.)
-         ZZEPR=-ZEVP(IL)*RHODZ/DT
-         ZFRAIN(IL,JK)=ZFRAIN(IL,JK)+ZRFLN(IL)
-         CLRFR(IL,JK)=ZRCLR(IL)
-         IF ( ITOTEVP .EQ. 1 ) THEN
-            ZFEVAP(IL,JK)=MIN(MAX(0.,-ZZEPR/ZRFLN(IL)),1.)
-         ENDIF
-         ZRFLN(IL)=ZRFLN(IL)+ZZEPR
-       ENDIF
-!
-!      * TENDENCIES.
-!
-       TH(IL,JK)=TH(IL,JK)-ZEVP(IL)*RL/CPRES
-       QR(IL,JK)=QR(IL,JK)+ZEVP(IL)
-       QLR(IL,JK)=QLR(IL,JK)-ZRPR(IL)
-      ENDDO
-      ENDDO
-!
-      END SUBROUTINE CLDPHYS
+  !
+  !     * adiabatic core.
+  !
+  !     * total water mixing ratio and cloud water static energy.
+  !
+  do l=1,ilev
+    qtn(:,l)=qr(:,ilev)+qlr(:,ilev)
+    hmnn(:,l)=cpres*th(:,ilev)+grav*zh(:,ilev)-rl*qlr(:,ilev)
+  end do
+  facte=1./eps1-1.
+  i2ndie=1
+  flagest=1.
+  cvsg=0.
+  cvdu=0.
+  zfrac=0.
+  icvsg=1
+  isubg=0
+  icall=1
+  do jk=1,ilev
+    do il=1,ilg
+      pmbs(il)=0.01*ph(il,jk)
+      rrl(il)=rl
+      cpm(il)=cpres
+      almix(il)=max(almc(il,jk),almx(il,jk),10.)
+      if (jk>1) then
+        dz       =zh   (il,jk-1)-zh  (il,jk)
+        dhldz(il)=(hmnn(il,jk-1)-hmnn(il,jk))/dz
+        drwdz(il)=(qtn (il,jk-1)-qtn (il,jk))/dz
+      else
+        dhldz(il)=0.
+        drwdz(il)=0.
+      end if
+    end do
+    call statcld (qcw,zclf(1,jk),cvar(1,jk),zcraut(1,jk), &
+                      qcwvar(1,jk),ssh,cvsg(1,jk),qtn(1,jk), &
+                      hmnn(1,jk),zfrac(1,jk),cpm, &
+                      pmbs,zh(1,jk),rrl,cvdu(1,jk),flagest, &
+                      almix,dhldz,drwdz,i2ndie, &
+                      dt,ilev,ilg,1,ilg,icvsg,isubg, &
+                      jk,icall)
+    !
+    do il=1,ilg
+      qcwa(il,jk)=qcw(il)
+    end do
+  end do
+  !
+  !     * total water mixing ratio and cloud water static energy.
+  !
+  qtn=qr+qlr
+  hmnn=cpres*th+grav*zh-rl*qlr
+  !
+  !     * cloud fraction, evaporation, and condensation from statistical
+  !     * cloud scheme.
+  !
+  facte=1./eps1-1.
+  i2ndie=1
+  flagest=1.
+  cvsg=0.
+  cvdu=0.
+  zfrac=0.
+  icvsg=1
+  isubg=0
+  icall=1
+  do jk=1,ilev
+    do il=1,ilg
+      pmbs(il)=0.01*ph(il,jk)
+      rrl(il)=rl
+      cpm(il)=cpres
+      almix(il)=max(almc(il,jk),almx(il,jk),10.)
+      if (jk>1) then
+        dz       =zh   (il,jk-1)-zh  (il,jk)
+        dhldz(il)=(hmnn(il,jk-1)-hmnn(il,jk))/dz
+        drwdz(il)=(qtn (il,jk-1)-qtn (il,jk))/dz
+      else
+        dhldz(il)=0.
+        drwdz(il)=0.
+      end if
+    end do
+    call statcld (qcw,zclf(1,jk),cvar(1,jk),zcraut(1,jk), &
+                      qcwvar(1,jk),ssh,cvsg(1,jk),qtn(1,jk), &
+                      hmnn(1,jk),zfrac(1,jk),cpm, &
+                      pmbs,zh(1,jk),rrl,cvdu(1,jk),flagest, &
+                      almix,dhldz,drwdz,i2ndie, &
+                      dt,ilev,ilg,1,ilg,icvsg,isubg, &
+                      jk,icall)
+    !
+    do il=1,ilg
+      qcwi=zfrac(il,jk)*qcw(il)
+      qcwl=(1.-zfrac(il,jk))*qcw(il)
+      !
+      !         * condensation and evaporation.
+      !
+      zcnd=qcw(il)-qlr(il,jk)
+      zcnd=max(zcnd,-qlr(il,jk))
+      ascl=1.
+      if (zcnd>0. ) then
+        ascl=min(max((qr(il,jk)-1.e-20)/zcnd,0.),1.)
+      end if
+      zcnd=ascl*zcnd
+      !
+      !         * update temperature, vapour, and condensate.
+      !
+      th(il,jk)=th(il,jk)+zcnd*rl/cpres
+      qr(il,jk)=qr(il,jk)-zcnd
+      qlr(il,jk)=qlr(il,jk)+zcnd
+      !
+      !         * relative humidity for all- and clear-sky. the relative
+      !         * humidity is calculated based on the vapour pressure if the
+      !         * saturation vapour pressure exceeds the total air pressure,
+      !         * i.e. for conditions that do not permit formation of clouds.
+      !         * otherwise, the relative humidity is calculated based on
+      !         * SPECIFIC HUMIDITY (SEE CHAPTER 4 IN EMANUEL'S TEXTBOOK ON
+      !         * convection) in order to permit calculations for clear-sky.
+      !
+      if (zclf(il,jk)<.99) then
+        qc (il,jk)=(qr(il,jk)-zclf(il,jk)*ssh(il))/(1.-zclf(il,jk))
+        rhc(il,jk)=min(max((qc(il,jk)*(1.+ssh(il)*facte))/(ssh(il)*(1.+qc(il,jk)*facte)),0.),1.)
+        rh (il,jk)=zclf(il,jk)+(1.-zclf(il,jk))*rhc(il,jk)
+      else
+        qc (il,jk)=qr(il,jk)
+        rh (il,jk)=1.
+        rhc(il,jk)=rh(il,jk)
+      end if
+      !
+      !         * diagnose liquid water static energy and total water
+      !         * in the clear-sky environment of the cloud.
+      !
+      qt(il,jk)=qc(il,jk)
+      hmn(il,jk)=cpres*th(il,jk)+grav*zh(il,jk)
+    end do
+  end do
+  !
+  !     * constants and intializations.
+  !
+  zsec=1.e-9
+  zepclc=1.e-2
+  api=3.1415926535897
+  coaut=3.
+  coacc=1.15
+  cotmp1=coaut-2.
+  cotmp2=coacc-1.
+  zlvdcp=rl/cpres
+  akr=141.4
+  zka=0.024
+  zrflnl_max=0.028
+  facacc=1.
+  zcons2=1./(dt*grav)
+  rgasv=461.50
+  epslim=0.001
+  zxsec=1.-1.e-12
+  zmratep=0.
+  zmlwc=0.
+  clrfr=0.
+  clrfs=0.
+  zfrain=0.
+  zfsnow=0.
+  zfevap=0.
+  zfsubl=0.
+  zclfr=0.
+  zrfln=0.
+  zclfs=0.
+  zsfln=0.
+  zclrr=0.
+  zclrs=0.
+  do jk=1,ilev
+    zsr=0.
+    do il=1,ilg
+      !
+      !     * rain area fraction from maximum/random cloud overlap assumption.
+      !     * only clouds that are subject to warm rain processes are
+      !     * considered.
+      !
+      zclfrm(il)=zclfr(il)
+      if (zrfln(il) > 1.e-20) then
+        zclfr(il)=zclf(il,jk)
+      else
+        zclfr(il)=0.
+      end if
+      if (zclfrm(il)<1. ) then
+        zclrr(il)=zclrr(il)*(1.-max(zclfr(il),zclfrm(il))) &
+                            /(1.-zclfrm(il))
+      end if
+      zrnft(il)=1.-zclrr(il)
+      !
+      !      * fraction of grid cell for which clear-sky is affected by rain.
+      !
+      zrclr(il)=min(max(zrnft(il)-zclfr(il),0.),1.)
+      !
+      !     * snow area fraction from maximum/random cloud overlap assumption.
+      !     * only clouds that are affected by snow are considered.
+      !
+      zclfsm(il)=zclfs(il)
+      if (zsfln(il) > 1.e-20) then
+        zclfs(il)=zclf(il,jk)
+      else
+        zclfs(il)=0.
+      end if
+      if (zclfsm(il)<1. ) then
+        zclrs(il)=zclrs(il)*(1.-max(zclfs(il),zclfsm(il))) &
+                            /(1.-zclfsm(il))
+      end if
+      zsnft(il)=1.-zclrs(il)
+      !
+      !      * fraction of grid cell for which clear-sky is affected by snow.
+      !
+      zsclr(il)=min(max(zsnft(il)-zclfs(il),0.),1.)
+      !
+      !      * rain water mixing ratio from rainfall rate (from rotstayn)
+      !
+      zrho0=ph(il,jk)/(rgas*th(il,jk))
+      zqrho0=1.3/zrho0
+      zxrp1=0.
+      vtr(il)=0.
+      if (zrnft(il)>zepclc) then
+        zrflnl=zrfln(il)/zrnft(il)
+        zrflnl=min(zrflnl,zrflnl_max)
+        if (zrflnl>1.e-20) then
+          alambr=714.*(1.2/zrho0)**(1./9.)*zrflnl**(-0.22)
+          vtr(il)=1.94*akr*sqrt(1.2/(zrho0*alambr))
+          zxrp1=zrflnl/(zrho0*vtr(il))
+        end if
+      end if
+      !
+      !      * autoconversion and accretion. 4 different autoconversion
+      !      * parameterizations are available.
+      !
+      zxlb(il)=qlr(il,jk)
+      if (zclf(il,jk)>zepclc .and. zxlb(il)>zsec) then
+        zxlb(il)=qlr(il,jk)/zclf(il,jk)
+      else
+        zxlb(il)=qlr(il,jk)
+      end if
+      if (ispcdnc == 1) then
+        cdnc=spcdnc
+      else
+        cdnc=zcdnc(il,jk)
+      end if
+      if (zxlb(il)*zclf(il,jk)>=zsec) then
+        if (icase <= 3) then
+          !
+          !          * parameterization by wood (2005)
+          !
+          if (icase == 1) then
+            !            * with constant cloud droplet number.
+            !
+            cdnr=120.e+06
+            cdnp=0.
+            facautn=1.3e+09
+          else if (icase == 2) then
+            !            * original wood parameterization.
+            !
+            cdnr=0.
+            cdnp=1.
+            facautn=1.3e+09
+          else if (icase == 3) then
+            !            * with parameters specified according to liu and daum (2004).
+            !
+            cdnr=0.
+            cdnp=1.
+            facautn=1.08e+10
+          end if
+          cdne=(cdnr**(1.-cdnp))*cdnc**cdnp
+          rvol=1.e+06*(3.*zxlb(il)/(4.*api*rhoh2o*cdne))**(1./3.)
+          beta6=((rvol+3.)/rvol)**(1./3.)
+          r6=beta6*rvol
+          r6c=7.5/(zxlb(il)**(1./6.)*sqrt(r6))
+          ep=facautn*(beta6**6)
+          if (r6 >= r6c) then
+            faaut=zcraut(il,jk)*ep/cdne
+          else
+            faaut=0.
+          end if
+        else if (icase == 4) then
+          !          * khairoutdinov and kogan (2000)
+          !
+          coaut=2.47
+          cotmp1=coaut-2.
+          facaut=2.5
+          faaut=facaut*zcraut(il,jk)*1350.
+          faaut=faaut*(cdnc/1.e+06)**(-1.79)
+        else
+          call xit('CLDPHYS',-1)
+        end if
+        !
+        !        * initial guess and subsequent iterations.
+        !
+        zqest1=(zxlb(il)**(1.-coaut) &
+               -dt*faaut*(1.-coaut))**(1./(1.-coaut))
+        zqest=min(max(zqest1,zsec),zxlb(il))
+        faacc=0.
+        if (zxrp1>zsec) then
+          faacc=facacc*67.*zxrp1**coacc
+          zqest2=(zxlb(il)**(1.-coacc) &
+                 -dt*faacc*(1.-coacc))**(1./(1.-coacc))
+          zqest=max(min(zqest,zqest2),zsec)
+          apk=-log(zqest/zxlb(il))/dt
+          if (zqest<zxlb(il) .and. apk>0. ) then
+            alpha=((1.-zqest/zxlb(il))*zxlb(il)/(apk*dt)-zqest) &
+                  /(zxlb(il)-zqest)
+            alpha=min(max(alpha,0.),1.)
+            do it=1,iter
+              aqhat =alpha*zxlb(il)+(1.-alpha)*zqest
+              aqhat1=aqhat**cotmp1
+              aqhat2=aqhat**cotmp2
+              aterm1=faaut*aqhat1*zxlb(il)+faacc*aqhat2
+              aterm2=faaut*aqhat1*zqest   +faacc*aqhat2
+              aexpf =exp(-faacc*aqhat2*dt)
+              afun=aterm1*zqest-aexpf*aterm2*zxlb(il)
+              dqhdq=1.-alpha
+              aterm3=faaut*cotmp1*aqhat1*dqhdq/aqhat
+              aterm4=faacc*cotmp2*aqhat2*dqhdq/aqhat
+              adfun=aterm1+zqest*(aterm3*zxlb(il)+aterm4) &
+                    +aexpf*zxlb(il)*(dt*aterm4*aterm2 &
+                                -aterm3*zqest+faaut*aqhat1+aterm4)
+              zqest=max(zqest-afun/adfun,zsec)
+            end do
+          end if
+        end if
+        zrpr(il)=min(zclf(il,jk)*zxlb(il), &
+                      max(-zclf(il,jk)*(zqest-zxlb(il)),0.))
+      else
+        zrpr(il)=zclf(il,jk)*zxlb(il)
+      end if
+      if (zclf(il,jk)>zepclc) then
+        zmratep(il,jk)=zrpr(il)/zclf(il,jk)
+        zmlwc(il,jk)=zxlb(il)
+      end if
+      zzdrr=max(0.,zcons2*dp(il,jk)*zrpr(il))
+      zrfln(il)=zrfln(il)+zzdrr
+      zsr=zsr+zrfln(il)
+      !
+      !      * evaporation of rain below clouds (from lohmann).
+      !
+      zevp(il)=0.
+      eps2=1.-eps1
+      if (zsr > 0. .and. zrfln(il)>0. .and. zrclr(il)>0. &
+          ) then
+        zrflnl=zrfln(il)/zrnft(il)
+        zrflnl=min(zrflnl,zrflnl_max)
+        rhodz=dp(il,jk)/grav
+        etmp=esw(th(il,jk))
+        estref=0.01*ph(il,jk)*(1.-epslim)/(1.-epslim*eps2)
+        if (etmp<estref) then
+          esat=etmp
+        else
+          esat=estref
+        end if
+        qsw=eps1*esat/(0.01*ph(il,jk)-eps2*esat)
+        rhcw=min(max((qc(il,jk)*(1.+qsw*facte)) &
+                     /(qsw*(1.+qc(il,jk)*facte)),0.),1.)
+        susatw=rhcw-1.
+        zdv=2.21/ph(il,jk)
+        zlv=zlvdcp*cpres
+        zast=zlv*(zlv/(rgasv*th(il,jk))-1.)/(zka*th(il,jk))
+        zbst=rgasv*th(il,jk)/(zdv*esat)
+        zzepr1=870.*susatw*zrflnl**0.61/(sqrt(zrho0)*(zast+zbst))
+        zzepr=zzepr1*rhodz
+        zplim=-zxsec*zrfln(il)/zrnft(il)
+        itotevp=0
+        if (zzepr < zplim) then
+          zzepr=zplim
+          itotevp=1
+        end if
+        zevp(il)=-zzepr*dt*zrclr(il)/rhodz
+        zevp(il)=min(zevp(il), &
+                 max(zxsec*((1.-rhcw)*qc(il,jk))*zrclr(il),0.))
+        zevp(il)=max(zevp(il),0.)
+        zzepr=-zevp(il)*rhodz/dt
+        zfrain(il,jk)=zfrain(il,jk)+zrfln(il)
+        clrfr(il,jk)=zrclr(il)
+        if (itotevp == 1) then
+          zfevap(il,jk)=min(max(0.,-zzepr/zrfln(il)),1.)
+        end if
+        zrfln(il)=zrfln(il)+zzepr
+      end if
+      !
+      !      * tendencies.
+      !
+      th(il,jk)=th(il,jk)-zevp(il)*rl/cpres
+      qr(il,jk)=qr(il,jk)+zevp(il)
+      qlr(il,jk)=qlr(il,jk)-zrpr(il)
+    end do
+  end do
+  !
+end subroutine cldphys
 
-      SUBROUTINE STATCLD (QCW,ZCLF,SIGMA,ZCRAUT,QCWVAR,SSH,CVSG, &
-                          QT,HMN,ZFRAC,CPM,P,Z,RRL,CONS,CRH, &
-                          ALMIX,DHLDZ,DRWDZ,I2NDIE, &
-                          ZTMST,ILEV,ILG,IL1,IL2,ICVSG,ISUBG, &
-                          LVL,ICALL)
-!
-!     * AUG 16/2013 - K.VONSALZEN. Cosmetic change to abort condition
-!     *                            where now is QCW.GT.QT instead of
-!     *                            QCW.GE.QT. This does not change
-!     *                            the answer but prevents infrequent
-!     *                            crashes with small downward
-!     *                            moisture fluxes causing very small
-!     *                            negative total water.
-!     * JUL 31/2013 - M.LAZARE.    Cosmetic change to pass in LVL
-!     *                            and ICALL to aid in future debugging.
-!     * JUN 25/2013 - K.VONSALZEN. New version for gcm17:
-!     *                            - Second indirect effect parameter
-!     *                              I2NDIE passed in and used.
-!     *                            - Function ZCR replaces look-up
-!     *                              table ZCR to calculate autoconversion
-!     *                              efficiency.
-!     * APR 29/2012 - K.VONSALZEN. PREVIOUS VERSION STATCLD4 FOR GCM16:
-!     *                            ELIMINATE CLOUDS AND CONDENSATE IF
-!     *                            CLOUD FRACTION OR CONDENSATE MIXING
-!     *                            RATIO TOO LOW TO ENSURE CONSISTENT
-!     *                            RESULTS FOR CLOUD FRACTION AND CLOUD
-!     *                            CONDENSATE.
-!     * MAR 25/2009 - L.SOLHEIM.   REVISED COSMETIC CHANGE:
-!     *                            - USE REAL*4 OR REAL*8 ARGUMENT TO
-!     *                              "ERF", DEPENDING ON THE VALUE OF
-!     *                              "MACHINE", SO WILL WORK SEAMLESSLY ON
-!     *                              PGI COMPILER AS WELL
-!     * DEC 19/2007 - K.VONSALZEN/ PREVIOUS VERSION STATCLD3 FOR GCM15G/H/I:
-!     *               M.LAZARE.    - ELIMINATE UNPHYSICAL RESULTS
-!     *                              BY NOT PERMITTING THE INFERRED
-!     *                              WATER VAPOUR MIXING RATIO (QCW)
-!     *                              TO EXCEED A THRESHOLD (DEFINED
-!     *                              BY QCWMAX).
-!     *                            - PASSES IN ADELT FROM PHYSICS
-!     *                              AS ZTMST INSTEAD OF ZTMST=2.*DELT.
-!     * JAN 13/2007 - K.VONSALZEN. CALCULATE NORMALIZED CLOUD WATER
-!     *                            VARIANCE TO BE USED IN CLOUD
-!     *                            INHOMOGENEITY (QCWVAR).
-!     * JUN 19/2006 - M.LAZARE.  NEW VERSION FOR GCM15F:
-!     *                          - COSMETIC: USE VARIABLE INSTEAD OF
-!     *                            CONSTANT IN INTRINSICS SUCH AS "MAX",
-!     *                            SO THAT CAN COMPILE IN 32-BIT MODE
-!     *                            WITH REAL*8.
-!     * MAY 06/2006 - M.LAZARE/  PREVIOUS VERSION STATCLD FOR GCM15E.
-!     *               K.VONSALZEN:
+subroutine statcld (qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
+                          qt,hmn,zfrac,cpm,p,z,rrl,cons,crh, &
+                          almix,dhldz,drwdz,i2ndie, &
+                          ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
+                          lvl,icall)
+  !
+  !     * aug 16/2013 - k.vonsalzen. cosmetic change to abort condition
+  !     *                            where now is qcw>qt instead of
+  !     *                            qcw>=qt. this does not change
+  !     *                            the answer but prevents infrequent
+  !     *                            crashes with small downward
+  !     *                            moisture fluxes causing very small
+  !     *                            negative total water.
+  !     * jul 31/2013 - m.lazare.    cosmetic change to pass in lvl
+  !     *                            and icall to aid in future debugging.
+  !     * jun 25/2013 - k.vonsalzen. new version for gcm17:
+  !     *                            - second indirect effect parameter
+  !     *                              i2ndie passed in and used.
+  !     *                            - function zcr replaces look-up
+  !     *                              table zcr to calculate autoconversion
+  !     *                              efficiency.
+  !     * apr 29/2012 - k.vonsalzen. previous version statcld4 for gcm16:
+  !     *                            eliminate clouds and condensate if
+  !     *                            cloud fraction or condensate mixing
+  !     *                            ratio too low to ensure consistent
+  !     *                            results for cloud fraction and cloud
+  !     *                            condensate.
+  !     * mar 25/2009 - l.solheim.   revised cosmetic change:
+  !     *                            - use real*4 :: or real*8 :: argument to
+  !     *                              "ERF", depending on the value of
+  !     *                              "MACHINE", so will work seamlessly on
+  !     *                              pgi compiler as well
+  !     * dec 19/2007 - k.vonsalzen/ previous version statcld3 for gcm15g/h/i:
+  !     *               m.lazare.    - eliminate unphysical results
+  !     *                              by not permitting the inferred
+  !     *                              water vapour mixing ratio (qcw)
+  !     *                              to exceed a threshold (defined
+  !     *                              by qcwmax).
+  !     *                            - passes in adelt from physics
+  !     *                              as ztmst instead of ztmst=2.*delt.
+  !     * jan 13/2007 - k.vonsalzen. calculate normalized cloud water
+  !     *                            variance to be used in cloud
+  !     *                            inhomogeneity (qcwvar).
+  !     * jun 19/2006 - m.lazare.  new version for gcm15f:
+  !     *                          - cosmetic: use variable instead of
+  !     *                            constant in intrinsics such as "MAX",
+  !     *                            so that can compile in 32-bit mode
+  !     *                            with real*8.
+  !     * may 06/2006 - m.lazare/  previous version statcld for gcm15e.
+  !     *               k.vonsalzen:
 
-!
-!     * THIS SUBROUTINE PERFORMS THE BULK OF THE STATISTICAL CLOUD
-!     * SCHEME BASED ON CHABOUREAU AND BECHTHOLD (C&B). IT TAKES AS
-!     * INPUT LIQUID STATIC ENERGY AND TOTAL WATER, AND OUTPUTS
-!     * CONDENSED WATER/ICE, CLOUD FRACTION, THE VARIANCE OF MELLORS
-!     * VARIABLE ("S"), THE EFFICIENCY FACTOR FOR AUTOCONVERSION
-!     * FROM CLOUD WATER TO RAIN WATER, AND THE SATURATION SPECIFIC
-!     * HUMIDITY.
-!
-!**** ***************************************************************
-!     * DICTIONARY OF VARIABLES:
-!
-!     * OUTPUT:
-!     * ------
-!
-!     * QCW:     TOTAL CONDENSED WATER/ICE (BOTH PHASES) IN KG/KG.
-!     * ZCLF:    CLOUD FRACTION (DIMENSIONLESS)
-!     * SIGMA:   VARIANCE OF MELLOR'S VARIABLE S IN KG/KG
-!     * ZCRAUT:  EFFICIENCY OF AUTOCONVERSION FROM CLOUD WATER TO
-!     *          RAIN WATER.
-!     * QCWVAR:  NORMALIZED CLOUD WATER VARIANCE (<W'**2>/<W>**2)
-!     *          (DIMENSIONLESS).
-!     * SSH:     SATURATION SPECIFIC HUMIDITY IN KG/KG
-!     * CVSG:    CONTRIBUTION TO TOTAL VARIANCE OF S FROM CONVECTIVE
-!     *          PROCESSES IN KG/KG (ONLY IF SWITCH ICVSG=1,
-!     *          OTHERWISE IT IS INPUT!).
-!
-!     * INPUT:
-!     * -----
-!
-!     * QT:     TOTAL WATER (BOTH PHASES) IN KG/KG.
-!     * HMN:    TOTAL LIQUID STATIC ENERGY IN JOULES/KG.
-!     * ZFRAC:  FRACTION OF ICE PHASE.
-!     * CPM:    SPECIFIC HEAT IN JOULES/(KG-DEGK).
-!     * P:      MID-LAYER PRESSURE IN MBS.
-!     * Z:      MID-LAYER HEIGHT ABOVE GROUND IN METRES.
-!     * PBLT:   LAYER INDEX OF TOP OF PBL.
-!     * RRL:    WATER/ICE WEIGHTED LATENT HEAT IN JOULES/KG.
-!     * CONS:   FIELD CONTRIBUTING TO VARIANCE FROM CONVECTION.
-!     * CRH:    FLAG (0/1) TO CONTROL CALCULATION.
-!     * ALMIX:  MIXING LENGTH FOR C&B PARAMETERIZATION IN METRES.
-!     * DHLDZ:  TOTAL WATER VERTICAL GRADIENT IN (M-1).
-!     * DRWDZ:  LIQUID STATIC ENERGY GRADIENT IN JOULES/(KG-M). &
-!**** ***************************************************************
-!
-      USE SDPHYS
-      USE FPDEF
-!
-      IMPLICIT REAL   (A-H,O-Z), &
-      INTEGER (I-N)
-!
-      REAL  , DIMENSION(ILG), INTENT(OUT) :: QCW,ZCLF,SIGMA,ZCRAUT, &
-                                             QCWVAR,SSH,CVSG
-      REAL  , DIMENSION(ILG), INTENT(IN)  :: HMN,QT,P,Z,CPM,ZFRAC, &
-                                             CONS,CRH,RRL,ALMIX,DHLDZ, &
-                                             DRWDZ
-!
-      REAL*4 :: R4VAL
-      REAL*8 :: R8VAL
-      INTEGER :: MACHINE
-!
-      ESW(TTT)    = EXP(RW1+RW2/TTT)*TTT**RW3
-      ESI(TTT)    = EXP(RI1+RI2/TTT)*TTT**RI3
-!
-      DATA ZERO,ONE /0., 1./
-!==============================================================================================
-!     * PARAMETERS.
-!
-      ZEPCLC=1.E-2
-      ZSEC=1.E-9
-      CSIGMA=0.2
-      YFR=0.50
-      SQRT2=SQRT(2.)
-      PI=3.141592653589793
-      SQRT2PI=SQRT(2.*PI)
-      Q1MIN1=-3.
-      Q1MIN2=TAN((ZEPCLC-0.5)/0.36)/1.55
-      Q1MIN=MAX(Q1MIN1,Q1MIN2)
-      Q1MINM=Q1MIN/2.
-      Q1MAX=2.
-      Q1MAXM=Q1MAX/2.
-      EXPM1=EXP(-1.)
-      QDELT=2./30.
-      TAUSIG=21600.
-      SIGFAC=EXP(-ZTMST/TAUSIG)
-      EPS2=1.-EPS1
-      MACHINE=1
-!
-!     * INITIALIZATION.
-!
-      ILBAD=0
-      DO IL=IL1,IL2
-        QCW   (IL)=0.
-        ZCLF  (IL)=0.
-        ZCRAUT(IL)=1.
-        SIGMA (IL)=0.
-        SSH   (IL)=0.
-      ENDDO
-!
-      DO IL=IL1,IL2
-        IF ( CRH(IL).NE.0. ) THEN
-!
-!         * TEMPERATURE UNDER CLEAR-SKY CONDITIONS AS FIRST GUESS.
-!
-          TX=(HMN(IL)-GRAV*Z(IL))/CPM(IL)
-          TL=TX
-!
-!         * WATER VAPOUR SATURATION MIXING RATIO UNDER CLEAR-SKY CONDITIONS.
-!
-          EST=(1.-ZFRAC(IL))*ESW(TX)+ZFRAC(IL)*ESI(TX)
-          RSS=EPS1*EST/( P(IL)-EPS2*EST )
-          DRSSDT=EPS1*P(IL) &
-                   *((1.-ZFRAC(IL))*ESW(TX)*(RW3-RW2/TX) &
-                        +ZFRAC(IL) *ESI(TX)*(RI3-RI2/TX)) &
-                    /(TX*(P(IL)-EPS2*EST)**2)
-          RSSTL=RSS
-          DRSSDTL=DRSSDT
-!
-!         * ACCOUNT FOR CLOUD WATER/ICE IF SATURATION. USE
-!         * SERIES REVERSION AND ITERATE.
-!
-          IF ( RSS.LT.QT(IL) ) THEN
-!
-!           * FIRST ITERATION.
-!
-            HMNPR=CPM(IL)*TX+GRAV*Z(IL)-HMN(IL)
-            DHMNPR=CPM(IL)
-            RC=QT(IL)-RSS
-            HMNPR=HMNPR-RRL(IL)*RC
-            DHMNPR=DHMNPR+RRL(IL)*DRSSDT
-            TX=TX-HMNPR/DHMNPR
-            EST=(1.-ZFRAC(IL))*ESW(TX)+ZFRAC(IL)*ESI(TX)
-            RSS=EPS1*EST/( P(IL)-EPS2*EST )
-            DRSSDT=EPS1*P(IL) &
-                   *((1.-ZFRAC(IL))*ESW(TX)*(RW3-RW2/TX) &
-                        +ZFRAC(IL) *ESI(TX)*(RI3-RI2/TX)) &
-                    /(TX*(P(IL)-EPS2*EST)**2)
-!
-!           * SECOND ITERATION.
-!
-            HMNPR=CPM(IL)*TX+GRAV*Z(IL)-HMN(IL)
-            DHMNPR=CPM(IL)
-            RC=QT(IL)-RSS
-            HMNPR=HMNPR-RRL(IL)*RC
-            DHMNPR=DHMNPR+RRL(IL)*DRSSDT
-            TX=TX-HMNPR/DHMNPR
-            EST=(1.-ZFRAC(IL))*ESW(TX)+ZFRAC(IL)*ESI(TX)
-            RSS=EPS1*EST/( P(IL)-EPS2*EST )
-            DRSSDT=EPS1*P(IL) &
-                   *((1.-ZFRAC(IL))*ESW(TX)*(RW3-RW2/TX) &
-                        +ZFRAC(IL) *ESI(TX)*(RI3-RI2/TX)) &
-                    /(TX*(P(IL)-EPS2*EST)**2)
-!
-!           * THIRD ITERATION.
-!
-            HMNPR=CPM(IL)*TX+GRAV*Z(IL)-HMN(IL)
-            DHMNPR=CPM(IL)
-            RC=QT(IL)-RSS
-            HMNPR=HMNPR-RRL(IL)*RC
-            DHMNPR=DHMNPR+RRL(IL)*DRSSDT
-            TX=TX-HMNPR/DHMNPR
-            EST=(1.-ZFRAC(IL))*ESW(TX)+ZFRAC(IL)*ESI(TX)
-            RSS=EPS1*EST/( P(IL)-EPS2*EST )
-            DRSSDT=EPS1*P(IL) &
-                   *((1.-ZFRAC(IL))*ESW(TX)*(RW3-RW2/TX) &
-                        +ZFRAC(IL) *ESI(TX)*(RI3-RI2/TX)) &
-                    /(TX*(P(IL)-EPS2*EST)**2)
-!
-!           * TEMPERATURE-DERIVATIVE OF RSS FOR T=TL. THE DERIVATIVE
-!           * IS USED IN A TAYLOR SERIES APPROXIMATION TO DETERMINE THE
-!           * WATER VAPOUR SATURATION MIXING RATIO AT TEMPERATURE TX
-!           * (I.E. AMBIENT TEMPERATURE) ABOUT TL (I.E. LIQUID WATER
-!           * TEMPERATURE).
-!
-            IF( TX.NE.TL .AND. RSS > RSSTL ) THEN
-              DRSSDT=(RSS-RSSTL)/(TX-TL)
-            ELSE
-              DRSSDT=DRSSDTL
-              RSS=RSSTL
-            ENDIF
-          ENDIF
-!
-!         * SAVE FINAL ITTERATION OF SATURATION SPECIFIC HUMIDITY FOR
-!         * USE ELSEWHERE IN CALCULATION RELATIVE HUMIDITIES.
-!
-          SSH(IL)=RSS
-          IF (ISUBG.EQ.1)                                           THEN
-!
-!           * A AND B PARAMETERS FOR STATISTICAL CLOUD SCHEME.
-!
-            APA=1./(1.+RRL(IL)*DRSSDT/CPM(IL))
-            APB=APA*DRSSDT
-!
-!           * DETERMINE VARIANCE BASED ON LOCAL APPROACH (CHABOUREAU AND
-!           * BECHTHOLD).
-!
-            SIGMACB=CSIGMA*ALMIX(IL)* &
-                    ABS(APA*DRWDZ(IL)-APB*DHLDZ(IL)/CPM(IL))
-!
-            IF(ICVSG.EQ.1)                                          THEN
-!
-!             * CALCULATE CONVECTIVE CONTRIBUTION TO VARIANCE.
-!             * THIS MUST BE OUTPUT BECAUSE OF "AGEING".
-!             * NOTE ** THIS IS ONLY DONE ONCE NEAR THE BEGINNING OF THE
-!             *         PHYSICS, DUE TO THE "AGEING" CALCULATION (IE
-!             *         ONE DOESN'T WANT MULTIPLE AGEING PER TIMESTEP FOR
-!             *         EACH PHYSICS ROUTINE WHICH CALLS THIS SUBROUTINE.
-!             *         THIS IS CONTROLLED BY THE SWITCH "ICVSG").
-!
-              IF(CONS(IL).GT.0.) THEN
-                CVSG(IL)=3.E-03*CONS(IL)/APA
-!old            CVSG(IL)=1.E-05*APA
-              ELSE
-                CVSG(IL)=CVSG(IL)*SIGFAC
-              ENDIF
-            ENDIF
-!
-!           * ADD CONVECTIVE CONTRIBUTION TO VARIANCE.
-!
-            SIGMASUM=SIGMACB+CVSG(IL)
-!
-!           * LIMIT VARIANCE TO AVOID UNPHYSICAL CASES WITH LARGE VARIANCES
-!           * AN LOW MEAN VALUES FOR THE TOTAL WATER PROBABILITY DISTRIBUTION.
-!
-            SIGMAMAX=YFR*APA*QT(IL)/2.
-            SIGMA(IL)=MIN(SIGMASUM,SIGMAMAX)
-          ENDIF
-!
-!         * CLOUD FRACTION AND CLOUD WATER CONTENT BASED ON CHABOUREAU
-!         * AND BECHTHOLD'S STATISTICAL CLOUD SCHEME AND AUTOCONVERSION
-!         * SCALING FACTOR BASED ON MELLORS'S STATISTICAL CLOUD SCHEME
-!         * (FOR THE 2.47TH MOMENT OF THE TOTAL WATER PROBABILITY
-!         * DISTRIBUTION).
-!
-          QCWT=(QT(IL)-RSSTL)
-          IF ( ISUBG .EQ. 1 .AND. SIGMA(IL) .GT. ZSEC ) THEN
-            QCWT=QCWT*APA
-            Q1=QCWT/SIGMA(IL)
-            Q1M=Q1/2.
-            INDX=NINT((Q1/2.+2.)/QDELT)+1
-            IF ( Q1.LT.Q1MIN ) THEN
-              ZCLF(IL)=0.
-              QCW (IL)=0.
-              ZCRAUT(IL)=ZCR(Q1MINM,I2NDIE)
-              QCWVAR(IL)=0.
-            ELSE IF ( Q1.GE.Q1MIN .AND. Q1.LT.0. ) THEN
-              ZCLF(IL)=0.5+0.36*ATAN(1.55*Q1)
-              QCW (IL)=SIGMA(IL)*EXP(1.2*Q1-1.)
-              ZCRAUT(IL)=ZCR(Q1M,I2NDIE)
-!
-              IF (MACHINE.EQ.2) THEN
-                R4VAL=Q1M/SQRT2
-                AR=.5*(1.+AERF(R4VAL))
-              ELSE
-                R8VAL=Q1M/SQRT2
-                AR=.5*(1.+AERF(R8VAL))
-              ENDIF
-!
-              AEXP=EXP(-.5*Q1M**2)
-              QL=AR*Q1M+AEXP/SQRT2PI
-              QLVAR=AR*(1.+(Q1M-QL)**2)+AEXP*(Q1M/SQRT2PI-QL)
-              QCWVAR(IL)=QLVAR/QL**2
-            ELSE IF ( Q1.GE.0. .AND. Q1.LE.Q1MAX ) THEN
-              ZCLF(IL)=0.5+0.36*ATAN(1.55*Q1)
-              QCW (IL)=SIGMA(IL)*(EXPM1+0.66*Q1+0.086*Q1**2)
-              ZCRAUT(IL)=ZCR(Q1M,I2NDIE)
-!
-              IF (MACHINE.EQ.2) THEN
-                R4VAL=Q1M/SQRT2
-                AR=.5*(1.+AERF(R4VAL))
-              ELSE
-                R8VAL=Q1M/SQRT2
-                AR=.5*(1.+AERF(R8VAL))
-              ENDIF
-!
-              AEXP=EXP(-.5*Q1M**2)
-              QL=AR*Q1M+AEXP/SQRT2PI
-              QLVAR=AR*(1.+(Q1M-QL)**2)+AEXP*(Q1M/SQRT2PI-QL)
-              QCWVAR(IL)=QLVAR/QL**2
-            ELSE
-              ZCLF(IL)=1.
-              QCW (IL)=QT(IL)-RSS
-              ZCRAUT(IL)=1.
-              QCWVAR(IL)=0.
-            ENDIF
-!
-!           * IMPOSE UPPER BOUND ON CLOUD WATER. THIS IS NECESSARY SINCE
-!           * THE EMPIRICAL FITS ON WHICH THE STATISTICAL CLOUD SCHEME IS
-!           * IS BASED MAY PRODUCE UNPHYSICAL RESULTS UNDER CERTAIN
-!           * CIRCUMSTANCES (I.E. EXCESSIVELY LARGE CLOUD WATER CONTENTS).
-!           * THE APPROACH HERE IS NOT TO ALLOW THE INFERRED WATER VAPOUR
-!           * MIXING RATIO IN THE CLEAR-SKY TO BECOME SMALLER THAN A
-!           * GIVEN THRESHOLD (ZSEC).
-!
-            QCWMAX=MAX(QT(IL)-((1.-ZCLF(IL))*ZSEC+ZCLF(IL)*RSS),0.)
-            IF ( Q1.GE.Q1MIN .AND. Q1.LE.Q1MAX &
-                                         .AND. QCW(IL).GE.QCWMAX ) THEN
-              QCW(IL)=QCWMAX
-            ENDIF
-          ELSE
-            IF ( QCWT .LT. 0. ) THEN
-              ZCLF(IL)=0.
-              QCW (IL)=0.
-              ZCRAUT(IL)=ZCR(Q1MINM,I2NDIE)
-              QCWVAR(IL)=0.
-            ELSE
-              ZCLF(IL)=1.
-              QCW (IL)=QT(IL)-RSS
-              ZCRAUT(IL)=1.
-              QCWVAR(IL)=0.
-            ENDIF
-          ENDIF
-          QCW(IL)=MAX(MIN(QCW(IL),QT(IL)),ZERO)
-          ZCLF(IL)=MAX(MIN(ZCLF(IL),ONE),ZERO)
-!
-!         * ELIMINATE CLOUDSAND CONDENSATE IF CLOUD FRACTION OR
-!         * CONDENSATE MIXING RATIO TOO LOW TO ENSURE CONSISTENT
-!         * RESULTS FOR CLOUD FRACTION AND CLOUD CONDENSATE.
-!
-          IF ( ZCLF(IL).LT.0.01 .OR. QCW(IL).LT.1.E-12 ) THEN
-            ZCLF(IL)=0.
-            QCW (IL)=0.
-            ZCRAUT(IL)=ZCR(Q1MINM,I2NDIE)
-            QCWVAR(IL)=0.
-          ENDIF
-!
-!         * TRACK UNPHYSICAL VALUES IN PREPARATION FOR ABORTING
-!         * (DONE OUTSIDE LOOP IN ORDER TO KEEP OPTIMIZATION).
-!
-          IF ( ISUBG.EQ.1 .AND. QCW(IL).GT.QT(IL) .AND. ILBAD.EQ.0 ) &
-                                                                 THEN
-            ILBAD=IL
-            SIGCBBAD=SIGMACB
-            SIGMAXBAD=SIGMAMAX
-            QCWTBAD=QCWT
-          ENDIF
-        ENDIF
-      ENDDO
-!
-!     * PRINT OUT PROBLEM POINTS AND ABORT, IF THEY EXIST.
-!
-      IF(ILBAD.NE.0)                                            THEN
-        IL=ILBAD
-        PRINT*,'ICALL,LVL,IL,QCW,QT,RSS=',ICALL,LVL,ILBAD,QCW(IL), &
-                QT(IL),SSH(IL)
-        PRINT*,'SIGMA,SIGMACB,CVSG,SIGMAMAX,ZCLF,ZCRAUT,QCWT=', &
-                SIGMA(IL),SIGCBBAD,CVSG(IL),SIGMAXBAD,ZCLF(IL), &
-                ZCRAUT(IL),QCWTBAD
-        CALL XIT('STATCLD5',-1)
-      ENDIF
-!
-      END SUBROUTINE STATCLD
-      FUNCTION ZCR(Q1,IMOD)
-!
-!     * JUN 26/2013 - K.VONSALZEN.
-!
-!     * CALLED BY STATCLD5.
-!
-!     * RATIO OF MOMENTS OF CLOUD LIQUID WATER CONTENT. THE RATIO
-!     * <QLWC**COEFF>/<QLWC>**COEFF IS CALCULATED BY INTEGRATING
-!     * OVER A GAUSSIAN DISTRIBUTION USING THE STATISTICAL CLOUD
-!     * SCHEME BY MELLOR (1977). FOR IMOD=0 -> COEFF=2.47 AND
-!     * FOR IMOD=1 -> COEFF=3.
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL :: ZCR
-      REAL, PARAMETER :: Q1MIN=-2., Q1MAX=2.
-      INTEGER, PARAMETER :: INUM=61
-      REAL, DIMENSION(INUM) :: ZCRLD, ZCRKK, ZCRR
-      DATA ZCRLD / 8889.942, 6454.475, 4721.926, 3480.747, 2584.975, &
+  !
+  !     * this subroutine performs the bulk of the statistical cloud
+  !     * scheme based on chaboureau and bechthold (c &b). it takes as
+  !     * input liquid static energy and total water, and outputs
+  !     * condensed water/ice, cloud fraction, the variance of mellors
+  !     * variable ("S"), the efficiency factor for autoconversion
+  !     * from cloud water to rain water, and the saturation specific
+  !     * humidity.
+  !
+  !**** ***************************************************************
+  !     * dictionary of variables:
+  !
+  !     * output:
+  !     * ------
+  !
+  !     * qcw:     total condensed water/ice (both phases) in kg/kg.
+  !     * zclf:    cloud fraction (dimensionless)
+  !     * SIGMA:   VARIANCE OF MELLOR'S VARIABLE S IN KG/KG
+  !     * zcraut:  efficiency of autoconversion from cloud water to
+  !     *          rain water.
+  !     * QCWVAR:  NORMALIZED CLOUD WATER VARIANCE (<W'**2>/<W>**2)
+  !     *          (dimensionless).
+  !     * ssh:     saturation specific humidity in kg/kg
+  !     * cvsg:    contribution to total variance of s from convective
+  !     *          processes in kg/kg (only if switch icvsg=1,
+  !     *          otherwise it is input !).
+  !
+  !     * input:
+  !     * -----
+  !
+  !     * qt:     total water (both phases) in kg/kg.
+  !     * hmn:    total liquid static energy in joules/kg.
+  !     * zfrac:  fraction of ice phase.
+  !     * cpm:    specific heat in joules/(kg-degk).
+  !     * p:      mid-layer pressure in mbs.
+  !     * z:      mid-layer height above ground in metres.
+  !     * pblt:   layer index of top of pbl.
+  !     * rrl:    water/ice weighted latent heat in joules/kg.
+  !     * cons:   field contributing to variance from convection.
+  !     * crh:    flag (0/1) to control calculation.
+  !     * almix:  mixing length for c &b parameterization in metres.
+  !     * dhldz:  total water vertical gradient in (m-1).
+  !     * drwdz:  liquid static energy gradient in joules/(kg-m). &
+  !**** ***************************************************************
+  !
+  use sdphys
+  use fpdef
+  !
+  implicit real   (a-h,o-z),       integer (i-n)
+  !
+  real  , dimension(ilg), intent(out) :: qcw !<
+  real  , dimension(ilg), intent(out) :: zclf !<
+  real  , dimension(ilg), intent(out) :: sigma !<
+  real  , dimension(ilg), intent(out) :: zcraut !<
+  real  , dimension(ilg), intent(out) :: qcwvar !<
+  real  , dimension(ilg), intent(out) :: ssh !<
+  real  , dimension(ilg), intent(out) :: cvsg !<
+  real  , dimension(ilg), intent(in)  :: hmn !<
+  real  , dimension(ilg), intent(in)  :: qt !<
+  real  , dimension(ilg), intent(in)  :: p !<
+  real  , dimension(ilg), intent(in)  :: z !<
+  real  , dimension(ilg), intent(in)  :: cpm !<
+  real  , dimension(ilg), intent(in)  :: zfrac !<
+  real  , dimension(ilg), intent(in)  :: cons !<
+  real  , dimension(ilg), intent(in)  :: crh !<
+  real  , dimension(ilg), intent(in)  :: rrl !<
+  real  , dimension(ilg), intent(in)  :: almix !<
+  real  , dimension(ilg), intent(in)  :: dhldz !<
+  real  , dimension(ilg), intent(in)  :: drwdz !<
+  !
+  real*4 :: r4val !<
+  real*8 :: r8val !<
+  integer :: machine !<
+  !
+  esw(ttt)    = exp(rw1+rw2/ttt)*ttt**rw3
+  esi(ttt)    = exp(ri1+ri2/ttt)*ttt**ri3
+  !
+  data zero,one /0., 1./
+  !==============================================================================================
+  !     * parameters.
+  !
+  zepclc=1.e-2
+  zsec=1.e-9
+  csigma=0.2
+  yfr=0.50
+  sqrt2=sqrt(2.)
+  pi=3.141592653589793
+  sqrt2pi=sqrt(2.*pi)
+  q1min1=-3.
+  q1min2=tan((zepclc-0.5)/0.36)/1.55
+  q1min=max(q1min1,q1min2)
+  q1minm=q1min/2.
+  q1max=2.
+  q1maxm=q1max/2.
+  expm1=exp(-1.)
+  qdelt=2./30.
+  tausig=21600.
+  sigfac=exp(-ztmst/tausig)
+  eps2=1.-eps1
+  machine=1
+  !
+  !     * initialization.
+  !
+  ilbad=0
+  do il=il1,il2
+    qcw   (il)=0.
+    zclf  (il)=0.
+    zcraut(il)=1.
+    sigma (il)=0.
+    ssh   (il)=0.
+  end do
+  !
+  do il=il1,il2
+    if (crh(il)/=0. ) then
+      !
+      !         * temperature under clear-sky conditions as first guess.
+      !
+      tx=(hmn(il)-grav*z(il))/cpm(il)
+      tl=tx
+      !
+      !         * water vapour saturation mixing ratio under clear-sky conditions.
+      !
+      est=(1.-zfrac(il))*esw(tx)+zfrac(il)*esi(tx)
+      rss=eps1*est/( p(il)-eps2*est)
+      drssdt=eps1*p(il) &
+                   *((1.-zfrac(il))*esw(tx)*(rw3-rw2/tx) &
+                        +zfrac(il) *esi(tx)*(ri3-ri2/tx)) &
+                    /(tx*(p(il)-eps2*est)**2)
+      rsstl=rss
+      drssdtl=drssdt
+      !
+      !         * account for cloud water/ice if saturation. use
+      !         * series reversion and iterate.
+      !
+      if (rss<qt(il) ) then
+        !
+        !           * first iteration.
+        !
+        hmnpr=cpm(il)*tx+grav*z(il)-hmn(il)
+        dhmnpr=cpm(il)
+        rc=qt(il)-rss
+        hmnpr=hmnpr-rrl(il)*rc
+        dhmnpr=dhmnpr+rrl(il)*drssdt
+        tx=tx-hmnpr/dhmnpr
+        est=(1.-zfrac(il))*esw(tx)+zfrac(il)*esi(tx)
+        rss=eps1*est/( p(il)-eps2*est)
+        drssdt=eps1*p(il) &
+                   *((1.-zfrac(il))*esw(tx)*(rw3-rw2/tx) &
+                        +zfrac(il) *esi(tx)*(ri3-ri2/tx)) &
+                    /(tx*(p(il)-eps2*est)**2)
+        !
+        !           * second iteration.
+        !
+        hmnpr=cpm(il)*tx+grav*z(il)-hmn(il)
+        dhmnpr=cpm(il)
+        rc=qt(il)-rss
+        hmnpr=hmnpr-rrl(il)*rc
+        dhmnpr=dhmnpr+rrl(il)*drssdt
+        tx=tx-hmnpr/dhmnpr
+        est=(1.-zfrac(il))*esw(tx)+zfrac(il)*esi(tx)
+        rss=eps1*est/( p(il)-eps2*est)
+        drssdt=eps1*p(il) &
+                   *((1.-zfrac(il))*esw(tx)*(rw3-rw2/tx) &
+                        +zfrac(il) *esi(tx)*(ri3-ri2/tx)) &
+                    /(tx*(p(il)-eps2*est)**2)
+        !
+        !           * third iteration.
+        !
+        hmnpr=cpm(il)*tx+grav*z(il)-hmn(il)
+        dhmnpr=cpm(il)
+        rc=qt(il)-rss
+        hmnpr=hmnpr-rrl(il)*rc
+        dhmnpr=dhmnpr+rrl(il)*drssdt
+        tx=tx-hmnpr/dhmnpr
+        est=(1.-zfrac(il))*esw(tx)+zfrac(il)*esi(tx)
+        rss=eps1*est/( p(il)-eps2*est)
+        drssdt=eps1*p(il) &
+                   *((1.-zfrac(il))*esw(tx)*(rw3-rw2/tx) &
+                        +zfrac(il) *esi(tx)*(ri3-ri2/tx)) &
+                    /(tx*(p(il)-eps2*est)**2)
+        !
+        !           * temperature-derivative of rss for t=tl. the derivative
+        !           * is used in a taylor series approximation to determine the
+        !           * water vapour saturation mixing ratio at temperature tx
+        !           * (i.e. ambient temperature) about tl (i.e. liquid water
+        !           * temperature).
+        !
+        if (tx/=tl .and. rss > rsstl) then
+          drssdt=(rss-rsstl)/(tx-tl)
+        else
+          drssdt=drssdtl
+          rss=rsstl
+        end if
+      end if
+      !
+      !         * save final itteration of saturation specific humidity for
+      !         * use else where in calculation relative humidities.
+      !
+      ssh(il)=rss
+      if (isubg==1) then
+        !
+        !           * a and b parameters for statistical cloud scheme.
+        !
+        apa=1./(1.+rrl(il)*drssdt/cpm(il))
+        apb=apa*drssdt
+        !
+        !           * determine variance based on local approach (chaboureau and
+        !           * bechthold).
+        !
+        sigmacb=csigma*almix(il)* &
+                    abs(apa*drwdz(il)-apb*dhldz(il)/cpm(il))
+        !
+        if (icvsg==1) then
+          !
+          !             * calculate convective contribution to variance.
+          !             * this must be output because of "AGEING".
+          !             * note ** this is only done once near the beginning of the
+          !             *         physics, due to the "AGEING" calculation (ie
+          !             *         ONE DOESN'T WANT MULTIPLE AGEING PER TIMESTEP FOR
+          !             *         each physics routine which calls this subroutine.
+          !             *         this is controlled by the switch "ICVSG").
+          !
+          if (cons(il)>0.) then
+            cvsg(il)=3.e-03*cons(il)/apa
+            ! old            cvsg(il)=1.e-05*apa
+          else
+            cvsg(il)=cvsg(il)*sigfac
+          end if
+        end if
+        !
+        !           * add convective contribution to variance.
+        !
+        sigmasum=sigmacb+cvsg(il)
+        !
+        !           * limit variance to avoid unphysical cases with large variances
+        !           * an low mean values for the total water probability distribution.
+        !
+        sigmamax=yfr*apa*qt(il)/2.
+        sigma(il)=min(sigmasum,sigmamax)
+      end if
+      !
+      !         * cloud fraction and cloud water content based on chaboureau
+      !         * AND BECHTHOLD'S STATISTICAL CLOUD SCHEME AND AUTOCONVERSION
+      !         * SCALING FACTOR BASED ON MELLORS'S STATISTICAL CLOUD SCHEME
+      !         * (for the 2.47th moment of the total water probability
+      !         * distribution).
+      !
+      qcwt=(qt(il)-rsstl)
+      if (isubg == 1 .and. sigma(il) > zsec) then
+        qcwt=qcwt*apa
+        q1=qcwt/sigma(il)
+        q1m=q1/2.
+        indx=nint((q1/2.+2.)/qdelt)+1
+        if (q1<q1min) then
+          zclf(il)=0.
+          qcw (il)=0.
+          zcraut(il)=zcr(q1minm,i2ndie)
+          qcwvar(il)=0.
+        else if (q1>=q1min .and. q1<0. ) then
+          zclf(il)=0.5+0.36*atan(1.55*q1)
+          qcw (il)=sigma(il)*exp(1.2*q1-1.)
+          zcraut(il)=zcr(q1m,i2ndie)
+          !
+          if (machine==2) then
+            r4val=q1m/sqrt2
+            ar=.5*(1.+aerf(r4val))
+          else
+            r8val=q1m/sqrt2
+            ar=.5*(1.+aerf(r8val))
+          end if
+          !
+          aexp=exp(-.5*q1m**2)
+          ql=ar*q1m+aexp/sqrt2pi
+          qlvar=ar*(1.+(q1m-ql)**2)+aexp*(q1m/sqrt2pi-ql)
+          qcwvar(il)=qlvar/ql**2
+        else if (q1>=0. .and. q1<=q1max) then
+          zclf(il)=0.5+0.36*atan(1.55*q1)
+          qcw (il)=sigma(il)*(expm1+0.66*q1+0.086*q1**2)
+          zcraut(il)=zcr(q1m,i2ndie)
+          !
+          if (machine==2) then
+            r4val=q1m/sqrt2
+            ar=.5*(1.+aerf(r4val))
+          else
+            r8val=q1m/sqrt2
+            ar=.5*(1.+aerf(r8val))
+          end if
+          !
+          aexp=exp(-.5*q1m**2)
+          ql=ar*q1m+aexp/sqrt2pi
+          qlvar=ar*(1.+(q1m-ql)**2)+aexp*(q1m/sqrt2pi-ql)
+          qcwvar(il)=qlvar/ql**2
+        else
+          zclf(il)=1.
+          qcw (il)=qt(il)-rss
+          zcraut(il)=1.
+          qcwvar(il)=0.
+        end if
+        !
+        !           * impose upper bound on cloud water. this is necessary since
+        !           * the empirical fits on which the statistical cloud scheme is
+        !           * is based may produce unphysical results under certain
+        !           * circumstances (i.e. excessively large cloud water contents).
+        !           * the approach here is not to allow the inferred water vapour
+        !           * mixing ratio in the clear-sky to become smaller than a
+        !           * given threshold (zsec).
+        !
+        qcwmax=max(qt(il)-((1.-zclf(il))*zsec+zclf(il)*rss),0.)
+        if (q1>=q1min .and. q1<=q1max &
+            .and. qcw(il)>=qcwmax) then
+          qcw(il)=qcwmax
+        end if
+      else
+        if (qcwt < 0. ) then
+          zclf(il)=0.
+          qcw (il)=0.
+          zcraut(il)=zcr(q1minm,i2ndie)
+          qcwvar(il)=0.
+        else
+          zclf(il)=1.
+          qcw (il)=qt(il)-rss
+          zcraut(il)=1.
+          qcwvar(il)=0.
+        end if
+      end if
+      qcw(il)=max(min(qcw(il),qt(il)),zero)
+      zclf(il)=max(min(zclf(il),one),zero)
+      !
+      !         * eliminate cloudsand condensate if cloud fraction or
+      !         * condensate mixing ratio too low to ensure consistent
+      !         * results for cloud fraction and cloud condensate.
+      !
+      if (zclf(il)<0.01 .or. qcw(il)<1.e-12) then
+        zclf(il)=0.
+        qcw (il)=0.
+        zcraut(il)=zcr(q1minm,i2ndie)
+        qcwvar(il)=0.
+      end if
+      !
+      !         * track unphysical values in preparation for aborting
+      !         * (done outside loop in order to keep optimization).
+      !
+      if (isubg==1 .and. qcw(il)>qt(il) .and. ilbad==0) &
+          then
+        ilbad=il
+        sigcbbad=sigmacb
+        sigmaxbad=sigmamax
+        qcwtbad=qcwt
+      end if
+    end if
+  end do
+  !
+  !     * print out problem points and abort, if they exist.
+  !
+  if (ilbad/=0) then
+    il=ilbad
+    print*,'ICALL,LVL,IL,QCW,QT,RSS=',icall,lvl,ilbad,qcw(il), &
+                qt(il),ssh(il)
+    print*,'SIGMA,SIGMACB,CVSG,SIGMAMAX,ZCLF,ZCRAUT,QCWT=', &
+                sigma(il),sigcbbad,cvsg(il),sigmaxbad,zclf(il), &
+                zcraut(il),qcwtbad
+    call xit('STATCLD5',-1)
+  end if
+  !
+end subroutine statcld
+function zcr(q1,imod)
+  !
+  !     * jun 26/2013 - k.vonsalzen.
+  !
+  !     * called by statcld5.
+  !
+  !     * ratio of moments of cloud liquid water content. the ratio
+  !     * <qlwc**coeff>/<qlwc>**coeff is calculated by integrating
+  !     * over a gaussian distribution using the statistical cloud
+  !     * scheme by mellor (1977). for imod=0 -> coeff=2.47 and
+  !     * for imod=1 -> coeff=3.
+  !
+  implicit real (a-h,o-z), integer (i-n)
+  !
+  real :: zcr !<
+  real, parameter :: q1min=-2. !<
+  real, parameter :: q1max=2. !<
+  integer, parameter :: inum=61 !<
+  real, dimension(inum) :: zcrld !<
+  real, dimension(inum) :: zcrkk !<
+  real, dimension(inum) :: zcrr !<
+  data zcrld / 8889.942, 6454.475, 4721.926, 3480.747, 2584.975, &
                    1934.007, 1457.707, 1106.815,  846.462,  652.041, &
                     505.868,  395.250,  311.001,  246.407,  196.574, &
                     157.888,  127.668,  103.925,   85.150,   70.220, &
@@ -849,7 +907,7 @@
                       2.462,    2.353,    2.254,    2.165,    2.084, &
                       2.011,    1.944,    1.883,    1.827,    1.776, &
                       1.729 /
-      DATA ZCRKK /  708.636,  560.461,  445.761,  356.524,  286.721, &
+  data zcrkk /  708.636,  560.461,  445.761,  356.524,  286.721, &
                     231.848,  188.502,  154.094,  126.637,  104.629, &
                      86.902,   72.556,   60.895,   51.368,   43.552, &
                      37.112,   31.781,   27.350,   23.650,   20.549, &
@@ -862,23 +920,23 @@
                       1.829,    1.772,    1.720,    1.672,    1.628, &
                       1.588,    1.551,    1.517,    1.485,    1.457, &
                       1.430 /
-!
-      Q1DELT=(Q1MAX-Q1MIN)/REAL(INUM-1)
-      IF ( IMOD == 0 ) THEN
-        ZCRR=ZCRKK
-      ELSE
-        ZCRR=ZCRLD
-      ENDIF
-!
-      IF ( Q1 < Q1MIN ) THEN
-        ZCR=ZCRR(1)
-      ELSE IF ( Q1 > Q1MAX ) THEN
-        ZCR=ZCRR(INUM)
-      ELSE
-        Q1V=(Q1-Q1MIN)/Q1DELT+1.
-        IND=INT(Q1V)
-        WGT=Q1V-REAL(IND)
-        ZCR=WGT*ZCRR(IND+1)+(1.-WGT)*ZCRR(IND)
-      ENDIF
-!
-      END FUNCTION ZCR
+  !
+  q1delt=(q1max-q1min)/real(inum-1)
+  if (imod == 0) then
+    zcrr=zcrkk
+  else
+    zcrr=zcrld
+  end if
+  !
+  if (q1 < q1min) then
+    zcr=zcrr(1)
+  else if (q1 > q1max) then
+    zcr=zcrr(inum)
+  else
+    q1v=(q1-q1min)/q1delt+1.
+    ind=int(q1v)
+    wgt=q1v-real(ind)
+    zcr=wgt*zcrr(ind+1)+(1.-wgt)*zcrr(ind)
+  end if
+  !
+end function zcr

@@ -2,43 +2,45 @@
 !>    \brief Given a monotonic vector V of length N and a value X,
 !>           return the index MVIDX such that X is between
 !>           V(MVIDX) and V(MVIDX+1).
-!!    
+!!
 !!    @author L. Solheim
 !
 !-----------------------------------------------------------------------
-      INTEGER FUNCTION MVIDX(V,N,X)
-!
-      IMPLICIT NONE
-!
-      REAL :: X    !< Single real value
-      REAL :: V(N) !< Monitonic vector (increasing or decreasing)
-      INTEGER :: N !< Size of V
-      INTEGER :: JL,JM,JU
-!
-!-----------------------------------------------------------------------
-!
-      IF(X.EQ.V(1)) THEN
-        MVIDX=1
-        RETURN
-      ENDIF
-      IF(X.EQ.V(N)) THEN
-        MVIDX=N-1
-        RETURN
-      ENDIF
-      JL=1
-      JU=N
-10    IF(JU-JL.GT.1) THEN
-        JM=(JU+JL)/2
-        IF((V(N).GT.V(1)).EQV.(X.GT.V(JM)))THEN
-          JL=JM
-        ELSE
-          JU=JM
-        ENDIF
-        GOTO 10
-      ENDIF
-      MVIDX=JL
-      RETURN
-      END
+integer function mvidx(v,n,x)
+  !
+  implicit none
+  !
+  real :: x !< Single real :: value
+  real, dimension(n) :: v !< Monitonic vector (increasing or decreasing)
+  integer :: n !< Size of V
+  integer :: jl !<
+  integer :: jm !<
+  integer :: ju !<
+  !
+  !-----------------------------------------------------------------------
+  !
+  if (x==v(1)) then
+    mvidx=1
+    return
+  end if
+  if (x==v(n)) then
+    mvidx=n-1
+    return
+  end if
+  jl=1
+  ju=n
+10 if (ju-jl>1) then
+    jm=(ju+jl)/2
+    if ((v(n)>v(1)).eqv.(x>v(jm))) then
+      jl=jm
+    else
+      ju=jm
+    end if
+    goto 10
+  end if
+  mvidx=jl
+  return
+end
 !
 !> \file
 !! \subsection ssec_details Details
@@ -49,5 +51,5 @@
 !! \n
 !! \n
 !! Output:
-!!\n
+!! \n
 !!  \f$ V(MVIDX) \leq X \leq V(MVIDX+1)\f$

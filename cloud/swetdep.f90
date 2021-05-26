@@ -1,214 +1,216 @@
-!>\file 
-!>\brief Wet deposition of trace gases or aerosols
+!> \file
+!> \brief Wet deposition of trace gases or aerosols
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------     
-      SUBROUTINE SWETDEP(DPXDT,PDCLR,PDCLD,DWR1,DWR2,DWR3, &
-                         DWS1,DWS2,DWS3,PXCLR,PXCLD,PHENRY, &
-                         PCEF,RHOA,DPA,PMREP,ZMLWC,PFSNOW,PFRAIN, &
-                         ZCLF,CLRFR,CLRFS,PFEVAP,PFSUBL,ZCTHR,DT, &
-                         ILGA,LEVA,ISEC)
-!
-      USE SDPHYS, ONLY : GRAV
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
-      REAL, INTENT(IN) :: DT !< Time step \f$[s]\f$
-      REAL, INTENT(IN), DIMENSION (ILGA,LEVA,ISEC) :: PXCLR !< The total aerosol concentration in the clear part of the grid cell \f$[kg/kg]\f$ or \f$[1/kg]\f$ 
-      REAL, INTENT(IN), DIMENSION (ILGA,LEVA,ISEC) :: PXCLD !< The total aerosol concentration in the cloudy part of the grid cell \f$[kg/kg]\f$ or \f$[1/kg]\f$
-      REAL, INTENT(IN), DIMENSION (ILGA,LEVA,ISEC) :: PHENRY !< The fraction of aerosol that is activated
-      REAL, INTENT(IN), DIMENSION (ILGA,LEVA,ISEC) :: PCEF !< Collection efficiency
-      REAL, INTENT(IN), DIMENSION (ILGA,LEVA) :: ZMLWC !< Liquid water content in the cloudy part of the grid cell \f$[kg/kg]\f$
-      REAL, INTENT(IN), DIMENSION (ILGA,LEVA) :: RHOA !< Air density \f$[kg/m^3]\f$
-      REAL, INTENT(IN), DIMENSION (ILGA,LEVA) :: DPA !< Difference in air pressure between bottom and top of grid cell \f$[Pa]\f$
-      REAL, INTENT(IN), DIMENSION (ILGA,LEVA) :: PMREP !< Change in cloud liquid water content due to autoconversion and accretion in a model time step \f$[kg/kg/step]\f$
-                                                       !< i.e. the sum of all cloud microphysical processes that convert cloud water to rain.
-                                                       !< Note that PMREP is multiplied by 2 at the beginning of PAM if the time step in PAM is doubled
-      REAL, INTENT(IN), DIMENSION (ILGA,LEVA) :: PFSNOW !< Grid-cell mean snowfall rate \f$[kg/m2/sec]\f$, at bottom of each grid cell
-      REAL, INTENT(IN), DIMENSION (ILGA,LEVA) :: PFEVAP !< Fraction of rain that completely evaporates during the model time step in the clear air
-      REAL, INTENT(IN), DIMENSION (ILGA,LEVA) :: ZCLF !< Cloud fraction
-      REAL, INTENT(IN), DIMENSION (ILGA,LEVA) :: CLRFR !< Rain fraction (i.e. clear-sky part of grid cell that contains rain)
-      REAL, INTENT(IN), DIMENSION (ILGA,LEVA) :: PFRAIN !< Grid-cell mean rainfall rate \f$[kg/m2/sec]\f$, at bottom of each grid cell
-      REAL, INTENT(IN), DIMENSION (ILGA,LEVA) :: CLRFS !< Snow fraction (i.e. clear-sky part of grid cell that contains snow)
-      REAL, INTENT(IN), DIMENSION (ILGA,LEVA) :: PFSUBL !< Fraction of snow that sublimates in a model time step
-      REAL, INTENT(OUT), DIMENSION (ILGA,LEVA,ISEC) :: DPXDT !< Wet removal tendency
-      REAL, INTENT(OUT), DIMENSION (ILGA,LEVA,ISEC) :: PDCLR
-      REAL, INTENT(OUT), DIMENSION (ILGA,LEVA,ISEC) :: PDCLD
-      REAL, INTENT(OUT), DIMENSION (ILGA,LEVA,ISEC) :: DWR1 !< The rate of change in total aerosol concentration due to in-cloud scavenging in water clouds \f$[kg/kg/s]\f$ 
-      REAL, INTENT(OUT), DIMENSION (ILGA,LEVA,ISEC) :: DWR2 !< The rate of change in total aerosol concentration due to below-cloud scavenging for water clouds \f$[kg/kg/s]\f$ 
-      REAL, INTENT(OUT), DIMENSION (ILGA,LEVA,ISEC) :: DWR3 !< The rate of change in total aerosol concentration due to rain evaporation \f$[kg/kg/s]\f$
-      REAL, INTENT(OUT), DIMENSION (ILGA,LEVA,ISEC) :: DWS1 !< The rate of change in total aerosol concentration due to in-cloud scavenging in ice clouds \f$[kg/kg/s]\f$
-      REAL, INTENT(OUT), DIMENSION (ILGA,LEVA,ISEC) :: DWS2 !< The rate of change in total aerosol concentration due to below-cloud scavenging for ice clouds \f$[kg/kg/s]\f$
-      REAL, INTENT(OUT), DIMENSION (ILGA,LEVA,ISEC) :: DWS3 !< The rate of change in total aerosol concentration due to snow sublimation \f$[kg/kg/s]\f$
-      REAL, DIMENSION(ILGA,ISEC) :: ZDEPR !< the aerosol wet deposition flux associated with liquid precipitation (rain)
-      REAL, DIMENSION(ILGA,ISEC) :: ZDEPS !< the aerosol wet deposition flux associated with solid precipitation (snow)
-      REAL, DIMENSION(ILGA,LEVA,ISEC) :: PDEPR
-      REAL, DIMENSION(ILGA,LEVA,ISEC) :: PDEPS
-!
-!     INTERNAL WORK VARIABLES
-!
-      INTEGER :: IL, IS, L
-      REAL :: ZFTOM
-      REAL :: ZBCSCAV !< The fraction of the total aerosol concentration that is removed by below-cloud scavenging in one time step
-      REAL :: ZCTHR
-      REAL :: ZMTOF
-      REAL :: ZICSCAV !< The fraction of the total aerosol concentration that is removed by in-cloud scavenging in one time step
-      REAL :: ZEPS !< Fraction of the aerosol concentration in the cloud droplets, i.e. the fraction of activated aerosol
-      REAL, PARAMETER :: ZERO=0.
-      REAL, PARAMETER :: ONE =1.
-      REAL, PARAMETER :: ZMIN=1.E-20
-      REAL, PARAMETER :: ZCLRFM=0.05
-      REAL, PARAMETER :: ZEP=1.
 !
 !-----------------------------------------------------------------------
-!     * INITIALIZATION.
-!
-      PDEPS=0.
-      PDEPR=0.
-      ZDEPR=0.
-      ZDEPS=0.
-      DPXDT=0.
-      PDCLD=0.
-      PDCLR=0.
-      DWR1=0.
-      DWR2=0.
-      DWR3=0.
-      DWS1=0.
-      DWS2=0.
-      DWS3=0.
-!
-!-----------------------------------------------------------------------
-!
-      DO IS=1,ISEC
-      DO L=1,LEVA
-!
-!     * IN-CLOUD SCAVENGING FOR LIQUID WATER CLOUDS.
-!
-!     If PMREP (the per time step change in cloud liquid water content due to autoconversion and accretion) is greater than ZMIN,
-!     and if ZMLWC (the liquid water content in the cloudy portion of the grid cell) also exceeds ZMIN, then wet deposition is calculated.
-!
-!     The fraction of aerosol in the cloud droplets that is scavenged is calculated as the ratio of 
-!     autoconversion + accretion (PMREP) over the liquid water content (ZMLWC), i.e. ZICSCAV=PMREP(IL,L)/ZMLWC(IL,L).
-!
-!     The fraction of the aerosol concentration in the cloud droplets, i.e. the fraction of activated aerosol, is calculated 
-!     as ZEPS=ZEP*PHENRY(IL,L,IS), where PHENRY is the fraction of the aerosol that is activated and ZEP=1. To get PHENRY, the concentration 
-!     of activated aerosol is determined by integration of the aerosol size distribution in the cloudy part 
-!     of the grid cell between the critical particle radius and the upper radius bound of the size distribution.
-!     This result is then divided by the total aerosol concentration.
-!
-!     The fraction of the total aerosol concentration that is removed by in-cloud scavenging in one time step is calculated
-!     as ZICSCAV=ZEPS*ZICSCAV
-!
-!     The change in total aerosol concentration is calculated by DWR1(IL,L,IS)=PXCLD(IL,L,IS)*ZICSCAV*ZCLF(IL,L), where PXCLD is the total 
-!     aerosol concentration (in the cloudy part of the grid cell) and ZCLF is the cloud fraction (between 0 and 1). Note that DWR1/DT is the 
-!     rate of concentration change due to in-cloud scavenging for the entire grid cell (including non-cloudy air). This is calculated at the end 
-!     of the subtroutine and saved in the model output.
-!
-        DO IL=1,ILGA
-          IF ( PMREP(IL,L) > ZMIN ) THEN
-            IF (ZMLWC(IL,L) > ZMIN) THEN
-              ZICSCAV=PMREP(IL,L)/ZMLWC(IL,L)
-            ELSE
-              ZICSCAV=ZERO
-            END IF
-            ZICSCAV=MAX(ZERO,MIN(ONE,ZICSCAV))
-            ZEPS=ZEP*PHENRY(IL,L,IS)
-            ZICSCAV=ZEPS*ZICSCAV
-            DWR1(IL,L,IS)=PXCLD(IL,L,IS)*ZICSCAV*ZCLF(IL,L)
-            PDEPR(IL,L,IS)=PDEPR(IL,L,IS)+DWR1(IL,L,IS)
-            PDCLD(IL,L,IS)=PDCLD(IL,L,IS)+PXCLD(IL,L,IS)*ZICSCAV
-          END IF
-        ENDDO
-!
-!       * BELOW CLOUD SCAVENGING FOR ICE AND WATER CLOUDS (SCOTT, 1978).
-!
-        DO IL=1,ILGA
-          IF ( PFSNOW(IL,L) > ZMIN .AND. CLRFS(IL,L) >= ZCLRFM ) THEN
-            ZFTOM=DT*GRAV/DPA(IL,L)
-            ZBCSCAV=3.7*PCEF(IL,L,IS)*(PFSNOW(IL,L)/CLRFS(IL,L))*ZFTOM &
-                   *RHOA(IL,L)
-            ZBCSCAV=MAX(ZERO,MIN(ONE,ZBCSCAV))
-            DWS2(IL,L,IS)=ZBCSCAV*PXCLR(IL,L,IS)*CLRFS(IL,L)
-            PDEPS(IL,L,IS)=PDEPS(IL,L,IS)+DWS2(IL,L,IS)
-            IF ( ZCLF(IL,L) < ZCTHR ) THEN
-              PDCLR(IL,L,IS)=PDCLR(IL,L,IS)+ZBCSCAV*PXCLR(IL,L,IS) &
-                            *CLRFS(IL,L)/(1.-ZCLF(IL,L))
-            ENDIF
-          END IF
-        ENDDO
-        DO IL=1,ILGA
-          IF ( PFRAIN(IL,L) > ZMIN .AND. CLRFR(IL,L) >= ZCLRFM ) THEN
-            ZFTOM=DT*GRAV/DPA(IL,L)
-            ZBCSCAV=5.2*PCEF(IL,L,IS)*(PFRAIN(IL,L)/CLRFR(IL,L))*ZFTOM &
-                   *RHOA(IL,L)
-            ZBCSCAV=MAX(ZERO,MIN(ONE,ZBCSCAV))
-            DWR2(IL,L,IS)=ZBCSCAV*PXCLR(IL,L,IS)*CLRFR(IL,L)
-            PDEPR(IL,L,IS)=PDEPR(IL,L,IS)+DWR2(IL,L,IS)
-            IF ( ZCLF(IL,L) < ZCTHR ) THEN
-              PDCLR(IL,L,IS)=PDCLR(IL,L,IS)+ZBCSCAV*PXCLR(IL,L,IS) &
-                            *CLRFR(IL,L)/(1.-ZCLF(IL,L))
-            ENDIF
-          END IF
-        ENDDO
-        DO IL=1,ILGA
-          ZMTOF=DPA(IL,L)/(DT*GRAV)
-          ZDEPR(IL,IS)=ZDEPR(IL,IS)+PDEPR(IL,L,IS)*ZMTOF
-          ZDEPS(IL,IS)=ZDEPS(IL,IS)+PDEPS(IL,L,IS)*ZMTOF
-        ENDDO
-!
-!       * REEVAPORATION. ONLY COMPLETE EVAPORATION OF PRECIP IN THE
-!       * CLEAR-SKY PORTION OF THE GRID CELL THAT IS AFFECTED BY RAIN
-!       * WILL CAUSE TRACERS TO BE RELEASED INTO THE ENVIRONMENT 
-!       
-!       The change in total aerosol concentration is calculated as DWR3(IL,L,IS)=-ZDEPR(IL,IS)*ZFTOM*PFEVAP(IL,L), 
-!       where ZDEPR is the preliminary 3D aerosol wet deposition flux associated with liquid precipitation (rain) 
-!       before the evaporation of rain, and PFEVAP is the fraction of rain that completely evaporates
-!       during the model time step in the clear air. (Note: PFEVAP = (PCP_t - PCP-b)/PCP_t, where PCP_t is the precipitation flux (kg/m2/sec) 
-!       at the top of the grid cell and PCP_b the flux at the bottom, and the difference between them is due to evaporation).
-!       The 3D aerosol wet deposition flux (ZDEPR) is updated if PFEVAP > 0, i.e. if the rain droplets have completely evaporated.
-!
-        DO IL=1,ILGA
-          ZFTOM=DT*GRAV/DPA(IL,L)
-          DWS3(IL,L,IS)=-ZDEPS(IL,IS)*ZFTOM*PFSUBL(IL,L)
-          PDEPS(IL,L,IS)=PDEPS(IL,L,IS)+DWS3(IL,L,IS)
-          ZDEPS(IL,IS)=ZDEPS(IL,IS)*(1.-PFSUBL(IL,L))
-          IF ( ZCLF(IL,L) < ZCTHR ) THEN
-            PDCLR(IL,L,IS)=PDCLR(IL,L,IS) &
-                       -ZDEPS(IL,IS)*ZFTOM*PFSUBL(IL,L)/(1.-ZCLF(IL,L))
-          ENDIF
-        ENDDO
-        DO IL=1,ILGA
-          ZFTOM=DT*GRAV/DPA(IL,L)
-          DWR3(IL,L,IS)=-ZDEPR(IL,IS)*ZFTOM*PFEVAP(IL,L)
-          PDEPR(IL,L,IS)=PDEPR(IL,L,IS)+DWR3(IL,L,IS)
-          ZDEPR(IL,IS)=ZDEPR(IL,IS)*(1.-PFEVAP(IL,L))
-          IF ( ZCLF(IL,L) < ZCTHR ) THEN
-            PDCLR(IL,L,IS)=PDCLR(IL,L,IS) &
-                       -ZDEPR(IL,IS)*ZFTOM*PFEVAP(IL,L)/(1.-ZCLF(IL,L))
-          ENDIF
-        ENDDO
-!
-!       * DIAGNOSE TENDENCIES AND CONCENTRATIONS.
-!       Note: DWR[1-3]/DT or DWS[1-3]/DT are the rates of concentration change 
-!       for the entire grid cell including non-cloudy air
-!
-        DO IL=1,ILGA
-          DPXDT(IL,L,IS)=-(PDEPR(IL,L,IS)+PDEPS(IL,L,IS))/DT
-          DWR1(IL,L,IS)=-DWR1(IL,L,IS)/DT
-          DWR2(IL,L,IS)=-DWR2(IL,L,IS)/DT
-          DWR3(IL,L,IS)=-DWR3(IL,L,IS)/DT
-          DWS1(IL,L,IS)=-DWS1(IL,L,IS)/DT
-          DWS2(IL,L,IS)=-DWS2(IL,L,IS)/DT
-          DWS3(IL,L,IS)=-DWS3(IL,L,IS)/DT
-!
-          PDCLR(IL,L,IS)=MIN(PDCLR(IL,L,IS),PXCLR(IL,L,IS))
-          PDCLD(IL,L,IS)=MIN(PDCLD(IL,L,IS),PXCLD(IL,L,IS))
-        ENDDO
-      ENDDO
-      ENDDO
-!
-      END SUBROUTINE SWETDEP
+subroutine swetdep(dpxdt,pdclr,pdcld,dwr1,dwr2,dwr3, &
+                         dws1,dws2,dws3,pxclr,pxcld,phenry, &
+                         pcef,rhoa,dpa,pmrep,zmlwc,pfsnow,pfrain, &
+                         zclf,clrfr,clrfs,pfevap,pfsubl,zcthr,dt, &
+                         ilga,leva,isec)
+  !
+  use sdphys, only : grav
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: isec !< Number of separate aerosol tracers
+  real, intent(in) :: dt !< Time step \f$[s]\f$
+  real, intent(in), dimension (ilga,leva,isec) :: pxclr !< The total aerosol concentration in the clear part of the grid cell \f$[kg/kg]\f$ or \f$[1/kg]\f$
+  real, intent(in), dimension (ilga,leva,isec) :: pxcld !< The total aerosol concentration in the cloudy part of the grid cell \f$[kg/kg]\f$ or \f$[1/kg]\f$
+  real, intent(in), dimension (ilga,leva,isec) :: phenry !< The fraction of aerosol that is activated
+  real, intent(in), dimension (ilga,leva,isec) :: pcef !< Collection efficiency
+  real, intent(in), dimension (ilga,leva) :: zmlwc !< Liquid water content in the cloudy part of the grid cell \f$[kg/kg]\f$
+  real, intent(in), dimension (ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$
+  real, intent(in), dimension (ilga,leva) :: dpa !< Difference in air pressure between bottom and top of grid cell \f$[Pa]\f$
+  real, intent(in), dimension (ilga,leva) :: pmrep !< Change in cloud liquid water content due to autoconversion and accretion in a model time step \f$[kg/kg/step]\f$
+  !< i.e. the sum of all cloud microphysical processes that convert cloud water to rain.
+  !< Note that PMREP is multiplied by 2 at the beginning of PAM if the time step in PAM is doubled
+  real, intent(in), dimension (ilga,leva) :: pfsnow !< Grid-cell mean snowfall rate \f$[kg/m2/sec]\f$, at bottom of each grid cell
+  real, intent(in), dimension (ilga,leva) :: pfevap !< Fraction of rain that completely evaporates during the model time step in the clear air
+  real, intent(in), dimension (ilga,leva) :: zclf !< Cloud fraction
+  real, intent(in), dimension (ilga,leva) :: clrfr !< Rain fraction (i.e. clear-sky part of grid cell that contains rain)
+  real, intent(in), dimension (ilga,leva) :: pfrain !< Grid-cell mean rainfall rate \f$[kg/m2/sec]\f$, at bottom of each grid cell
+  real, intent(in), dimension (ilga,leva) :: clrfs !< Snow fraction (i.e. clear-sky part of grid cell that contains snow)
+  real, intent(in), dimension (ilga,leva) :: pfsubl !< Fraction of snow that sublimates in a model time step
+  real, intent(out), dimension (ilga,leva,isec) :: dpxdt !< Wet removal tendency
+  real, intent(out), dimension (ilga,leva,isec) :: pdclr !<
+  real, intent(out), dimension (ilga,leva,isec) :: pdcld !<
+  real, intent(out), dimension (ilga,leva,isec) :: dwr1 !< The rate of change in total aerosol concentration due to in-cloud scavenging in water clouds \f$[kg/kg/s]\f$
+  real, intent(out), dimension (ilga,leva,isec) :: dwr2 !< The rate of change in total aerosol concentration due to below-cloud scavenging for water clouds \f$[kg/kg/s]\f$
+  real, intent(out), dimension (ilga,leva,isec) :: dwr3 !< The rate of change in total aerosol concentration due to rain evaporation \f$[kg/kg/s]\f$
+  real, intent(out), dimension (ilga,leva,isec) :: dws1 !< The rate of change in total aerosol concentration due to in-cloud scavenging in ice clouds \f$[kg/kg/s]\f$
+  real, intent(out), dimension (ilga,leva,isec) :: dws2 !< The rate of change in total aerosol concentration due to below-cloud scavenging for ice clouds \f$[kg/kg/s]\f$
+  real, intent(out), dimension (ilga,leva,isec) :: dws3 !< The rate of change in total aerosol concentration due to snow sublimation \f$[kg/kg/s]\f$
+  real, dimension(ilga,isec) :: zdepr !< the aerosol wet deposition flux associated with liquid precipitation (rain)
+  real, dimension(ilga,isec) :: zdeps !< the aerosol wet deposition flux associated with solid precipitation (snow)
+  real, dimension(ilga,leva,isec) :: pdepr !<
+  real, dimension(ilga,leva,isec) :: pdeps !<
+  !
+  !     internal work variables
+  !
+  integer :: il !<
+  integer :: is !<
+  integer :: l !<
+  real :: zftom !<
+  real :: zbcscav !< The fraction of the total aerosol concentration that is removed by below-cloud scavenging in one time step
+  real :: zcthr !<
+  real :: zmtof !<
+  real :: zicscav !< The fraction of the total aerosol concentration that is removed by in-cloud scavenging in one time step
+  real :: zeps !< Fraction of the aerosol concentration in the cloud droplets, i.e. the fraction of activated aerosol
+  real, parameter :: zero=0. !<
+  real, parameter :: one =1. !<
+  real, parameter :: zmin=1.e-20 !<
+  real, parameter :: zclrfm=0.05 !<
+  real, parameter :: zep=1. !<
+  !
+  !-----------------------------------------------------------------------
+  !     * initialization.
+  !
+  pdeps=0.
+  pdepr=0.
+  zdepr=0.
+  zdeps=0.
+  dpxdt=0.
+  pdcld=0.
+  pdclr=0.
+  dwr1=0.
+  dwr2=0.
+  dwr3=0.
+  dws1=0.
+  dws2=0.
+  dws3=0.
+  !
+  !-----------------------------------------------------------------------
+  !
+  do is=1,isec
+    do l=1,leva
+      !
+      !     * in-cloud scavenging for liquid water clouds.
+      !
+      !     if pmrep (the per time step change in cloud liquid water content due to autoconversion and accretion) is greater than zmin,
+      !     and if zmlwc (the liquid water content in the cloudy portion of the grid cell) also exceeds zmin, then wet deposition is calculated.
+      !
+      !     the fraction of aerosol in the cloud droplets that is scavenged is calculated as the ratio of
+      !     autoconversion + accretion (pmrep) over the liquid water content (zmlwc), i.e. zicscav=pmrep(il,l)/zmlwc(il,l).
+      !
+      !     the fraction of the aerosol concentration in the cloud droplets, i.e. the fraction of activated aerosol, is calculated
+      !     as zeps=zep*phenry(il,l,is), where phenry is the fraction of the aerosol that is activated and zep=1. to get phenry, the concentration
+      !     of activated aerosol is determined by integration of the aerosol size distribution in the cloudy part
+      !     of the grid cell between the critical particle radius and the upper radius bound of the size distribution.
+      !     this result is then divided by the total aerosol concentration.
+      !
+      !     the fraction of the total aerosol concentration that is removed by in-cloud scavenging in one time step is calculated
+      !     as zicscav=zeps*zicscav
+      !
+      !     the change in total aerosol concentration is calculated by dwr1(il,l,is)=pxcld(il,l,is)*zicscav*zclf(il,l), where pxcld is the total
+      !     aerosol concentration (in the cloudy part of the grid cell) and zclf is the cloud fraction (between 0 and 1). note that dwr1/dt is the
+      !     rate of concentration change due to in-cloud scavenging for the entire grid cell (including non-cloudy air). this is calculated at the end
+      !     of the subtroutine and saved in the model output.
+      !
+      do il=1,ilga
+        if (pmrep(il,l) > zmin) then
+          if (zmlwc(il,l) > zmin) then
+            zicscav=pmrep(il,l)/zmlwc(il,l)
+          else
+            zicscav=zero
+          end if
+          zicscav=max(zero,min(one,zicscav))
+          zeps=zep*phenry(il,l,is)
+          zicscav=zeps*zicscav
+          dwr1(il,l,is)=pxcld(il,l,is)*zicscav*zclf(il,l)
+          pdepr(il,l,is)=pdepr(il,l,is)+dwr1(il,l,is)
+          pdcld(il,l,is)=pdcld(il,l,is)+pxcld(il,l,is)*zicscav
+        end if
+      end do
+      !
+      !       * below cloud scavenging for ice and water clouds (scott, 1978).
+      !
+      do il=1,ilga
+        if (pfsnow(il,l) > zmin .and. clrfs(il,l) >= zclrfm) then
+          zftom=dt*grav/dpa(il,l)
+          zbcscav=3.7*pcef(il,l,is)*(pfsnow(il,l)/clrfs(il,l))*zftom &
+                   *rhoa(il,l)
+          zbcscav=max(zero,min(one,zbcscav))
+          dws2(il,l,is)=zbcscav*pxclr(il,l,is)*clrfs(il,l)
+          pdeps(il,l,is)=pdeps(il,l,is)+dws2(il,l,is)
+          if (zclf(il,l) < zcthr) then
+            pdclr(il,l,is)=pdclr(il,l,is)+zbcscav*pxclr(il,l,is) &
+                            *clrfs(il,l)/(1.-zclf(il,l))
+          end if
+        end if
+      end do
+      do il=1,ilga
+        if (pfrain(il,l) > zmin .and. clrfr(il,l) >= zclrfm) then
+          zftom=dt*grav/dpa(il,l)
+          zbcscav=5.2*pcef(il,l,is)*(pfrain(il,l)/clrfr(il,l))*zftom &
+                   *rhoa(il,l)
+          zbcscav=max(zero,min(one,zbcscav))
+          dwr2(il,l,is)=zbcscav*pxclr(il,l,is)*clrfr(il,l)
+          pdepr(il,l,is)=pdepr(il,l,is)+dwr2(il,l,is)
+          if (zclf(il,l) < zcthr) then
+            pdclr(il,l,is)=pdclr(il,l,is)+zbcscav*pxclr(il,l,is) &
+                            *clrfr(il,l)/(1.-zclf(il,l))
+          end if
+        end if
+      end do
+      do il=1,ilga
+        zmtof=dpa(il,l)/(dt*grav)
+        zdepr(il,is)=zdepr(il,is)+pdepr(il,l,is)*zmtof
+        zdeps(il,is)=zdeps(il,is)+pdeps(il,l,is)*zmtof
+      end do
+      !
+      !       * reevaporation. only complete evaporation of precip in the
+      !       * clear-sky portion of the grid cell that is affected by rain
+      !       * will cause tracers to be released into the environment
+      !
+      !       the change in total aerosol concentration is calculated as dwr3(il,l,is)=-zdepr(il,is)*zftom*pfevap(il,l),
+      !       where zdepr is the preliminary 3d aerosol wet deposition flux associated with liquid precipitation (rain)
+      !       before the evaporation of rain, and pfevap is the fraction of rain that completely evaporates
+      !       during the model time step in the clear air. (note: pfevap = (pcp_t - pcp-b)/pcp_t, where pcp_t is the precipitation flux (kg/m2/sec)
+      !       at the top of the grid cell and pcp_b the flux at the bottom, and the difference between them is due to evaporation).
+      !       the 3d aerosol wet deposition flux (zdepr) is updated if pfevap > 0, i.e. if the rain droplets have completely evaporated.
+      !
+      do il=1,ilga
+        zftom=dt*grav/dpa(il,l)
+        dws3(il,l,is)=-zdeps(il,is)*zftom*pfsubl(il,l)
+        pdeps(il,l,is)=pdeps(il,l,is)+dws3(il,l,is)
+        zdeps(il,is)=zdeps(il,is)*(1.-pfsubl(il,l))
+        if (zclf(il,l) < zcthr) then
+          pdclr(il,l,is)=pdclr(il,l,is) &
+                       -zdeps(il,is)*zftom*pfsubl(il,l)/(1.-zclf(il,l))
+        end if
+      end do
+      do il=1,ilga
+        zftom=dt*grav/dpa(il,l)
+        dwr3(il,l,is)=-zdepr(il,is)*zftom*pfevap(il,l)
+        pdepr(il,l,is)=pdepr(il,l,is)+dwr3(il,l,is)
+        zdepr(il,is)=zdepr(il,is)*(1.-pfevap(il,l))
+        if (zclf(il,l) < zcthr) then
+          pdclr(il,l,is)=pdclr(il,l,is) &
+                       -zdepr(il,is)*zftom*pfevap(il,l)/(1.-zclf(il,l))
+        end if
+      end do
+      !
+      !       * diagnose tendencies and concentrations.
+      !       note: dwr[1-3]/dt or dws[1-3]/dt are the rates of concentration change
+      !       for the entire grid cell including non-cloudy air
+      !
+      do il=1,ilga
+        dpxdt(il,l,is)=-(pdepr(il,l,is)+pdeps(il,l,is))/dt
+        dwr1(il,l,is)=-dwr1(il,l,is)/dt
+        dwr2(il,l,is)=-dwr2(il,l,is)/dt
+        dwr3(il,l,is)=-dwr3(il,l,is)/dt
+        dws1(il,l,is)=-dws1(il,l,is)/dt
+        dws2(il,l,is)=-dws2(il,l,is)/dt
+        dws3(il,l,is)=-dws3(il,l,is)/dt
+        !
+        pdclr(il,l,is)=min(pdclr(il,l,is),pxclr(il,l,is))
+        pdcld(il,l,is)=min(pdcld(il,l,is),pxcld(il,l,is))
+      end do
+    end do
+  end do
+  !
+end subroutine swetdep

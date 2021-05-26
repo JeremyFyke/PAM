@@ -1,366 +1,377 @@
-!>\file 
-!>\brief Initialization of parameters for droplet growth calculations
+!> \file
+!> \brief Initialization of parameters for droplet growth calculations
 !>       based on tabulated data. Also initializes diagnostic parameters
 !>       for subroutines that calculate droplet growth.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE CNCONF(NUACT)
-!
-      USE CNEVDT,  ONLY : BS1N,BS1P,BS2N,BS2P,BS3P, &
-                          IB1N,IB1P,IB2N,IB2P,IB3P, &
-                          IR1N,IR1P,IR2N,IR2P,IR3P, &
-                          TP1N,TP1P,TP2N,TP2P,TP3P, &
-                          XP1N,XP1P,XP2N,XP2P,XP3P, &
-                          BSC,IRD,RAT,YNDEF
-      USE CNPARM,  ONLY : BSCP,IDEF,INA,IRDP,IREG,RATP,SPP,YLARGE,YNA
-      USE CNPARMT, ONLY : RGPNO
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: NUACT !< Input file number
-!
-!     INTERNAL WORK VARIABLES
-!
-      INTEGER, DIMENSION(IREG) :: IBTM,IBTT
-      INTEGER, DIMENSION(3,IRD) :: IPL,IPU
-      CHARACTER(LEN=15) :: CFORM
-      INTEGER :: ILIN,IRAT,IB,IR,IBTS,IRG,IRTS,istatus
-      REAL :: DUDX,ADST,ADSTT
 !
 !-----------------------------------------------------------------------
-!     * MATHEMATICAL CONSTANTS.
-!
-      YLARGE=0.1*HUGE(1.)
-      INA=NINT(YNA)
-!
-!     * READ IN TABULATED DATA.
-!
-      IF (NUACT>0) THEN
+subroutine cnconf(nuact)
+  !
+  use cnevdt,  only : bs1n,bs1p,bs2n,bs2p,bs3p, &
+                          ib1n,ib1p,ib2n,ib2p,ib3p, &
+                          ir1n,ir1p,ir2n,ir2p,ir3p, &
+                          tp1n,tp1p,tp2n,tp2p,tp3p, &
+                          xp1n,xp1p,xp2n,xp2p,xp3p, &
+                          bsc,ird,rat,yndef
+  use cnparm,  only : bscp,idef,ina,irdp,ireg,ratp,spp,ylarge,yna
+  use cnparmt, only : rgpno
+  !
+  implicit none
+  !
+  integer, intent(in) :: nuact !< Input file number
+  !
+  !     internal work variables
+  !
+  integer, dimension(ireg) :: ibtm !<
+  integer, dimension(ireg) :: ibtt !<
+  integer, dimension(3,ird) :: ipl !<
+  integer, dimension(3,ird) :: ipu !<
+  character(len=15) :: cform !<
+  integer :: ilin !<
+  integer :: irat !<
+  integer :: ib !<
+  integer :: ir !<
+  integer :: ibts !<
+  integer :: irg !<
+  integer :: irts !<
+  integer :: istatus !<
+  real :: dudx !<
+  real :: adst !<
+  real :: adstt !<
+  !
+  !-----------------------------------------------------------------------
+  !     * mathematical constants.
+  !
+  ylarge=0.1*huge(1.)
+  ina=nint(yna)
+  !
+  !     * read in tabulated data.
+  !
+  if (nuact>0) then
 
-          DO ILIN=1,4
-            READ(NUACT,'(1X)')
-          ENDDO
-          IF ( IRD < 100 ) THEN
-            WRITE(CFORM,'(A1,I2,A12)') '(',IRD,'(1X,E12.6)) '
-          ELSE
-            WRITE(CFORM,'(A1,I3,A11)') '(',IRD,'(1X,E12.6))'
-          ENDIF
-!
-!     * CHEMICAL PARAMETER RATIOS AND SUPERSATURATION PARAMETER.
-!
-          READ(NUACT,CFORM) (RAT(IRAT),IRAT=1,IRD)
-          READ(NUACT,CFORM) (BSC(IRAT),IRAT=1,IRD)
-!
-!     * DATA FOR POSITIVE SUPERSATURATION REGMIE, REGION 1.
-!
-          DO IB=1,IB1P
-            READ(NUACT,CFORM) (BS1P(IB,IRAT),IRAT=1,IRD)
-          ENDDO
-          DO IB=1,IB1P
-              DO IR=1,IR1P
-                  READ(NUACT,CFORM) (XP1P(IR,IB,IRAT),IRAT=1,IRD)
-              ENDDO
-          ENDDO
-          DO IB=1,IB1P
-              DO IR=1,IR1P
-                  READ(NUACT,CFORM) (TP1P(IR,IB,IRAT),IRAT=1,IRD)
-              ENDDO
-          ENDDO
-!
-!     * DATA FOR POSITIVE SUPERSATURATION REGMIE, REGION 2.
-!
-          DO IB=1,IB2P
-            READ(NUACT,CFORM) (BS2P(IB,IRAT),IRAT=1,IRD)
-          ENDDO
-          DO IB=1,IB2P
-              DO IR=1,IR2P
-                  READ(NUACT,CFORM) (XP2P(IR,IB,IRAT),IRAT=1,IRD)
-              ENDDO
-          ENDDO
-          DO IB=1,IB2P
-              DO IR=1,IR2P
-                  READ(NUACT,CFORM) (TP2P(IR,IB,IRAT),IRAT=1,IRD)
-              ENDDO
-          ENDDO
-!
-!     * DATA FOR POSITIVE SUPERSATURATION REGMIE, REGION 3.
-!
-          DO IB=1,IB3P
-            READ(NUACT,CFORM) (BS3P(IB,IRAT),IRAT=1,IRD)
-          ENDDO
-          DO IB=1,IB3P
-              DO IR=1,IR3P
-                  READ(NUACT,CFORM) (XP3P(IR,IB,IRAT),IRAT=1,IRD)
-              ENDDO
-          ENDDO
-          DO IB=1,IB3P
-              DO IR=1,IR3P
-                  READ(NUACT,CFORM) (TP3P(IR,IB,IRAT),IRAT=1,IRD)
-              ENDDO
-          ENDDO
-!
-!     * DATA FOR NEGATIVE SUPERSATURATION REGMIE, REGION 1.
-!
-          DO IB=1,IB1N
-            READ(NUACT,CFORM) (BS1N(IB,IRAT),IRAT=1,IRD)
-          ENDDO
-          DO IB=1,IB1N
-              DO IR=1,IR1N
-                  READ(NUACT,CFORM) (XP1N(IR,IB,IRAT),IRAT=1,IRD)
-              ENDDO
-          ENDDO
-          DO IB=1,IB1N
-              DO IR=1,IR1N
-                  READ(NUACT,CFORM) (TP1N(IR,IB,IRAT),IRAT=1,IRD)
-              ENDDO
-          ENDDO
-!
-!     * DATA FOR NEGATIVE SUPERSATURATION REGMIE, REGION 2.
-!
-          DO IB=1,IB2N
-            READ(NUACT,CFORM) (BS2N(IB,IRAT),IRAT=1,IRD)
-          ENDDO
-          DO IB=1,IB2N
-              DO IR=1,IR2N
-                  READ(NUACT,CFORM) (XP2N(IR,IB,IRAT),IRAT=1,IRD)
-              ENDDO
-          ENDDO
-          DO IB=1,IB2N
-              DO IR=1,IR2N
-                  READ(NUACT,CFORM) (TP2N(IR,IB,IRAT),IRAT=1,IRD)
-              ENDDO
-          ENDDO
+    do ilin=1,4
+      read(nuact,'(1X)')
+    end do
+    if (ird < 100) then
+      write(cform,'(A1,I2,A12)') '(',ird,'(1X,E12.6)) '
+    else
+      write(cform,'(A1,I3,A11)') '(',ird,'(1X,E12.6))'
+    end if
+    !
+    !     * chemical parameter ratios and supersaturation parameter.
+    !
+    read(nuact,cform) (rat(irat),irat=1,ird)
+    read(nuact,cform) (bsc(irat),irat=1,ird)
+    !
+    !     * data for positive supersaturation regmie, region 1.
+    !
+    do ib=1,ib1p
+      read(nuact,cform) (bs1p(ib,irat),irat=1,ird)
+    end do
+    do ib=1,ib1p
+      do ir=1,ir1p
+        read(nuact,cform) (xp1p(ir,ib,irat),irat=1,ird)
+      end do
+    end do
+    do ib=1,ib1p
+      do ir=1,ir1p
+        read(nuact,cform) (tp1p(ir,ib,irat),irat=1,ird)
+      end do
+    end do
+    !
+    !     * data for positive supersaturation regmie, region 2.
+    !
+    do ib=1,ib2p
+      read(nuact,cform) (bs2p(ib,irat),irat=1,ird)
+    end do
+    do ib=1,ib2p
+      do ir=1,ir2p
+        read(nuact,cform) (xp2p(ir,ib,irat),irat=1,ird)
+      end do
+    end do
+    do ib=1,ib2p
+      do ir=1,ir2p
+        read(nuact,cform) (tp2p(ir,ib,irat),irat=1,ird)
+      end do
+    end do
+    !
+    !     * data for positive supersaturation regmie, region 3.
+    !
+    do ib=1,ib3p
+      read(nuact,cform) (bs3p(ib,irat),irat=1,ird)
+    end do
+    do ib=1,ib3p
+      do ir=1,ir3p
+        read(nuact,cform) (xp3p(ir,ib,irat),irat=1,ird)
+      end do
+    end do
+    do ib=1,ib3p
+      do ir=1,ir3p
+        read(nuact,cform) (tp3p(ir,ib,irat),irat=1,ird)
+      end do
+    end do
+    !
+    !     * data for negative supersaturation regmie, region 1.
+    !
+    do ib=1,ib1n
+      read(nuact,cform) (bs1n(ib,irat),irat=1,ird)
+    end do
+    do ib=1,ib1n
+      do ir=1,ir1n
+        read(nuact,cform) (xp1n(ir,ib,irat),irat=1,ird)
+      end do
+    end do
+    do ib=1,ib1n
+      do ir=1,ir1n
+        read(nuact,cform) (tp1n(ir,ib,irat),irat=1,ird)
+      end do
+    end do
+    !
+    !     * data for negative supersaturation regmie, region 2.
+    !
+    do ib=1,ib2n
+      read(nuact,cform) (bs2n(ib,irat),irat=1,ird)
+    end do
+    do ib=1,ib2n
+      do ir=1,ir2n
+        read(nuact,cform) (xp2n(ir,ib,irat),irat=1,ird)
+      end do
+    end do
+    do ib=1,ib2n
+      do ir=1,ir2n
+        read(nuact,cform) (tp2n(ir,ib,irat),irat=1,ird)
+      end do
+    end do
 
-      ENDIF
+  end if
 
 #ifdef GM_PAM
-      ! Broadcast read variables to all processes
-      call RPN_COMM_bcast(RAT ,       IRD      , "MPI_REAL", 0, "GRID", istatus)
-      call RPN_COMM_bcast(BSC ,       IRD      , "MPI_REAL", 0, "GRID", istatus)
-      call RPN_COMM_bcast(BS1P, (IB1P*IRD)     , "MPI_REAL", 0, "GRID", istatus)
-      call RPN_COMM_bcast(XP1P, (IR1P*IB1P*IRD), "MPI_REAL", 0, "GRID", istatus)
-      call RPN_COMM_bcast(TP1P, (IR1P*IB1P*IRD), "MPI_REAL", 0, "GRID", istatus)
-      call RPN_COMM_bcast(BS2P, (IB2P*IRD)     , "MPI_REAL", 0, "GRID", istatus)
-      call RPN_COMM_bcast(XP2P, (IR2P*IB2P*IRD), "MPI_REAL", 0, "GRID", istatus)
-      call RPN_COMM_bcast(TP2P, (IR2P*IB2P*IRD), "MPI_REAL", 0, "GRID", istatus)
-      call RPN_COMM_bcast(BS3P, (IB3P*IRD)     , "MPI_REAL", 0, "GRID", istatus)
-      call RPN_COMM_bcast(XP3P, (IR3P*IB3P*IRD), "MPI_REAL", 0, "GRID", istatus)
-      call RPN_COMM_bcast(TP3P, (IR3P*IB3P*IRD), "MPI_REAL", 0, "GRID", istatus)
-      call RPN_COMM_bcast(BS1N, (IB1N*IRD)     , "MPI_REAL", 0, "GRID", istatus)
-      call RPN_COMM_bcast(XP1N, (IR1N*IB1N*IRD), "MPI_REAL", 0, "GRID", istatus)
-      call RPN_COMM_bcast(TP1N, (IR1N*IB1N*IRD), "MPI_REAL", 0, "GRID", istatus)
-      call RPN_COMM_bcast(BS2N, (IB2N*IRD)     , "MPI_REAL", 0, "GRID", istatus)
-      call RPN_COMM_bcast(XP2N, (IR2N*IB2N*IRD), "MPI_REAL", 0, "GRID", istatus)
-      call RPN_COMM_bcast(TP2N, (IR2N*IB2N*IRD), "MPI_REAL", 0, "GRID", istatus)
+      ! broadcast read variables to all processes
+      call rpn_comm_bcast(rat ,       ird      , "MPI_REAL", 0, "GRID", istatus)
+      call rpn_comm_bcast(bsc ,       ird      , "MPI_REAL", 0, "GRID", istatus)
+      call rpn_comm_bcast(bs1p, (ib1p*ird)     , "MPI_REAL", 0, "GRID", istatus)
+      call rpn_comm_bcast(xp1p, (ir1p*ib1p*ird), "MPI_REAL", 0, "GRID", istatus)
+      call rpn_comm_bcast(tp1p, (ir1p*ib1p*ird), "MPI_REAL", 0, "GRID", istatus)
+      call rpn_comm_bcast(bs2p, (ib2p*ird)     , "MPI_REAL", 0, "GRID", istatus)
+      call rpn_comm_bcast(xp2p, (ir2p*ib2p*ird), "MPI_REAL", 0, "GRID", istatus)
+      call rpn_comm_bcast(tp2p, (ir2p*ib2p*ird), "MPI_REAL", 0, "GRID", istatus)
+      call rpn_comm_bcast(bs3p, (ib3p*ird)     , "MPI_REAL", 0, "GRID", istatus)
+      call rpn_comm_bcast(xp3p, (ir3p*ib3p*ird), "MPI_REAL", 0, "GRID", istatus)
+      call rpn_comm_bcast(tp3p, (ir3p*ib3p*ird), "MPI_REAL", 0, "GRID", istatus)
+      call rpn_comm_bcast(bs1n, (ib1n*ird)     , "MPI_REAL", 0, "GRID", istatus)
+      call rpn_comm_bcast(xp1n, (ir1n*ib1n*ird), "MPI_REAL", 0, "GRID", istatus)
+      call rpn_comm_bcast(tp1n, (ir1n*ib1n*ird), "MPI_REAL", 0, "GRID", istatus)
+      call rpn_comm_bcast(bs2n, (ib2n*ird)     , "MPI_REAL", 0, "GRID", istatus)
+      call rpn_comm_bcast(xp2n, (ir2n*ib2n*ird), "MPI_REAL", 0, "GRID", istatus)
+      call rpn_comm_bcast(tp2n, (ir2n*ib2n*ird), "MPI_REAL", 0, "GRID", istatus)
 #endif
-!
-!-----------------------------------------------------------------------
-!     * ALLOCATE ARRAYS AND COPY TABULATED DATA INTO NEW ARRAYS.
-!
-      IRDP=IRD
-      IF ( ALLOCATED(RATP) ) DEALLOCATE(RATP)
-      ALLOCATE (RATP(IRDP))
-      RATP=RAT
-      IF ( ALLOCATED(BSCP) ) DEALLOCATE(BSCP)
-      ALLOCATE (BSCP(IRDP))
-      BSCP=BSC
-      IF ( ALLOCATED(RGPNO) ) DEALLOCATE(RGPNO)
-      ALLOCATE (RGPNO(IREG))
-      RGPNO(1)%IBT=IB1P+1
-      RGPNO(2)%IBT=IB2P
-      RGPNO(3)%IBT=IB3P+1
-      RGPNO(4)%IBT=IB1N
-      RGPNO(5)%IBT=IB2N
-      RGPNO(1)%IRT=IR1P
-      RGPNO(2)%IRT=IR2P
-      RGPNO(3)%IRT=IR3P
-      RGPNO(4)%IRT=IR1N
-      RGPNO(5)%IRT=IR2N
-      DO IRG=1,IREG
-        IF ( ALLOCATED(RGPNO(IRG)%BS) ) DEALLOCATE(RGPNO(IRG)%BS)
-        ALLOCATE (RGPNO(IRG)%BS(RGPNO(IRG)%IBT,IRD))
-        IF ( ALLOCATED(RGPNO(IRG)%XP) ) DEALLOCATE(RGPNO(IRG)%XP)
-        ALLOCATE (RGPNO(IRG)%XP(RGPNO(IRG)%IRT,RGPNO(IRG)%IBT,IRD))
-        IF ( ALLOCATED(RGPNO(IRG)%TP) ) DEALLOCATE(RGPNO(IRG)%TP)
-        ALLOCATE (RGPNO(IRG)%TP(RGPNO(IRG)%IRT,RGPNO(IRG)%IBT,IRD))
-      ENDDO
-      RGPNO(2)%BS=BS2P
-      RGPNO(4)%BS=BS1N
-      RGPNO(5)%BS=BS2N
-      RGPNO(2)%XP=XP2P
-      RGPNO(4)%XP=XP1N
-      RGPNO(5)%XP=XP2N
-      RGPNO(2)%TP=TP2P
-      RGPNO(4)%TP=TP1N
-      RGPNO(5)%TP=TP2N
-      DO IRAT=1,IRD
-        DO IB=1,RGPNO(1)%IBT-1
-          RGPNO(1)%BS(IB+1,IRAT)=BS1P(IB,IRAT)
-          DO IR=1,RGPNO(1)%IRT
-            RGPNO(1)%XP(IR,IB+1,IRAT)=XP1P(IR,IB,IRAT)
-            RGPNO(1)%TP(IR,IB+1,IRAT)=TP1P(IR,IB,IRAT)
-          ENDDO
-        ENDDO
-        DO IB=1,RGPNO(3)%IBT-1
-          RGPNO(3)%BS(IB+1,IRAT)=BS3P(IB,IRAT)
-          DO IR=1,RGPNO(3)%IRT
-            RGPNO(3)%XP(IR,IB+1,IRAT)=XP3P(IR,IB,IRAT)
-            RGPNO(3)%TP(IR,IB+1,IRAT)=TP3P(IR,IB,IRAT)
-          ENDDO
-        ENDDO
-      ENDDO
-      DO IRG=1,IREG
-        IBTT(IRG)=RGPNO(IRG)%IBT
-        IBTM(IRG)=IBTT(IRG)-1
-      ENDDO
-!
-!     * ADD A ROW FOR ANALYTICAL SOLUTION FOR THE LIMITING
-!     * CASE WITH SUPERSATURATION >> PARTICLE SATURATION. THE ADDITION
-!     * IS ONLY DONE FOR GROWTH REGIMES 1 AND 3.
-!
-      DO IRAT=1,IRD
-!
-!       * DETERMINE RANGE OF RESULTS FOR ADJACENT ROW ACCORDING TO
-!       * THE TABULATED DATA.
-!
-        IPL(1,IRAT)=IDEF
-        DO IR=1,RGPNO(1)%IRT
-          IF ( NINT(RGPNO(1)%TP(IR,2,IRAT)-YNDEF) /= 0 &
-                                       .AND. IPL(1,IRAT) == IDEF ) THEN
-            IPL(1,IRAT)=IR
-          ENDIF
-        ENDDO
-        IPU(1,IRAT)=IDEF
-        DO IR=RGPNO(1)%IRT,1,-1
-          IF ( NINT(RGPNO(1)%TP(IR,2,IRAT)-YNDEF) /= 0 &
-                                       .AND. IPU(1,IRAT) == IDEF ) THEN
-            IPU(1,IRAT)=IR
-          ENDIF
-        ENDDO
-        IPL(3,IRAT)=IDEF
-        DO IR=1,RGPNO(3)%IRT
-          IF ( NINT(RGPNO(3)%TP(IR,2,IRAT)-YNDEF) /= 0 &
-                                       .AND. IPL(3,IRAT) == IDEF ) THEN
-            IPL(3,IRAT)=IR
-          ENDIF
-        ENDDO
-        IPU(3,IRAT)=IDEF
-        DO IR=RGPNO(3)%IRT,1,-1
-          IF ( NINT(RGPNO(3)%TP(IR,2,IRAT)-YNDEF) /= 0 &
-                                       .AND. IPU(3,IRAT) == IDEF ) THEN
-            IPU(3,IRAT)=IR
-          ENDIF
-        ENDDO
-      ENDDO
-      DUDX=1.
-      DO IRG=1,3,2
-      DO IRAT=1,IRD
-!
-!       * BS TERM (NORMALIZED B-TERM IN KOEHLER EQUATION).
-!
-        RGPNO(IRG)%BS(1,IRAT)=0.
-!
-!       * NORMALIZED PARTICLE SIZES.
-!
-        DO IR=1,RGPNO(IRG)%IRT
-          RGPNO(IRG)%XP(IR,1,IRAT)=RGPNO(IRG)%XP(IR,2,IRAT)
-        ENDDO
-!
-!       * INITIALIZE NORMALIZED GROWTH TIMES.
-!
-        RGPNO(IRG)%TP(1:RGPNO(IRG)%IRT,1,IRAT)=YNDEF
-!
-!       * CALCULATE NORMALIZED GROWTH TIMES.
-!
-        IF ( IPL(IRG,IRAT) /= IDEF .AND. IPU(IRG,IRAT) /= IDEF ) THEN
-          RGPNO(IRG)%TP(IPL(IRG,IRAT),1,IRAT)=0.
-          DO IR=IPL(IRG,IRAT)+1,IPU(IRG,IRAT)
-            RGPNO(IRG)%TP(IR,1,IRAT)=RGPNO(IRG)%TP(IR-1,1,IRAT) &
-                                       +DUDX*(RGPNO(IRG)%XP(IR,1,IRAT) &
-                                          -RGPNO(IRG)%XP(IR-1,1,IRAT))
-          ENDDO
-        ENDIF
-      ENDDO
-      ENDDO
-!
-!     * ADD AN EXTRA POINT TO REPRESENT THE CRITICAL SIZE IN THE DATA FOR
-!     * GROWTH REGION 1. THIS IS NECESSARY BECAUSE REGION 1 OVERLAPS WITH
-!     * REGION 3 FOR SUPERSATURATIONS THAT ARE GREATER THAN THE CRITICAL
-!     * SUPERSATURATION. THEREFORE, THE INTERPOLATION BETWEEN POINTS HAS A
-!     * DISCONTINUITY AT THE CRITICAL SUPERSATURATION (FROM INPUT DATA).
-!
-      IF ( ALLOCATED(SPP) ) DEALLOCATE(SPP)
-      ALLOCATE(SPP(IRD))
-      SPP%XP=YNDEF
-      SPP%TP=YNDEF
-      SPP%BS=YNDEF
-      DO IRAT=1,IRD
-        SPP(IRAT)%XP=3.*RATP(IRAT)
-        SPP(IRAT)%BS=BSCP(IRAT)
-        IBTS=IDEF
-!
-!       * FIND MATCHING BS-VALUE IN TABLE FOR CRITICAL BS-VALUE.
-!
-        DO IB=1,RGPNO(1)%IBT-1
-          IF ( SPP(IRAT)%BS>=RGPNO(1)%BS(IB,IRAT) ) THEN
-            IBTS=IB
-          ENDIF
-        ENDDO
-!
-!       * THERE IS NO DISCONTINUITY IF THE CRITICAL POINT IS OUTSIDE
-!       * THE DOMAIN OF THE INPUT DATA.
-!
-        IF ( SPP(IRAT)%BS < RGPNO(1)%BS(1,IRAT) ) IBTS=IDEF
-!
-!       * NOW FIND THE XP AND TP VALUES FOR THAT POINT. FIRST, XP
-!       * IS TAKEN TO BE THAT POINT THAT IS THE CLOSEST TO THE CRITICAL
-!       * POINT. TP IS SIMPLY THE VALUE OF THE SCALED TIME AT THAT
-!       * POINT.
-!
-        IF ( IBTS /= IDEF ) THEN
-          IRTS=IDEF
-          ADST=YLARGE
-          DO IR=1,RGPNO(1)%IRT
-            ADSTT=ABS(SPP(IRAT)%XP-RGPNO(1)%XP(IR,IBTS,IRAT))
-            IF ( ADSTT < ADST ) THEN
-              ADST=ADSTT
-              IRTS=IR
-            ENDIF
-          ENDDO
-!
-!         * THERE IS NO DISCONTINUITY IF THE CRITICAL POINT IS OUTSIDE
-!         * THE DOMAIN OF THE INPUT DATA OR IF THERE IS NO SUBSEQUENT
-!         * POINT WITH LARGER SCALED PARTICLE SIZES FOR THE SAME BS
-!         * VALUE.
-!
-          IF (     SPP(IRAT)%XP < RGPNO(1)%XP(1           ,IBTS,IRAT) &
-              .OR. SPP(IRAT)%XP > RGPNO(1)%XP(RGPNO(1)%IRT,IBTS,IRAT) &
-              .OR. IRTS == RGPNO(1)%IRT ) THEN
-            IBTS=IDEF
-            IRTS=IDEF
-          ENDIF
-          IF ( IRTS /= IDEF ) THEN
-            SPP(IRAT)%TP=RGPNO(1)%TP(IRTS,IBTS,IRAT)
-          ENDIF
-        ENDIF
-        SPP(IRAT)%IBS=IBTS
-      ENDDO
-!
-!     * SET BOUNDARIES FOR GROWTH REGIMES.
-!
-      CALL CNBNDS (IBTM,IRD,YNDEF)
-!
-!     * INTERPOLATION PARAMETERS FOR PARTICLE SIZES AND GROWTH TIMES.
-!
-      CALL CNINTP (IBTT,IBTM,IRD,YNDEF)
-!
-!     * DEALLOCATION OF WORK ARRAYS.
-!
-      DEALLOCATE (RGPNO)
-!
-      END SUBROUTINE CNCONF
+  !
+  !-----------------------------------------------------------------------
+  !     * allocate arrays and copy tabulated data into new arrays.
+  !
+  irdp=ird
+  if (allocated(ratp) ) deallocate(ratp)
+  allocate (ratp(irdp))
+  ratp=rat
+  if (allocated(bscp) ) deallocate(bscp)
+  allocate (bscp(irdp))
+  bscp=bsc
+  if (allocated(rgpno) ) deallocate(rgpno)
+  allocate (rgpno(ireg))
+  rgpno(1)%ibt=ib1p+1
+  rgpno(2)%ibt=ib2p
+  rgpno(3)%ibt=ib3p+1
+  rgpno(4)%ibt=ib1n
+  rgpno(5)%ibt=ib2n
+  rgpno(1)%irt=ir1p
+  rgpno(2)%irt=ir2p
+  rgpno(3)%irt=ir3p
+  rgpno(4)%irt=ir1n
+  rgpno(5)%irt=ir2n
+  do irg=1,ireg
+    if (allocated(rgpno(irg)%bs) ) deallocate(rgpno(irg)%bs)
+    allocate (rgpno(irg)%bs(rgpno(irg)%ibt,ird))
+    if (allocated(rgpno(irg)%xp) ) deallocate(rgpno(irg)%xp)
+    allocate (rgpno(irg)%xp(rgpno(irg)%irt,rgpno(irg)%ibt,ird))
+    if (allocated(rgpno(irg)%tp) ) deallocate(rgpno(irg)%tp)
+    allocate (rgpno(irg)%tp(rgpno(irg)%irt,rgpno(irg)%ibt,ird))
+  end do
+  rgpno(2)%bs=bs2p
+  rgpno(4)%bs=bs1n
+  rgpno(5)%bs=bs2n
+  rgpno(2)%xp=xp2p
+  rgpno(4)%xp=xp1n
+  rgpno(5)%xp=xp2n
+  rgpno(2)%tp=tp2p
+  rgpno(4)%tp=tp1n
+  rgpno(5)%tp=tp2n
+  do irat=1,ird
+    do ib=1,rgpno(1)%ibt-1
+      rgpno(1)%bs(ib+1,irat)=bs1p(ib,irat)
+      do ir=1,rgpno(1)%irt
+        rgpno(1)%xp(ir,ib+1,irat)=xp1p(ir,ib,irat)
+        rgpno(1)%tp(ir,ib+1,irat)=tp1p(ir,ib,irat)
+      end do
+    end do
+    do ib=1,rgpno(3)%ibt-1
+      rgpno(3)%bs(ib+1,irat)=bs3p(ib,irat)
+      do ir=1,rgpno(3)%irt
+        rgpno(3)%xp(ir,ib+1,irat)=xp3p(ir,ib,irat)
+        rgpno(3)%tp(ir,ib+1,irat)=tp3p(ir,ib,irat)
+      end do
+    end do
+  end do
+  do irg=1,ireg
+    ibtt(irg)=rgpno(irg)%ibt
+    ibtm(irg)=ibtt(irg)-1
+  end do
+  !
+  !     * add a row for analytical solution for the limiting
+  !     * case with supersaturation >> particle saturation. the addition
+  !     * is only done for growth regimes 1 and 3.
+  !
+  do irat=1,ird
+    !
+    !       * determine range of results for adjacent row according to
+    !       * the tabulated data.
+    !
+    ipl(1,irat)=idef
+    do ir=1,rgpno(1)%irt
+      if (nint(rgpno(1)%tp(ir,2,irat)-yndef) /= 0 &
+          .and. ipl(1,irat) == idef) then
+        ipl(1,irat)=ir
+      end if
+    end do
+    ipu(1,irat)=idef
+    do ir=rgpno(1)%irt,1,-1
+      if (nint(rgpno(1)%tp(ir,2,irat)-yndef) /= 0 &
+          .and. ipu(1,irat) == idef) then
+        ipu(1,irat)=ir
+      end if
+    end do
+    ipl(3,irat)=idef
+    do ir=1,rgpno(3)%irt
+      if (nint(rgpno(3)%tp(ir,2,irat)-yndef) /= 0 &
+          .and. ipl(3,irat) == idef) then
+        ipl(3,irat)=ir
+      end if
+    end do
+    ipu(3,irat)=idef
+    do ir=rgpno(3)%irt,1,-1
+      if (nint(rgpno(3)%tp(ir,2,irat)-yndef) /= 0 &
+          .and. ipu(3,irat) == idef) then
+        ipu(3,irat)=ir
+      end if
+    end do
+  end do
+  dudx=1.
+  do irg=1,3,2
+    do irat=1,ird
+      !
+      !       * bs term (normalized b-term in koehler equation).
+      !
+      rgpno(irg)%bs(1,irat)=0.
+      !
+      !       * normalized particle sizes.
+      !
+      do ir=1,rgpno(irg)%irt
+        rgpno(irg)%xp(ir,1,irat)=rgpno(irg)%xp(ir,2,irat)
+      end do
+      !
+      !       * initialize normalized growth times.
+      !
+      rgpno(irg)%tp(1:rgpno(irg)%irt,1,irat)=yndef
+      !
+      !       * calculate normalized growth times.
+      !
+      if (ipl(irg,irat) /= idef .and. ipu(irg,irat) /= idef) then
+        rgpno(irg)%tp(ipl(irg,irat),1,irat)=0.
+        do ir=ipl(irg,irat)+1,ipu(irg,irat)
+          rgpno(irg)%tp(ir,1,irat)=rgpno(irg)%tp(ir-1,1,irat) &
+                                       +dudx*(rgpno(irg)%xp(ir,1,irat) &
+                                          -rgpno(irg)%xp(ir-1,1,irat))
+        end do
+      end if
+    end do
+  end do
+  !
+  !     * add an extra point to represent the critical size in the data for
+  !     * growth region 1. this is necessary because region 1 overlaps with
+  !     * region 3 for supersaturations that are greater than the critical
+  !     * supersaturation. therefore, the interpolation between points has a
+  !     * discontinuity at the critical supersaturation (from input data).
+  !
+  if (allocated(spp) ) deallocate(spp)
+  allocate(spp(ird))
+  spp%xp=yndef
+  spp%tp=yndef
+  spp%bs=yndef
+  do irat=1,ird
+    spp(irat)%xp=3.*ratp(irat)
+    spp(irat)%bs=bscp(irat)
+    ibts=idef
+    !
+    !       * find matching bs-value in table for critical bs-value.
+    !
+    do ib=1,rgpno(1)%ibt-1
+      if (spp(irat)%bs>=rgpno(1)%bs(ib,irat) ) then
+        ibts=ib
+      end if
+    end do
+    !
+    !       * there is no discontinuity if the critical point is outside
+    !       * the domain of the input data.
+    !
+    if (spp(irat)%bs < rgpno(1)%bs(1,irat) ) ibts=idef
+    !
+    !       * now find the xp and tp values for that point. first, xp
+    !       * is taken to be that point that is the closest to the critical
+    !       * point. tp is simply the value of the scaled time at that
+    !       * point.
+    !
+    if (ibts /= idef) then
+      irts=idef
+      adst=ylarge
+      do ir=1,rgpno(1)%irt
+        adstt=abs(spp(irat)%xp-rgpno(1)%xp(ir,ibts,irat))
+        if (adstt < adst) then
+          adst=adstt
+          irts=ir
+        end if
+      end do
+      !
+      !         * there is no discontinuity if the critical point is outside
+      !         * the domain of the input data or if there is no subsequent
+      !         * point with larger scaled particle sizes for the same bs
+      !         * value.
+      !
+      if (spp(irat)%xp < rgpno(1)%xp(1           ,ibts,irat) &
+          .or. spp(irat)%xp > rgpno(1)%xp(rgpno(1)%irt,ibts,irat) &
+          .or. irts == rgpno(1)%irt) then
+        ibts=idef
+        irts=idef
+      end if
+      if (irts /= idef) then
+        spp(irat)%tp=rgpno(1)%tp(irts,ibts,irat)
+      end if
+    end if
+    spp(irat)%ibs=ibts
+  end do
+  !
+  !     * set boundaries for growth regimes.
+  !
+  call cnbnds (ibtm,ird,yndef)
+  !
+  !     * interpolation parameters for particle sizes and growth times.
+  !
+  call cnintp (ibtt,ibtm,ird,yndef)
+  !
+  !     * deallocation of work arrays.
+  !
+  deallocate (rgpno)
+  !
+end subroutine cnconf
 !> \file
-!! \subsection ssec_details Details 
+!! \subsection ssec_details Details
 !! This subroutine needs to be called after scconf.

@@ -1,459 +1,483 @@
-!>\file 
-!>\brief Extraction of interpolation parameters from tabulated growth data.
+!> \file
+!> \brief Extraction of interpolation parameters from tabulated growth data.
 !>       This will provide the tabulated data in the necessary format for
 !>       subsequent calculations.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE CNINTP (IBTT,IBTM,IRD,YNDEF)
-!
-      USE CNPARM,  ONLY : IDEF,IDPD,ILARGE,IREG,RGPN,SPP,TPDER,TPPNT,XPDER,XPPNT,YLARGE
-      USE CNPARMT, ONLY : ITMP,RGPNO
-!
-      IMPLICIT NONE
-!
-      INTEGER, DIMENSION(IREG) :: IBTT,IBTM
-      INTEGER :: IRD
-      REAL :: YNDEF
-!
-!     INTERNAL WORK VARIABLES
-!
-      INTEGER :: IR1, IR2, IR, IRAT, IB, IBE, IBS, IBM, IN, INS, ID, IR1T, IR2T, IRG, &
-                 IMINA, IMINB, IRX2M, IDBT, IDRT, IDPDT, IPNLT, IRX1, IRX2 
-      REAL :: XPDIFFT, XPDIFF, XMAX
 !
 !-----------------------------------------------------------------------
-!     * ALLOCATE WORK ARRAYS.
-!
-      ALLOCATE ( ITMP(IREG) )
-      DO IRG=1,IREG
-        ALLOCATE (ITMP(IRG)%IPL(IBTT(IRG),IRD))
-        ALLOCATE (ITMP(IRG)%IPU(IBTT(IRG),IRD))
-        ALLOCATE (ITMP(IRG)%IPD(IBTT(IRG),IRD))
-        ALLOCATE (ITMP(IRG)%IPM(IBTM(IRG),IRD))
-        ALLOCATE (ITMP(IRG)%IPNL(IBTM(IRG),IRD))
-        ALLOCATE (ITMP(IRG)%IPLNKI(IBTM(IRG),IRD))
-        ALLOCATE (ITMP(IRG)%IPLNKA(2*RGPNO(IRG)%IRT,IBTM(IRG),IRD))
-        ALLOCATE (ITMP(IRG)%IPLNKB(2*RGPNO(IRG)%IRT,IBTM(IRG),IRD))
-        ALLOCATE (ITMP(IRG)%ISLNKA(2*RGPNO(IRG)%IRT,IBTM(IRG),IRD) )
-        ALLOCATE (ITMP(IRG)%ISLNKB(2*RGPNO(IRG)%IRT,IBTM(IRG),IRD) )
-        ALLOCATE (ITMP(IRG)%ICHKB(RGPNO(IRG)%IRT,IBTM(IRG),IRD))
-      ENDDO
-      DO IRG=1,IREG
-!
-!       * INITIALIZE WORK ARRAYS.
-!
-        ITMP(IRG)%IPL(:,:)=IDEF
-        ITMP(IRG)%IPU(:,:)=IDEF
-        ITMP(IRG)%IPD(:,:)=IDEF
-        ITMP(IRG)%IPM(:,:)=IDEF
-        ITMP(IRG)%IPNL(:,:)=0
-        ITMP(IRG)%IPLNKI(:,:)=IDEF
-        ITMP(IRG)%IPLNKA(:,:,:)=IDEF
-        ITMP(IRG)%IPLNKB(:,:,:)=IDEF
-        ITMP(IRG)%ICHKB(:,:,:)=.FALSE.
-!
-!       * DETERMINE INDEX OF POINTS ON LOWER BOUNDARY.
-!
-        DO IRAT=1,IRD
-        DO IB=1,IBTT(IRG)
-        DO IR=1,RGPNO(IRG)%IRT
-          IF ( NINT(RGPNO(IRG)%TP(IR,IB,IRAT)-YNDEF) /= 0 &
-                            .AND. ITMP(IRG)%IPL(IB,IRAT) == IDEF ) THEN
-            ITMP(IRG)%IPL(IB,IRAT)=IR
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-!
-!       * DETERMINE INDEX OF POINTS ON UPPER BOUNDARY.
-!
-        DO IRAT=1,IRD
-        DO IB=1,IBTT(IRG)
-        DO IR=RGPNO(IRG)%IRT,1,-1
-          IF ( NINT(RGPNO(IRG)%TP(IR,IB,IRAT)-YNDEF) /= 0 &
-                            .AND. ITMP(IRG)%IPU(IB,IRAT) == IDEF ) THEN
-            ITMP(IRG)%IPU(IB,IRAT)=IR
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-!
-!       * NUMBER OF VALID POINTS.
-!
-        DO IRAT=1,IRD
-        DO IB=1,IBTT(IRG)
-          IF ( ITMP(IRG)%IPL(IB,IRAT) /= IDEF &
-                            .AND. ITMP(IRG)%IPU(IB,IRAT) /= IDEF ) THEN
-            ITMP(IRG)%IPD(IB,IRAT)=ITMP(IRG)%IPU(IB,IRAT) &
-                                  -ITMP(IRG)%IPL(IB,IRAT)+1
-          ENDIF
-        ENDDO
-        ENDDO
-!
-!       * NUMBER OF VALID POINTS FOR INTERPOLATION BETWEEN 2 ADJACENT ROWS.
-!
-        DO IRAT=1,IRD
-        DO IB=1,IBTM(IRG)
-          IF ( ITMP(IRG)%IPD(IB,IRAT) /= IDEF &
-                          .AND. ITMP(IRG)%IPD(IB+1,IRAT) /= IDEF ) THEN
-            IF ( ITMP(IRG)%IPD(IB,IRAT) &
-                                     >= ITMP(IRG)%IPD(IB+1,IRAT) ) THEN
-              ITMP(IRG)%IPLNKI(IB,IRAT)=0
-              ITMP(IRG)%IPM(IB,IRAT)=ITMP(IRG)%IPD(IB,IRAT)
-            ELSE
-              ITMP(IRG)%IPLNKI(IB,IRAT)=1
-              ITMP(IRG)%IPM(IB,IRAT)=ITMP(IRG)%IPD(IB+1,IRAT)
-            ENDIF
-          ENDIF
-        ENDDO
-        ENDDO
-!
-!       * ESTABLISH LINK BETWEEN NEAREST POINTS FOR ADJACENT ROWS.
-!       * THESE LINKS START AT POINTS THAT ARE PART OF THE ROW THAT
-!       * HAS THE LARGEST TOTAL NUMBER OF POINTS AND CONNECT TO THE
-!       * POINTS IN THE ADJACENT ROW SO THAT THE DISTANCE BETWEEN
-!       * THE POINTS WILL BE AT ITS MINIMUM.
-!
-        DO IRAT=1,IRD
-        DO IB=1,IBTM(IRG)
-          IN=ITMP(IRG)%IPLNKI(IB,IRAT)
-          IF ( IN /= IDEF ) THEN
-            IBS=IB+IN
-            IBE=IB+1-IN
-            DO IR1=ITMP(IRG)%IPL(IBS,IRAT),ITMP(IRG)%IPU(IBS,IRAT)
-              XPDIFF=YLARGE
-              DO IR2=ITMP(IRG)%IPL(IBE,IRAT),ITMP(IRG)%IPU(IBE,IRAT)
-                XPDIFFT=ABS(RGPNO(IRG)%XP(IR1,IBS,IRAT) &
-                                          -RGPNO(IRG)%XP(IR2,IBE,IRAT))
-                IF ( XPDIFFT < XPDIFF ) THEN
-                  IR1T=IR1
-                  IR2T=IR2
-                  XPDIFF=XPDIFFT
-                ENDIF
-              ENDDO
-              ITMP(IRG)%IPNL(IB,IRAT)=ITMP(IRG)%IPNL(IB,IRAT)+1
-              IPNLT=ITMP(IRG)%IPNL(IB,IRAT)
-              ITMP(IRG)%IPLNKA(IPNLT,IB,IRAT)=IR1T
-              ITMP(IRG)%IPLNKB(IPNLT,IB,IRAT)=IR2T
-              ITMP(IRG)%ICHKB(IR2T,IB,IRAT)=.TRUE.
-            ENDDO
-          ENDIF
-        ENDDO
-        ENDDO
-!
-!       * CHECK IF THERE ARE ANY POINTS THAT HAVE NOT YET BEEN CONNECTED
-!       * IN THE ROW THAT CONTAINS FEWER POINTS. ADD NEW LINKS FOR THESE
-!       * POINTS TO THE ARRAY THAT CONTAINS THE PREVIOUS LINKS.
-!
-        DO IRAT=1,IRD
-        DO IB=1,IBTM(IRG)
-          IN=ITMP(IRG)%IPLNKI(IB,IRAT)
-          IF ( IN /= IDEF ) THEN
-            IBS=IB+IN
-            IBE=IB+1-IN
-            DO IR2=ITMP(IRG)%IPL(IBE,IRAT),ITMP(IRG)%IPU(IBE,IRAT)
-              IF ( .NOT.ITMP(IRG)%ICHKB(IR2,IB,IRAT) ) THEN
-                XPDIFF=YLARGE
-                DO IR1=ITMP(IRG)%IPL(IBS,IRAT),ITMP(IRG)%IPU(IBS,IRAT)
-                  XPDIFFT=ABS(RGPNO(IRG)%XP(IR1,IBS,IRAT) &
-                                          -RGPNO(IRG)%XP(IR2,IBE,IRAT))
-                  IF ( XPDIFFT < XPDIFF ) THEN
-                    IR1T=IR1
-                    IR2T=IR2
-                    XPDIFF=XPDIFFT
-                  ENDIF
-                ENDDO
-                ITMP(IRG)%IPNL(IB,IRAT)=ITMP(IRG)%IPNL(IB,IRAT)+1
-                IPNLT=ITMP(IRG)%IPNL(IB,IRAT)
-                ITMP(IRG)%IPLNKA(IPNLT,IB,IRAT)=IR1T
-                ITMP(IRG)%IPLNKB(IPNLT,IB,IRAT)=IR2T
-              ENDIF
-            ENDDO
-          ENDIF
-        ENDDO
-        ENDDO
-!
-!       * SORT LINKS IN ASCENDING ORDER FOR GRID POINT INDICES.
-!
-        DO IRAT=1,IRD
-        DO IB=1,IBTM(IRG)
-          IN=ITMP(IRG)%IPLNKI(IB,IRAT)
-          IF ( IN /= IDEF ) THEN
-            DO IRX1=1,ITMP(IRG)%IPNL(IB,IRAT)
-              IMINA=ILARGE
-              IMINB=ILARGE
-              DO IRX2=1,ITMP(IRG)%IPNL(IB,IRAT)
-                IF (     ITMP(IRG)%IPLNKA(IRX2,IB,IRAT) <= IMINA &
-                   .AND. ITMP(IRG)%IPLNKB(IRX2,IB,IRAT)  < IMINB ) THEN
-                  IMINA=ITMP(IRG)%IPLNKA(IRX2,IB,IRAT)
-                  IMINB=ITMP(IRG)%IPLNKB(IRX2,IB,IRAT)
-                  IRX2M=IRX2
-                ENDIF
-              ENDDO
-              ITMP(IRG)%ISLNKA(IRX1,IB,IRAT)= &
-                                        ITMP(IRG)%IPLNKA(IRX2M,IB,IRAT)
-              ITMP(IRG)%ISLNKB(IRX1,IB,IRAT)= &
-                                        ITMP(IRG)%IPLNKB(IRX2M,IB,IRAT)
-              ITMP(IRG)%IPLNKA(IRX2M,IB,IRAT)=ILARGE
-              ITMP(IRG)%IPLNKB(IRX2M,IB,IRAT)=ILARGE
-            ENDDO
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDDO
-!
-!     * ALLOCATE OUTPUT ARRAYS.
-!
-      ALLOCATE ( RGPN(IREG) )
-      DO IRG=1,IREG
-        ALLOCATE ( RGPN(IRG)%KOPEN(IBTM(IRG),IRD) )
-        ALLOCATE ( RGPN(IRG)%IPNTS(IBTM(IRG),IRD) )
-        ALLOCATE ( RGPN(IRG)%XP(IBTM(IRG),IRD) )
-        ALLOCATE ( RGPN(IRG)%TP(IBTM(IRG),IRD) )
-        DO IRAT=1,IRD
-        DO IB=1,IBTM(IRG)
-          IN=ITMP(IRG)%IPM(IB,IRAT)
-          IF ( IN /= IDEF ) THEN
-            INS=ITMP(IRG)%IPNL(IB,IRAT)
-            ALLOCATE (RGPN(IRG)%XP(IB,IRAT)%PNT(INS))
-            ALLOCATE (RGPN(IRG)%XP(IB,IRAT)%DER(INS))
-            ALLOCATE (RGPN(IRG)%TP(IB,IRAT)%PNT(INS))
-            ALLOCATE (RGPN(IRG)%TP(IB,IRAT)%DER(INS))
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDDO
+subroutine cnintp (ibtt,ibtm,ird,yndef)
+  !
+  use cnparm,  only : idef,idpd,ilarge,ireg,rgpn,spp,tpder,tppnt,xpder,xppnt,ylarge
+  use cnparmt, only : itmp,rgpno
+  !
+  implicit none
+  !
+  integer, dimension(ireg) :: ibtt !<
+  integer, dimension(ireg) :: ibtm !<
+  integer :: ird !<
+  real :: yndef !<
+  !
+  !     internal work variables
+  !
+  integer :: ir1 !<
+  integer :: ir2 !<
+  integer :: ir !<
+  integer :: irat !<
+  integer :: ib !<
+  integer :: ibe !<
+  integer :: ibs !<
+  integer :: ibm !<
+  integer :: in !<
+  integer :: ins !<
+  integer :: id !<
+  integer :: ir1t !<
+  integer :: ir2t !<
+  integer :: irg !<
+  integer :: imina !<
+  integer :: iminb !<
+  integer :: irx2m !<
+  integer :: idbt !<
+  integer :: idrt !<
+  integer :: idpdt !<
+  integer :: ipnlt !<
+  integer :: irx1 !<
+  integer :: irx2 !<
+  real :: xpdifft !<
+  real :: xpdiff !<
+  real :: xmax !<
+  !
+  !-----------------------------------------------------------------------
+  !     * allocate work arrays.
+  !
+  allocate (itmp(ireg) )
+  do irg=1,ireg
+    allocate (itmp(irg)%ipl(ibtt(irg),ird))
+    allocate (itmp(irg)%ipu(ibtt(irg),ird))
+    allocate (itmp(irg)%ipd(ibtt(irg),ird))
+    allocate (itmp(irg)%ipm(ibtm(irg),ird))
+    allocate (itmp(irg)%ipnl(ibtm(irg),ird))
+    allocate (itmp(irg)%iplnki(ibtm(irg),ird))
+    allocate (itmp(irg)%iplnka(2*rgpno(irg)%irt,ibtm(irg),ird))
+    allocate (itmp(irg)%iplnkb(2*rgpno(irg)%irt,ibtm(irg),ird))
+    allocate (itmp(irg)%islnka(2*rgpno(irg)%irt,ibtm(irg),ird) )
+    allocate (itmp(irg)%islnkb(2*rgpno(irg)%irt,ibtm(irg),ird) )
+    allocate (itmp(irg)%ichkb(rgpno(irg)%irt,ibtm(irg),ird))
+  end do
+  do irg=1,ireg
+    !
+    !       * initialize work arrays.
+    !
+    itmp(irg)%ipl(:,:)=idef
+    itmp(irg)%ipu(:,:)=idef
+    itmp(irg)%ipd(:,:)=idef
+    itmp(irg)%ipm(:,:)=idef
+    itmp(irg)%ipnl(:,:)=0
+    itmp(irg)%iplnki(:,:)=idef
+    itmp(irg)%iplnka(:,:,:)=idef
+    itmp(irg)%iplnkb(:,:,:)=idef
+    itmp(irg)%ichkb(:,:,:)=.false.
+    !
+    !       * determine index of points on lower boundary.
+    !
+    do irat=1,ird
+      do ib=1,ibtt(irg)
+        do ir=1,rgpno(irg)%irt
+          if (nint(rgpno(irg)%tp(ir,ib,irat)-yndef) /= 0 &
+              .and. itmp(irg)%ipl(ib,irat) == idef) then
+            itmp(irg)%ipl(ib,irat)=ir
+          end if
+        end do
+      end do
+    end do
+    !
+    !       * determine index of points on upper boundary.
+    !
+    do irat=1,ird
+      do ib=1,ibtt(irg)
+        do ir=rgpno(irg)%irt,1,-1
+          if (nint(rgpno(irg)%tp(ir,ib,irat)-yndef) /= 0 &
+              .and. itmp(irg)%ipu(ib,irat) == idef) then
+            itmp(irg)%ipu(ib,irat)=ir
+          end if
+        end do
+      end do
+    end do
+    !
+    !       * number of valid points.
+    !
+    do irat=1,ird
+      do ib=1,ibtt(irg)
+        if (itmp(irg)%ipl(ib,irat) /= idef &
+            .and. itmp(irg)%ipu(ib,irat) /= idef) then
+          itmp(irg)%ipd(ib,irat)=itmp(irg)%ipu(ib,irat) &
+                                  -itmp(irg)%ipl(ib,irat)+1
+        end if
+      end do
+    end do
+    !
+    !       * number of valid points for interpolation between 2 adjacent rows.
+    !
+    do irat=1,ird
+      do ib=1,ibtm(irg)
+        if (itmp(irg)%ipd(ib,irat) /= idef &
+            .and. itmp(irg)%ipd(ib+1,irat) /= idef) then
+          if (itmp(irg)%ipd(ib,irat) &
+              >= itmp(irg)%ipd(ib+1,irat) ) then
+            itmp(irg)%iplnki(ib,irat)=0
+            itmp(irg)%ipm(ib,irat)=itmp(irg)%ipd(ib,irat)
+          else
+            itmp(irg)%iplnki(ib,irat)=1
+            itmp(irg)%ipm(ib,irat)=itmp(irg)%ipd(ib+1,irat)
+          end if
+        end if
+      end do
+    end do
+    !
+    !       * establish link between nearest points for adjacent rows.
+    !       * these links start at points that are part of the row that
+    !       * has the largest total number of points and connect to the
+    !       * points in the adjacent row so that the distance between
+    !       * the points will be at its minimum.
+    !
+    do irat=1,ird
+      do ib=1,ibtm(irg)
+        in=itmp(irg)%iplnki(ib,irat)
+        if (in /= idef) then
+          ibs=ib+in
+          ibe=ib+1-in
+          do ir1=itmp(irg)%ipl(ibs,irat),itmp(irg)%ipu(ibs,irat)
+            xpdiff=ylarge
+            do ir2=itmp(irg)%ipl(ibe,irat),itmp(irg)%ipu(ibe,irat)
+              xpdifft=abs(rgpno(irg)%xp(ir1,ibs,irat) &
+                                          -rgpno(irg)%xp(ir2,ibe,irat))
+              if (xpdifft < xpdiff) then
+                ir1t=ir1
+                ir2t=ir2
+                xpdiff=xpdifft
+              end if
+            end do
+            itmp(irg)%ipnl(ib,irat)=itmp(irg)%ipnl(ib,irat)+1
+            ipnlt=itmp(irg)%ipnl(ib,irat)
+            itmp(irg)%iplnka(ipnlt,ib,irat)=ir1t
+            itmp(irg)%iplnkb(ipnlt,ib,irat)=ir2t
+            itmp(irg)%ichkb(ir2t,ib,irat)=.true.
+          end do
+        end if
+      end do
+    end do
+    !
+    !       * check if there are any points that have not yet been connected
+    !       * in the row that contains fewer points. add new links for these
+    !       * points to the array that contains the previous links.
+    !
+    do irat=1,ird
+      do ib=1,ibtm(irg)
+        in=itmp(irg)%iplnki(ib,irat)
+        if (in /= idef) then
+          ibs=ib+in
+          ibe=ib+1-in
+          do ir2=itmp(irg)%ipl(ibe,irat),itmp(irg)%ipu(ibe,irat)
+            if ( .not.itmp(irg)%ichkb(ir2,ib,irat) ) then
+              xpdiff=ylarge
+              do ir1=itmp(irg)%ipl(ibs,irat),itmp(irg)%ipu(ibs,irat)
+                xpdifft=abs(rgpno(irg)%xp(ir1,ibs,irat) &
+                                          -rgpno(irg)%xp(ir2,ibe,irat))
+                if (xpdifft < xpdiff) then
+                  ir1t=ir1
+                  ir2t=ir2
+                  xpdiff=xpdifft
+                end if
+              end do
+              itmp(irg)%ipnl(ib,irat)=itmp(irg)%ipnl(ib,irat)+1
+              ipnlt=itmp(irg)%ipnl(ib,irat)
+              itmp(irg)%iplnka(ipnlt,ib,irat)=ir1t
+              itmp(irg)%iplnkb(ipnlt,ib,irat)=ir2t
+            end if
+          end do
+        end if
+      end do
+    end do
+    !
+    !       * sort links in ascending order for grid point indices.
+    !
+    do irat=1,ird
+      do ib=1,ibtm(irg)
+        in=itmp(irg)%iplnki(ib,irat)
+        if (in /= idef) then
+          do irx1=1,itmp(irg)%ipnl(ib,irat)
+            imina=ilarge
+            iminb=ilarge
+            do irx2=1,itmp(irg)%ipnl(ib,irat)
+              if (itmp(irg)%iplnka(irx2,ib,irat) <= imina &
+                  .and. itmp(irg)%iplnkb(irx2,ib,irat)  < iminb) then
+                imina=itmp(irg)%iplnka(irx2,ib,irat)
+                iminb=itmp(irg)%iplnkb(irx2,ib,irat)
+                irx2m=irx2
+              end if
+            end do
+            itmp(irg)%islnka(irx1,ib,irat)= &
+                                              itmp(irg)%iplnka(irx2m,ib,irat)
+            itmp(irg)%islnkb(irx1,ib,irat)= &
+                                              itmp(irg)%iplnkb(irx2m,ib,irat)
+            itmp(irg)%iplnka(irx2m,ib,irat)=ilarge
+            itmp(irg)%iplnkb(irx2m,ib,irat)=ilarge
+          end do
+        end if
+      end do
+    end do
+  end do
+  !
+  !     * allocate output arrays.
+  !
+  allocate (rgpn(ireg) )
+  do irg=1,ireg
+    allocate (rgpn(irg)%kopen(ibtm(irg),ird) )
+    allocate (rgpn(irg)%ipnts(ibtm(irg),ird) )
+    allocate (rgpn(irg)%xp(ibtm(irg),ird) )
+    allocate (rgpn(irg)%tp(ibtm(irg),ird) )
+    do irat=1,ird
+      do ib=1,ibtm(irg)
+        in=itmp(irg)%ipm(ib,irat)
+        if (in /= idef) then
+          ins=itmp(irg)%ipnl(ib,irat)
+          allocate (rgpn(irg)%xp(ib,irat)%pnt(ins))
+          allocate (rgpn(irg)%xp(ib,irat)%der(ins))
+          allocate (rgpn(irg)%tp(ib,irat)%pnt(ins))
+          allocate (rgpn(irg)%tp(ib,irat)%der(ins))
+        end if
+      end do
+    end do
+  end do
 
-!
-!     * INITIALIZE FLAG THAT INDICATES WHETHER UPPER BOUNDARY OF
-!     * GROWTH DOMAIN (AT LARGE PARTICLE SIZES) IS AN OPEN OR CLOSED
-!     * BOUNDARY. THE DEFAULT VALUE IS FOR A CLOSED BOUNDARY.
-!
-      DO IRG=1,IREG
-      DO IRAT=1,IRD
-      DO IB=1,IBTM(IRG)
-        RGPN(IRG)%KOPEN(IB,IRAT)=.FALSE.
-      ENDDO
-      ENDDO
-      ENDDO
-!
-!     * SPECIFY BOUNDARY AT LARGE PARTICLE SIZES FOR GROWTH DOMAINS
-!     * 1 AND 3 TO BE OPEN. FOR DOMAIN 1, ONLY THE REGION CORRESPONDING
-!     * TO SUFFICIENTLY LARGE SUPERSATURATION (I.E. GREATER THAN THE
-!     * CRITICAL SUPERSATURATION) IS CONSIDERED.
-!
-      DO IRAT=1,IRD
-        IBM=SPP(IRAT)%IBS
-        IF ( IBM /= IDEF ) THEN
-!
-!         * FOR SUPERSATURATION GREATER THAN THE CRITICAL VALUE,
-!         * DOMAIN 1 HAS AN OPEN BOUNDARY.
-!
-          DO IB=1,IBM-1
-            RGPN(1)%KOPEN(IB,IRAT)=.TRUE.
-          ENDDO
-!
-!         * DOMAIN 3 IS ALWAYS OPEN AT ITS UPPER BOUNDARY FOR THE
-!         * SCALED PARTICLE SIZE.
-!
-          DO IB=1,IBTM(3)
-            RGPN(3)%KOPEN(IB,IRAT)=.TRUE.
-          ENDDO
-        ENDIF
-!
-!       * DOMAIN 1 COULD ALSO HAVE AN OPEN BOUNDARY IF THE BOUNDARY
-!       * FOR THE LARGEST PARTICLE SIZES IS FOR A SIZE THAT IS SMALLER
-!       * THAN THE CRITICAL SIZE AND IF THE SUPERSATURATION IS GREATER
-!       * THAN THE EQUILIBRIUM SUPERSATURATION. IN THAT CASE, THE VALUES
-!       * FOR XP WILL ALL BE MAXIMAL.
-!
-        XMAX=-YLARGE
-        DO IB=1,IBTM(1)
-          XMAX=MAX(RGPNO(1)%XP(RGPNO(1)%IRT,IB,IRAT),XMAX)
-        ENDDO
-        DO IB=1,IBTM(1)
-          IF (      RGPNO(1)%XP(RGPNO(1)%IRT,IB,IRAT) == XMAX &
-             .AND. NINT(RGPNO(1)%TP(RGPNO(1)%IRT,IB  ,IRAT)-YNDEF) /= 0 &
-             .AND. NINT(RGPNO(1)%TP(RGPNO(1)%IRT,IB+1,IRAT)-YNDEF) /= 0 &
-                                                                 ) THEN
-            RGPN(1)%KOPEN(IB,IRAT)=.TRUE.
-          ENDIF
-        ENDDO
-      ENDDO
-      IDBT=0
-      IDRT=0
-      IDPDT=0
-      DO IRG=1,IREG
-        IDBT=MAX(IDBT,IBTM(IRG))
-!
-!       * INITIALIZE OUTPUT ARRAYS FOR SCALED PARTICLE SIZE AND GROWTH
-!       * TIMES.
-!
-        DO IRAT=1,IRD
-        DO IB=1,IBTM(IRG)
-          IN=ITMP(IRG)%IPM(IB,IRAT)
-          IF ( IN /= IDEF ) THEN
-            INS=ITMP(IRG)%IPNL(IB,IRAT)
-            RGPN(IRG)%XP(IB,IRAT)%PNT(1:INS)=YNDEF
-            RGPN(IRG)%TP(IB,IRAT)%PNT(1:INS)=YNDEF
-            RGPN(IRG)%XP(IB,IRAT)%DER(1:INS)=YNDEF
-            RGPN(IRG)%TP(IB,IRAT)%DER(1:INS)=YNDEF
-          ENDIF
-        ENDDO
-        ENDDO
-!
-!       * SAVE NUMBER OF VALID POINTS TO CORRESPONDING OUTPUT ARRAYS.
-!
-        DO IRAT=1,IRD
-        DO IB=1,IBTM(IRG)
-          IN=ITMP(IRG)%IPM(IB,IRAT)
-          IF ( IN /= IDEF ) THEN
-            INS=ITMP(IRG)%IPNL(IB,IRAT)
-            RGPN(IRG)%IPNTS(IB,IRAT)=INS
-          ELSE
-            RGPN(IRG)%IPNTS(IB,IRAT)=0
-          ENDIF
-        ENDDO
-        ENDDO
-        RGPN(IRG)%IBT=IBTM(IRG)
-!
-!       * EXTRACT POINTS XP AND TP.
-!
-        DO IRAT=1,IRD
-        DO IB=1,IBTM(IRG)
-          IN=ITMP(IRG)%IPLNKI(IB,IRAT)
-          IF ( IN /= IDEF ) THEN
-            IBS=IB+IN
-            INS=ITMP(IRG)%IPNL(IB,IRAT)
-            DO IR=1,INS
-              IR1=ITMP(IRG)%ISLNKA(IR,IB,IRAT)
-              RGPN(IRG)%XP(IB,IRAT)%PNT(IR)=RGPNO(IRG)%XP(IR1,IBS,IRAT)
-              RGPN(IRG)%TP(IB,IRAT)%PNT(IR)=RGPNO(IRG)%TP(IR1,IBS,IRAT)
-            ENDDO
-          ENDIF
-        ENDDO
-        ENDDO
-!
-!       * DETERMINE DERIVATIVES (D XP/D BS AND D TP/D BS ).
-!
-        DO IRAT=1,IRD
-        DO IB=1,IBTM(IRG)
-          IN=ITMP(IRG)%IPLNKI(IB,IRAT)
-          IF ( IN /= IDEF ) THEN
-            IBS=IB+IN
-            IBE=IB+1-IN
-            INS=ITMP(IRG)%IPNL(IB,IRAT)
-            DO IR=1,INS
-              IR1=ITMP(IRG)%ISLNKA(IR,IB,IRAT)
-              IR2=ITMP(IRG)%ISLNKB(IR,IB,IRAT)
-              RGPN(IRG)%XP(IB,IRAT)%DER(IR)= &
-              (RGPNO(IRG)%XP(IR2,IBE,IRAT)-RGPNO(IRG)%XP(IR1,IBS,IRAT)) &
-              /(RGPNO(IRG)%BS(IBE,IRAT)-RGPNO(IRG)%BS(IBS,IRAT))
-              RGPN(IRG)%TP(IB,IRAT)%DER(IR)= &
-              (RGPNO(IRG)%TP(IR2,IBE,IRAT)-RGPNO(IRG)%TP(IR1,IBS,IRAT)) &
-              /(RGPNO(IRG)%BS(IBE,IRAT)-RGPNO(IRG)%BS(IBS,IRAT))
-              IDPDT=IDPDT+1
-            ENDDO
-            IDRT=MAX(IDRT,INS)
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDDO
-!
-!     * OVERWRITE RESULTS FOR REGION 1 TO ACCOUNT FOR CRITICAL SIZE.
-!     * THIS IS NECESSARY BECAUSE THE INTERPOLATION PERFORMED PREVIOUSLY
-!     * DOES NOT PROVIDE THE NECESSARY STEP-WISE CHANGE IN BS-DIRECTION.
-!     * HOWEVER, THIS CAN BE ACHIEVED BY MOVING ALL POINTS IN XP-DIRECTION
-!     * TO THE CIRITICAL SIZE AT THE BS-COORDINATE THAT CORRESPONDS TO
-!     * THE CRITICAL SUPERSATURATION. THE INTERPOLATION IS THEN DONE
-!     * STARTING AT THESE POINTS TO THE NEXT ROW OF POINTS WHICH HAVE
-!     * A SUPERSATURATION BELOW THE CRITICAL VALUE.
-!
-      DO IRAT=1,IRD
-        IBM=SPP(IRAT)%IBS
-        IF ( IBM /= IDEF ) THEN
-          IN=ITMP(1)%IPLNKI(IBM,IRAT)
-          IF ( IN /= IDEF ) THEN
-            IBS=IBM+IN
-            IBE=IB+1-IN
-            INS=ITMP(1)%IPNL(IBM,IRAT)
-            DO IR=1,INS
-              IF ( RGPN(1)%XP(IBM,IRAT)%PNT(IR) > SPP(IRAT)%XP ) THEN
-                IR2=ITMP(1)%ISLNKB(IR,IBM,IRAT)
-                RGPN(1)%XP(IBM,IRAT)%PNT(IR)=SPP(IRAT)%XP
-                RGPN(1)%TP(IBM,IRAT)%PNT(IR)=SPP(IRAT)%TP
-                RGPN(1)%XP(IBM,IRAT)%DER(IR)= &
-                          (RGPNO(1)%XP(IR2,IBE,IRAT)-SPP(IRAT)%XP) &
-                         /(RGPNO(1)%BS(IBE,IRAT)-RGPNO(1)%BS(IBS,IRAT))
-                RGPN(1)%TP(IBM,IRAT)%DER(IR)= &
-                          (RGPNO(1)%TP(IR2,IBE,IRAT)-SPP(IRAT)%TP) &
-                         /(RGPNO(1)%BS(IBE,IRAT)-RGPNO(1)%BS(IBS,IRAT))
-              ENDIF
-            ENDDO
-          ENDIF
-        ENDIF
-      ENDDO
-      DO IRG=1,IREG
-!
-!       * REORDER TERMS TO PRODUCE SIMPLE LINEAR EXPRESSIONS FOR
-!       * EXTRAPOLATION.
-!
-        DO IRAT=1,IRD
-        DO IB=1,IBTM(IRG)
-          IN=ITMP(IRG)%IPLNKI(IB,IRAT)
-          IF ( IN /= IDEF ) THEN
-            IBS=IB+IN
-            INS=ITMP(IRG)%IPNL(IB,IRAT)
-            DO IR=1,INS
-              RGPN(IRG)%XP(IB,IRAT)%PNT(IR)= &
-                                          RGPN(IRG)%XP(IB,IRAT)%PNT(IR) &
-                 -RGPN(IRG)%XP(IB,IRAT)%DER(IR)*RGPNO(IRG)%BS(IBS,IRAT)
-              RGPN(IRG)%TP(IB,IRAT)%PNT(IR)= &
-                                          RGPN(IRG)%TP(IB,IRAT)%PNT(IR) &
-                 -RGPN(IRG)%TP(IB,IRAT)%DER(IR)*RGPNO(IRG)%BS(IBS,IRAT)
-            ENDDO
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDDO
-!
-!     * COPY RESULTS FOR REFERENCE POINT (PNT) AND DERIVATIVE (DER)
-!     * INTO HOLDING ARRAYS. THE USE OF HOLDING ARRAYS WILL SPEED
-!     * UP THE LOOK-UP OF THE RESULTS FROM MEMORY IN SUBSEQUENT
-!     * CALCULATIONS.
-!
-      IF ( IDPDT < 1 .OR. IDBT < 1 .OR. IDRT < 1 ) &
-                                                  CALL XIT('CNINTP',-1)
-      ALLOCATE(XPPNT(IDPDT))
-      ALLOCATE(XPDER(IDPDT))
-      ALLOCATE(TPPNT(IDPDT))
-      ALLOCATE(TPDER(IDPDT))
-      ALLOCATE(IDPD(IREG,IRD,IDBT,IDRT))
-      IDPD=IDEF
-      ID=0
-      DO IRG=1,IREG
-        DO IRAT=1,IRD
-        DO IB=1,IBTM(IRG)
-          IN=ITMP(IRG)%IPLNKI(IB,IRAT)
-          IF ( IN /= IDEF ) THEN
-            INS=ITMP(IRG)%IPNL(IB,IRAT)
-            DO IR=1,INS
-              ID=ID+1
-              XPPNT(ID)=RGPN(IRG)%XP(IB,IRAT)%PNT(IR)
-              XPDER(ID)=RGPN(IRG)%XP(IB,IRAT)%DER(IR)
-              TPPNT(ID)=RGPN(IRG)%TP(IB,IRAT)%PNT(IR)
-              TPDER(ID)=RGPN(IRG)%TP(IB,IRAT)%DER(IR)
-              IDPD(IRG,IRAT,IB,IR)=ID
-            ENDDO
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDDO
-!
-!     * DEALLOCATE TEMPORARY ARRAYS.
-!
-      DEALLOCATE(ITMP)
-!
-      END SUBROUTINE CNINTP
+  !
+  !     * initialize flag that indicates whether upper boundary of
+  !     * growth domain (at large particle sizes) is an open or closed
+  !     * boundary. the default value is for a closed boundary.
+  !
+  do irg=1,ireg
+    do irat=1,ird
+      do ib=1,ibtm(irg)
+        rgpn(irg)%kopen(ib,irat)=.false.
+      end do
+    end do
+  end do
+  !
+  !     * specify boundary at large particle sizes for growth domains
+  !     * 1 and 3 to be open. for domain 1, only the region corresponding
+  !     * to sufficiently large supersaturation (i.e. greater than the
+  !     * critical supersaturation) is considered.
+  !
+  do irat=1,ird
+    ibm=spp(irat)%ibs
+    if (ibm /= idef) then
+      !
+      !         * for supersaturation greater than the critical value,
+      !         * domain 1 has an open boundary.
+      !
+      do ib=1,ibm-1
+        rgpn(1)%kopen(ib,irat)=.true.
+      end do
+      !
+      !         * domain 3 is always open at its upper boundary for the
+      !         * scaled particle size.
+      !
+      do ib=1,ibtm(3)
+        rgpn(3)%kopen(ib,irat)=.true.
+      end do
+    end if
+    !
+    !       * domain 1 could also have an open boundary if the boundary
+    !       * for the largest particle sizes is for a size that is smaller
+    !       * than the critical size and if the supersaturation is greater
+    !       * than the equilibrium supersaturation. in that case, the values
+    !       * for xp will all be maximal.
+    !
+    xmax=-ylarge
+    do ib=1,ibtm(1)
+      xmax=max(rgpno(1)%xp(rgpno(1)%irt,ib,irat),xmax)
+    end do
+    do ib=1,ibtm(1)
+      if (rgpno(1)%xp(rgpno(1)%irt,ib,irat) == xmax &
+          .and. nint(rgpno(1)%tp(rgpno(1)%irt,ib  ,irat)-yndef) /= 0 &
+          .and. nint(rgpno(1)%tp(rgpno(1)%irt,ib+1,irat)-yndef) /= 0 &
+          ) then
+        rgpn(1)%kopen(ib,irat)=.true.
+      end if
+    end do
+  end do
+  idbt=0
+  idrt=0
+  idpdt=0
+  do irg=1,ireg
+    idbt=max(idbt,ibtm(irg))
+    !
+    !       * initialize output arrays for scaled particle size and growth
+    !       * times.
+    !
+    do irat=1,ird
+      do ib=1,ibtm(irg)
+        in=itmp(irg)%ipm(ib,irat)
+        if (in /= idef) then
+          ins=itmp(irg)%ipnl(ib,irat)
+          rgpn(irg)%xp(ib,irat)%pnt(1:ins)=yndef
+          rgpn(irg)%tp(ib,irat)%pnt(1:ins)=yndef
+          rgpn(irg)%xp(ib,irat)%der(1:ins)=yndef
+          rgpn(irg)%tp(ib,irat)%der(1:ins)=yndef
+        end if
+      end do
+    end do
+    !
+    !       * save number of valid points to corresponding output arrays.
+    !
+    do irat=1,ird
+      do ib=1,ibtm(irg)
+        in=itmp(irg)%ipm(ib,irat)
+        if (in /= idef) then
+          ins=itmp(irg)%ipnl(ib,irat)
+          rgpn(irg)%ipnts(ib,irat)=ins
+        else
+          rgpn(irg)%ipnts(ib,irat)=0
+        end if
+      end do
+    end do
+    rgpn(irg)%ibt=ibtm(irg)
+    !
+    !       * extract points xp and tp.
+    !
+    do irat=1,ird
+      do ib=1,ibtm(irg)
+        in=itmp(irg)%iplnki(ib,irat)
+        if (in /= idef) then
+          ibs=ib+in
+          ins=itmp(irg)%ipnl(ib,irat)
+          do ir=1,ins
+            ir1=itmp(irg)%islnka(ir,ib,irat)
+            rgpn(irg)%xp(ib,irat)%pnt(ir)=rgpno(irg)%xp(ir1,ibs,irat)
+            rgpn(irg)%tp(ib,irat)%pnt(ir)=rgpno(irg)%tp(ir1,ibs,irat)
+          end do
+        end if
+      end do
+    end do
+    !
+    !       * determine derivatives (d xp/d bs and d tp/d bs).
+    !
+    do irat=1,ird
+      do ib=1,ibtm(irg)
+        in=itmp(irg)%iplnki(ib,irat)
+        if (in /= idef) then
+          ibs=ib+in
+          ibe=ib+1-in
+          ins=itmp(irg)%ipnl(ib,irat)
+          do ir=1,ins
+            ir1=itmp(irg)%islnka(ir,ib,irat)
+            ir2=itmp(irg)%islnkb(ir,ib,irat)
+            rgpn(irg)%xp(ib,irat)%der(ir)= &
+                                             (rgpno(irg)%xp(ir2,ibe,irat)-rgpno(irg)%xp(ir1,ibs,irat)) &
+                                             /(rgpno(irg)%bs(ibe,irat)-rgpno(irg)%bs(ibs,irat))
+            rgpn(irg)%tp(ib,irat)%der(ir)= &
+                                             (rgpno(irg)%tp(ir2,ibe,irat)-rgpno(irg)%tp(ir1,ibs,irat)) &
+                                             /(rgpno(irg)%bs(ibe,irat)-rgpno(irg)%bs(ibs,irat))
+            idpdt=idpdt+1
+          end do
+          idrt=max(idrt,ins)
+        end if
+      end do
+    end do
+  end do
+  !
+  !     * overwrite results for region 1 to account for critical size.
+  !     * this is necessary because the interpolation performed previously
+  !     * does not provide the necessary step-wise change in bs-direction.
+  !     * however, this can be achieved by moving all points in xp-direction
+  !     * to the ciritical size at the bs-coordinate that corresponds to
+  !     * the critical supersaturation. the interpolation is then done
+  !     * starting at these points to the next row of points which have
+  !     * a supersaturation below the critical value.
+  !
+  do irat=1,ird
+    ibm=spp(irat)%ibs
+    if (ibm /= idef) then
+      in=itmp(1)%iplnki(ibm,irat)
+      if (in /= idef) then
+        ibs=ibm+in
+        ibe=ib+1-in
+        ins=itmp(1)%ipnl(ibm,irat)
+        do ir=1,ins
+          if (rgpn(1)%xp(ibm,irat)%pnt(ir) > spp(irat)%xp) then
+            ir2=itmp(1)%islnkb(ir,ibm,irat)
+            rgpn(1)%xp(ibm,irat)%pnt(ir)=spp(irat)%xp
+            rgpn(1)%tp(ibm,irat)%pnt(ir)=spp(irat)%tp
+            rgpn(1)%xp(ibm,irat)%der(ir)= &
+                                              (rgpno(1)%xp(ir2,ibe,irat)-spp(irat)%xp) &
+                                              /(rgpno(1)%bs(ibe,irat)-rgpno(1)%bs(ibs,irat))
+            rgpn(1)%tp(ibm,irat)%der(ir)= &
+                                              (rgpno(1)%tp(ir2,ibe,irat)-spp(irat)%tp) &
+                                              /(rgpno(1)%bs(ibe,irat)-rgpno(1)%bs(ibs,irat))
+          end if
+        end do
+      end if
+    end if
+  end do
+  do irg=1,ireg
+    !
+    !       * reorder terms to produce simple linear expressions for
+    !       * extrapolation.
+    !
+    do irat=1,ird
+      do ib=1,ibtm(irg)
+        in=itmp(irg)%iplnki(ib,irat)
+        if (in /= idef) then
+          ibs=ib+in
+          ins=itmp(irg)%ipnl(ib,irat)
+          do ir=1,ins
+            rgpn(irg)%xp(ib,irat)%pnt(ir)= &
+                                             rgpn(irg)%xp(ib,irat)%pnt(ir) &
+                                             -rgpn(irg)%xp(ib,irat)%der(ir)*rgpno(irg)%bs(ibs,irat)
+            rgpn(irg)%tp(ib,irat)%pnt(ir)= &
+                                             rgpn(irg)%tp(ib,irat)%pnt(ir) &
+                                             -rgpn(irg)%tp(ib,irat)%der(ir)*rgpno(irg)%bs(ibs,irat)
+          end do
+        end if
+      end do
+    end do
+  end do
+  !
+  !     * copy results for reference point (pnt) and derivative (der)
+  !     * into holding arrays. the use of holding arrays will speed
+  !     * up the look-up of the results from memory in subsequent
+  !     * calculations.
+  !
+  if (idpdt < 1 .or. idbt < 1 .or. idrt < 1) &
+      call xit('CNINTP',-1)
+  allocate(xppnt(idpdt))
+  allocate(xpder(idpdt))
+  allocate(tppnt(idpdt))
+  allocate(tpder(idpdt))
+  allocate(idpd(ireg,ird,idbt,idrt))
+  idpd=idef
+  id=0
+  do irg=1,ireg
+    do irat=1,ird
+      do ib=1,ibtm(irg)
+        in=itmp(irg)%iplnki(ib,irat)
+        if (in /= idef) then
+          ins=itmp(irg)%ipnl(ib,irat)
+          do ir=1,ins
+            id=id+1
+            xppnt(id)=rgpn(irg)%xp(ib,irat)%pnt(ir)
+            xpder(id)=rgpn(irg)%xp(ib,irat)%der(ir)
+            tppnt(id)=rgpn(irg)%tp(ib,irat)%pnt(ir)
+            tpder(id)=rgpn(irg)%tp(ib,irat)%der(ir)
+            idpd(irg,irat,ib,ir)=id
+          end do
+        end if
+      end do
+    end do
+  end do
+  !
+  !     * deallocate temporary arrays.
+  !
+  deallocate(itmp)
+  !
+end subroutine cnintp

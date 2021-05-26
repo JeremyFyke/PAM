@@ -1,328 +1,376 @@
-      SUBROUTINE EMIDMS(DDMSDT,FOCN,DMSO,GT,ZSPD,DP,ILG,ILEV)
-!
-!     FOCN - fraction of ocean
-!     DMSO - DMS concentration in water, nM
-!     GT   - surface temperature, K
-!     ZSPD - surface wind speed, m/s
-!     DP   - delta pressure, Pa
+subroutine emidms(ddmsdt,focn,dmso,gt,zspd,dp,ilg,ilev)
+  !
+  !     focn - fraction of ocean
+  !     dmso - dms concentration in water, nm
+  !     gt   - surface temperature, k
+  !     zspd - surface wind speed, m/s
+  !     dp   - delta pressure, pa
 
-      USE SDPHYS
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(IN), DIMENSION(ILG) :: FOCN, DMSO, GT, ZSPD
-      REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: DP
-      REAL, INTENT(OUT), DIMENSION(ILG) :: DDMSDT
-!
-!     * CALCULATE DMS EMISSIONS FOLLOWING LISS+MERLIVAT
-!     * DMS SEAWATER CONC. FROM KETTLE ET AL.
-!     * LIMIT ZSST SO FORMULATION FOR SCHMIDT NUMBER REMAINS POSITIVE.
-!
-      SSTMAX=36.
-      DO IL=1,ILG
-        ZDMSCON=DMSO(IL)*FOCN(IL)
-        ZSST=MIN(GT(IL)-273.15,SSTMAX)
-!
-!       * SCHMIDT NUMBER ACCORDING TO SALTZMAN ET AL. (1993).
-!
-        ZSCHMIDT=2674.0-147.12*ZSST+3.726*ZSST**2-0.038*ZSST**3
-!
-!       * GAS TRANSFER VELOCITY AT SCHMIDT NUMBER OF 600
-!       * ACCORDING TO NIGTINGALE ET AL. (2000).
-!
-        ZKW=0.222*ZSPD(IL)**2+0.333*ZSPD(IL)
-!
-!       * GAS TRANSFER VELOCITY AT CURRENT SCHMIDT NUMBER, AIRSIDE
-!       * TRANSFER VELOCITY, AND FINAL TRANSFER VELOCITY (MCGILLIS
-!       * ET AL., 2000).
-!
-        ZKW=ZKW*SQRT(600./ZSCHMIDT)
-        AMWR=18.0153/62.13
-        KA=659.*ZSPD(IL)*SQRT(AMWR)
-        ALPHA=EXP(3525./(ZSST+273.15)-9.464)
-        GAMMA=1./(1.+KA/(ALPHA*ZKW))
-        ZVDMS=ZKW*(1.-GAMMA)
-!
-!       * DMS FLUX IN KG/M2/SEC, CONVERTED FROM NANOMOL/LTR*CM/HOUR.
-!
-        ZDMSEMISS=ZDMSCON*ZVDMS*32.064E-11/3600.
-!
-!       * NANOMOL/LTR*CM/HOUR --> KG-S/M**2/SEC
-!
-        DDMSDT(IL) = ZDMSEMISS*GRAV/DP(IL,ILEV)
-      ENDDO
-!
-      END SUBROUTINE EMIDMS
+  use sdphys
+  !
+  implicit real (a-h,o-z), integer (i-n)
+  !
+  real, intent(in), dimension(ilg) :: focn !<
+  real, intent(in), dimension(ilg) :: dmso !<
+  real, intent(in), dimension(ilg) :: gt !<
+  real, intent(in), dimension(ilg) :: zspd !<
+  real, intent(in), dimension(ilg,ilev) :: dp !<
+  real, intent(out), dimension(ilg) :: ddmsdt !<
+  !
+  !     * calculate dms emissions following liss+merlivat
+  !     * dms seawater conc. from kettle et al.
+  !     * limit zsst so formulation for schmidt number remains positive.
+  !
+  sstmax=36.
+  do il=1,ilg
+    zdmscon=dmso(il)*focn(il)
+    zsst=min(gt(il)-273.15,sstmax)
+    !
+    !       * schmidt number according to saltzman et al. (1993).
+    !
+    zschmidt=2674.0-147.12*zsst+3.726*zsst**2-0.038*zsst**3
+    !
+    !       * gas transfer velocity at schmidt number of 600
+    !       * according to nigtingale et al. (2000).
+    !
+    zkw=0.222*zspd(il)**2+0.333*zspd(il)
+    !
+    !       * gas transfer velocity at current schmidt number, airside
+    !       * transfer velocity, and final transfer velocity (mcgillis
+    !       * et al., 2000).
+    !
+    zkw=zkw*sqrt(600./zschmidt)
+    amwr=18.0153/62.13
+    ka=659.*zspd(il)*sqrt(amwr)
+    alpha=exp(3525./(zsst+273.15)-9.464)
+    gamma=1./(1.+ka/(alpha*zkw))
+    zvdms=zkw*(1.-gamma)
+    !
+    !       * dms flux in kg/m2/sec, converted from nanomol/ltr*cm/hour.
+    !
+    zdmsemiss=zdmscon*zvdms*32.064e-11/3600.
+    !
+    !       * nanomol/ltr*cm/hour --> kg-s/m**2/sec
+    !
+    ddmsdt(il) = zdmsemiss*grav/dp(il,ilev)
+  end do
+  !
+end subroutine emidms
 
 
-      SUBROUTINE WETDEP4(ILG,IL1,IL2,ILEV,ZTMST, PCONS2, PXTP10, &
-                         PXTP1C,DSHJ,SHJ,PRESSG,TH,QV,PMRATEP,ZMLWC, &
-                         PFSNOW,PFRAIN,PDEP3D,ZCLF,CLRFR,PHENRY, &
-                         CLRFS,PFEVAP,PFSUBL,PDCLR,PDCLD)
-!
-!     *WETDEP4* CALCULATES THE WET DEPOSITION OF TRACE GASES OR AEROSOLS
-!
-!     * FEB 18/2009 - K.VONSALZEN. NEW VERSION FOR GCM15H:
-!     *                            - ADD DIAGNOSTICS FOR IN-CLOUD AND
-!     *                              CLEAR-SKY SOURCES AND SINKS OF
-!     *                              TRACERS.
-!     * DEC 16/07 -  K. VONSALZEN. PREVIOUS VERSION WETDEP3 FOR GCM15G:
-!     *                            - BUGFIXES FOR SCAVENGING.
-!     * JUN 20/06 -  M. LAZARE.    PREVIOUS VERSION WETDEP2 FOR GCM15F:
-!     *                            - USE VARIABLE INSTEAD OF CONSTANT
-!     *                              IN INTRINSICS SUCH AS "MAX",
-!     *                              SO THAT CAN COMPILE IN 32-BIT MODE
-!     *                              WITH REAL*8.
-!
-!   CALLED FROM *XTCHEMIE*
-!
-      USE SDPHYS
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: ILG,IL1,IL2,ILEV
-      REAL, INTENT(IN) :: ZTMST, PCONS2
-      REAL, INTENT(IN) :: ZMLWC(ILG,ILEV), &
-             DSHJ(ILG,ILEV),SHJ(ILG,ILEV), PMRATEP(ILG,ILEV), &
-             PFSNOW(ILG,ILEV), TH(ILG,ILEV),PFEVAP(ILG,ILEV), &
-             ZCLF(ILG,ILEV),CLRFR(ILG,ILEV),QV(ILG,ILEV), &
-             PFRAIN(ILG,ILEV),CLRFS(ILG,ILEV),PFSUBL(ILG,ILEV), &
-             PHENRY(ILG,ILEV)
-      REAL, INTENT(IN)    :: PRESSG(ILG)
-      REAL, INTENT(INOUT) :: PXTP10(ILG,ILEV),  PXTP1C(ILG,ILEV)
-      REAL, INTENT(OUT)   :: PDCLR(ILG,ILEV),PDCLD(ILG,ILEV),PDEP3D(ILG,ILEV)
-!
-      INTEGER :: IL, JK
-      REAL, PARAMETER :: ZERO=0, ONE=1
-      REAL :: ZDEPR(ILG), ZDEPS(ILG), PDEPR(ILG,ILEV), PDEPS(ILG,ILEV)
-      REAL :: PQTMST, ZCONS1, ZCOLLEFF, ZMIN, ZEP, RGASV, VTMPC1, ZICSCAV, ZEPS, ZZEFF
-      REAL :: ZFTOM, ZRHO0, ZBCSCAV, ZMTOF
-!====================================================================
-!     * PHYSICAL CONSTANTS
-!
+subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
+                         pxtp1c,dshj,shj,pressg,th,qv,pmratep,zmlwc, &
+                         pfsnow,pfrain,pdep3d,zclf,clrfr,phenry, &
+                         clrfs,pfevap,pfsubl,pdclr,pdcld)
+  !
+  !     *wetdep4* calculates the wet deposition of trace gases or aerosols
+  !
+  !     * feb 18/2009 - k.vonsalzen. new version for gcm15h:
+  !     *                            - add diagnostics for in-cloud and
+  !     *                              clear-sky sources and sinks of
+  !     *                              tracers.
+  !     * dec 16/07 -  k. vonsalzen. previous version wetdep3 for gcm15g:
+  !     *                            - bugfixes for scavenging.
+  !     * jun 20/06 -  m. lazare.    previous version wetdep2 for gcm15f:
+  !     *                            - use variable instead of constant
+  !     *                              in intrinsics such as "MAX",
+  !     *                              so that can compile in 32-bit mode
+  !     *                              with real*8.
+  !
+  !   called from *xtchemie*
+  !
+  use sdphys
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilev !<
+  real, intent(in) :: ztmst !<
+  real, intent(in) :: pcons2 !<
+  real, intent(in) :: zmlwc(ilg,ilev) !<
+  real, intent(in) :: dshj(ilg,ilev) !<
+  real, intent(in) :: shj(ilg,ilev) !<
+  real, intent(in) :: pmratep(ilg,ilev) !<
+  real, intent(in) :: pfsnow(ilg,ilev) !<
+  real, intent(in) :: th(ilg,ilev) !<
+  real, intent(in) :: pfevap(ilg,ilev) !<
+  real, intent(in) :: zclf(ilg,ilev) !<
+  real, intent(in) :: clrfr(ilg,ilev) !<
+  real, intent(in) :: qv(ilg,ilev) !<
+  real, intent(in) :: pfrain(ilg,ilev) !<
+  real, intent(in) :: clrfs(ilg,ilev) !<
+  real, intent(in) :: pfsubl(ilg,ilev) !<
+  real, intent(in) :: phenry(ilg,ilev) !<
+  real, intent(in)    , dimension(ilg) :: pressg !<
+  real, intent(inout) :: pxtp10(ilg,ilev) !<
+  real, intent(inout) :: pxtp1c(ilg,ilev) !<
+  real, intent(out)   :: pdclr(ilg,ilev) !<
+  real, intent(out)   :: pdcld(ilg,ilev) !<
+  real, intent(out)   :: pdep3d(ilg,ilev) !<
+  !
+  integer :: il !<
+  integer :: jk !<
+  real, parameter :: zero=0 !<
+  real, parameter :: one=1 !<
+  real :: zdepr(ilg) !<
+  real :: zdeps(ilg) !<
+  real :: pdepr(ilg,ilev) !<
+  real :: pdeps(ilg,ilev) !<
+  real :: pqtmst !<
+  real :: zcons1 !<
+  real :: zcolleff !<
+  real :: zmin !<
+  real :: zep !<
+  real :: rgasv !<
+  real :: vtmpc1 !<
+  real :: zicscav !<
+  real :: zeps !<
+  real :: zzeff !<
+  real :: zftom !<
+  real :: zrho0 !<
+  real :: zbcscav !<
+  real :: zmtof !<
+  !====================================================================
+  !     * physical constants
+  !
 
-      PQTMST=1./ZTMST
-      ZCONS1=5.2
-      ZCOLLEFF=0.1
-      ZMIN=1.E-20
-      ZEP=1.
-      RGASV=461.50
-      VTMPC1=RGASV/RGAS-1.
-!
-      PDEPS=0.
-      PDEPR=0.
-      PDCLR=0.
-      PDCLD=0.
-      DO 100 IL=IL1,IL2
-         ZDEPR(IL)=0.
-         ZDEPS(IL)=0.
- 100  CONTINUE
-!
-!     * MAJOR VERTICAL LOOP.
-!
-      DO 160 JK=1,ILEV
-         DO 110 IL=IL1,IL2
-          PXTP1C(IL,JK)=MAX(ZERO,PXTP1C(IL,JK))
-          PXTP10(IL,JK)=MAX(ZERO,PXTP10(IL,JK))
-  110    CONTINUE
-!
-!   2  IN-CLOUD SCAVENGING (GIORGI + CHAMEIDES)
-!
-         DO 120 IL=IL1,IL2
-          IF(PMRATEP(IL,JK).GT.ZMIN) THEN
-            ZICSCAV=PMRATEP(IL,JK)/ZMLWC(IL,JK)
-            ZICSCAV=MAX(ZERO,MIN(ONE,ZICSCAV))
-            ZEPS=ZEP*PHENRY(IL,JK)
-            ZICSCAV=ZEPS*ZICSCAV
-!
-!           NO SCAVENGING IN ICE-CLOUDS
-!
-            PDEPR(IL,JK)=PDEPR(IL,JK)+PXTP1C(IL,JK)*ZICSCAV*ZCLF(IL,JK)
-            PDCLD(IL,JK)=PDCLD(IL,JK)+PXTP1C(IL,JK)*ZICSCAV
-!           PXTP1C(IL,JK)=PXTP1C(IL,JK)*(1.-ZICSCAV)
-          END IF
-  120    CONTINUE
-!
-!   3  BELOW CLOUD SCAVENGING FOR ICE AND WATER CLOUDS.
-!
-         DO 140 IL=IL1,IL2
-          IF(PFSNOW(IL,JK).GT.ZMIN.AND.CLRFS(IL,JK).GE.0.05) THEN
-            ZZEFF=ZCOLLEFF*3.
-            ZFTOM=1./(DSHJ(IL,JK)*PRESSG(IL)*PCONS2)
-            ZRHO0=PRESSG(IL)*SHJ(IL,JK)/(RGAS*TH(IL,JK) &
-                     *(1.+VTMPC1*QV(IL,JK)))
-            ZBCSCAV=ZCONS1*ZZEFF*(PFSNOW(IL,JK)/CLRFS(IL,JK)) &
-                   *ZFTOM*ZRHO0
-            ZBCSCAV=MAX(ZERO,MIN(ONE,ZBCSCAV))
-            PDEPS(IL,JK)=PDEPS(IL,JK)+ZBCSCAV*PXTP10(IL,JK)* &
-                         CLRFS(IL,JK)
-            IF ( ZCLF(IL,JK) < 0.99 ) THEN
-              PDCLR(IL,JK)=PDCLR(IL,JK)+ZBCSCAV*PXTP10(IL,JK) &
-                          *CLRFS(IL,JK)/(1.-ZCLF(IL,JK))
-            ENDIF
-          END IF
-  140    CONTINUE
-         DO 145 IL=IL1,IL2
-          IF(PFRAIN(IL,JK).GT.ZMIN.AND.CLRFR(IL,JK).GE.0.05) THEN
-            ZZEFF=ZCOLLEFF*3.
-            ZFTOM=1./(DSHJ(IL,JK)*PRESSG(IL)*PCONS2)
-            ZRHO0=PRESSG(IL)*SHJ(IL,JK)/(RGAS*TH(IL,JK) &
-                     *(1.+VTMPC1*QV(IL,JK)))
-            ZBCSCAV=ZCONS1*ZZEFF*(PFRAIN(IL,JK)/CLRFR(IL,JK)) &
-                   *ZFTOM*ZRHO0
-            ZBCSCAV=MAX(ZERO,MIN(ONE,ZBCSCAV))
-            PDEPR(IL,JK)=PDEPR(IL,JK)+ZBCSCAV*PXTP10(IL,JK)* &
-                         CLRFR(IL,JK)
-            IF ( ZCLF(IL,JK) < 0.99 ) THEN
-              PDCLR(IL,JK)=PDCLR(IL,JK)+ZBCSCAV*PXTP10(IL,JK) &
-                          *CLRFR(IL,JK)/(1.-ZCLF(IL,JK))
-            ENDIF
-          END IF
-  145    CONTINUE
-         DO IL=IL1,IL2
-          ZMTOF=DSHJ(IL,JK)*PRESSG(IL)*PCONS2
-          ZDEPR(IL)=ZDEPR(IL)+PDEPR(IL,JK)*ZMTOF
-          ZDEPS(IL)=ZDEPS(IL)+PDEPS(IL,JK)*ZMTOF
-         ENDDO
-!
-!   4  REEVAPORATION. ONLY COMPLETE EVAPORATION OF RRECIP IN THE
-!      CLEAR-SKY PORTION OF THE GRID CELL THAT IS AFFECTED BY RAIN)
-!      WILL CAUSE TRACERS TO BE RELEASED INTO THE ENVIRONMENT.
-!
-         DO IL=IL1,IL2
-          ZFTOM=1./(DSHJ(IL,JK)*PRESSG(IL)*PCONS2)
-          PDEPS(IL,JK)=PDEPS(IL,JK)-ZDEPS(IL)*ZFTOM*PFSUBL(IL,JK)
-          IF ( ZCLF(IL,JK) < 0.99 ) THEN
-            PDCLR(IL,JK)=PDCLR(IL,JK) &
-                        -ZDEPS(IL)*ZFTOM*PFSUBL(IL,JK)/(1.-ZCLF(IL,JK))
-          ENDIF
-          ZDEPS(IL)=ZDEPS(IL)*(1.-PFSUBL(IL,JK))
-         ENDDO
-         DO IL=IL1,IL2
-          ZFTOM=1./(DSHJ(IL,JK)*PRESSG(IL)*PCONS2)
-          PDEPR(IL,JK)=PDEPR(IL,JK)-ZDEPR(IL)*ZFTOM*PFEVAP(IL,JK)
-          IF ( ZCLF(IL,JK) < 0.99 ) THEN
-            PDCLR(IL,JK)=PDCLR(IL,JK) &
-                        -ZDEPR(IL)*ZFTOM*PFEVAP(IL,JK)/(1.-ZCLF(IL,JK))
-          ENDIF
-          ZDEPR(IL)=ZDEPR(IL)*(1.-PFEVAP(IL,JK))
-         ENDDO
-         DO IL=IL1,IL2
-           PDEP3D(IL,JK)=PDEP3D(IL,JK)+PDEPR(IL,JK)+PDEPS(IL,JK)
-           PDCLR (IL,JK)=MIN(PDCLR(IL,JK),PXTP10(IL,JK))
-           PDCLD (IL,JK)=MIN(PDCLD(IL,JK),PXTP1C(IL,JK))
-         ENDDO
-  160 CONTINUE
-!
-      RETURN
-      END
+  pqtmst=1./ztmst
+  zcons1=5.2
+  zcolleff=0.1
+  zmin=1.e-20
+  zep=1.
+  rgasv=461.50
+  vtmpc1=rgasv/rgas-1.
+  !
+  pdeps=0.
+  pdepr=0.
+  pdclr=0.
+  pdcld=0.
+  do il=il1,il2
+    zdepr(il)=0.
+    zdeps(il)=0.
+  end do ! loop 100
+  !
+  !     * major vertical loop.
+  !
+  do jk=1,ilev
+    do il=il1,il2
+      pxtp1c(il,jk)=max(zero,pxtp1c(il,jk))
+      pxtp10(il,jk)=max(zero,pxtp10(il,jk))
+    end do ! loop 110
+    !
+    !   2  in-cloud scavenging (giorgi + chameides)
+    !
+    do il=il1,il2
+      if (pmratep(il,jk)>zmin) then
+        zicscav=pmratep(il,jk)/zmlwc(il,jk)
+        zicscav=max(zero,min(one,zicscav))
+        zeps=zep*phenry(il,jk)
+        zicscav=zeps*zicscav
+        !
+        !           no scavenging in ice-clouds
+        !
+        pdepr(il,jk)=pdepr(il,jk)+pxtp1c(il,jk)*zicscav*zclf(il,jk)
+        pdcld(il,jk)=pdcld(il,jk)+pxtp1c(il,jk)*zicscav
+        !           pxtp1c(il,jk)=pxtp1c(il,jk)*(1.-zicscav)
+      end if
+    end do ! loop 120
+    !
+    !   3  below cloud scavenging for ice and water clouds.
+    !
+    do il=il1,il2
+      if (pfsnow(il,jk)>zmin.and.clrfs(il,jk)>=0.05) then
+        zzeff=zcolleff*3.
+        zftom=1./(dshj(il,jk)*pressg(il)*pcons2)
+        zrho0=pressg(il)*shj(il,jk)/(rgas*th(il,jk) &
+                     *(1.+vtmpc1*qv(il,jk)))
+        zbcscav=zcons1*zzeff*(pfsnow(il,jk)/clrfs(il,jk)) &
+                   *zftom*zrho0
+        zbcscav=max(zero,min(one,zbcscav))
+        pdeps(il,jk)=pdeps(il,jk)+zbcscav*pxtp10(il,jk)* &
+                         clrfs(il,jk)
+        if (zclf(il,jk) < 0.99) then
+          pdclr(il,jk)=pdclr(il,jk)+zbcscav*pxtp10(il,jk) &
+                          *clrfs(il,jk)/(1.-zclf(il,jk))
+        end if
+      end if
+    end do ! loop 140
+    do il=il1,il2
+      if (pfrain(il,jk)>zmin.and.clrfr(il,jk)>=0.05) then
+        zzeff=zcolleff*3.
+        zftom=1./(dshj(il,jk)*pressg(il)*pcons2)
+        zrho0=pressg(il)*shj(il,jk)/(rgas*th(il,jk) &
+                     *(1.+vtmpc1*qv(il,jk)))
+        zbcscav=zcons1*zzeff*(pfrain(il,jk)/clrfr(il,jk)) &
+                   *zftom*zrho0
+        zbcscav=max(zero,min(one,zbcscav))
+        pdepr(il,jk)=pdepr(il,jk)+zbcscav*pxtp10(il,jk)* &
+                         clrfr(il,jk)
+        if (zclf(il,jk) < 0.99) then
+          pdclr(il,jk)=pdclr(il,jk)+zbcscav*pxtp10(il,jk) &
+                          *clrfr(il,jk)/(1.-zclf(il,jk))
+        end if
+      end if
+    end do ! loop 145
+    do il=il1,il2
+      zmtof=dshj(il,jk)*pressg(il)*pcons2
+      zdepr(il)=zdepr(il)+pdepr(il,jk)*zmtof
+      zdeps(il)=zdeps(il)+pdeps(il,jk)*zmtof
+    end do
+    !
+    !   4  reevaporation. only complete evaporation of rrecip in the
+    !      clear-sky portion of the grid cell that is affected by rain)
+    !      will cause tracers to be released into the environment.
+    !
+    do il=il1,il2
+      zftom=1./(dshj(il,jk)*pressg(il)*pcons2)
+      pdeps(il,jk)=pdeps(il,jk)-zdeps(il)*zftom*pfsubl(il,jk)
+      if (zclf(il,jk) < 0.99) then
+        pdclr(il,jk)=pdclr(il,jk) &
+                        -zdeps(il)*zftom*pfsubl(il,jk)/(1.-zclf(il,jk))
+      end if
+      zdeps(il)=zdeps(il)*(1.-pfsubl(il,jk))
+    end do
+    do il=il1,il2
+      zftom=1./(dshj(il,jk)*pressg(il)*pcons2)
+      pdepr(il,jk)=pdepr(il,jk)-zdepr(il)*zftom*pfevap(il,jk)
+      if (zclf(il,jk) < 0.99) then
+        pdclr(il,jk)=pdclr(il,jk) &
+                        -zdepr(il)*zftom*pfevap(il,jk)/(1.-zclf(il,jk))
+      end if
+      zdepr(il)=zdepr(il)*(1.-pfevap(il,jk))
+    end do
+    do il=il1,il2
+      pdep3d(il,jk)=pdep3d(il,jk)+pdepr(il,jk)+pdeps(il,jk)
+      pdclr (il,jk)=min(pdclr(il,jk),pxtp10(il,jk))
+      pdcld (il,jk)=min(pdcld(il,jk),pxtp1c(il,jk))
+    end do
+  end do ! loop 160
+  !
+  return
+end
 
-      SUBROUTINE DRYDEPG(XROW,FLNDROW,GTROWL,GTROWI,PRESSG,DSHJ,THROW, &
-                         SHJ,SICNROW,SNOROW,ZSOI,QROW,HMFNROW, &
-                         ZFOR,DD4,ZTMST,ISO2,ILG,IL1,IL2,ILEV,NTRAC)
-!
-!     THIS ROUTINE CALCULATES THE  DRY DEPOSITION FLUX FOR SO2.
-!
-      USE SDPHYS
-!
-      IMPLICIT REAL   (A-H,O-Z), &
-      INTEGER (I-N)
+subroutine drydepg(xrow,flndrow,gtrowl,gtrowi,pressg,dshj,throw, &
+                         shj,sicnrow,snorow,zsoi,qrow,hmfnrow, &
+                         zfor,dd4,ztmst,iso2,ilg,il1,il2,ilev,ntrac)
+  !
+  !     this routine calculates the  dry deposition flux for so2.
+  !
+  use sdphys
+  !
+  implicit real   (a-h,o-z),       integer (i-n)
 
-      REAL   GTROWL(ILG),GTROWI(ILG)
-      REAL   DSHJ(ILG,ILEV),PRESSG(ILG),SHJ(ILG,ILEV)
-      REAL   THROW(ILG,ILEV),SICNROW(ILG),SNOROW(ILG),QROW(ILG,ILEV)
-      REAL   XROW(ILG,ILEV,NTRAC),FLNDROW(ILG),HMFNROW(ILG)
-      REAL   ZVWC2,ZVW02,ZVWC4,ZVW04,ZSNCRI,ALFA
-      REAL   ZSOI(ILG)
-      REAL   ZFOR(ILG),DD4(ILG)
-!=====================================================================
-!     M WATER EQUIVALENT  CRITICAL SNOW HEIGHT (FROM *SURF*)
-      ZSNCRI=0.025
-!
-!     COEFFICIENTS FOR ZVDRD = FUNCTION OF SOIL MOISTURE
-!
-      ZVWC2=(0.8E-2 - 0.2E-2)/(1. - 0.9)
-      ZVW02=ZVWC2-0.8E-2
-      ZVWC4=(0.2E-2 - 0.025E-2)/(1. - 0.9)
-      ZVW04=ZVWC4-0.2E-2
-!
-!*      2.    DRY DEPOSITION.
-!             --- ----------
-      T1S=273.16
-      DO 205 IL=IL1,IL2
-       ZRHO0=SHJ(IL,ILEV)*PRESSG(IL)/(RGAS*THROW(IL,ILEV))
-       ZZDP=ZRHO0*ZTMST*GRAV/(DSHJ(IL,ILEV)*PRESSG(IL))
-       ZMAXVDRY=1./ZZDP
-       ZVDRD1NL=0.
-       ZVDRD1L =0.
-!
-!      * DRY DEPOSITION OF SO2, SO4.
-!
-!      - SEA(WATER OR SEAICE) -
-       IF(FLNDROW(IL).LT.1.) THEN
-!        - MELTING/NOT MELTING SEAICE-
-         IF(GTROWI(IL).GE.(T1S-0.1)) THEN
-            ZVD2ICE=0.8E-2
-            ZVD4ICE=0.2E-2
-         ELSE
-            ZVD2ICE=0.1E-2
-            ZVD4ICE=0.025E-2
-         ENDIF
-         ALFA=SICNROW(IL)
-         ZVDRD1NL=(1.-ALFA)*1.0E-2+ALFA*ZVD2ICE
-         ZVDRD1NL=MIN(MAX(ZVDRD1NL,0.),ZMAXVDRY)
-       ENDIF
-!
-!      - LAND -
-       IF(FLNDROW(IL).GT.0.) THEN
-!        - NON-FOREST AREAS -
-!        - SNOW/NO SNOW -
-         IF(SNOROW(IL).GT.ZSNCRI) THEN
-!          - MELTING/NOT MELTING SNOW -
-           IF(HMFNROW(IL).GT.0.) THEN
-             ZVD2NOF=0.8E-2
-             ZVD4NOF=0.2E-2
-           ELSE
-             ZVD2NOF=0.1E-2
-             ZVD4NOF=0.025E-2
-           ENDIF
-         ELSE
-!          - FROZEN/NOT FROZEN SOIL -
-           IF(GTROWL(IL).LE.T1S) THEN
-             ZVD2NOF=0.2E-2
-             ZVD4NOF=0.025E-2
-           ELSE
-!          - WET/DRY -
-             IF(ZSOI(IL).GE.0.99)     THEN
-               ZVD2NOF=0.8E-2
-               ZVD4NOF=0.2E-2
-             ELSE IF(ZSOI(IL).LT.0.9) THEN
-               ZVD2NOF=0.2E-2
-               ZVD4NOF=0.025E-2
-             ELSE
-               ZVD2NOF=ZVWC2*ZSOI(IL)-ZVW02
-               ZVD4NOF=ZVWC4*ZSOI(IL)-ZVW04
-             ENDIF
-           ENDIF
-         ENDIF
-         ZZFCROW=MAX(ZFOR(IL),0.)
-         ZVDRD1L=ZZFCROW*0.8E-2 &
-                        +(1.-ZZFCROW)*ZVD2NOF
-         ZVDRD1L=MIN(MAX(ZVDRD1L,0.),ZMAXVDRY)
-       ENDIF
-       ZVDRD1 =FLNDROW(IL)*ZVDRD1L + (1.-FLNDROW(IL))*ZVDRD1NL
-!
-       FAC1NL = 1.-ZVDRD1NL*ZZDP
-       FAC1L  = 1.-ZVDRD1L*ZZDP
-       FAC1   = FLNDROW(IL)*FAC1L + (1.-FLNDROW(IL))*FAC1NL
-!
-!      * SULPHATE IS DONE REGARDLESS OF "IPAM".
-!
-       XROW(IL,ILEV,ISO2)=XROW(IL,ILEV,ISO2)*FAC1
-       DD4(IL)=XROW(IL,ILEV,ISO2)*ZVDRD1*ZRHO0
-  205 CONTINUE
-!
-      RETURN
-      END
+  real   :: gtrowl(ilg) !<
+  real   :: gtrowi(ilg) !<
+  real   :: dshj(ilg,ilev) !<
+  real   :: pressg(ilg) !<
+  real   :: shj(ilg,ilev) !<
+  real   :: throw(ilg,ilev) !<
+  real   :: sicnrow(ilg) !<
+  real   :: snorow(ilg) !<
+  real   :: qrow(ilg,ilev) !<
+  real   :: xrow(ilg,ilev,ntrac) !<
+  real   :: flndrow(ilg) !<
+  real   :: hmfnrow(ilg) !<
+  real   :: zvwc2 !<
+  real   :: zvw02 !<
+  real   :: zvwc4 !<
+  real   :: zvw04 !<
+  real   :: zsncri !<
+  real   :: alfa !<
+  real, dimension(ilg) :: zsoi !<
+  real   :: zfor(ilg) !<
+  real   :: dd4(ilg) !<
+  !=====================================================================
+  !     m water equivalent  critical snow height (from *surf*)
+  zsncri=0.025
+  !
+  !     coefficients for zvdrd = function of soil moisture
+  !
+  zvwc2=(0.8e-2 - 0.2e-2)/(1. - 0.9)
+  zvw02=zvwc2-0.8e-2
+  zvwc4=(0.2e-2 - 0.025e-2)/(1. - 0.9)
+  zvw04=zvwc4-0.2e-2
+  !
+  !*      2.    dry deposition.
+  !             --- ----------
+  t1s=273.16
+  do il=il1,il2
+    zrho0=shj(il,ilev)*pressg(il)/(rgas*throw(il,ilev))
+    zzdp=zrho0*ztmst*grav/(dshj(il,ilev)*pressg(il))
+    zmaxvdry=1./zzdp
+    zvdrd1nl=0.
+    zvdrd1l =0.
+    !
+    !      * dry deposition of so2, so4.
+    !
+    !      - sea(water or seaice) -
+    if (flndrow(il)<1.) then
+      !        - melting/not melting seaice-
+      if (gtrowi(il)>=(t1s-0.1)) then
+        zvd2ice=0.8e-2
+        zvd4ice=0.2e-2
+      else
+        zvd2ice=0.1e-2
+        zvd4ice=0.025e-2
+      end if
+      alfa=sicnrow(il)
+      zvdrd1nl=(1.-alfa)*1.0e-2+alfa*zvd2ice
+      zvdrd1nl=min(max(zvdrd1nl,0.),zmaxvdry)
+    end if
+    !
+    !      - land -
+    if (flndrow(il)>0.) then
+      !        - non-forest areas -
+      !        - snow/no snow -
+      if (snorow(il)>zsncri) then
+        !          - melting/not melting snow -
+        if (hmfnrow(il)>0.) then
+          zvd2nof=0.8e-2
+          zvd4nof=0.2e-2
+        else
+          zvd2nof=0.1e-2
+          zvd4nof=0.025e-2
+        end if
+      else
+        !          - frozen/not frozen soil -
+        if (gtrowl(il)<=t1s) then
+          zvd2nof=0.2e-2
+          zvd4nof=0.025e-2
+        else
+          !          - wet/dry -
+          if (zsoi(il)>=0.99) then
+            zvd2nof=0.8e-2
+            zvd4nof=0.2e-2
+          else if (zsoi(il)<0.9) then
+            zvd2nof=0.2e-2
+            zvd4nof=0.025e-2
+          else
+            zvd2nof=zvwc2*zsoi(il)-zvw02
+            zvd4nof=zvwc4*zsoi(il)-zvw04
+          end if
+        end if
+      end if
+      zzfcrow=max(zfor(il),0.)
+      zvdrd1l=zzfcrow*0.8e-2 &
+                        +(1.-zzfcrow)*zvd2nof
+      zvdrd1l=min(max(zvdrd1l,0.),zmaxvdry)
+    end if
+    zvdrd1 =flndrow(il)*zvdrd1l + (1.-flndrow(il))*zvdrd1nl
+    !
+    fac1nl = 1.-zvdrd1nl*zzdp
+    fac1l  = 1.-zvdrd1l*zzdp
+    fac1   = flndrow(il)*fac1l + (1.-flndrow(il))*fac1nl
+    !
+    !      * sulphate is done regardless of "IPAM".
+    !
+    xrow(il,ilev,iso2)=xrow(il,ilev,iso2)*fac1
+    dd4(il)=xrow(il,ilev,iso2)*zvdrd1*zrho0
+  end do ! loop 205
+  !
+  return
+end
 
 

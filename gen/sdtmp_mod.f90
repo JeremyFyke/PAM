@@ -1,19 +1,28 @@
-!>\file 
-!>\brief Temporary arrays for input of tabulated growth data.
+!> \file
+!> \brief Temporary arrays for input of tabulated growth data.
 !!
 !! @author K. von Salzen
-!     
+!
 !-----------------------------------------------------------------------
-      MODULE SDTMP
-!
-      IMPLICIT NONE
-!
-      TYPE TBLTMP
-        INTEGER :: IDR,IDP,IDRM,IDPM
-        REAL :: DPSTAR0,YNDEF
-        REAL, ALLOCATABLE, DIMENSION(:,:) :: PHIP,DPHIP,PHIN,DPHIN
-        REAL, ALLOCATABLE, DIMENSION(:) :: PSIP,PSIN,RAT
-      END TYPE TBLTMP
-      TYPE(TBLTMP), ALLOCATABLE, DIMENSION(:) :: TBLT
-!
-      END MODULE SDTMP
+module sdtmp
+  !
+  implicit none
+  !
+  type tbltmp
+    integer :: idr !<
+    integer :: idp !<
+    integer :: idrm !<
+    integer :: idpm !<
+    real :: dpstar0 !<
+    real :: yndef !<
+    real, allocatable, dimension(:,:) :: phip !<
+    real, allocatable, dimension(:,:) :: dphip !<
+    real, allocatable, dimension(:,:) :: phin !<
+    real, allocatable, dimension(:,:) :: dphin !<
+    real, allocatable, dimension(:) :: psip !<
+    real, allocatable, dimension(:) :: psin !<
+    real, allocatable, dimension(:) :: rat !<
+  end type tbltmp
+  type(tbltmp), allocatable, dimension(:) :: tblt
+  !
+end module sdtmp

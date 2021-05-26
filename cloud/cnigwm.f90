@@ -1,164 +1,194 @@
-!>\file 
-!>\brief Residual for calculation of droplet growth from changes
+!> \file
+!> \brief Residual for calculation of droplet growth from changes
 !>       in environmental conditions and aerosol concentrations. Results
 !>       of this subroutine are used to determine the supersaturation.
 !>       for use with scaled version of the growth equation.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE CNIGWM(FRES,SVN,SV,QRC,QRVN,RSN,TEMPN,CERC,CESC, &
-                        CEWMASS,CEWETRN,CEWETRB,CIWMASS,CIWETRN, &
-                        CIWETRB,CIRC,CISC,CEBK,CETSCL,CERAT,CEIRD, &
-                        CEN0,CEPSI,CEMOM2,CEMOM3,CEMOM4,CEMOM5,CEMOM6, &
-                        CEMOM7,CEMOM8,CIBK,CITSCL,CIRAT,CIIRD,CIN0, &
-                        CIPSI,CIMOM2,CIMOM3,CIMOM4,CIMOM5,CIMOM6, &
-                        CIMOM7,CIMOM8,HLST,DHDT,QR,DRDT,ZH,PRES,AK, &
-                        SVI,DT,ILGA,LEVA,CEMOD1,CEMOD2,CEMOD3,CIMOD1, &
-                        CIMOD2,CIMOD3)
-!
-      USE SDPARM, ONLY : ISWEXT,SEXTF
-      USE SCPARM, ONLY : CEDRYRB,CIDRYRB,ISESC,ISEXT,ISEXTB,ISINT,ISINTB
-      USE FPDEF,  ONLY : R8
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: ILGA,LEVA
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CEBK
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIBK
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEXTB) :: CEWETRB
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISINTB) :: CIWETRB
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: AK
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DRDT,DHDT,SV,QR, &
-                                                HLST,ZH,PRES,DT,SVI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEN0,CEPSI
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: &
-                                          CEMOM2,CEMOM3,CEMOM4,CEMOM5, &
-                                          CEMOM6,CEMOM7,CEMOM8
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIN0,CIPSI
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: &
-                                          CIMOM2,CIMOM3,CIMOM4,CIMOM5, &
-                                          CIMOM6,CIMOM7,CIMOM8
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: &
-                                          CETSCL,CERAT
-      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: CEIRD
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: &
-                                          CITSCL,CIRAT
-      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: CIIRD
-      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: &
-                                          CEMOD1,CEMOD2,CEMOD3
-      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: &
-                                          CIMOD1,CIMOD2,CIMOD3
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXTB) :: &
-                                          CERC,CESC,CEWETRN
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINTB) :: &
-                                          CIRC,CISC,CIWETRN
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: CEWMASS
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: CIWMASS
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: QRC,FRES,RSN,TEMPN, &
-                                                 QRVN,SVN
-      REAL, PARAMETER :: YSSEC=0.999
-      REAL, PARAMETER :: YGRWL=1000.
-      LOGICAL, PARAMETER :: KCOR=.TRUE.
-!      LOGICAL, PARAMETER :: KCOR=.FALSE.
-!
-!     INTERNAL WORK VARIABLES
-!
-      INTEGER :: IS, ISC, KX, KXM, IST
 !
 !-----------------------------------------------------------------------
-!     * INITIALIZATION OF DIAGNOSTIC RESULTS.
-!
-      IF ( ISEXTB > 0 ) THEN
-        CEMOD1=0
-        CEMOD2=0
-        CEMOD3=1
-      ENDIF
-      IF ( ISINTB > 0 ) THEN
-        CIMOD1=0
-        CIMOD2=0
-        CIMOD3=1
-      ENDIF
-!
-!     * INTEGRATE GROWTH EQUATION.
-!
-      IF ( ISEXTB > 0 ) THEN
-        CALL CNIGGE(CEWETRN,CERC,CESC,CEWETRB,CEBK,CETSCL,SV,AK, &
-                    SVI,CERAT,CEIRD,CEDRYRB,DT,ILGA,LEVA,ISEXTB, &
-                    CEMOD1,CEMOD2,CEMOD3)
-        CEWETRB=CEWETRN
-      ENDIF
-      IF ( ISINTB > 0 ) THEN
-        CALL CNIGGE(CIWETRN,CIRC,CISC,CIWETRB,CIBK,CITSCL,SV,AK, &
-                    SVI,CIRAT,CIIRD,CIDRYRB,DT,ILGA,LEVA,ISINTB, &
-                    CIMOD1,CIMOD2,CIMOD3)
-        CIWETRB=CIWETRN
-      ENDIF
-!
-      IF ( KCOR ) THEN
-!
-!       * LIMIT DROPLET GROWTH TO PHYSICALLY REASONABLE RANGE.
-!
-        DO IS=1,ISEXTB
-          CEWETRB(:,:,IS)=MIN(CEWETRB(:,:,IS),YGRWL*CEDRYRB(IS))
-        ENDDO
-        DO IS=1,ISINTB
-          CIWETRB(:,:,IS)=MIN(CIWETRB(:,:,IS),YGRWL*CIDRYRB(IS))
-        ENDDO
-!
-!       * DO NOT ALLOW SMALLER PARTICLES TO OVERTAKE LARGER PARTICLES.
-!       * PREVENT THIS BY LIMITING THE GROWTH FOR THE SMALLER PARTICLES,
-!       * IF NECESSARY. THIS MAY OCCUR OWING TO NUMERICAL TRUNCATION
-!       * ERRORS FOR THE DROPLET GROWTH CALCULATIONS.
-!
-        IF ( ISEXTB > 0 ) THEN
-          ISC=ISEXTB+1
-          DO IS=ISWEXT,2,-1
-            KX=SEXTF%ISWET(IS)%ITYP
-            KXM=SEXTF%ISWET(IS-1)%ITYP
-            DO IST=1,ISESC
-              ISC=ISC-1
-              WHERE ( CEWETRB(:,:,ISC-1) >= CEWETRB(:,:,ISC) )
-                CEWETRB(:,:,ISC-1)=YSSEC*CEWETRB(:,:,ISC)
-              ENDWHERE
-            ENDDO
-            IF ( KXM /= KX ) THEN
-              ISC=ISC-1
-            ENDIF
-          ENDDO
-          DO IST=1,ISESC
-            ISC=ISC-1
-            WHERE ( CEWETRB(:,:,ISC-1) >= CEWETRB(:,:,ISC) )
-              CEWETRB(:,:,ISC-1)=YSSEC*CEWETRB(:,:,ISC)
-            ENDWHERE
-          ENDDO
-        ENDIF
-        IF ( ISINTB > 0 ) THEN
-          DO IS=ISINTB,2,-1
-            WHERE ( CIWETRB(:,:,IS-1) >= CIWETRB(:,:,IS) )
-              CIWETRB(:,:,IS-1)=YSSEC*CIWETRB(:,:,IS)
-            ENDWHERE
-          ENDDO
-        ENDIF
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * CALCULATE AMOUNT OF CONDENSED WATER.
-!
-      CALL SCWATM(QRC,CEWMASS,CIWMASS,CEN0,CEPSI,CEWETRB,CEMOM2, &
-                  CEMOM3,CEMOM4,CEMOM5,CEMOM6,CEMOM7,CEMOM8, &
-                  CIN0,CIPSI,CIWETRB,CIMOM2,CIMOM3,CIMOM4,CIMOM5, &
-                  CIMOM6,CIMOM7,CIMOM8,ILGA,LEVA)
-!
-!-----------------------------------------------------------------------
-!     * IMPLIED SUPERSATURATION FOR GIVEN CLOUD WATER CONTENT.
-!
-      CALL CNSBND(SVN,QRVN,RSN,TEMPN,QRC,HLST,DHDT,QR, &
-                  DRDT,ZH,PRES,DT,ILGA,LEVA)
-!
-!-----------------------------------------------------------------------
-!     * RESIDUAL SUPERSATURATION.
-!
-      FRES=SVN-SV
-!
-      END SUBROUTINE CNIGWM
+subroutine cnigwm(fres,svn,sv,qrc,qrvn,rsn,tempn,cerc,cesc, &
+                        cewmass,cewetrn,cewetrb,ciwmass,ciwetrn, &
+                        ciwetrb,circ,cisc,cebk,cetscl,cerat,ceird, &
+                        cen0,cepsi,cemom2,cemom3,cemom4,cemom5,cemom6, &
+                        cemom7,cemom8,cibk,citscl,cirat,ciird,cin0, &
+                        cipsi,cimom2,cimom3,cimom4,cimom5,cimom6, &
+                        cimom7,cimom8,hlst,dhdt,qr,drdt,zh,pres,ak, &
+                        svi,dt,ilga,leva,cemod1,cemod2,cemod3,cimod1, &
+                        cimod2,cimod3)
+  !
+  use sdparm, only : iswext,sextf
+  use scparm, only : cedryrb,cidryrb,isesc,isext,isextb,isint,isintb
+  use fpdef,  only : r8
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  real, intent(inout), dimension(ilga,leva,isextb) :: cebk !<
+  real, intent(inout), dimension(ilga,leva,isintb) :: cibk !<
+  real, intent(inout), dimension(ilga,leva,isextb) :: cewetrb !<
+  real, intent(inout), dimension(ilga,leva,isintb) :: ciwetrb !<
+  real, intent(inout), dimension(ilga,leva) :: ak !<
+  real, intent(in), dimension(ilga,leva) :: drdt !<
+  real, intent(in), dimension(ilga,leva) :: dhdt !<
+  real, intent(in), dimension(ilga,leva) :: sv !<
+  real, intent(in), dimension(ilga,leva) :: qr !<
+  real, intent(in), dimension(ilga,leva) :: hlst !<
+  real, intent(in), dimension(ilga,leva) :: zh !<
+  real, intent(in), dimension(ilga,leva) :: pres !<
+  real, intent(in), dimension(ilga,leva) :: dt !<
+  real, intent(in), dimension(ilga,leva) :: svi !<
+  real, intent(in), dimension(ilga,leva,isext) :: cen0 !<
+  real, intent(in), dimension(ilga,leva,isext) :: cepsi !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom2 !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom3 !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom4 !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom5 !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom6 !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom7 !<
+  real(r8), intent(in), dimension(ilga,leva,isext) :: cemom8 !<
+  real, intent(in), dimension(ilga,leva,isint) :: cin0 !<
+  real, intent(in), dimension(ilga,leva,isint) :: cipsi !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom2 !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom3 !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom4 !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom5 !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom6 !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom7 !<
+  real(r8), intent(in), dimension(ilga,leva,isint) :: cimom8 !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cetscl !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cerat !<
+  integer, intent(in), dimension(ilga,leva,isintb) :: ceird !<
+  real, intent(in), dimension(ilga,leva,isintb) :: citscl !<
+  real, intent(in), dimension(ilga,leva,isintb) :: cirat !<
+  integer, intent(in), dimension(ilga,leva,isextb) :: ciird !<
+  integer, intent(out), dimension(ilga,leva,isextb) :: cemod1 !<
+  integer, intent(out), dimension(ilga,leva,isextb) :: cemod2 !<
+  integer, intent(out), dimension(ilga,leva,isextb) :: cemod3 !<
+  integer, intent(out), dimension(ilga,leva,isintb) :: cimod1 !<
+  integer, intent(out), dimension(ilga,leva,isintb) :: cimod2 !<
+  integer, intent(out), dimension(ilga,leva,isintb) :: cimod3 !<
+  real, intent(out), dimension(ilga,leva,isextb) :: cerc !<
+  real, intent(out), dimension(ilga,leva,isextb) :: cesc !<
+  real, intent(out), dimension(ilga,leva,isextb) :: cewetrn !<
+  real, intent(out), dimension(ilga,leva,isintb) :: circ !<
+  real, intent(out), dimension(ilga,leva,isintb) :: cisc !<
+  real, intent(out), dimension(ilga,leva,isintb) :: ciwetrn !<
+  real, intent(out), dimension(ilga,leva,isext) :: cewmass !<
+  real, intent(out), dimension(ilga,leva,isint) :: ciwmass !<
+  real, intent(out), dimension(ilga,leva) :: qrc !<
+  real, intent(out), dimension(ilga,leva) :: fres !<
+  real, intent(out), dimension(ilga,leva) :: rsn !<
+  real, intent(out), dimension(ilga,leva) :: tempn !<
+  real, intent(out), dimension(ilga,leva) :: qrvn !<
+  real, intent(out), dimension(ilga,leva) :: svn !<
+  real, parameter :: yssec=0.999 !<
+  real, parameter :: ygrwl=1000. !<
+  logical, parameter :: kcor=.true. !<
+  !      logical, parameter :: kcor=.false.
+  !
+  !     internal work variables
+  !
+  integer :: is !<
+  integer :: isc !<
+  integer :: kx !<
+  integer :: kxm !<
+  integer :: ist !<
+  !
+  !-----------------------------------------------------------------------
+  !     * initialization of diagnostic results.
+  !
+  if (isextb > 0) then
+    cemod1=0
+    cemod2=0
+    cemod3=1
+  end if
+  if (isintb > 0) then
+    cimod1=0
+    cimod2=0
+    cimod3=1
+  end if
+  !
+  !     * integrate growth equation.
+  !
+  if (isextb > 0) then
+    call cnigge(cewetrn,cerc,cesc,cewetrb,cebk,cetscl,sv,ak, &
+                    svi,cerat,ceird,cedryrb,dt,ilga,leva,isextb, &
+                    cemod1,cemod2,cemod3)
+    cewetrb=cewetrn
+  end if
+  if (isintb > 0) then
+    call cnigge(ciwetrn,circ,cisc,ciwetrb,cibk,citscl,sv,ak, &
+                    svi,cirat,ciird,cidryrb,dt,ilga,leva,isintb, &
+                    cimod1,cimod2,cimod3)
+    ciwetrb=ciwetrn
+  end if
+  !
+  if (kcor) then
+    !
+    !       * limit droplet growth to physically reasonable range.
+    !
+    do is=1,isextb
+      cewetrb(:,:,is)=min(cewetrb(:,:,is),ygrwl*cedryrb(is))
+    end do
+    do is=1,isintb
+      ciwetrb(:,:,is)=min(ciwetrb(:,:,is),ygrwl*cidryrb(is))
+    end do
+    !
+    !       * do not allow smaller particles to overtake larger particles.
+    !       * prevent this by limiting the growth for the smaller particles,
+    !       * if necessary. this may occur owing to numerical truncation
+    !       * errors for the droplet growth calculations.
+    !
+    if (isextb > 0) then
+      isc=isextb+1
+      do is=iswext,2,-1
+        kx=sextf%iswet(is)%ityp
+        kxm=sextf%iswet(is-1)%ityp
+        do ist=1,isesc
+          isc=isc-1
+          where (cewetrb(:,:,isc-1) >= cewetrb(:,:,isc) )
+            cewetrb(:,:,isc-1)=yssec*cewetrb(:,:,isc)
+          end where
+        end do
+        if (kxm /= kx) then
+          isc=isc-1
+        end if
+      end do
+      do ist=1,isesc
+        isc=isc-1
+        where (cewetrb(:,:,isc-1) >= cewetrb(:,:,isc) )
+          cewetrb(:,:,isc-1)=yssec*cewetrb(:,:,isc)
+        end where
+      end do
+    end if
+    if (isintb > 0) then
+      do is=isintb,2,-1
+        where (ciwetrb(:,:,is-1) >= ciwetrb(:,:,is) )
+          ciwetrb(:,:,is-1)=yssec*ciwetrb(:,:,is)
+        end where
+      end do
+    end if
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * calculate amount of condensed water.
+  !
+  call scwatm(qrc,cewmass,ciwmass,cen0,cepsi,cewetrb,cemom2, &
+                  cemom3,cemom4,cemom5,cemom6,cemom7,cemom8, &
+                  cin0,cipsi,ciwetrb,cimom2,cimom3,cimom4,cimom5, &
+                  cimom6,cimom7,cimom8,ilga,leva)
+  !
+  !-----------------------------------------------------------------------
+  !     * implied supersaturation for given cloud water content.
+  !
+  call cnsbnd(svn,qrvn,rsn,tempn,qrc,hlst,dhdt,qr, &
+                  drdt,zh,pres,dt,ilga,leva)
+  !
+  !-----------------------------------------------------------------------
+  !     * residual supersaturation.
+  !
+  fres=svn-sv
+  !
+end subroutine cnigwm

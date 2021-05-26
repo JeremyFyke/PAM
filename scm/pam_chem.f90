@@ -1,461 +1,539 @@
-      SUBROUTINE XTCHEMPAM(XROW,TH,QV, &
-                           SGPP,DSHJ,SHJ,CSZROW,PRESSG,IAIND,NTRACP, &
-                           SFRC,OHROW,H2O2ROW,O3ROW,NO3ROW, &
-                           DOX4ROW,DOXDROW,NOXDROW,ZCLF,ZMRATEP,ZFSNOW, &
-                           ZFRAIN,ZMLWC,ZFEVAP,CLRFR,CLRFS,ZFSUBL,ATAU, &
-                           ITRWET,ISO2,IDMS,IHPO,ZTMST,LAT,DOY, &
-                           NTRAC,ILG,IL1,IL2,ILEV)
-!
-!     * JUNE 2, 2013 - K.VONSALZEN. PLA VERSION OF XTCHEMIE.
-!
-      USE SDPHYS
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: ISO2,IDMS,IHPO,NTRAC,ILG,IL1,IL2,ILEV,NTRACP,DOY
-      REAL, INTENT(IN) :: ZTMST
+subroutine xtchempam(xrow,th,qv, &
+                           sgpp,dshj,shj,cszrow,pressg,iaind,ntracp, &
+                           sfrc,ohrow,h2o2row,o3row,no3row, &
+                           dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
+                           zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
+                           itrwet,iso2,idms,ihpo,ztmst,lat,doy, &
+                           ntrac,ilg,il1,il2,ilev)
+  !
+  !     * june 2, 2013 - k.vonsalzen. pla version of xtchemie.
+  !
+  use sdphys
+  !
+  implicit none
+  !
+  integer, intent(in) :: iso2 !<
+  integer, intent(in) :: idms !<
+  integer, intent(in) :: ihpo !<
+  integer, intent(in) :: ntrac !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ilev !<
+  integer, intent(in) :: ntracp !<
+  integer, intent(in) :: doy !<
+  real, intent(in) :: ztmst !<
 
-      REAL, DIMENSION(ILG,ILEV,NTRAC), INTENT(INOUT) :: XROW, SFRC
-      REAL, DIMENSION(ILG,ILEV      ), INTENT(IN)    :: TH, QV, DSHJ, SHJ
-      REAL, DIMENSION(ILG           ), INTENT(IN)    :: CSZROW, PRESSG, LAT
-      REAL, DIMENSION(ILG           ), INTENT(OUT)   :: ATAU
+  real, dimension(ilg,ilev,ntrac), intent(inout) :: xrow !<
+  real, dimension(ilg,ilev,ntrac), intent(inout) :: sfrc !<
+  real, dimension(ilg,ilev), intent(in)    :: th !<
+  real, dimension(ilg,ilev), intent(in)    :: qv !<
+  real, dimension(ilg,ilev), intent(in)    :: dshj !<
+  real, dimension(ilg,ilev), intent(in)    :: shj !<
+  real, dimension(ilg), intent(in)    :: cszrow !<
+  real, dimension(ilg), intent(in)    :: pressg !<
+  real, dimension(ilg), intent(in)    :: lat !<
+  real, dimension(ilg), intent(out)   :: atau !<
 
-! SPECIES PASSED IN VMR (DIMENSIONLESS).
-      REAL, DIMENSION(ILG,ILEV      ), INTENT(IN)    :: OHROW, H2O2ROW, O3ROW, NO3ROW
-!
-      REAL, DIMENSION(ILG           ), INTENT(OUT)   :: DOX4ROW, DOXDROW, NOXDROW
+  ! species passed in vmr (dimensionless).
+  real, dimension(ilg,ilev), intent(in)    :: ohrow !<
+  real, dimension(ilg,ilev), intent(in)    :: h2o2row !<
+  real, dimension(ilg,ilev), intent(in)    :: o3row !<
+  real, dimension(ilg,ilev), intent(in)    :: no3row !<
+  !
+  real, dimension(ilg), intent(out)   :: dox4row !<
+  real, dimension(ilg), intent(out)   :: doxdrow !<
+  real, dimension(ilg), intent(out)   :: noxdrow !<
 
-! ARRAYS SHARED WITH COND IN PHYSICS.
-      REAL, DIMENSION(ILG,ILEV      ), INTENT(IN)    :: ZCLF, ZFRAIN, CLRFR, ZFSNOW, ZFEVAP, CLRFS, ZFSUBL
-      REAL, DIMENSION(ILG,ILEV      ), INTENT(INOUT) :: ZMRATEP, ZMLWC
+  ! arrays shared with cond in physics.
+  real, dimension(ilg,ilev), intent(in)    :: zclf !<
+  real, dimension(ilg,ilev), intent(in)    :: zfrain !<
+  real, dimension(ilg,ilev), intent(in)    :: clrfr !<
+  real, dimension(ilg,ilev), intent(in)    :: zfsnow !<
+  real, dimension(ilg,ilev), intent(in)    :: zfevap !<
+  real, dimension(ilg,ilev), intent(in)    :: clrfs !<
+  real, dimension(ilg,ilev), intent(in)    :: zfsubl !<
+  real, dimension(ilg,ilev), intent(inout) :: zmratep !<
+  real, dimension(ilg,ilev), intent(inout) :: zmlwc !<
 
-! CONTROL INDEX ARRAYS FOR TRACERS.
-      INTEGER, INTENT(IN) :: ITRWET(NTRAC)
-!
-!     * INTERNAL WORK ARRAYS:
-!
-!     * GENERAL WORK ARRAYS FOR XTCHEMIE5
-!
-      REAL  ,  DIMENSION(ILG,ILEV,NTRAC)  :: ZXTE, XCLD, XCLR
-      REAL  ,  DIMENSION(ILG,ILEV)  :: ZXTP10,ZXTP1C,ZHENRY, &
-                                       ZZOH,ZZH2O2,ZZO3,ZZO2, &
-                                       ZZNO3,AGTHPO,ZRHO0,ZRHCTOX, &
-                                       ZRHXTOC,ZDEP3D,PDCLR,PDCLD, &
-                                       TMPSCL,XAROW,XCROW,DXCDT,DXADT, &
-                                       DXDT
-      REAL  ,  DIMENSION(ILG)  :: ZXTP1,ZDAYL
-      REAL  ,  DIMENSION(ILG,ILEV), INTENT(OUT) :: SGPP
-!
-!     * WORK ARRAYS USED IN OXISTR3 ONLY.
-!
-      INTEGER, PARAMETER :: NAGE=1
-      INTEGER, PARAMETER :: NEQP=13
-      INTEGER, DIMENSION(NTRACP)    :: IAIND
-!
-      REAL, PARAMETER :: YTAU   = 1800.
-      REAL, PARAMETER :: ZCTHR  = 0.99
-!       REAL, PARAMETER :: YSMALL = 9.E-30
-      REAL, PARAMETER :: YSMALL = 1e-8          ! ??? smaller value causes division by zero
-      REAL, PARAMETER :: ZERO = 0
-!-----------------------------------------------------------------------
-! Constants
-      REAL, PARAMETER :: ZMIN     = 1.E-20
-      REAL, PARAMETER :: ASRSO4   = 0.9
-      REAL, PARAMETER :: ASRPHOB  = 0.0
-      REAL, PARAMETER :: ZK2I     = 2.0E-12
-      REAL, PARAMETER :: ZK2      = 4.0E-31
-      REAL, PARAMETER :: ZK2F     = 0.45
-      REAL, PARAMETER :: ZK3      = 1.9E-13
-      REAL, PARAMETER :: ZMOLGS   = 32.064
-      REAL, PARAMETER :: ZMOLGAIR = 28.84
-      REAL, PARAMETER :: ZAVO     = 6.022045E+23
-      REAL, PARAMETER :: ZNAMAIR  = 1.E-03*ZAVO/ZMOLGAIR
-      REAL, PARAMETER :: YSPHR    = 3600.
-      REAL, PARAMETER :: CSZTHR   = 0.01                                 ! cosine of zenith angle threshold to determine day/night     (0.01)
-!=======================================================================
-!     * DEFINE FUNCTION FOR CHANGING THE UNITS
-!     * FROM MASS-MIXING RATIO TO MOLECULES PER CM**3 AND VICE VERSA
-!
-      REAL :: XTOC, CTOX, X, Y
-      XTOC(X,Y) = X*ZAVO*1e3/Y
-      CTOX(X,Y) = Y/(ZAVO*1e3*X)
-!
-!     * X = DENSITY OF AIR, Y = MOL WEIGHT IN GRAMM
-!
-!       ZFARR(ZK,ZH,ZTPQ)=ZK*EXP(ZH*ZTPQ)
+  ! control index arrays for tracers.
+  integer, intent(in) , dimension(ntrac) :: itrwet !<
+  !
+  !     * internal work arrays:
+  !
+  !     * general work arrays for xtchemie5
+  !
+  real  ,  dimension(ilg,ilev,ntrac)  :: zxte !<
+  real  ,  dimension(ilg,ilev,ntrac)  :: xcld !<
+  real  ,  dimension(ilg,ilev,ntrac)  :: xclr !<
+  real  ,  dimension(ilg,ilev)  :: zxtp10 !<
+  real  ,  dimension(ilg,ilev)  :: zxtp1c !<
+  real  ,  dimension(ilg,ilev)  :: zhenry !<
+  real  ,  dimension(ilg,ilev)  :: zzoh !<
+  real  ,  dimension(ilg,ilev)  :: zzh2o2 !<
+  real  ,  dimension(ilg,ilev)  :: zzo3 !<
+  real  ,  dimension(ilg,ilev)  :: zzo2 !<
+  real  ,  dimension(ilg,ilev)  :: zzno3 !<
+  real  ,  dimension(ilg,ilev)  :: agthpo !<
+  real  ,  dimension(ilg,ilev)  :: zrho0 !<
+  real  ,  dimension(ilg,ilev)  :: zrhctox !<
+  real  ,  dimension(ilg,ilev)  :: zrhxtoc !<
+  real  ,  dimension(ilg,ilev)  :: zdep3d !<
+  real  ,  dimension(ilg,ilev)  :: pdclr !<
+  real  ,  dimension(ilg,ilev)  :: pdcld !<
+  real  ,  dimension(ilg,ilev)  :: tmpscl !<
+  real  ,  dimension(ilg,ilev)  :: xarow !<
+  real  ,  dimension(ilg,ilev)  :: xcrow !<
+  real  ,  dimension(ilg,ilev)  :: dxcdt !<
+  real  ,  dimension(ilg,ilev)  :: dxadt !<
+  real  ,  dimension(ilg,ilev)  :: dxdt !<
+  real  ,  dimension(ilg)  :: zxtp1 !<
+  real  ,  dimension(ilg)  :: zdayl !<
+  real  ,  dimension(ilg,ilev), intent(out) :: sgpp !<
+  !
+  !     * work arrays used in oxistr3 only.
+  !
+  integer, parameter :: nage=1 !<
+  integer, parameter :: neqp=13 !<
+  integer, dimension(ntracp)    :: iaind !<
+  !
+  real, parameter :: ytau   = 1800. !<
+  real, parameter :: zcthr  = 0.99 !<
+  !       real, parameter :: ysmall = 9.e-30
+  real, parameter :: ysmall = 1e-8 ! ??? smaller value causes division by zero
+  real, parameter :: zero = 0 !<
+  !-----------------------------------------------------------------------
+  ! constants
+  real, parameter :: zmin     = 1.e-20 !<
+  real, parameter :: asrso4   = 0.9 !<
+  real, parameter :: asrphob  = 0.0 !<
+  real, parameter :: zk2i     = 2.0e-12 !<
+  real, parameter :: zk2      = 4.0e-31 !<
+  real, parameter :: zk2f     = 0.45 !<
+  real, parameter :: zk3      = 1.9e-13 !<
+  real, parameter :: zmolgs   = 32.064 !<
+  real, parameter :: zmolgair = 28.84 !<
+  real, parameter :: zavo     = 6.022045e+23 !<
+  real, parameter :: znamair  = 1.e-03*zavo/zmolgair !<
+  real, parameter :: ysphr    = 3600. !<
+  real, parameter :: cszthr   = 0.01 ! cosine of zenith angle threshold to determine day/night     (0.01)
+  !=======================================================================
+  !     * define function for changing the units
+  !     * from mass-mixing ratio to molecules per cm**3 and vice versa
+  !
+  real :: xtoc !<
+  real :: ctox !<
+  real :: x !<
+  real :: y !<
+  xtoc(x,y) = x*zavo*1e3/y
+  ctox(x,y) = y/(zavo*1e3*x)
+  !
+  !     * x = density of air, y = mol weight in gramm
+  !
+  !       zfarr(zk,zh,ztpq)=zk*exp(zh*ztpq)
 
-! Local arrays
-      INTEGER :: IL,JK,JT,LONSL,II,JJ
-      REAL :: FACTCON, PCONS2, PQTMST, ZVDAYL, ZXTP1SO2, ZSO2, ZTK2, ZHIL, ZTK23B
-      REAL :: ZEXP, ZM, ZDMS, ZXTP1DMS, T, ZTK1, ZTKA, ZTKB, SCALF, FAC, ZTK3, DEC, CZA, HRAN
-      LOGICAL, DIMENSION(ILG,ILEV) :: ZCLFT, SFRCN, SFRCP
+  ! local arrays
+  integer :: il !<
+  integer :: jk !<
+  integer :: jt !<
+  integer :: lonsl !<
+  integer :: ii !<
+  integer :: jj !<
+  real :: factcon !<
+  real :: pcons2 !<
+  real :: pqtmst !<
+  real :: zvdayl !<
+  real :: zxtp1so2 !<
+  real :: zso2 !<
+  real :: ztk2 !<
+  real :: zhil !<
+  real :: ztk23b !<
+  real :: zexp !<
+  real :: zm !<
+  real :: zdms !<
+  real :: zxtp1dms !<
+  real :: t !<
+  real :: ztk1 !<
+  real :: ztka !<
+  real :: ztkb !<
+  real :: scalf !<
+  real :: fac !<
+  real :: ztk3 !<
+  real :: dec !<
+  real :: cza !<
+  real :: hran !<
+  logical, dimension(ilg,ilev) :: zclft !<
+  logical, dimension(ilg,ilev) :: sfrcn !<
+  logical, dimension(ilg,ilev) :: sfrcp !<
 
 
-      PCONS2 = 1./(ZTMST*GRAV)
-      PQTMST = 1./ZTMST
-!
-!     * DEFINE CONSTANT 2-D SLICES.
-!
-      DO JK=1,ILEV
-          DO IL=IL1,IL2
-            ZRHO0  (IL,JK)=SHJ(IL,JK)*PRESSG(IL)/(RGAS*TH(IL,JK))
-            ZRHXTOC(IL,JK)=XTOC(ZRHO0(IL,JK),ZMOLGS)
-            ZRHCTOX(IL,JK)=CTOX(ZRHO0(IL,JK),ZMOLGS)
-          ENDDO
-      ENDDO
-!
-!     * OXIDANT CONCENTRATIONS.
-!
-      DO JK=1,ILEV
-         DO IL=IL1,IL2
-!
-!       * Convert to molecules/cm3 from VMR
-!
-            FACTCON = ZRHO0(IL,JK)*ZNAMAIR
-            ZZOH  (IL,JK)=OHROW  (IL,JK)*FACTCON
-            ZZH2O2(IL,JK)=H2O2ROW(IL,JK)*FACTCON
-            ZZO3  (IL,JK)=O3ROW  (IL,JK)*FACTCON
-            ZZNO3 (IL,JK)=NO3ROW (IL,JK)*FACTCON
-!
-!       * Oxygen concentration in molecules/cm3
-!
-            ZZO2  (IL,JK)=0.21*1.E-06*FACTCON
-         ENDDO
-      ENDDO
-      SGPP=0.
-!
-!     * BACKGROUND AGING TIME SCALE FOR CARBONACEOUS AEROSOL.
-!
-      IF( NAGE.EQ.0 ) THEN
-        ATAU=36.*YSPHR
-      ELSE
-        ATAU=12.*YSPHR
-      ENDIF
-!-----------------------------------------------------------------
-!     * HYDROGEN PEROXIDE PRODUCTION AND INITIALIZATION.
-!
-!       DO JK=1,ILEV
-!         DO IL=IL1,IL2
-! ! convert molecules/cm**3 to kg-S/kg
-!           AGTHPO(IL,JK) = ZZH2O2(IL,JK) * 1.E+06 * ZMOLGS * 1.E-3 / (ZAVO * ZRHO0(IL,JK))
-!         ENDDO
-!       ENDDO
-      AGTHPO(IL1:IL2,:) = ZZH2O2(IL1:IL2,:) * 1.E+06 * ZMOLGS * 1.E-3 / (ZAVO * ZRHO0(IL1:IL2,:))
-!
-!     * INITIAL HYDROGEN PEROXIDE MIXING RATIOS FOR CLEAR AND CLOUDY SKY.
-!
+  pcons2 = 1./(ztmst*grav)
+  pqtmst = 1./ztmst
+  !
+  !     * define constant 2-d slices.
+  !
+  do jk=1,ilev
+    do il=il1,il2
+      zrho0  (il,jk)=shj(il,jk)*pressg(il)/(rgas*th(il,jk))
+      zrhxtoc(il,jk)=xtoc(zrho0(il,jk),zmolgs)
+      zrhctox(il,jk)=ctox(zrho0(il,jk),zmolgs)
+    end do
+  end do
+  !
+  !     * oxidant concentrations.
+  !
+  do jk=1,ilev
+    do il=il1,il2
+      !
+      !       * convert to molecules/cm3 from vmr
+      !
+      factcon = zrho0(il,jk)*znamair
+      zzoh  (il,jk)=ohrow  (il,jk)*factcon
+      zzh2o2(il,jk)=h2o2row(il,jk)*factcon
+      zzo3  (il,jk)=o3row  (il,jk)*factcon
+      zzno3 (il,jk)=no3row (il,jk)*factcon
+      !
+      !       * oxygen concentration in molecules/cm3
+      !
+      zzo2  (il,jk)=0.21*1.e-06*factcon
+    end do
+  end do
+  sgpp=0.
+  !
+  !     * background aging time scale for carbonaceous aerosol.
+  !
+  if (nage==0) then
+    atau=36.*ysphr
+  else
+    atau=12.*ysphr
+  end if
+  !-----------------------------------------------------------------
+  !     * hydrogen peroxide production and initialization.
+  !
+  !       do jk=1,ilev
+  !         do il=il1,il2
+  ! ! convert molecules/cm**3 to kg-s/kg
+  !           agthpo(il,jk) = zzh2o2(il,jk) * 1.e+06 * zmolgs * 1.e-3 / (zavo * zrho0(il,jk))
+  !         end do
+  !       end do
+  agthpo(il1:il2,:) = zzh2o2(il1:il2,:) * 1.e+06 * zmolgs * 1.e-3 / (zavo * zrho0(il1:il2,:))
+  !
+  !     * initial hydrogen peroxide mixing ratios for clear and cloudy sky.
+  !
 
-!       TMPSCL(IL1:IL2,:)=1.
-      WHERE ( (ZCLF(IL1:IL2,:) < ZCTHR) .AND. ((1.-ZCLF(IL1:IL2,:)) < ZCTHR) )
-        WHERE     ( SFRC(IL1:IL2,:,IHPO) < -YSMALL )
-          TMPSCL(IL1:IL2,:)=-XROW(IL1:IL2,:,IHPO)*(1.-ZCLF(IL1:IL2,:))/SFRC(IL1:IL2,:,IHPO)
-        ELSEWHERE ( SFRC(IL1:IL2,:,IHPO) >  YSMALL )
-          TMPSCL(IL1:IL2,:)= XROW(IL1:IL2,:,IHPO)*    ZCLF(IL1:IL2,:) /SFRC(IL1:IL2,:,IHPO)
-        ELSEWHERE
-          TMPSCL(IL1:IL2,:)=0.
-        ENDWHERE
-      ELSEWHERE
-        TMPSCL(IL1:IL2,:)=1.
-      ENDWHERE
+  !       tmpscl(il1:il2,:)=1.
+  where ( (zclf(il1:il2,:) < zcthr) .and. ((1.-zclf(il1:il2,:)) < zcthr) )
+    where     (sfrc(il1:il2,:,ihpo) < -ysmall)
+      tmpscl(il1:il2,:)=-xrow(il1:il2,:,ihpo)*(1.-zclf(il1:il2,:))/sfrc(il1:il2,:,ihpo)
+    else where (sfrc(il1:il2,:,ihpo) >  ysmall)
+      tmpscl(il1:il2,:)= xrow(il1:il2,:,ihpo)*    zclf(il1:il2,:) /sfrc(il1:il2,:,ihpo)
+    else where
+      tmpscl(il1:il2,:)=0.
+    end where
+  else where
+    tmpscl(il1:il2,:)=1.
+  end where
 
-!       ZCLFT = (ZCLF < ZCTHR) .AND. ((1.-ZCLF) < ZCTHR)
-!       SFRCN = ( SFRC(:,:,IHPO) < -YSMALL )
-!       SFRCP = ( SFRC(:,:,IHPO) >  YSMALL )
-!       TMPSCL(ZCLFT) = 0.
-!       TMPSCL(.NOT. ZCLFT) = 1.0
-!       TMPSCL(ZCLFT .AND. SFRCN) = -XROW(:,:,IHPO)*(1.-ZCLF)/SFRC(:,:,IHPO)
-!       TMPSCL(ZCLFT .AND. SFRCP) =  XROW(:,:,IHPO)*(1.-ZCLF)/SFRC(:,:,IHPO)
+  !       zclft = (zclf < zcthr) .and. ((1.-zclf) < zcthr)
+  !       sfrcn = ( sfrc(:,:,ihpo) < -ysmall)
+  !       sfrcp = ( sfrc(:,:,ihpo) >  ysmall)
+  !       tmpscl(zclft) = 0.
+  !       tmpscl(.not. zclft) = 1.0
+  !       tmpscl(zclft .and. sfrcn) = -xrow(:,:,ihpo)*(1.-zclf)/sfrc(:,:,ihpo)
+  !       tmpscl(zclft .and. sfrcp) =  xrow(:,:,ihpo)*(1.-zclf)/sfrc(:,:,ihpo)
 
-!       DO IL=IL1,IL2
-!           DO JK=1,ILEV
-!               IF ( ZCLF(IL,JK) < ZCTHR .AND. (1.-ZCLF(IL,JK)) < ZCTHR ) THEN
-!                 IF     ( SFRC(IL,JK,IHPO) < -YSMALL ) THEN
-!                   TMPSCL(IL,JK)=-XROW(IL,JK,IHPO)*(1.-ZCLF(IL,JK))/SFRC(IL,JK,IHPO)
-!                 ELSEIF ( SFRC(IL,JK,IHPO) >  YSMALL ) THEN
-!                   if (abs(SFRC(IL,JK,IHPO))<=YSMALL) then
-!                       print '("In PAM-chem1: ",3i4,2es12.4,f6.3)',IL,JK,JT,SFRC(IL,JK,IHPO),YSMALL,ZCLF(IL,JK)               ! shouldn't be! but... check YSMALL?
-!                       TMPSCL(IL,JK)=0.
-!                   else
-!                       TMPSCL(IL,JK)= XROW(IL,JK,IHPO)*    ZCLF(IL,JK) /SFRC(IL,JK,IHPO)
-!                   endif
-!                 ELSE
-!                   TMPSCL(IL,JK)=0.
-!                 ENDIF
-!               ELSE
-!                   TMPSCL(IL,JK)=1.
-!               ENDIF
-!           ENDDO
-!       ENDDO
+  !       do il=il1,il2
+  !           do jk=1,ilev
+  !               if ( zclf(il,jk) < zcthr .and. (1.-zclf(il,jk)) < zcthr) then
+  !                 if     ( sfrc(il,jk,ihpo) < -ysmall) then
+  !                   tmpscl(il,jk)=-xrow(il,jk,ihpo)*(1.-zclf(il,jk))/sfrc(il,jk,ihpo)
+  !                 else if ( sfrc(il,jk,ihpo) >  ysmall) then
+  !                   if (abs(sfrc(il,jk,ihpo))<=ysmall) then
+  !                       print '("In PAM-chem1: ",3i4,2es12.4,f6.3)',IL,JK,JT,SFRC(IL,JK,IHPO),YSMALL,ZCLF(IL,JK)               ! shouldn't be ! but... check YSMALL?
+  !                       tmpscl(il,jk)=0.
+  !                   else
+  !                       tmpscl(il,jk)= xrow(il,jk,ihpo)*    zclf(il,jk) /sfrc(il,jk,ihpo)
+  !                   end if
+  !                 else
+  !                   tmpscl(il,jk)=0.
+  !                 end if
+  !               else
+  !                   tmpscl(il,jk)=1.
+  !               end if
+  !           end do
+  !       end do
 
-      TMPSCL(IL1:IL2,:)=MAX(MIN(TMPSCL(IL1:IL2,:),1.),0.)
-      SFRC(IL1:IL2,:,IHPO)=TMPSCL(IL1:IL2,:)*SFRC(IL1:IL2,:,IHPO)
-      XAROW=XROW(IL1:IL2,:,IHPO)
-      XCROW=XROW(IL1:IL2,:,IHPO)
-      WHERE ( (ZCLF(IL1:IL2,:) < ZCTHR) .AND. ((1.-ZCLF(IL1:IL2,:)) < ZCTHR) )
-        XAROW(IL1:IL2,:)=XAROW(IL1:IL2,:)+SFRC(IL1:IL2,:,IHPO)/(1.-ZCLF(IL1:IL2,:))
-        XCROW(IL1:IL2,:)=XCROW(IL1:IL2,:)-SFRC(IL1:IL2,:,IHPO)/    ZCLF(IL1:IL2,:)
-      ENDWHERE
+  tmpscl(il1:il2,:)=max(min(tmpscl(il1:il2,:),1.),0.)
+  sfrc(il1:il2,:,ihpo)=tmpscl(il1:il2,:)*sfrc(il1:il2,:,ihpo)
+  xarow=xrow(il1:il2,:,ihpo)
+  xcrow=xrow(il1:il2,:,ihpo)
+  where ( (zclf(il1:il2,:) < zcthr) .and. ((1.-zclf(il1:il2,:)) < zcthr) )
+    xarow(il1:il2,:)=xarow(il1:il2,:)+sfrc(il1:il2,:,ihpo)/(1.-zclf(il1:il2,:))
+    xcrow(il1:il2,:)=xcrow(il1:il2,:)-sfrc(il1:il2,:,ihpo)/    zclf(il1:il2,:)
+  end where
 
-!     * CHANGE IN CONCENTRATION IN CLOUDY AND CLEAR PORTIONS
-!     * OF THE GRID CELL BY ADJUSTING CONCENTRATIONS TOWARDS BACKGROUND
-!     * VALUES.
-      DXCDT(IL1:IL2,:)=-(1./MAX(YTAU,ZTMST))*(XCROW(IL1:IL2,:)-AGTHPO(IL1:IL2,:))
-      DXADT(IL1:IL2,:)=-(1./MAX(YTAU,ZTMST))*(XAROW(IL1:IL2,:)-AGTHPO(IL1:IL2,:))
-      XCROW(IL1:IL2,:)=XCROW(IL1:IL2,:)+DXCDT(IL1:IL2,:)*ZTMST
-      XAROW(IL1:IL2,:)=XAROW(IL1:IL2,:)+DXADT(IL1:IL2,:)*ZTMST
+  !     * change in concentration in cloudy and clear portions
+  !     * of the grid cell by adjusting concentrations towards background
+  !     * values.
+  dxcdt(il1:il2,:)=-(1./max(ytau,ztmst))*(xcrow(il1:il2,:)-agthpo(il1:il2,:))
+  dxadt(il1:il2,:)=-(1./max(ytau,ztmst))*(xarow(il1:il2,:)-agthpo(il1:il2,:))
+  xcrow(il1:il2,:)=xcrow(il1:il2,:)+dxcdt(il1:il2,:)*ztmst
+  xarow(il1:il2,:)=xarow(il1:il2,:)+dxadt(il1:il2,:)*ztmst
 
-!     * ALL-SKY CHANGE.
-      DXDT(IL1:IL2,:)=ZCLF(IL1:IL2,:)*DXCDT(IL1:IL2,:)+(1.-ZCLF(IL1:IL2,:))*DXADT(IL1:IL2,:)
-      XROW(IL1:IL2,:,IHPO)=XROW(IL1:IL2,:,IHPO)+DXDT(IL1:IL2,:)*ZTMST
+  !     * all-sky change.
+  dxdt(il1:il2,:)=zclf(il1:il2,:)*dxcdt(il1:il2,:)+(1.-zclf(il1:il2,:))*dxadt(il1:il2,:)
+  xrow(il1:il2,:,ihpo)=xrow(il1:il2,:,ihpo)+dxdt(il1:il2,:)*ztmst
 
-!     * ADJUST CLEAR/CLOUDY CONCENTRATION DIFFERENCE TO ACCOUNT
-!     * FOR PRODUCTION OF H2O2 IN CLOUDY PORTION OF THE GRID CELL.
-      SFRC(IL1:IL2,:,IHPO)=0.
-      WHERE ( ZCLF(IL1:IL2,:) < ZCTHR .AND. (1.-ZCLF(IL1:IL2,:)) < ZCTHR )
-        SFRC(IL1:IL2,:,IHPO)=ZCLF(IL1:IL2,:)*(1.-ZCLF(IL1:IL2,:))*(XAROW(IL1:IL2,:)-XCROW(IL1:IL2,:))
-      ENDWHERE
-!
-      ZXTE(:,:,:)=0.
-!
-      DO JK=1,ILEV
-        DO IL=IL1,IL2
-          ZHENRY(IL,JK)=0.
-          IF(ZCLF(IL,JK).LT.1.E-04.OR.ZMLWC(IL,JK).LT.ZMIN) THEN
-            ZMRATEP(IL,JK)=0.
-            ZMLWC(IL,JK)=0.
-          ENDIF
-        ENDDO
-      ENDDO
-!
-!     * PROCESSES WHICH ARE DIFERENT INSIDE AND OUTSIDE OF CLOUDS.
-!
-      DO 354 JT=1,NTRAC
-       IF(ITRWET(JT).NE.0 .AND. JT.NE.ISO2 .AND. JT.NE.IHPO &
-        .AND. (JT.LT.IAIND(1) .OR. JT.GT.IAIND(NTRACP))) THEN
-        DO JK=1,ILEV
-         DO IL=IL1,IL2
-!
-!          * DIAGNOSE INITIAL MIXING RATIOS FOR CLEAR AND CLOUDY SKY.
-!
-           IF ( ZCLF(IL,JK) < ZCTHR .AND. (1.-ZCLF(IL,JK)) < ZCTHR ) THEN
-             IF     ( SFRC(IL,JK,JT) < -YSMALL ) THEN
-               TMPSCL(IL,JK) = -XROW(IL,JK,JT)*(1.-ZCLF(IL,JK))/SFRC(IL,JK,JT)
-             ELSEIF ( SFRC(IL,JK,JT) >  YSMALL ) THEN
-                  if (abs(SFRC(IL,JK,JT))<=YSMALL) then
-                   print '("In PAM-chem2: ",3i4,2es12.4,f6.3)',IL,JK,JT,SFRC(IL,JK,JT),YSMALL,ZCLF(IL,JK)               ! shouldn't be! but... check YSMALL?
-                   TMPSCL(IL,JK) = 0.
-               else
-                   TMPSCL(IL,JK) =  XROW(IL,JK,JT)*    ZCLF(IL,JK) /SFRC(IL,JK,JT)
-               endif
-             ELSE
-               TMPSCL(IL,JK)=0.
-             ENDIF
-           ELSE
-             TMPSCL(IL,JK)=1.
-           ENDIF
-           TMPSCL(IL,JK)=MAX(MIN(TMPSCL(IL,JK),1.),0.)
-           SFRC(IL,JK,JT)=TMPSCL(IL,JK)*SFRC(IL,JK,JT)
-           ZXTP10(IL,JK)=XROW(IL,JK,JT)
-           ZXTP1C(IL,JK)=XROW(IL,JK,JT)
-           IF ( ZCLF(IL,JK) < ZCTHR .AND. (1.-ZCLF(IL,JK)) < ZCTHR ) THEN
-             ZXTP10(IL,JK)=ZXTP10(IL,JK)+SFRC(IL,JK,JT)/(1.-ZCLF(IL,JK))
-             ZXTP1C(IL,JK)=ZXTP1C(IL,JK)-SFRC(IL,JK,JT)/ZCLF(IL,JK)
-           ENDIF
-           ZDEP3D(IL,JK)=0.
-         ENDDO
-        ENDDO
-!
-        IF(ITRWET(JT).EQ.1) THEN
-         DO 334 JK=1,ILEV
-         DO 334 IL=IL1,IL2
-           ZHENRY(IL,JK)=ASRSO4
-  334    CONTINUE
-        ELSE
-         DO 335 JK=1,ILEV
-         DO 335 IL=IL1,IL2
-           ZHENRY(IL,JK)=ASRPHOB
-  335    CONTINUE
-        ENDIF
-!
-        CALL WETDEP4(ILG,IL1,IL2,ILEV,ZTMST, PCONS2, ZXTP10, &
-                     ZXTP1C,DSHJ,SHJ,PRESSG,TH,QV, ZMRATEP,ZMLWC, &
-                     ZFSNOW,ZFRAIN,ZDEP3D,ZCLF,CLRFR,ZHENRY, &
-                     CLRFS,ZFEVAP,ZFSUBL,PDCLR,PDCLD)
-        DO JK=1,ILEV
-            DO IL=IL1,IL2
-                ZXTP1(IL)=(1.-ZCLF(IL,JK))*ZXTP10(IL,JK)+ ZCLF(IL,JK)*ZXTP1C(IL,JK)
-                ZXTP1(IL)=ZXTP1(IL)-ZDEP3D(IL,JK)
-                ZXTE(IL,JK,JT)=(ZXTP1(IL)-XROW(IL,JK,JT))*PQTMST
-                XCLD(IL,JK,JT)=ZXTP1C(IL,JK)-PDCLD(IL,JK)
-                XCLR(IL,JK,JT)=ZXTP10(IL,JK)-PDCLR(IL,JK)
-            ENDDO
-        ENDDO
-!
-       ENDIF
-  354 CONTINUE
-! !
-! !     * CALCULATE THE DAY-LENGTH.
-! !
-!       LONSL=IL2/NLATJ
-!       DO JJ=1,NLATJ
-!         ZVDAYL=0.
-!         DO II=1,LONSL
-!           IL=II+(JJ-1)*LONSL
-!           IF(CSZROW(IL).GT.CSZTHR) THEN
-!             ZVDAYL=ZVDAYL+1.
-!           ENDIF
-!         ENDDO
-!         IF(ZVDAYL.GT.0.) ZVDAYL=REAL(LONSL)/ZVDAYL
-! !
-!         DO II=1,LONSL
-!           IL=II+(JJ-1)*LONSL
-!           ZDAYL(IL)=ZVDAYL
-!         ENDDO
-!       ENDDO
+  !     * adjust clear/cloudy concentration difference to account
+  !     * for production of h2o2 in cloudy portion of the grid cell.
+  sfrc(il1:il2,:,ihpo)=0.
+  where (zclf(il1:il2,:) < zcthr .and. (1.-zclf(il1:il2,:)) < zcthr)
+    sfrc(il1:il2,:,ihpo)=zclf(il1:il2,:)*(1.-zclf(il1:il2,:))*(xarow(il1:il2,:)-xcrow(il1:il2,:))
+  end where
+  !
+  zxte(:,:,:)=0.
+  !
+  do jk=1,ilev
+    do il=il1,il2
+      zhenry(il,jk)=0.
+      if (zclf(il,jk)<1.e-04.or.zmlwc(il,jk)<zmin) then
+        zmratep(il,jk)=0.
+        zmlwc(il,jk)=0.
+      end if
+    end do
+  end do
+  !
+  !     * processes which are diferent inside and outside of clouds.
+  !
+  do jt=1,ntrac
+    if (itrwet(jt)/=0 .and. jt/=iso2 .and. jt/=ihpo &
+        .and. (jt<iaind(1) .or. jt>iaind(ntracp))) then
+      do jk=1,ilev
+        do il=il1,il2
+          !
+          !          * diagnose initial mixing ratios for clear and cloudy sky.
+          !
+          if (zclf(il,jk) < zcthr .and. (1.-zclf(il,jk)) < zcthr) then
+            if     (sfrc(il,jk,jt) < -ysmall) then
+              tmpscl(il,jk) = -xrow(il,jk,jt)*(1.-zclf(il,jk))/sfrc(il,jk,jt)
+            else if (sfrc(il,jk,jt) >  ysmall) then
+              if (abs(sfrc(il,jk,jt))<=ysmall) then
+                print '("In PAM-chem2: ",3i4,2es12.4,f6.3)',IL,JK,JT,SFRC(IL,JK,JT),YSMALL,ZCLF(IL,JK)               ! shouldn't be ! but... check YSMALL?
+                tmpscl(il,jk) = 0.
+              else
+                tmpscl(il,jk) =  xrow(il,jk,jt)*    zclf(il,jk) /sfrc(il,jk,jt)
+              end if
+            else
+              tmpscl(il,jk)=0.
+            end if
+          else
+            tmpscl(il,jk)=1.
+          end if
+          tmpscl(il,jk)=max(min(tmpscl(il,jk),1.),0.)
+          sfrc(il,jk,jt)=tmpscl(il,jk)*sfrc(il,jk,jt)
+          zxtp10(il,jk)=xrow(il,jk,jt)
+          zxtp1c(il,jk)=xrow(il,jk,jt)
+          if (zclf(il,jk) < zcthr .and. (1.-zclf(il,jk)) < zcthr) then
+            zxtp10(il,jk)=zxtp10(il,jk)+sfrc(il,jk,jt)/(1.-zclf(il,jk))
+            zxtp1c(il,jk)=zxtp1c(il,jk)-sfrc(il,jk,jt)/zclf(il,jk)
+          end if
+          zdep3d(il,jk)=0.
+        end do
+      end do
+      !
+      if (itrwet(jt)==1) then
+        do jk=1,ilev
+          do il=il1,il2
+            zhenry(il,jk)=asrso4
+          end do
+        end do ! loop 334
+      else
+        do jk=1,ilev
+          do il=il1,il2
+            zhenry(il,jk)=asrphob
+          end do
+        end do ! loop 335
+      end if
+      !
+      call wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, zxtp10, &
+                     zxtp1c,dshj,shj,pressg,th,qv, zmratep,zmlwc, &
+                     zfsnow,zfrain,zdep3d,zclf,clrfr,zhenry, &
+                     clrfs,zfevap,zfsubl,pdclr,pdcld)
+      do jk=1,ilev
+        do il=il1,il2
+          zxtp1(il)=(1.-zclf(il,jk))*zxtp10(il,jk)+ zclf(il,jk)*zxtp1c(il,jk)
+          zxtp1(il)=zxtp1(il)-zdep3d(il,jk)
+          zxte(il,jk,jt)=(zxtp1(il)-xrow(il,jk,jt))*pqtmst
+          xcld(il,jk,jt)=zxtp1c(il,jk)-pdcld(il,jk)
+          xclr(il,jk,jt)=zxtp10(il,jk)-pdclr(il,jk)
+        end do
+      end do
+      !
+    end if
+  end do ! loop 354
+  ! !
+  ! !     * calculate the day-length.
+  ! !
+  !       lonsl=il2/nlatj
+  !       do jj=1,nlatj
+  !         zvdayl=0.
+  !         do ii=1,lonsl
+  !           il=ii+(jj-1)*lonsl
+  !           if (cszrow(il)>cszthr) then
+  !             zvdayl=zvdayl+1.
+  !           end if
+  !         end do
+  !         if (zvdayl>0.) zvdayl=real(lonsl)/zvdayl
+  ! !
+  !         do ii=1,lonsl
+  !           il=ii+(jj-1)*lonsl
+  !           zdayl(il)=zvdayl
+  !         end do
+  !       end do
 
-!    Forsythe et al., A model comparison for daylength as a function of latitude and day of year, Ecological Modelling, 1995.
-!    https://www.sciencedirect.com/science/article/pii/030438009400034F
-!    https://gist.github.com/anttilipp/ed3ab35258c7636d87de6499475301ce
-!
-!     latInRad = np.deg2rad(lat)
-!     declinationOfEarth = 23.45*np.sin(np.deg2rad(360.0*(283.0+dayOfYear)/365.0))
-!     if -np.tan(latInRad) * np.tan(np.deg2rad(declinationOfEarth)) <= -1.0:
-!         return 24.0
-!     elif -np.tan(latInRad) * np.tan(np.deg2rad(declinationOfEarth)) >= 1.0:
-!         return 0.0
-!     else:
-!         hourAngle = np.rad2deg(np.arccos(-np.tan(latInRad) * np.tan(np.deg2rad(declinationOfEarth))))
-!         return 2.0*hourAngle/15.0
+  !    forsythe et al., a model comparison for daylength as a function of latitude and day of year, ecological :: modelling, 1995.
+  !    https://www.sciencedirect.com/science/article/pii/030438009400034f
+  !    https://gist.github.com/anttilipp/ed3ab35258c7636d87de6499475301ce
+  !
+  !     latinrad = np.deg2rad(lat)
+  !     declinationofearth = 23.45*np.sin(np.deg2rad(360.0*(283.0+dayofyear)/365.0))
+  !     if -np.tan(latinrad) * np.tan(np.deg2rad(declinationofearth)) <= -1.0:
+  !         return 24.0
+  !     elif -np.tan(latinrad) * np.tan(np.deg2rad(declinationofearth)) >= 1.0:
+  !         return 0.0
+  !     else:
+  !         hourangle = np.rad2deg(np.arccos(-np.tan(latinrad) * np.tan(np.deg2rad(declinationofearth))))
+  !         return 2.0*hourangle/15.0
 
-      DEC = 23.45*SIN((2.0*(283.0+DOY)/365.0)*3.1415926)/180.0*3.1415926        ! declination of Earth in rad
-      DO IL=IL1,IL2
-        CZA = -TAN(LAT(IL)) * TAN(DEC)
-        IF     (CZA <= -1.0) THEN
-          ZDAYL(IL) = 24.0
-        ELSEIF (CZA >= 1.0) THEN
-          ZDAYL(IL) = 0.0
-        ELSE
-          HRAN = ACOS(CZA) / 3.1415926 * 180.0                                  ! hour angle
-          ZDAYL(IL) = 2.0 * HRAN / 15.0
-        ENDIF
-      ENDDO
-      ZDAYL = ZDAYL / 24.0
+  dec = 23.45*sin((2.0*(283.0+doy)/365.0)*3.1415926)/180.0*3.1415926        ! declination of earth in rad
+  do il=il1,il2
+    cza = -tan(lat(il)) * tan(dec)
+    if     (cza <= -1.0) then
+      zdayl(il) = 24.0
+    else if (cza >= 1.0) then
+      zdayl(il) = 0.0
+    else
+      hran = acos(cza) / 3.1415926 * 180.0                                  ! hour angle
+      zdayl(il) = 2.0 * hran / 15.0
+    end if
+  end do
+  zdayl = zdayl / 24.0
 
-!
-!     * DAY-TIME CHEMISTRY.
-!
-      DOX4ROW=0.
-      DOXDROW=0.
-      NOXDROW=0.
-      DO IL=IL1,IL2
-        IF(CSZROW(IL).GT.CSZTHR .AND. NAGE.EQ.1) ATAU(IL) = 1.*YSPHR
-      ENDDO
-      DO 412 JK=1,ILEV
-       DO 410 IL=IL1,IL2
-        IF(CSZROW(IL).GT.CSZTHR) THEN
-         ZXTP1SO2=XROW(IL,JK,ISO2)+ZXTE(IL,JK,ISO2)*ZTMST
-         IF(ZXTP1SO2.LE.ZMIN) THEN
-           ZSO2=0.
-         ELSE
-           ZTK2=ZK2*(TH(IL,JK)/300.)**(-3.3)
-           ZM=ZRHO0(IL,JK)*ZNAMAIR
-           ZHIL=ZTK2*ZM/ZK2I
-           ZEXP=LOG10(ZHIL)
-           ZEXP=1./(1.+ZEXP*ZEXP)
-           ZTK23B=ZTK2*ZM/(1.+ZHIL)*ZK2F**ZEXP
-           ZSO2=ZXTP1SO2*ZRHXTOC(IL,JK)*ZZOH(IL,JK)*ZTK23B*ZDAYL(IL)
-           ZSO2=ZSO2*ZRHCTOX(IL,JK)
-           ZSO2=MIN(ZSO2,ZXTP1SO2*PQTMST)
-           ZXTE(IL,JK,ISO2)=ZXTE(IL,JK,ISO2)-ZSO2
-         ENDIF
-         SGPP(IL,JK)=ZSO2
-!
-         ZXTP1DMS = XROW(IL,JK,IDMS) + ZXTE(IL,JK,IDMS)*ZTMST
-         IF (ZXTP1DMS.LE.ZMIN) THEN
-           ZDMS=0.
-         ELSE
-           T=TH(IL,JK)
-!          ZTK1=(T*EXP(-234./T)+8.46E-10*EXP(7230./T)+2.68E-10*EXP(7810./T))/(1.04E+11*T+88.1*EXP(7460./T))
-!
-!         * DMS+OH->SO2+MO2+CH2O (JPL 2010)
-!
-          ZTK1=1.2E-11*EXP(-280./T)
-!
-!         * DMS+OH+O2->0.75SO2+0.25MSA+MO2 (JPL 2010)
-!
-!          ZTKA=8.2E-39*EXP(5376./T)
-          ZTKA=EXP(5376./T-87.69668)
-          ZTKB=1.05E-05*EXP(3644./T)
-          ZTK2=ZTKA*ZZO2(IL,JK)/(1.0+ZTKB*0.2095)
-          ZDMS=ZXTP1DMS*ZRHXTOC(IL,JK)*ZZOH(IL,JK)*(ZTK1+ZTK2)*ZDAYL(IL)
-          ZDMS=ZDMS*ZRHCTOX(IL,JK)
-          IF ( ZDMS > ZXTP1DMS*PQTMST ) THEN
-            SCALF=ZXTP1DMS*PQTMST/ZDMS
-            ZDMS=SCALF*ZDMS
-          ENDIF
-          ZXTE(IL,JK,IDMS)=ZXTE(IL,JK,IDMS)-ZDMS
-          ZXTE(IL,JK,ISO2)=ZXTE(IL,JK,ISO2)+0.75*ZDMS
-          SGPP(IL,JK)=SGPP(IL,JK)+0.25*ZDMS
-         ENDIF
-!
-         FAC=DSHJ(IL,JK)*PRESSG(IL)/GRAV
-         DOX4ROW(IL)=DOX4ROW(IL)+FAC*ZSO2
-         DOXDROW(IL)=DOXDROW(IL)+FAC*ZDMS
-        ENDIF
-  410  CONTINUE
-  412 CONTINUE
-!
-!     * NIGHT-TIME CHEMISTRY.
-!
-      DO IL=IL1,IL2
-        IF(CSZROW(IL).LE.CSZTHR .AND. NAGE.EQ.1) ATAU(IL) = 24.*YSPHR
-      ENDDO
-      DO 416 JK=1,ILEV
-       DO 414 IL=IL1,IL2
-        IF(CSZROW(IL).LE.CSZTHR) THEN
-         ZXTP1DMS=XROW(IL,JK,IDMS)+ ZXTE(IL,JK,IDMS)*ZTMST
-         IF(ZXTP1DMS.LE.ZMIN) THEN
-           ZDMS=0.
-         ELSE
-!
-! DMS + NO3 -> SO2 + HNO3 + MO2 + CH2O (JPL 2010)
-!
-!           ZTK3=ZK3*EXP(520./TH(IL,JK))
-           ZTK3=1.9E-13*EXP(530./TH(IL,JK))
-           ZDMS=ZXTP1DMS*ZRHXTOC(IL,JK)*ZZNO3(IL,JK)*ZTK3
-           ZDMS=ZDMS*ZRHCTOX(IL,JK)
-           ZDMS=MIN(ZDMS,ZXTP1DMS*PQTMST)
-           ZXTE(IL,JK,IDMS)=ZXTE(IL,JK,IDMS)-ZDMS
-           ZXTE(IL,JK,ISO2)=ZXTE(IL,JK,ISO2)+ZDMS
-           FAC=DSHJ(IL,JK)*PRESSG(IL)/GRAV
-           NOXDROW(IL)=NOXDROW(IL)+ZDMS*FAC
-         ENDIF
-        ENDIF
-  414  CONTINUE
-  416 CONTINUE
-!
-!     * FRACTION OF TRACERS IN CLOUDY PART OF THE GRID CELL.
-!
-      DO 422 JT=1,NTRAC
-       DO 421 JK=1,ILEV
-        DO 420 IL=IL1,IL2
-          IF ( JT.LT.IAIND(1) .OR. JT.GT.IAIND(NTRACP) ) THEN
-            XROW(IL,JK,JT)=XROW(IL,JK,JT)+ZXTE(IL,JK,JT)*ZTMST
-            XROW(IL,JK,JT)=MAX(XROW(IL,JK,JT),ZERO)
-            IF ( JT /= ISO2 .AND. JT /= IHPO ) THEN
-              IF ( ITRWET(JT).NE.0 .AND. XROW(IL,JK,JT) > ZMIN .AND. ZCLF(IL,JK) > 1.E-02 ) THEN
-                SFRC(IL,JK,JT)=0.
-                IF ( ZCLF(IL,JK) < ZCTHR .AND. (1.-ZCLF(IL,JK)) < ZCTHR ) THEN
-                  SFRC(IL,JK,JT)=ZCLF(IL,JK)*(1.-ZCLF(IL,JK))*(XCLR(IL,JK,JT)-XCLD(IL,JK,JT))
-                ENDIF
-              ELSE
-                SFRC(IL,JK,JT)=0.
-              ENDIF
-            ENDIF
-          ENDIF
- 420    CONTINUE
- 421   CONTINUE
- 422  CONTINUE
-!
-      RETURN
-      END
+  !
+  !     * day-time chemistry.
+  !
+  dox4row=0.
+  doxdrow=0.
+  noxdrow=0.
+  do il=il1,il2
+    if (cszrow(il)>cszthr .and. nage==1) atau(il) = 1.*ysphr
+  end do
+  do jk=1,ilev
+    do il=il1,il2
+      if (cszrow(il)>cszthr) then
+        zxtp1so2=xrow(il,jk,iso2)+zxte(il,jk,iso2)*ztmst
+        if (zxtp1so2<=zmin) then
+          zso2=0.
+        else
+          ztk2=zk2*(th(il,jk)/300.)**(-3.3)
+          zm=zrho0(il,jk)*znamair
+          zhil=ztk2*zm/zk2i
+          zexp=log10(zhil)
+          zexp=1./(1.+zexp*zexp)
+          ztk23b=ztk2*zm/(1.+zhil)*zk2f**zexp
+          zso2=zxtp1so2*zrhxtoc(il,jk)*zzoh(il,jk)*ztk23b*zdayl(il)
+          zso2=zso2*zrhctox(il,jk)
+          zso2=min(zso2,zxtp1so2*pqtmst)
+          zxte(il,jk,iso2)=zxte(il,jk,iso2)-zso2
+        end if
+        sgpp(il,jk)=zso2
+        !
+        zxtp1dms = xrow(il,jk,idms) + zxte(il,jk,idms)*ztmst
+        if (zxtp1dms<=zmin) then
+          zdms=0.
+        else
+          t=th(il,jk)
+          !          ztk1=(t*exp(-234./t)+8.46e-10*exp(7230./t)+2.68e-10*exp(7810./t))/(1.04e+11*t+88.1*exp(7460./t))
+          !
+          !         * dms+oh->so2+mo2+ch2o (jpl 2010)
+          !
+          ztk1=1.2e-11*exp(-280./t)
+          !
+          !         * dms+oh+o2->0.75so2+0.25msa+mo2 (jpl 2010)
+          !
+          !          ztka=8.2e-39*exp(5376./t)
+          ztka=exp(5376./t-87.69668)
+          ztkb=1.05e-05*exp(3644./t)
+          ztk2=ztka*zzo2(il,jk)/(1.0+ztkb*0.2095)
+          zdms=zxtp1dms*zrhxtoc(il,jk)*zzoh(il,jk)*(ztk1+ztk2)*zdayl(il)
+          zdms=zdms*zrhctox(il,jk)
+          if (zdms > zxtp1dms*pqtmst) then
+            scalf=zxtp1dms*pqtmst/zdms
+            zdms=scalf*zdms
+          end if
+          zxte(il,jk,idms)=zxte(il,jk,idms)-zdms
+          zxte(il,jk,iso2)=zxte(il,jk,iso2)+0.75*zdms
+          sgpp(il,jk)=sgpp(il,jk)+0.25*zdms
+        end if
+        !
+        fac=dshj(il,jk)*pressg(il)/grav
+        dox4row(il)=dox4row(il)+fac*zso2
+        doxdrow(il)=doxdrow(il)+fac*zdms
+      end if
+    end do ! loop 410
+  end do ! loop 412
+  !
+  !     * night-time chemistry.
+  !
+  do il=il1,il2
+    if (cszrow(il)<=cszthr .and. nage==1) atau(il) = 24.*ysphr
+  end do
+  do jk=1,ilev
+    do il=il1,il2
+      if (cszrow(il)<=cszthr) then
+        zxtp1dms=xrow(il,jk,idms)+ zxte(il,jk,idms)*ztmst
+        if (zxtp1dms<=zmin) then
+          zdms=0.
+        else
+          !
+          ! dms + no3 -> so2 + hno3 + mo2 + ch2o (jpl 2010)
+          !
+          !           ztk3=zk3*exp(520./th(il,jk))
+          ztk3=1.9e-13*exp(530./th(il,jk))
+          zdms=zxtp1dms*zrhxtoc(il,jk)*zzno3(il,jk)*ztk3
+          zdms=zdms*zrhctox(il,jk)
+          zdms=min(zdms,zxtp1dms*pqtmst)
+          zxte(il,jk,idms)=zxte(il,jk,idms)-zdms
+          zxte(il,jk,iso2)=zxte(il,jk,iso2)+zdms
+          fac=dshj(il,jk)*pressg(il)/grav
+          noxdrow(il)=noxdrow(il)+zdms*fac
+        end if
+      end if
+    end do ! loop 414
+  end do ! loop 416
+  !
+  !     * fraction of tracers in cloudy part of the grid cell.
+  !
+  do jt=1,ntrac
+    do jk=1,ilev
+      do il=il1,il2
+        if (jt<iaind(1) .or. jt>iaind(ntracp) ) then
+          xrow(il,jk,jt)=xrow(il,jk,jt)+zxte(il,jk,jt)*ztmst
+          xrow(il,jk,jt)=max(xrow(il,jk,jt),zero)
+          if (jt /= iso2 .and. jt /= ihpo) then
+            if (itrwet(jt)/=0 .and. xrow(il,jk,jt) > zmin .and. zclf(il,jk) > 1.e-02) then
+              sfrc(il,jk,jt)=0.
+              if (zclf(il,jk) < zcthr .and. (1.-zclf(il,jk)) < zcthr) then
+                sfrc(il,jk,jt)=zclf(il,jk)*(1.-zclf(il,jk))*(xclr(il,jk,jt)-xcld(il,jk,jt))
+              end if
+            else
+              sfrc(il,jk,jt)=0.
+            end if
+          end if
+        end if
+      end do ! loop 420
+    end do ! loop 421
+  end do ! loop 422
+  !
+  return
+end

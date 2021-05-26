@@ -1,282 +1,306 @@
-!>\file
-!>\brief Gas-to-particle conversion for sea salt.
-!! 
+!> \file
+!> \brief Gas-to-particle conversion for sea salt.
+!!
 !! @author K. von Salzen
 !
 !-----------------------------------------------------------------------
-       SUBROUTINE GTSS (DSO4DT,DSOADT,PEDDN,PEN0,PENUM,PEPHI0,PEPSI, &
-                       PEWETRC,T,RHOA,H2SO4I,SOAPI,SGPR,OGPR,DT, &
-                       ILGA,LEVA,CNDS,CNDO)
-!
-      USE SDPARM, ONLY : AEXTF,IEXSS,ISAEXT,ISEXTSS,KEXTSS, &
-                         PEDPHIS,PEPHISS,R0,WAMSUL,WH2SO4,YLARGE,YSEC,YSMALL,YTINY
-      USE FPDEF,  ONLY : R8
-!
-      IMPLICIT NONE
-!
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DSO4DT !< Gas-phase sulphuric acid (H2SO4) tendency \f$[kg/kg/sec]\f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DSOADT !< Gas-phase soa aerosol prrecursor (SOAP) tendency \f$[kg/kg/sec]\f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CNDO   !< SOA precursor gas condensation rate \f$[kg/kg/sec]\f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: CNDS   !< (NH4)2SO4 condensation rate \f$[kg/kg/sec]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SGPR    !< Gas-phase production rate of H2SO4 \f$[kg/kg/sec]\fi$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: OGPR    !< Gas-phase production rate of SOA precursor gases \f$[kg/kg/sec]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: T       !< Air temperature \f$ [K]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA    !< Air density \f$[kg/m3]\f$ 
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: H2SO4I  !< Initial H2SO4 mixing ratio \f$[kg/kg]\f$ 
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SOAPI   !< Initial SOA precursor mixing ratio \f$[kg/kg]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDDN !< (Dry) density for externally mixed aerosol particles 
-                                                             !< \f$[kg/m^3]\f$ 
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0  !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,
-                                                             !< amplitude) ext. mixture 
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM !< Aerosol number concentration for externally mixed
-                                                             !< aerosol \f$[1/kg]\f$ 
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHI0!< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,
-                                                             !< width), ext. mixture 
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$,
-                                                             !< mode size) ext. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEWETRC !< Total/wet paricle radius \f$[m]\f$, ext. mixture
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-!      
-!     INTERNAL WORK VARIABLES
-!
-      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: TECNDGP,TECT1,TECT2
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
-                                    TEWETRC,TEDDN,TECGR1,TECGR2,TEN0, &
-                                    TEPHI0,TEPSI,TEDPHIT,TEPHIST, &
-                                    TEDCCS,TEDCCO
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
-                                    TEN
-      REAL(R8), ALLOCATABLE, DIMENSION(:,:) :: DFSO4,DBL1,DBL2,ACND
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: &
-                                    PLFN,CNDMS,CNDMSX,TERMX,TERM1,TERM2, &
-                                    FRP,PLAM,PERTC,EXPT,SADTS,SADTO, &
-                                    CTMPS,CTMPO,CNDMO,CNDMOX
-      REAL, ALLOCATABLE, DIMENSION(:) :: &
-                                    TEDRYR,TEDRYRC
-      REAL :: DT, WRAT
-      INTEGER :: IS
-!
-!-----------------------------------------------------------------------
-!     * ALLOCATE MEMORY FOR LOCAL FIELDS.
-!
-      IF ( ISEXTSS > 0 ) THEN
-        ALLOCATE(TEWETRC(ILGA,LEVA,ISEXTSS))
-        ALLOCATE(TEN    (ILGA,LEVA,ISEXTSS))
-        ALLOCATE(TEDDN  (ILGA,LEVA,ISEXTSS))
-        ALLOCATE(TEN0   (ILGA,LEVA,ISEXTSS))
-        ALLOCATE(TEPHI0 (ILGA,LEVA,ISEXTSS))
-        ALLOCATE(TEPSI  (ILGA,LEVA,ISEXTSS))
-        ALLOCATE(TECT1  (ILGA,LEVA,ISEXTSS))
-        ALLOCATE(TECT2  (ILGA,LEVA,ISEXTSS))
-        ALLOCATE(TECGR1 (ILGA,LEVA,ISEXTSS))
-        ALLOCATE(TECGR2 (ILGA,LEVA,ISEXTSS))
-        ALLOCATE(TECNDGP(ILGA,LEVA,ISEXTSS))
-        ALLOCATE(TEDCCO (ILGA,LEVA,ISEXTSS))
-        ALLOCATE(TEDCCS (ILGA,LEVA,ISEXTSS))
-        ALLOCATE(TEDPHIT(ILGA,LEVA,ISEXTSS))
-        ALLOCATE(TEPHIST(ILGA,LEVA,ISEXTSS))
-        ALLOCATE(TEDRYR (ISEXTSS+1))
-        ALLOCATE(TEDRYRC(ISEXTSS))
-      ENDIF
-      ALLOCATE(CTMPO  (ILGA,LEVA))
-      ALLOCATE(CTMPS  (ILGA,LEVA))
-      ALLOCATE(ACND   (ILGA,LEVA))
-      ALLOCATE(PLFN   (ILGA,LEVA))
-      ALLOCATE(CNDMS  (ILGA,LEVA))
-      ALLOCATE(CNDMSX (ILGA,LEVA))
-      ALLOCATE(CNDMO  (ILGA,LEVA))
-      ALLOCATE(CNDMOX (ILGA,LEVA))
-      ALLOCATE(TERMX  (ILGA,LEVA))
-      ALLOCATE(TERM1  (ILGA,LEVA))
-      ALLOCATE(TERM2  (ILGA,LEVA))
-      ALLOCATE(DFSO4  (ILGA,LEVA))
-      ALLOCATE(FRP    (ILGA,LEVA))
-      ALLOCATE(PLAM   (ILGA,LEVA))
-      ALLOCATE(PERTC  (ILGA,LEVA))
-      ALLOCATE(EXPT   (ILGA,LEVA))
-      ALLOCATE(SADTO  (ILGA,LEVA))
-      ALLOCATE(SADTS  (ILGA,LEVA))
-      ALLOCATE(DBL1   (ILGA,LEVA))
-      ALLOCATE(DBL2   (ILGA,LEVA))
-!
-!     Temporary aerosol fields for sea salt aerosol for dry
-!     and wet particle sizes for externally mixed aerosol type.
-!
-      IF ( KEXTSS > 0 ) THEN
-        DO IS=1,ISEXTSS
-          TEWETRC(:,:,IS)=PEWETRC(:,:,IEXSS(IS))
-          TEN    (:,:,IS)=PENUM  (:,:,IEXSS(IS))
-          TEDDN  (:,:,IS)=PEDDN  (:,:,IEXSS(IS))
-          TEN0   (:,:,IS)=PEN0   (:,:,IEXSS(IS))
-          TEPHI0 (:,:,IS)=PEPHI0 (:,:,IEXSS(IS))
-          TEPSI  (:,:,IS)=PEPSI  (:,:,IEXSS(IS))
-          TEDPHIT(:,:,IS)=PEDPHIS(IEXSS(IS))
-          TEPHIST(:,:,IS)=PEPHISS(IEXSS(IS))
-          TEDRYRC(IS)=AEXTF%TP(KEXTSS)%DRYRC(IS)
-          TEDRYR(IS)=AEXTF%TP(KEXTSS)%DRYR(IS)%VL
-        ENDDO
-        TEDRYR(ISEXTSS+1)=AEXTF%TP(KEXTSS)%DRYR(ISEXTSS)%VR
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     Diffusivity of H2SO4, mean free path, and rate coefficients
-!     for condensation of gases onto pre-existing aerosol
-!     (CNDGP, in 1/s).
-!
-      TERM1=SQRT(T)
-      TERM1=TERM1*T
-      DFSO4 = 2.150E-09_R8*TERM1
-      DBL1=1.62864E-25/T
-      DBL2=SQRT(DBL1)
-      FRP = 3.372999311E+11_R8*DFSO4*DBL2
-      WRAT=WAMSUL/WH2SO4
-      ACND=0.
-      IF ( ISEXTSS > 0 ) THEN
-        CALL GRWTRM(TECNDGP,TECGR1,TECGR2,TECT1,TECT2,TEN0,TEN,TEWETRC, &
-                    TEDRYRC,TEDRYR,TEDDN,TEPHI0,TEPSI,TEPHIST,TEDPHIT, &
-                    FRP,DFSO4,WRAT,RHOA,LEVA,ILGA,ISEXTSS)
-        ACND=ACND+SUM(TECNDGP,DIM=3)
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     Parameters for time-evolution of gas concentrations
-!     to equilibrium solution (CTMP).
-!
-      CTMPS=SGPR/MAX(ACND,YTINY)
-      CTMPO=OGPR/MAX(ACND,YTINY)
-      PLAM=ACND
-      DBL1=-PLAM*DT
-      DBL2=EXP(DBL1)
-      EXPT=DBL2
-!
-!     Time-integrated H2SO4 concentration (SADTS).
-!
-      PERTC=H2SO4I-CTMPS
-      TERM2=PERTC*(EXPT-1.)
-      WHERE ( 2+ABS(EXPONENT(TERM2) - EXPONENT(PLAM)) &
-           < MAXEXPONENT(TERM2) .AND. PLAM/=0. )
-        PLFN=TERM2/PLAM
-        SADTS=CTMPS*DT-PLFN
-      ELSEWHERE
-        SADTS=H2SO4I*DT+.5*SGPR*DT**2
-      ENDWHERE
-      SADTS=MAX(SADTS,0.)
-!
-!     Time-integrated soa concentration (SADTO).
-!
-      PERTC=SOAPI-CTMPO
-      TERM2=PERTC*(EXPT-1.)
-      WHERE ( 2+ABS(EXPONENT(TERM2) - EXPONENT(PLAM)) &
-           < MAXEXPONENT(TERM2) .AND. PLAM/=0. )
-        PLFN=TERM2/PLAM
-        SADTO=CTMPO*DT-PLFN
-      ELSEWHERE
-        SADTO=SOAPI*DT+.5*OGPR*DT**2
-      ENDWHERE
-      SADTO=MAX(SADTO,0.)
-!
-!-----------------------------------------------------------------------
-!     Change in gas concentration from condensation.
-!
-      IF ( ISEXTSS > 0 ) THEN
-        DO IS=1,ISEXTSS
-          TEDCCS(:,:,IS)=-TECNDGP(:,:,IS)*SADTS(:,:)/RHOA(:,:)
-          TEDCCO(:,:,IS)=-TECNDGP(:,:,IS)*SADTO(:,:)/RHOA(:,:)
-        ENDDO
-      ENDIF
-!
-!     Diagnose condensation rates.
-!
-      CNDS=0.
-      CNDMS=0.
-      IF ( ISEXTSS > 0 ) THEN
-        TERMX=SUM(TEDCCS,DIM=3)
-        CNDMS=CNDMS+TERMX
-        CNDS=CNDS-TERMX/DT
-      ENDIF
-      CNDO=0.
-      CNDMO=0.
-      IF ( ISEXTSS > 0 ) THEN
-        TERMX=SUM(TEDCCO,DIM=3)
-        CNDMO=CNDMO+TERMX
-        CNDO=CNDO-TERMX/DT
-      ENDIF
-!
-!     Adjust condensation rates to make sure that truncation errors
-!     in calculations of condensation rates do not lead to any
-!     negative gas concentrations.
-!
-      CNDMSX=-H2SO4I-SGPR*DT
-      WHERE ( CNDMS < CNDMSX .AND. 2+ABS(EXPONENT(CNDMSX) - EXPONENT(CNDMS)) &
-           < MAXEXPONENT(CNDMSX) .AND. CNDMS/=0. )
-        TERMX=CNDMSX/CNDMS
-        CNDMS=CNDMSX
-        CNDS=CNDS*TERMX
-      ENDWHERE
-      CNDMOX=-SOAPI-OGPR*DT
-      WHERE ( CNDMO < CNDMOX .AND. 2+ABS(EXPONENT(CNDMOX) - EXPONENT(CNDMO)) &
-           < MAXEXPONENT(CNDMOX) .AND. CNDMO/=0. )
-        TERMX=CNDMOX/CNDMO
-        CNDMO=CNDMOX
-        CNDO=CNDO*TERMX
-      ENDWHERE
-!
-!-----------------------------------------------------------------------
-!     Gas tendencies.
-!
-      DSO4DT=(SGPR*DT+CNDMS)/DT
-      DSOADT=(OGPR*DT+CNDMO)/DT
-!
-!     * DEALLOCATION.
-!
-      IF ( ISEXTSS > 0 ) THEN
-        DEALLOCATE(TEWETRC)
-        DEALLOCATE(TEN    )
-        DEALLOCATE(TEDDN  )
-        DEALLOCATE(TEN0   )
-        DEALLOCATE(TEPHI0 )
-        DEALLOCATE(TEPSI  )
-        DEALLOCATE(TECT1  )
-        DEALLOCATE(TECT2  )
-        DEALLOCATE(TECGR1 )
-        DEALLOCATE(TECGR2 )
-        DEALLOCATE(TECNDGP)
-        DEALLOCATE(TEDCCO )
-        DEALLOCATE(TEDCCS )
-        DEALLOCATE(TEDPHIT)
-        DEALLOCATE(TEPHIST)
-        DEALLOCATE(TEDRYR )
-        DEALLOCATE(TEDRYRC)
-      ENDIF
-      DEALLOCATE(CTMPO  )
-      DEALLOCATE(CTMPS  )
-      DEALLOCATE(ACND   )
-      DEALLOCATE(PLFN   )
-      DEALLOCATE(CNDMS  )
-      DEALLOCATE(CNDMSX )
-      DEALLOCATE(CNDMO  )
-      DEALLOCATE(CNDMOX )
-      DEALLOCATE(TERMX  )
-      DEALLOCATE(TERM1  )
-      DEALLOCATE(TERM2  )
-      DEALLOCATE(DFSO4  )
-      DEALLOCATE(FRP    )
-      DEALLOCATE(PLAM   )
-      DEALLOCATE(PERTC  )
-      DEALLOCATE(EXPT   )
-      DEALLOCATE(SADTO  )
-      DEALLOCATE(SADTS  )
-      DEALLOCATE(DBL1   )
-      DEALLOCATE(DBL2   )
-!
-      END SUBROUTINE GTSS
+subroutine gtss (dso4dt,dsoadt,peddn,pen0,penum,pephi0,pepsi, &
+                        pewetrc,t,rhoa,h2so4i,soapi,sgpr,ogpr,dt, &
+                        ilga,leva,cnds,cndo)
+  !
+  use sdparm, only : aextf,iexss,isaext,isextss,kextss, &
+                         pedphis,pephiss,r0,wamsul,wh2so4,ylarge,ysec,ysmall,ytiny
+  use fpdef,  only : r8
+  !
+  implicit none
+  !
+  real, intent(out), dimension(ilga,leva) :: dso4dt !< Gas-phase sulphuric acid (H2SO4) tendency \f$[kg/kg/sec]\f$
+  real, intent(out), dimension(ilga,leva) :: dsoadt !< Gas-phase soa aerosol prrecursor (SOAP) tendency \f$[kg/kg/sec]\f$
+  real, intent(out), dimension(ilga,leva) :: cndo !< SOA precursor gas condensation rate \f$[kg/kg/sec]\f$
+  real, intent(out), dimension(ilga,leva) :: cnds !< (NH4)2SO4 condensation rate \f$[kg/kg/sec]\f$
+  real, intent(in), dimension(ilga,leva) :: sgpr !< Gas-phase production rate of H2SO4 \f$[kg/kg/sec]\fi$
+  real, intent(in), dimension(ilga,leva) :: ogpr !< Gas-phase production rate of SOA precursor gases \f$[kg/kg/sec]\f$
+  real, intent(in), dimension(ilga,leva) :: t !< Air temperature \f$ [K]\f$
+  real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m3]\f$
+  real, intent(in), dimension(ilga,leva) :: h2so4i !< Initial H2SO4 mixing ratio \f$[kg/kg]\f$
+  real, intent(in), dimension(ilga,leva) :: soapi !< Initial SOA precursor mixing ratio \f$[kg/kg]\f$
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn !< (Dry) density for externally mixed aerosol particles
+  !< \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,
+  !< amplitude) ext. mixture
+  real, intent(in), dimension(ilga,leva,isaext) :: penum !< Aerosol number concentration for externally mixed
+  !< aerosol \f$[1/kg]\f$
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,
+  !< width), ext. mixture
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$,
+  !< mode size) ext. mixture
+  real, intent(in), dimension(ilga,leva,isaext) :: pewetrc !< Total/wet paricle radius \f$[m]\f$, ext. mixture
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  !
+  !     internal work variables
+  !
+  real(r8), allocatable, dimension(:,:,:) :: tecndgp !<
+  real(r8), allocatable, dimension(:,:,:) :: tect1 !<
+  real(r8), allocatable, dimension(:,:,:) :: tect2 !<
+  real, allocatable, dimension(:,:,:) :: tewetrc !<
+  real, allocatable, dimension(:,:,:) :: teddn !<
+  real, allocatable, dimension(:,:,:) :: tecgr1 !<
+  real, allocatable, dimension(:,:,:) :: tecgr2 !<
+  real, allocatable, dimension(:,:,:) :: ten0 !<
+  real, allocatable, dimension(:,:,:) :: tephi0 !<
+  real, allocatable, dimension(:,:,:) :: tepsi !<
+  real, allocatable, dimension(:,:,:) :: tedphit !<
+  real, allocatable, dimension(:,:,:) :: tephist !<
+  real, allocatable, dimension(:,:,:) :: tedccs !<
+  real, allocatable, dimension(:,:,:) :: tedcco !<
+  real, allocatable, dimension(:,:,:) :: ten !<
+  real(r8), allocatable, dimension(:,:) :: dfso4 !<
+  real(r8), allocatable, dimension(:,:) :: dbl1 !<
+  real(r8), allocatable, dimension(:,:) :: dbl2 !<
+  real(r8), allocatable, dimension(:,:) :: acnd !<
+  real, allocatable, dimension(:,:) :: plfn !<
+  real, allocatable, dimension(:,:) :: cndms !<
+  real, allocatable, dimension(:,:) :: cndmsx !<
+  real, allocatable, dimension(:,:) :: termx !<
+  real, allocatable, dimension(:,:) :: term1 !<
+  real, allocatable, dimension(:,:) :: term2 !<
+  real, allocatable, dimension(:,:) :: frp !<
+  real, allocatable, dimension(:,:) :: plam !<
+  real, allocatable, dimension(:,:) :: pertc !<
+  real, allocatable, dimension(:,:) :: expt !<
+  real, allocatable, dimension(:,:) :: sadts !<
+  real, allocatable, dimension(:,:) :: sadto !<
+  real, allocatable, dimension(:,:) :: ctmps !<
+  real, allocatable, dimension(:,:) :: ctmpo !<
+  real, allocatable, dimension(:,:) :: cndmo !<
+  real, allocatable, dimension(:,:) :: cndmox !<
+  real, allocatable, dimension(:) :: tedryr !<
+  real, allocatable, dimension(:) :: tedryrc !<
+  real :: dt !<
+  real :: wrat !<
+  integer :: is !<
+  !
+  !-----------------------------------------------------------------------
+  !     * allocate memory for local fields.
+  !
+  if (isextss > 0) then
+    allocate(tewetrc(ilga,leva,isextss))
+    allocate(ten    (ilga,leva,isextss))
+    allocate(teddn  (ilga,leva,isextss))
+    allocate(ten0   (ilga,leva,isextss))
+    allocate(tephi0 (ilga,leva,isextss))
+    allocate(tepsi  (ilga,leva,isextss))
+    allocate(tect1  (ilga,leva,isextss))
+    allocate(tect2  (ilga,leva,isextss))
+    allocate(tecgr1 (ilga,leva,isextss))
+    allocate(tecgr2 (ilga,leva,isextss))
+    allocate(tecndgp(ilga,leva,isextss))
+    allocate(tedcco (ilga,leva,isextss))
+    allocate(tedccs (ilga,leva,isextss))
+    allocate(tedphit(ilga,leva,isextss))
+    allocate(tephist(ilga,leva,isextss))
+    allocate(tedryr (isextss+1))
+    allocate(tedryrc(isextss))
+  end if
+  allocate(ctmpo  (ilga,leva))
+  allocate(ctmps  (ilga,leva))
+  allocate(acnd   (ilga,leva))
+  allocate(plfn   (ilga,leva))
+  allocate(cndms  (ilga,leva))
+  allocate(cndmsx (ilga,leva))
+  allocate(cndmo  (ilga,leva))
+  allocate(cndmox (ilga,leva))
+  allocate(termx  (ilga,leva))
+  allocate(term1  (ilga,leva))
+  allocate(term2  (ilga,leva))
+  allocate(dfso4  (ilga,leva))
+  allocate(frp    (ilga,leva))
+  allocate(plam   (ilga,leva))
+  allocate(pertc  (ilga,leva))
+  allocate(expt   (ilga,leva))
+  allocate(sadto  (ilga,leva))
+  allocate(sadts  (ilga,leva))
+  allocate(dbl1   (ilga,leva))
+  allocate(dbl2   (ilga,leva))
+  !
+  !     temporary aerosol fields for sea salt aerosol for dry
+  !     and wet particle sizes for externally mixed aerosol type.
+  !
+  if (kextss > 0) then
+    do is=1,isextss
+      tewetrc(:,:,is)=pewetrc(:,:,iexss(is))
+      ten    (:,:,is)=penum  (:,:,iexss(is))
+      teddn  (:,:,is)=peddn  (:,:,iexss(is))
+      ten0   (:,:,is)=pen0   (:,:,iexss(is))
+      tephi0 (:,:,is)=pephi0 (:,:,iexss(is))
+      tepsi  (:,:,is)=pepsi  (:,:,iexss(is))
+      tedphit(:,:,is)=pedphis(iexss(is))
+      tephist(:,:,is)=pephiss(iexss(is))
+      tedryrc(is)=aextf%tp(kextss)%dryrc(is)
+      tedryr(is)=aextf%tp(kextss)%dryr(is)%vl
+    end do
+    tedryr(isextss+1)=aextf%tp(kextss)%dryr(isextss)%vr
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     diffusivity of h2so4, mean free path, and rate coefficients
+  !     for condensation of gases onto pre-existing aerosol
+  !     (cndgp, in 1/s).
+  !
+  term1=sqrt(t)
+  term1=term1*t
+  dfso4 = 2.150e-09_r8*term1
+  dbl1=1.62864e-25/t
+  dbl2=sqrt(dbl1)
+  frp = 3.372999311e+11_r8*dfso4*dbl2
+  wrat=wamsul/wh2so4
+  acnd=0.
+  if (isextss > 0) then
+    call grwtrm(tecndgp,tecgr1,tecgr2,tect1,tect2,ten0,ten,tewetrc, &
+                    tedryrc,tedryr,teddn,tephi0,tepsi,tephist,tedphit, &
+                    frp,dfso4,wrat,rhoa,leva,ilga,isextss)
+    acnd=acnd+sum(tecndgp,dim=3)
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     parameters for time-evolution of gas concentrations
+  !     to equilibrium solution (ctmp).
+  !
+  ctmps=sgpr/max(acnd,ytiny)
+  ctmpo=ogpr/max(acnd,ytiny)
+  plam=acnd
+  dbl1=-plam*dt
+  dbl2=exp(dbl1)
+  expt=dbl2
+  !
+  !     time-integrated h2so4 concentration (sadts).
+  !
+  pertc=h2so4i-ctmps
+  term2=pertc*(expt-1.)
+  where (2+abs(exponent(term2) - exponent(plam)) &
+      < maxexponent(term2) .and. plam/=0. )
+    plfn=term2/plam
+    sadts=ctmps*dt-plfn
+  else where
+    sadts=h2so4i*dt+.5*sgpr*dt**2
+  end where
+  sadts=max(sadts,0.)
+  !
+  !     time-integrated soa concentration (sadto).
+  !
+  pertc=soapi-ctmpo
+  term2=pertc*(expt-1.)
+  where (2+abs(exponent(term2) - exponent(plam)) &
+      < maxexponent(term2) .and. plam/=0. )
+    plfn=term2/plam
+    sadto=ctmpo*dt-plfn
+  else where
+    sadto=soapi*dt+.5*ogpr*dt**2
+  end where
+  sadto=max(sadto,0.)
+  !
+  !-----------------------------------------------------------------------
+  !     change in gas concentration from condensation.
+  !
+  if (isextss > 0) then
+    do is=1,isextss
+      tedccs(:,:,is)=-tecndgp(:,:,is)*sadts(:,:)/rhoa(:,:)
+      tedcco(:,:,is)=-tecndgp(:,:,is)*sadto(:,:)/rhoa(:,:)
+    end do
+  end if
+  !
+  !     diagnose condensation rates.
+  !
+  cnds=0.
+  cndms=0.
+  if (isextss > 0) then
+    termx=sum(tedccs,dim=3)
+    cndms=cndms+termx
+    cnds=cnds-termx/dt
+  end if
+  cndo=0.
+  cndmo=0.
+  if (isextss > 0) then
+    termx=sum(tedcco,dim=3)
+    cndmo=cndmo+termx
+    cndo=cndo-termx/dt
+  end if
+  !
+  !     adjust condensation rates to make sure that truncation errors
+  !     in calculations of condensation rates do not lead to any
+  !     negative gas concentrations.
+  !
+  cndmsx=-h2so4i-sgpr*dt
+  where (cndms < cndmsx .and. 2+abs(exponent(cndmsx) - exponent(cndms)) &
+      < maxexponent(cndmsx) .and. cndms/=0. )
+    termx=cndmsx/cndms
+    cndms=cndmsx
+    cnds=cnds*termx
+  end where
+  cndmox=-soapi-ogpr*dt
+  where (cndmo < cndmox .and. 2+abs(exponent(cndmox) - exponent(cndmo)) &
+      < maxexponent(cndmox) .and. cndmo/=0. )
+    termx=cndmox/cndmo
+    cndmo=cndmox
+    cndo=cndo*termx
+  end where
+  !
+  !-----------------------------------------------------------------------
+  !     gas tendencies.
+  !
+  dso4dt=(sgpr*dt+cndms)/dt
+  dsoadt=(ogpr*dt+cndmo)/dt
+  !
+  !     * deallocation.
+  !
+  if (isextss > 0) then
+    deallocate(tewetrc)
+    deallocate(ten)
+    deallocate(teddn)
+    deallocate(ten0)
+    deallocate(tephi0)
+    deallocate(tepsi)
+    deallocate(tect1)
+    deallocate(tect2)
+    deallocate(tecgr1)
+    deallocate(tecgr2)
+    deallocate(tecndgp)
+    deallocate(tedcco)
+    deallocate(tedccs)
+    deallocate(tedphit)
+    deallocate(tephist)
+    deallocate(tedryr)
+    deallocate(tedryrc)
+  end if
+  deallocate(ctmpo)
+  deallocate(ctmps)
+  deallocate(acnd)
+  deallocate(plfn)
+  deallocate(cndms)
+  deallocate(cndmsx)
+  deallocate(cndmo)
+  deallocate(cndmox)
+  deallocate(termx)
+  deallocate(term1)
+  deallocate(term2)
+  deallocate(dfso4)
+  deallocate(frp)
+  deallocate(plam)
+  deallocate(pertc)
+  deallocate(expt)
+  deallocate(sadto)
+  deallocate(sadts)
+  deallocate(dbl1)
+  deallocate(dbl2)
+  !
+end subroutine gtss
 !
 !> \file
 !! \subsection ssec_details Details
 !! PRIMARY INPUT/OUTPUT VARIABLES (ARGUMENT LIST):
 !! |In/Out | Name   | Details                                                  |
-!! |:------|:-------|:---------------------------------------------------------| 
+!! |:------|:-------|:---------------------------------------------------------|
 !! | O     | DSO4DT |  GAS-PHASE SULPHURIC ACID (H2SO4) TENDENCY (KG/KG/SEC)|
 !! | O     | DSOADT |  GAS-PHASE SOA AEROSOL PRRECURSOR (SOAP) TENDENCY (KG/KG/SEC)|
 !! | O     | CNDO   |  SOA PRECURSOR GAS CONDENSATION RATE (KG/KG/SEC)|
