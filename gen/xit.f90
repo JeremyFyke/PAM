@@ -17,7 +17,7 @@ subroutine xit(name,n)
   character(len=8) :: star !<
   character(len=30) :: frmt !<
   !
-  FRMT = "('0',A8,'  END  ',A8,9A8,I8)"
+  frmt = "('0',A8,'  END  ',A8,9A8,I8)"
   !
   data dash /'--------'/, star /'********'/
   !---------------------------------------------------------------------

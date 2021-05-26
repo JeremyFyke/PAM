@@ -205,12 +205,12 @@ subroutine sdconf(nupar, nucoa, mynode)
   else
     call xit('SDCONF',-1)
   end if
-  !      CCHCK=                                                          'D ! PROC-DEPEND
+  !      cchck=                                                          'd ! proc-depend
   !     1'
-  !      CCHCK=                                                          ' ! PROC-DEPEND
+  !      cchck=                                                          ' ! proc-depend
   !     1'
-  !      IF ( .NOT.((KDBL.AND.CCHCK==' ').OR.(.NOT.KDBL.AND.CCHCK=='D')) )
-  !     1  CALL XIT('SDCONF',-2)
+  !      if ( .not.((kdbl.and.cchck==' ').or.(.not.kdbl.and.cchck=='d')) )
+  !     1  call xit('sdconf',-2)
   !
   !-----------------------------------------------------------------------
   !     * read and save parameters for individual aerosol chemical types.

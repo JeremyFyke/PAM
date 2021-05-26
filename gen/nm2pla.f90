@@ -359,39 +359,39 @@ subroutine nm2pla (pn0,phi0,psi,resn,resm,bnum,bmass, &
 end subroutine nm2pla
 !> \file
 !! \subsection ssec_details Details
-!! PRIMARY INPUT/OUTPUT VARIABLES (ARGUMENT LIST):
-!! |In/Out | Name   | Details                                                  |
+!! primary input/output variables (argument list):
+!! |in/out | name   | details                                                  |
 !! |:------|:-------|:---------------------------------------------------------|
-!! | I     | BMASS  | AEROSOL MASS CONCENTRATION (KG/KG)|
-!! | I     | BNUM   | AEROSOL NUMBER CONCENTRATION (1/KG)|
-!! | I     | DPHI0  | SECTION WIDTH|
-!! | I     | DPHIS  | SECTION WIDTH|
-!! | I     | DRYDN  | DENSITY OF DRY AEROSOL PARTICLE (KG/M3)|
-!! | I     | ILGA   | NUMBER OF GRID POINTS IN HORIZONTAL DIRECTION|
-!! | I     | ISEC   | NUMBER OF SEPARATE AEROSOL TRACERS|
-!! | I     | KPT    | FLAG TO DISTINGUISH BETWEEN EXTERNALLY RESP. INTERNALLY MIXED TYPES OF AEROSOL|
-!! | I     | LEVA   | NUMBER OF GRID POINTA IN VERTICAL DIRECTION|
-!! | O     | PHI0   | 3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE)|
-!! | I     | PHIS0  | LOWER DRY PARTICLE SIZE (=LOG(R/R0))|
-!! | I     | PHISS  | LOWER DRY PARTICLE SIZE (=LOG(R/R0))|
-!! | O     | PN0    | 1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE)|
-!! | O     | PSI    | 2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH)|
-!! | I     | PTRANS(:)%FLG(:)        | FLAG TO INDICATE VALID DATA IN PLA DATA TABLE|
-!! | I     | PTRANS(:)%IDRB          | NUMBER OF POINTS IN PLA DATA TABLE|
-!! | I     | PTRANS(:)%DPHIB(:)%VL   | TABULATED DERIVATIVE OF DELTA-PHI AT LOWER SECTION BOUNDARY|
-!! | I     | PTRANS(:)%DPHIB(:)%VR   | TABULATED DERIVATIVE OF DELTA-PHI AT UPPER SECTION BOUNDARY|
-!! | I     | PTRANS(:)%PHIB(:)%VL    | TABULATED RESULTS FOR DELTA-PHI AT LOWER SECTION BOUNDARY|
-!! | I     | PTRANS(:)%PHIB(:)%VR    | TABULATED RESULTS FOR DELTA-PHI AT UPPER SECTION BOUNDARY|
-!! | I     | PTRANS(:)%PSIB(:)%VL    | TABULATED RESULTS FOR PSI AT LOWER SECTION BOUNDARY|
-!! | O     | RESM    | MASS RESIDUUM FROM NUMERICAL TRUNCATION (KG/KG)|
-!! | O     | RESN    | NUMBER RESIDUUM FROM NUMERICAL TRUNCATION (KG/KG)|
+!! | i     | bmass  | aerosol mass concentration (kg/kg)|
+!! | i     | bnum   | aerosol number concentration (1/kg)|
+!! | i     | dphi0  | section width|
+!! | i     | dphis  | section width|
+!! | i     | drydn  | density of dry aerosol particle (kg/m3)|
+!! | i     | ilga   | number of grid points in horizontal direction|
+!! | i     | isec   | number of separate aerosol tracers|
+!! | i     | kpt    | flag to distinguish between externally resp. internally mixed types of aerosol|
+!! | i     | leva   | number of grid pointa in vertical direction|
+!! | o     | phi0   | 3rd pla size distribution parameter (mode size)|
+!! | i     | phis0  | lower dry particle size (=log(r/r0))|
+!! | i     | phiss  | lower dry particle size (=log(r/r0))|
+!! | o     | pn0    | 1st pla size distribution parameter (amplitude)|
+!! | o     | psi    | 2nd pla size distribution parameter (width)|
+!! | i     | ptrans(:)%flg(:)        | flag to indicate valid data in pla data table|
+!! | i     | ptrans(:)%idrb          | number of points in pla data table|
+!! | i     | ptrans(:)%dphib(:)%vl   | tabulated derivative of delta-phi at lower section boundary|
+!! | i     | ptrans(:)%dphib(:)%vr   | tabulated derivative of delta-phi at upper section boundary|
+!! | i     | ptrans(:)%phib(:)%vl    | tabulated results for delta-phi at lower section boundary|
+!! | i     | ptrans(:)%phib(:)%vr    | tabulated results for delta-phi at upper section boundary|
+!! | i     | ptrans(:)%psib(:)%vl    | tabulated results for psi at lower section boundary|
+!! | o     | resm    | mass residuum from numerical truncation (kg/kg)|
+!! | o     | resn    | number residuum from numerical truncation (kg/kg)|
 !! \n\n
-!!     SECONDARY INPUT/OUTPUT VARIABLES (VIA MODULES AND COMMON BLOCKS):
-!! |In/Out | Name   | Details                                                  |
+!!     secondary input/output variables (via modules and common blocks):
+!! |in/out | name   | details                                                  |
 !! |:------|:-------|:---------------------------------------------------------|
-!! | I     | ILARGE | INTEGER EQUIVALENT TO YLARGE|
-!! | I     | R0     | PARTICLE RADIUS REFERENCE RADIUS (1.E-06 M)|
-!! | I     | YCNST  | 4*PI/3|
-!! | I     | YLARGE | LARGE NUMBER|
-!! | I     | YNA    | DEFAULT FOR UNDEFINED VALUE|
-!! | I     | YTINY  | SMALLEST VALID NUMBER|
+!! | i     | ilarge | integer equivalent to ylarge|
+!! | i     | r0     | particle radius reference radius (1.e-06 m)|
+!! | i     | ycnst  | 4*pi/3|
+!! | i     | ylarge | large number|
+!! | i     | yna    | default for undefined value|
+!! | i     | ytiny  | smallest valid number|

@@ -466,10 +466,10 @@ contains
   end function sdintl0
   !!    @}
   !!    @{
-  !>     IMAGINARY ERROR FUNCTION.
-  !>     NOTE THAT THE USE OF THIS FUNCTION MAY LEAD TO NON-
-  !>     VECTORIZATION OF LOOPS. IT IS RECOMMENDED TO USE STANDARD
-  !>     CODE AVAILABLE IN MATHEMATICAL LIBRARIES INSTEAD.
+  !>     Imaginary error function.
+  !>     note that the use of this function may lead to non-
+  !>     vectorization of loops. it is recommended to use standard
+  !>     code available in mathematical libraries instead.
   !!
   !!    @author K. von Salzen
   !

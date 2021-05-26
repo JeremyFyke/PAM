@@ -34,22 +34,16 @@ subroutine priaem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas,pifrc, &
   !< for internally mixed aerosol
   real, intent(in),  dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed
   !< aerosol \f$[kg/kg]\f$
-  real, intent(in),  dimension(ilga,leva) :: docem1 !< Organic aerosol emission rate for open vegetation and biofuel
-  !< burning \f$[kg/kg/sec]\f$
-  real, intent(in),  dimension(ilga,leva) :: docem2 !< Organic aerosol emission rate for fossil fuel
-  !< burning \f$[kg/kg/sec]\f$
+  real, intent(in),  dimension(ilga,leva) :: docem1 !< Organic aerosol emission rate for open vegetation and biofuel !< burning \f$[kg/kg/sec]\f$
+  real, intent(in),  dimension(ilga,leva) :: docem2 !< Organic aerosol emission rate for fossil fuel  !< burning \f$[kg/kg/sec]\f$
   real, intent(in),  dimension(ilga,leva) :: docem3 !< Organic aerosol emission rate for aircraft \f$[kg/kg/sec]\f$
   real, intent(in),  dimension(ilga,leva) :: docem4 !< Organic aerosol emission rate for shipping \f$[kg/kg/sec]\f$
-  real, intent(in),  dimension(ilga,leva) :: dbcem1 !< Black carbon emission rate for open vegetation and biofuel
-  !< burning \f$[kg/kg/sec]\f$
-  real, intent(in),  dimension(ilga,leva) :: dbcem2 !< Black carbon emission rate for fossil fuel
-  !< burning \f$[kg/kg/sec]\f$
+  real, intent(in),  dimension(ilga,leva) :: dbcem1 !< Black carbon emission rate for open vegetation and biofuel  !< burning \f$[kg/kg/sec]\f$
+  real, intent(in),  dimension(ilga,leva) :: dbcem2 !< Black carbon emission rate for fossil fuel  !< burning \f$[kg/kg/sec]\f$
   real, intent(in),  dimension(ilga,leva) :: dbcem3 !< Black carbon emission rate for aircraft \f$[kg/kg/sec]\f$
   real, intent(in),  dimension(ilga,leva) :: dbcem4 !< Black carbon emission rate for shipping \f$[kg/kg/sec]\f$
-  real, intent(in),  dimension(ilga,leva) :: dsuem1 !< Ammonium sulphate emission rate for open vegetation and biofuel
-  !< burning \f$[kg/kg/sec]\f$
-  real, intent(in),  dimension(ilga,leva) :: dsuem2 !< Ammoniun sulphate emission rate for fossil fuel
-  !< burning \f$[kg/kg/sec]\f$
+  real, intent(in),  dimension(ilga,leva) :: dsuem1 !< Ammonium sulphate emission rate for open vegetation and biofuel  !< burning \f$[kg/kg/sec]\f$
+  real, intent(in),  dimension(ilga,leva) :: dsuem2 !< Ammoniun sulphate emission rate for fossil fuel  !< burning \f$[kg/kg/sec]\f$
   real, intent(in),  dimension(ilga,leva) :: dsuem3 !< Ammonium sulphate emission rate for aircraft \f$[kg/kg/sec]\f$
   real, intent(in),  dimension(ilga,leva) :: dsuem4 !< Ammonium sulphate emission rate for shipping \f$[kg/kg/sec]\f$
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
