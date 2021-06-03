@@ -7,16 +7,14 @@
 #PBS -S /bin/sh
 #PBS -j oe
 
-#batch mode output is in ~/listings/
-
-
 test_name=$1
 batch_job=$2
+path_to_SCM=$3
 
 if batch_job=="batch"
 then
     echo "switching to SCM dir"
-    cd /fs/homeu1/eccc/crd/ccrn_shr/$(whoami)/repos/pam/SCM_PAM/SCM/
+    cd path_to_SCM #path/to/SCM/
 fi
 
 # Copy meteorological input files
