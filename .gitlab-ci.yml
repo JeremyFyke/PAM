@@ -51,7 +51,7 @@ test_prof1f08:
   image: ubuntu:latest
   script:
     - cd SCM
-    - bash verification.sh prof1f08 gfortran
+    - bash tools/verification.sh prof1f08 gfortran
     - echo "prof1f08 verification complete"  
   dependencies:
     - run_prof1f08
@@ -84,7 +84,7 @@ test_high_wind_ocean:
   image: ubuntu:latest
   script:
     - cd SCM
-    - bash verification.sh high_wind_ocean gfortran
+    - bash tools/tools/verification.sh high_wind_ocean gfortran
     - echo "high_wind_ocean verification complete"  
   dependencies:
     - run_high_wind_ocean
@@ -117,7 +117,7 @@ test_low_wind_ocean:
   image: ubuntu:latest
   script:
     - cd SCM
-    - bash verification.sh low_wind_ocean gfortran
+    - bash tools/verification.sh low_wind_ocean gfortran
     - echo "low_wind_ocean verification complete"  
   dependencies:
     - run_low_wind_ocean
@@ -151,7 +151,7 @@ test_cloudy_polluted_cont:
   image: ubuntu:latest
   script:
     - cd SCM
-    - bash verification.sh cloudy_polluted_cont gfortran
+    - bash tools/verification.sh cloudy_polluted_cont gfortran
     - echo "cloudy_polluted_cont verification complete"  
   dependencies:
     - run_cloudy_polluted_cont
@@ -185,7 +185,7 @@ test_cloudy_clean_ocean:
   image: ubuntu:latest
   script:
     - cd SCM
-    - bash verification.sh cloudy_clean_ocean gfortran
+    - bash tools/verification.sh cloudy_clean_ocean gfortran
     - echo "cloudy_clean_ocean verification complete"  
   dependencies:
     - run_cloudy_clean_ocean
@@ -219,7 +219,7 @@ test_clear_polluted_ocean:
   image: ubuntu:latest
   script:
     - cd SCM
-    - bash verification.sh clear_polluted_ocean gfortran
+    - bash tools/verification.sh clear_polluted_ocean gfortran
     - echo "clear_polluted_ocean verification complete"  
   dependencies:
     - run_clear_polluted_ocean
@@ -253,7 +253,7 @@ test_clear_polluted_desert:
   image: ubuntu:latest
   script:
     - cd SCM
-    - bash verification.sh clear_polluted_desert gfortran
+    - bash tools/verification.sh clear_polluted_desert gfortran
     - echo "clear_polluted_desert verification complete"  
   dependencies:
     - run_clear_polluted_desert
@@ -287,7 +287,7 @@ test_clear_clean_desert:
   image: ubuntu:latest
   script:
     - cd SCM
-    - bash verification.sh clear_clean_desert gfortran
+    - bash tools/verification.sh clear_clean_desert gfortran
     - echo "clear_clean_desert verification complete"  
   dependencies:
     - run_clear_clean_desert
@@ -321,7 +321,7 @@ test_clear_clean_arctic:
   image: ubuntu:latest
   script:
     - cd SCM
-    - bash verification.sh clear_clean_arctic gfortran
+    - bash tools/verification.sh clear_clean_arctic gfortran
     - echo "clear_clean_arctic verification complete"  
   dependencies:
     - run_clear_clean_arctic
@@ -355,7 +355,7 @@ test_clear_arctic:
   image: ubuntu:latest
   script:
     - cd SCM
-    - bash verification.sh clear_arctic gfortran
+    - bash tools/verification.sh clear_arctic gfortran
     - echo "clear_arctic verification complete"  
   dependencies:
     - run_clear_arctic
