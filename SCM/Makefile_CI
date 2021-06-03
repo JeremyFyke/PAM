@@ -49,8 +49,8 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	  rad/radpari.f90 rad/rdconf.f90 rad/ssaltaerop.f90 \
 	  seas/ssfcc.f90 seas/ssgen.f90
 
-.SCMMODULES = gen/fpdef_mod.f90 gen/iodatif_mod.f90 gen/iodat_mod.f90 gen/psizes_mod.f90 gen/runinfo_mod.f90 \
-              gen/sdphys_mod.f90 gen/trcind_mod.f90
+.SCMMODULES = gen/fpdef_mod.f90 gen/iodatif_mod.f90 gen/iodat_mod.f90 gen/psizes_mod.f90 \
+              gen/runinfo_mod.f90 gen/sdphys_mod.f90 gen/trcind_mod.f90 rwflds/wfld_mod.f90
 
 .SCMFILES = chem/xtchempam.f90 cloud/cldphys.f90 cloud/statcld.f90 cloud/zcr.f90 depo/drydepg.f90 depo/wetdep4.f90 emis/emidms.f90 \
             gen/initio.f90 gen/trinfo.f90 gen/chkio.f90 gen/wrn.f90 gen/xit.f90 \
@@ -116,11 +116,10 @@ scm:
 	@echo "Compile the PAM/SCM preprocessor to generate tracer boundary conditions"
 	$(FC) $(OPTS_$(FC)) ./preproc_pam.f90 $(LIBNAME) $(SCMLIBNAME) -I../ -I./scmpam/ $(NETCDFINC) $(NETCDFLIB) -o preproc_pam
 	@echo "Compile the SCM meteorology preprocessor"
-	$(FC) $(OPTS_$(FC)) ./preproc.f90 $(NETCDFINC) $(NETCDFLIB) -o preproc
-	rm -f *.mod
+	$(FC) $(OPTS_$(FC)) ./preproc.f90 $(SCMLIBNAME) -I./scmpam/ $(NETCDFINC) $(NETCDFLIB) -o preproc
 	@echo "Compile the SCM" 
 	$(FC) $(OPTS_$(FC)) ./scm_pam.f90 $(LIBNAME) $(SCMLIBNAME) -I../ -I./scmpam/ $(NETCDFINC) $(NETCDFLIB) -o scm_pam
 
 clean:
 	@echo "Target clean"
-	rm -f $(LIBNAME) $(LIBNAMESCM) preproc_pam preproc scm_pam ./scmpam/*.mod ./scmpam/*/*.o ../*/*.o ../*.mod *.o *.mod ../*__genmod.f90 *__genmod.f90
+	rm -f $(SCMNAME) $(LIBNAME) $(SCMLIBNAME) preproc_pam preproc scm_pam ./scmpam/*.mod ./scmpam/*/*.o ../*/*.o ../*.mod *.o *.mod ../*__genmod.f90 *__genmod.f90
