@@ -84,7 +84,7 @@ test_high_wind_ocean:
   image: ubuntu:latest
   script:
     - cd SCM
-    - bash tools/tools/verification.sh high_wind_ocean gfortran
+    - bash tools/verification.sh high_wind_ocean gfortran
     - echo "high_wind_ocean verification complete"  
   dependencies:
     - run_high_wind_ocean
