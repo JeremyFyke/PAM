@@ -11,13 +11,16 @@ SHELL = /bin/bash
 
 FC = ifort
 
-NETCDFINC_ifort = $(shell nc-config --fflags)  
-NETCDFLIB_ifort = $(shell nc-config --flibs)
+NETCDFINC_ifort = $(shell nf-config --fflags)  
+NETCDFLIB_ifort = $(shell nf-config --flibs)
 OPTS_ifort = -O0 -fpp -fpe0 -traceback -check all -fp-model precise -init=zero -init=arrays -assume protect_parens -convert big_endian  
+
+
 #CCCMA flags
 #OPTS_ifort = -qopenmp -list -traceback -O2 -mp1 -assume buffered_stdout,protect_parens -convert big_endian -threads  
 
-LIBNAME = $(PWD)/libpam_$(FC).a
+LIBNAME    = $(PWD)/libpam_$(FC).a
+SCMLIBNAME = $(PWD)/libscm_$(FC).a
 
 .SUFFIXES: $(SUFFIXES) .f90
 
@@ -33,7 +36,8 @@ LIBNAME = $(PWD)/libpam_$(FC).a
 	  cloud/scmicp.f90 cloud/scmom.f90 cloud/scwatm.f90 cloud/sicprd.f90 cloud/suloxi.f90 cloud/swetdep.f90 \
 	  coag/coag.f90 coag/coagm.f90 coag/coagn.f90 coag/sdmap.f90 \
 	  depo/drydep.f90 depo/grvstl.f90 depo/gspar.f90 depo/vsrad.f90 diag/amdiag.f90 \
-	  diag/cndiag.f90 diag/diagflx.f90 diag/diagsdw.f90 diag/extac.f90 diag/intsd.f90 diag/intsdpm.f90 diag/pamd.f90 diag/pamdi.f90 diag/sdfilt.f90 diag/vintsd.f90 \
+	  diag/cndiag.f90 diag/diagflx.f90 diag/diagsdw.f90 diag/extac.f90 diag/intsd.f90 diag/intsdpm.f90 diag/pamd.f90 \
+          diag/pamdi.f90 diag/sdfilt.f90 diag/vintsd.f90 \
 	  dust/dplaout.f90 dust/dufcc.f90 dust/duinit1.f90 dust/dustem.f90 dust/dustp.f90 \
 	  emis/priaem.f90 emis/sdpemi.f90 \
 	  gen/agebc.f90 gen/avgtnd.f90 gen/avgtndd.f90 gen/avgtndg.f90 gen/cnconf.f90 gen/cornme.f90 gen/cornmi.f90 \
@@ -48,9 +52,24 @@ LIBNAME = $(PWD)/libpam_$(FC).a
 	  rad/radpari.f90 rad/rdconf.f90 rad/ssaltaerop.f90 \
 	  seas/ssfcc.f90 seas/ssgen.f90
 
+.SCMMODULES = gen/fpdef_mod.f90 gen/iodatif_mod.f90 gen/iodat_mod.f90 gen/psizes_mod.f90 \
+              gen/runinfo_mod.f90 gen/sdphys_mod.f90 gen/trcind_mod.f90 rwflds/wfld_mod.f90
+
+.SCMFILES = chem/xtchempam.f90 cloud/cldphys.f90 cloud/statcld.f90 cloud/zcr.f90 depo/drydepg.f90 depo/wetdep4.f90 emis/emidms.f90 \
+            gen/initio.f90 gen/trinfo.f90 gen/chkio.f90 gen/wrn.f90 gen/xit.f90 \
+            netcdf/rdncdat.f90 netcdf/rdncdatrs.f90 netcdf/rdncdima.f90 netcdf/setncdim.f90 netcdf/setncdimpre.f90 \
+            netcdf/setncdimprepam.f90 netcdf/wncdat.f90 netcdf/wncdatrs.f90 \
+            rwflds/r0dfld.f90 rwflds/r1dfld.f90 rwflds/r2dfld.f90 rwflds/r3dfld.f90 rwflds/r4dfld.f90 \
+            rwflds/w0dfld.f90 rwflds/w1dfld.f90 rwflds/w2dfld.f90 rwflds/w3dfld.f90 rwflds/w4dfld.f90 \
+            rwflds/r0dfldrs.f90 rwflds/r1dfldrs.f90 rwflds/r2dfldrs.f90 rwflds/r3dfldrs.f90 rwflds/r4dfldrs.f90 \
+            rwflds/w0dfldrs.f90 rwflds/w1dfldrs.f90 rwflds/w2dfldrs.f90 rwflds/w3dfldrs.f90 rwflds/w4dfldrs.f90 rwflds/w1ddim.f90 \
+            vrtadv/vadv.f90 vrtdf/abcvdq6.f90 vrtdf/drcoef.f90 vrtdf/implvd7.f90 vrtdf/vrossr.f90 vrtdf/vrtdf.f90
+
 .OFILES   = $(.FFILES:.f90=.o)
+.OFILESSCM   = $(.SCMFILES:.f90=.o)
 
 .OMODULES = $(.FMODULES:.f90=.o)
+.OMODULESSCM = $(.SCMMODULES:.f90=.o)
 
 .OMODS    = $(.FMODULES:.f90=.mod)
 
@@ -66,33 +85,44 @@ LIBNAME = $(PWD)/libpam_$(FC).a
 
 all:
 	@echo "Target all"
-	$(MAKE) clean
-	$(MAKE) fast
-	$(MAKE) library
+#	$(MAKE) clean
+	$(MAKE) pamfast
+	$(MAKE) scmfast
+	$(MAKE) pamlibrary
+	$(MAKE) scmlibrary
 	$(MAKE) scm
 
-fast:
+pamfast:
 	@echo "Target fast"
 	cd ./PAM; $(MAKE) -f ../Makefile  $(.OMODULES) INCLUDE=-I.
 	cd ./PAM; $(MAKE) -f ../Makefile -j 16 $(.OFILES) INCLUDE="-I. $(NETCDFINC_$(FC))"
 
-library:
+scmfast:
+	@echo "Compile SCM files"
+	cd scmpam; $(MAKE) -f ../Makefile  $(.OMODULESSCM) INCLUDE=-I.
+	cd scmpam; $(MAKE) -f ../Makefile  $(.OFILESSCM) INCLUDE="-I. $(NETCDFINC_$(FC))"
+
+pamlibrary:
 	@echo "Target library"
 	rm -f $(LIBNAME)
 	cd ./PAM; ar r $(LIBNAME) $(.OMODULES) $(.OFILES);
 
+scmlibrary:
+	@echo "Target SCM library"
+	rm -f $(SCMLIBNAME)
+	cd scmpam; ar r $(SCMLIBNAME) $(.OMODULESSCM) $(.OFILESSCM);
+
 scm:
 	@echo "Target SCM"
-	echo $(LIBNAME)
 	@echo "Compile i/o list manager"
 	$(FC) $(OPTS_$(FC)) configlist.f -o configlist
 	@echo "Compile the PAM/SCM preprocessor to generate tracer boundary conditions"
-	$(FC) $(OPTS_$(FC)) ./preproc_pam.f90 $(LIBNAME) -I./PAM/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o preproc_pam
+	$(FC) $(OPTS_$(FC)) ./preproc_pam.f90 $(LIBNAME) $(SCMLIBNAME) -I./PAM/ -I./scmpam/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o preproc_pam
 	@echo "Compile the SCM meteorology preprocessor"
-	$(FC) $(OPTS_$(FC)) -r8 ./preproc.f90 $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o preproc
-	@echo "Compile the SCM" 
-	$(FC) $(OPTS_$(FC)) ./scm_pam.f90 $(LIBNAME) -I./PAM/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o scm_pam
+	$(FC) $(OPTS_$(FC)) ./preproc.f90 $(SCMLIBNAME) -I./scmpam/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o preproc
+	@echo "Compile the SCM"
+	$(FC) $(OPTS_$(FC)) ./scm_pam.f90 $(LIBNAME) $(SCMLIBNAME) -I./PAM/ -I./scmpam/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o scm_pam
 
 clean:
 	@echo "Target clean"
-	rm -f $(SCMNAME) $(LIBNAME) preproc_pam preproc scm_pam ./PAM/*/*.o ./PAM/*.mod *.o *.mod ./PAM/*__genmod.f90 *__genmod.f90
+	rm -f $(SCMNAME) $(LIBNAME) $(SCMLIBNAME) preproc_pam preproc scm_pam ./scmpam/*.mod ./scmpam/*/*.o ../PAM/*/*.o ../PAM/*.mod *.o *.mod ../PAM/*__genmod.f90 *__genmod.f90

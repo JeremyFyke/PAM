@@ -4,11 +4,12 @@
 #ignore diagnostic txt files
 *.txt
 
-#ignore .swp files for files open in vim
+#ignore .swp files
 *.swp
 
-#ignore .mod files 
+#ignore .mod and .o files 
 *.mod
+*.o
 
 #ignore .sha1 files in base directory 
 /*.sha1
@@ -21,5 +22,6 @@ preproc_pam
 scm_pam
 scmpam_ifort
 
-#ignore compiled library
+#ignore compiled libraries
 libpam_ifort.a
+libscm_ifort.a
