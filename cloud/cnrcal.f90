@@ -32,7 +32,7 @@
       LOGICAL, DIMENSION(ILGA) :: KGRL
       INTEGER, DIMENSION(ILGA) :: IRXL,IRXU,IRSL
       REAL, DIMENSION(ILGA) :: DUT,UPN,XPL,DUL
-      INTEGER :: I,L,IS,IL,IR,IRXMIN,IRXMAX,IRST,IRXLT,IRT
+      INTEGER :: L,IS,IL,IR,IRXMIN,IRXMAX,IRST,IRXLT,IRT
       REAL :: UP,DTIM,XPNN
 !
 !-----------------------------------------------------------------------
@@ -150,6 +150,10 @@
 !                 * SIZE AND WILL CONTINUE TO SHRINK. SAVE THE FIRST TIME
 !                 * INTERVAL.
 !
+                  IF ( IRXLT<1 .OR. IRXLT>IRSTMAX-1 ) THEN                                              ! AR: to avoid IRXLT=-1
+                      print '("WARNING: IRXLT(",i4,") out of range: [1...",i4,"]. IS,L,IL=",3i4)', IRXLT,IRSTMAX-1,IS,L,IL
+                      IRXLT = 1
+                  END IF
                   DUT(IL)=TPS(IL,L,IS,IRXLT)-UP
                   IRXU(IL)=IRXLT
                 ENDIF
