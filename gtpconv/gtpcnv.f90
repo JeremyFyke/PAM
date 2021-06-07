@@ -143,7 +143,7 @@
                                     TERM3,TERM4,TERM5,SGPRT,H2SO4T, &
                                     EXPT,SADT,CTMPX,CTMPY,CTMPMX, &
                                     CTMP,FMULF,H2SO4A,H2SO4B, &                                 ! ,YSCALF
-                                    H2SO4C,H2SO4L,H2SO4H,CNH3N,CNH3CH, &
+                                    H2SO4C,H2SO4L,H2SO4H,H2SO4EQ,CNH3N,CNH3CH, &
                                     RKBN,RKBCH,RKTN,RKTCH,DUALFA,PRION, &
                                     SCLNCL
       REAL, ALLOCATABLE, DIMENSION(:,:) :: TECORFA,TEXNCL
@@ -174,6 +174,7 @@
 !
 !-----------------------------------------------------------------------
 !
+
       IERR=0
       IF ( IMETH == 3 ) THEN
         ITER=1
@@ -355,6 +356,7 @@
       ALLOCATE(H2SO4C (ILGA,LEVA))
       ALLOCATE(H2SO4L (ILGA,LEVA))
       ALLOCATE(H2SO4H (ILGA,LEVA))
+      ALLOCATE(H2SO4EQ(ILGA,LEVA))
       ALLOCATE(DFSO4  (ILGA,LEVA))
       ALLOCATE(FRP    (ILGA,LEVA))
       ALLOCATE(PLAM   (ILGA,LEVA))
@@ -383,6 +385,7 @@
       ALLOCATE(DUALFA (ILGA,LEVA))
       ALLOCATE(PRION  (ILGA,LEVA))
       ALLOCATE(SCLNCL (ILGA,LEVA))
+      
 !
 !     * INITIALIZATION.
 !
@@ -537,16 +540,26 @@
         EPSC=EPSC*YSCALE/YSCLRF
       ELSE IF ( IMETH==3 ) THEN
 !
-!      Dunne's parameterization of nucleation at high h2so4 conc.
+!      Dunne's parameterization of nucleation at high H2SO4 conc.
 !
         H2SO4A=MAX(H2SO4T,YTINY)
         CALL DUNNEPAR(SCLNCL,ADU,CNH3N,CNH3CH,RKBN,RKBCH,RKTN,RKTCH, &
                       DUALFA,PRION,T,RH,RHOA,H2SO4A,CNH3,YSCALE, &
                       YM3TOCM3,YSDUNNE,ILGA,LEVA)
+! do il=1,ilga
+!   do l=1,leva
+!     if (H2SO4A(il,l)>1.0e10) print '("Large H2SO4A.1:",2i4,es9.2)', il,l,H2SO4A(il,l)
+!   enddo
+! enddo
         CALL DUNUCL(GNUCLA,H2SO4A,SXPT,ADU,RKBN,RKBCH,RKTN, &
                     RKTCH,DUALFA,PRION,SCLNCL,ACND,DFSO4,TICGR1,TICGR2, &
                     TIDRYR,YSCALE,YM3TOCM3,YSDUNNE,PDIAM,PMASS,DT, &
                     ILGA,LEVA)
+! do il=1,ilga
+!   do l=1,leva
+!     if (H2SO4A(il,l)>1.0e10) print '("Large H2SO4A.2:",2i4,es9.2)', il,l,H2SO4A(il,l)
+!   enddo
+! enddo
         ANUCL=-GNUCLA/H2SO4A**SXPT
         AFUNA=SGPRT-ACND*H2SO4A+GNUCLA
 !
@@ -565,12 +578,14 @@
           CTMPY=SGPRT
           CTMPX=ACND
         ENDWHERE
-        WHERE ( 2+ABS(EXPONENT(CTMPY) - EXPONENT(CTMPX)) &
-                < MAXEXPONENT(CTMPY) .AND. CTMPX/=0. )
-          H2SO4L=CTMPY/CTMPX
+        
+        H2SO4EQ = H2SO4A+(10.*DT)*SGPRT
+        WHERE (2 + EXPONENT(CTMPY) - EXPONENT(CTMPX) < MAXEXPONENT(CTMPY) .AND. CTMPX/=0. )
+          H2SO4L=MIN(CTMPY/CTMPX, H2SO4EQ)
         ELSEWHERE
-          H2SO4L=H2SO4A
-        END WHERE
+          H2SO4L=H2SO4EQ
+        ENDWHERE
+        
         WHERE ( AFUNA <= 0. )
           H2SO4B=MAX(MIN(H2SO4L,YSEC*H2SO4A),YRED*H2SO4A)
         ELSEWHERE
@@ -1512,6 +1527,7 @@
       DEALLOCATE(H2SO4C )
       DEALLOCATE(H2SO4L )
       DEALLOCATE(H2SO4H )
+      DEALLOCATE(H2SO4EQ)
       DEALLOCATE(DFSO4  )
       DEALLOCATE(FRP    )
       DEALLOCATE(PLAM   )
@@ -1541,6 +1557,7 @@
       DEALLOCATE(PRION  )
       DEALLOCATE(SCLNCL )
 !
+
       END SUBROUTINE GTPCNV
 !    
 !> \file
