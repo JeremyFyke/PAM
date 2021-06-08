@@ -255,6 +255,7 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   real(r8), allocatable, dimension(:,:) :: h2so4c !<
   real(r8), allocatable, dimension(:,:) :: h2so4l !<
   real(r8), allocatable, dimension(:,:) :: h2so4h !<
+  real(r8), allocatable, dimension(:,:) :: h2so4eq !<
   real(r8), allocatable, dimension(:,:) :: cnh3n !<
   real(r8), allocatable, dimension(:,:) :: cnh3ch !<
   real(r8), allocatable, dimension(:,:) :: rkbn !<
@@ -508,6 +509,7 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   allocate(h2so4c (ilga,leva))
   allocate(h2so4l (ilga,leva))
   allocate(h2so4h (ilga,leva))
+  allocate(h2so4eq (ilga,leva))
   allocate(dfso4  (ilga,leva))
   allocate(frp    (ilga,leva))
   allocate(plam   (ilga,leva))
@@ -696,10 +698,20 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
     call dunnepar(sclncl,adu,cnh3n,cnh3ch,rkbn,rkbch,rktn,rktch, &
                       dualfa,prion,t,rh,rhoa,h2so4a,cnh3,yscale, &
                       ym3tocm3,ysdunne,ilga,leva)
+    ! do il=1,ilga
+    !   do l=1,leva
+    !     if (h2so4a(il,l)>1.0e10) print '("Large H2SO4A.1:",2i4,es9.2)', il,l,h2so4a(il,l)
+    !   end do
+    ! end do
     call dunucl(gnucla,h2so4a,sxpt,adu,rkbn,rkbch,rktn, &
                     rktch,dualfa,prion,sclncl,acnd,dfso4,ticgr1,ticgr2, &
                     tidryr,yscale,ym3tocm3,ysdunne,pdiam,pmass,dt, &
                     ilga,leva)
+    ! do il=1,ilga
+    !   do l=1,leva
+    !     if (h2so4a(il,l)>1.0e10) print '("Large H2SO4A.2:",2i4,es9.2)', il,l,h2so4a(il,l)
+    !   end do
+    ! end do
     anucl=-gnucla/h2so4a**sxpt
     afuna=sgprt-acnd*h2so4a+gnucla
     !
@@ -718,11 +730,11 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
       ctmpy=sgprt
       ctmpx=acnd
     end where
-    where (2+abs(exponent(ctmpy) - exponent(ctmpx)) &
-        < maxexponent(ctmpy) .and. ctmpx/=0. )
-      h2so4l=ctmpy/ctmpx
+    h2so4eq = h2so4a+(10.*dt)*sgprt
+    where (2 + exponent(ctmpy) - exponent(ctmpx) < maxexponent(ctmpy) .and. ctmpx/=0. )
+      h2so4l=min(ctmpy/ctmpx, h2so4eq)
     else where
-      h2so4l=h2so4a
+      h2so4l=h2so4eq
     end where
     where (afuna <= 0. )
       h2so4b=max(min(h2so4l,ysec*h2so4a),yred*h2so4a)
@@ -1665,6 +1677,7 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   deallocate(h2so4c)
   deallocate(h2so4l)
   deallocate(h2so4h)
+  deallocate(h2so4eq)
   deallocate(dfso4)
   deallocate(frp)
   deallocate(plam)
