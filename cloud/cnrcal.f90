@@ -37,7 +37,6 @@ subroutine cnrcal (xpn,xp,du,xps,tps,kop,kgr,irs,irsmax,ilga, &
   real, dimension(ilga) :: upn !<
   real, dimension(ilga) :: xpl !<
   real, dimension(ilga) :: dul !<
-  integer :: i !<
   integer :: l !<
   integer :: is !<
   integer :: il !<
@@ -166,6 +165,13 @@ subroutine cnrcal (xpn,xp,du,xps,tps,kop,kgr,irs,irsmax,ilga, &
                 !                 * size and will continue to shrink. save the first time
                 !                 * interval.
                 !
+                if ( irxlt<1 ) then                                              ! ar: to avoid irxlt=-1
+                  print '("warning: irxlt(",i4,") out of range: [1...",i4,"]. is,l,il=",3i4)', irxlt,irstmax,is,l,il
+                  irxlt = 1
+                else if ( irxlt>irstmax ) then                                   ! ar: to avoid irxlt>irstmax
+                  print '("warning: irxlt(",i4,") out of range: [1...",i4,"]. is,l,il=",3i4)', irxlt,irstmax,is,l,il
+                  irxlt = irstmax
+                end if
                 dut(il)=tps(il,l,is,irxlt)-up
                 irxu(il)=irxlt
               end if
