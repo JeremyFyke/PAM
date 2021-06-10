@@ -21,7 +21,7 @@ module compar
 #if defined(GM_PAM)
 integer, parameter :: isdnum  = 30 !<
 #else
-integer, parameter :: isdnum  = 22 !<
+integer, parameter :: isdnum  = 30 !<
 #endif
 
 #if defined(GM_PAM)
@@ -38,7 +38,7 @@ integer, parameter :: isdiag  = 22 !<
 #if defined(GM_PAM)
 integer, parameter :: isdust  = 96 !<
 #else
-integer, parameter :: isdust  = 22 !<
+integer, parameter :: isdust  = 96 !<
 #endif
   !
 end module compar
