@@ -49,15 +49,15 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                   dncorow,duwdrow,dustrow,duthrow,fallrow, &
                   fa10row,fa2row ,fa1row ,usmkrow,defarow, &
                   defcrow,sicn_crt,saverad,isvdust,leva,mynode,runall,timstmod &
-#if defined(gm_pam)
-                  ,busper, busvol, busper_size, busvol_size, metvar2d, metvar3d &
+#if defined(GM_PAM)
+                  ,busper, busvol, busper_size, busvol_size &
 #endif
                   )
   !
   use sdparm,  only : isaint,jgs6,jgsp,jhpo,jso2,kext,kint,ntracs,ntract,wh2so4,ws
   use compar,  only : iavgprd,isaintt,isdiag,isdust,iupdatp,kextt,kintt,kxtra1,kxtra2,nrmfld
   use duparm1, only : cccmabf,w0
-#if defined(gm_pam)
+#if defined(GM_PAM)
   use chm_utils_mod,        only: ik
   use chm_species_info_mod, only: sm
   use chm_species_idx_mod
@@ -169,14 +169,14 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(in), dimension(ilg) :: zfs !< height of surface (bottom of atmosphere) (m)
   real, intent(in), dimension(ilg) :: pfs !< pressure at surface (bottom of atmosphere) (pa)
   integer, intent(in) :: mynode !< processor id
-  #if defined(gm_pam)
+#if defined(GM_PAM)
   real, dimension(chm_ni,         size_mv2d), intent (in) :: metvar2d !<
   real, dimension(chm_ni, chm_nk, size_mv3d), intent (in) :: metvar3d !<
   integer(kind=4), intent(in)    :: busper_size !<
   integer(kind=4), intent(in)    :: busvol_size !<
   real(kind=4)   , intent(inout) :: busper(busper_size) !<
   real(kind=4)   , intent(inout) :: busvol(busvol_size) !<
-  #endif      
+#endif      
   !
   !     * input/output variables.
   !
@@ -1052,7 +1052,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                 h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco,duwd,dust, &
                 duth,fall,fa10,fa2,fa1,usmk,defa,defc,dt, &
                 sicn_crt,co2,icana,leva,ilga,knt,isvdust,runall,dtmod &
-#if defined (gm_pam)
+#if defined (GM_PAM)
                ,busvol, busvol_size, metvar2d, metvar3d &
 #endif
                )

@@ -198,12 +198,12 @@
   real, intent(in), dimension(ilga) :: zfsa !< Height of surface (bottom of atmosphere) \f$[m]\f$
   real, intent(in), dimension(ilga) :: pfsa !< Pressure at surface (bottom of atmosphere) \f$[Pa]\f$
   integer, intent(in), dimension(ilga) :: pblts !< Vertical index of grid cell immediately below the planetary boundary layer
-  #if defined (GM_PAM)
+#if defined(GM_PAM)
     real, dimension(chm_ni,         size_mv2d), intent (in) :: metvar2d !<
     real, dimension(chm_ni, chm_nk, size_mv3d), intent (in) :: metvar3d !<
     integer(kind=4), intent(in)    :: busvol_size !<
     real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
-  #endif
+#endif
   !
   !     * pam output variables.
   !
@@ -1043,9 +1043,9 @@
     !     * ccn concentrations.
     !
     if (kxtra1) then
-  #if defined(GM_PAM)
+#if defined(GM_PAM)
       call timing_start2 (56, 'PAM-di', 50)
-  #endif
+#endif
       call pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
                     cn100w,cn200w,cc02,cc04,cc08,cc16,acas,acoa, &
                     acbc,acss,acmd,sups,ccn,ccne,rcri,vccn,vcne, &
@@ -1143,9 +1143,9 @@
     !
     !     * update density (internal mixture) and pla parameters.
     !
-  #if defined(GM_PAM)
+#if defined(GM_PAM)
         call timing_start2 (51, 'PAM-nm2par', 50)
-  #endif
+#endif
     if (kxtra2) then
       call nm2parx (pen0,pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
                       pipsi,piphis0,pidphi0,piddn,penum,pemas,peddn, &
