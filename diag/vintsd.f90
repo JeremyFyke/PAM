@@ -1,110 +1,120 @@
-!>\file 
-!>\brief Volume aerosol size distribution using bin scheme - for diagnostic purposes.
+!> \file
+!> \brief Volume aerosol size distribution using bin scheme - for diagnostic purposes.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE VINTSD (VVOL,PEN0,PEPHI0,PEPSI,PEDPHI0,PEPHIS0, &
-                         PEWETRC,PENUM,PEMAS,PIN0,PIPHI0,PIPSI, &
-                         PIDPHI0,PIPHIS0,PIWETRC,PINUM,PIMAS,VITRM, &
-                         RADS,RADE,ISDIAG,ILGA,LEVA)
-!
-      USE SDPARM, ONLY : AEXTF,AINTF,ISAEXT,ISAINT,KEXT,PEDRYRC,PIDRYRC,R0
-!
-      IMPLICIT NONE 
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      INTEGER, INTENT(IN) :: ISDIAG !< Number of diagnostic sections
-      REAL, INTENT(IN) :: RADS !< Radius lower limit
-      REAL, INTENT(IN) :: RADE !< Radius upper limit
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: VITRM !< Pressure in \f$kg/m^2\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
-                                                               !<the size sections for externally mixed aerosol
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Dry particle radius in the centres of the size
-                                                               !< sections for externally mixed aerosol \f$[m]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEWETRC !< Total/wet paricle radius \f$[m]\f$, ext. mixture 
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
-                                                               !< the size sections for internally mixed aerosol
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Dry particle radius in the centres of the size
-                                                               !< sections for internally mixed aerosol \f$[m]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed
-                                                             !< aerosol \f$[kg/kg]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed
-                                                             !< aerosol \f$[1/kg]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIWETRC !< Total/wet paricle radius \f$[m\f$, int. mixture
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: VVOL !< Vertically integrated volume size distribution. 
-!
-!     INTERNAL WORK VARIABLES
-!      
-      REAL, DIMENSION(ILGA,LEVA,ISDIAG) :: FVOLO,FIVOL,FEVOL,FPHIS0, &
-                                           FDPHI0
-      INTEGER :: KX, IS, IL, L, NFILT, NSUB
-      REAL :: FPHIS, FPHIE, FDPHI0S
 !
 !-----------------------------------------------------------------------
-!     * WIDTH OF DIAGNOSTIC SECTIONS.
-!
-      FPHIS=LOG(RADS/R0)
-      FPHIE=LOG(RADE/R0)
-      FDPHI0S=(FPHIE-FPHIS)/REAL(ISDIAG)
-      FDPHI0=FDPHI0S
-!
-!     * PARTICLE SIZES CORRESPONDING TO SECTION BOUNDARIES.
-!
-      FPHIS0(:,:,1)=FPHIS
-      DO IS=2,ISDIAG
-        FPHIS0(:,:,IS)=FPHIS0(:,:,1)+REAL(IS-1)*FDPHI0(:,:,IS-1)
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * STRENGTH OF FILTER. NO FILTER, IF ZERO. THE PARTICLE SIZE
-!     * RANGE OF THE FILTER IS ALWAYS SMALLER THAN THE SMALLEST
-!     * SECTION WIDTH.
-!
-      IF ( ISAINT > 0 ) THEN
-        NSUB=INT(AINTF%DPSTAR/FDPHI0S)
-      ENDIF
-      IF ( ISAEXT > 0 ) THEN
-        DO KX=1,KEXT
-          NSUB=MIN(NSUB,INT(AEXTF%TP(KX)%DPSTAR/FDPHI0S))
-        ENDDO
-      ENDIF
-!      NFILT=INT(0.5*(REAL(NSUB)-1.))
-      NFILT=1
-!
-!-----------------------------------------------------------------------
-!     * INTEGRATE CONCENTRATIONS OVER SUB-SECTIONS AND FILTER.
-!
-      FVOLO=0.
-      IF ( ISAINT > 0 ) THEN
-        CALL INTSD(FIVOL,FPHIS0,FDPHI0,PINUM,PIMAS,PIN0,PIPHI0, &
-                   PIPSI,PIPHIS0,PIDPHI0,PIWETRC,PIDRYRC, &
-                   ISDIAG,NFILT,ILGA,LEVA,ISAINT)
-        FVOLO=FVOLO+FIVOL
-      ENDIF
-      IF ( ISAEXT > 0 ) THEN
-        CALL INTSD(FEVOL,FPHIS0,FDPHI0,PENUM,PEMAS,PEN0,PEPHI0, &
-                   PEPSI,PEPHIS0,PEDPHI0,PEWETRC,PEDRYRC, &
-                   ISDIAG,NFILT,ILGA,LEVA,ISAEXT)
-        FVOLO=FVOLO+FEVOL
-      ENDIF
-!
-!     * VERTICALLY INTEGRATED VOLUME SIZE DISTRIBUTION.
-!
-      DO IL=1,ILGA
-        VVOL(IL,:)=0.
-        DO L=1,LEVA
-          VVOL(IL,:)=VVOL(IL,:)+FVOLO(IL,L,:)*VITRM(IL,L)
-        ENDDO
-      ENDDO
-!
-      END SUBROUTINE VINTSD
+subroutine vintsd (vvol,pen0,pephi0,pepsi,pedphi0,pephis0, &
+                         pewetrc,penum,pemas,pin0,piphi0,pipsi, &
+                         pidphi0,piphis0,piwetrc,pinum,pimas,vitrm, &
+                         rads,rade,isdiag,ilga,leva)
+  !
+  use sdparm, only : aextf,aintf,isaext,isaint,kext,pedryrc,pidryrc,r0
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: isdiag !< Number of diagnostic sections
+  real, intent(in) :: rads !< Radius lower limit
+  real, intent(in) :: rade !< Radius upper limit
+  real, intent(in), dimension(ilga,leva) :: vitrm !< Pressure in \f$kg/m^2\f$
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of
+  !< the size sections for externally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !< Dry particle radius in the centres of the size
+  !< sections for externally mixed aerosol \f$[m]\f$
+  real, intent(in), dimension(ilga,leva,isaext) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$
+  real, intent(in), dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$
+  real, intent(in), dimension(ilga,leva,isaext) :: pewetrc !< Total/wet paricle radius \f$[m]\f$, ext. mixture
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of
+  !< the size sections for internally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !< Dry particle radius in the centres of the size
+  !< sections for internally mixed aerosol \f$[m]\f$
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed
+  !< aerosol \f$[kg/kg]\f$
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed
+  !< aerosol \f$[1/kg]\f$
+  real, intent(in), dimension(ilga,leva,isaint) :: piwetrc !< Total/wet paricle radius \f$[m\f$, int. mixture
+  real, intent(out), dimension(ilga,isdiag) :: vvol !< Vertically integrated volume size distribution.
+  !
+  !     internal work variables
+  !
+  real, dimension(ilga,leva,isdiag) :: fvolo !<
+  real, dimension(ilga,leva,isdiag) :: fivol !<
+  real, dimension(ilga,leva,isdiag) :: fevol !<
+  real, dimension(ilga,leva,isdiag) :: fphis0 !<
+  real, dimension(ilga,leva,isdiag) :: fdphi0 !<
+  integer :: kx !<
+  integer :: is !<
+  integer :: il !<
+  integer :: l !<
+  integer :: nfilt !<
+  integer :: nsub !<
+  real :: fphis !<
+  real :: fphie !<
+  real :: fdphi0s !<
+  !
+  !-----------------------------------------------------------------------
+  !     * width of diagnostic sections.
+  !
+  fphis=log(rads/r0)
+  fphie=log(rade/r0)
+  fdphi0s=(fphie-fphis)/real(isdiag)
+  fdphi0=fdphi0s
+  !
+  !     * particle sizes corresponding to section boundaries.
+  !
+  fphis0(:,:,1)=fphis
+  do is=2,isdiag
+    fphis0(:,:,is)=fphis0(:,:,1)+real(is-1)*fdphi0(:,:,is-1)
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * strength of filter. no filter, if zero. the particle size
+  !     * range of the filter is always smaller than the smallest
+  !     * section width.
+  !
+  if (isaint > 0) then
+    nsub=int(aintf%dpstar/fdphi0s)
+  end if
+  if (isaext > 0) then
+    do kx=1,kext
+      nsub=min(nsub,int(aextf%tp(kx)%dpstar/fdphi0s))
+    end do
+  end if
+  !      nfilt=int(0.5*(real(nsub)-1.))
+  nfilt=1
+  !
+  !-----------------------------------------------------------------------
+  !     * integrate concentrations over sub-sections and filter.
+  !
+  fvolo=0.
+  if (isaint > 0) then
+    call intsd(fivol,fphis0,fdphi0,pinum,pimas,pin0,piphi0, &
+                   pipsi,piphis0,pidphi0,piwetrc,pidryrc, &
+                   isdiag,nfilt,ilga,leva,isaint)
+    fvolo=fvolo+fivol
+  end if
+  if (isaext > 0) then
+    call intsd(fevol,fphis0,fdphi0,penum,pemas,pen0,pephi0, &
+                   pepsi,pephis0,pedphi0,pewetrc,pedryrc, &
+                   isdiag,nfilt,ilga,leva,isaext)
+    fvolo=fvolo+fevol
+  end if
+  !
+  !     * vertically integrated volume size distribution.
+  !
+  do il=1,ilga
+    vvol(il,:)=0.
+    do l=1,leva
+      vvol(il,:)=vvol(il,:)+fvolo(il,l,:)*vitrm(il,l)
+    end do
+  end do
+  !
+end subroutine vintsd

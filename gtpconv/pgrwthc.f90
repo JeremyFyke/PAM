@@ -1,154 +1,171 @@
-!>\file
-!>\brief Particle growth from in-situ chemical production of aerosol mass
+!> \file
+!> \brief Particle growth from in-situ chemical production of aerosol mass
 !>       with an associated change in particle radius R -> C*R.
 !!
 !! @author K. von Salzen
 !
 !-----------------------------------------------------------------------
-      SUBROUTINE PGRWTHC (TMAS,RESM,FRC,I0L,I0R, &
-                          DP3L,DP4L,DP5L,DP6L,DP3R,DP4R,DP5R, &
-                          DP6R,DP3S,DP4S,DP5S,DP6S, &
-                          CGR1,CGR2,PN0,DRYDN,ILGA,LEVA,ISEC)
-!
-      USE SDPARM, ONLY : YCNST,YTINY
-      USE FPDEF,  ONLY : R8
-!
-      IMPLICIT NONE 
-!
-      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: TMAS !< Mass size distribution
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: RESM !<Mass residuum from numerical truncation in growth calculations
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: CGR1 !< Growth rate
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: CGR2 !< Growth rate
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$)
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DRYDN !< Density of dry aerosol particle \f$[kg/m^3]\f$ 
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: FRC !< Fraction
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DP3L 
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DP4L 
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DP5L 
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DP6L 
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DP3R 
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DP4R 
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DP5R 
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DP6R 
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DP3S 
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DP4S
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DP5S 
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DP6S 
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      INTEGER, INTENT(IN) :: ISEC !< Number of separate aerosol tracers
-      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: I0L !< Left-hand side part of the modified section
-      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: I0R !< Right-hand side part of the modified section
-!
-!     INTERNAL WORK VARIABLES
-!
-      REAL(R8) :: C0,C1,C2,TP3L,TP4L,TP5L,TP6L,TP3R,TP4R,TP5R,TP6R, &
-                  TP3S,TP4S,TP5S,TP6S
-      INTEGER :: IL, IS, ISI, L
-      REAL :: ATMP, CT
-!
-!-----------------------------------------------------------------------
-!     * INITIALIZATION.
-!
-      TMAS=0.
-!
-!-----------------------------------------------------------------------
-!     Calculate number and mass in each section.
-!
-      DO ISI=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-!
-!       Calculate contribution in each section from the left-hand
-!       side part of the modified section.
-!
-         IS=I0L(IL,L,ISI)
-         IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
-                                                                )  THEN
-!
-!         Mass size distribution from
-!         M(PHI(T))=F*(C*R(T=0))**3*N(PHI(T=0))
-!
-           CT=PN0(IL,L,ISI)*DRYDN(IL,L,ISI)*YCNST
-           C0=CT*FRC(IL,L,ISI)
-           C1=CGR1(IL,L,ISI)
-           C2=CGR2(IL,L,ISI)
-           TP3L=DP3L(IL,L,ISI)
-           TP4L=DP4L(IL,L,ISI)
-           TP5L=DP5L(IL,L,ISI)
-           TP6L=DP6L(IL,L,ISI)
-           IF ( ABS(C2) > YTINY ) THEN
-             ATMP=3._R8*TP4L*C2*C1**2+3._R8*TP5L*C1*C2**2+TP6L*C2**3
-           ELSE
-             ATMP=0.
-           ENDIF
-           TMAS(IL,L,IS)=TMAS(IL,L,IS)+C0*TP3L+CT*(TP3L*(C1**3-1.) &
-                                                                +ATMP)
-         ENDIF
-!
-!        Calculate contribution in each section from the right-hand
-!        side part of the modified section.
-!
-         IS=I0R(IL,L,ISI)
-         IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
-             .AND. I0L(IL,L,ISI) /= IS                          )  THEN
-!
-!          Mass size distribution from
-!          M(PHI(T))=F*(C*R(T=0))**3*N(PHI(T=0))
-!
-           CT=PN0(IL,L,ISI)*DRYDN(IL,L,ISI)*YCNST
-           C0=CT*FRC(IL,L,ISI)
-           C1=CGR1(IL,L,ISI)
-           C2=CGR2(IL,L,ISI)
-           TP3R=DP3R(IL,L,ISI)
-           TP4R=DP4R(IL,L,ISI)
-           TP5R=DP5R(IL,L,ISI)
-           TP6R=DP6R(IL,L,ISI)
-           IF ( ABS(C2) > YTINY ) THEN
-             ATMP=3._R8*TP4R*C2*C1**2+3._R8*TP5R*C1*C2**2+TP6R*C2**3
-           ELSE
-             ATMP=0.
-           ENDIF
-           TMAS(IL,L,IS)=TMAS(IL,L,IS)+C0*TP3R+CT*(TP3R*(C1**3-1.) &
-                                                                +ATMP)
-         ENDIF
-      ENDDO
-      ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     Residuum due to particles growing to sizes larger than
-!     the spectrum cutoff.
-!
-      DO ISI=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-         IF ( (I0R(IL,L,ISI) == (ISEC+1) .OR. I0L(IL,L,ISI) == 0) &
-            .AND. PN0(IL,L,ISI) > YTINY ) THEN
-!
-!        Mass size distribution from
-!        M(PHI(T))=F*(C*R(T=0))**3*N(PHI(T=0))
-!
-           CT=PN0(IL,L,ISI)*DRYDN(IL,L,ISI)*YCNST
-           C0=CT*FRC(IL,L,ISI)
-           C1=CGR1(IL,L,ISI)
-           C2=CGR2(IL,L,ISI)
-           TP3S=DP3S(IL,L,ISI)
-           TP4S=DP4S(IL,L,ISI)
-           TP5S=DP5S(IL,L,ISI)
-           TP6S=DP6S(IL,L,ISI)
-           IF ( ABS(C2) > YTINY ) THEN
-             ATMP=3._R8*TP4S*C2*C1**2+3._R8*TP5S*C1*C2**2+TP6S*C2**3
-           ELSE
-             ATMP=0.
-           ENDIF
-           RESM(IL,L)=RESM(IL,L)+C0*TP3S+CT*(TP3S*(C1**3-1.)+ATMP)
-         ENDIF
-      ENDDO
-      ENDDO
-      ENDDO
-!
-      END SUBROUTINE PGRWTHC
+subroutine pgrwthc (tmas,resm,frc,i0l,i0r, &
+                          dp3l,dp4l,dp5l,dp6l,dp3r,dp4r,dp5r, &
+                          dp6r,dp3s,dp4s,dp5s,dp6s, &
+                          cgr1,cgr2,pn0,drydn,ilga,leva,isec)
+  !
+  use sdparm, only : ycnst,ytiny
+  use fpdef,  only : r8
+  !
+  implicit none
+  !
+  real(r8), intent(out), dimension(ilga,leva,isec) :: tmas !< Mass size distribution
+  real, intent(inout), dimension(ilga,leva) :: resm !< Mass residuum from numerical truncation in growth calculations
+  real, intent(in), dimension(ilga,leva,isec) :: cgr1 !< Growth rate
+  real, intent(in), dimension(ilga,leva,isec) :: cgr2 !< Growth rate
+  real, intent(in), dimension(ilga,leva,isec) :: pn0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$)
+  real, intent(in), dimension(ilga,leva,isec) :: drydn !< Density of dry aerosol particle \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilga,leva,isec) :: frc !< Fraction
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3l !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp4l !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp5l !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp6l !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3r !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp4r !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp5r !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp6r !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3s !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp4s !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp5s !<
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp6s !<
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: isec !< Number of separate aerosol tracers
+  integer, intent(in), dimension(ilga,leva,isec) :: i0l !< Left-hand side part of the modified section
+  integer, intent(in), dimension(ilga,leva,isec) :: i0r !< Right-hand side part of the modified section
+  !
+  !     internal work variables
+  !
+  real(r8) :: c0 !<
+  real(r8) :: c1 !<
+  real(r8) :: c2 !<
+  real(r8) :: tp3l !<
+  real(r8) :: tp4l !<
+  real(r8) :: tp5l !<
+  real(r8) :: tp6l !<
+  real(r8) :: tp3r !<
+  real(r8) :: tp4r !<
+  real(r8) :: tp5r !<
+  real(r8) :: tp6r !<
+  real(r8) :: tp3s !<
+  real(r8) :: tp4s !<
+  real(r8) :: tp5s !<
+  real(r8) :: tp6s !<
+  integer :: il !<
+  integer :: is !<
+  integer :: isi !<
+  integer :: l !<
+  real :: atmp !<
+  real :: ct !<
+  !
+  !-----------------------------------------------------------------------
+  !     * initialization.
+  !
+  tmas=0.
+  !
+  !-----------------------------------------------------------------------
+  !     calculate number and mass in each section.
+  !
+  do isi=1,isec
+    do l=1,leva
+      do il=1,ilga
+        !
+        !       calculate contribution in each section from the left-hand
+        !       side part of the modified section.
+        !
+        is=i0l(il,l,isi)
+        if (is >= 1 .and. is <= isec .and. pn0(il,l,isi) > ytiny &
+            ) then
+          !
+          !         mass size distribution from
+          !         m(phi(t))=f*(c*r(t=0))**3*n(phi(t=0))
+          !
+          ct=pn0(il,l,isi)*drydn(il,l,isi)*ycnst
+          c0=ct*frc(il,l,isi)
+          c1=cgr1(il,l,isi)
+          c2=cgr2(il,l,isi)
+          tp3l=dp3l(il,l,isi)
+          tp4l=dp4l(il,l,isi)
+          tp5l=dp5l(il,l,isi)
+          tp6l=dp6l(il,l,isi)
+          if (abs(c2) > ytiny) then
+            atmp=3._r8*tp4l*c2*c1**2+3._r8*tp5l*c1*c2**2+tp6l*c2**3
+          else
+            atmp=0.
+          end if
+          tmas(il,l,is)=tmas(il,l,is)+c0*tp3l+ct*(tp3l*(c1**3-1.) &
+                                                                +atmp)
+        end if
+        !
+        !        calculate contribution in each section from the right-hand
+        !        side part of the modified section.
+        !
+        is=i0r(il,l,isi)
+        if (is >= 1 .and. is <= isec .and. pn0(il,l,isi) > ytiny &
+            .and. i0l(il,l,isi) /= is) then
+          !
+          !          mass size distribution from
+          !          m(phi(t))=f*(c*r(t=0))**3*n(phi(t=0))
+          !
+          ct=pn0(il,l,isi)*drydn(il,l,isi)*ycnst
+          c0=ct*frc(il,l,isi)
+          c1=cgr1(il,l,isi)
+          c2=cgr2(il,l,isi)
+          tp3r=dp3r(il,l,isi)
+          tp4r=dp4r(il,l,isi)
+          tp5r=dp5r(il,l,isi)
+          tp6r=dp6r(il,l,isi)
+          if (abs(c2) > ytiny) then
+            atmp=3._r8*tp4r*c2*c1**2+3._r8*tp5r*c1*c2**2+tp6r*c2**3
+          else
+            atmp=0.
+          end if
+          tmas(il,l,is)=tmas(il,l,is)+c0*tp3r+ct*(tp3r*(c1**3-1.) &
+                                                                +atmp)
+        end if
+      end do
+    end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     residuum due to particles growing to sizes larger than
+  !     the spectrum cutoff.
+  !
+  do isi=1,isec
+    do l=1,leva
+      do il=1,ilga
+        if ( (i0r(il,l,isi) == (isec+1) .or. i0l(il,l,isi) == 0) &
+            .and. pn0(il,l,isi) > ytiny) then
+          !
+          !        mass size distribution from
+          !        m(phi(t))=f*(c*r(t=0))**3*n(phi(t=0))
+          !
+          ct=pn0(il,l,isi)*drydn(il,l,isi)*ycnst
+          c0=ct*frc(il,l,isi)
+          c1=cgr1(il,l,isi)
+          c2=cgr2(il,l,isi)
+          tp3s=dp3s(il,l,isi)
+          tp4s=dp4s(il,l,isi)
+          tp5s=dp5s(il,l,isi)
+          tp6s=dp6s(il,l,isi)
+          if (abs(c2) > ytiny) then
+            atmp=3._r8*tp4s*c2*c1**2+3._r8*tp5s*c1*c2**2+tp6s*c2**3
+          else
+            atmp=0.
+          end if
+          resm(il,l)=resm(il,l)+c0*tp3s+ct*(tp3s*(c1**3-1.)+atmp)
+        end if
+      end do
+    end do
+  end do
+  !
+end subroutine pgrwthc
 !> \file
 !! \subsection ssec_details Details
 !! It is assumed that sections initially have the same size and that

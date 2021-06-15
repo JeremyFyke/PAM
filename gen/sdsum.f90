@@ -1,226 +1,233 @@
-!>\file 
-!>\brief Writes out summary of results from PLA initialization.
+!> \file
+!> \brief Writes out summary of results from PLA initialization.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE SDSUM
-!
-      USE SDPARM, ONLY : AEXTF,AINTF,ISAEXT,ISAINT,ISWETT,ISWEXT,ISWINT, &
-                         KEXT,KINT,NTRACS,R0,SEXTF,SINTF,YLARGE
-!
-      IMPLICIT NONE 
-!
-      REAL :: VMIN, VMAX, VAL
-      INTEGER :: IND, ISECT, IR, IS, IST, KX
-      CHARACTER(LEN=17) :: CTMP17
-      CHARACTER(LEN=3) :: CTMP2
 !
 !-----------------------------------------------------------------------
-!
-      WRITE(6,'(1X)')
-      WRITE(6,'(A22)')    '*** Aerosol Properties'
-      WRITE(6,'(1X)')
-      WRITE(6,'(A36,I3)') 'Total number of types of aerosols : ', KEXT+KINT
-      WRITE(6,'(A36,I3)') '                 Externally mixed : ', KEXT
-      WRITE(6,'(A36,I3)') '                 Internally mixed : ', KINT
-      IF ( KEXT > 0 ) THEN
-        WRITE(6,'(1X)')
-        WRITE(6,'(A34)')  'Externally mixed types of aerosols'
-        DO KX=1,KEXT
-          WRITE(6,'(1X)')
-          WRITE(6,'(2X,A70)') AEXTF%TP(KX)%NAME
-          WRITE(6,'(2X,A28,I3)')             'Number of sections        : ',AEXTF%TP(KX)%ISEC
-          WRITE(6,'(2X,A28,F6.3,A3,F6.3)')   'Radius range (micron)     : ',AEXTF%TP(KX)%RADB/R0, ' - ', AEXTF%TP(KX)%RADE/R0
-          WRITE(6,'(2X,A28,F10.8,A4,F10.8)') 'Width of sections         : ',AEXTF%TP(KX)%DPST,   ' -> ', AEXTF%TP(KX)%DPSTAR
-          WRITE(6,'(4X,A43)') 'Section    PLA distribution width parameter'
-          DO IS=1,AEXTF%TP(KX)%ISEC
-            VMIN=YLARGE
-            VMAX=-YLARGE
-            DO IR=1,AEXTF%TP(KX)%IDRB
-              VAL=AEXTF%TP(KX)%PSIB(IS,IR)%VL
-              IF ( AEXTF%TP(KX)%FLG(IS,IR) ) THEN
-                VMIN=MIN(VMIN,VAL)
-                VMAX=MAX(VMAX,VAL)
-              ENDIF
-            ENDDO
-            WRITE(6,'(4X,I3,7X,F5.2,A4,F6.2,A3,F6.2)') IS,AEXTF%TP(KX)%PSIM(IS),' -> ',VMIN,' - ',VMAX
-          ENDDO
-          WRITE(6,'(2X,A28,F12.2)') 'Density (kg/m3)           : ', AEXTF%TP(KX)%DENS
-          WRITE(6,'(2X,A28,F12.2)') 'Molecular weight (g/mol)  : ', AEXTF%TP(KX)%MOLW*1.E+03
-          WRITE(6,'(2X,A28,F12.2)') 'Number of ions            : ', AEXTF%TP(KX)%NUIO
-          WRITE(6,'(2X,A28,F12.2)') 'Kappa                     : ', AEXTF%TP(KX)%KAPPA
-          WRITE(6,'(2X,A28,F12.2)') 'Sticking probability      : ', AEXTF%TP(KX)%STICK
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        WRITE(6,'(1X)')
-        WRITE(6,'(A34)') 'Internally mixed types of aerosols'
-        WRITE(6,'(1X)')
-        WRITE(6,'(2X,A28,I3)')              'Number of sections        : ',AINTF%ISEC
-        WRITE(6,'(2X,A28,F6.3,A3,F6.3)')    'Radius range (micron)     : ',AINTF%RADB/R0,' - ' ,AINTF%RADE/R0
-        WRITE(6,'(2X,A28,F10.8,A4,F10.8)')  'Width of sections         : ',AINTF%DPST,' -> ', AINTF%DPSTAR
-        WRITE(6,'(2X,A28,F7.2)')            'Sticking probability      : ',AINTF%STICK
-        WRITE(6,'(4X,A43)') 'Section    PLA distribution width parameter'
-        DO IS=1,AINTF%ISEC
-          VMIN=YLARGE
-          VMAX=-YLARGE
-          DO IR=1,AINTF%IDRB
-            VAL=AINTF%PSIB(IS,IR)%VL
-            IF ( AINTF%FLG(IS,IR) ) THEN
-              VMIN=MIN(VMIN,VAL)
-              VMAX=MAX(VMAX,VAL)
-            ENDIF
-          ENDDO
-          WRITE(6,'(4X,I3,7X,F5.2,A4,F6.2,A3,F6.2)') IS,AINTF%PSIM(IS),' -> ',VMIN,' - ',VMAX
-        ENDDO
-        DO KX=1,KINT
-          WRITE(6,'(1X)')
-          WRITE(6,'(2X,A70)') AINTF%TP(KX)%NAME
-          ISECT=AINTF%TP(KX)%ISCE-AINTF%TP(KX)%ISCB+1
-          IF ( ISECT /= AINTF%ISEC ) THEN
-            WRITE(6,'(2X,A28,I2)')           'Number of sections        : ', ISECT
-            WRITE(6,'(2X,A28,F6.3,A3,F6.3)') 'Radius range (micron)     : ', AINTF%DRYR(AINTF%TP(KX)%ISCB)%VL/R0, ' - ', &
-                                                                             AINTF%DRYR(AINTF%TP(KX)%ISCE)%VR/R0
-          ENDIF
-          WRITE(6,'(2X,A28,F12.2)') 'Density (kg/m3)           : ',AINTF%TP(KX)%DENS
-          WRITE(6,'(2X,A28,F12.2)') 'Molecular weight (g/mol)  : ',AINTF%TP(KX)%MOLW*1.E+03
-          WRITE(6,'(2X,A28,F12.2)') 'Number of ions            : ',AINTF%TP(KX)%NUIO
-          WRITE(6,'(2X,A28,F12.2)') 'Kappa                     : ',AINTF%TP(KX)%KAPPA
-        ENDDO
-      ENDIF
-      WRITE(6,'(1X)')
-      WRITE(6,'(A19)')    '*** Aerosol Tracers'
-      WRITE(6,'(1X)')
-      WRITE(6,'(A34,I3)') 'Total number of aerosol tracers : ',NTRACS
-      WRITE(6,'(1X)')
-      WRITE(6,'(A26)') 'Aerosol mass concentration'
-      IF ( KEXT > 0 ) THEN
-        WRITE(6,'(A36)')    '  Externally mixed types of aerosols'
-        WRITE(6,'(2X,A50)') 'Aerosol Index      Aerosol Type      Section Index'
-        DO IS=1,ISAEXT
-          CTMP17=AEXTF%TP(SEXTF%ISAER(IS)%ITYP)%NAME
-          IND=SEXTF%ISAER(IS)%ISM
-          IF ( IND < 10 ) THEN
-            WRITE(CTMP2,'(A2,I1)') 'A0',IND
-          ELSE
-            WRITE(CTMP2,'(A1,I2)') 'A',IND
-          ENDIF
-          WRITE(6,'(4X,A3,14X,A17,3X,I3)') CTMP2,CTMP17,SEXTF%ISAER(IS)%ISI
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        WRITE(6,'(A36)')    '  Internally mixed types of aerosols'
-        WRITE(6,'(2X,A50)') 'Aerosol Index      Aerosol Type      Section Index'
-        DO IS=1,ISAINT
-          DO IST=1,SINTF%ISAER(IS)%ITYPT
-            CTMP17=AINTF%TP(SINTF%ISAER(IS)%ITYP(IST))%NAME
-            IND=SINTF%ISAER(IS)%ISM(IST)
-            IF ( IND < 10 ) THEN
-              WRITE(CTMP2,'(A2,I1)') 'A0',IND
-            ELSE
-              WRITE(CTMP2,'(A1,I2)') 'A',IND
-            ENDIF
-            WRITE(6,'(4X,A3,14X,A17,3X,I3)') CTMP2,CTMP17,SINTF%ISAER(IS)%ISI
-          ENDDO
-        ENDDO
-      ENDIF
-      WRITE(6,'(A28)')      'Aerosol number concentration'
-      IF ( KEXT > 0 ) THEN
-        WRITE(6,'(A36)')    '  Externally mixed types of aerosols'
-        WRITE(6,'(2X,A50)') 'Aerosol Index      Aerosol Type      Section Index'
-        DO IS=1,ISAEXT
-          CTMP17=AEXTF%TP(SEXTF%ISAER(IS)%ITYP)%NAME
-          IND=SEXTF%ISAER(IS)%ISN
-          IF ( IND < 10 ) THEN
-            WRITE(CTMP2,'(A2,I1)') 'A0',IND
-          ELSE
-            WRITE(CTMP2,'(A1,I2)') 'A',IND
-          ENDIF
-          WRITE(6,'(4X,A3,14X,A17,3X,I3)') CTMP2,CTMP17,SEXTF%ISAER(IS)%ISI
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        WRITE(6,'(A36)')    '  Internally mixed types of aerosols'
-        WRITE(6,'(2X,A50)') 'Aerosol Index      Aerosol Type      Section Index'
-        DO IS=1,ISAINT
-          DO IST=1,SINTF%ISAER(IS)%ITYPT
-            CTMP17=AINTF%TP(SINTF%ISAER(IS)%ITYP(IST))%NAME
-            IND=SINTF%ISAER(IS)%ISN
-            IF ( IND < 10 ) THEN
-              WRITE(CTMP2,'(A2,I1)') 'A0',IND
-            ELSE
-              WRITE(CTMP2,'(A1,I2)') 'A',IND
-            ENDIF
-            WRITE(6,'(4X,A3,14X,A17,3X,I3)') CTMP2,CTMP17,SINTF%ISAER(IS)%ISI
-          ENDDO
-        ENDDO
-      ENDIF
-      WRITE(6,'(1X)')
-      WRITE(6,'(A36,I3)')   'Number of soluble aerosol tracers : ',ISWETT
-      WRITE(6,'(1X)')
-      WRITE(6,'(A26)')      'Aerosol mass concentration'
-      IF ( KEXT > 0 ) THEN
-        WRITE(6,'(A36)')    '  Externally mixed types of aerosols'
-        WRITE(6,'(2X,A50)') 'Aerosol Index      Aerosol Type      Section Index'
-        DO IS=1,ISWEXT
-          CTMP17=AEXTF%TP(SEXTF%ISWET(IS)%ITYP)%NAME
-          IND=SEXTF%ISWET(IS)%ISM
-          IF ( IND < 10 ) THEN
-            WRITE(CTMP2,'(A2,I1)') 'A0',IND
-          ELSE
-            WRITE(CTMP2,'(A1,I2)') 'A',IND
-          ENDIF
-          WRITE(6,'(4X,A3,14X,A17,3X,I3)') CTMP2,CTMP17,SEXTF%ISWET(IS)%ISI
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        WRITE(6,'(A36)')    '  Internally mixed types of aerosols'
-        WRITE(6,'(2X,A50)') 'Aerosol Index      Aerosol Type      Section Index'
-        DO IS=1,ISWINT
-          DO IST=1,SINTF%ISWET(IS)%ITYPT
-            CTMP17=AINTF%TP(SINTF%ISWET(IS)%ITYP(IST))%NAME
-            IND=SINTF%ISWET(IS)%ISM(IST)
-            IF ( IND < 10 ) THEN
-              WRITE(CTMP2,'(A2,I1)') 'A0',IND
-            ELSE
-              WRITE(CTMP2,'(A1,I2)') 'A',IND
-            ENDIF
-            WRITE(6,'(4X,A3,14X,A17,3X,I3)') CTMP2,CTMP17,SINTF%ISWET(IS)%ISI
-          ENDDO
-        ENDDO
-      ENDIF
-      WRITE(6,'(A28)')      'Aerosol number concentration'
-      IF ( KEXT > 0 ) THEN
-        WRITE(6,'(A36)')    '  Externally mixed types of aerosols'
-        WRITE(6,'(2X,A50)') 'Aerosol Index      Aerosol Type      Section Index'
-        DO IS=1,ISWEXT
-          CTMP17=AEXTF%TP(SEXTF%ISWET(IS)%ITYP)%NAME
-          IND=SEXTF%ISWET(IS)%ISN
-          IF ( IND < 10 ) THEN
-            WRITE(CTMP2,'(A2,I1)') 'A0',IND
-          ELSE
-            WRITE(CTMP2,'(A1,I2)') 'A',IND
-          ENDIF
-          WRITE(6,'(4X,A3,14X,A17,3X,I3)') CTMP2,CTMP17,SEXTF%ISWET(IS)%ISI
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        WRITE(6,'(A36)')    '  Internally mixed types of aerosols'
-        WRITE(6,'(2X,A50)') 'Aerosol Index      Aerosol Type      Section Index'
-        DO IS=1,ISWINT
-          DO IST=1,SINTF%ISWET(IS)%ITYPT
-            CTMP17=AINTF%TP(SINTF%ISWET(IS)%ITYP(IST))%NAME
-            IND=SINTF%ISWET(IS)%ISN
-            IF ( IND < 10 ) THEN
-              WRITE(CTMP2,'(A2,I1)') 'A0',IND
-            ELSE
-              WRITE(CTMP2,'(A1,I2)') 'A',IND
-            ENDIF
-            WRITE(6,'(4X,A3,14X,A17,3X,I3)') CTMP2,CTMP17,SINTF%ISWET(IS)%ISI
-          ENDDO
-        ENDDO
-      ENDIF
-      WRITE(6,'(1X)')
-!
-      END SUBROUTINE SDSUM
+subroutine sdsum
+  !
+  use sdparm, only : aextf,aintf,isaext,isaint,iswett,iswext,iswint, &
+                         kext,kint,ntracs,r0,sextf,sintf,ylarge
+  !
+  implicit none
+  !
+  real :: vmin !<
+  real :: vmax !<
+  real :: val !<
+  integer :: ind !<
+  integer :: isect !<
+  integer :: ir !<
+  integer :: is !<
+  integer :: ist !<
+  integer :: kx !<
+  character(len=17) :: ctmp17 !<
+  character(len=3) :: ctmp2 !<
+  !
+  !-----------------------------------------------------------------------
+  !
+  write(6,'(1X)')
+  write(6,'(A22)')    '*** Aerosol Properties'
+  write(6,'(1X)')
+  write(6,'(A36,I3)') 'Total number of types of aerosols : ', kext+kint
+  write(6,'(A36,I3)') '                 Externally mixed : ', kext
+  write(6,'(A36,I3)') '                 Internally mixed : ', kint
+  if (kext > 0) then
+    write(6,'(1X)')
+    write(6,'(A34)')  'Externally mixed types of aerosols'
+    do kx=1,kext
+      write(6,'(1X)')
+      write(6,'(2X,A70)') aextf%tp(kx)%name
+      write(6,'(2X,A28,I3)')             'Number of sections        : ',aextf%tp(kx)%isec
+      write(6,'(2X,A28,F6.3,A3,F6.3)')   'Radius range (micron)     : ',aextf%tp(kx)%radb/r0, ' - ', aextf%tp(kx)%rade/r0
+      write(6,'(2X,A28,F10.8,A4,F10.8)') 'Width of sections         : ',aextf%tp(kx)%dpst,   ' -> ', aextf%tp(kx)%dpstar
+      write(6,'(4X,A43)') 'Section    PLA distribution width parameter'
+      do is=1,aextf%tp(kx)%isec
+        vmin=ylarge
+        vmax=-ylarge
+        do ir=1,aextf%tp(kx)%idrb
+          val=aextf%tp(kx)%psib(is,ir)%vl
+          if (aextf%tp(kx)%flg(is,ir) ) then
+            vmin=min(vmin,val)
+            vmax=max(vmax,val)
+          end if
+        end do
+        write(6,'(4X,I3,7X,F5.2,A4,F6.2,A3,F6.2)') is,aextf%tp(kx)%psim(is),' -> ',vmin,' - ',vmax
+      end do
+      write(6,'(2X,A28,F12.2)') 'Density (kg/m3)           : ', aextf%tp(kx)%dens
+      write(6,'(2X,A28,F12.2)') 'Molecular weight (g/mol)  : ', aextf%tp(kx)%molw*1.e+03
+      write(6,'(2X,A28,F12.2)') 'Number of ions            : ', aextf%tp(kx)%nuio
+      write(6,'(2X,A28,F12.2)') 'Kappa                     : ', aextf%tp(kx)%kappa
+      write(6,'(2X,A28,F12.2)') 'Sticking probability      : ', aextf%tp(kx)%stick
+    end do
+  end if
+  if (kint > 0) then
+    write(6,'(1X)')
+    write(6,'(A34)') 'Internally mixed types of aerosols'
+    write(6,'(1X)')
+    write(6,'(2X,A28,I3)')              'Number of sections        : ',aintf%isec
+    write(6,'(2X,A28,F6.3,A3,F6.3)')    'Radius range (micron)     : ',aintf%radb/r0,' - ' ,aintf%rade/r0
+    write(6,'(2X,A28,F10.8,A4,F10.8)')  'Width of sections         : ',aintf%dpst,' -> ', aintf%dpstar
+    write(6,'(2X,A28,F7.2)')            'Sticking probability      : ',aintf%stick
+    write(6,'(4X,A43)') 'Section    PLA distribution width parameter'
+    do is=1,aintf%isec
+      vmin=ylarge
+      vmax=-ylarge
+      do ir=1,aintf%idrb
+        val=aintf%psib(is,ir)%vl
+        if (aintf%flg(is,ir) ) then
+          vmin=min(vmin,val)
+          vmax=max(vmax,val)
+        end if
+      end do
+      write(6,'(4X,I3,7X,F5.2,A4,F6.2,A3,F6.2)') is,aintf%psim(is),' -> ',vmin,' - ',vmax
+    end do
+    do kx=1,kint
+      write(6,'(1X)')
+      write(6,'(2X,A70)') aintf%tp(kx)%name
+      isect=aintf%tp(kx)%isce-aintf%tp(kx)%iscb+1
+      if (isect /= aintf%isec) then
+        write(6,'(2X,A28,I2)')           'Number of sections        : ', isect
+        write(6,'(2X,A28,F6.3,A3,F6.3)') 'Radius range (micron)     : ', aintf%dryr(aintf%tp(kx)%iscb)%vl/r0, ' - ', &
+                                                                             aintf%dryr(aintf%tp(kx)%isce)%vr/r0
+      end if
+      write(6,'(2X,A28,F12.2)') 'Density (kg/m3)           : ',aintf%tp(kx)%dens
+      write(6,'(2X,A28,F12.2)') 'Molecular weight (g/mol)  : ',aintf%tp(kx)%molw*1.e+03
+      write(6,'(2X,A28,F12.2)') 'Number of ions            : ',aintf%tp(kx)%nuio
+      write(6,'(2X,A28,F12.2)') 'Kappa                     : ',aintf%tp(kx)%kappa
+    end do
+  end if
+  write(6,'(1X)')
+  write(6,'(A19)')    '*** Aerosol Tracers'
+  write(6,'(1X)')
+  write(6,'(A34,I3)') 'Total number of aerosol tracers : ',ntracs
+  write(6,'(1X)')
+  write(6,'(A26)') 'Aerosol mass concentration'
+  if (kext > 0) then
+    write(6,'(A36)')    '  Externally mixed types of aerosols'
+    write(6,'(2X,A50)') 'Aerosol Index      Aerosol Type      Section Index'
+    do is=1,isaext
+      ctmp17=aextf%tp(sextf%isaer(is)%ityp)%name
+      ind=sextf%isaer(is)%ism
+      if (ind < 10) then
+        write(ctmp2,'(A2,I1)') 'A0',ind
+      else
+        write(ctmp2,'(A1,I2)') 'A',ind
+      end if
+      write(6,'(4X,A3,14X,A17,3X,I3)') ctmp2,ctmp17,sextf%isaer(is)%isi
+    end do
+  end if
+  if (kint > 0) then
+    write(6,'(A36)')    '  Internally mixed types of aerosols'
+    write(6,'(2X,A50)') 'Aerosol Index      Aerosol Type      Section Index'
+    do is=1,isaint
+      do ist=1,sintf%isaer(is)%itypt
+        ctmp17=aintf%tp(sintf%isaer(is)%ityp(ist))%name
+        ind=sintf%isaer(is)%ism(ist)
+        if (ind < 10) then
+          write(ctmp2,'(A2,I1)') 'A0',ind
+        else
+          write(ctmp2,'(A1,I2)') 'A',ind
+        end if
+        write(6,'(4X,A3,14X,A17,3X,I3)') ctmp2,ctmp17,sintf%isaer(is)%isi
+      end do
+    end do
+  end if
+  write(6,'(A28)')      'Aerosol number concentration'
+  if (kext > 0) then
+    write(6,'(A36)')    '  Externally mixed types of aerosols'
+    write(6,'(2X,A50)') 'Aerosol Index      Aerosol Type      Section Index'
+    do is=1,isaext
+      ctmp17=aextf%tp(sextf%isaer(is)%ityp)%name
+      ind=sextf%isaer(is)%isn
+      if (ind < 10) then
+        write(ctmp2,'(A2,I1)') 'A0',ind
+      else
+        write(ctmp2,'(A1,I2)') 'A',ind
+      end if
+      write(6,'(4X,A3,14X,A17,3X,I3)') ctmp2,ctmp17,sextf%isaer(is)%isi
+    end do
+  end if
+  if (kint > 0) then
+    write(6,'(A36)')    '  Internally mixed types of aerosols'
+    write(6,'(2X,A50)') 'Aerosol Index      Aerosol Type      Section Index'
+    do is=1,isaint
+      do ist=1,sintf%isaer(is)%itypt
+        ctmp17=aintf%tp(sintf%isaer(is)%ityp(ist))%name
+        ind=sintf%isaer(is)%isn
+        if (ind < 10) then
+          write(ctmp2,'(A2,I1)') 'A0',ind
+        else
+          write(ctmp2,'(A1,I2)') 'A',ind
+        end if
+        write(6,'(4X,A3,14X,A17,3X,I3)') ctmp2,ctmp17,sintf%isaer(is)%isi
+      end do
+    end do
+  end if
+  write(6,'(1X)')
+  write(6,'(A36,I3)')   'Number of soluble aerosol tracers : ',iswett
+  write(6,'(1X)')
+  write(6,'(A26)')      'Aerosol mass concentration'
+  if (kext > 0) then
+    write(6,'(A36)')    '  Externally mixed types of aerosols'
+    write(6,'(2X,A50)') 'Aerosol Index      Aerosol Type      Section Index'
+    do is=1,iswext
+      ctmp17=aextf%tp(sextf%iswet(is)%ityp)%name
+      ind=sextf%iswet(is)%ism
+      if (ind < 10) then
+        write(ctmp2,'(A2,I1)') 'A0',ind
+      else
+        write(ctmp2,'(A1,I2)') 'A',ind
+      end if
+      write(6,'(4X,A3,14X,A17,3X,I3)') ctmp2,ctmp17,sextf%iswet(is)%isi
+    end do
+  end if
+  if (kint > 0) then
+    write(6,'(A36)')    '  Internally mixed types of aerosols'
+    write(6,'(2X,A50)') 'Aerosol Index      Aerosol Type      Section Index'
+    do is=1,iswint
+      do ist=1,sintf%iswet(is)%itypt
+        ctmp17=aintf%tp(sintf%iswet(is)%ityp(ist))%name
+        ind=sintf%iswet(is)%ism(ist)
+        if (ind < 10) then
+          write(ctmp2,'(A2,I1)') 'A0',ind
+        else
+          write(ctmp2,'(A1,I2)') 'A',ind
+        end if
+        write(6,'(4X,A3,14X,A17,3X,I3)') ctmp2,ctmp17,sintf%iswet(is)%isi
+      end do
+    end do
+  end if
+  write(6,'(A28)')      'Aerosol number concentration'
+  if (kext > 0) then
+    write(6,'(A36)')    '  Externally mixed types of aerosols'
+    write(6,'(2X,A50)') 'Aerosol Index      Aerosol Type      Section Index'
+    do is=1,iswext
+      ctmp17=aextf%tp(sextf%iswet(is)%ityp)%name
+      ind=sextf%iswet(is)%isn
+      if (ind < 10) then
+        write(ctmp2,'(A2,I1)') 'A0',ind
+      else
+        write(ctmp2,'(A1,I2)') 'A',ind
+      end if
+      write(6,'(4X,A3,14X,A17,3X,I3)') ctmp2,ctmp17,sextf%iswet(is)%isi
+    end do
+  end if
+  if (kint > 0) then
+    write(6,'(A36)')    '  Internally mixed types of aerosols'
+    write(6,'(2X,A50)') 'Aerosol Index      Aerosol Type      Section Index'
+    do is=1,iswint
+      do ist=1,sintf%iswet(is)%itypt
+        ctmp17=aintf%tp(sintf%iswet(is)%ityp(ist))%name
+        ind=sintf%iswet(is)%isn
+        if (ind < 10) then
+          write(ctmp2,'(A2,I1)') 'A0',ind
+        else
+          write(ctmp2,'(A1,I2)') 'A',ind
+        end if
+        write(6,'(4X,A3,14X,A17,3X,I3)') ctmp2,ctmp17,sintf%iswet(is)%isi
+      end do
+    end do
+  end if
+  write(6,'(1X)')
+  !
+end subroutine sdsum

@@ -1,192 +1,219 @@
-!>\file 
-!>\brief Dry deposition velocities for aerosol number and mass concentrations.
-!!
-!! @authors X. Ma, K. von Salzen, and M. Lazare 
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE DRYDEP(ILGA,LEVA,ZSPD,FCAN,CDML,CDMNL,FLND,ICAN, &
-                        FCS,FGS,FC,FG,T,P,DP,DT,RHOA,GRAV, &
-                        ANUM,AMAS,DRYDN,STICK,WETRC,DRYRC, &
-                        PHI0,PHIS0,DPHI0,PSI,ISEC, &
-                        ADNDT,ADMDT,FLXN,FLXM,VDN,VDM)
-!
-      USE SDPARM, ONLY : DNH2O,R0,YNA,YTINY,YTINY8
-      USE SDCODE, ONLY : SDINT, SDINT0
-      USE FPDEF,  ONLY : R8
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      REAL, INTENT(IN), DIMENSION(ILGA) :: CDML !< Surface drag coefficient over land \f$[m^2/s^2]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA) :: CDMNL !< Surface drag coefficient over water, ice, and open ocean \f$[m^2/s^2]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA) :: FLND !< Fraction of land in a grid cell
-      REAL, INTENT(IN), DIMENSION(ILGA) :: ZSPD !< Surface wind speed \f$[m/sec]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA) :: FCS !< Fraction of canopy over snow on ground in a grid cell
-      REAL, INTENT(IN), DIMENSION(ILGA) :: FGS !< Fraction of snow on bare ground in a grid cell
-      REAL, INTENT(IN), DIMENSION(ILGA) :: FC !< Fraction of snow-free canopy in a grid cell
-      REAL, INTENT(IN), DIMENSION(ILGA) :: FG !< Fraction of snow-free bare ground in a grid cell
-      REAL, INTENT(IN), DIMENSION(ILGA,ICAN+1) :: FCAN !<  Fraction of canopy type
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: T !< Air temperature \f$[K]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA !< Air density \f$[kg/m^3]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DP !< Depth of grid cells \f$[Pa]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: P !< Air pressure \f$[Pa]\f$
-      REAL, INTENT(IN) :: GRAV !< Gravtiational accelaration \f$[m/s^2]\f$
-!
-      REAL, INTENT(IN), DIMENSION(ISEC) :: DRYRC !< Dry particle radius in the centres of the size sections \f$[m]\f$ 
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DRYDN !< Density of dry aerosol particle \f$[kg/m^3]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: WETRC !< Radius for total (wet), externally mixed aerosol particles \f$[m]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHI0  !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$)
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DPHI0 !< Section width 
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$)
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: ANUM !< Number 
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: AMAS !< Mass
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: STICK !< Sticking probability
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: ADNDT !< Surface removal number
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: ADMDT !< Surface removal mass
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: FLXN !< Dry deposition flux number
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: FLXM !< Dry deposition flux mass
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: VDN !< Dry deposition velocity number \f$[m/s]\f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: VDM !< Dry deposition velocity mass \f$[m/s]\f$
-!
-!     INTERNAL WORK VARIABLES
-!
-      REAL(R8), DIMENSION(ILGA,LEVA,ISEC) :: AM0,AM1,AM2,AM3,AM4,AM5
-      REAL, DIMENSION(ILGA,LEVA,ISEC) :: PHI0W,PHIS0W,WETDN
-      REAL, DIMENSION(ILGA) :: VCFL
-      REAL, DIMENSION(ILGA,LEVA,ISEC) :: RAWL,RADL,RAWR,RADR,ASCN,ASCM, &
-                                         ASC
-      REAL, DIMENSION(ILGA,ISEC) :: VDL,VDR
-!
-      REAL, DIMENSION(ILGA,LEVA,ISEC) :: PEFN,PEFM,DVDN,DVDM
-      REAL, DIMENSION(ILGA,ISEC) :: PESFN,PESFM
-      INTEGER :: IS, IL, ICAN, ISEC, L
-      REAL :: DVDP, DEPHI, DT, FGR, ALFGR, FGR3I, RMOM
-!
-!-----------------------------------------------------------------------
-!
-!     * SIZE-RELATED PARAMETERS.
-!
-      PHI0W =PHI0
-      PHIS0W=PHIS0
-      WETDN=DRYDN
-      DO IS=1,ISEC
-        DO L=1,LEVA
-            DO IL=1,ILGA
-                IF ( ANUM(IL,L,IS) > YTINY .AND. AMAS(IL,L,IS) > YTINY .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
-                    FGR=WETRC(IL,L,IS)/DRYRC(IS)
-                    ALFGR=LOG(FGR)
-                    PHI0W (IL,L,IS)=PHI0W (IL,L,IS)+ALFGR
-                    PHIS0W(IL,L,IS)=PHIS0W(IL,L,IS)+ALFGR
-                    FGR3I=1./FGR**3
-                    WETDN(IL,L,IS)=DNH2O*(1.-FGR3I)+DRYDN(IL,L,IS)*FGR3I
-                ENDIF
-            ENDDO
-        ENDDO
-      ENDDO
-!
-      AM0=SDINT0(PHI0W,PSI,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
-      RMOM=1.
-      AM1=SDINT (PHI0W,PSI,RMOM,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
-      RMOM=2.
-      AM2=SDINT (PHI0W,PSI,RMOM,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
-      RMOM=3.
-      AM3=SDINT (PHI0W,PSI,RMOM,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
-      RMOM=4.
-      AM4=SDINT (PHI0W,PSI,RMOM,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
-      RMOM=5.
-      AM5=SDINT (PHI0W,PSI,RMOM,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
-!
-!----------------------------------------------------------------------- &
-!      DRY DEPOSITION VELOCITY.
-!
-      DO IS=1,ISEC
-        RAWL(:,:,IS)=R0*EXP(PHIS0W(:,:,IS))
-        RADL(:,:,IS)=R0*EXP(PHIS0 (:,:,IS))
-      ENDDO
-      CALL VSRAD(RAWL,RADL,STICK,T,P,RHOA,FLND,FCAN, &
-                 FCS,FGS,FC,FG,ZSPD,CDML,CDMNL, &
-                 VDL,GRAV,ILGA,LEVA,ISEC,ICAN)
-!
-      DO IS=1,ISEC
-        RAWR(:,:,IS)=R0*EXP(PHIS0W(:,:,IS)+DPHI0(:,:,IS))
-        RADR(:,:,IS)=R0*EXP(PHIS0 (:,:,IS)+DPHI0(:,:,IS))
-      ENDDO
-      CALL VSRAD(RAWR,RADR,STICK,T,P,RHOA,FLND,FCAN, &
-                 FCS,FGS,FC,FG,ZSPD,CDML,CDMNL, &
-                 VDR,GRAV,ILGA,LEVA,ISEC,ICAN)
-!
-      DVDM=0.
-      DVDN=0.
-      FLXN=0.
-      FLXM=0.
-      ADNDT=0.
-      ADMDT=0.
-!
-      L=LEVA
-      DO IS=1,ISEC
-      DO IL=1,ILGA
-        IF ( AM0(IL,L,IS) > YTINY8 .AND. AM3(IL,L,IS) > YTINY8 .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
-          DVDP=VDR(IL,IS)-VDL(IL,IS)
-          DEPHI=EXP(PHIS0W(IL,L,IS)+DPHI0(IL,L,IS)) &
-               -EXP(PHIS0W(IL,L,IS))
-          DVDN(IL,L,IS)=VDL(IL,IS) &
-                 +DVDP/DEPHI*(AM1(IL,L,IS)/AM0(IL,L,IS))/R0 &
-                 -DVDP/DEPHI*EXP(PHIS0W(IL,L,IS))
-          DVDM(IL,L,IS)=VDL(IL,IS) &
-                 +DVDP/DEPHI*(AM4(IL,L,IS)/AM3(IL,L,IS))/R0 &
-                 -DVDP/DEPHI*EXP(PHIS0W(IL,L,IS))
-        ENDIF
-      ENDDO
-      ENDDO
-!
-!     * MAXIMUM FALL VELOCITY ACCORDING TO CFL CRITERION.
-!
-      VCFL=.999*DP(:,LEVA)/(RHOA(:,LEVA)*GRAV*DT)
-      ASCM=1.
-      ASCN=1.
-      DO IS=1,ISEC
-      DO IL=1,ILGA
-        IF ( 2+ABS(EXPONENT(VCFL(IL)) - EXPONENT(DVDM(IL,LEVA,IS))) &
-             < MAXEXPONENT(VCFL(IL)) .AND. DVDM(IL,LEVA,IS)/=0. ) THEN
-          ASCM(IL,LEVA,IS)=VCFL(IL)/DVDM(IL,LEVA,IS)
-        END IF
-        IF ( 2+ABS(EXPONENT(VCFL(IL)) - EXPONENT(DVDN(IL,LEVA,IS))) &
-             < MAXEXPONENT(VCFL(IL)) .AND. DVDN(IL,LEVA,IS)/=0. ) THEN
-          ASCN(IL,LEVA,IS)=VCFL(IL)/DVDN(IL,LEVA,IS)
-        END IF
-      ENDDO
-      ENDDO
-      ASC=MIN(1.,ASCM,ASCN)
-      DVDM=MAX(DVDM*ASC,0.)
-      DVDN=MAX(DVDN*ASC,0.)
-!
-!-----------------------------------------------------------------------
-!     * SURFACE REMOVAL.
-!
-      L=LEVA
-      DO IS=1,ISEC
-        ADNDT(:,L,IS)=-ANUM(:,L,IS)*DVDN(:,L,IS)*RHOA(:,L)*GRAV/DP(:,L)
-        ADMDT(:,L,IS)=-AMAS(:,L,IS)*DVDM(:,L,IS)*RHOA(:,L)*GRAV/DP(:,L)
-      ENDDO
-!
-!     * DRY DEPOSITION FLUX.
-!
-      DO IS=1,ISEC
-        FLXN(:,L,IS)=ANUM(:,L,IS)*RHOA(:,L)*DVDN(:,L,IS)
-        FLXM(:,L,IS)=AMAS(:,L,IS)*RHOA(:,L)*DVDM(:,L,IS)
-      ENDDO
-!
-!     * DRY DEPOSITION VELOCY (M/S).
-!
-      DO IS=1,ISEC
-        VDN(:,IS)=DVDN(:,L,IS)
-        VDM(:,IS)=DVDM(:,L,IS)
-      ENDDO
-!
-      END SUBROUTINE DRYDEP
 !> \file
-!! \subsection ssec_details Details 
-!! The parameterization scheme of Zhang at al. 
+!> \brief Dry deposition velocities for aerosol number and mass concentrations.
+!!
+!! @authors X. Ma, K. von Salzen, and M. Lazare
+!
+!-----------------------------------------------------------------------
+subroutine drydep(ilga,leva,zspd,fcan,cdml,cdmnl,flnd,ican, &
+                        fcs,fgs,fc,fg,t,p,dp,dt,rhoa,grav, &
+                        anum,amas,drydn,stick,wetrc,dryrc, &
+                        phi0,phis0,dphi0,psi,isec, &
+                        adndt,admdt,flxn,flxm,vdn,vdm)
+  !
+  use sdparm, only : dnh2o,r0,yna,ytiny,ytiny8
+  use sdcode, only : sdint, sdint0
+  use fpdef,  only : r8
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  real, intent(in), dimension(ilga) :: cdml !< Surface drag coefficient over land \f$[m^2/s^2]\f$
+  real, intent(in), dimension(ilga) :: cdmnl !< Surface drag coefficient over water, ice, and open ocean \f$[m^2/s^2]\f$
+  real, intent(in), dimension(ilga) :: flnd !< Fraction of land in a grid cell
+  real, intent(in), dimension(ilga) :: zspd !< Surface wind speed \f$[m/sec]\f$
+  real, intent(in), dimension(ilga) :: fcs !< Fraction of canopy over snow on ground in a grid cell
+  real, intent(in), dimension(ilga) :: fgs !< Fraction of snow on bare ground in a grid cell
+  real, intent(in), dimension(ilga) :: fc !< Fraction of snow-free canopy in a grid cell
+  real, intent(in), dimension(ilga) :: fg !< Fraction of snow-free bare ground in a grid cell
+  real, intent(in), dimension(ilga,ican+1) :: fcan !<  Fraction of canopy type
+  real, intent(in), dimension(ilga,leva) :: t !< Air temperature \f$[K]\f$
+  real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilga,leva) :: dp !< Depth of grid cells \f$[Pa]\f$
+  real, intent(in), dimension(ilga,leva) :: p !< Air pressure \f$[Pa]\f$
+  real, intent(in) :: grav !< Gravtiational accelaration \f$[m/s^2]\f$
+  !
+  real, intent(in), dimension(isec) :: dryrc !< Dry particle radius in the centres of the size sections \f$[m]\f$
+  real, intent(in), dimension(ilga,leva,isec) :: drydn !< Density of dry aerosol particle \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilga,leva,isec) :: wetrc !< Radius for total (wet), externally mixed aerosol particles \f$[m]\f$
+  real, intent(in), dimension(ilga,leva,isec) :: phi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$)
+  real, intent(in), dimension(ilga,leva,isec) :: phis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
+  real, intent(in), dimension(ilga,leva,isec) :: dphi0 !< Section width
+  real, intent(in), dimension(ilga,leva,isec) :: psi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$)
+  real, intent(in), dimension(ilga,leva,isec) :: anum !< Number
+  real, intent(in), dimension(ilga,leva,isec) :: amas !< Mass
+  real, intent(in), dimension(ilga,leva,isec) :: stick !< Sticking probability
+  real, intent(out), dimension(ilga,leva,isec) :: adndt !< Surface removal number
+  real, intent(out), dimension(ilga,leva,isec) :: admdt !< Surface removal mass
+  real, intent(out), dimension(ilga,leva,isec) :: flxn !< Dry deposition flux number
+  real, intent(out), dimension(ilga,leva,isec) :: flxm !< Dry deposition flux mass
+  real, intent(out), dimension(ilga,isec) :: vdn !< Dry deposition velocity number \f$[m/s]\f$
+  real, intent(out), dimension(ilga,isec) :: vdm !< Dry deposition velocity mass \f$[m/s]\f$
+  !
+  !     internal work variables
+  !
+  real(r8), dimension(ilga,leva,isec) :: am0 !<
+  real(r8), dimension(ilga,leva,isec) :: am1 !<
+  real(r8), dimension(ilga,leva,isec) :: am2 !<
+  real(r8), dimension(ilga,leva,isec) :: am3 !<
+  real(r8), dimension(ilga,leva,isec) :: am4 !<
+  real(r8), dimension(ilga,leva,isec) :: am5 !<
+  real, dimension(ilga,leva,isec) :: phi0w !<
+  real, dimension(ilga,leva,isec) :: phis0w !<
+  real, dimension(ilga,leva,isec) :: wetdn !<
+  real, dimension(ilga) :: vcfl !<
+  real, dimension(ilga,leva,isec) :: rawl !<
+  real, dimension(ilga,leva,isec) :: radl !<
+  real, dimension(ilga,leva,isec) :: rawr !<
+  real, dimension(ilga,leva,isec) :: radr !<
+  real, dimension(ilga,leva,isec) :: ascn !<
+  real, dimension(ilga,leva,isec) :: ascm !<
+  real, dimension(ilga,leva,isec) :: asc !<
+  real, dimension(ilga,isec) :: vdl !<
+  real, dimension(ilga,isec) :: vdr !<
+  !
+  real, dimension(ilga,leva,isec) :: pefn !<
+  real, dimension(ilga,leva,isec) :: pefm !<
+  real, dimension(ilga,leva,isec) :: dvdn !<
+  real, dimension(ilga,leva,isec) :: dvdm !<
+  real, dimension(ilga,isec) :: pesfn !<
+  real, dimension(ilga,isec) :: pesfm !<
+  integer :: is !<
+  integer :: il !<
+  integer :: ican !<
+  integer :: isec !<
+  integer :: l !<
+  real :: dvdp !<
+  real :: dephi !<
+  real :: dt !<
+  real :: fgr !<
+  real :: alfgr !<
+  real :: fgr3i !<
+  real :: rmom !<
+  !
+  !-----------------------------------------------------------------------
+  !
+  !     * size-related parameters.
+  !
+  phi0w =phi0
+  phis0w=phis0
+  wetdn=drydn
+  do is=1,isec
+    do l=1,leva
+      do il=1,ilga
+        if (anum(il,l,is) > ytiny .and. amas(il,l,is) > ytiny .and. abs(psi(il,l,is)-yna) > ytiny) then
+          fgr=wetrc(il,l,is)/dryrc(is)
+          alfgr=log(fgr)
+          phi0w (il,l,is)=phi0w (il,l,is)+alfgr
+          phis0w(il,l,is)=phis0w(il,l,is)+alfgr
+          fgr3i=1./fgr**3
+          wetdn(il,l,is)=dnh2o*(1.-fgr3i)+drydn(il,l,is)*fgr3i
+        end if
+      end do
+    end do
+  end do
+  !
+  am0=sdint0(phi0w,psi,phis0w,dphi0,ilga,leva,isec)
+  rmom=1.
+  am1=sdint (phi0w,psi,rmom,phis0w,dphi0,ilga,leva,isec)
+  rmom=2.
+  am2=sdint (phi0w,psi,rmom,phis0w,dphi0,ilga,leva,isec)
+  rmom=3.
+  am3=sdint (phi0w,psi,rmom,phis0w,dphi0,ilga,leva,isec)
+  rmom=4.
+  am4=sdint (phi0w,psi,rmom,phis0w,dphi0,ilga,leva,isec)
+  rmom=5.
+  am5=sdint (phi0w,psi,rmom,phis0w,dphi0,ilga,leva,isec)
+  !
+  !----------------------------------------------------------------------- &
+  !      dry deposition velocity.
+  !
+  do is=1,isec
+    rawl(:,:,is)=r0*exp(phis0w(:,:,is))
+    radl(:,:,is)=r0*exp(phis0 (:,:,is))
+  end do
+  call vsrad(rawl,radl,stick,t,p,rhoa,flnd,fcan, &
+                 fcs,fgs,fc,fg,zspd,cdml,cdmnl, &
+                 vdl,grav,ilga,leva,isec,ican)
+  !
+  do is=1,isec
+    rawr(:,:,is)=r0*exp(phis0w(:,:,is)+dphi0(:,:,is))
+    radr(:,:,is)=r0*exp(phis0 (:,:,is)+dphi0(:,:,is))
+  end do
+  call vsrad(rawr,radr,stick,t,p,rhoa,flnd,fcan, &
+                 fcs,fgs,fc,fg,zspd,cdml,cdmnl, &
+                 vdr,grav,ilga,leva,isec,ican)
+  !
+  dvdm=0.
+  dvdn=0.
+  flxn=0.
+  flxm=0.
+  adndt=0.
+  admdt=0.
+  !
+  l=leva
+  do is=1,isec
+    do il=1,ilga
+      if (am0(il,l,is) > ytiny8 .and. am3(il,l,is) > ytiny8 .and. abs(psi(il,l,is)-yna) > ytiny) then
+        dvdp=vdr(il,is)-vdl(il,is)
+        dephi=exp(phis0w(il,l,is)+dphi0(il,l,is)) &
+               -exp(phis0w(il,l,is))
+        dvdn(il,l,is)=vdl(il,is) &
+                 +dvdp/dephi*(am1(il,l,is)/am0(il,l,is))/r0 &
+                 -dvdp/dephi*exp(phis0w(il,l,is))
+        dvdm(il,l,is)=vdl(il,is) &
+                 +dvdp/dephi*(am4(il,l,is)/am3(il,l,is))/r0 &
+                 -dvdp/dephi*exp(phis0w(il,l,is))
+      end if
+    end do
+  end do
+  !
+  !     * maximum fall velocity according to cfl criterion.
+  !
+  vcfl=.999*dp(:,leva)/(rhoa(:,leva)*grav*dt)
+  ascm=1.
+  ascn=1.
+  do is=1,isec
+    do il=1,ilga
+      if (2+abs(exponent(vcfl(il)) - exponent(dvdm(il,leva,is))) &
+          < maxexponent(vcfl(il)) .and. dvdm(il,leva,is)/=0. ) then
+        ascm(il,leva,is)=vcfl(il)/dvdm(il,leva,is)
+      end if
+      if (2+abs(exponent(vcfl(il)) - exponent(dvdn(il,leva,is))) &
+          < maxexponent(vcfl(il)) .and. dvdn(il,leva,is)/=0. ) then
+        ascn(il,leva,is)=vcfl(il)/dvdn(il,leva,is)
+      end if
+    end do
+  end do
+  asc=min(1.,ascm,ascn)
+  dvdm=max(dvdm*asc,0.)
+  dvdn=max(dvdn*asc,0.)
+  !
+  !-----------------------------------------------------------------------
+  !     * surface removal.
+  !
+  l=leva
+  do is=1,isec
+    adndt(:,l,is)=-anum(:,l,is)*dvdn(:,l,is)*rhoa(:,l)*grav/dp(:,l)
+    admdt(:,l,is)=-amas(:,l,is)*dvdm(:,l,is)*rhoa(:,l)*grav/dp(:,l)
+  end do
+  !
+  !     * dry deposition flux.
+  !
+  do is=1,isec
+    flxn(:,l,is)=anum(:,l,is)*rhoa(:,l)*dvdn(:,l,is)
+    flxm(:,l,is)=amas(:,l,is)*rhoa(:,l)*dvdm(:,l,is)
+  end do
+  !
+  !     * dry deposition velocy (m/s).
+  !
+  do is=1,isec
+    vdn(:,is)=dvdn(:,l,is)
+    vdm(:,is)=dvdm(:,l,is)
+  end do
+  !
+end subroutine drydep
+!> \file
+!! \subsection ssec_details Details
+!! The parameterization scheme of Zhang at al.
 !! Reference: Zhang L. (2001), Atmospheric Enviorment,35,549-560 \cite Zhang2001

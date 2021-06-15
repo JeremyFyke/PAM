@@ -1,98 +1,100 @@
-!>\file
-!>\brief Time-averaged tendencies for aerosol uptake of gas-phase species.
+!> \file
+!> \brief Time-averaged tendencies for aerosol uptake of gas-phase species.
 !>       Instantaneously calculated tendencies are averaged and saved.
 !>       Results are subsequently scaled to allow updates to PAM tracers
 !>       on a per-time-step basis.
 !!
 !! @author K. von Salzen
 !
-!-----------------------------------------------------------------------  
-      SUBROUTINE AVGTNDG(SCF,DGDT,SGPR,PGVB,PGCB,PGMB,GCNC,DT, &
-                         KOUNT,ILGA,LEVA)
-!
-      USE SDPARM, ONLY : YSMALL,YNA,YTINY
-      USE COMPAR, ONLY : ICFRQ,IAVGPRD,IUPDATP,NRMFLD
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$
-      INTEGER, INTENT(IN) :: KOUNT !< Time step number
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: SCF !< Scaling factor
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: PGVB !< PLA internal array
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD) :: PGMB !< PLA internal array
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD) :: PGCB !< PLA internal array
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: DGDT !< Gas-phase tendency \f$[kg/kg/sec]\f$  
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SGPR !< Gas-phase production rate \f$[kg/kg/sec]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: GCNC !< Gas-phase concentration
-!
-!     INTERNAL WORK VARIABLES
-!
-      REAL, DIMENSION(ILGA,LEVA) :: PGVM
-      REAL, DIMENSION(ILGA,LEVA,NRMFLD) :: PGMM
-      INTEGER, DIMENSION(ILGA,LEVA,NRMFLD) :: PGCM
-      INTEGER :: NRMFLDL, IND, IOFF
-!
 !-----------------------------------------------------------------------
-!
-      IF ( MOD(KOUNT,ICFRQ) /= 0 ) THEN
-        DGDT=YNA
-      ENDIF
-!
-!     * RETRIEVE MEAN AND ACCUMULATED RESULT AND COUNTER FROM
-!     * PREVIOUS TIME STEP.
-!
-      PGVM=PGVB
-      PGCM=PGCB
-      PGMM=PGMB
-!
-!     * LOOP OVER ALL FIELDS INVOLVED IN CALCULATION OF RUNNING
-!     * MEAN RESULTS.
-!
-      NRMFLDL=CEILING(REAL(IAVGPRD)/REAL(IUPDATP))
-      DO IND=1,NRMFLDL
-        IOFF=(KOUNT+IAVGPRD-1)-(IND-1)*IUPDATP
-        IF ( IOFF >= 1 .AND. MOD(IOFF,IAVGPRD)==0 ) THEN
-!
-!         * RUNNING MEAN TENDENCIES.
-!
-          WHERE ( PGCM(:,:,IND) > 0 )
-            PGVM(:,:)=PGMM(:,:,IND)/REAL(PGCM(:,:,IND))
-          ELSEWHERE
-            PGVM(:,:)=YNA
-          ENDWHERE
-!
-!         * RESET ACCUMULATED RESULT AND COUNTER.
-!
-          PGMM(:,:,IND)=0.
-          PGCM(:,:,IND)=0
-        ENDIF
-!
-!       * ACCUMULATE INSTANTANEOUS RESULT AND ADVANCE COUNTER.
-!
-        WHERE ( ABS(DGDT(:,:)-YNA) > YTINY )
-          PGMM(:,:,IND)=PGMM(:,:,IND)+(DGDT(:,:)-SGPR(:,:))
-          PGCM(:,:,IND)=PGCM(:,:,IND)+1
-        ENDWHERE
-      ENDDO
-!
-!     * SAVE MEAN AND ACCUMULATED RESULTS AND COUNTER.
-!
-      PGVB=PGVM
-      PGCB=PGCM
-      PGMB=PGMM
-!
-!     * RESTORE TENDENCIES TO MEAN VALUES.
-!
-      DGDT=PGVM+SGPR
-!
-!     * SCALE AEROSOL UPTAKE TENDENCIES TO AVOID NEGATIVE
-!     * CONCENTRATIONS, IF NECESSARY.
-!
-      WHERE ( DGDT(:,:) < -YSMALL )
-        SCF(:,:)=MIN(SCF(:,:),MAX(0., &
-                             -(GCNC(:,:)+SGPR(:,:)*DT)/(DT*PGVM(:,:))))
-      ENDWHERE
-!
-      END SUBROUTINE AVGTNDG
+subroutine avgtndg(scf,dgdt,sgpr,pgvb,pgcb,pgmb,gcnc,dt, &
+                         kount,ilga,leva)
+  !
+  use sdparm, only : ysmall,yna,ytiny
+  use compar, only : icfrq,iavgprd,iupdatp,nrmfld
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  real, intent(in) :: dt !< Model time step \f$[s]\f$
+  integer, intent(in) :: kount !< Time step number
+  real, intent(inout), dimension(ilga,leva) :: scf !< Scaling factor
+  real, intent(inout), dimension(ilga,leva) :: pgvb !< PLA internal array
+  real, intent(inout), dimension(ilga,leva,nrmfld) :: pgmb !< PLA internal array
+  integer, intent(inout), dimension(ilga,leva,nrmfld) :: pgcb !< PLA internal array
+  real, intent(inout), dimension(ilga,leva) :: dgdt !< Gas-phase tendency \f$[kg/kg/sec]\f$
+  real, intent(in), dimension(ilga,leva) :: sgpr !< Gas-phase production rate \f$[kg/kg/sec]\f$
+  real, intent(in), dimension(ilga,leva) :: gcnc !< Gas-phase concentration
+  !
+  !     internal work variables
+  !
+  real, dimension(ilga,leva) :: pgvm !<
+  real, dimension(ilga,leva,nrmfld) :: pgmm !<
+  integer, dimension(ilga,leva,nrmfld) :: pgcm !<
+  integer :: nrmfldl !<
+  integer :: ind !<
+  integer :: ioff !<
+  !
+  !-----------------------------------------------------------------------
+  !
+  if (mod(kount,icfrq) /= 0) then
+    dgdt=yna
+  end if
+  !
+  !     * retrieve mean and accumulated result and counter from
+  !     * previous time step.
+  !
+  pgvm=pgvb
+  pgcm=pgcb
+  pgmm=pgmb
+  !
+  !     * loop over all fields involved in calculation of running
+  !     * mean results.
+  !
+  nrmfldl=ceiling(real(iavgprd)/real(iupdatp))
+  do ind=1,nrmfldl
+    ioff=(kount+iavgprd-1)-(ind-1)*iupdatp
+    if (ioff >= 1 .and. mod(ioff,iavgprd)==0) then
+      !
+      !         * running mean tendencies.
+      !
+      where (pgcm(:,:,ind) > 0)
+        pgvm(:,:)=pgmm(:,:,ind)/real(pgcm(:,:,ind))
+      else where
+        pgvm(:,:)=yna
+      end where
+      !
+      !         * reset accumulated result and counter.
+      !
+      pgmm(:,:,ind)=0.
+      pgcm(:,:,ind)=0
+    end if
+    !
+    !       * accumulate instantaneous result and advance counter.
+    !
+    where (abs(dgdt(:,:)-yna) > ytiny)
+      pgmm(:,:,ind)=pgmm(:,:,ind)+(dgdt(:,:)-sgpr(:,:))
+      pgcm(:,:,ind)=pgcm(:,:,ind)+1
+    end where
+  end do
+  !
+  !     * save mean and accumulated results and counter.
+  !
+  pgvb=pgvm
+  pgcb=pgcm
+  pgmb=pgmm
+  !
+  !     * restore tendencies to mean values.
+  !
+  dgdt=pgvm+sgpr
+  !
+  !     * scale aerosol uptake tendencies to avoid negative
+  !     * concentrations, if necessary.
+  !
+  where (dgdt(:,:) < -ysmall)
+    scf(:,:)=min(scf(:,:),max(0., &
+                             -(gcnc(:,:)+sgpr(:,:)*dt)/(dt*pgvm(:,:))))
+  end where
+  !
+end subroutine avgtndg

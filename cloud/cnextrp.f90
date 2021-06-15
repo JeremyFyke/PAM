@@ -1,321 +1,355 @@
-!>\file 
-!>\brief Extracts characteristic non-dimensionalized paricle growth curves
+!> \file
+!> \brief Extracts characteristic non-dimensionalized paricle growth curves
 !>       and limits for given initial particle size, supersaturation, and
 !>       Koehler parameters.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE CNEXTRP (WETRT,SVT,AKT,BKT,XP,RC,SC,KGR,BSP,IRS,IRSMAX, &
-                          WETR,SV,AK,BK,RATP0,IRDS,IRGS,IBS,ILGA,LEVA, &
-                          ISEC,IRSTMAX,IMOD1,IMOD2,IMOD3)
-!
-      USE CNPARM, ONLY : BSCP,BSMAXN,BSMAXP,BSMINN,BSMINP, &
-                         IBTMAX,IDBSB,IDEF,IDPL,IDPU, &
-                         RBSB,RGB,RGPN,RPMIN, & 
-                         SQRT2,SQRT2P3, & 
-                         XPDERL,XPDERU,XPMIN,XPPNTL,XPPNTU,YNA,YSMALL
-!
-      IMPLICIT NONE
-!
-!      LOGICAL, PARAMETER :: KBS=.FALSE.
-      LOGICAL, PARAMETER :: KBS=.TRUE.
-      REAL, PARAMETER :: YTOL=1.E-01
-!
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: SV,AK
-      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: IRDS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: WETR,BK,RATP0
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEC) :: IMOD1,IMOD2,IMOD3
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: WETRT,XP,BKT,BSP,SVT,SC,RC
-      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: IRS,IRGS,IBS
-      LOGICAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: KGR
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: AKT
-      INTEGER, INTENT(OUT), DIMENSION(LEVA,ISEC) :: IRSMAX
-      LOGICAL, ALLOCATABLE, DIMENSION(:) :: KOK
-      INTEGER, ALLOCATABLE, DIMENSION(:) :: IBST,IRDSL,IRGL,IBTL
-      INTEGER, ALLOCATABLE, DIMENSION(:,:,:,:) :: IRGT
-      REAL, ALLOCATABLE, DIMENSION(:) :: BSPL
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: XC
-!
-      INTEGER :: I,L,IX,IL,IS,IRDST,IRG,IB,ID,IBSTT,IDL,IDU,IRSTMAX,IRGST,IRSTT
-      REAL :: ASP, XPL, XPU
 !
 !-----------------------------------------------------------------------
-!
-!     * ALLOCATE TEMPORARY ARRAYS.
-!
-      ALLOCATE(KOK   (ILGA))
-      ALLOCATE(IBST  (ILGA))
-      ALLOCATE(IRDSL (ILGA))
-      ALLOCATE(IRGL  (ILGA))
-      ALLOCATE(BSPL  (ILGA))
-      ALLOCATE(IBTL  (ILGA))
-      ALLOCATE(XC    (ILGA,LEVA,ISEC))
-      ALLOCATE(IRGT  (ILGA,LEVA,ISEC,2))
-!
-!-----------------------------------------------------------------------
-!     * INITIALIZATIONS.
-!
-      AKT=YNA
-      BKT=YNA
-      XP=YNA
-      BSP=YNA
-      XC=0.
-      WETRT=WETR
-      IRGT=IDEF
-      IRGS=IDEF
-      IBS=IDEF
-      DO IS=1,ISEC
-        WHERE ( SV < -YSMALL .OR. SV > YSMALL )
-          SVT(:,:,IS)=SV(:,:)
-        ELSEWHERE
-          SVT(:,:,IS)=YSMALL
-        ENDWHERE
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * ESSENTIAL PARAMETERS AND PRELIMINARY DETERMINATION OF GROWTH
-!     * REGIME.
-!
-      DO IS=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-        IRDST=IRDS(IL,L,IS)
-        IF ( IRDST /= IDEF ) THEN
-!
-!         * SCALED B-TERM IN KOEHLER EQUATION.
-!
-          IF ( KBS ) THEN
-            BSP(IL,L,IS)=BK(IL,L,IS)/(SQRT2P3*SVT(IL,L,IS))
-            ASP=BSP(IL,L,IS)/RATP0(IL,L,IS)
-          ELSE
-            ASP=AK(IL,L)/(SQRT2*SVT(IL,L,IS))
-            BSP(IL,L,IS)=RATP0(IL,L,IS)*ASP
-          ENDIF
-!
-!         * OVERWRITE ORIGINAL RESULTS FOR AK AND BK BY APPROXIMATE
-!         * RESULTS.
-!
-          AKT(IL,L)=ASP*SQRT2*SVT(IL,L,IS)
-          BKT(IL,L,IS)=2.*RATP0(IL,L,IS)*AKT(IL,L)
-!
-!         * SCALED PARTICLE SIZE.
-!
-          XP(IL,L,IS)=.5*WETRT(IL,L,IS)**2
-!
-!         * RESTRICT PARTICLE SIZES TO GIVEN DOMAIN. THE PROGRAM
-!         * WILL ABORT IF THE WET PARTICLE SIZE IS SMALLER THAN
-!         * THE SMALLEST TABULATED SIZE FOR THE DROPLET GROWTH
-!         * CALCULATIONS. REPLACE INPUT DATA TABLE (PROVIDED VIA
-!         * MODULE CNEVDT) IN THAT CASE.
-!
-          IF ( XP(IL,L,IS) < XPMIN(IRDST) ) THEN
-            WETRT(IL,L,IS)=RPMIN(IRDST)
-            XP(IL,L,IS)=XPMIN(IRDST)
-            IMOD1(IL,L,IS)=1
-          ENDIF
-!
-!         * RESTRICT SUPERSATURATION TO GIVEN DOMAIN.
-!
-          IF ( BSP(IL,L,IS) >= 0. ) THEN
-            IF ( BSP(IL,L,IS) < BSMINP(IRDST) ) THEN
-              SVT(IL,L,IS)=SVT(IL,L,IS)*BSP(IL,L,IS)/BSMINP(IRDST)
-              BSP(IL,L,IS)=BSMINP(IRDST)
-              IMOD2(IL,L,IS)=1
-            ENDIF
-            IF ( BSP(IL,L,IS) > BSMAXP(IRDST) ) THEN
-              SVT(IL,L,IS)=SVT(IL,L,IS)*BSP(IL,L,IS)/BSMAXP(IRDST)
-              BSP(IL,L,IS)=BSMAXP(IRDST)
-              IMOD2(IL,L,IS)=2
-            ENDIF
-          ELSE
-            IF ( BSP(IL,L,IS) < BSMINN(IRDST) ) THEN
-              SVT(IL,L,IS)=SVT(IL,L,IS)*BSP(IL,L,IS)/BSMINN(IRDST)
-              BSP(IL,L,IS)=BSMINN(IRDST)
-              IMOD2(IL,L,IS)=3
-            ENDIF
-            IF ( BSP(IL,L,IS) > BSMAXN(IRDST) ) THEN
-              SVT(IL,L,IS)=SVT(IL,L,IS)*BSP(IL,L,IS)/BSMAXN(IRDST)
-              BSP(IL,L,IS)=BSMAXN(IRDST)
-              IMOD2(IL,L,IS)=4
-            ENDIF
-          ENDIF
-!
-!         * CRITICAL SIZE FOR EACH GROWTH CURVE.
-!
-          XC(IL,L,IS)=3.*RATP0(IL,L,IS)
-!
-!         * DETERMINE 2 POSSIBLE GROWTH REGIMES.
-!
-          IF ( SVT(IL,L,IS) > 0. ) THEN
-            IRGT(IL,L,IS,1)=2
-            IF (        XP(IL,L,IS) > XC(IL,L,IS) &
-                 .AND. BSP(IL,L,IS) > BSCP(IRDST)                ) THEN
-              IRGT(IL,L,IS,2)=3
-            ELSE
-              IRGT(IL,L,IS,2)=1
-            ENDIF
-          ELSE
-            IRGT(IL,L,IS,1)=5
-            IF ( XP(IL,L,IS) <= XC(IL,L,IS)                      ) THEN
-              IRGT(IL,L,IS,2)=4
-            ELSE
-              IRGT(IL,L,IS,2)=5
-            ENDIF
-          ENDIF
-        ENDIF
-      ENDDO
-      ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * CRITICAL RADIUS AND SUPERSATURATION FOR EACH GROWTH CURVE
-!     * FOR DIAGNOSTIC PURPOSES.
-!
-      RC=SQRT(2.*XC)
-      DO IS=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-        IRDST=IRDS(IL,L,IS)
-        IF ( IRDST /= IDEF ) THEN
-          SC(IL,L,IS)=AKT(IL,L)/RC(IL,L,IS)-BKT(IL,L,IS)/RC(IL,L,IS)**3
-        ELSE
-          SC(IL,L,IS)=YNA
-          RC(IL,L,IS)=YNA
-        ENDIF
-      ENDDO
-      ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * FINALLY DETERMINE GROWTH REGIME.
-!
-      DO IX=1,2
-      DO IS=1,ISEC
-      DO L=1,LEVA
-        IRDSL(:)=IRDS(:,L,IS)
-        IRGL(:)=IRGT(:,L,IS,IX)
-        BSPL(:)=BSP(:,L,IS)
-!
-!       * CHECK WHETHER BS-PARAMETER IS WITHIN THE RANGE OF THE
-!       * TABULATED DATA.
-!
-        KOK=.FALSE.
-        DO IL=1,ILGA
-          IRDST=IRDSL(IL)
-          IF ( IRDST /= IDEF ) THEN
-            IRG=IRGL(IL)
-            IF ( RGB(IRG)%FLG(IRDST) ) THEN
-              IF (       BSPL(IL) >= RGB(IRG)%BSBMIN(IRDST) &
-                   .AND. BSPL(IL) <= RGB(IRG)%BSBMAX(IRDST) ) THEN
-                KOK(IL)=.TRUE.
-              ENDIF
-            ENDIF
-          ENDIF
-        ENDDO
+subroutine cnextrp (wetrt,svt,akt,bkt,xp,rc,sc,kgr,bsp,irs,irsmax, &
+                          wetr,sv,ak,bk,ratp0,irds,irgs,ibs,ilga,leva, &
+                          isec,irstmax,imod1,imod2,imod3)
+  !
+  use cnparm, only : bscp,bsmaxn,bsmaxp,bsminn,bsminp, &
+                         ibtmax,idbsb,idef,idpl,idpu, &
+                         rbsb,rgb,rgpn,rpmin, &
+                         sqrt2,sqrt2p3, &
+                         xpderl,xpderu,xpmin,xppntl,xppntu,yna,ysmall
+  !
+  implicit none
+  !
+  !      logical, parameter :: kbs=.false.
+  logical, parameter :: kbs=.true. !<
+  real, parameter :: ytol=1.e-01 !<
+  !
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  integer, intent(in) :: isec !<
+  real, intent(in), dimension(ilga,leva) :: sv !<
+  real, intent(in), dimension(ilga,leva) :: ak !<
+  integer, intent(in), dimension(ilga,leva,isec) :: irds !<
+  real, intent(in), dimension(ilga,leva,isec) :: wetr !<
+  real, intent(in), dimension(ilga,leva,isec) :: bk !<
+  real, intent(in), dimension(ilga,leva,isec) :: ratp0 !<
+  integer, intent(inout), dimension(ilga,leva,isec) :: imod1 !<
+  integer, intent(inout), dimension(ilga,leva,isec) :: imod2 !<
+  integer, intent(inout), dimension(ilga,leva,isec) :: imod3 !<
+  real, intent(out), dimension(ilga,leva,isec) :: wetrt !<
+  real, intent(out), dimension(ilga,leva,isec) :: xp !<
+  real, intent(out), dimension(ilga,leva,isec) :: bkt !<
+  real, intent(out), dimension(ilga,leva,isec) :: bsp !<
+  real, intent(out), dimension(ilga,leva,isec) :: svt !<
+  real, intent(out), dimension(ilga,leva,isec) :: sc !<
+  real, intent(out), dimension(ilga,leva,isec) :: rc !<
+  integer, intent(out), dimension(ilga,leva,isec) :: irs !<
+  integer, intent(out), dimension(ilga,leva,isec) :: irgs !<
+  integer, intent(out), dimension(ilga,leva,isec) :: ibs !<
+  logical, intent(out), dimension(ilga,leva,isec) :: kgr !<
+  real, intent(out), dimension(ilga,leva) :: akt !<
+  integer, intent(out), dimension(leva,isec) :: irsmax !<
+  logical, allocatable, dimension(:) :: kok !<
+  integer, allocatable, dimension(:) :: ibst !<
+  integer, allocatable, dimension(:) :: irdsl !<
+  integer, allocatable, dimension(:) :: irgl !<
+  integer, allocatable, dimension(:) :: ibtl !<
+  integer, allocatable, dimension(:,:,:,:) :: irgt !<
+  real, allocatable, dimension(:) :: bspl !<
+  real, allocatable, dimension(:,:,:) :: xc !<
+  !
+  integer :: i !<
+  integer :: l !<
+  integer :: ix !<
+  integer :: il !<
+  integer :: is !<
+  integer :: irdst !<
+  integer :: irg !<
+  integer :: ib !<
+  integer :: id !<
+  integer :: ibstt !<
+  integer :: idl !<
+  integer :: idu !<
+  integer :: irstmax !<
+  integer :: irgst !<
+  integer :: irstt !<
+  real :: asp !<
+  real :: xpl !<
+  real :: xpu !<
+  !
+  !-----------------------------------------------------------------------
+  !
+  !     * allocate temporary arrays.
+  !
+  allocate(kok   (ilga))
+  allocate(ibst  (ilga))
+  allocate(irdsl (ilga))
+  allocate(irgl  (ilga))
+  allocate(bspl  (ilga))
+  allocate(ibtl  (ilga))
+  allocate(xc    (ilga,leva,isec))
+  allocate(irgt  (ilga,leva,isec,2))
+  !
+  !-----------------------------------------------------------------------
+  !     * initializations.
+  !
+  akt=yna
+  bkt=yna
+  xp=yna
+  bsp=yna
+  xc=0.
+  wetrt=wetr
+  irgt=idef
+  irgs=idef
+  ibs=idef
+  do is=1,isec
+    where (sv < -ysmall .or. sv > ysmall)
+      svt(:,:,is)=sv(:,:)
+    else where
+      svt(:,:,is)=ysmall
+    end where
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * essential parameters and preliminary determination of growth
+  !     * regime.
+  !
+  do is=1,isec
+    do l=1,leva
+      do il=1,ilga
+        irdst=irds(il,l,is)
+        if (irdst /= idef) then
+          !
+          !         * scaled b-term in koehler equation.
+          !
+          if (kbs) then
+            bsp(il,l,is)=bk(il,l,is)/(sqrt2p3*svt(il,l,is))
+            asp=bsp(il,l,is)/ratp0(il,l,is)
+          else
+            asp=ak(il,l)/(sqrt2*svt(il,l,is))
+            bsp(il,l,is)=ratp0(il,l,is)*asp
+          end if
+          !
+          !         * overwrite original results for ak and bk by approximate
+          !         * results.
+          !
+          akt(il,l)=asp*sqrt2*svt(il,l,is)
+          bkt(il,l,is)=2.*ratp0(il,l,is)*akt(il,l)
+          !
+          !         * scaled particle size.
+          !
+          xp(il,l,is)=.5*wetrt(il,l,is)**2
+          !
+          !         * restrict particle sizes to given domain. the program
+          !         * will abort if the wet particle size is smaller than
+          !         * the smallest tabulated size for the droplet growth
+          !         * calculations. replace input data table (provided via
+          !         * module cnevdt) in that case.
+          !
+          if (xp(il,l,is) < xpmin(irdst) ) then
+            wetrt(il,l,is)=rpmin(irdst)
+            xp(il,l,is)=xpmin(irdst)
+            imod1(il,l,is)=1
+          end if
+          !
+          !         * restrict supersaturation to given domain.
+          !
+          if (bsp(il,l,is) >= 0. ) then
+            if (bsp(il,l,is) < bsminp(irdst) ) then
+              svt(il,l,is)=svt(il,l,is)*bsp(il,l,is)/bsminp(irdst)
+              bsp(il,l,is)=bsminp(irdst)
+              imod2(il,l,is)=1
+            end if
+            if (bsp(il,l,is) > bsmaxp(irdst) ) then
+              svt(il,l,is)=svt(il,l,is)*bsp(il,l,is)/bsmaxp(irdst)
+              bsp(il,l,is)=bsmaxp(irdst)
+              imod2(il,l,is)=2
+            end if
+          else
+            if (bsp(il,l,is) < bsminn(irdst) ) then
+              svt(il,l,is)=svt(il,l,is)*bsp(il,l,is)/bsminn(irdst)
+              bsp(il,l,is)=bsminn(irdst)
+              imod2(il,l,is)=3
+            end if
+            if (bsp(il,l,is) > bsmaxn(irdst) ) then
+              svt(il,l,is)=svt(il,l,is)*bsp(il,l,is)/bsmaxn(irdst)
+              bsp(il,l,is)=bsmaxn(irdst)
+              imod2(il,l,is)=4
+            end if
+          end if
+          !
+          !         * critical size for each growth curve.
+          !
+          xc(il,l,is)=3.*ratp0(il,l,is)
+          !
+          !         * determine 2 possible growth regimes.
+          !
+          if (svt(il,l,is) > 0. ) then
+            irgt(il,l,is,1)=2
+            if (xp(il,l,is) > xc(il,l,is) &
+                .and. bsp(il,l,is) > bscp(irdst)                ) then
+              irgt(il,l,is,2)=3
+            else
+              irgt(il,l,is,2)=1
+            end if
+          else
+            irgt(il,l,is,1)=5
+            if (xp(il,l,is) <= xc(il,l,is)                      ) then
+              irgt(il,l,is,2)=4
+            else
+              irgt(il,l,is,2)=5
+            end if
+          end if
+        end if
+      end do
+    end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * critical radius and supersaturation for each growth curve
+  !     * for diagnostic purposes.
+  !
+  rc=sqrt(2.*xc)
+  do is=1,isec
+    do l=1,leva
+      do il=1,ilga
+        irdst=irds(il,l,is)
+        if (irdst /= idef) then
+          sc(il,l,is)=akt(il,l)/rc(il,l,is)-bkt(il,l,is)/rc(il,l,is)**3
+        else
+          sc(il,l,is)=yna
+          rc(il,l,is)=yna
+        end if
+      end do
+    end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * finally determine growth regime.
+  !
+  do ix=1,2
+    do is=1,isec
+      do l=1,leva
+        irdsl(:)=irds(:,l,is)
+        irgl(:)=irgt(:,l,is,ix)
+        bspl(:)=bsp(:,l,is)
+        !
+        !       * check whether bs-parameter is within the range of the
+        !       * tabulated data.
+        !
+        kok=.false.
+        do il=1,ilga
+          irdst=irdsl(il)
+          if (irdst /= idef) then
+            irg=irgl(il)
+            if (rgb(irg)%flg(irdst) ) then
+              if (bspl(il) >= rgb(irg)%bsbmin(irdst) &
+                  .and. bspl(il) <= rgb(irg)%bsbmax(irdst) ) then
+                kok(il)=.true.
+              end if
+            end if
+          end if
+        end do
 
-!
-!       * DETERMINE INDEX FOR BS-PARAMETER FOR CORRESPONDING
-!       * TABULATED DATA
-!
-        DO IL=1,ILGA
-          IF ( KOK(IL) ) THEN
-            IBTL(IL)=RGB(IRGL(IL))%IBT
-          ENDIF
-        ENDDO
-        IBST=IDEF
-        DO IB=1,IBTMAX
-        DO IL=1,ILGA
-          IF ( KOK(IL) ) THEN
-            IRDST=IRDSL(IL)
-            IRG=IRGL(IL)
-            IF ( IB <= IBTL(IL) ) THEN
-              ID=IDBSB(IRG,IRDST,IB)
-              IF ( BSPL(IL) >= RBSB(ID) ) THEN
-                IBST(IL)=IB
-              ENDIF
-            ENDIF
-          ENDIF
-        ENDDO
-        ENDDO
-!
-!       * LOWER AND UPPER VALUES OF THE XP-PARAMETER IN THE TABULATED
-!       * DATA FOR GIVEN BS-PARAMETER. CHECK IF XP FALLS INTO THAT RANGE
-!       * AND SAVE INDICES FOR THE TABULATED DATA FOR THAT POINT IF THAT
-!       * IS THE CASE. OTHERWISE, NO CHANGE IN PARTICLE SIZE IS
-!       * ANTICIPATED BECAUSE THE PARTICLE SIZE IS ALREADY IN EQUILIBRIUM.
-!
-        DO IL=1,ILGA
-          IF ( KOK(IL) ) THEN
-            IRDST=IRDSL(IL)
-            IRG=IRGL(IL)
-            IBSTT=IBST(IL)
-            IDL=IDPL(IRG,IRDST,IBSTT)
-            IDU=IDPU(IRG,IRDST,IBSTT)
-            XPL=XPPNTL(IDL)+BSPL(IL)*XPDERL(IDL)
-            XPU=XPPNTU(IDU)+BSPL(IL)*XPDERU(IDU)
-            IF (     (XP(IL,L,IS) >= XPL .AND. XP(IL,L,IS) <= XPU) &
-                .OR. (XP(IL,L,IS) > XPU &
-                      .AND. RGPN(IRG)%KOPEN(IBSTT,IRDST))        ) THEN
-              IBS(IL,L,IS)=IBSTT
-              IRGS(IL,L,IS)=IRG
-              IMOD3(IL,L,IS)=0
-            ELSE
-              IMOD3(IL,L,IS)=2
-            ENDIF
-          ENDIF
-        ENDDO
-      ENDDO
-      ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * INTERPOLATION OF TABULATED DATA.
-!
-      IRS(:,:,:)=0
-      IRSMAX=0
-      IRSTMAX=0
-      DO IS=1,ISEC
-      DO L=1,LEVA
-        DO IL=1,ILGA
-          IRGST=IRGS(IL,L,IS)
-          IF ( IRGST /= IDEF ) THEN
-!
-!           * DETERMINE NUMBER OF POINTS IN TABULATED DATA FOR THE GIVEN
-!           * SLICE OF THE DATA.
-!
-            IRDST=IRDS(IL,L,IS)
-            IBSTT=IBS(IL,L,IS)
-            IRSTT=RGPN(IRGST)%IPNTS(IBSTT,IRDST)
-            IRS(IL,L,IS)=IRSTT
-            IRSMAX(L,IS)=MAX(IRSMAX(L,IS),IRSTT)
-            IRSTMAX=MAX(IRSTMAX,IRSTT)
-!
-!           * DETERMINE IF GROWTH IS POSITIVE OR NEGATIVE. POSITIVE
-!           * (NEGATIVE) GROWTH MEANS THAT THE NORMALIZED TIME
-!           * INCREASES (DECREASES) WITH INCREASING SIZE.
-!
-            IF ( IRGST == 2 .OR. IRGST == 5 ) THEN
-              KGR(IL,L,IS)=.FALSE.
-            ELSE
-              KGR(IL,L,IS)=.TRUE.
-            ENDIF
-          ENDIF
-        ENDDO
-      ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * DEALLOCATE TEMPORARY ARRAYS.
-!
-      DEALLOCATE(KOK)
-      DEALLOCATE(IBST)
-      DEALLOCATE(IRDSL)
-      DEALLOCATE(IRGL)
-      DEALLOCATE(BSPL)
-      DEALLOCATE(IBTL)
-      DEALLOCATE(XC)
-      DEALLOCATE(IRGT)
-!
-      END SUBROUTINE CNEXTRP
+        !
+        !       * determine index for bs-parameter for corresponding
+        !       * tabulated data
+        !
+        do il=1,ilga
+          if (kok(il) ) then
+            ibtl(il)=rgb(irgl(il))%ibt
+          end if
+        end do
+        ibst=idef
+        do ib=1,ibtmax
+          do il=1,ilga
+            if (kok(il) ) then
+              irdst=irdsl(il)
+              irg=irgl(il)
+              if (ib <= ibtl(il) ) then
+                id=idbsb(irg,irdst,ib)
+                if (bspl(il) >= rbsb(id) ) then
+                  ibst(il)=ib
+                end if
+              end if
+            end if
+          end do
+        end do
+        !
+        !       * lower and upper values of the xp-parameter in the tabulated
+        !       * data for given bs-parameter. check if xp falls into that range
+        !       * and save indices for the tabulated data for that point if that
+        !       * is the case. otherwise, no change in particle size is
+        !       * anticipated because the particle size is already in equilibrium.
+        !
+        do il=1,ilga
+          if (kok(il) ) then
+            irdst=irdsl(il)
+            irg=irgl(il)
+            ibstt=ibst(il)
+            idl=idpl(irg,irdst,ibstt)
+            idu=idpu(irg,irdst,ibstt)
+            xpl=xppntl(idl)+bspl(il)*xpderl(idl)
+            xpu=xppntu(idu)+bspl(il)*xpderu(idu)
+            if (     (xp(il,l,is) >= xpl .and. xp(il,l,is) <= xpu) &
+                .or. (xp(il,l,is) > xpu &
+                .and. rgpn(irg)%kopen(ibstt,irdst))        ) then
+              ibs(il,l,is)=ibstt
+              irgs(il,l,is)=irg
+              imod3(il,l,is)=0
+            else
+              imod3(il,l,is)=2
+            end if
+          end if
+        end do
+      end do
+    end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * interpolation of tabulated data.
+  !
+  irs(:,:,:)=0
+  irsmax=0
+  irstmax=0
+  do is=1,isec
+    do l=1,leva
+      do il=1,ilga
+        irgst=irgs(il,l,is)
+        if (irgst /= idef) then
+          !
+          !           * determine number of points in tabulated data for the given
+          !           * slice of the data.
+          !
+          irdst=irds(il,l,is)
+          ibstt=ibs(il,l,is)
+          irstt=rgpn(irgst)%ipnts(ibstt,irdst)
+          irs(il,l,is)=irstt
+          irsmax(l,is)=max(irsmax(l,is),irstt)
+          irstmax=max(irstmax,irstt)
+          !
+          !           * determine if growth is positive or negative. positive
+          !           * (negative) growth means that the normalized time
+          !           * increases (decreases) with increasing size.
+          !
+          if (irgst == 2 .or. irgst == 5) then
+            kgr(il,l,is)=.false.
+          else
+            kgr(il,l,is)=.true.
+          end if
+        end if
+      end do
+    end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * deallocate temporary arrays.
+  !
+  deallocate(kok)
+  deallocate(ibst)
+  deallocate(irdsl)
+  deallocate(irgl)
+  deallocate(bspl)
+  deallocate(ibtl)
+  deallocate(xc)
+  deallocate(irgt)
+  !
+end subroutine cnextrp

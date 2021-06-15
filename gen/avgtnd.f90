@@ -1,201 +1,207 @@
-!>\file 
-!>\brief Time-averaged tendencies for internally mixed aerosol species.
+!> \file
+!> \brief Time-averaged tendencies for internally mixed aerosol species.
 !>       Instantaneously calculated tendencies are averaged and saved.
 !>       Results are subsequently scaled to allow updates to pam tracers
 !>       on a per-time-step basis.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE AVGTND(SCF,PIDNDT,PIDMDT,PIDFDT,PNVB,PSVB,PNCB, &
-                        PSCB,PNMB,PSMB,PINUM,PIMAS,PIFRC,DT, &
-                        KOUNT,ILGA,LEVA)
-!
-      USE SDPARM, ONLY : YTINY,ISAINT,YNA,KINT,YSMALL
-      USE COMPAR, ONLY : ICFRQ,IAVGPRD,IUPDATP,NRMFLD
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      REAL, INTENT(IN) :: DT !< Model time step \f$[s]\f$ 
-      INTEGER, INTENT(IN) :: KOUNT !< Time step number
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: SCF !< Scaling factor
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDMDT !< Particle mass coagulation tendency \f$[kg/kg/sec]\f$, internal mixture
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT !< Particle number coagulation tendency \f$[kg/kg/sec]\f$, internal mixture
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT !< Aerosol species mass fraction tendency \f$[1/sec]\f$, internal mixture
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PNVB !< PLA internal array
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD) :: PNMB !< PLA internal array
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PSVB !< PLA internal array
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD) ::  PSMB !< PLA internal array
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,NRMFLD) :: PNCB !< PLA internal array
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD):: PSCB !< PLA internal array
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol (dry) mass fraction for each aerosol type
-!
-      REAL, DIMENSION(ILGA,LEVA,ISAINT) :: PNVM
-      REAL, DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PSVM
-      REAL, DIMENSION(ILGA,LEVA,ISAINT,NRMFLD) :: PNMM
-      REAL, DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD) :: PSMM
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PIMAST
-      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: PIFRCT,PIDSDT,PISAST
-      INTEGER, DIMENSION(ILGA,LEVA,ISAINT,NRMFLD) :: PNCM
-      INTEGER, DIMENSION(ILGA,LEVA,ISAINT,KINT,NRMFLD) :: PSCM
-      INTEGER :: IND, IS, K, IOFF, NRMFLDL 
 !
 !-----------------------------------------------------------------------
-!
-      IF ( ISAINT > 0 ) THEN
-        ALLOCATE(PIMAST (ILGA,LEVA,ISAINT))
-        ALLOCATE(PIFRCT (ILGA,LEVA,ISAINT,KINT))
-        ALLOCATE(PIDSDT (ILGA,LEVA,ISAINT,KINT))
-        ALLOCATE(PISAST (ILGA,LEVA,ISAINT,KINT))
-      ENDIF
-!
-      IF ( MOD(KOUNT,ICFRQ) == 0 ) THEN
-!
-!       * AEROSOL MASS TENDENCIES FOR INDIVIDUAL SPECIES.
-!
-        PIMAST=MAX(PIMAS+DT*PIDMDT,0.)
-        PIFRCT=MAX(PIFRC+DT*PIDFDT,0.)
-        DO K=1,KINT
-          WHERE ( ABS(PIMAS(:,:,:)-YNA) > YTINY )
-            PIDSDT(:,:,:,K)=(PIFRCT(:,:,:,K)*PIMAST(:,:,:) &
-                            -PIFRC (:,:,:,K)*PIMAS (:,:,:))/DT
-          ELSEWHERE
-            PIDSDT(:,:,:,K)=YNA
-          ENDWHERE
-        ENDDO
-      ELSE
-        PIDNDT=YNA
-        PIDSDT=YNA
-      ENDIF
-!
-!     * RETRIEVE MEAN AND ACCUMULATED RESULT AND COUNTER FROM
-!     * PREVIOUS TIME STEP.
-!
-      PNVM=PNVB
-      PSVM=PSVB
-!
-      PNCM=PNCB
-      PSCM=PSCB
-!
-      PNMM=PNMB
-      PSMM=PSMB
-!
-!     * LOOP OVER ALL FIELDS INVOLVED IN CALCULATION OF RUNNING
-!     * MEAN RESULTS.
-!
-      NRMFLDL=CEILING(REAL(IAVGPRD)/REAL(IUPDATP))
-      DO IND=1,NRMFLDL
-        IOFF=(KOUNT+IAVGPRD-1)-(IND-1)*IUPDATP
-        IF ( IOFF >= 1 .AND. MOD(IOFF,IAVGPRD)==0 ) THEN
-!
-!         * RUNNING MEAN TENDENCIES.
-!
-          WHERE ( PNCM(:,:,:,IND) > 0 )
-            PNVM(:,:,:)=PNMM(:,:,:,IND)/REAL(PNCM(:,:,:,IND))
-          ELSEWHERE
-            PNVM(:,:,:)=YNA
-          ENDWHERE
-!
-          WHERE ( PSCM(:,:,:,:,IND) > 0 )
-            PSVM(:,:,:,:)=PSMM(:,:,:,:,IND)/REAL(PSCM(:,:,:,:,IND))
-          ELSEWHERE
-            PSVM(:,:,:,:)=YNA
-          ENDWHERE
-!
-!         * RESET ACCUMULATED RESULT AND COUNTER.
-!
-          PNMM(:,:,:,  IND)=0.
-          PSMM(:,:,:,:,IND)=0.
-!
-          PNCM(:,:,:,  IND)=0
-          PSCM(:,:,:,:,IND)=0
-        ENDIF
-!
-!       * ACCUMULATE INSTANTANEOUS RESULT AND ADVANCE COUNTER.
-!
-        WHERE ( ABS(PIDNDT(:,:,:)-YNA) > YTINY )
-          PNMM(:,:,:,IND)=PNMM(:,:,:,IND)+PIDNDT(:,:,:)
-          PNCM(:,:,:,IND)=PNCM(:,:,:,IND)+1
-        ENDWHERE
-!
-        WHERE ( ABS(PIDSDT(:,:,:,:)-YNA) > YTINY )
-          PSMM(:,:,:,:,IND)=PSMM(:,:,:,:,IND)+PIDSDT(:,:,:,:)
-          PSCM(:,:,:,:,IND)=PSCM(:,:,:,:,IND)+1
-        ENDWHERE
-      ENDDO
-!
-!     * SAVE MEAN AND ACCUMULATED RESULTS AND COUNTER.
-!
-      PNVB=PNVM
-      PSVB=PSVM
-!
-      PNCB=PNCM
-      PSCB=PSCM
-!
-      PNMB=PNMM
-      PSMB=PSMM
-!
-!     * RESTORE TENDENCIES TO MEAN VALUES.
-!
-      PIDNDT=PNVM
-      PIDSDT=PSVM
-!
-!     * SCALE TENDENCIES TO AVOID NEGATIVE CONCENTRATIONS,
-!     * IF NECESSARY
-!
-      DO IS=1,ISAINT
-        DO K=1,KINT
-          WHERE ( ABS(PIMAS(:,:,IS)-YNA) > YTINY &
-                                     .AND. PIDSDT(:,:,IS,K) < -YSMALL )
-            SCF(:,:)=MIN(SCF(:,:),MAX(0., &
-                 -PIFRC(:,:,IS,K)*PIMAS(:,:,IS)/(DT*PIDSDT(:,:,IS,K))))
-          ENDWHERE
-        ENDDO
-        WHERE ( ABS(PINUM(:,:,IS)-YNA) > YTINY &
-                                       .AND. PIDNDT(:,:,IS) < -YSMALL )
-          SCF(:,:)=MIN(SCF(:,:), &
-                            MAX(0.,-PINUM(:,:,IS)/(DT*PIDNDT(:,:,IS))))
-        ENDWHERE
-      ENDDO
-      DO IS=1,ISAINT
-        DO K=1,KINT
-          WHERE ( ABS(PIMAS(:,:,IS)-YNA) > YTINY )
-            PIDSDT(:,:,IS,K)=SCF(:,:)*PIDSDT(:,:,IS,K)
-            PISAST(:,:,IS,K)=MAX(PIFRC(:,:,IS,K)*PIMAS(:,:,IS) &
-                                               +PIDSDT(:,:,IS,K)*DT,0.)
-          ENDWHERE
-        ENDDO
-        WHERE ( ABS(PINUM(:,:,IS)-YNA) > YTINY )
-          PIDNDT(:,:,IS)=SCF(:,:)*PIDNDT(:,:,IS)
-        ELSEWHERE
-          PIDNDT(:,:,IS)=0.
-        ENDWHERE
-      ENDDO
-      WHERE ( ABS(PIMAS(:,:,:)-YNA) > YTINY  )
-        PIMAST(:,:,:)=SUM(PISAST(:,:,:,:),DIM=4)
-        PIDMDT(:,:,:)=(PIMAST(:,:,:)-PIMAS(:,:,:))/DT
-      ELSEWHERE
-        PIDMDT(:,:,:)=0.
-      ENDWHERE
-      DO K=1,KINT
-        WHERE ( ABS(PIMAS(:,:,:)-YNA) > YTINY &
-                                    .AND. ABS(PIMAST(:,:,:)) > YSMALL )
-          PIDFDT(:,:,:,K)=(PISAST(:,:,:,K)/PIMAST(:,:,:) &
-                                                    -PIFRC(:,:,:,K))/DT
-        ELSEWHERE
-          PIDFDT(:,:,:,K)=0.
-        ENDWHERE
-      ENDDO
-!
-      IF ( ISAINT > 0 ) THEN
-        DEALLOCATE(PIMAST)
-        DEALLOCATE(PIFRCT)
-        DEALLOCATE(PIDSDT)
-        DEALLOCATE(PISAST)
-      ENDIF
-!
-      END SUBROUTINE AVGTND
+subroutine avgtnd(scf,pidndt,pidmdt,pidfdt,pnvb,psvb,pncb, &
+                        pscb,pnmb,psmb,pinum,pimas,pifrc,dt, &
+                        kount,ilga,leva)
+  !
+  use sdparm, only : ytiny,isaint,yna,kint,ysmall
+  use compar, only : icfrq,iavgprd,iupdatp,nrmfld
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  real, intent(in) :: dt !< Model time step \f$[s]\f$
+  integer, intent(in) :: kount !< Time step number
+  real, intent(inout), dimension(ilga,leva) :: scf !< Scaling factor
+  real, intent(inout), dimension(ilga,leva,isaint) :: pidmdt !< Particle mass coagulation tendency \f$[kg/kg/sec]\f$, internal mixture
+  real, intent(inout), dimension(ilga,leva,isaint) :: pidndt !< Particle number coagulation tendency \f$[kg/kg/sec]\f$, internal mixture
+  real, intent(inout), dimension(ilga,leva,isaint,kint) :: pidfdt !< Aerosol species mass fraction tendency \f$[1/sec]\f$, internal mixture
+  real, intent(inout), dimension(ilga,leva,isaint) :: pnvb !< PLA internal array
+  real, intent(inout), dimension(ilga,leva,isaint,nrmfld) :: pnmb !< PLA internal array
+  real, intent(inout), dimension(ilga,leva,isaint,kint) :: psvb !< PLA internal array
+  real, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld) :: psmb !< PLA internal array
+  integer, intent(inout), dimension(ilga,leva,isaint,nrmfld) :: pncb !< PLA internal array
+  integer, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld) :: pscb !< PLA internal array
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
+  !
+  real, dimension(ilga,leva,isaint) :: pnvm !<
+  real, dimension(ilga,leva,isaint,kint) :: psvm !<
+  real, dimension(ilga,leva,isaint,nrmfld) :: pnmm !<
+  real, dimension(ilga,leva,isaint,kint,nrmfld) :: psmm !<
+  real, allocatable, dimension(:,:,:) :: pimast !<
+  real, allocatable, dimension(:,:,:,:) :: pifrct !<
+  real, allocatable, dimension(:,:,:,:) :: pidsdt !<
+  real, allocatable, dimension(:,:,:,:) :: pisast !<
+  integer, dimension(ilga,leva,isaint,nrmfld) :: pncm !<
+  integer, dimension(ilga,leva,isaint,kint,nrmfld) :: pscm !<
+  integer :: ind !<
+  integer :: is !<
+  integer :: k !<
+  integer :: ioff !<
+  integer :: nrmfldl !<
+  !
+  !-----------------------------------------------------------------------
+  !
+  if (isaint > 0) then
+    allocate(pimast (ilga,leva,isaint))
+    allocate(pifrct (ilga,leva,isaint,kint))
+    allocate(pidsdt (ilga,leva,isaint,kint))
+    allocate(pisast (ilga,leva,isaint,kint))
+  end if
+  !
+  if (mod(kount,icfrq) == 0) then
+    !
+    !       * aerosol mass tendencies for individual species.
+    !
+    pimast=max(pimas+dt*pidmdt,0.)
+    pifrct=max(pifrc+dt*pidfdt,0.)
+    do k=1,kint
+      where (abs(pimas(:,:,:)-yna) > ytiny)
+        pidsdt(:,:,:,k)=(pifrct(:,:,:,k)*pimast(:,:,:) &
+                            -pifrc (:,:,:,k)*pimas (:,:,:))/dt
+      else where
+        pidsdt(:,:,:,k)=yna
+      end where
+    end do
+  else
+    pidndt=yna
+    pidsdt=yna
+  end if
+  !
+  !     * retrieve mean and accumulated result and counter from
+  !     * previous time step.
+  !
+  pnvm=pnvb
+  psvm=psvb
+  !
+  pncm=pncb
+  pscm=pscb
+  !
+  pnmm=pnmb
+  psmm=psmb
+  !
+  !     * loop over all fields involved in calculation of running
+  !     * mean results.
+  !
+  nrmfldl=ceiling(real(iavgprd)/real(iupdatp))
+  do ind=1,nrmfldl
+    ioff=(kount+iavgprd-1)-(ind-1)*iupdatp
+    if (ioff >= 1 .and. mod(ioff,iavgprd)==0) then
+      !
+      !         * running mean tendencies.
+      !
+      where (pncm(:,:,:,ind) > 0)
+        pnvm(:,:,:)=pnmm(:,:,:,ind)/real(pncm(:,:,:,ind))
+      else where
+        pnvm(:,:,:)=yna
+      end where
+      !
+      where (pscm(:,:,:,:,ind) > 0)
+        psvm(:,:,:,:)=psmm(:,:,:,:,ind)/real(pscm(:,:,:,:,ind))
+      else where
+        psvm(:,:,:,:)=yna
+      end where
+      !
+      !         * reset accumulated result and counter.
+      !
+      pnmm(:,:,:,  ind)=0.
+      psmm(:,:,:,:,ind)=0.
+      !
+      pncm(:,:,:,  ind)=0
+      pscm(:,:,:,:,ind)=0
+    end if
+    !
+    !       * accumulate instantaneous result and advance counter.
+    !
+    where (abs(pidndt(:,:,:)-yna) > ytiny)
+      pnmm(:,:,:,ind)=pnmm(:,:,:,ind)+pidndt(:,:,:)
+      pncm(:,:,:,ind)=pncm(:,:,:,ind)+1
+    end where
+    !
+    where (abs(pidsdt(:,:,:,:)-yna) > ytiny)
+      psmm(:,:,:,:,ind)=psmm(:,:,:,:,ind)+pidsdt(:,:,:,:)
+      pscm(:,:,:,:,ind)=pscm(:,:,:,:,ind)+1
+    end where
+  end do
+  !
+  !     * save mean and accumulated results and counter.
+  !
+  pnvb=pnvm
+  psvb=psvm
+  !
+  pncb=pncm
+  pscb=pscm
+  !
+  pnmb=pnmm
+  psmb=psmm
+  !
+  !     * restore tendencies to mean values.
+  !
+  pidndt=pnvm
+  pidsdt=psvm
+  !
+  !     * scale tendencies to avoid negative concentrations,
+  !     * if necessary
+  !
+  do is=1,isaint
+    do k=1,kint
+      where (abs(pimas(:,:,is)-yna) > ytiny &
+          .and. pidsdt(:,:,is,k) < -ysmall)
+        scf(:,:)=min(scf(:,:),max(0., &
+                 -pifrc(:,:,is,k)*pimas(:,:,is)/(dt*pidsdt(:,:,is,k))))
+      end where
+    end do
+    where (abs(pinum(:,:,is)-yna) > ytiny &
+        .and. pidndt(:,:,is) < -ysmall)
+      scf(:,:)=min(scf(:,:), &
+                            max(0.,-pinum(:,:,is)/(dt*pidndt(:,:,is))))
+    end where
+  end do
+  do is=1,isaint
+    do k=1,kint
+      where (abs(pimas(:,:,is)-yna) > ytiny)
+        pidsdt(:,:,is,k)=scf(:,:)*pidsdt(:,:,is,k)
+        pisast(:,:,is,k)=max(pifrc(:,:,is,k)*pimas(:,:,is) &
+                                               +pidsdt(:,:,is,k)*dt,0.)
+      end where
+    end do
+    where (abs(pinum(:,:,is)-yna) > ytiny)
+      pidndt(:,:,is)=scf(:,:)*pidndt(:,:,is)
+    else where
+      pidndt(:,:,is)=0.
+    end where
+  end do
+  where (abs(pimas(:,:,:)-yna) > ytiny)
+    pimast(:,:,:)=sum(pisast(:,:,:,:),dim=4)
+    pidmdt(:,:,:)=(pimast(:,:,:)-pimas(:,:,:))/dt
+  else where
+    pidmdt(:,:,:)=0.
+  end where
+  do k=1,kint
+    where (abs(pimas(:,:,:)-yna) > ytiny &
+        .and. abs(pimast(:,:,:)) > ysmall)
+      pidfdt(:,:,:,k)=(pisast(:,:,:,k)/pimast(:,:,:) &
+                                                    -pifrc(:,:,:,k))/dt
+    else where
+      pidfdt(:,:,:,k)=0.
+    end where
+  end do
+  !
+  if (isaint > 0) then
+    deallocate(pimast)
+    deallocate(pifrct)
+    deallocate(pidsdt)
+    deallocate(pisast)
+  end if
+  !
+end subroutine avgtnd

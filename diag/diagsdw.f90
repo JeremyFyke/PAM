@@ -1,58 +1,61 @@
-!>\file 
-!>\brief Get width of diagnostic sections
+!> \file
+!> \brief Get width of diagnostic sections
 !!
 !! @author K. von Salzen
 !
 !-------------------------------------------------------------------
-      SUBROUTINE DIAGSDW(FPHIS,FDPHI0S)
-!
-      USE SDPARM, ONLY : AEXTF,AINTF,ISAEXT,ISAINT,KEXT,R0,YLARGE
-      USE COMPAR, ONLY : ISDNUM
-!
-      IMPLICIT NONE
-!
-      REAL, INTENT(OUT) :: FPHIS !< Dry particle size at the lower boundary of the size sections
-      REAL, INTENT(OUT) :: FDPHI0S !< Diagnostic section width
-!
-!     INTERNAL WORK VARIABLES
-!
-      REAL :: FPHIE, FPHIT, RADS, RADE 
-      INTEGER :: KX
-!
-      INTEGER, PARAMETER :: IMETH=2
-!-------------------------------------------------------------------
-!
-!
-      IF ( IMETH == 1 ) THEN
-!
-!       * WIDTH OF DIAGNOSTIC SECTIONS. THE SIZE RANGE COVERED
-!       * BY THE DIAGNOSTIC SIZE DISTRIBUTION SPANS THE RANGE FROM
-!       * THE SMALLEST TO THE LARGEST SIMULATED PARTICLE SIZE FOR
-!       * INTERNALLY AND EXTERNALLY MIXED AEROSOL.
-!
-        FPHIS= YLARGE
-        FPHIE=-YLARGE
-        IF ( ISAINT > 0 ) THEN
-          FPHIS=LOG(AINTF%RADB/R0)
-          FPHIE=FPHIS+ISAINT*AINTF%DPSTAR
-        ENDIF
-        IF ( ISAEXT > 0 ) THEN
-          DO KX=1,KEXT
-            FPHIT=LOG(AEXTF%TP(KX)%RADB/R0)
-            FPHIS=MIN(FPHIT,FPHIS)
-            FPHIE=MAX(FPHIT+REAL( &
-                   AEXTF%TP(KX)%ISEC)*AEXTF%TP(KX)%DPSTAR,FPHIE)
-          ENDDO
-        ENDIF
-      ELSE
-!
-!       * FIXED, SPECIFIED RANGE.
-!
-        RADS=0.008E-06
-        RADE=0.4E-06
-        FPHIS=LOG(RADS/R0)
-        FPHIE=LOG(RADE/R0)
-      ENDIF
-      FDPHI0S=(FPHIE-FPHIS)/REAL(ISDNUM)
-!
-      END SUBROUTINE DIAGSDW
+subroutine diagsdw(fphis,fdphi0s)
+  !
+  use sdparm, only : aextf,aintf,isaext,isaint,kext,r0,ylarge
+  use compar, only : isdnum
+  !
+  implicit none
+  !
+  real, intent(out) :: fphis !< Dry particle size at the lower boundary of the size sections
+  real, intent(out) :: fdphi0s !< Diagnostic section width
+  !
+  !     internal work variables
+  !
+  real :: fphie !<
+  real :: fphit !<
+  real :: rads !<
+  real :: rade !<
+  integer :: kx !<
+  !
+  integer, parameter :: imeth=2 !<
+  !-------------------------------------------------------------------
+  !
+  !
+  if (imeth == 1) then
+    !
+    !       * width of diagnostic sections. the size range covered
+    !       * by the diagnostic size distribution spans the range from
+    !       * the smallest to the largest simulated particle size for
+    !       * internally and externally mixed aerosol.
+    !
+    fphis= ylarge
+    fphie=-ylarge
+    if (isaint > 0) then
+      fphis=log(aintf%radb/r0)
+      fphie=fphis+isaint*aintf%dpstar
+    end if
+    if (isaext > 0) then
+      do kx=1,kext
+        fphit=log(aextf%tp(kx)%radb/r0)
+        fphis=min(fphit,fphis)
+        fphie=max(fphit+real( &
+                   aextf%tp(kx)%isec)*aextf%tp(kx)%dpstar,fphie)
+      end do
+    end if
+  else
+    !
+    !       * fixed, specified range.
+    !
+    rads=0.008e-06
+    rade=0.4e-06
+    fphis=log(rads/r0)
+    fphie=log(rade/r0)
+  end if
+  fdphi0s=(fphie-fphis)/real(isdnum)
+  !
+end subroutine diagsdw

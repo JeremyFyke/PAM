@@ -1,98 +1,121 @@
-!>\file 
-!>\brief Numerical integration of droplet growth equation based on scaled
+!> \file
+!> \brief Numerical integration of droplet growth equation based on scaled
 !>       version of droplet growth equation.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE CNIGGE(WETRN,RC,SC,WETR,BK,TSCL,SV,AK, &
-                        SVI,RATP0,IRDS,DRYR,DT,ILGA,LEVA,ISEC, &
-                        IMOD1,IMOD2,IMOD3)
-!
-      USE CNPARM, ONLY : YNA,YSMALL
-!
-      IMPLICIT NONE
-!
-      LOGICAL, PARAMETER :: KOV=.FALSE.
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: DT,SV,SVI
-      REAL, INTENT(IN), DIMENSION(ISEC) :: DRYR
-      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: IRDS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: TSCL,RATP0
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: AK
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEC) :: BK,WETR
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISEC) :: IMOD1,IMOD2, &
-                                                           IMOD3
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: WETRN,RC,SC
-      REAL, DIMENSION(ILGA,LEVA) :: AKT,SVE
-      REAL, DIMENSION(ILGA,LEVA,ISEC) :: WETRT,XP,XPN,DU,BKT,BSP,SVT
-      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: XPS,TPS
-      INTEGER, DIMENSION(ILGA,LEVA,ISEC) :: IRS,IRGS,IBS
-      LOGICAL, DIMENSION(ILGA,LEVA,ISEC) :: KOP,KGR
-      INTEGER, DIMENSION(LEVA,ISEC) :: IRSMAX
-      INTEGER :: IS,IL,L,IRSTMAX
-      REAL, PARAMETER :: WEIGH = 0.0    ! 0.1
 !
 !-----------------------------------------------------------------------
-!     * EFFECTIVE SUPERSATURATION VALUE FOR DROPLET GROWTH FROM
-!     * WEIGHTING OF VALUE FOR CURRENT AND PREVIOUS MODEL TIME STEP.
-!
-      SVE=WEIGH*SVI+(1.-WEIGH)*SV
-!
-!     * DEFINE GROWTH REGIME AND CALCULATE KEY PARAMETERS.
-!
-      CALL CNEXTRP(WETRT,SVT,AKT,BKT,XP,RC,SC,KGR,BSP,IRS,IRSMAX, &
-                   WETR,SVE,AK,BK,RATP0,IRDS,IRGS,IBS,ILGA,LEVA, &
-                   ISEC,IRSTMAX,IMOD1,IMOD2,IMOD3)
-!
-!       * ALLOCATE SHARED ARRAYS THAT WILL CONTAIN THE SCALED PARTICLE
-!       * SIZES AND GROWTH TIMES AFTER INTERPOLATION.
-!
-      ALLOCATE(XPS(ILGA,LEVA,ISEC,IRSTMAX))
-      ALLOCATE(TPS(ILGA,LEVA,ISEC,IRSTMAX))
-      XPS=YNA
-      TPS=YNA
-!
-!     * EXTRACT CHARACTERISTIC GROWTH CURVE.
-!
-      CALL CNEXTR(BSP,XP,XPS,TPS,KOP,IRS,IRSMAX,IRDS,IRGS,IBS, &
-                  ILGA,LEVA,ISEC,IRSTMAX)
-!
-!-----------------------------------------------------------------------
-!     * ADJUST INITIAL PARTICLE SIZE AND SUPERSATURATION, IF INITIAL
-!     * VALUES ARE OUTSIDE THE CONSIDERED DOMAIN.
-!
-      IF ( KOV ) THEN
-        WETR=WETRT
-        AK=AKT
-        BK=BKT
-      ENDIF
-!
-!     * NORMALIZED TIME INTERVAL FOR PARICLE GROWTH (DU).
-!
-      DO IS=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-        DU(IL,L,IS)=ABS(SVT(IL,L,IS))*DT(IL,L)/TSCL(IL,L,IS)
-      ENDDO
-      ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * WET PARTICLE SIZE.
-!
-      CALL CNRCAL(XPN,XP,DU,XPS,TPS,KOP,KGR,IRS,IRSMAX,ILGA, &
-                  LEVA,ISEC,IRSTMAX)
-      DO IS=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-        IF ( ABS(BK(IL,L,IS)-YNA) > YSMALL ) THEN
-          WETRN(IL,L,IS)=SQRT(2.*XPN(IL,L,IS))
-        ELSE
-          WETRN(IL,L,IS)=DRYR(IS)
-        ENDIF
-      ENDDO
-      ENDDO
-      ENDDO
-!
-      END SUBROUTINE CNIGGE
+subroutine cnigge(wetrn,rc,sc,wetr,bk,tscl,sv,ak, &
+                        svi,ratp0,irds,dryr,dt,ilga,leva,isec, &
+                        imod1,imod2,imod3)
+  !
+  use cnparm, only : yna,ysmall
+  !
+  implicit none
+  !
+  logical, parameter :: kov=.false. !<
+  integer, intent(in) :: ilga !<
+  integer, intent(in) :: leva !<
+  integer, intent(in) :: isec !<
+  real, intent(in), dimension(ilga,leva) :: dt !<
+  real, intent(in), dimension(ilga,leva) :: sv !<
+  real, intent(in), dimension(ilga,leva) :: svi !<
+  real, intent(in), dimension(isec) :: dryr !<
+  integer, intent(in), dimension(ilga,leva,isec) :: irds !<
+  real, intent(in), dimension(ilga,leva,isec) :: tscl !<
+  real, intent(in), dimension(ilga,leva,isec) :: ratp0 !<
+  real, intent(inout), dimension(ilga,leva) :: ak !<
+  real, intent(inout), dimension(ilga,leva,isec) :: bk !<
+  real, intent(inout), dimension(ilga,leva,isec) :: wetr !<
+  integer, intent(inout), dimension(ilga,leva,isec) :: imod1 !<
+  integer, intent(inout), dimension(ilga,leva,isec) :: imod2 !<
+  integer, intent(inout), dimension(ilga,leva,isec) :: imod3 !<
+  real, intent(out), dimension(ilga,leva,isec) :: wetrn !<
+  real, intent(out), dimension(ilga,leva,isec) :: rc !<
+  real, intent(out), dimension(ilga,leva,isec) :: sc !<
+  real, dimension(ilga,leva) :: akt !<
+  real, dimension(ilga,leva) :: sve !<
+  real, dimension(ilga,leva,isec) :: wetrt !<
+  real, dimension(ilga,leva,isec) :: xp !<
+  real, dimension(ilga,leva,isec) :: xpn !<
+  real, dimension(ilga,leva,isec) :: du !<
+  real, dimension(ilga,leva,isec) :: bkt !<
+  real, dimension(ilga,leva,isec) :: bsp !<
+  real, dimension(ilga,leva,isec) :: svt !<
+  real, allocatable, dimension(:,:,:,:) :: xps !<
+  real, allocatable, dimension(:,:,:,:) :: tps !<
+  integer, dimension(ilga,leva,isec) :: irs !<
+  integer, dimension(ilga,leva,isec) :: irgs !<
+  integer, dimension(ilga,leva,isec) :: ibs !<
+  logical, dimension(ilga,leva,isec) :: kop !<
+  logical, dimension(ilga,leva,isec) :: kgr !<
+  integer, dimension(leva,isec) :: irsmax !<
+  integer :: is !<
+  integer :: il !<
+  integer :: l !<
+  integer :: irstmax !<
+  real, parameter :: weigh = 0.0 ! 0.1
+  !
+  !-----------------------------------------------------------------------
+  !     * effective supersaturation value for droplet growth from
+  !     * weighting of value for current and previous model time step.
+  !
+  sve=weigh*svi+(1.-weigh)*sv
+  !
+  !     * define growth regime and calculate key parameters.
+  !
+  call cnextrp(wetrt,svt,akt,bkt,xp,rc,sc,kgr,bsp,irs,irsmax, &
+                   wetr,sve,ak,bk,ratp0,irds,irgs,ibs,ilga,leva, &
+                   isec,irstmax,imod1,imod2,imod3)
+  !
+  !       * allocate shared arrays that will contain the scaled particle
+  !       * sizes and growth times after interpolation.
+  !
+  allocate(xps(ilga,leva,isec,irstmax))
+  allocate(tps(ilga,leva,isec,irstmax))
+  xps=yna
+  tps=yna
+  !
+  !     * extract characteristic growth curve.
+  !
+  call cnextr(bsp,xp,xps,tps,kop,irs,irsmax,irds,irgs,ibs, &
+                  ilga,leva,isec,irstmax)
+  !
+  !-----------------------------------------------------------------------
+  !     * adjust initial particle size and supersaturation, if initial
+  !     * values are outside the considered domain.
+  !
+  if (kov) then
+    wetr=wetrt
+    ak=akt
+    bk=bkt
+  end if
+  !
+  !     * normalized time interval for paricle growth (du).
+  !
+  do is=1,isec
+    do l=1,leva
+      do il=1,ilga
+        du(il,l,is)=abs(svt(il,l,is))*dt(il,l)/tscl(il,l,is)
+      end do
+    end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * wet particle size.
+  !
+  call cnrcal(xpn,xp,du,xps,tps,kop,kgr,irs,irsmax,ilga, &
+                  leva,isec,irstmax)
+  do is=1,isec
+    do l=1,leva
+      do il=1,ilga
+        if (abs(bk(il,l,is)-yna) > ysmall) then
+          wetrn(il,l,is)=sqrt(2.*xpn(il,l,is))
+        else
+          wetrn(il,l,is)=dryr(is)
+        end if
+      end do
+    end do
+  end do
+  !
+end subroutine cnigge

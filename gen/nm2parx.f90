@@ -1,135 +1,142 @@
-!>\file 
-!>\brief Transformation of number and mass to PLA parameters, including
+!> \file
+!> \brief Transformation of number and mass to PLA parameters, including
 !>       calculation of aerosol density for internally mixed aerosol and
 !>       mass and number corrections, if necessary.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE NM2PARX (PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
-                          PIPSI,PIPHIS0,PIDPHI0,PIDDN,PENUM,PEMAS,PEDDN, &
-                          PINUM,PIMAS,PIFRC, &
-                          CNR,CMR,RSN1,RSM1,VRN1,VRM1, &
-                          RSN2,RSM2,VRN2,VRM2,VITRM,ILGA,LEVA)
-!
-      USE SDPARM, ONLY : ISAEXT,ISAINT,KINT,KPEXT,KPINT,PEDPHIS,PEISMAX, &
-                         PEISMIN,PEPHISS,PIDPHIS,PIISMAX,PIISMIN,PIPHISS,R0 
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN) :: ILGA !< Number of grid points in the horizontal direction
-      INTEGER, INTENT(IN) :: LEVA !< Number of grid points in the vertical direction
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: CNR !< Corrected number 
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: CMR !< Corrected mass
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: RSN1 !< PLA numerical diagnostic array (number residuum 1)
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: RSM1 !< PLA numerical diagnostic array (mass residuum 1)
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: RSN2 !< PLA numerical diagnostic array (number residuum 2)
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: RSM2 !< PLA numerical diagnostic array (mass residuum 2) 
-      REAL, INTENT(INOUT), DIMENSION(ILGA) :: VRN1 !< PLA numerical diagnostic array (vertically integrated number residuum 1) 
-      REAL, INTENT(INOUT), DIMENSION(ILGA) :: VRM1 !< PLA numerical diagnostic array (vertically integrated mass residuum 1)
-      REAL, INTENT(INOUT), DIMENSION(ILGA) :: VRN2 !< PLA numerical diagnostic array (vertically integrated number residuum 2)
-      REAL, INTENT(INOUT), DIMENSION(ILGA) :: VRM2 !< PLA numerical diagnostic array (vertically integrated mass residuum 2)
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
-                                                               !<the size sections for externally mixed aerosol
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDPHI0 !< Dry particle radius in the centres of the size
-                                                               !< sections for externally mixed aerosol \f$[m]\f$
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDDN !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PENUM !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIN0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHI0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIPSI !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIPHIS0 !< Dry particle size ln(Rp /R0) at the boundaries of 
-                                                               !< the size sections for internally mixed aerosol
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIDPHI0 !< Dry particle radius in the centres of the size
-                                                               !< sections for internally mixed aerosol \f$[m]\f$
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PINUM !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PIDDN !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC !< Aerosol species mass fraction
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: VITRM !< Pressure in \f$kg/m^2\f$ 
-!
-!     INTERNAL WORK VARIABLES
-!
-      REAL, DIMENSION(ILGA,LEVA) :: CORN,CORM,RESN,RESM,CORNT,CORMT, &
-                                    RESNT,RESMT
-      LOGICAL :: KARGS1,KARGS2
-      INTEGER :: L
 !
 !-----------------------------------------------------------------------
-!     * UPDATE DRY PARTICLE DENSITY (INTERNALLY MIXED AEROSOL).
-!
-      IF ( ISAINT > 0 ) CALL SDDENS(PIDDN,PIFRC,ILGA,LEVA)
-!
-!-----------------------------------------------------------------------
-!     * INITIALIZATIONS.
-!
-      KARGS1=.TRUE.
-      KARGS2=.TRUE.
-!
-      CORN=0.
-      CORM=0.
-      RESN=0.
-      RESM=0.
-!
-!-----------------------------------------------------------------------
-!     * AEROSOL NUMBER AND MASS ADJUSTMENTS.
-!
-      IF ( ISAEXT > 0 ) THEN
-        CALL CORNMI(RESMT,RESNT,CORMT,CORNT,PENUM,PEMAS,PEDDN, &
-                    PEISMIN,PEISMAX,PEPHISS,PEDPHIS,ILGA,LEVA,ISAEXT)
-        CORN=CORN+CORNT
-        CORM=CORM+CORMT
-        RESN=RESN+RESNT
-        RESM=RESM+RESMT
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        CALL CORNMI(RESMT,RESNT,CORMT,CORNT,PINUM,PIMAS,PIDDN, &
-                    PIISMIN,PIISMAX,PIPHISS,PIDPHIS,ILGA,LEVA,ISAINT)
-        CORN=CORN+CORNT
-        CORM=CORM+CORMT
-        RESN=RESN+RESNT
-        RESM=RESM+RESMT
-      ENDIF
-!
-!     * DIAGNOSE NUMBER AND MASS CORRECTION TERMS.
-!
-      IF ( KARGS1 ) THEN
-        CNR=CNR+CORN
-        CMR=CMR+CORM
-        RSN1=RSN1+RESN
-        RSM1=RSM1+RESM
-        DO L=1,LEVA
-          VRN1(:)=VRN1(:)+VITRM(:,L)*RESN(:,L)
-          VRM1(:)=VRM1(:)+VITRM(:,L)*RESM(:,L)
-        ENDDO
-      ENDIF
-!
-!     * UPDATE BASIC PLA PARAMETERS.
-!
-      IF ( ISAEXT > 0 ) THEN
-        CALL NM2PLA(PEN0,PEPHI0,PEPSI,RESN,RESM,PENUM,PEMAS, &
-                    PEDDN,PEPHISS,PEDPHIS,PEPHIS0,PEDPHI0, &
-                    ILGA,LEVA,ISAEXT,KPEXT)
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        CALL NM2PLA(PIN0,PIPHI0,PIPSI,RESN,RESM,PINUM,PIMAS, &
-                    PIDDN,PIPHISS,PIDPHIS,PIPHIS0,PIDPHI0, &
-                    ILGA,LEVA,ISAINT,KPINT)
-      ENDIF
-!
-!     * DIAGNOSE NUMBER AND MASS CORRECTION TERMS.
-!
-      IF ( KARGS2 ) THEN
-        RSN2=RSN2+RESN
-        RSM2=RSM2+RESM
-        DO L=1,LEVA
-          VRN2(:)=VRN2(:)+VITRM(:,L)*RESN(:,L)
-          VRM2(:)=VRM2(:)+VITRM(:,L)*RESM(:,L)
-        ENDDO
-      ENDIF
-!
-      END SUBROUTINE NM2PARX
+subroutine nm2parx (pen0,pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
+                          pipsi,piphis0,pidphi0,piddn,penum,pemas,peddn, &
+                          pinum,pimas,pifrc, &
+                          cnr,cmr,rsn1,rsm1,vrn1,vrm1, &
+                          rsn2,rsm2,vrn2,vrm2,vitrm,ilga,leva)
+  !
+  use sdparm, only : isaext,isaint,kint,kpext,kpint,pedphis,peismax, &
+                         peismin,pephiss,pidphis,piismax,piismin,piphiss,r0
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  real, intent(inout), dimension(ilga,leva) :: cnr !< Corrected number
+  real, intent(inout), dimension(ilga,leva) :: cmr !< Corrected mass
+  real, intent(inout), dimension(ilga,leva) :: rsn1 !< PLA numerical diagnostic array (number residuum 1)
+  real, intent(inout), dimension(ilga,leva) :: rsm1 !< PLA numerical diagnostic array (mass residuum 1)
+  real, intent(inout), dimension(ilga,leva) :: rsn2 !< PLA numerical diagnostic array (number residuum 2)
+  real, intent(inout), dimension(ilga,leva) :: rsm2 !< PLA numerical diagnostic array (mass residuum 2)
+  real, intent(inout), dimension(ilga) :: vrn1 !< PLA numerical diagnostic array (vertically integrated number residuum 1)
+  real, intent(inout), dimension(ilga) :: vrm1 !< PLA numerical diagnostic array (vertically integrated mass residuum 1)
+  real, intent(inout), dimension(ilga) :: vrn2 !< PLA numerical diagnostic array (vertically integrated number residuum 2)
+  real, intent(inout), dimension(ilga) :: vrm2 !< PLA numerical diagnostic array (vertically integrated mass residuum 2)
+  real, intent(out), dimension(ilga,leva,isaext) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+  real, intent(out), dimension(ilga,leva,isaext) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
+  real, intent(out), dimension(ilga,leva,isaext) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of
+  !< the size sections for externally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !< Dry particle radius in the centres of the size
+  !< sections for externally mixed aerosol \f$[m]\f$
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture
+  real, intent(inout), dimension(ilga,leva,isaext) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$
+  real, intent(inout), dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$
+  real, intent(out), dimension(ilga,leva,isaint) :: pin0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
+  real, intent(out), dimension(ilga,leva,isaint) :: piphi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
+  real, intent(out), dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of
+  !< the size sections for internally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !< Dry particle radius in the centres of the size
+  !< sections for internally mixed aerosol \f$[m]\f$
+  real, intent(inout), dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$
+  real, intent(inout), dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$
+  real, intent(out), dimension(ilga,leva,isaext) :: piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol species mass fraction
+  real, intent(in), dimension(ilga,leva) :: vitrm !< Pressure in \f$kg/m^2\f$
+  !
+  !     internal work variables
+  !
+  real, dimension(ilga,leva) :: corn !<
+  real, dimension(ilga,leva) :: corm !<
+  real, dimension(ilga,leva) :: resn !<
+  real, dimension(ilga,leva) :: resm !<
+  real, dimension(ilga,leva) :: cornt !<
+  real, dimension(ilga,leva) :: cormt !<
+  real, dimension(ilga,leva) :: resnt !<
+  real, dimension(ilga,leva) :: resmt !<
+  logical :: kargs1 !<
+  logical :: kargs2 !<
+  integer :: l !<
+  !
+  !-----------------------------------------------------------------------
+  !     * update dry particle density (internally mixed aerosol).
+  !
+  if (isaint > 0) call sddens(piddn,pifrc,ilga,leva)
+  !
+  !-----------------------------------------------------------------------
+  !     * initializations.
+  !
+  kargs1=.true.
+  kargs2=.true.
+  !
+  corn=0.
+  corm=0.
+  resn=0.
+  resm=0.
+  !
+  !-----------------------------------------------------------------------
+  !     * aerosol number and mass adjustments.
+  !
+  if (isaext > 0) then
+    call cornmi(resmt,resnt,cormt,cornt,penum,pemas,peddn, &
+                    peismin,peismax,pephiss,pedphis,ilga,leva,isaext)
+    corn=corn+cornt
+    corm=corm+cormt
+    resn=resn+resnt
+    resm=resm+resmt
+  end if
+  if (isaint > 0) then
+    call cornmi(resmt,resnt,cormt,cornt,pinum,pimas,piddn, &
+                    piismin,piismax,piphiss,pidphis,ilga,leva,isaint)
+    corn=corn+cornt
+    corm=corm+cormt
+    resn=resn+resnt
+    resm=resm+resmt
+  end if
+  !
+  !     * diagnose number and mass correction terms.
+  !
+  if (kargs1) then
+    cnr=cnr+corn
+    cmr=cmr+corm
+    rsn1=rsn1+resn
+    rsm1=rsm1+resm
+    do l=1,leva
+      vrn1(:)=vrn1(:)+vitrm(:,l)*resn(:,l)
+      vrm1(:)=vrm1(:)+vitrm(:,l)*resm(:,l)
+    end do
+  end if
+  !
+  !     * update basic pla parameters.
+  !
+  if (isaext > 0) then
+    call nm2pla(pen0,pephi0,pepsi,resn,resm,penum,pemas, &
+                    peddn,pephiss,pedphis,pephis0,pedphi0, &
+                    ilga,leva,isaext,kpext)
+  end if
+  if (isaint > 0) then
+    call nm2pla(pin0,piphi0,pipsi,resn,resm,pinum,pimas, &
+                    piddn,piphiss,pidphis,piphis0,pidphi0, &
+                    ilga,leva,isaint,kpint)
+  end if
+  !
+  !     * diagnose number and mass correction terms.
+  !
+  if (kargs2) then
+    rsn2=rsn2+resn
+    rsm2=rsm2+resm
+    do l=1,leva
+      vrn2(:)=vrn2(:)+vitrm(:,l)*resn(:,l)
+      vrm2(:)=vrm2(:)+vitrm(:,l)*resm(:,l)
+    end do
+  end if
+  !
+end subroutine nm2parx

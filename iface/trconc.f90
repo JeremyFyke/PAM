@@ -1,207 +1,215 @@
-!>    \file 
+!>    \file
 !>    \brief Aerosol concentration
 !!
-!!    @authors K. von Salzen 
+!!    @authors K. von Salzen
 !
 !-----------------------------------------------------------------------
-      SUBROUTINE TRCONC (COACNC,CBCCNC,CASCNC,CMDCNC,CSSCNC,XROW,RHOA, &
-                         IAIND,NTRAC,NTRACP,IL1,IL2,ILG,ILEV,ILEVP1,MSG)
-!
-      USE SDPARM, ONLY : IEXBC,IEXMD,IEXOC,IEXSO4,IEXSS, &
-                         IINBC,IINMD,IINOC,IINSO4,IINSS, & 
-                         ISEXTBC,ISEXTMD,ISEXTOC,ISEXTSO4,ISEXTSS, &
-                         ISINTBC,ISINTMD,ISINTOC,ISINTSO4,ISINTSS, &
-                         KINTBC,KINTMD,KINTOC,KINTSO4,KINTSS,SEXTF,SINTF
-!
-      IMPLICIT NONE
-!
-      INTEGER, INTENT(IN), DIMENSION(NTRACP) :: IAIND !< Aerosol tracer index array
-      REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: RHOA !< Air density \f$[kg/m^3]\f$
-      REAL, INTENT(IN), DIMENSION(ILG,ILEVP1,NTRAC) :: XROW !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: COACNC !< Mass concentration of organic aerosol in air \f$[kg/m^3]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CBCCNC !< Mass concentration of black carbon in air \f$[kg/m^3]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CASCNC !< Mass concentration of ammonium sulphate in air \f$[kg/m^3]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CMDCNC !< Mass concentration of mineral dust in air \f$[kg/m^3]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV) :: CSSCNC !< Mass concentration of sea salt in air \f$[kg/m^3]\f$
-      INTEGER, INTENT(IN) :: IL1 !< Start index of first horizontal grid cell
-      INTEGER, INTENT(IN) :: IL2 !< Index of last horizontal grid cell  
-      INTEGER, INTENT(IN) :: ILG !< Horizontal (lat/lon) grid cell index
-      INTEGER, INTENT(IN) :: ILEV !< Number of vertical grid cells
-      INTEGER, INTENT(IN) :: ILEVP1 !< Number of vertical grid cells
-      INTEGER, INTENT(IN) :: MSG !< Array dimension for PLA aerosol calculations 
-      INTEGER, INTENT(IN) :: NTRAC !< Number of tracers
-      INTEGER, INTENT(IN) :: NTRACP !< Number of aerosol tracers
-!
-!     INTERNAL WORK VARIABLES
-!
-      INTEGER :: IS, IL, L, IST, KX, IOFF, ISX, IMLEX, IMLIN
+subroutine trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
+                         iaind,ntrac,ntracp,il1,il2,ilg,ilev,ilevp1,msg)
+  !
+  use sdparm, only : iexbc,iexmd,iexoc,iexso4,iexss, &
+                         iinbc,iinmd,iinoc,iinso4,iinss, &
+                         isextbc,isextmd,isextoc,isextso4,isextss, &
+                         isintbc,isintmd,isintoc,isintso4,isintss, &
+                         kintbc,kintmd,kintoc,kintso4,kintss,sextf,sintf
+  !
+  implicit none
+  !
+  integer, intent(in), dimension(ntracp) :: iaind !< Aerosol tracer index array
+  real, intent(in), dimension(ilg,ilev) :: rhoa !< Air density \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilg,ilevp1,ntrac) :: xrow !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\f$
+  real, intent(out), dimension(ilg,ilev) :: coacnc !< Mass concentration of organic aerosol in air \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilg,ilev) :: cbccnc !< Mass concentration of black carbon in air \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilg,ilev) :: cascnc !< Mass concentration of ammonium sulphate in air \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilg,ilev) :: cmdcnc !< Mass concentration of mineral dust in air \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilg,ilev) :: csscnc !< Mass concentration of sea salt in air \f$[kg/m^3]\f$
+  integer, intent(in) :: il1 !< Start index of first horizontal grid cell
+  integer, intent(in) :: il2 !< Index of last horizontal grid cell
+  integer, intent(in) :: ilg !< Horizontal (lat/lon) grid cell index
+  integer, intent(in) :: ilev !< Number of vertical grid cells
+  integer, intent(in) :: ilevp1 !< Number of vertical grid cells
+  integer, intent(in) :: msg !< Array dimension for PLA aerosol calculations
+  integer, intent(in) :: ntrac !< Number of tracers
+  integer, intent(in) :: ntracp !< Number of aerosol tracers
+  !
+  !     internal work variables
+  !
+  integer :: is !<
+  integer :: il !<
+  integer :: l !<
+  integer :: ist !<
+  integer :: kx !<
+  integer :: ioff !<
+  integer :: isx !<
+  integer :: imlex !<
+  integer :: imlin !<
 
-!
-!     * INITIALIZATION.
-!
-      IOFF=ILEVP1-ILEV
-      COACNC=0.
-      CBCCNC=0.
-      CASCNC=0.
-      CMDCNC=0.
-      CSSCNC=0.
-!
-!     Organic carbon concentration.
-!
-      IF ( ISEXTOC > 0 ) THEN
-        DO ISX=1,ISEXTOC
-          IS=IEXOC(ISX)
-          IMLEX=IAIND(SEXTF%ISAER(IS)%ISM)
-          DO IL=IL1,IL2
-          DO L=MSG+1,ILEV
-            COACNC(IL,L)=COACNC(IL,L)+XROW(IL,L+IOFF,IMLEX)
-          ENDDO
-          ENDDO
-        ENDDO
-      ENDIF
-      IF ( ISINTOC > 0 ) THEN
-        DO ISX=1,ISINTOC
-          IS=IINOC(ISX)
-          DO IST=1,SINTF%ISAER(IS)%ITYPT
-            KX=SINTF%ISAER(IS)%ITYP(IST)
-            IF ( KX == KINTOC ) THEN
-              IMLIN=IAIND(SINTF%ISAER(IS)%ISM(IST))
-              DO IL=IL1,IL2
-              DO L=MSG+1,ILEV
-                COACNC(IL,L)=COACNC(IL,L)+XROW(IL,L+IOFF,IMLIN)
-              ENDDO
-              ENDDO
-            ENDIF
-          ENDDO
-        ENDDO
-      ENDIF
-!
-!     Black carbon concentration.
-!
-      IF ( ISEXTBC > 0 ) THEN
-        DO ISX=1,ISEXTBC
-          IS=IEXBC(ISX)
-          IMLEX=IAIND(SEXTF%ISAER(IS)%ISM)
-          DO IL=IL1,IL2
-          DO L=MSG+1,ILEV
-            CBCCNC(IL,L)=CBCCNC(IL,L)+XROW(IL,L+IOFF,IMLEX)
-          ENDDO
-          ENDDO
-        ENDDO
-      ENDIF
-      IF ( ISINTBC > 0 ) THEN
-        DO ISX=1,ISINTBC
-          IS=IINBC(ISX)
-          DO IST=1,SINTF%ISAER(IS)%ITYPT
-            KX=SINTF%ISAER(IS)%ITYP(IST)
-            IF ( KX == KINTBC ) THEN
-              IMLIN=IAIND(SINTF%ISAER(IS)%ISM(IST))
-              DO IL=IL1,IL2
-              DO L=MSG+1,ILEV
-                CBCCNC(IL,L)=CBCCNC(IL,L)+XROW(IL,L+IOFF,IMLIN)
-              ENDDO
-              ENDDO
-            ENDIF
-          ENDDO
-        ENDDO
-      ENDIF
-!
-!     Sulphate concentration.
-!
-      IF ( ISEXTSO4 > 0 ) THEN
-        DO ISX=1,ISEXTSO4
-          IS=IEXSO4(ISX)
-          IMLEX=IAIND(SEXTF%ISAER(IS)%ISM)
-          DO IL=IL1,IL2
-          DO L=MSG+1,ILEV
-            CASCNC(IL,L)=CASCNC(IL,L)+XROW(IL,L+IOFF,IMLEX)
-          ENDDO
-          ENDDO
-        ENDDO
-      ENDIF
-      IF ( ISINTSO4 > 0 ) THEN
-        DO ISX=1,ISINTSO4
-          IS=IINSO4(ISX)
-          DO IST=1,SINTF%ISAER(IS)%ITYPT
-            KX=SINTF%ISAER(IS)%ITYP(IST)
-            IF ( KX == KINTSO4 ) THEN
-              IMLIN=IAIND(SINTF%ISAER(IS)%ISM(IST))
-              DO IL=IL1,IL2
-              DO L=MSG+1,ILEV
-                CASCNC(IL,L)=CASCNC(IL,L)+XROW(IL,L+IOFF,IMLIN)
-              ENDDO
-              ENDDO
-            ENDIF
-          ENDDO
-        ENDDO
-      ENDIF
-!
-!     Mineral dust concentration.
-!
-      IF ( ISEXTMD > 0 ) THEN
-        DO ISX=1,ISEXTMD
-          IS=IEXMD(ISX)
-          IMLEX=IAIND(SEXTF%ISAER(IS)%ISM)
-          DO IL=IL1,IL2
-          DO L=MSG+1,ILEV
-            CMDCNC(IL,L)=CMDCNC(IL,L)+XROW(IL,L+IOFF,IMLEX)
-          ENDDO
-          ENDDO
-        ENDDO
-      ENDIF
-      IF ( ISINTMD > 0 ) THEN
-        DO ISX=1,ISINTMD
-          IS=IINMD(ISX)
-          DO IST=1,SINTF%ISAER(IS)%ITYPT
-            KX=SINTF%ISAER(IS)%ITYP(IST)
-            IF ( KX == KINTMD ) THEN
-              IMLIN=IAIND(SINTF%ISAER(IS)%ISM(IST))
-              DO IL=IL1,IL2
-              DO L=MSG+1,ILEV
-                CMDCNC(IL,L)=CMDCNC(IL,L)+XROW(IL,L+IOFF,IMLIN)
-              ENDDO
-              ENDDO
-            ENDIF
-          ENDDO
-        ENDDO
-      ENDIF
-!
-!     Sea salt concentration.
-!
-      IF ( ISEXTSS > 0 ) THEN
-        DO ISX=1,ISEXTSS
-          IS=IEXSS(ISX)
-          IMLEX=IAIND(SEXTF%ISAER(IS)%ISM)
-          DO IL=IL1,IL2
-          DO L=MSG+1,ILEV
-            CSSCNC(IL,L)=CSSCNC(IL,L)+XROW(IL,L+IOFF,IMLEX)
-          ENDDO
-          ENDDO
-        ENDDO
-      ENDIF
-      IF ( ISINTSS > 0 ) THEN
-        DO ISX=1,ISINTSS
-          IS=IINSS(ISX)
-          DO IST=1,SINTF%ISAER(IS)%ITYPT
-            KX=SINTF%ISAER(IS)%ITYP(IST)
-            IF ( KX == KINTSS ) THEN
-              IMLIN=IAIND(SINTF%ISAER(IS)%ISM(IST))
-              DO IL=IL1,IL2
-              DO L=MSG+1,ILEV
-                CSSCNC(IL,L)=CSSCNC(IL,L)+XROW(IL,L+IOFF,IMLIN)
-              ENDDO
-              ENDDO
-            ENDIF
-          ENDDO
-        ENDDO
-      ENDIF
-!
-!     Convert units from mass mixing ratios to concentrations.
-!
-      COACNC=COACNC*RHOA
-      CBCCNC=CBCCNC*RHOA
-      CASCNC=CASCNC*RHOA
-      CMDCNC=CMDCNC*RHOA
-      CSSCNC=CSSCNC*RHOA
-!
-      END SUBROUTINE TRCONC
+  !
+  !     * initialization.
+  !
+  ioff=ilevp1-ilev
+  coacnc=0.
+  cbccnc=0.
+  cascnc=0.
+  cmdcnc=0.
+  csscnc=0.
+  !
+  !     organic carbon concentration.
+  !
+  if (isextoc > 0) then
+    do isx=1,isextoc
+      is=iexoc(isx)
+      imlex=iaind(sextf%isaer(is)%ism)
+      do il=il1,il2
+        do l=msg+1,ilev
+          coacnc(il,l)=coacnc(il,l)+xrow(il,l+ioff,imlex)
+        end do
+      end do
+    end do
+  end if
+  if (isintoc > 0) then
+    do isx=1,isintoc
+      is=iinoc(isx)
+      do ist=1,sintf%isaer(is)%itypt
+        kx=sintf%isaer(is)%ityp(ist)
+        if (kx == kintoc) then
+          imlin=iaind(sintf%isaer(is)%ism(ist))
+          do il=il1,il2
+            do l=msg+1,ilev
+              coacnc(il,l)=coacnc(il,l)+xrow(il,l+ioff,imlin)
+            end do
+          end do
+        end if
+      end do
+    end do
+  end if
+  !
+  !     black carbon concentration.
+  !
+  if (isextbc > 0) then
+    do isx=1,isextbc
+      is=iexbc(isx)
+      imlex=iaind(sextf%isaer(is)%ism)
+      do il=il1,il2
+        do l=msg+1,ilev
+          cbccnc(il,l)=cbccnc(il,l)+xrow(il,l+ioff,imlex)
+        end do
+      end do
+    end do
+  end if
+  if (isintbc > 0) then
+    do isx=1,isintbc
+      is=iinbc(isx)
+      do ist=1,sintf%isaer(is)%itypt
+        kx=sintf%isaer(is)%ityp(ist)
+        if (kx == kintbc) then
+          imlin=iaind(sintf%isaer(is)%ism(ist))
+          do il=il1,il2
+            do l=msg+1,ilev
+              cbccnc(il,l)=cbccnc(il,l)+xrow(il,l+ioff,imlin)
+            end do
+          end do
+        end if
+      end do
+    end do
+  end if
+  !
+  !     sulphate concentration.
+  !
+  if (isextso4 > 0) then
+    do isx=1,isextso4
+      is=iexso4(isx)
+      imlex=iaind(sextf%isaer(is)%ism)
+      do il=il1,il2
+        do l=msg+1,ilev
+          cascnc(il,l)=cascnc(il,l)+xrow(il,l+ioff,imlex)
+        end do
+      end do
+    end do
+  end if
+  if (isintso4 > 0) then
+    do isx=1,isintso4
+      is=iinso4(isx)
+      do ist=1,sintf%isaer(is)%itypt
+        kx=sintf%isaer(is)%ityp(ist)
+        if (kx == kintso4) then
+          imlin=iaind(sintf%isaer(is)%ism(ist))
+          do il=il1,il2
+            do l=msg+1,ilev
+              cascnc(il,l)=cascnc(il,l)+xrow(il,l+ioff,imlin)
+            end do
+          end do
+        end if
+      end do
+    end do
+  end if
+  !
+  !     mineral dust concentration.
+  !
+  if (isextmd > 0) then
+    do isx=1,isextmd
+      is=iexmd(isx)
+      imlex=iaind(sextf%isaer(is)%ism)
+      do il=il1,il2
+        do l=msg+1,ilev
+          cmdcnc(il,l)=cmdcnc(il,l)+xrow(il,l+ioff,imlex)
+        end do
+      end do
+    end do
+  end if
+  if (isintmd > 0) then
+    do isx=1,isintmd
+      is=iinmd(isx)
+      do ist=1,sintf%isaer(is)%itypt
+        kx=sintf%isaer(is)%ityp(ist)
+        if (kx == kintmd) then
+          imlin=iaind(sintf%isaer(is)%ism(ist))
+          do il=il1,il2
+            do l=msg+1,ilev
+              cmdcnc(il,l)=cmdcnc(il,l)+xrow(il,l+ioff,imlin)
+            end do
+          end do
+        end if
+      end do
+    end do
+  end if
+  !
+  !     sea salt concentration.
+  !
+  if (isextss > 0) then
+    do isx=1,isextss
+      is=iexss(isx)
+      imlex=iaind(sextf%isaer(is)%ism)
+      do il=il1,il2
+        do l=msg+1,ilev
+          csscnc(il,l)=csscnc(il,l)+xrow(il,l+ioff,imlex)
+        end do
+      end do
+    end do
+  end if
+  if (isintss > 0) then
+    do isx=1,isintss
+      is=iinss(isx)
+      do ist=1,sintf%isaer(is)%itypt
+        kx=sintf%isaer(is)%ityp(ist)
+        if (kx == kintss) then
+          imlin=iaind(sintf%isaer(is)%ism(ist))
+          do il=il1,il2
+            do l=msg+1,ilev
+              csscnc(il,l)=csscnc(il,l)+xrow(il,l+ioff,imlin)
+            end do
+          end do
+        end if
+      end do
+    end do
+  end if
+  !
+  !     convert units from mass mixing ratios to concentrations.
+  !
+  coacnc=coacnc*rhoa
+  cbccnc=cbccnc*rhoa
+  cascnc=cascnc*rhoa
+  cmdcnc=cmdcnc*rhoa
+  csscnc=csscnc*rhoa
+  !
+end subroutine trconc

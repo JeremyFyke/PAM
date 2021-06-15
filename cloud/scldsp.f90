@@ -1,1451 +1,1607 @@
-!>\file 
-!>\brief Cloud processes: wet removal and sulphate in-cloud production.
+!> \file
+!> \brief Cloud processes: wet removal and sulphate in-cloud production.
 !!
 !! @author K. von Salzen
-!     
-!-----------------------------------------------------------------------
-      SUBROUTINE SCLDSP(PEDNDT,PEDMDT,PIDNDT,PIDMDT,PIDFDT,DSIVDT, &
-                        DHPDT,DERSN,DERSM,DIRSMN,DIRSN,DIRSMS,DSICP, &
-                        DWR1N,DWR2N,DWR3N,DWR1M,DWR2M,DWR3M,DWS1N, &
-                        DWS2N,DWS3N,DWS1M,DWS2M,DWS3M,PEHENR,PIHENR, &
-                        PEMAS,PENUM,PEPHIS0,PEDPHI0,PEPSI,PEDDN,PENFRC, &
-                        PEMFRC,PEWETRC,CERCI,PIMAS,PINUM,PIFRC,PIPHIS0, &
-                        PIDPHI0,PIPSI,PINFRC,PIMFRC,PIWETRC,O3FRC, &
-                        H2O2FRC,CIRCI,XSIVFRC,HPFRC,XBC,TA,RHOA,DPA, &
-                        PMREP,ZMLWC,PFSNOW,PFRAIN,ZCLF,CLRFR,CLRFS, &
-                        PFEVAP,PFSUBL,XSIV,XHP,XO3,XNA,XAM,CO2_PPM,DT, &
-                        ZCTHR,ILGA,LEVA,IERR)
-!
-      USE SDPARM, ONLY : AEXTF,AINTF, &
-                         IEXSO4,IINSO4,INA,ISAEXT,ISAINT,ISEXTSO4,ISINTSO4, &
-                         KEXT,KEXTBC,KEXTSO4,KEXTSS, &
-                         KINT,KINTBC,KINTSO4,KINTSS, &
-                         PEDPHIS,PEDRYRC,PEPHISS, &
-                         PIDPHIS,PIDRYRC,PIPHISS, &
-                         R0,SEXTF,SINTF,WAMSUL,WS,YCNST,YNA,YSMALL,YTINY
-      USE SDCODE, ONLY : SDINTB, SDINTB0 
-!
-      IMPLICIT NONE
-!
-      REAL, PARAMETER :: ASRPHOB = 0.
-      REAL, PARAMETER :: ASRPHIL = 1.
-      REAL, PARAMETER :: DRCRIT0= 0.05E-06
-      REAL, PARAMETER :: CLDIMX = 0.9  ! limit non-homogeneity in concentration
-                                       ! (1, max. inhom., 0, no inhom.)
-      INTEGER, PARAMETER :: ISX=1
-      INTEGER, PARAMETER :: NEQP=13
-!
-      LOGICAL, PARAMETER :: KSCCN=.FALSE.
-!
-      INTEGER, INTENT(IN)  :: ILGA, LEVA
-      INTEGER, INTENT(OUT) :: IERR
-      REAL, INTENT(IN) :: ZCTHR, CO2_PPM, DT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: XBC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DSIVDT,DHPDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DERSN,DERSM
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DIRSMN,DIRSN,DIRSMS
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: DSICP,DWR1N,DWR2N, &
-                                                 DWR3N,DWR1M,DWR2M, &
-                                                 DWR3M,DWS1N,DWS2N, &
-                                                 DWS3N,DWS1M,DWS2M, &
-                                                 DWS3M
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: PIHENR,PEHENR,O3FRC, &
-                                                 H2O2FRC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT,PEDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT,PIDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                           PENUM,PEMAS,PEDDN,PEPHIS0,PEDPHI0,PEPSI, &
-                           PEWETRC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                           PINUM,PIMAS,PIPHIS0,PIDPHI0,PIPSI, &
-                           PIWETRC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: TA,RHOA,DPA,PMREP, &
-                           ZMLWC,PFSNOW,PFRAIN,ZCLF,CLRFR,CLRFS, &
-                           PFEVAP,PFSUBL,XSIV,XHP,XO3,XNA,XAM
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,KEXT) :: CERCI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: CIRCI
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: XSIVFRC,HPFRC
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PENFRC,PEMFRC
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: PINFRC
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIMFRC
-      REAL, DIMENSION(ILGA,LEVA) :: PCESMAS,PCISMAS,ATERM,ATERMS,SDSM, &
-                            DXSIV,DXSVI,DXHP,ZHENRY,XSVI,XSS,XCSIV, &
-                            XASIV,XCHP,XAHP,TMPSCL,TEXSVI,TEXSVIP, &
-                            TEXSVIA,TIXSVI,TIMASS,TIDEN,TIMASSP, &
-                            TIMASSA
-      REAL, DIMENSION(ILGA,LEVA,KEXT) :: PCERCI,PCEPCI
-      REAL, DIMENSION(ILGA,LEVA) :: PCIRCI,PCIPCI
-      REAL, DIMENSION(ILGA,LEVA,ISX) :: PXDMDT,DAXMAS,DCXMAS,DXWR1M, &
-                            DXWR2M,DXWR3M,DXWS1M,DXWS2M,DXWS3M,PAXMAS, &
-                            PCXMAS,PXHENM,PXMCEF
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PCEDNDT,PCEDMDT
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PCIDNDT,PCIDMDT
-      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: PCIDFDT,PIMSCL
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
-                            PCENUM,PCEMAS,PCEN0,PCEPHI0,PCEPSI,PCEDDN, &
-                            PAENUM,PAEMAS,PAEN0,PAEPHI0,PAEPSI,PAEDDN, &
-                            PEHENN,PEHENM,DAENUM,DCENUM,DAEMAS,DCEMAS, &
-                            PENCEF,PEMCEF,PENSCL,PEMSCL
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
-                            PCINUM,PCIMAS,PCIN0,PCIPHI0,PCIPSI,PCIDDN, &
-                            PAINUM,PAIMAS,PAIN0,PAIPHI0,PAIPSI,PAIDDN, &
-                            PIHENN,PIHENM,DAINUM,DCINUM,DAIMAS,DCIMAS, &
-                            PINCEF,PIMCEF,PINSCL
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
-                            PSIMAS,PSHENM,PASMAS,PCSMAS,PSDMDT,DASMAS, &
-                            DCSMAS,PSMCEF
-      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: PCIFRC,PAIFRC,PSIFRC, &
-                                               PAITMP,PCITMP,PITMPC, &
-                                               PIMASI
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PIMAST
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: TEDPHIS,TEPHISS,TIDPHIS, &
-                                             TIPHISS,TETRUM
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: TITRUM
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
-                            DEWR1N,DEWR2N,DEWR3N,DEWR1M,DEWR2M,DEWR3M, &
-                            DEWS1N,DEWS2N,DEWS3N,DEWS1M,DEWS2M,DEWS3M
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
-                            DIWR1N,DIWR2N,DIWR3N,DIWR1M,DIWR2M,DIWR3M, &
-                            DIWS1N,DIWS2N,DIWS3N,DIWS1M,DIWS2M,DIWS3M
-      INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: PEICRIT
-      INTEGER, ALLOCATABLE, DIMENSION(:,:) :: PIICRIT
-      REAL, PARAMETER :: YSMALL2 = 1.E-20
-      INTEGER :: KX, IS, IST, IT, L, IL, ISL, ISH, ISI, ISLP
-      REAL :: RMOM, ATMP2, AEXTSN, AEXTSM, WGTN, WGTM, AINTSN, AINTSM, FRCN
-!-----------------------------------------------------------------------
-!     * ALLOCATION.
-!
-      IF ( ISAEXT > 0 ) THEN
-        ALLOCATE(PCENUM  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PCEMAS  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(DCENUM  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(DCEMAS  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PCEN0   (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PCEPHI0 (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PCEPSI  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PCEDDN  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PCEDNDT (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PCEDMDT (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PAENUM  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PAEMAS  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(DAENUM  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(DAEMAS  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PAEN0   (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PAEPHI0 (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PAEPSI  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PAEDDN  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PEHENN  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PEHENM  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PENCEF  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PEMCEF  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PENSCL  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PEMSCL  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PEICRIT (ILGA,LEVA,KEXT))
-        ALLOCATE(DEWR1N  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(DEWR2N  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(DEWR3N  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(DEWS1N  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(DEWS2N  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(DEWS3N  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(DEWR1M  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(DEWR2M  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(DEWR3M  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(DEWS1M  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(DEWS2M  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(DEWS3M  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(TEDPHIS (ILGA,LEVA,ISAEXT))
-        ALLOCATE(TEPHISS (ILGA,LEVA,ISAEXT))
-        ALLOCATE(TETRUM  (ILGA,LEVA,KEXT))
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        ALLOCATE(PCINUM  (ILGA,LEVA,ISAINT))
-        ALLOCATE(PCIMAS  (ILGA,LEVA,ISAINT))
-        ALLOCATE(DCINUM  (ILGA,LEVA,ISAINT))
-        ALLOCATE(DCIMAS  (ILGA,LEVA,ISAINT))
-        ALLOCATE(PCIN0   (ILGA,LEVA,ISAINT))
-        ALLOCATE(PCIPHI0 (ILGA,LEVA,ISAINT))
-        ALLOCATE(PCIPSI  (ILGA,LEVA,ISAINT))
-        ALLOCATE(PCIDDN  (ILGA,LEVA,ISAINT))
-        ALLOCATE(PCIDNDT (ILGA,LEVA,ISAINT))
-        ALLOCATE(PCIDMDT (ILGA,LEVA,ISAINT))
-        ALLOCATE(PCIFRC  (ILGA,LEVA,ISAINT,KINT))
-        ALLOCATE(PCIDFDT (ILGA,LEVA,ISAINT,KINT))
-        ALLOCATE(PAITMP  (ILGA,LEVA,ISAINT,KINT))
-        ALLOCATE(PCITMP  (ILGA,LEVA,ISAINT,KINT))
-        ALLOCATE(PITMPC  (ILGA,LEVA,ISAINT,KINT))
-        ALLOCATE(PIMASI  (ILGA,LEVA,ISAINT,KINT))
-        ALLOCATE(PAINUM  (ILGA,LEVA,ISAINT))
-        ALLOCATE(PAIMAS  (ILGA,LEVA,ISAINT))
-        ALLOCATE(DAINUM  (ILGA,LEVA,ISAINT))
-        ALLOCATE(DAIMAS  (ILGA,LEVA,ISAINT))
-        ALLOCATE(PAIN0   (ILGA,LEVA,ISAINT))
-        ALLOCATE(PAIPHI0 (ILGA,LEVA,ISAINT))
-        ALLOCATE(PAIPSI  (ILGA,LEVA,ISAINT))
-        ALLOCATE(PAIDDN  (ILGA,LEVA,ISAINT))
-        ALLOCATE(PAIFRC  (ILGA,LEVA,ISAINT,KINT))
-        ALLOCATE(PIMAST  (ILGA,LEVA,ISAINT))
-        ALLOCATE(PIHENN  (ILGA,LEVA,ISAINT))
-        ALLOCATE(PIHENM  (ILGA,LEVA,ISAINT))
-        ALLOCATE(PSIMAS  (ILGA,LEVA,ISAINT))
-        ALLOCATE(PSHENM  (ILGA,LEVA,ISX))
-        ALLOCATE(PASMAS  (ILGA,LEVA,ISX))
-        ALLOCATE(PCSMAS  (ILGA,LEVA,ISX))
-        ALLOCATE(PSDMDT  (ILGA,LEVA,ISX))
-        ALLOCATE(DASMAS  (ILGA,LEVA,ISX))
-        ALLOCATE(DCSMAS  (ILGA,LEVA,ISX))
-        ALLOCATE(PSMCEF  (ILGA,LEVA,ISX))
-        ALLOCATE(PSIFRC  (ILGA,LEVA,ISAINT,KINT))
-        ALLOCATE(PINCEF  (ILGA,LEVA,ISAINT))
-        ALLOCATE(PIMCEF  (ILGA,LEVA,ISAINT))
-        ALLOCATE(PINSCL  (ILGA,LEVA,ISAINT))
-        ALLOCATE(PIMSCL  (ILGA,LEVA,ISAINT,KINT))
-        ALLOCATE(PIICRIT (ILGA,LEVA))
-        ALLOCATE(DIWR1N  (ILGA,LEVA,ISAINT))
-        ALLOCATE(DIWR2N  (ILGA,LEVA,ISAINT))
-        ALLOCATE(DIWR3N  (ILGA,LEVA,ISAINT))
-        ALLOCATE(DIWS1N  (ILGA,LEVA,ISAINT))
-        ALLOCATE(DIWS2N  (ILGA,LEVA,ISAINT))
-        ALLOCATE(DIWS3N  (ILGA,LEVA,ISAINT))
-        ALLOCATE(DIWR1M  (ILGA,LEVA,ISX))
-        ALLOCATE(DIWR2M  (ILGA,LEVA,ISX))
-        ALLOCATE(DIWR3M  (ILGA,LEVA,ISX))
-        ALLOCATE(DIWS1M  (ILGA,LEVA,ISX))
-        ALLOCATE(DIWS2M  (ILGA,LEVA,ISX))
-        ALLOCATE(DIWS3M  (ILGA,LEVA,ISX))
-        ALLOCATE(TIDPHIS (ILGA,LEVA,ISAINT))
-        ALLOCATE(TIPHISS (ILGA,LEVA,ISAINT))
-        ALLOCATE(TITRUM  (ILGA,LEVA))
-      ENDIF
-!
-!     INITIALIZATIONS.
-!
-      XBC=0.
-      DERSN =0.
-      DERSM =0.
-      DIRSMN=0.
-      DIRSN =0.
-      DIRSMS=0.
-      DWR1N =0.
-      DWR2N =0.
-      DWR3N =0.
-      DWR1M =0.
-      DWR2M =0.
-      DWR3M =0.
-      DWS1N =0.
-      DWS2N =0.
-      DWS3N =0.
-      DWS1M =0.
-      DWS2M =0.
-      DWS3M =0.
 !
 !-----------------------------------------------------------------------
-!     * CRITICAL PARTICLE RADIUS (DRY) FOR CLOUD PROCESSING.
-!
-      IF ( KSCCN ) THEN
-!
-!       * USE SPECIFIED CRITICAL RADIUS.
-!
-        IF ( ISAEXT > 0 ) THEN
-          PCERCI=DRCRIT0
-        ENDIF
-        IF ( ISAINT > 0 ) THEN
-          PCIRCI=DRCRIT0
-        ENDIF
-      ELSE
-        IF ( ISAEXT > 0 ) THEN
-          PCERCI=CERCI
-        ENDIF
-        IF ( ISAINT > 0 ) THEN
-          PCIRCI=CIRCI
-        ENDIF
-      ENDIF
-!
-!     * RESTRICT CRITICAL SIZES TO VALUES WITHIN THE SIMULATED 
-!     * PARTICLE SIZE RANGE.
-!
-      IF ( ISAEXT > 0 ) THEN
-        DO KX=1,KEXT
-          PCERCI(:,:,KX)=MAX(PCERCI(:,:,KX), &
-                         AEXTF%TP(KX)%DRYR(1)%VL &
-                +0.01*(AEXTF%TP(KX)%DRYR(1)%VR-AEXTF%TP(KX)%DRYR(1)%VL))
-          PCERCI(:,:,KX)=MIN(PCERCI(:,:,KX), &
-                         AEXTF%TP(KX)%DRYR(AEXTF%TP(KX)%ISEC)%VR &
-                -0.01*(AEXTF%TP(KX)%DRYR(AEXTF%TP(KX)%ISEC)%VR &
-                -AEXTF%TP(KX)%DRYR(AEXTF%TP(KX)%ISEC)%VL))
-        ENDDO
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        DO KX=1,KINT
-          PCIRCI(:,:)=MAX(PCIRCI(:,:),AINTF%DRYR(1)%VL &
-                    +0.01*(AINTF%DRYR(1)%VR-AINTF%DRYR(1)%VL))
-          PCIRCI(:,:)=MIN(PCIRCI(:,:),AINTF%DRYR(AINTF%ISEC)%VR &
-                    -0.01*(AINTF%DRYR(AINTF%ISEC)%VR & 
-                    -AINTF%DRYR(AINTF%ISEC)%VL))
-        ENDDO
-      ENDIF
-!
-!     * CORRESPONDING PLA SIZE PARAMETER.
-!
-      IF ( ISAEXT > 0 ) THEN
-        DO KX=1,KEXT
-          ATERM=PCERCI(:,:,KX)/R0
-          ATERMS=LOG(ATERM)
-          PCEPCI(:,:,KX)=ATERMS
-        ENDDO
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        ATERM=PCIRCI/R0
-        PCIPCI=LOG(ATERM)
-      ENDIF
-!
-!     * COPY GRID-CELL MEAN RESULTS INTO CLOUD (PC..) AND CLEAR-SKY (PA..)
-!     * ARRAYS. CONCENTRATIONS DIFFERENCES BETWEEN CLOUDY AND CLEAR-SKY
-!     * ARE GIVEN BY PENFRC AND PEMFRC FOR NUMBER RESP. MASS. FOR
-!     * EXTERNALLY MIXED AEROSOL AND PINFRC AND PIMFRC FOR NUMBER RESP.
-!     * MASS. FOR INTERNALLY MIXED AEROSOL (FROM PREVIOUS TIME STEP).
-!     * THESE DIFFERENCES ARE ADDED TO THE GRID-CELL MEAN VALUE TO OBTAIN
-!     * VALUES FOR CLEAR- AND CLOUDY-SKY.
-!
-      IF ( ISAEXT > 0 ) THEN
-!
-!       * FIRST, LIMIT CLEAR/CLOUD CONCENTRATION DIFFERENCES TO ENSURE
-!       * POSITIVE CONCENTRATIONS IN THE ENTIRE GRID CELL.
-!
-        PENSCL=1.
-        PEMSCL=1.
-        DO IS=1,ISAEXT
-          WHERE ( ABS(PEPSI(:,:,IS)-YNA) > YTINY )
-            WHERE ( ZCLF(:,:) < ZCTHR .AND. (1.-ZCLF(:,:)) < ZCTHR )
-              WHERE ( PENFRC(:,:,IS) < -YSMALL )
-                PENSCL(:,:,IS)=-PENUM(:,:,IS)*(1.-ZCLF(:,:)) &
-                                                 /PENFRC(:,:,IS)*CLDIMX
-              ELSEWHERE ( PENFRC(:,:,IS) > YSMALL )
-                PENSCL(:,:,IS)=PENUM(:,:,IS)*ZCLF(:,:)/PENFRC(:,:,IS) &
-                                                                *CLDIMX
-              ELSEWHERE
-                PENSCL(:,:,IS)=0.
-              ENDWHERE
-              WHERE ( PEMFRC(:,:,IS) < -YSMALL )
-                PEMSCL(:,:,IS)=-PEMAS(:,:,IS)*(1.-ZCLF(:,:)) &
-                                                 /PEMFRC(:,:,IS)*CLDIMX
-              ELSEWHERE ( PEMFRC(:,:,IS) > YSMALL )
-                PEMSCL(:,:,IS)=PEMAS(:,:,IS)*ZCLF(:,:)/PEMFRC(:,:,IS) &
-                                                                *CLDIMX
-              ELSEWHERE
-                PEMSCL(:,:,IS)=0.
-              ENDWHERE
-            ENDWHERE
-          ENDWHERE
-        ENDDO
-        PENSCL=MAX(MIN(PENSCL,1.),0.)
-        PEMSCL=MAX(MIN(PEMSCL,1.),0.)
-        PENSCL=MIN(PENSCL,PEMSCL)
-        PEMSCL=PENSCL
-        PENFRC=PENSCL*PENFRC
-        PEMFRC=PEMSCL*PEMFRC
-!
-!       * NUMBER AND MASS FOR EXTERNALLY MIXED AEROSOL.
-!
-        PAENUM=0.
-        PAEMAS=0.
-        PCENUM=0.
-        PCEMAS=0.
-        DO IS=1,ISAEXT
-          WHERE ( ABS(PEPSI(:,:,IS)-YNA) > YTINY )
-            PAENUM(:,:,IS) = PENUM(:,:,IS)
-            PAEMAS(:,:,IS) = PEMAS(:,:,IS)
-            PCENUM(:,:,IS) = PENUM(:,:,IS)
-            PCEMAS(:,:,IS) = PEMAS(:,:,IS)
-            WHERE ( ZCLF(:,:) < ZCTHR .AND. (1.-ZCLF(:,:)) < ZCTHR )
-              PAENUM(:,:,IS) = PAENUM(:,:,IS)+PENFRC(:,:,IS)/(1.-ZCLF(:,:))
-              PAEMAS(:,:,IS) = PAEMAS(:,:,IS)+PEMFRC(:,:,IS)/(1.-ZCLF(:,:))
-              PCENUM(:,:,IS) = PCENUM(:,:,IS)-PENFRC(:,:,IS)/ZCLF(:,:)
-              PCEMAS(:,:,IS) = PCEMAS(:,:,IS)-PEMFRC(:,:,IS)/ZCLF(:,:)
-            ENDWHERE
-          ENDWHERE
-        ENDDO
-!
-!       * DENSITY.
-!
-        PAEDDN=PEDDN
-        PCEDDN=PEDDN
-!
-!       * TENDENCIES AND OTHER FIELDS.
-!
-        PEDNDT =0.
-        PEDMDT =0.
-        PCEDMDT=0.
-        PCEDNDT=0.
-        DAENUM =0.
-        DCENUM =0.
-        DAEMAS =0.
-        DCEMAS =0.
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-!
-!       * FIRST, LIMIT CLEAR/CLOUD CONCENTRATION DIFFERENCES TO ENSURE
-!       * POSITIVE CONCENTRATIONS IN THE ENTIRE GRID CELL.
-!
-        PINSCL=1.
-        PIMSCL=1.
-        DO IS=1,ISAINT
-          WHERE ( ABS(PIPSI(:,:,IS)-YNA) > YTINY )
-            WHERE ( ZCLF(:,:) < ZCTHR .AND. (1.-ZCLF(:,:)) < ZCTHR )
-              WHERE ( PINFRC(:,:,IS) < -YSMALL )
-                PINSCL(:,:,IS)=-PINUM(:,:,IS)*(1.-ZCLF(:,:)) &
-                                                 /PINFRC(:,:,IS)*CLDIMX
-              ELSEWHERE ( PINFRC(:,:,IS) > YSMALL )
-                PINSCL(:,:,IS)=PINUM(:,:,IS)*ZCLF(:,:)/PINFRC(:,:,IS) &
-                                                                *CLDIMX
-              ELSEWHERE
-                PINSCL(:,:,IS)=0.
-              ENDWHERE
-            ENDWHERE
-          ENDWHERE
-        ENDDO
-        DO KX=1,KINT
-        DO IS=1,ISAINT
-          WHERE ( ABS(PIPSI(:,:,IS)-YNA) > YTINY )
-            WHERE ( ZCLF(:,:) < ZCTHR .AND. (1.-ZCLF(:,:)) < ZCTHR )
-              WHERE ( PIMFRC(:,:,IS,KX) < -YSMALL )
-                PIMSCL(:,:,IS,KX)=-PIFRC(:,:,IS,KX)*PIMAS(:,:,IS) &
-                               *(1.-ZCLF(:,:))/PIMFRC(:,:,IS,KX)*CLDIMX
-              ELSEWHERE ( PIMFRC(:,:,IS,KX) > YSMALL )
-                PIMSCL(:,:,IS,KX)=PIFRC(:,:,IS,KX)*PIMAS(:,:,IS) &
-                                           *ZCLF(:,:)/PIMFRC(:,:,IS,KX) &
-                                                                *CLDIMX
-              ELSEWHERE
-                PIMSCL(:,:,IS,KX)=0.
-              ENDWHERE
-            ENDWHERE
-          ENDWHERE
-        ENDDO
-        ENDDO
-        PINSCL=MAX(MIN(PINSCL,1.),0.)
-        PIMSCL=MAX(MIN(PIMSCL,1.),0.)
-        DO KX=1,KINT
-          PINSCL=MIN(PINSCL,PIMSCL(:,:,:,KX))
-          PIMSCL(:,:,:,KX)=PINSCL(:,:,:)
-        ENDDO
-        PINFRC=PINSCL*PINFRC
-        PIMFRC=PIMSCL*PIMFRC
-!
-!       * NUMBER, MASS, AND MASS FRACTIONS FOR INTERNALLY MIXED AEROSOL
-!       * FOR CLEAR-SKY.
-!
-        PAINUM=0.
-        PAIMAS=0.
-        PITMPC=0.
-        PIMASI=0.
-        DO IS=1,ISAINT
-          WHERE ( ABS(PIPSI(:,:,IS)-YNA) > YTINY )
-            PAINUM(:,:,IS) = PINUM(:,:,IS)
-            WHERE ( ZCLF(:,:) < ZCTHR .AND. (1.-ZCLF(:,:)) < ZCTHR )
-              PAINUM(:,:,IS) = PAINUM(:,:,IS) &
-                                         +PINFRC(:,:,IS)/(1.-ZCLF(:,:))
-            ENDWHERE
-          ENDWHERE
-          DO IST=1,SINTF%ISAER(IS)%ITYPT
-            KX=SINTF%ISAER(IS)%ITYP(IST)
-            WHERE ( ABS(PIPSI(:,:,IS)-YNA) > YTINY )
-              PITMPC(:,:,IS,KX)=PIFRC(:,:,IS,KX)*PIMAS(:,:,IS)
-              PIMASI(:,:,IS,KX)=PITMPC(:,:,IS,KX)
-              WHERE ( ZCLF(:,:) < ZCTHR .AND. (1.-ZCLF(:,:)) < ZCTHR )
-                PITMPC(:,:,IS,KX) = PITMPC(:,:,IS,KX) &
-                                       +PIMFRC(:,:,IS,KX)/(1.-ZCLF(:,:))
-              ENDWHERE
-              PAIMAS(:,:,IS)=PAIMAS(:,:,IS)+PITMPC(:,:,IS,KX)
-            ENDWHERE
-          ENDDO
-        ENDDO
-        DO IT=1,KINT
-          WHERE ( 2+ABS(EXPONENT(PITMPC(:,:,:,IT)) - EXPONENT(PAIMAS)) &
-                 < MAXEXPONENT(PITMPC(:,:,:,IT)) .AND. PAIMAS/=0. )
-            PAIFRC(:,:,:,IT)=MAX(MIN(PITMPC(:,:,:,IT)/PAIMAS,1.),0.)
-          ELSEWHERE
-            PAIFRC(:,:,:,IT)=1./REAL(KINT)
-          ENDWHERE
-          PAITMP(:,:,:,IT)=PITMPC(:,:,:,IT)
-        ENDDO
-!
-!       * NUMBER, MASS, AND MASS FRACTIONS FOR INTERNALLY MIXED AEROSOL
-!       * FOR CLOUDY-SKY.
-!
-        PCINUM=0.
-        PCIMAS=0.
-        PITMPC=0.
-        DO IS=1,ISAINT
-          WHERE ( ABS(PIPSI(:,:,IS)-YNA) > YTINY )
-            PCINUM(:,:,IS) = PINUM(:,:,IS)
-            WHERE ( ZCLF(:,:) < ZCTHR .AND. (1.-ZCLF(:,:)) < ZCTHR )
-              PCINUM(:,:,IS) = PCINUM(:,:,IS)-PINFRC(:,:,IS)/ZCLF(:,:)
-            ENDWHERE
-          ENDWHERE
-          DO IST=1,SINTF%ISAER(IS)%ITYPT
-            KX=SINTF%ISAER(IS)%ITYP(IST)
-            WHERE ( ABS(PIPSI(:,:,IS)-YNA) > YTINY )
-              PITMPC(:,:,IS,KX)=PIFRC(:,:,IS,KX)*PIMAS(:,:,IS)
-              WHERE ( ZCLF(:,:) > YSMALL &
-                                        .AND. (1.-ZCLF(:,:)) > YSMALL )
-                PITMPC(:,:,IS,KX) = PITMPC(:,:,IS,KX) &
-                                           -PIMFRC(:,:,IS,KX)/ZCLF(:,:)
-              ENDWHERE
-              PCIMAS(:,:,IS)=PCIMAS(:,:,IS)+PITMPC(:,:,IS,KX)
-            ENDWHERE
-          ENDDO
-        ENDDO
-        DO IT=1,KINT
-          WHERE ( 2+ABS(EXPONENT(PITMPC(:,:,:,IT)) - EXPONENT(PCIMAS)) &
-                 < MAXEXPONENT(PITMPC(:,:,:,IT)) .AND. PCIMAS/=0. )
-            PCIFRC(:,:,:,IT)=MAX(MIN(PITMPC(:,:,:,IT)/PCIMAS,1.),0.)
-          ELSEWHERE
-            PCIFRC(:,:,:,IT)=1./REAL(KINT)
-          ENDWHERE
-          PCITMP(:,:,:,IT)=PITMPC(:,:,:,IT)
-        ENDDO
-!
-!       * TENDENCIES AND OTHER FIELDS.
-!
-        PIDNDT =0.
-        PIDMDT =0.
-        PIDFDT =0.
-        PCIDNDT=0.
-        PCIDMDT=0.
-        PCIDFDT=0.
-        DAINUM =0.
-        DCINUM =0.
-        DAIMAS =0.
-        DCIMAS =0.
-      ENDIF
-      IF ( KEXTSO4>0 .OR. KINTSO4>0 ) THEN
-        PXDMDT=0.
-        DAXMAS=0.
-        DCXMAS=0.
-      ENDIF
-!
-!     * CLEAR-SKY AND CLOUDY-SKY CONCENTRATIONS FOR SULPHUR DIOXIDE.
-!
-      TMPSCL=1.
-      WHERE ( ZCLF < ZCTHR .AND. (1.-ZCLF) < ZCTHR )
-        WHERE ( XSIVFRC < -YSMALL )
-          TMPSCL=-XSIV*(1.-ZCLF)/XSIVFRC
-        ELSEWHERE ( XSIVFRC > YSMALL )
-          TMPSCL=XSIV*ZCLF/XSIVFRC
-        ELSEWHERE
-          TMPSCL=0.
-        ENDWHERE
-      ENDWHERE
-      TMPSCL=MAX(MIN(TMPSCL,1.),0.)
-      XSIVFRC=TMPSCL*XSIVFRC
-      XASIV=XSIV
-      XCSIV=XSIV
-      WHERE ( ZCLF < ZCTHR .AND. (1.-ZCLF) < ZCTHR )
-        XASIV=XASIV+XSIVFRC/(1.-ZCLF)
-        XCSIV=XCSIV-XSIVFRC/ZCLF
-      ENDWHERE
-!
-!     * CLEAR-SKY AND CLOUDY-SKY CONCENTRATIONS FOR HYDROGEN PEROXIDE.
-!
-      TMPSCL=1.
-      WHERE ( ZCLF < ZCTHR .AND. (1.-ZCLF) < ZCTHR )
-        WHERE ( HPFRC < -YSMALL )
-          TMPSCL=-XHP*(1.-ZCLF)/HPFRC
-        ELSEWHERE ( HPFRC > YSMALL )
-          TMPSCL=XHP*ZCLF/HPFRC
-        ELSEWHERE
-          TMPSCL=0.
-        ENDWHERE
-      ENDWHERE
-      TMPSCL=MAX(MIN(TMPSCL,1.),0.)
-      HPFRC=TMPSCL*HPFRC
-      XAHP=XHP
-      XCHP=XHP
-      WHERE ( ZCLF < ZCTHR .AND. (1.-ZCLF) < ZCTHR )
-        XAHP=XAHP+HPFRC/(1.-ZCLF)
-        XCHP=XCHP-HPFRC/ZCLF
-      ENDWHERE
-!
-!-----------------------------------------------------------------------
-!     * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS FOR
-!     * CLEAR-SKY AND CLOUDY-SKY.
-!
-      CALL NM2PAR (PAEN0,PAEPHI0,PAEPSI,PEPHIS0,PEDPHI0,PAIN0,PAIPHI0, &
-                   PAIPSI,PIPHIS0,PIDPHI0,PAIDDN,PAENUM,PAEMAS,PAEDDN, &
-                   PAINUM,PAIMAS,PAIFRC,ILGA,LEVA)
-      CALL NM2PAR (PCEN0,PCEPHI0,PCEPSI,PEPHIS0,PEDPHI0,PCIN0,PCIPHI0, &
-                   PCIPSI,PIPHIS0,PIDPHI0,PCIDDN,PCENUM,PCEMAS,PCEDDN, &
-                   PCINUM,PCIMAS,PCIFRC,ILGA,LEVA)
-      IF ( ISAINT > 0 ) THEN
-        PSIMAS=PCIMAS
-        PSIFRC=PCIFRC
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * COLLECTION EFFICIENCY FOR BELOW-CLOUD SCAVENGING.
-!
-      CALL COLLEFF (PENCEF,PEMCEF,PAENUM,PAEMAS,PAEN0,PAEPHI0, &
-                    PAEPSI,PEPHIS0,PEDPHI0,PEWETRC,PEDRYRC,PAEDDN, &
-                    ILGA,LEVA,ISAEXT)
-      CALL COLLEFF (PINCEF,PIMCEF,PAINUM,PAIMAS,PAIN0,PAIPHI0, &
-                    PAIPSI,PIPHIS0,PIDPHI0,PIWETRC,PIDRYRC,PAIDDN, &
-                    ILGA,LEVA,ISAINT)
-!
-!-----------------------------------------------------------------------
-!     * TEMPORARY AEROSOL FIELDS FOR SULPHATE AEROSOL FOR DRY
-!     * AND WET PARTICLE SIZES FOR EXTERNALLY MIXED AEROSOL TYPE.
-!
-      IF ( KEXT > 0 ) THEN
-        DO IS=1,ISAEXT
-          TEDPHIS(:,:,IS)=PEDPHIS(IS)
-          TEPHISS(:,:,IS)=PEPHISS(IS)
-        ENDDO
-      ENDIF
-!
-!     * TEMPORARY AEROSOL FIELDS FOR SULPHATE AEROSOL FOR DRY
-!     * AND WET PARTICLE SIZES FOR INTERNALLY MIXED AEROSOL TYPE.
-!
-      IF ( KINTSO4 > 0 ) THEN
-        DO IS=1,ISAINT
-          TIDPHIS(:,:,IS)=PIDPHIS(IS)
-          TIPHISS(:,:,IS)=PIPHISS(IS)
-        ENDDO
-      ENDIF
-!
-!     * OVERWRITE SECTION BOUNDARIES TO ACCOUNT FOR CRITICAL
-!     * PARTICLE RADIUS IN THE CLOUD. IN-CLOUD PROCESSING IS
-!     * ONLY CONSIDERED FOR PARTICLE RADII THAT ARE EQUAL OR GREATER
-!     * THAN THE CRITICAL RADIUS. THE NUMERICAL APPROACH IS TO FIRST FIND
-!     * THE SECTION THAT INCLUDES THE CRITICAL RADIUS. THE LOWER SECTION
-!     * BOUNDARY OF THAT SECTION IS THEN REDIFINED SO THAT IT MATCHES
-!     * THE CRITICAL SIZE. SUBSEQUENT CALCULATIONS OF IN-CLOUD PROCESSES
-!     * ARE ONLY APPLIED TO THAT AND FOLLOWING SECTIONS.
-!
-      IF ( KEXT > 0 ) THEN
-        PEICRIT=INA
-        DO IS=1,ISAEXT
-          KX=SEXTF%ISAER(IS)%ITYP
-          DO L=1,LEVA
-          DO IL=1,ILGA
-            IF (       PCEPCI(IL,L,KX) >= TEPHISS(IL,L,IS) &
-                 .AND. PCEPCI(IL,L,KX) <  TEPHISS(IL,L,IS) &
-                                          +TEDPHIS(IL,L,IS)    ) THEN
-              TEDPHIS(IL,L,IS)=MAX(TEPHISS(IL,L,IS)+TEDPHIS(IL,L,IS) &
-                                  -PCEPCI(IL,L,KX),0.)
-              TEPHISS(IL,L,IS)=PCEPCI(IL,L,KX)
-              PEICRIT(IL,L,KX)=IS
-            ENDIF
-          ENDDO
-          ENDDO
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        PIICRIT=INA
-        DO IS=1,ISAINT
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IF (       PCIPCI(IL,L) >= TIPHISS(IL,L,IS) &
-               .AND. PCIPCI(IL,L) <  TIPHISS(IL,L,IS) &
-                                 +TIDPHIS(IL,L,IS)             ) THEN
-            TIDPHIS(IL,L,IS)=MAX(TIPHISS(IL,L,IS)+TIDPHIS(IL,L,IS) &
-                                -PCIPCI(IL,L),0.)
-            TIPHISS(IL,L,IS)=PCIPCI(IL,L)
-            PIICRIT(IL,L)=IS
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!     * CALCULATE NON-ACTIVATED AEROSOL CONCENTRATION FOR THE
-!     * TRUNCATED SECTION THAT CONTAINS THE CRITICAL PARTICLE SIZE.
-!
-      RMOM=3.
-      IF ( KEXT > 0 ) THEN
-        TETRUM=0.
-        DO KX=1,KEXT
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IS=PEICRIT(IL,L,KX)
-          IF ( IS /= INA ) THEN
-            IF ( ABS(PCEPSI(IL,L,IS)-YNA) > YTINY ) THEN
-              ATMP2=PCEDDN(IL,L,IS)*YCNST*PCEN0(IL,L,IS) &
-                        *SDINTB(PCEPHI0(IL,L,IS),PCEPSI(IL,L,IS),RMOM, &
-                                TEPHISS(IL,L,IS),TEDPHIS(IL,L,IS))
-              TETRUM(IL,L,KX)=MAX(PCEMAS(IL,L,IS)-ATMP2,0.)
-            ENDIF
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        TITRUM=0.
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IS=PIICRIT(IL,L)
-          IF ( IS /= INA ) THEN
-            IF ( ABS(PCIPSI(IL,L,IS)-YNA) > YTINY ) THEN
-              ATMP2=PCIDDN(IL,L,IS)*YCNST*PCIN0(IL,L,IS) &
-                      *SDINTB(PCIPHI0(IL,L,IS),PCIPSI(IL,L,IS),RMOM, &
-                              TIPHISS(IL,L,IS),TIDPHIS(IL,L,IS))
-              TITRUM(IL,L)=MAX(PCIMAS(IL,L,IS)-ATMP2,0.)
-            ENDIF
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!     * INITIALIZE FIELDS.
-!
-      DSIVDT=0.
-      DHPDT=0.
-      O3FRC=0.
-      H2O2FRC=0.
-      TEXSVI=0.
-      TEXSVIP=0.
-      TEXSVIA=0.
-      TIXSVI=0.
-      XSS=0.
-      XBC=0.
-      TIMASS=0.
-      TIMASSP=0.
-      TIMASSA=0.
-      TIDEN=0.
-!
-!     * CLOUDY-SKY SULPHATE AEROSOL MASS CONCENTRATION
-!     * FOR ACTIVATED PARTICLES.
-!
-      IF ( KEXTSO4 > 0 ) THEN
-        KX=KEXTSO4
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          ISL=PEICRIT(IL,L,KX)
-          ISH=AEXTF%TP(KX)%ISO(AEXTF%TP(KX)%ISEC)
-          IF ( ISL /= INA ) THEN
-            DO IS=ISL,ISH
-              TEXSVI(IL,L)=TEXSVI(IL,L)+PCEMAS(IL,L,IS)
-            ENDDO
-            TEXSVI(IL,L)=MAX(TEXSVI(IL,L)-TETRUM(IL,L,KX),0.)
-            TEXSVIA(IL,L)=PCEMAS(IL,L,ISL)
-            TEXSVIP(IL,L)=MAX(TEXSVIA(IL,L)-TETRUM(IL,L,KX),0.)
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
-      IF ( KINTSO4 > 0 ) THEN
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          ISL=PIICRIT(IL,L)
-          IF ( ISL /= INA ) THEN
-            DO IS=ISL,ISAINT
-              TIXSVI(IL,L)=TIXSVI(IL,L) &
-                        +PCIMAS(IL,L,IS)*PCIFRC(IL,L,IS,KINTSO4)
-            ENDDO
-            TIXSVI(IL,L)=MAX(TIXSVI(IL,L)-TITRUM(IL,L) &
-                                   *PCIFRC(IL,L,ISL,KINTSO4),0.)
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
-      XSVI=(TEXSVI+TIXSVI)*WS/WAMSUL
-!
-!     * CLOUDY-SKY SEA SALT AEROSOL MASS CONCENTRATION
-!     * FOR ACTIVATED PARTICLES.
-!
-      IF ( KEXTSS > 0 ) THEN
-        KX=KEXTSS
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          ISL=PEICRIT(IL,L,KX)
-          ISH=AEXTF%TP(KX)%ISO(AEXTF%TP(KX)%ISEC)
-          IF ( ISL /= INA ) THEN
-            DO IS=ISL,ISH
-              XSS(IL,L)=XSS(IL,L)+PCEMAS(IL,L,IS)
-            ENDDO
-            XSS(IL,L)=MAX(XSS(IL,L)-TETRUM(IL,L,KX),0.)
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
-      IF ( KINTSS > 0 ) THEN
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          ISL=PIICRIT(IL,L)
-          IF ( ISL /= INA ) THEN
-            DO IS=ISL,ISAINT
-              XSS(IL,L)=XSS(IL,L) &
-                        +PCIMAS(IL,L,IS)*PCIFRC(IL,L,IS,KINTSS)
-            ENDDO
-            XSS(IL,L)=MAX(XSS(IL,L)-TITRUM(IL,L) &
-                                   *PCIFRC(IL,L,ISL,KINTSS),0.)
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!     * CLOUDY-SKY BLACK CARBON AEROSOL MASS CONCENTRATION
-!     * FOR ACTIVATED PARTICLES.
-!
-      IF ( KEXTBC > 0 ) THEN
-        KX=KEXTBC
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          ISL=PEICRIT(IL,L,KX)
-          ISH=AEXTF%TP(KX)%ISO(AEXTF%TP(KX)%ISEC)
-          IF ( ISL /= INA ) THEN
-            DO IS=ISL,ISH
-              XBC(IL,L)=XBC(IL,L)+PCEMAS(IL,L,IS)
-            ENDDO
-            XBC(IL,L)=MAX(XBC(IL,L)-TETRUM(IL,L,KX),0.)
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
-      IF ( KINTBC > 0 ) THEN
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          ISL=PIICRIT(IL,L)
-          IF ( ISL /= INA ) THEN
-            DO IS=ISL,ISAINT
-              XBC(IL,L)=XBC(IL,L) &
-                        +PCIMAS(IL,L,IS)*PCIFRC(IL,L,IS,KINTBC)
-            ENDDO
-            XBC(IL,L)=MAX(XBC(IL,L)-TITRUM(IL,L) &
-                                   *PCIFRC(IL,L,ISL,KINTBC),0.)
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!     * CLOUDY-SKY TOTAL AEROSOL MASS CONCENTRATION
-!     * FOR ACTIVATED PARTICLES.
-!
-      IF ( KINT > 0 ) THEN
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          ISL=PIICRIT(IL,L)
-          IF ( ISL /= INA ) THEN
-            DO IS=ISL,ISAINT
-              TIMASS(IL,L)=TIMASS(IL,L)+PCIMAS(IL,L,IS)
-              TIDEN(IL,L)=PCIMAS(IL,L,IS)/PCIDDN(IL,L,IS)
-            ENDDO
-            TIMASS(IL,L)=MAX(TIMASS(IL,L)-TITRUM(IL,L),0.)
-            TIMASSA(IL,L)=PCIMAS(IL,L,ISL)
-            TIMASSP(IL,L)=MAX(TIMASSA(IL,L)-TITRUM(IL,L),0.)
-            TIDEN(IL,L)=MAX(TIDEN(IL,L)-TITRUM(IL,L) &
-                                       /PCIDDN(IL,L,ISL),0.)
-          ENDIF
-        ENDDO
-        ENDDO
-        WHERE ( 2+ABS(EXPONENT(TIMASS) - EXPONENT(TIDEN)) &
-               < MAXEXPONENT(TIMASS) .AND. TIDEN/=0. ) 
-          TIDEN=TIMASS/TIDEN
-        ELSEWHERE
-          TIDEN=1000.
-        ENDWHERE
-      ENDIF
-      IF ( KEXTSO4 > 0 .OR. KINTSO4 > 0 ) THEN
-!
-!       * CHANGES IN SO2, SO4, AND H2O2 CONCENTRATIONS FROM IN-CLOUD
-!       * OXIDATION.
-!
-        CALL SULOXI (DXSIV,DXSVI,DXHP,ZHENRY,O3FRC,H2O2FRC,XSIV, &
-                     XSVI,XO3,XCHP,XNA,XAM,XSS,ZCLF,ZMLWC,TA,RHOA, &
-                     CO2_PPM,DT,ILGA,LEVA,NEQP)
-        SDSM=DXSVI*WAMSUL/WS
-        O3FRC=-O3FRC*WAMSUL/WS
-        H2O2FRC=-H2O2FRC*WAMSUL/WS
-!
-!       * CHANGE IN TOTAL IN-CLOUD AEROSOL MASS AFTER OXIDATION.
-!
-        PCESMAS=0.
-        PCISMAS=0.
-        IF ( KEXT > 0 ) THEN
-          PCESMAS=SDSM
-        ENDIF
-        IF ( KINT > 0 ) THEN
-          PCISMAS=SDSM
-        ENDIF
-!
-!       * ACCOUNT FOR CHANGES IN SIZE DISTRIBUTIONS FROM IN-CLOUD
-!       * PRODUCTION OF SULPHATE. THE ADDITIONAL MASS IS DISTRIBUTED
-!       * ACCORDING TO THE ASSUMPTION OF VOLUME-CONTROLLED GROWTH
-!       * OF DROPLETS FROM IN-CLOUD OXIDATION.
-!
-        CALL SICPRD (PCEDNDT,PCEDMDT,PCIDNDT,PCIDMDT,PCIDFDT, &
-                     DERSN,DERSM,DIRSMN,DIRSN,DIRSMS, &
-                     TEXSVI,TEXSVIP,TEXSVIA,TIMASS,TIMASSP, &
-                     TIMASSA,TIDEN,PEICRIT,PIICRIT,PCESMAS, &
-                     PCEMAS,PCENUM,PCEN0,PCEPHI0,PCEPSI,PCEDDN, &
-                     PCISMAS,PCIMAS,PCINUM,PCIN0,PCIPHI0,PCIPSI, &
-                     PCIDDN,PCIFRC,DT,ILGA,LEVA,IERR)
-!
-!       * UPDATE RESIDUAL TERMS FOR DIAGNOSTIC PURPOSES.
-!
-        DERSN =ZCLF*DERSN
-        DERSM =ZCLF*DERSM
-        DIRSMN=ZCLF*DIRSMN
-        DIRSN =ZCLF*DIRSN
-        DIRSMS=ZCLF*DIRSMS
-!
-!       * UPDATE AEROSOL NUMBER AND MASS FOR IN-CLOUD SPECIES TO
-!       * ACCOUNT FOR IN-CLOUD CHEMICAL PRODUCTION.
-!
-        IF ( ISAEXT > 0 ) THEN
-          PCENUM=MAX(PCENUM+DT*PCEDNDT,0.)
-          PCEMAS=MAX(PCEMAS+DT*PCEDMDT,0.)
-        ENDIF
-        IF ( ISAINT > 0 ) THEN
-          PCINUM=MAX(PCINUM+DT*PCIDNDT,0.)
-          PCIMAS=MAX(PCIMAS+DT*PCIDMDT,0.)
-          PCIFRC=MAX(MIN(PCIFRC+DT*PCIDFDT,1.),0.)
-          DO IS=1,ISAINT
-          DO IST=1,SINTF%ISAER(IS)%ITYPT
-            KX=SINTF%ISAER(IS)%ITYP(IST)
-            PIMASI(:,:,IS,KX)=PIMASI(:,:,IS,KX) &
-                          +ZCLF(:,:)*(PCIFRC(:,:,IS,KX)*PCIMAS(:,:,IS) &
-                                     -PSIFRC(:,:,IS,KX)*PSIMAS(:,:,IS))
-            PCITMP(:,:,IS,KX)=PCIFRC(:,:,IS,KX)*PCIMAS(:,:,IS)
-          ENDDO
-          ENDDO
-        ENDIF
-        XCSIV=XCSIV+DXSIV
-        XCHP=XCHP+DXHP
-!
-!-----------------------------------------------------------------------
-!       * UPDATE DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS FOR
-!       * CLOUDY-SKY.
-!
-        CALL NM2PAR (PCEN0,PCEPHI0,PCEPSI,PEPHIS0,PEDPHI0,PCIN0,PCIPHI0, &
-                     PCIPSI,PIPHIS0,PIDPHI0,PCIDDN,PCENUM,PCEMAS,PCEDDN, &
-                     PCINUM,PCIMAS,PCIFRC,ILGA,LEVA)
-      ENDIF
-!
-!     * DIAGNOSE IN-CLOUD PRODUCTION RATE FOR SULPHATE.
-!
-      DSICP=0.
-      IF ( KEXTSO4 > 0 ) THEN
-        DO IS=1,ISEXTSO4
-          DSICP(:,:)=DSICP(:,:)+PCEDMDT(:,:,IEXSO4(IS))
-        ENDDO
-      ENDIF
-      IF ( KINTSO4 > 0 ) THEN
-        DO IS=1,ISINTSO4
-          DSICP(:,:)=DSICP(:,:)+ZCLF(:,:) &
-            *(PCIFRC(:,:,IINSO4(IS),KINTSO4)*PCIMAS(:,:,IINSO4(IS)) &
-             -PSIFRC(:,:,IINSO4(IS),KINTSO4)*PSIMAS(:,:,IINSO4(IS)))/DT
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * WET REMOVAL.
-!
-      IF ( ISAEXT > 0 ) THEN
-!
-!       * SCAVENGING EFFICIENCY. COMPLETELY EFFICIENT IN-CLOUD REMOVAL
-!       * IS ASSUMED FOR PARICLES CONTAINING SOLUBLE MATERIAL WITH
-!       * RADII THAT EXCEED THE CRITICAL PARTICLE SIZE FOR IN-CLOUD
-!       * PROCESSING. NO IN-CLOUD REMOVAL FOR COMPLETELY INSOLUBLE
-!       * AEROSOL.
-!
-        DO KX=1,KEXT
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          ISI=AEXTF%TP(KX)%ISO(1)
-          ISL=PEICRIT(IL,L,KX)
-          ISH=AEXTF%TP(KX)%ISO(AEXTF%TP(KX)%ISEC)
-          ISLP=MIN(ISL+1,ISH)
-          IF ( ISL /= INA ) THEN
-            PEHENN(IL,L,ISI:ISL)=ASRPHOB
-            PEHENM(IL,L,ISI:ISL)=ASRPHOB
-            PEHENN(IL,L,ISLP:ISH)=ASRPHIL
-            PEHENM(IL,L,ISLP:ISH)=ASRPHIL
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-!
-!       * OVERWRITE RESULTS FOR SECTION CONTAINING CRITICAL PARICLE
-!       * SIZE TO ACCOUNT FOR PARTIAL REMOVAL IN THAT SECTION. THE
-!       * REMOVAL EFFICIENCIES ARE DETERMINED AS THE FRACTION OF
-!       * THE AEROSOL WHOSE PARTICLE SIZES ARE GREATER THAN THE
-!       * CRITICAL SIZE RELATIVE TO THE TOTAL AEROSOL IN THE SECTION.
-!
-        RMOM=3.
-        DO KX=1,KEXT
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IS=PEICRIT(IL,L,KX)
-          IF ( IS /= INA ) THEN
-            IF ( ABS(PCEPSI(IL,L,IS)-YNA) > YTINY ) THEN
-              AEXTSN=PCEN0(IL,L,IS) &
-                    *SDINTB0(PCEPHI0(IL,L,IS),PCEPSI(IL,L,IS), &
-                           TEPHISS(IL,L,IS),TEDPHIS(IL,L,IS))
-              AEXTSM=PCEDDN(IL,L,IS)*YCNST*PCEN0(IL,L,IS) &
-                    *SDINTB(PCEPHI0(IL,L,IS),PCEPSI(IL,L,IS),RMOM, &
-                          TEPHISS(IL,L,IS),TEDPHIS(IL,L,IS))
-              IF (        PCENUM(IL,L,IS) > YSMALL &
-                    .AND. PCEMAS(IL,L,IS) > YSMALL &
-                    .AND. ABS(PCEPSI(IL,L,IS)-YNA) > YTINY ) THEN
-                WGTN=MIN(MAX(1.-AEXTSN/PCENUM(IL,L,IS),0.),1.)
-                PEHENN(IL,L,IS)=ASRPHIL*(1.-WGTN)+WGTN*ASRPHOB
-                WGTM=MIN(MAX(1.-AEXTSM/PCEMAS(IL,L,IS),0.),1.)
-                PEHENM(IL,L,IS)=ASRPHIL*(1.-WGTM)+WGTM*ASRPHOB
-              ENDIF
-            ENDIF
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-!
-!       * MEAN REMOVAL EFFICIENCY FOR SULPHATE FOR DIAGNOSTIC
-!       * PURPOSES.
-!
-        IF ( KEXTSO4 > 0 ) THEN
-          ATERM=0.
-          ATERMS=0.
-          DO IS=1,ISEXTSO4
-            ATERM (:,:)=ATERM (:,:)+PCEMAS(:,:,IEXSO4(IS))
-            ATERMS(:,:)=ATERMS(:,:)+PCEMAS(:,:,IEXSO4(IS)) &
-                                   *PEHENM(:,:,IEXSO4(IS))
-          ENDDO
-          WHERE ( ZCLF > YTINY .AND. 2+ABS(EXPONENT(ATERMS) - EXPONENT(ATERM)) &
-               < MAXEXPONENT(ATERMS) .AND. ATERM/=0. )
-            PEHENR=ATERMS/ATERM
-          ELSEWHERE
-            PEHENR=0.
-          ENDWHERE
-        ENDIF
-!
-!       * CALCULATE TENDENCIES FOR WET REMOVAL FOR NUMBER.
-!
-        CALL SWETDEP(PEDNDT,DAENUM,DCENUM,DEWR1N,DEWR2N,DEWR3N, &
-                     DEWS1N,DEWS2N,DEWS3N,PAENUM,PCENUM,PEHENN, &
-                     PENCEF,RHOA,DPA,PMREP,ZMLWC,PFSNOW,PFRAIN, &
-                     ZCLF,CLRFR,CLRFS,PFEVAP,PFSUBL,ZCTHR,DT, &
-                     ILGA,LEVA,ISAEXT)
-!
-!       * DIAGNOSE WET REMOVAL TENDENCIES FOR SULPHATE.
-!
-        IF ( KEXTSO4 > 0 ) THEN
-          DO IS=1,ISEXTSO4
-            DWR1N(:,:)=DWR1N(:,:)+DEWR1N(:,:,IEXSO4(IS))
-            DWR2N(:,:)=DWR2N(:,:)+DEWR2N(:,:,IEXSO4(IS))
-            DWR3N(:,:)=DWR3N(:,:)+DEWR3N(:,:,IEXSO4(IS))
-            DWS1N(:,:)=DWS1N(:,:)+DEWS1N(:,:,IEXSO4(IS))
-            DWS2N(:,:)=DWS2N(:,:)+DEWS2N(:,:,IEXSO4(IS))
-            DWS3N(:,:)=DWS3N(:,:)+DEWS3N(:,:,IEXSO4(IS))
-          ENDDO
-        ENDIF
-!
-!       * CALCULATE TENDENCIES FOR WET REMOVAL FOR MASS.
-!
-        CALL SWETDEP(PEDMDT,DAEMAS,DCEMAS,DEWR1M,DEWR2M,DEWR3M, &
-                     DEWS1M,DEWS2M,DEWS3M,PAEMAS,PCEMAS,PEHENM, &
-                     PEMCEF,RHOA,DPA,PMREP,ZMLWC,PFSNOW,PFRAIN, &
-                     ZCLF,CLRFR,CLRFS,PFEVAP,PFSUBL,ZCTHR,DT, &
-                     ILGA,LEVA,ISAEXT)
-!
-!       * DIAGNOSE WET REMOVAL TENDENCIES FOR SULPHATE.
-!
-        IF ( KEXTSO4 > 0 ) THEN
-          DO IS=1,ISEXTSO4
-            DWR1M(:,:)=DWR1M(:,:)+DEWR1M(:,:,IEXSO4(IS))
-            DWR2M(:,:)=DWR2M(:,:)+DEWR2M(:,:,IEXSO4(IS))
-            DWR3M(:,:)=DWR3M(:,:)+DEWR3M(:,:,IEXSO4(IS))
-            DWS1M(:,:)=DWS1M(:,:)+DEWS1M(:,:,IEXSO4(IS))
-            DWS2M(:,:)=DWS2M(:,:)+DEWS2M(:,:,IEXSO4(IS))
-            DWS3M(:,:)=DWS3M(:,:)+DEWS3M(:,:,IEXSO4(IS))
-          ENDDO
-        ENDIF
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-!
-!       * SCAVENGING EFFICIENCY.
-!
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          ISI=1
-          ISL=PIICRIT(IL,L)
-          ISH=ISAINT
-          ISLP=MIN(ISL+1,ISH)
-          IF ( ISL /= INA ) THEN
-            PIHENN(IL,L,ISI:ISL)=ASRPHOB
-            PIHENM(IL,L,ISI:ISL)=ASRPHOB
-            PIHENN(IL,L,ISLP:ISH)=ASRPHIL
-            PIHENM(IL,L,ISLP:ISH)=ASRPHIL
-          ENDIF
-        ENDDO
-        ENDDO
-!
-!       * OVERWRITE RESULTS FOR SECTION CONTAINING CRITICAL PARICLE
-!       * SIZE TO ACCOUNT FOR PARTIAL REMOVAL IN THAT SECTION.
-!
-        RMOM=3.
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          IS=PIICRIT(IL,L)
-          IF ( IS /= INA ) THEN
-            IF ( ABS(PCIPSI(IL,L,IS)-YNA) > YTINY ) THEN
-              AINTSN=PCIN0(IL,L,IS) &
-                  *SDINTB0(PCIPHI0(IL,L,IS),PCIPSI(IL,L,IS), &
-                           TIPHISS(IL,L,IS),TIDPHIS(IL,L,IS))
-              AINTSM=PCIDDN(IL,L,IS)*YCNST*PCIN0(IL,L,IS) &
-                  *SDINTB(PCIPHI0(IL,L,IS),PCIPSI(IL,L,IS),RMOM, &
-                          TIPHISS(IL,L,IS),TIDPHIS(IL,L,IS))
-              IF (        PCINUM(IL,L,IS) > YSMALL &
-                    .AND. PCIMAS(IL,L,IS) > YSMALL               ) THEN
-                WGTN=MIN(MAX(1.-AINTSN/PCINUM(IL,L,IS),0.),1.)
-                PIHENN(IL,L,IS)=ASRPHIL*(1.-WGTN)+WGTN*ASRPHOB
-                WGTM=MIN(MAX(1.-AINTSM/PCIMAS(IL,L,IS),0.),1.)
-                PIHENM(IL,L,IS)=ASRPHIL*(1.-WGTM)+WGTM*ASRPHOB
-              ENDIF
-            ENDIF
-          ENDIF
-        ENDDO
-        ENDDO
-!
-!       * MEAN REMOVAL EFFICIENCY FOR DIAGNOSTIC PURPOSES.
-!
-        ATERM=SUM(PCIMAS,DIM=3)
-        ATERMS=SUM(PCIMAS*PIHENM,DIM=3)
-        WHERE ( ZCLF > YTINY .AND. 2+ABS(EXPONENT(ATERMS) - EXPONENT(ATERM)) &
-             < MAXEXPONENT(ATERMS) .AND. ATERM/=0. )
-          PIHENR=ATERMS/ATERM
-        ELSEWHERE
-          PIHENR=0.
-        ENDWHERE
-!
-!       * CALCULATE TENDENCIES FOR WET REMOVAL FOR NUMBER.
-!
-        CALL SWETDEP(PIDNDT,DAINUM,DCINUM,DIWR1N,DIWR2N,DIWR3N, &
-                     DIWS1N,DIWS2N,DIWS3N,PAINUM,PCINUM,PIHENN, &
-                     PINCEF,RHOA,DPA,PMREP,ZMLWC,PFSNOW,PFRAIN, &
-                     ZCLF,CLRFR,CLRFS,PFEVAP,PFSUBL,ZCTHR,DT, &
-                     ILGA,LEVA,ISAINT)
-!
-!       * DIAGNOSE WET REMOVAL TENDENCIES FOR SULPHATE.
-!
-        IF ( KINTSO4 > 0 ) THEN
-          DO IS=1,ISINTSO4
-            DWR1N(:,:)=DWR1N(:,:)+DIWR1N(:,:,IINSO4(IS))
-            DWR2N(:,:)=DWR2N(:,:)+DIWR2N(:,:,IINSO4(IS))
-            DWR3N(:,:)=DWR3N(:,:)+DIWR3N(:,:,IINSO4(IS))
-            DWS1N(:,:)=DWS1N(:,:)+DIWS1N(:,:,IINSO4(IS))
-            DWS2N(:,:)=DWS2N(:,:)+DIWS2N(:,:,IINSO4(IS))
-            DWS3N(:,:)=DWS3N(:,:)+DIWS3N(:,:,IINSO4(IS))
-          ENDDO
-        ENDIF
-        DO IS=1,ISAINT
-        DO IST=1,SINTF%ISAER(IS)%ITYPT
-          KX=SINTF%ISAER(IS)%ITYP(IST)
-!
-!         * SAVE RESULTS FOR EACH INDIVIDUAL CHEMICAL SPECIES AND
-!         * EACH SECTION.
-!
-          PSHENM(:,:,ISX)=PIHENM(:,:,IS)
-          PASMAS(:,:,ISX)=PAIMAS(:,:,IS)*PAIFRC(:,:,IS,KX)
-          PCSMAS(:,:,ISX)=PCIMAS(:,:,IS)*PCIFRC(:,:,IS,KX)
-          PSMCEF(:,:,ISX)=PIMCEF(:,:,IS)
-!
-!         * CALCULATE TENDENCIES FOR WET REMOVAL FOR MASS.
-!
-          CALL SWETDEP(PSDMDT,DASMAS,DCSMAS,DIWR1M,DIWR2M,DIWR3M, &
-                       DIWS1M,DIWS2M,DIWS3M,PASMAS,PCSMAS,PSHENM, &
-                       PSMCEF,RHOA,DPA,PMREP,ZMLWC,PFSNOW,PFRAIN, &
-                       ZCLF,CLRFR,CLRFS,PFEVAP,PFSUBL,ZCTHR,DT, &
-                       ILGA,LEVA,ISX)
-!
-!         * CALCULATE TOTAL TENDENCIES FOR ALL SPECIES IN EACH SECTION.
-!
-          PIDMDT(:,:,IS)=PIDMDT(:,:,IS)+PSDMDT(:,:,ISX)
-          DCIMAS(:,:,IS)=DCIMAS(:,:,IS)+DCSMAS(:,:,ISX)
-          DAIMAS(:,:,IS)=DAIMAS(:,:,IS)+DASMAS(:,:,ISX)
-!
-!         * CALCULATE NEW MASSES FOR EACH SPECIES AFTER IN-CLOUD PRODUCTION
-!         * AND WET REMOVAL. FOR ALL-SKY, CLEAR-SKY, AND CLOUDY SKY.
-!
-          PIMASI(:,:,IS,KX)=PIMASI(:,:,IS,KX)+DT*PSDMDT(:,:,ISX)
-          PAITMP(:,:,IS,KX)=PASMAS(:,:,ISX)-DASMAS(:,:,ISX)
-          PCITMP(:,:,IS,KX)=PCSMAS(:,:,ISX)-DCSMAS(:,:,ISX)
-!
-!         * DIAGNOSE WET REMOVAL TENDENCIES FOR SULPHATE.
-!
-          IF ( KX == KINTSO4 ) THEN
-            DWR1M(:,:)=DWR1M(:,:)+DIWR1M(:,:,ISX)
-            DWR2M(:,:)=DWR2M(:,:)+DIWR2M(:,:,ISX)
-            DWR3M(:,:)=DWR3M(:,:)+DIWR3M(:,:,ISX)
-            DWS1M(:,:)=DWS1M(:,:)+DIWS1M(:,:,ISX)
-            DWS2M(:,:)=DWS2M(:,:)+DIWS2M(:,:,ISX)
-            DWS3M(:,:)=DWS3M(:,:)+DIWS3M(:,:,ISX)
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
-      IF ( KEXTSO4>0 .OR. KINTSO4>0 ) THEN
-!
-!       * WET REMOVAL FOR SULPHUR DIOXIDE. NO BELOW-CLOUD SCAVENGING.
-!
-        PAXMAS(:,:,ISX)=XASIV
-        PCXMAS(:,:,ISX)=XCSIV
-        PXHENM(:,:,ISX)=ZHENRY
-        PXMCEF(:,:,ISX)=0.
-        CALL SWETDEP(PXDMDT,DAXMAS,DCXMAS,DXWR1M,DXWR2M,DXWR3M, &
-                     DXWS1M,DXWS2M,DXWS3M,PAXMAS,PCXMAS,PXHENM, &
-                     PXMCEF,RHOA,DPA,PMREP,ZMLWC,PFSNOW,PFRAIN, &
-                     ZCLF,CLRFR,CLRFS,PFEVAP,PFSUBL,ZCTHR,DT, &
-                     ILGA,LEVA,ISX)
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * UPDATE AEROSOL NUMBER AND MASS FOR CLEAR-SKY AND IN-CLOUD
-!     * AEROSOL SPECIES TO ACCOUNT FOR EFFECTS OF WET REMOVAL. FOR
-!     * INTERNALLY MIXED SPECIES, THE MASS FRACTIONS MAY CHANGE
-!     * DUE TO WET REMOVAL SO THAT THE CORRESPONDING RESULTS FOR
-!     * MASS WILL BE CALCULATED LATER.
-!
-      IF ( ISAEXT > 0 ) THEN
-        PCENUM=MAX(PCENUM-DCENUM,0.)
-        PCEMAS=MAX(PCEMAS-DCEMAS,0.)
-        PAENUM=MAX(PAENUM-DAENUM,0.)
-        PAEMAS=MAX(PAEMAS-DAEMAS,0.)
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        PCINUM=MAX(PCINUM-DCINUM,0.)
-        PAINUM=MAX(PAINUM-DAINUM,0.)
-      ENDIF
-      IF ( KEXTSO4>0 .OR. KINTSO4>0 ) THEN
-        XCSIV=MAX(XCSIV-DCXMAS(:,:,1),0.)
-        XASIV=MAX(XASIV-DAXMAS(:,:,1),0.)
-      ENDIF
-!
-!     * UPDATE NUMBER AND MASS TENDENCIES FOR EXTERNALLY MIXED AEROSOL
-!     * FOR EACH EXTERNALLY MIXED SPECIES AFTER IN-CLOUD PRODUCTION
-!     * AND WET REMOVAL. FOR GRID-CELL MEAN RESULTS.
-!
-      IF ( ISAEXT > 0 ) THEN
-        DO IS=1,ISAEXT
-          PEDNDT(:,:,IS)=PEDNDT(:,:,IS)+ZCLF(:,:)*PCEDNDT(:,:,IS)
-          PEDMDT(:,:,IS)=PEDMDT(:,:,IS)+ZCLF(:,:)*PCEDMDT(:,:,IS)
-        ENDDO
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-!
-!       * TOTAL MASS FOR ALL SPECIES.
-!
-        PIMAST=0.
-        DO IS=1,ISAINT
-        DO IST=1,SINTF%ISAER(IS)%ITYPT
-          KX=SINTF%ISAER(IS)%ITYP(IST)
-          PIMAST(:,:,IS)=PIMAST(:,:,IS)+PIMASI(:,:,IS,KX)
-        ENDDO
-        ENDDO
-!
-!       * CHANGE IN MASS FRACTION FOR EACH SPECIES.
-!
-        DO IS=1,ISAINT
-        DO IST=1,SINTF%ISAER(IS)%ITYPT
-          KX=SINTF%ISAER(IS)%ITYP(IST)
-          DO L=1,LEVA
-          DO IL=1,ILGA
-            IF ( 2+ABS(EXPONENT(PIMASI(IL,L,IS,KX)) - EXPONENT(PIMAST(IL,L,IS))) &
-                < MAXEXPONENT(PIMASI(IL,L,IS,KX)) .AND. PIMAST(IL,L,IS)/=0. &
-                           .AND. ABS(PIPSI(IL,L,IS)-YNA) > YTINY ) THEN
-              FRCN=MAX(MIN(PIMASI(IL,L,IS,KX)/PIMAST(IL,L,IS),1.),0.)
-              PIDFDT(IL,L,IS,KX)=(FRCN-PIFRC(IL,L,IS,KX))/DT
-            ELSE
-              PIDFDT(IL,L,IS,KX)=0.
-            ENDIF
-          ENDDO
-          ENDDO
-        ENDDO
-        ENDDO
-!
-!       * UPDATE NUMBER AND MASS TENDENCIES FOR INTERNALLY MIXED AEROSOL.
-!
-        DO IS=1,ISAINT
-          PIDNDT(:,:,IS)=PIDNDT(:,:,IS)+ZCLF(:,:)*PCIDNDT(:,:,IS)
-          PIDMDT(:,:,IS)=PIDMDT(:,:,IS)+ZCLF(:,:)*PCIDMDT(:,:,IS)
-        ENDDO
-      ENDIF
-!
-!       * UPDATE TENDENCIES FOR GASES.
-!
-      IF ( KEXTSO4>0 .OR. KINTSO4>0 ) THEN
-        DSIVDT=PXDMDT(:,:,1)+ZCLF*DXSIV/DT
-        DHPDT=ZCLF*DXHP/DT
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * UPDATE CLEAR/CLOUD CONCENTRATION DIFFERENCES.
-!
-      IF ( ISAEXT > 0 ) THEN
-        PENFRC=0.
-        PEMFRC=0.
-        DO IS=1,ISAEXT
-          WHERE ( ABS(PEPSI(:,:,IS)-YNA) > YTINY )
-            WHERE ( ZCLF(:,:) < ZCTHR .AND. (1.-ZCLF(:,:)) < ZCTHR )
-              PENFRC(:,:,IS)=ZCLF(:,:)*(1.-ZCLF(:,:)) &
-                                       *(PAENUM(:,:,IS)-PCENUM(:,:,IS))
-              PEMFRC(:,:,IS)=ZCLF(:,:)*(1.-ZCLF(:,:)) &
-                                       *(PAEMAS(:,:,IS)-PCEMAS(:,:,IS))
-            ENDWHERE
-          ENDWHERE
-        ENDDO
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        PINFRC=0.
-        DO IS=1,ISAINT
-          WHERE ( ABS(PIPSI(:,:,IS)-YNA) > YTINY )
-            WHERE ( ZCLF(:,:) < ZCTHR .AND. (1.-ZCLF(:,:)) < ZCTHR )
-              PINFRC(:,:,IS)=ZCLF(:,:)*(1.-ZCLF(:,:)) &
-                                       *(PAINUM(:,:,IS)-PCINUM(:,:,IS))
-            ENDWHERE
-          ENDWHERE
-        ENDDO
-        PIMFRC=0.
-        DO IT=1,KINT
-        DO IS=1,ISAINT
-          WHERE ( ABS(PIPSI(:,:,IS)-YNA) > YTINY )
-            WHERE ( ZCLF(:,:) < ZCTHR .AND. (1.-ZCLF(:,:)) < ZCTHR )
-              PIMFRC(:,:,IS,IT)=ZCLF(:,:)*(1.-ZCLF(:,:)) &
-                                 *(PAITMP(:,:,IS,IT)-PCITMP(:,:,IS,IT))
-            ENDWHERE
-          ENDWHERE
-        ENDDO
-        ENDDO
-      ENDIF
-      IF ( KEXTSO4>0 .OR. KINTSO4>0 ) THEN
-        XSIVFRC=0.
-        WHERE ( ZCLF < ZCTHR .AND. (1.-ZCLF) < ZCTHR )
-          XSIVFRC=ZCLF*(1.-ZCLF)*(XASIV-XCSIV)
-        ENDWHERE
-        HPFRC=0.
-        WHERE ( ZCLF < ZCTHR .AND. (1.-ZCLF) < ZCTHR )
-          HPFRC=ZCLF*(1.-ZCLF)*(XAHP-XCHP)
-        ENDWHERE
-      ENDIF
-!
-!     * RESET IF NECESSARY.
-!
-      IF ( ISAEXT > 0 ) THEN
-        WHERE ( ABS(PEPSI-YNA) <= YTINY )
-          PEDNDT=0.
-          PEDMDT=0.
-        ENDWHERE
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        WHERE ( ABS(PIPSI-YNA) <= YTINY )
-          PIDNDT=0.
-          PIDMDT=0.
-        ENDWHERE
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * DEALLOCATION.
-!
-      IF ( ISAEXT > 0 ) THEN
-        DEALLOCATE(PCENUM  )
-        DEALLOCATE(PCEMAS  )
-        DEALLOCATE(DCENUM  )
-        DEALLOCATE(DCEMAS  )
-        DEALLOCATE(PCEN0   )
-        DEALLOCATE(PCEPHI0 )
-        DEALLOCATE(PCEPSI  )
-        DEALLOCATE(PCEDDN  )
-        DEALLOCATE(PCEDNDT )
-        DEALLOCATE(PCEDMDT )
-        DEALLOCATE(PAENUM  )
-        DEALLOCATE(PAEMAS  )
-        DEALLOCATE(DAENUM  )
-        DEALLOCATE(DAEMAS  )
-        DEALLOCATE(PAEN0   )
-        DEALLOCATE(PAEPHI0 )
-        DEALLOCATE(PAEPSI  )
-        DEALLOCATE(PAEDDN  )
-        DEALLOCATE(PEHENN  )
-        DEALLOCATE(PEHENM  )
-        DEALLOCATE(PENCEF  )
-        DEALLOCATE(PEMCEF  )
-        DEALLOCATE(PENSCL  )
-        DEALLOCATE(PEMSCL  )
-        DEALLOCATE(PEICRIT )
-        DEALLOCATE(DEWR1N  )
-        DEALLOCATE(DEWR2N  )
-        DEALLOCATE(DEWR3N  )
-        DEALLOCATE(DEWS1N  )
-        DEALLOCATE(DEWS2N  )
-        DEALLOCATE(DEWS3N  )
-        DEALLOCATE(DEWR1M  )
-        DEALLOCATE(DEWR2M  )
-        DEALLOCATE(DEWR3M  )
-        DEALLOCATE(DEWS1M  )
-        DEALLOCATE(DEWS2M  )
-        DEALLOCATE(DEWS3M  )
-        DEALLOCATE(TEDPHIS )
-        DEALLOCATE(TEPHISS )
-        DEALLOCATE(TETRUM  )
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        DEALLOCATE(PCINUM  )
-        DEALLOCATE(PCIMAS  )
-        DEALLOCATE(DCINUM  )
-        DEALLOCATE(DCIMAS  )
-        DEALLOCATE(PCIN0   )
-        DEALLOCATE(PCIPHI0 )
-        DEALLOCATE(PCIPSI  )
-        DEALLOCATE(PCIDDN  )
-        DEALLOCATE(PCIDNDT )
-        DEALLOCATE(PCIDMDT )
-        DEALLOCATE(PCIFRC  )
-        DEALLOCATE(PCIDFDT )
-        DEALLOCATE(PAITMP  )
-        DEALLOCATE(PCITMP  )
-        DEALLOCATE(PITMPC  )
-        DEALLOCATE(PIMASI  )
-        DEALLOCATE(PAINUM  )
-        DEALLOCATE(PAIMAS  )
-        DEALLOCATE(DAINUM  )
-        DEALLOCATE(DAIMAS  )
-        DEALLOCATE(PAIN0   )
-        DEALLOCATE(PAIPHI0 )
-        DEALLOCATE(PAIPSI  )
-        DEALLOCATE(PAIDDN  )
-        DEALLOCATE(PAIFRC  )
-        DEALLOCATE(PIMAST  )
-        DEALLOCATE(PIHENN  )
-        DEALLOCATE(PIHENM  )
-        DEALLOCATE(PSIMAS  )
-        DEALLOCATE(PSHENM  )
-        DEALLOCATE(PASMAS  )
-        DEALLOCATE(PCSMAS  )
-        DEALLOCATE(PSDMDT  )
-        DEALLOCATE(DASMAS  )
-        DEALLOCATE(DCSMAS  )
-        DEALLOCATE(PSMCEF  )
-        DEALLOCATE(PSIFRC  )
-        DEALLOCATE(PINCEF  )
-        DEALLOCATE(PIMCEF  )
-        DEALLOCATE(PINSCL  )
-        DEALLOCATE(PIMSCL  )
-        DEALLOCATE(PIICRIT )
-        DEALLOCATE(DIWR1N  )
-        DEALLOCATE(DIWR2N  )
-        DEALLOCATE(DIWR3N  )
-        DEALLOCATE(DIWS1N  )
-        DEALLOCATE(DIWS2N  )
-        DEALLOCATE(DIWS3N  )
-        DEALLOCATE(DIWR1M  )
-        DEALLOCATE(DIWR2M  )
-        DEALLOCATE(DIWR3M  )
-        DEALLOCATE(DIWS1M  )
-        DEALLOCATE(DIWS2M  )
-        DEALLOCATE(DIWS3M  )
-        DEALLOCATE(TIDPHIS )
-        DEALLOCATE(TIPHISS )
-        DEALLOCATE(TITRUM  )
-      ENDIF
-!
-      END SUBROUTINE SCLDSP
+subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
+                        dhpdt,dersn,dersm,dirsmn,dirsn,dirsms,dsicp, &
+                        dwr1n,dwr2n,dwr3n,dwr1m,dwr2m,dwr3m,dws1n, &
+                        dws2n,dws3n,dws1m,dws2m,dws3m,pehenr,pihenr, &
+                        pemas,penum,pephis0,pedphi0,pepsi,peddn,penfrc, &
+                        pemfrc,pewetrc,cerci,pimas,pinum,pifrc,piphis0, &
+                        pidphi0,pipsi,pinfrc,pimfrc,piwetrc,o3frc, &
+                        h2o2frc,circi,xsivfrc,hpfrc,xbc,ta,rhoa,dpa, &
+                        pmrep,zmlwc,pfsnow,pfrain,zclf,clrfr,clrfs, &
+                        pfevap,pfsubl,xsiv,xhp,xo3,xna,xam,co2_ppm,dt, &
+                        zcthr,ilga,leva,ierr)
+  !
+  use sdparm, only : aextf,aintf, &
+                         iexso4,iinso4,ina,isaext,isaint,isextso4,isintso4, &
+                         kext,kextbc,kextso4,kextss, &
+                         kint,kintbc,kintso4,kintss, &
+                         pedphis,pedryrc,pephiss, &
+                         pidphis,pidryrc,piphiss, &
+                         r0,sextf,sintf,wamsul,ws,ycnst,yna,ysmall,ytiny
+  use sdcode, only : sdintb, sdintb0
+  !
+  implicit none
+  !
+  real, parameter :: asrphob = 0. !<
+  real, parameter :: asrphil = 1. !<
+  real, parameter :: drcrit0= 0.05e-06 !<
+  real, parameter :: cldimx = 0.9 ! limit non-homogeneity in concentration
+  ! (1, max. inhom., 0, no inhom.)
+  integer, parameter :: isx=1 !<
+  integer, parameter :: neqp=13 !<
+  !
+  logical, parameter :: ksccn=.false. !<
+  !
+  integer, intent(in)  :: ilga !<
+  integer, intent(in)  :: leva !<
+  integer, intent(out) :: ierr !<
+  real, intent(in) :: zcthr !<
+  real, intent(in) :: co2_ppm !<
+  real, intent(in) :: dt !<
+  real, intent(out), dimension(ilga,leva) :: xbc !<
+  real, intent(out), dimension(ilga,leva) :: dsivdt !<
+  real, intent(out), dimension(ilga,leva) :: dhpdt !<
+  real, intent(out), dimension(ilga,leva) :: dersn !<
+  real, intent(out), dimension(ilga,leva) :: dersm !<
+  real, intent(out), dimension(ilga,leva) :: dirsmn !<
+  real, intent(out), dimension(ilga,leva) :: dirsn !<
+  real, intent(out), dimension(ilga,leva) :: dirsms !<
+  real, intent(out), dimension(ilga,leva) :: dsicp !<
+  real, intent(out), dimension(ilga,leva) :: dwr1n !<
+  real, intent(out), dimension(ilga,leva) :: dwr2n !<
+  real, intent(out), dimension(ilga,leva) :: dwr3n !<
+  real, intent(out), dimension(ilga,leva) :: dwr1m !<
+  real, intent(out), dimension(ilga,leva) :: dwr2m !<
+  real, intent(out), dimension(ilga,leva) :: dwr3m !<
+  real, intent(out), dimension(ilga,leva) :: dws1n !<
+  real, intent(out), dimension(ilga,leva) :: dws2n !<
+  real, intent(out), dimension(ilga,leva) :: dws3n !<
+  real, intent(out), dimension(ilga,leva) :: dws1m !<
+  real, intent(out), dimension(ilga,leva) :: dws2m !<
+  real, intent(out), dimension(ilga,leva) :: dws3m !<
+  real, intent(out), dimension(ilga,leva) :: pihenr !<
+  real, intent(out), dimension(ilga,leva) :: pehenr !<
+  real, intent(out), dimension(ilga,leva) :: o3frc !<
+  real, intent(out), dimension(ilga,leva) :: h2o2frc !<
+  real, intent(out), dimension(ilga,leva,isaext) :: pedndt !<
+  real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !<
+  real, intent(out), dimension(ilga,leva,isaint) :: pidndt !<
+  real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !<
+  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt !<
+  real, intent(in), dimension(ilga,leva,isaext) :: penum !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pemas !<
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !<
+  real, intent(in), dimension(ilga,leva,isaext) :: pewetrc !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !<
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !<
+  real, intent(in), dimension(ilga,leva,isaint) :: piwetrc !<
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real, intent(in), dimension(ilga,leva) :: ta !<
+  real, intent(in), dimension(ilga,leva) :: rhoa !<
+  real, intent(in), dimension(ilga,leva) :: dpa !<
+  real, intent(in), dimension(ilga,leva) :: pmrep !<
+  real, intent(in), dimension(ilga,leva) :: zmlwc !<
+  real, intent(in), dimension(ilga,leva) :: pfsnow !<
+  real, intent(in), dimension(ilga,leva) :: pfrain !<
+  real, intent(in), dimension(ilga,leva) :: zclf !<
+  real, intent(in), dimension(ilga,leva) :: clrfr !<
+  real, intent(in), dimension(ilga,leva) :: clrfs !<
+  real, intent(in), dimension(ilga,leva) :: pfevap !<
+  real, intent(in), dimension(ilga,leva) :: pfsubl !<
+  real, intent(in), dimension(ilga,leva) :: xsiv !<
+  real, intent(in), dimension(ilga,leva) :: xhp !<
+  real, intent(in), dimension(ilga,leva) :: xo3 !<
+  real, intent(in), dimension(ilga,leva) :: xna !<
+  real, intent(in), dimension(ilga,leva) :: xam !<
+  real, intent(in), dimension(ilga,leva,kext) :: cerci !<
+  real, intent(in), dimension(ilga,leva) :: circi !<
+  real, intent(inout), dimension(ilga,leva) :: xsivfrc !<
+  real, intent(inout), dimension(ilga,leva) :: hpfrc !<
+  real, intent(inout), dimension(ilga,leva,isaext) :: penfrc !<
+  real, intent(inout), dimension(ilga,leva,isaext) :: pemfrc !<
+  real, intent(inout), dimension(ilga,leva,isaint) :: pinfrc !<
+  real, intent(inout), dimension(ilga,leva,isaint,kint) :: pimfrc !<
+  real, dimension(ilga,leva) :: pcesmas !<
+  real, dimension(ilga,leva) :: pcismas !<
+  real, dimension(ilga,leva) :: aterm !<
+  real, dimension(ilga,leva) :: aterms !<
+  real, dimension(ilga,leva) :: sdsm !<
+  real, dimension(ilga,leva) :: dxsiv !<
+  real, dimension(ilga,leva) :: dxsvi !<
+  real, dimension(ilga,leva) :: dxhp !<
+  real, dimension(ilga,leva) :: zhenry !<
+  real, dimension(ilga,leva) :: xsvi !<
+  real, dimension(ilga,leva) :: xss !<
+  real, dimension(ilga,leva) :: xcsiv !<
+  real, dimension(ilga,leva) :: xasiv !<
+  real, dimension(ilga,leva) :: xchp !<
+  real, dimension(ilga,leva) :: xahp !<
+  real, dimension(ilga,leva) :: tmpscl !<
+  real, dimension(ilga,leva) :: texsvi !<
+  real, dimension(ilga,leva) :: texsvip !<
+  real, dimension(ilga,leva) :: texsvia !<
+  real, dimension(ilga,leva) :: tixsvi !<
+  real, dimension(ilga,leva) :: timass !<
+  real, dimension(ilga,leva) :: tiden !<
+  real, dimension(ilga,leva) :: timassp !<
+  real, dimension(ilga,leva) :: timassa !<
+  real, dimension(ilga,leva,kext) :: pcerci !<
+  real, dimension(ilga,leva,kext) :: pcepci !<
+  real, dimension(ilga,leva) :: pcirci !<
+  real, dimension(ilga,leva) :: pcipci !<
+  real, dimension(ilga,leva,isx) :: pxdmdt !<
+  real, dimension(ilga,leva,isx) :: daxmas !<
+  real, dimension(ilga,leva,isx) :: dcxmas !<
+  real, dimension(ilga,leva,isx) :: dxwr1m !<
+  real, dimension(ilga,leva,isx) :: dxwr2m !<
+  real, dimension(ilga,leva,isx) :: dxwr3m !<
+  real, dimension(ilga,leva,isx) :: dxws1m !<
+  real, dimension(ilga,leva,isx) :: dxws2m !<
+  real, dimension(ilga,leva,isx) :: dxws3m !<
+  real, dimension(ilga,leva,isx) :: paxmas !<
+  real, dimension(ilga,leva,isx) :: pcxmas !<
+  real, dimension(ilga,leva,isx) :: pxhenm !<
+  real, dimension(ilga,leva,isx) :: pxmcef !<
+  real, allocatable, dimension(:,:,:) :: pcedndt !<
+  real, allocatable, dimension(:,:,:) :: pcedmdt !<
+  real, allocatable, dimension(:,:,:) :: pcidndt !<
+  real, allocatable, dimension(:,:,:) :: pcidmdt !<
+  real, allocatable, dimension(:,:,:,:) :: pcidfdt !<
+  real, allocatable, dimension(:,:,:,:) :: pimscl !<
+  real, allocatable, dimension(:,:,:) :: pcenum !<
+  real, allocatable, dimension(:,:,:) :: pcemas !<
+  real, allocatable, dimension(:,:,:) :: pcen0 !<
+  real, allocatable, dimension(:,:,:) :: pcephi0 !<
+  real, allocatable, dimension(:,:,:) :: pcepsi !<
+  real, allocatable, dimension(:,:,:) :: pceddn !<
+  real, allocatable, dimension(:,:,:) :: paenum !<
+  real, allocatable, dimension(:,:,:) :: paemas !<
+  real, allocatable, dimension(:,:,:) :: paen0 !<
+  real, allocatable, dimension(:,:,:) :: paephi0 !<
+  real, allocatable, dimension(:,:,:) :: paepsi !<
+  real, allocatable, dimension(:,:,:) :: paeddn !<
+  real, allocatable, dimension(:,:,:) :: pehenn !<
+  real, allocatable, dimension(:,:,:) :: pehenm !<
+  real, allocatable, dimension(:,:,:) :: daenum !<
+  real, allocatable, dimension(:,:,:) :: dcenum !<
+  real, allocatable, dimension(:,:,:) :: daemas !<
+  real, allocatable, dimension(:,:,:) :: dcemas !<
+  real, allocatable, dimension(:,:,:) :: pencef !<
+  real, allocatable, dimension(:,:,:) :: pemcef !<
+  real, allocatable, dimension(:,:,:) :: penscl !<
+  real, allocatable, dimension(:,:,:) :: pemscl !<
+  real, allocatable, dimension(:,:,:) :: pcinum !<
+  real, allocatable, dimension(:,:,:) :: pcimas !<
+  real, allocatable, dimension(:,:,:) :: pcin0 !<
+  real, allocatable, dimension(:,:,:) :: pciphi0 !<
+  real, allocatable, dimension(:,:,:) :: pcipsi !<
+  real, allocatable, dimension(:,:,:) :: pciddn !<
+  real, allocatable, dimension(:,:,:) :: painum !<
+  real, allocatable, dimension(:,:,:) :: paimas !<
+  real, allocatable, dimension(:,:,:) :: pain0 !<
+  real, allocatable, dimension(:,:,:) :: paiphi0 !<
+  real, allocatable, dimension(:,:,:) :: paipsi !<
+  real, allocatable, dimension(:,:,:) :: paiddn !<
+  real, allocatable, dimension(:,:,:) :: pihenn !<
+  real, allocatable, dimension(:,:,:) :: pihenm !<
+  real, allocatable, dimension(:,:,:) :: dainum !<
+  real, allocatable, dimension(:,:,:) :: dcinum !<
+  real, allocatable, dimension(:,:,:) :: daimas !<
+  real, allocatable, dimension(:,:,:) :: dcimas !<
+  real, allocatable, dimension(:,:,:) :: pincef !<
+  real, allocatable, dimension(:,:,:) :: pimcef !<
+  real, allocatable, dimension(:,:,:) :: pinscl !<
+  real, allocatable, dimension(:,:,:) :: psimas !<
+  real, allocatable, dimension(:,:,:) :: pshenm !<
+  real, allocatable, dimension(:,:,:) :: pasmas !<
+  real, allocatable, dimension(:,:,:) :: pcsmas !<
+  real, allocatable, dimension(:,:,:) :: psdmdt !<
+  real, allocatable, dimension(:,:,:) :: dasmas !<
+  real, allocatable, dimension(:,:,:) :: dcsmas !<
+  real, allocatable, dimension(:,:,:) :: psmcef !<
+  real, allocatable, dimension(:,:,:,:) :: pcifrc !<
+  real, allocatable, dimension(:,:,:,:) :: paifrc !<
+  real, allocatable, dimension(:,:,:,:) :: psifrc !<
+  real, allocatable, dimension(:,:,:,:) :: paitmp !<
+  real, allocatable, dimension(:,:,:,:) :: pcitmp !<
+  real, allocatable, dimension(:,:,:,:) :: pitmpc !<
+  real, allocatable, dimension(:,:,:,:) :: pimasi !<
+  real, allocatable, dimension(:,:,:) :: pimast !<
+  real, allocatable, dimension(:,:,:) :: tedphis !<
+  real, allocatable, dimension(:,:,:) :: tephiss !<
+  real, allocatable, dimension(:,:,:) :: tidphis !<
+  real, allocatable, dimension(:,:,:) :: tiphiss !<
+  real, allocatable, dimension(:,:,:) :: tetrum !<
+  real, allocatable, dimension(:,:) :: titrum !<
+  real, allocatable, dimension(:,:,:) :: dewr1n !<
+  real, allocatable, dimension(:,:,:) :: dewr2n !<
+  real, allocatable, dimension(:,:,:) :: dewr3n !<
+  real, allocatable, dimension(:,:,:) :: dewr1m !<
+  real, allocatable, dimension(:,:,:) :: dewr2m !<
+  real, allocatable, dimension(:,:,:) :: dewr3m !<
+  real, allocatable, dimension(:,:,:) :: dews1n !<
+  real, allocatable, dimension(:,:,:) :: dews2n !<
+  real, allocatable, dimension(:,:,:) :: dews3n !<
+  real, allocatable, dimension(:,:,:) :: dews1m !<
+  real, allocatable, dimension(:,:,:) :: dews2m !<
+  real, allocatable, dimension(:,:,:) :: dews3m !<
+  real, allocatable, dimension(:,:,:) :: diwr1n !<
+  real, allocatable, dimension(:,:,:) :: diwr2n !<
+  real, allocatable, dimension(:,:,:) :: diwr3n !<
+  real, allocatable, dimension(:,:,:) :: diwr1m !<
+  real, allocatable, dimension(:,:,:) :: diwr2m !<
+  real, allocatable, dimension(:,:,:) :: diwr3m !<
+  real, allocatable, dimension(:,:,:) :: diws1n !<
+  real, allocatable, dimension(:,:,:) :: diws2n !<
+  real, allocatable, dimension(:,:,:) :: diws3n !<
+  real, allocatable, dimension(:,:,:) :: diws1m !<
+  real, allocatable, dimension(:,:,:) :: diws2m !<
+  real, allocatable, dimension(:,:,:) :: diws3m !<
+  integer, allocatable, dimension(:,:,:) :: peicrit !<
+  integer, allocatable, dimension(:,:) :: piicrit !<
+  real, parameter :: ysmall2 = 1.e-20 !<
+  integer :: kx !<
+  integer :: is !<
+  integer :: ist !<
+  integer :: it !<
+  integer :: l !<
+  integer :: il !<
+  integer :: isl !<
+  integer :: ish !<
+  integer :: isi !<
+  integer :: islp !<
+  real :: rmom !<
+  real :: atmp2 !<
+  real :: aextsn !<
+  real :: aextsm !<
+  real :: wgtn !<
+  real :: wgtm !<
+  real :: aintsn !<
+  real :: aintsm !<
+  real :: frcn !<
+  !-----------------------------------------------------------------------
+  !     * allocation.
+  !
+  if (isaext > 0) then
+    allocate(pcenum  (ilga,leva,isaext))
+    allocate(pcemas  (ilga,leva,isaext))
+    allocate(dcenum  (ilga,leva,isaext))
+    allocate(dcemas  (ilga,leva,isaext))
+    allocate(pcen0   (ilga,leva,isaext))
+    allocate(pcephi0 (ilga,leva,isaext))
+    allocate(pcepsi  (ilga,leva,isaext))
+    allocate(pceddn  (ilga,leva,isaext))
+    allocate(pcedndt (ilga,leva,isaext))
+    allocate(pcedmdt (ilga,leva,isaext))
+    allocate(paenum  (ilga,leva,isaext))
+    allocate(paemas  (ilga,leva,isaext))
+    allocate(daenum  (ilga,leva,isaext))
+    allocate(daemas  (ilga,leva,isaext))
+    allocate(paen0   (ilga,leva,isaext))
+    allocate(paephi0 (ilga,leva,isaext))
+    allocate(paepsi  (ilga,leva,isaext))
+    allocate(paeddn  (ilga,leva,isaext))
+    allocate(pehenn  (ilga,leva,isaext))
+    allocate(pehenm  (ilga,leva,isaext))
+    allocate(pencef  (ilga,leva,isaext))
+    allocate(pemcef  (ilga,leva,isaext))
+    allocate(penscl  (ilga,leva,isaext))
+    allocate(pemscl  (ilga,leva,isaext))
+    allocate(peicrit (ilga,leva,kext))
+    allocate(dewr1n  (ilga,leva,isaext))
+    allocate(dewr2n  (ilga,leva,isaext))
+    allocate(dewr3n  (ilga,leva,isaext))
+    allocate(dews1n  (ilga,leva,isaext))
+    allocate(dews2n  (ilga,leva,isaext))
+    allocate(dews3n  (ilga,leva,isaext))
+    allocate(dewr1m  (ilga,leva,isaext))
+    allocate(dewr2m  (ilga,leva,isaext))
+    allocate(dewr3m  (ilga,leva,isaext))
+    allocate(dews1m  (ilga,leva,isaext))
+    allocate(dews2m  (ilga,leva,isaext))
+    allocate(dews3m  (ilga,leva,isaext))
+    allocate(tedphis (ilga,leva,isaext))
+    allocate(tephiss (ilga,leva,isaext))
+    allocate(tetrum  (ilga,leva,kext))
+  end if
+  if (isaint > 0) then
+    allocate(pcinum  (ilga,leva,isaint))
+    allocate(pcimas  (ilga,leva,isaint))
+    allocate(dcinum  (ilga,leva,isaint))
+    allocate(dcimas  (ilga,leva,isaint))
+    allocate(pcin0   (ilga,leva,isaint))
+    allocate(pciphi0 (ilga,leva,isaint))
+    allocate(pcipsi  (ilga,leva,isaint))
+    allocate(pciddn  (ilga,leva,isaint))
+    allocate(pcidndt (ilga,leva,isaint))
+    allocate(pcidmdt (ilga,leva,isaint))
+    allocate(pcifrc  (ilga,leva,isaint,kint))
+    allocate(pcidfdt (ilga,leva,isaint,kint))
+    allocate(paitmp  (ilga,leva,isaint,kint))
+    allocate(pcitmp  (ilga,leva,isaint,kint))
+    allocate(pitmpc  (ilga,leva,isaint,kint))
+    allocate(pimasi  (ilga,leva,isaint,kint))
+    allocate(painum  (ilga,leva,isaint))
+    allocate(paimas  (ilga,leva,isaint))
+    allocate(dainum  (ilga,leva,isaint))
+    allocate(daimas  (ilga,leva,isaint))
+    allocate(pain0   (ilga,leva,isaint))
+    allocate(paiphi0 (ilga,leva,isaint))
+    allocate(paipsi  (ilga,leva,isaint))
+    allocate(paiddn  (ilga,leva,isaint))
+    allocate(paifrc  (ilga,leva,isaint,kint))
+    allocate(pimast  (ilga,leva,isaint))
+    allocate(pihenn  (ilga,leva,isaint))
+    allocate(pihenm  (ilga,leva,isaint))
+    allocate(psimas  (ilga,leva,isaint))
+    allocate(pshenm  (ilga,leva,isx))
+    allocate(pasmas  (ilga,leva,isx))
+    allocate(pcsmas  (ilga,leva,isx))
+    allocate(psdmdt  (ilga,leva,isx))
+    allocate(dasmas  (ilga,leva,isx))
+    allocate(dcsmas  (ilga,leva,isx))
+    allocate(psmcef  (ilga,leva,isx))
+    allocate(psifrc  (ilga,leva,isaint,kint))
+    allocate(pincef  (ilga,leva,isaint))
+    allocate(pimcef  (ilga,leva,isaint))
+    allocate(pinscl  (ilga,leva,isaint))
+    allocate(pimscl  (ilga,leva,isaint,kint))
+    allocate(piicrit (ilga,leva))
+    allocate(diwr1n  (ilga,leva,isaint))
+    allocate(diwr2n  (ilga,leva,isaint))
+    allocate(diwr3n  (ilga,leva,isaint))
+    allocate(diws1n  (ilga,leva,isaint))
+    allocate(diws2n  (ilga,leva,isaint))
+    allocate(diws3n  (ilga,leva,isaint))
+    allocate(diwr1m  (ilga,leva,isx))
+    allocate(diwr2m  (ilga,leva,isx))
+    allocate(diwr3m  (ilga,leva,isx))
+    allocate(diws1m  (ilga,leva,isx))
+    allocate(diws2m  (ilga,leva,isx))
+    allocate(diws3m  (ilga,leva,isx))
+    allocate(tidphis (ilga,leva,isaint))
+    allocate(tiphiss (ilga,leva,isaint))
+    allocate(titrum  (ilga,leva))
+  end if
+  !
+  !     initializations.
+  !
+  xbc=0.
+  dersn =0.
+  dersm =0.
+  dirsmn=0.
+  dirsn =0.
+  dirsms=0.
+  dwr1n =0.
+  dwr2n =0.
+  dwr3n =0.
+  dwr1m =0.
+  dwr2m =0.
+  dwr3m =0.
+  dws1n =0.
+  dws2n =0.
+  dws3n =0.
+  dws1m =0.
+  dws2m =0.
+  dws3m =0.
+  !
+  !-----------------------------------------------------------------------
+  !     * critical particle radius (dry) for cloud processing.
+  !
+  if (ksccn) then
+    !
+    !       * use specified critical radius.
+    !
+    if (isaext > 0) then
+      pcerci=drcrit0
+    end if
+    if (isaint > 0) then
+      pcirci=drcrit0
+    end if
+  else
+    if (isaext > 0) then
+      pcerci=cerci
+    end if
+    if (isaint > 0) then
+      pcirci=circi
+    end if
+  end if
+  !
+  !     * restrict critical sizes to values within the simulated
+  !     * particle size range.
+  !
+  if (isaext > 0) then
+    do kx=1,kext
+      pcerci(:,:,kx)=max(pcerci(:,:,kx), &
+                         aextf%tp(kx)%dryr(1)%vl &
+                +0.01*(aextf%tp(kx)%dryr(1)%vr-aextf%tp(kx)%dryr(1)%vl))
+      pcerci(:,:,kx)=min(pcerci(:,:,kx), &
+                         aextf%tp(kx)%dryr(aextf%tp(kx)%isec)%vr &
+                -0.01*(aextf%tp(kx)%dryr(aextf%tp(kx)%isec)%vr &
+                -aextf%tp(kx)%dryr(aextf%tp(kx)%isec)%vl))
+    end do
+  end if
+  if (isaint > 0) then
+    do kx=1,kint
+      pcirci(:,:)=max(pcirci(:,:),aintf%dryr(1)%vl &
+                    +0.01*(aintf%dryr(1)%vr-aintf%dryr(1)%vl))
+      pcirci(:,:)=min(pcirci(:,:),aintf%dryr(aintf%isec)%vr &
+                    -0.01*(aintf%dryr(aintf%isec)%vr &
+                    -aintf%dryr(aintf%isec)%vl))
+    end do
+  end if
+  !
+  !     * corresponding pla size parameter.
+  !
+  if (isaext > 0) then
+    do kx=1,kext
+      aterm=pcerci(:,:,kx)/r0
+      aterms=log(aterm)
+      pcepci(:,:,kx)=aterms
+    end do
+  end if
+  if (isaint > 0) then
+    aterm=pcirci/r0
+    pcipci=log(aterm)
+  end if
+  !
+  !     * copy grid-cell mean results into cloud (pc..) and clear-sky (pa..)
+  !     * arrays. concentrations differences between cloudy and clear-sky
+  !     * are given by penfrc and pemfrc for number resp. mass. for
+  !     * externally mixed aerosol and pinfrc and pimfrc for number resp.
+  !     * mass. for internally mixed aerosol (from previous time step).
+  !     * these differences are added to the grid-cell mean value to obtain
+  !     * values for clear- and cloudy-sky.
+  !
+  if (isaext > 0) then
+    !
+    !       * first, limit clear/cloud concentration differences to ensure
+    !       * positive concentrations in the entire grid cell.
+    !
+    penscl=1.
+    pemscl=1.
+    do is=1,isaext
+      where (abs(pepsi(:,:,is)-yna) > ytiny)
+        where (zclf(:,:) < zcthr .and. (1.-zclf(:,:)) < zcthr)
+          where (penfrc(:,:,is) < -ysmall)
+            penscl(:,:,is)=-penum(:,:,is)*(1.-zclf(:,:)) &
+                                                 /penfrc(:,:,is)*cldimx
+          else where (penfrc(:,:,is) > ysmall)
+            penscl(:,:,is)=penum(:,:,is)*zclf(:,:)/penfrc(:,:,is) &
+                                                                *cldimx
+          else where
+            penscl(:,:,is)=0.
+          end where
+          where (pemfrc(:,:,is) < -ysmall)
+            pemscl(:,:,is)=-pemas(:,:,is)*(1.-zclf(:,:)) &
+                                                 /pemfrc(:,:,is)*cldimx
+          else where (pemfrc(:,:,is) > ysmall)
+            pemscl(:,:,is)=pemas(:,:,is)*zclf(:,:)/pemfrc(:,:,is) &
+                                                                *cldimx
+          else where
+            pemscl(:,:,is)=0.
+          end where
+        end where
+      end where
+    end do
+    penscl=max(min(penscl,1.),0.)
+    pemscl=max(min(pemscl,1.),0.)
+    penscl=min(penscl,pemscl)
+    pemscl=penscl
+    penfrc=penscl*penfrc
+    pemfrc=pemscl*pemfrc
+    !
+    !       * number and mass for externally mixed aerosol.
+    !
+    paenum=0.
+    paemas=0.
+    pcenum=0.
+    pcemas=0.
+    do is=1,isaext
+      where (abs(pepsi(:,:,is)-yna) > ytiny)
+        paenum(:,:,is) = penum(:,:,is)
+        paemas(:,:,is) = pemas(:,:,is)
+        pcenum(:,:,is) = penum(:,:,is)
+        pcemas(:,:,is) = pemas(:,:,is)
+        where (zclf(:,:) < zcthr .and. (1.-zclf(:,:)) < zcthr)
+          paenum(:,:,is) = paenum(:,:,is)+penfrc(:,:,is)/(1.-zclf(:,:))
+          paemas(:,:,is) = paemas(:,:,is)+pemfrc(:,:,is)/(1.-zclf(:,:))
+          pcenum(:,:,is) = pcenum(:,:,is)-penfrc(:,:,is)/zclf(:,:)
+          pcemas(:,:,is) = pcemas(:,:,is)-pemfrc(:,:,is)/zclf(:,:)
+        end where
+      end where
+    end do
+    !
+    !       * density.
+    !
+    paeddn=peddn
+    pceddn=peddn
+    !
+    !       * tendencies and other fields.
+    !
+    pedndt =0.
+    pedmdt =0.
+    pcedmdt=0.
+    pcedndt=0.
+    daenum =0.
+    dcenum =0.
+    daemas =0.
+    dcemas =0.
+  end if
+  if (isaint > 0) then
+    !
+    !       * first, limit clear/cloud concentration differences to ensure
+    !       * positive concentrations in the entire grid cell.
+    !
+    pinscl=1.
+    pimscl=1.
+    do is=1,isaint
+      where (abs(pipsi(:,:,is)-yna) > ytiny)
+        where (zclf(:,:) < zcthr .and. (1.-zclf(:,:)) < zcthr)
+          where (pinfrc(:,:,is) < -ysmall)
+            pinscl(:,:,is)=-pinum(:,:,is)*(1.-zclf(:,:)) &
+                                                 /pinfrc(:,:,is)*cldimx
+          else where (pinfrc(:,:,is) > ysmall)
+            pinscl(:,:,is)=pinum(:,:,is)*zclf(:,:)/pinfrc(:,:,is) &
+                                                                *cldimx
+          else where
+            pinscl(:,:,is)=0.
+          end where
+        end where
+      end where
+    end do
+    do kx=1,kint
+      do is=1,isaint
+        where (abs(pipsi(:,:,is)-yna) > ytiny)
+          where (zclf(:,:) < zcthr .and. (1.-zclf(:,:)) < zcthr)
+            where (pimfrc(:,:,is,kx) < -ysmall)
+              pimscl(:,:,is,kx)=-pifrc(:,:,is,kx)*pimas(:,:,is) &
+                               *(1.-zclf(:,:))/pimfrc(:,:,is,kx)*cldimx
+            else where (pimfrc(:,:,is,kx) > ysmall)
+              pimscl(:,:,is,kx)=pifrc(:,:,is,kx)*pimas(:,:,is) &
+                                           *zclf(:,:)/pimfrc(:,:,is,kx) &
+                                                                *cldimx
+            else where
+              pimscl(:,:,is,kx)=0.
+            end where
+          end where
+        end where
+      end do
+    end do
+    pinscl=max(min(pinscl,1.),0.)
+    pimscl=max(min(pimscl,1.),0.)
+    do kx=1,kint
+      pinscl=min(pinscl,pimscl(:,:,:,kx))
+      pimscl(:,:,:,kx)=pinscl(:,:,:)
+    end do
+    pinfrc=pinscl*pinfrc
+    pimfrc=pimscl*pimfrc
+    !
+    !       * number, mass, and mass fractions for internally mixed aerosol
+    !       * for clear-sky.
+    !
+    painum=0.
+    paimas=0.
+    pitmpc=0.
+    pimasi=0.
+    do is=1,isaint
+      where (abs(pipsi(:,:,is)-yna) > ytiny)
+        painum(:,:,is) = pinum(:,:,is)
+        where (zclf(:,:) < zcthr .and. (1.-zclf(:,:)) < zcthr)
+          painum(:,:,is) = painum(:,:,is) &
+                               +pinfrc(:,:,is)/(1.-zclf(:,:))
+        end where
+      end where
+      do ist=1,sintf%isaer(is)%itypt
+        kx=sintf%isaer(is)%ityp(ist)
+        where (abs(pipsi(:,:,is)-yna) > ytiny)
+          pitmpc(:,:,is,kx)=pifrc(:,:,is,kx)*pimas(:,:,is)
+          pimasi(:,:,is,kx)=pitmpc(:,:,is,kx)
+          where (zclf(:,:) < zcthr .and. (1.-zclf(:,:)) < zcthr)
+            pitmpc(:,:,is,kx) = pitmpc(:,:,is,kx) &
+                                    +pimfrc(:,:,is,kx)/(1.-zclf(:,:))
+          end where
+          paimas(:,:,is)=paimas(:,:,is)+pitmpc(:,:,is,kx)
+        end where
+      end do
+    end do
+    do it=1,kint
+      where (2+abs(exponent(pitmpc(:,:,:,it)) - exponent(paimas)) &
+          < maxexponent(pitmpc(:,:,:,it)) .and. paimas/=0. )
+        paifrc(:,:,:,it)=max(min(pitmpc(:,:,:,it)/paimas,1.),0.)
+      else where
+        paifrc(:,:,:,it)=1./real(kint)
+      end where
+      paitmp(:,:,:,it)=pitmpc(:,:,:,it)
+    end do
+    !
+    !       * number, mass, and mass fractions for internally mixed aerosol
+    !       * for cloudy-sky.
+    !
+    pcinum=0.
+    pcimas=0.
+    pitmpc=0.
+    do is=1,isaint
+      where (abs(pipsi(:,:,is)-yna) > ytiny)
+        pcinum(:,:,is) = pinum(:,:,is)
+        where (zclf(:,:) < zcthr .and. (1.-zclf(:,:)) < zcthr)
+          pcinum(:,:,is) = pcinum(:,:,is)-pinfrc(:,:,is)/zclf(:,:)
+        end where
+      end where
+      do ist=1,sintf%isaer(is)%itypt
+        kx=sintf%isaer(is)%ityp(ist)
+        where (abs(pipsi(:,:,is)-yna) > ytiny)
+          pitmpc(:,:,is,kx)=pifrc(:,:,is,kx)*pimas(:,:,is)
+          where (zclf(:,:) > ysmall &
+              .and. (1.-zclf(:,:)) > ysmall)
+            pitmpc(:,:,is,kx) = pitmpc(:,:,is,kx) &
+                                    -pimfrc(:,:,is,kx)/zclf(:,:)
+          end where
+          pcimas(:,:,is)=pcimas(:,:,is)+pitmpc(:,:,is,kx)
+        end where
+      end do
+    end do
+    do it=1,kint
+      where (2+abs(exponent(pitmpc(:,:,:,it)) - exponent(pcimas)) &
+          < maxexponent(pitmpc(:,:,:,it)) .and. pcimas/=0. )
+        pcifrc(:,:,:,it)=max(min(pitmpc(:,:,:,it)/pcimas,1.),0.)
+      else where
+        pcifrc(:,:,:,it)=1./real(kint)
+      end where
+      pcitmp(:,:,:,it)=pitmpc(:,:,:,it)
+    end do
+    !
+    !       * tendencies and other fields.
+    !
+    pidndt =0.
+    pidmdt =0.
+    pidfdt =0.
+    pcidndt=0.
+    pcidmdt=0.
+    pcidfdt=0.
+    dainum =0.
+    dcinum =0.
+    daimas =0.
+    dcimas =0.
+  end if
+  if (kextso4>0 .or. kintso4>0) then
+    pxdmdt=0.
+    daxmas=0.
+    dcxmas=0.
+  end if
+  !
+  !     * clear-sky and cloudy-sky concentrations for sulphur dioxide.
+  !
+  tmpscl=1.
+  where (zclf < zcthr .and. (1.-zclf) < zcthr)
+    where (xsivfrc < -ysmall)
+      tmpscl=-xsiv*(1.-zclf)/xsivfrc
+    else where (xsivfrc > ysmall)
+      tmpscl=xsiv*zclf/xsivfrc
+    else where
+      tmpscl=0.
+    end where
+  end where
+  tmpscl=max(min(tmpscl,1.),0.)
+  xsivfrc=tmpscl*xsivfrc
+  xasiv=xsiv
+  xcsiv=xsiv
+  where (zclf < zcthr .and. (1.-zclf) < zcthr)
+    xasiv=xasiv+xsivfrc/(1.-zclf)
+    xcsiv=xcsiv-xsivfrc/zclf
+  end where
+  !
+  !     * clear-sky and cloudy-sky concentrations for hydrogen peroxide.
+  !
+  tmpscl=1.
+  where (zclf < zcthr .and. (1.-zclf) < zcthr)
+    where (hpfrc < -ysmall)
+      tmpscl=-xhp*(1.-zclf)/hpfrc
+    else where (hpfrc > ysmall)
+      tmpscl=xhp*zclf/hpfrc
+    else where
+      tmpscl=0.
+    end where
+  end where
+  tmpscl=max(min(tmpscl,1.),0.)
+  hpfrc=tmpscl*hpfrc
+  xahp=xhp
+  xchp=xhp
+  where (zclf < zcthr .and. (1.-zclf) < zcthr)
+    xahp=xahp+hpfrc/(1.-zclf)
+    xchp=xchp-hpfrc/zclf
+  end where
+  !
+  !-----------------------------------------------------------------------
+  !     * update density (internal mixture) and pla parameters for
+  !     * clear-sky and cloudy-sky.
+  !
+  call nm2par (paen0,paephi0,paepsi,pephis0,pedphi0,pain0,paiphi0, &
+                   paipsi,piphis0,pidphi0,paiddn,paenum,paemas,paeddn, &
+                   painum,paimas,paifrc,ilga,leva)
+  call nm2par (pcen0,pcephi0,pcepsi,pephis0,pedphi0,pcin0,pciphi0, &
+                   pcipsi,piphis0,pidphi0,pciddn,pcenum,pcemas,pceddn, &
+                   pcinum,pcimas,pcifrc,ilga,leva)
+  if (isaint > 0) then
+    psimas=pcimas
+    psifrc=pcifrc
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * collection efficiency for below-cloud scavenging.
+  !
+  call colleff (pencef,pemcef,paenum,paemas,paen0,paephi0, &
+                    paepsi,pephis0,pedphi0,pewetrc,pedryrc,paeddn, &
+                    ilga,leva,isaext)
+  call colleff (pincef,pimcef,painum,paimas,pain0,paiphi0, &
+                    paipsi,piphis0,pidphi0,piwetrc,pidryrc,paiddn, &
+                    ilga,leva,isaint)
+  !
+  !-----------------------------------------------------------------------
+  !     * temporary aerosol fields for sulphate aerosol for dry
+  !     * and wet particle sizes for externally mixed aerosol type.
+  !
+  if (kext > 0) then
+    do is=1,isaext
+      tedphis(:,:,is)=pedphis(is)
+      tephiss(:,:,is)=pephiss(is)
+    end do
+  end if
+  !
+  !     * temporary aerosol fields for sulphate aerosol for dry
+  !     * and wet particle sizes for internally mixed aerosol type.
+  !
+  if (kintso4 > 0) then
+    do is=1,isaint
+      tidphis(:,:,is)=pidphis(is)
+      tiphiss(:,:,is)=piphiss(is)
+    end do
+  end if
+  !
+  !     * overwrite section boundaries to account for critical
+  !     * particle radius in the cloud. in-cloud processing is
+  !     * only considered for particle radii that are equal or greater
+  !     * than the critical radius. the numerical approach is to first find
+  !     * the section that includes the critical radius. the lower section
+  !     * boundary of that section is then redifined so that it matches
+  !     * the critical size. subsequent calculations of in-cloud processes
+  !     * are only applied to that and following sections.
+  !
+  if (kext > 0) then
+    peicrit=ina
+    do is=1,isaext
+      kx=sextf%isaer(is)%ityp
+      do l=1,leva
+        do il=1,ilga
+          if (pcepci(il,l,kx) >= tephiss(il,l,is) &
+              .and. pcepci(il,l,kx) <  tephiss(il,l,is) &
+              +tedphis(il,l,is)    ) then
+            tedphis(il,l,is)=max(tephiss(il,l,is)+tedphis(il,l,is) &
+                                  -pcepci(il,l,kx),0.)
+            tephiss(il,l,is)=pcepci(il,l,kx)
+            peicrit(il,l,kx)=is
+          end if
+        end do
+      end do
+    end do
+  end if
+  if (kint > 0) then
+    piicrit=ina
+    do is=1,isaint
+      do l=1,leva
+        do il=1,ilga
+          if (pcipci(il,l) >= tiphiss(il,l,is) &
+              .and. pcipci(il,l) <  tiphiss(il,l,is) &
+              +tidphis(il,l,is)             ) then
+            tidphis(il,l,is)=max(tiphiss(il,l,is)+tidphis(il,l,is) &
+                                -pcipci(il,l),0.)
+            tiphiss(il,l,is)=pcipci(il,l)
+            piicrit(il,l)=is
+          end if
+        end do
+      end do
+    end do
+  end if
+  !
+  !     * calculate non-activated aerosol concentration for the
+  !     * truncated section that contains the critical particle size.
+  !
+  rmom=3.
+  if (kext > 0) then
+    tetrum=0.
+    do kx=1,kext
+      do l=1,leva
+        do il=1,ilga
+          is=peicrit(il,l,kx)
+          if (is /= ina) then
+            if (abs(pcepsi(il,l,is)-yna) > ytiny) then
+              atmp2=pceddn(il,l,is)*ycnst*pcen0(il,l,is) &
+                        *sdintb(pcephi0(il,l,is),pcepsi(il,l,is),rmom, &
+                                tephiss(il,l,is),tedphis(il,l,is))
+              tetrum(il,l,kx)=max(pcemas(il,l,is)-atmp2,0.)
+            end if
+          end if
+        end do
+      end do
+    end do
+  end if
+  if (kint > 0) then
+    titrum=0.
+    do l=1,leva
+      do il=1,ilga
+        is=piicrit(il,l)
+        if (is /= ina) then
+          if (abs(pcipsi(il,l,is)-yna) > ytiny) then
+            atmp2=pciddn(il,l,is)*ycnst*pcin0(il,l,is) &
+                      *sdintb(pciphi0(il,l,is),pcipsi(il,l,is),rmom, &
+                              tiphiss(il,l,is),tidphis(il,l,is))
+            titrum(il,l)=max(pcimas(il,l,is)-atmp2,0.)
+          end if
+        end if
+      end do
+    end do
+  end if
+  !
+  !     * initialize fields.
+  !
+  dsivdt=0.
+  dhpdt=0.
+  o3frc=0.
+  h2o2frc=0.
+  texsvi=0.
+  texsvip=0.
+  texsvia=0.
+  tixsvi=0.
+  xss=0.
+  xbc=0.
+  timass=0.
+  timassp=0.
+  timassa=0.
+  tiden=0.
+  !
+  !     * cloudy-sky sulphate aerosol mass concentration
+  !     * for activated particles.
+  !
+  if (kextso4 > 0) then
+    kx=kextso4
+    do l=1,leva
+      do il=1,ilga
+        isl=peicrit(il,l,kx)
+        ish=aextf%tp(kx)%iso(aextf%tp(kx)%isec)
+        if (isl /= ina) then
+          do is=isl,ish
+            texsvi(il,l)=texsvi(il,l)+pcemas(il,l,is)
+          end do
+          texsvi(il,l)=max(texsvi(il,l)-tetrum(il,l,kx),0.)
+          texsvia(il,l)=pcemas(il,l,isl)
+          texsvip(il,l)=max(texsvia(il,l)-tetrum(il,l,kx),0.)
+        end if
+      end do
+    end do
+  end if
+  if (kintso4 > 0) then
+    do l=1,leva
+      do il=1,ilga
+        isl=piicrit(il,l)
+        if (isl /= ina) then
+          do is=isl,isaint
+            tixsvi(il,l)=tixsvi(il,l) &
+                        +pcimas(il,l,is)*pcifrc(il,l,is,kintso4)
+          end do
+          tixsvi(il,l)=max(tixsvi(il,l)-titrum(il,l) &
+                                   *pcifrc(il,l,isl,kintso4),0.)
+        end if
+      end do
+    end do
+  end if
+  xsvi=(texsvi+tixsvi)*ws/wamsul
+  !
+  !     * cloudy-sky sea salt aerosol mass concentration
+  !     * for activated particles.
+  !
+  if (kextss > 0) then
+    kx=kextss
+    do l=1,leva
+      do il=1,ilga
+        isl=peicrit(il,l,kx)
+        ish=aextf%tp(kx)%iso(aextf%tp(kx)%isec)
+        if (isl /= ina) then
+          do is=isl,ish
+            xss(il,l)=xss(il,l)+pcemas(il,l,is)
+          end do
+          xss(il,l)=max(xss(il,l)-tetrum(il,l,kx),0.)
+        end if
+      end do
+    end do
+  end if
+  if (kintss > 0) then
+    do l=1,leva
+      do il=1,ilga
+        isl=piicrit(il,l)
+        if (isl /= ina) then
+          do is=isl,isaint
+            xss(il,l)=xss(il,l) &
+                        +pcimas(il,l,is)*pcifrc(il,l,is,kintss)
+          end do
+          xss(il,l)=max(xss(il,l)-titrum(il,l) &
+                                   *pcifrc(il,l,isl,kintss),0.)
+        end if
+      end do
+    end do
+  end if
+  !
+  !     * cloudy-sky black carbon aerosol mass concentration
+  !     * for activated particles.
+  !
+  if (kextbc > 0) then
+    kx=kextbc
+    do l=1,leva
+      do il=1,ilga
+        isl=peicrit(il,l,kx)
+        ish=aextf%tp(kx)%iso(aextf%tp(kx)%isec)
+        if (isl /= ina) then
+          do is=isl,ish
+            xbc(il,l)=xbc(il,l)+pcemas(il,l,is)
+          end do
+          xbc(il,l)=max(xbc(il,l)-tetrum(il,l,kx),0.)
+        end if
+      end do
+    end do
+  end if
+  if (kintbc > 0) then
+    do l=1,leva
+      do il=1,ilga
+        isl=piicrit(il,l)
+        if (isl /= ina) then
+          do is=isl,isaint
+            xbc(il,l)=xbc(il,l) &
+                        +pcimas(il,l,is)*pcifrc(il,l,is,kintbc)
+          end do
+          xbc(il,l)=max(xbc(il,l)-titrum(il,l) &
+                                   *pcifrc(il,l,isl,kintbc),0.)
+        end if
+      end do
+    end do
+  end if
+  !
+  !     * cloudy-sky total aerosol mass concentration
+  !     * for activated particles.
+  !
+  if (kint > 0) then
+    do l=1,leva
+      do il=1,ilga
+        isl=piicrit(il,l)
+        if (isl /= ina) then
+          do is=isl,isaint
+            timass(il,l)=timass(il,l)+pcimas(il,l,is)
+            tiden(il,l)=pcimas(il,l,is)/pciddn(il,l,is)
+          end do
+          timass(il,l)=max(timass(il,l)-titrum(il,l),0.)
+          timassa(il,l)=pcimas(il,l,isl)
+          timassp(il,l)=max(timassa(il,l)-titrum(il,l),0.)
+          tiden(il,l)=max(tiden(il,l)-titrum(il,l) &
+                                       /pciddn(il,l,isl),0.)
+        end if
+      end do
+    end do
+    where (2+abs(exponent(timass) - exponent(tiden)) &
+        < maxexponent(timass) .and. tiden/=0. )
+      tiden=timass/tiden
+    else where
+      tiden=1000.
+    end where
+  end if
+  if (kextso4 > 0 .or. kintso4 > 0) then
+    !
+    !       * changes in so2, so4, and h2o2 concentrations from in-cloud
+    !       * oxidation.
+    !
+    call suloxi (dxsiv,dxsvi,dxhp,zhenry,o3frc,h2o2frc,xsiv, &
+                     xsvi,xo3,xchp,xna,xam,xss,zclf,zmlwc,ta,rhoa, &
+                     co2_ppm,dt,ilga,leva,neqp)
+    sdsm=dxsvi*wamsul/ws
+    o3frc=-o3frc*wamsul/ws
+    h2o2frc=-h2o2frc*wamsul/ws
+    !
+    !       * change in total in-cloud aerosol mass after oxidation.
+    !
+    pcesmas=0.
+    pcismas=0.
+    if (kext > 0) then
+      pcesmas=sdsm
+    end if
+    if (kint > 0) then
+      pcismas=sdsm
+    end if
+    !
+    !       * account for changes in size distributions from in-cloud
+    !       * production of sulphate. the additional mass is distributed
+    !       * according to the assumption of volume-controlled growth
+    !       * of droplets from in-cloud oxidation.
+    !
+    call sicprd (pcedndt,pcedmdt,pcidndt,pcidmdt,pcidfdt, &
+                     dersn,dersm,dirsmn,dirsn,dirsms, &
+                     texsvi,texsvip,texsvia,timass,timassp, &
+                     timassa,tiden,peicrit,piicrit,pcesmas, &
+                     pcemas,pcenum,pcen0,pcephi0,pcepsi,pceddn, &
+                     pcismas,pcimas,pcinum,pcin0,pciphi0,pcipsi, &
+                     pciddn,pcifrc,dt,ilga,leva,ierr)
+    !
+    !       * update residual terms for diagnostic purposes.
+    !
+    dersn =zclf*dersn
+    dersm =zclf*dersm
+    dirsmn=zclf*dirsmn
+    dirsn =zclf*dirsn
+    dirsms=zclf*dirsms
+    !
+    !       * update aerosol number and mass for in-cloud species to
+    !       * account for in-cloud chemical production.
+    !
+    if (isaext > 0) then
+      pcenum=max(pcenum+dt*pcedndt,0.)
+      pcemas=max(pcemas+dt*pcedmdt,0.)
+    end if
+    if (isaint > 0) then
+      pcinum=max(pcinum+dt*pcidndt,0.)
+      pcimas=max(pcimas+dt*pcidmdt,0.)
+      pcifrc=max(min(pcifrc+dt*pcidfdt,1.),0.)
+      do is=1,isaint
+        do ist=1,sintf%isaer(is)%itypt
+          kx=sintf%isaer(is)%ityp(ist)
+          pimasi(:,:,is,kx)=pimasi(:,:,is,kx) &
+                          +zclf(:,:)*(pcifrc(:,:,is,kx)*pcimas(:,:,is) &
+                                     -psifrc(:,:,is,kx)*psimas(:,:,is))
+          pcitmp(:,:,is,kx)=pcifrc(:,:,is,kx)*pcimas(:,:,is)
+        end do
+      end do
+    end if
+    xcsiv=xcsiv+dxsiv
+    xchp=xchp+dxhp
+    !
+    !-----------------------------------------------------------------------
+    !       * update density (internal mixture) and pla parameters for
+    !       * cloudy-sky.
+    !
+    call nm2par (pcen0,pcephi0,pcepsi,pephis0,pedphi0,pcin0,pciphi0, &
+                     pcipsi,piphis0,pidphi0,pciddn,pcenum,pcemas,pceddn, &
+                     pcinum,pcimas,pcifrc,ilga,leva)
+  end if
+  !
+  !     * diagnose in-cloud production rate for sulphate.
+  !
+  dsicp=0.
+  if (kextso4 > 0) then
+    do is=1,isextso4
+      dsicp(:,:)=dsicp(:,:)+pcedmdt(:,:,iexso4(is))
+    end do
+  end if
+  if (kintso4 > 0) then
+    do is=1,isintso4
+      dsicp(:,:)=dsicp(:,:)+zclf(:,:) &
+            *(pcifrc(:,:,iinso4(is),kintso4)*pcimas(:,:,iinso4(is)) &
+             -psifrc(:,:,iinso4(is),kintso4)*psimas(:,:,iinso4(is)))/dt
+    end do
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * wet removal.
+  !
+  if (isaext > 0) then
+    !
+    !       * scavenging efficiency. completely efficient in-cloud removal
+    !       * is assumed for paricles containing soluble material with
+    !       * radii that exceed the critical particle size for in-cloud
+    !       * processing. no in-cloud removal for completely insoluble
+    !       * aerosol.
+    !
+    do kx=1,kext
+      do l=1,leva
+        do il=1,ilga
+          isi=aextf%tp(kx)%iso(1)
+          isl=peicrit(il,l,kx)
+          ish=aextf%tp(kx)%iso(aextf%tp(kx)%isec)
+          islp=min(isl+1,ish)
+          if (isl /= ina) then
+            pehenn(il,l,isi:isl)=asrphob
+            pehenm(il,l,isi:isl)=asrphob
+            pehenn(il,l,islp:ish)=asrphil
+            pehenm(il,l,islp:ish)=asrphil
+          end if
+        end do
+      end do
+    end do
+    !
+    !       * overwrite results for section containing critical paricle
+    !       * size to account for partial removal in that section. the
+    !       * removal efficiencies are determined as the fraction of
+    !       * the aerosol whose particle sizes are greater than the
+    !       * critical size relative to the total aerosol in the section.
+    !
+    rmom=3.
+    do kx=1,kext
+      do l=1,leva
+        do il=1,ilga
+          is=peicrit(il,l,kx)
+          if (is /= ina) then
+            if (abs(pcepsi(il,l,is)-yna) > ytiny) then
+              aextsn=pcen0(il,l,is) &
+                    *sdintb0(pcephi0(il,l,is),pcepsi(il,l,is), &
+                           tephiss(il,l,is),tedphis(il,l,is))
+              aextsm=pceddn(il,l,is)*ycnst*pcen0(il,l,is) &
+                    *sdintb(pcephi0(il,l,is),pcepsi(il,l,is),rmom, &
+                          tephiss(il,l,is),tedphis(il,l,is))
+              if (pcenum(il,l,is) > ysmall &
+                  .and. pcemas(il,l,is) > ysmall &
+                  .and. abs(pcepsi(il,l,is)-yna) > ytiny) then
+                wgtn=min(max(1.-aextsn/pcenum(il,l,is),0.),1.)
+                pehenn(il,l,is)=asrphil*(1.-wgtn)+wgtn*asrphob
+                wgtm=min(max(1.-aextsm/pcemas(il,l,is),0.),1.)
+                pehenm(il,l,is)=asrphil*(1.-wgtm)+wgtm*asrphob
+              end if
+            end if
+          end if
+        end do
+      end do
+    end do
+    !
+    !       * mean removal efficiency for sulphate for diagnostic
+    !       * purposes.
+    !
+    if (kextso4 > 0) then
+      aterm=0.
+      aterms=0.
+      do is=1,isextso4
+        aterm (:,:)=aterm (:,:)+pcemas(:,:,iexso4(is))
+        aterms(:,:)=aterms(:,:)+pcemas(:,:,iexso4(is)) &
+                                   *pehenm(:,:,iexso4(is))
+      end do
+      where (zclf > ytiny .and. 2+abs(exponent(aterms) - exponent(aterm)) &
+          < maxexponent(aterms) .and. aterm/=0. )
+        pehenr=aterms/aterm
+      else where
+        pehenr=0.
+      end where
+    end if
+    !
+    !       * calculate tendencies for wet removal for number.
+    !
+    call swetdep(pedndt,daenum,dcenum,dewr1n,dewr2n,dewr3n, &
+                     dews1n,dews2n,dews3n,paenum,pcenum,pehenn, &
+                     pencef,rhoa,dpa,pmrep,zmlwc,pfsnow,pfrain, &
+                     zclf,clrfr,clrfs,pfevap,pfsubl,zcthr,dt, &
+                     ilga,leva,isaext)
+    !
+    !       * diagnose wet removal tendencies for sulphate.
+    !
+    if (kextso4 > 0) then
+      do is=1,isextso4
+        dwr1n(:,:)=dwr1n(:,:)+dewr1n(:,:,iexso4(is))
+        dwr2n(:,:)=dwr2n(:,:)+dewr2n(:,:,iexso4(is))
+        dwr3n(:,:)=dwr3n(:,:)+dewr3n(:,:,iexso4(is))
+        dws1n(:,:)=dws1n(:,:)+dews1n(:,:,iexso4(is))
+        dws2n(:,:)=dws2n(:,:)+dews2n(:,:,iexso4(is))
+        dws3n(:,:)=dws3n(:,:)+dews3n(:,:,iexso4(is))
+      end do
+    end if
+    !
+    !       * calculate tendencies for wet removal for mass.
+    !
+    call swetdep(pedmdt,daemas,dcemas,dewr1m,dewr2m,dewr3m, &
+                     dews1m,dews2m,dews3m,paemas,pcemas,pehenm, &
+                     pemcef,rhoa,dpa,pmrep,zmlwc,pfsnow,pfrain, &
+                     zclf,clrfr,clrfs,pfevap,pfsubl,zcthr,dt, &
+                     ilga,leva,isaext)
+    !
+    !       * diagnose wet removal tendencies for sulphate.
+    !
+    if (kextso4 > 0) then
+      do is=1,isextso4
+        dwr1m(:,:)=dwr1m(:,:)+dewr1m(:,:,iexso4(is))
+        dwr2m(:,:)=dwr2m(:,:)+dewr2m(:,:,iexso4(is))
+        dwr3m(:,:)=dwr3m(:,:)+dewr3m(:,:,iexso4(is))
+        dws1m(:,:)=dws1m(:,:)+dews1m(:,:,iexso4(is))
+        dws2m(:,:)=dws2m(:,:)+dews2m(:,:,iexso4(is))
+        dws3m(:,:)=dws3m(:,:)+dews3m(:,:,iexso4(is))
+      end do
+    end if
+  end if
+  if (isaint > 0) then
+    !
+    !       * scavenging efficiency.
+    !
+    do l=1,leva
+      do il=1,ilga
+        isi=1
+        isl=piicrit(il,l)
+        ish=isaint
+        islp=min(isl+1,ish)
+        if (isl /= ina) then
+          pihenn(il,l,isi:isl)=asrphob
+          pihenm(il,l,isi:isl)=asrphob
+          pihenn(il,l,islp:ish)=asrphil
+          pihenm(il,l,islp:ish)=asrphil
+        end if
+      end do
+    end do
+    !
+    !       * overwrite results for section containing critical paricle
+    !       * size to account for partial removal in that section.
+    !
+    rmom=3.
+    do l=1,leva
+      do il=1,ilga
+        is=piicrit(il,l)
+        if (is /= ina) then
+          if (abs(pcipsi(il,l,is)-yna) > ytiny) then
+            aintsn=pcin0(il,l,is) &
+                  *sdintb0(pciphi0(il,l,is),pcipsi(il,l,is), &
+                           tiphiss(il,l,is),tidphis(il,l,is))
+            aintsm=pciddn(il,l,is)*ycnst*pcin0(il,l,is) &
+                  *sdintb(pciphi0(il,l,is),pcipsi(il,l,is),rmom, &
+                          tiphiss(il,l,is),tidphis(il,l,is))
+            if (pcinum(il,l,is) > ysmall &
+                .and. pcimas(il,l,is) > ysmall) then
+              wgtn=min(max(1.-aintsn/pcinum(il,l,is),0.),1.)
+              pihenn(il,l,is)=asrphil*(1.-wgtn)+wgtn*asrphob
+              wgtm=min(max(1.-aintsm/pcimas(il,l,is),0.),1.)
+              pihenm(il,l,is)=asrphil*(1.-wgtm)+wgtm*asrphob
+            end if
+          end if
+        end if
+      end do
+    end do
+    !
+    !       * mean removal efficiency for diagnostic purposes.
+    !
+    aterm=sum(pcimas,dim=3)
+    aterms=sum(pcimas*pihenm,dim=3)
+    where (zclf > ytiny .and. 2+abs(exponent(aterms) - exponent(aterm)) &
+        < maxexponent(aterms) .and. aterm/=0. )
+      pihenr=aterms/aterm
+    else where
+      pihenr=0.
+    end where
+    !
+    !       * calculate tendencies for wet removal for number.
+    !
+    call swetdep(pidndt,dainum,dcinum,diwr1n,diwr2n,diwr3n, &
+                     diws1n,diws2n,diws3n,painum,pcinum,pihenn, &
+                     pincef,rhoa,dpa,pmrep,zmlwc,pfsnow,pfrain, &
+                     zclf,clrfr,clrfs,pfevap,pfsubl,zcthr,dt, &
+                     ilga,leva,isaint)
+    !
+    !       * diagnose wet removal tendencies for sulphate.
+    !
+    if (kintso4 > 0) then
+      do is=1,isintso4
+        dwr1n(:,:)=dwr1n(:,:)+diwr1n(:,:,iinso4(is))
+        dwr2n(:,:)=dwr2n(:,:)+diwr2n(:,:,iinso4(is))
+        dwr3n(:,:)=dwr3n(:,:)+diwr3n(:,:,iinso4(is))
+        dws1n(:,:)=dws1n(:,:)+diws1n(:,:,iinso4(is))
+        dws2n(:,:)=dws2n(:,:)+diws2n(:,:,iinso4(is))
+        dws3n(:,:)=dws3n(:,:)+diws3n(:,:,iinso4(is))
+      end do
+    end if
+    do is=1,isaint
+      do ist=1,sintf%isaer(is)%itypt
+        kx=sintf%isaer(is)%ityp(ist)
+        !
+        !         * save results for each individual chemical species and
+        !         * each section.
+        !
+        pshenm(:,:,isx)=pihenm(:,:,is)
+        pasmas(:,:,isx)=paimas(:,:,is)*paifrc(:,:,is,kx)
+        pcsmas(:,:,isx)=pcimas(:,:,is)*pcifrc(:,:,is,kx)
+        psmcef(:,:,isx)=pimcef(:,:,is)
+        !
+        !         * calculate tendencies for wet removal for mass.
+        !
+        call swetdep(psdmdt,dasmas,dcsmas,diwr1m,diwr2m,diwr3m, &
+                       diws1m,diws2m,diws3m,pasmas,pcsmas,pshenm, &
+                       psmcef,rhoa,dpa,pmrep,zmlwc,pfsnow,pfrain, &
+                       zclf,clrfr,clrfs,pfevap,pfsubl,zcthr,dt, &
+                       ilga,leva,isx)
+        !
+        !         * calculate total tendencies for all species in each section.
+        !
+        pidmdt(:,:,is)=pidmdt(:,:,is)+psdmdt(:,:,isx)
+        dcimas(:,:,is)=dcimas(:,:,is)+dcsmas(:,:,isx)
+        daimas(:,:,is)=daimas(:,:,is)+dasmas(:,:,isx)
+        !
+        !         * calculate new masses for each species after in-cloud production
+        !         * and wet removal. for all-sky, clear-sky, and cloudy sky.
+        !
+        pimasi(:,:,is,kx)=pimasi(:,:,is,kx)+dt*psdmdt(:,:,isx)
+        paitmp(:,:,is,kx)=pasmas(:,:,isx)-dasmas(:,:,isx)
+        pcitmp(:,:,is,kx)=pcsmas(:,:,isx)-dcsmas(:,:,isx)
+        !
+        !         * diagnose wet removal tendencies for sulphate.
+        !
+        if (kx == kintso4) then
+          dwr1m(:,:)=dwr1m(:,:)+diwr1m(:,:,isx)
+          dwr2m(:,:)=dwr2m(:,:)+diwr2m(:,:,isx)
+          dwr3m(:,:)=dwr3m(:,:)+diwr3m(:,:,isx)
+          dws1m(:,:)=dws1m(:,:)+diws1m(:,:,isx)
+          dws2m(:,:)=dws2m(:,:)+diws2m(:,:,isx)
+          dws3m(:,:)=dws3m(:,:)+diws3m(:,:,isx)
+        end if
+      end do
+    end do
+  end if
+  if (kextso4>0 .or. kintso4>0) then
+    !
+    !       * wet removal for sulphur dioxide. no below-cloud scavenging.
+    !
+    paxmas(:,:,isx)=xasiv
+    pcxmas(:,:,isx)=xcsiv
+    pxhenm(:,:,isx)=zhenry
+    pxmcef(:,:,isx)=0.
+    call swetdep(pxdmdt,daxmas,dcxmas,dxwr1m,dxwr2m,dxwr3m, &
+                     dxws1m,dxws2m,dxws3m,paxmas,pcxmas,pxhenm, &
+                     pxmcef,rhoa,dpa,pmrep,zmlwc,pfsnow,pfrain, &
+                     zclf,clrfr,clrfs,pfevap,pfsubl,zcthr,dt, &
+                     ilga,leva,isx)
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * update aerosol number and mass for clear-sky and in-cloud
+  !     * aerosol species to account for effects of wet removal. for
+  !     * internally mixed species, the mass fractions may change
+  !     * due to wet removal so that the corresponding results for
+  !     * mass will be calculated later.
+  !
+  if (isaext > 0) then
+    pcenum=max(pcenum-dcenum,0.)
+    pcemas=max(pcemas-dcemas,0.)
+    paenum=max(paenum-daenum,0.)
+    paemas=max(paemas-daemas,0.)
+  end if
+  if (isaint > 0) then
+    pcinum=max(pcinum-dcinum,0.)
+    painum=max(painum-dainum,0.)
+  end if
+  if (kextso4>0 .or. kintso4>0) then
+    xcsiv=max(xcsiv-dcxmas(:,:,1),0.)
+    xasiv=max(xasiv-daxmas(:,:,1),0.)
+  end if
+  !
+  !     * update number and mass tendencies for externally mixed aerosol
+  !     * for each externally mixed species after in-cloud production
+  !     * and wet removal. for grid-cell mean results.
+  !
+  if (isaext > 0) then
+    do is=1,isaext
+      pedndt(:,:,is)=pedndt(:,:,is)+zclf(:,:)*pcedndt(:,:,is)
+      pedmdt(:,:,is)=pedmdt(:,:,is)+zclf(:,:)*pcedmdt(:,:,is)
+    end do
+  end if
+  if (isaint > 0) then
+    !
+    !       * total mass for all species.
+    !
+    pimast=0.
+    do is=1,isaint
+      do ist=1,sintf%isaer(is)%itypt
+        kx=sintf%isaer(is)%ityp(ist)
+        pimast(:,:,is)=pimast(:,:,is)+pimasi(:,:,is,kx)
+      end do
+    end do
+    !
+    !       * change in mass fraction for each species.
+    !
+    do is=1,isaint
+      do ist=1,sintf%isaer(is)%itypt
+        kx=sintf%isaer(is)%ityp(ist)
+        do l=1,leva
+          do il=1,ilga
+            if (2+abs(exponent(pimasi(il,l,is,kx)) - exponent(pimast(il,l,is))) &
+                < maxexponent(pimasi(il,l,is,kx)) .and. pimast(il,l,is)/=0. &
+                .and. abs(pipsi(il,l,is)-yna) > ytiny) then
+              frcn=max(min(pimasi(il,l,is,kx)/pimast(il,l,is),1.),0.)
+              pidfdt(il,l,is,kx)=(frcn-pifrc(il,l,is,kx))/dt
+            else
+              pidfdt(il,l,is,kx)=0.
+            end if
+          end do
+        end do
+      end do
+    end do
+    !
+    !       * update number and mass tendencies for internally mixed aerosol.
+    !
+    do is=1,isaint
+      pidndt(:,:,is)=pidndt(:,:,is)+zclf(:,:)*pcidndt(:,:,is)
+      pidmdt(:,:,is)=pidmdt(:,:,is)+zclf(:,:)*pcidmdt(:,:,is)
+    end do
+  end if
+  !
+  !       * update tendencies for gases.
+  !
+  if (kextso4>0 .or. kintso4>0) then
+    dsivdt=pxdmdt(:,:,1)+zclf*dxsiv/dt
+    dhpdt=zclf*dxhp/dt
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * update clear/cloud concentration differences.
+  !
+  if (isaext > 0) then
+    penfrc=0.
+    pemfrc=0.
+    do is=1,isaext
+      where (abs(pepsi(:,:,is)-yna) > ytiny)
+        where (zclf(:,:) < zcthr .and. (1.-zclf(:,:)) < zcthr)
+          penfrc(:,:,is)=zclf(:,:)*(1.-zclf(:,:)) &
+                                       *(paenum(:,:,is)-pcenum(:,:,is))
+          pemfrc(:,:,is)=zclf(:,:)*(1.-zclf(:,:)) &
+                                       *(paemas(:,:,is)-pcemas(:,:,is))
+        end where
+      end where
+    end do
+  end if
+  if (isaint > 0) then
+    pinfrc=0.
+    do is=1,isaint
+      where (abs(pipsi(:,:,is)-yna) > ytiny)
+        where (zclf(:,:) < zcthr .and. (1.-zclf(:,:)) < zcthr)
+          pinfrc(:,:,is)=zclf(:,:)*(1.-zclf(:,:)) &
+                                       *(painum(:,:,is)-pcinum(:,:,is))
+        end where
+      end where
+    end do
+    pimfrc=0.
+    do it=1,kint
+      do is=1,isaint
+        where (abs(pipsi(:,:,is)-yna) > ytiny)
+          where (zclf(:,:) < zcthr .and. (1.-zclf(:,:)) < zcthr)
+            pimfrc(:,:,is,it)=zclf(:,:)*(1.-zclf(:,:)) &
+                                 *(paitmp(:,:,is,it)-pcitmp(:,:,is,it))
+          end where
+        end where
+      end do
+    end do
+  end if
+  if (kextso4>0 .or. kintso4>0) then
+    xsivfrc=0.
+    where (zclf < zcthr .and. (1.-zclf) < zcthr)
+      xsivfrc=zclf*(1.-zclf)*(xasiv-xcsiv)
+    end where
+    hpfrc=0.
+    where (zclf < zcthr .and. (1.-zclf) < zcthr)
+      hpfrc=zclf*(1.-zclf)*(xahp-xchp)
+    end where
+  end if
+  !
+  !     * reset if necessary.
+  !
+  if (isaext > 0) then
+    where (abs(pepsi-yna) <= ytiny)
+      pedndt=0.
+      pedmdt=0.
+    end where
+  end if
+  if (isaint > 0) then
+    where (abs(pipsi-yna) <= ytiny)
+      pidndt=0.
+      pidmdt=0.
+    end where
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * deallocation.
+  !
+  if (isaext > 0) then
+    deallocate(pcenum)
+    deallocate(pcemas)
+    deallocate(dcenum)
+    deallocate(dcemas)
+    deallocate(pcen0)
+    deallocate(pcephi0)
+    deallocate(pcepsi)
+    deallocate(pceddn)
+    deallocate(pcedndt)
+    deallocate(pcedmdt)
+    deallocate(paenum)
+    deallocate(paemas)
+    deallocate(daenum)
+    deallocate(daemas)
+    deallocate(paen0)
+    deallocate(paephi0)
+    deallocate(paepsi)
+    deallocate(paeddn)
+    deallocate(pehenn)
+    deallocate(pehenm)
+    deallocate(pencef)
+    deallocate(pemcef)
+    deallocate(penscl)
+    deallocate(pemscl)
+    deallocate(peicrit)
+    deallocate(dewr1n)
+    deallocate(dewr2n)
+    deallocate(dewr3n)
+    deallocate(dews1n)
+    deallocate(dews2n)
+    deallocate(dews3n)
+    deallocate(dewr1m)
+    deallocate(dewr2m)
+    deallocate(dewr3m)
+    deallocate(dews1m)
+    deallocate(dews2m)
+    deallocate(dews3m)
+    deallocate(tedphis)
+    deallocate(tephiss)
+    deallocate(tetrum)
+  end if
+  if (isaint > 0) then
+    deallocate(pcinum)
+    deallocate(pcimas)
+    deallocate(dcinum)
+    deallocate(dcimas)
+    deallocate(pcin0)
+    deallocate(pciphi0)
+    deallocate(pcipsi)
+    deallocate(pciddn)
+    deallocate(pcidndt)
+    deallocate(pcidmdt)
+    deallocate(pcifrc)
+    deallocate(pcidfdt)
+    deallocate(paitmp)
+    deallocate(pcitmp)
+    deallocate(pitmpc)
+    deallocate(pimasi)
+    deallocate(painum)
+    deallocate(paimas)
+    deallocate(dainum)
+    deallocate(daimas)
+    deallocate(pain0)
+    deallocate(paiphi0)
+    deallocate(paipsi)
+    deallocate(paiddn)
+    deallocate(paifrc)
+    deallocate(pimast)
+    deallocate(pihenn)
+    deallocate(pihenm)
+    deallocate(psimas)
+    deallocate(pshenm)
+    deallocate(pasmas)
+    deallocate(pcsmas)
+    deallocate(psdmdt)
+    deallocate(dasmas)
+    deallocate(dcsmas)
+    deallocate(psmcef)
+    deallocate(psifrc)
+    deallocate(pincef)
+    deallocate(pimcef)
+    deallocate(pinscl)
+    deallocate(pimscl)
+    deallocate(piicrit)
+    deallocate(diwr1n)
+    deallocate(diwr2n)
+    deallocate(diwr3n)
+    deallocate(diws1n)
+    deallocate(diws2n)
+    deallocate(diws3n)
+    deallocate(diwr1m)
+    deallocate(diwr2m)
+    deallocate(diwr3m)
+    deallocate(diws1m)
+    deallocate(diws2m)
+    deallocate(diws3m)
+    deallocate(tidphis)
+    deallocate(tiphiss)
+    deallocate(titrum)
+  end if
+  !
+end subroutine scldsp

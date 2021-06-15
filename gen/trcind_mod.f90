@@ -1,13 +1,17 @@
-!>\file 
-!>\brief Indices for gas-phase tracers
+!> \file
+!> \brief Indices for gas-phase tracers
 !!
 !! @author S. Hanna
-!     
+!
 !-----------------------------------------------------------------------
-      MODULE TRCIND
-!
-      IMPLICIT NONE
-!
-      INTEGER :: ISO2,IHPO,IGS6,IGSP,IDMS
-!
-      END MODULE TRCIND
+module trcind
+  !
+  implicit none
+  !
+  integer :: iso2 !<
+  integer :: ihpo !<
+  integer :: igs6 !<
+  integer :: igsp !<
+  integer :: idms !<
+  !
+end module trcind
