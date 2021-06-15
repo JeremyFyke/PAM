@@ -85,12 +85,25 @@ subroutine agebc(pedndt,pedmdt,pidndt,pidmdt,pidfdt,peddn,pen0, &
     allocate(cem3oc(ilga,leva,isextoc))
   end if
   !
+  !
   !-----------------------------------------------------------------------
   !     * fraction of aerosol converted by aging per time step.
   !
-  term=-dt/ataus
-  afrc=exp(term)
-  afrc=max(1.-afrc,ytiny)
+  !     note that the following code to calculate afrc was optimized to
+  !     work for different time step lengths (dt), hence the different cases
+  !
+  do il=1,ilga
+    if (ataus(il) > 3600) then
+      term(il)=-dt/ataus(il)
+      afrc(il)=exp(term(il))
+    else if (ataus(il) <= 3600 .and. ataus(il) >= 1800) then
+      term(il)=-dt*1.39/ataus(il)
+      afrc(il)=0.2984134136+0.68*exp(term(il))
+    else
+      call xit('agebc', 1)
+    endif
+    afrc(il)=max(1.-afrc(il),ytiny)
+  enddo
   !
   !-----------------------------------------------------------------------
   !

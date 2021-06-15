@@ -1,20 +1,24 @@
 !>    \file
-!>    \brief Initial aerosol information
+!>    \brief Initial timing and aerosol information
 !
 !-----------------------------------------------------------------------
 module compar
   !
   implicit none
   !
-  !     * basic parameters.
+  !    * basic timing parameters.
   !
-  integer, parameter :: kextt   =  4 !< Number of externally mixed species
-  integer, parameter :: kintt   =  3 !< Number of internally mixed species
-  integer, parameter :: isaintt =  3 !< Internally mixed section index
-  integer, parameter :: nrmfld  =  2 !< Maximum number of fields for averaging of results
-  integer, parameter :: iavgprd = 24 !< Number of time steps in averaging time period
-  integer, parameter :: iupdatp = 12 !< Number of time steps between updates of averaged results
-  integer, parameter :: icfrq   = 12 !< Number of time steps between calls of activation code
+        integer, parameter :: pamfq   = 1          !< run all of pam every pamfq time steps
+        integer, parameter :: iavgprd = 24/pamfq   !< number of time steps in averaging time period
+        integer, parameter :: iupdatp = 12/pamfq   !< number of time steps between updates of averaged results
+        integer, parameter :: icfrq   = 12/pamfq   !< number of time steps between calls of activation code
+  !
+  !     * basic aerosol parameters.
+  !
+        integer, parameter :: kextt   =  4   !< number of externally mixed species
+        integer, parameter :: kintt   =  3   !< number of internally mixed species
+        integer, parameter :: isaintt =  3   !< internally mixed section index
+        integer, parameter :: nrmfld  =  2   !< maximum number of fields for averaging of results
   !
   !     * extra output.
   !
