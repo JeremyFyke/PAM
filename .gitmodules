@@ -1,3 +1,3 @@
 [submodule "SCM"]
 	path = SCM
-	url = ../SCM.git
+	url = https://gitlab.com/PAMdev/SCM.git
