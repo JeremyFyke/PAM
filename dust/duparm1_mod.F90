@@ -28,12 +28,6 @@ module duparm1
   ! physical (adjustable) parameters
   !
   real :: cuscpla !< tuning parameter for pla dust (scale factor for wind stress threshold)  NB: set in physici.F90 in CanAM (for now)
-  #if defined(GM_PAM)
-    cuscpla = 1.45 
-  #endif
-  #if defined(SCM_PAM)
-    cuscpla = 0.9  
-  #endif
   !
   !==================================================================
   !       soil particle size parameters (cm) /midified for gcm16 and pla (0.05~54.83um)
@@ -100,6 +94,14 @@ module duparm1
   !       soil type 10 : potential lakes (additional)
   !       soil type 11 : potential lakes (clay)
   !       soil type 12 : potential lakes australia
+  !
+#if defined(GM_PAM)
+    cuscpla = 1.45 
+#endif
+#if defined(SCM_PAM)
+    cuscpla = 0.9  
+#endif
+  !
   !
   real,  dimension(nspe,nats) :: solspe !<
   !
