@@ -119,14 +119,16 @@ subroutine duinit1(uth,srel,srelv,su_srelv,cuscal)
           su_loc = 0.
           su_locv = 0.
         else
-          xk = solspe(np,ns)/(sqrt(2. * pi) * log(solspe(nsi,ns)))
-          xl = ((log(rdp) - log(solspe(nd,ns))) ** 2)/ &
-               (2. * (log(solspe(nsi,ns))) ** 2)
-          xm = xk * exp( - xl)
-          xn = rop * (2./3.) * (rdp/2.)
+          xk = solspe(np,ns)/(sqrt(2.*pi)*log(solspe(nsi,ns)))
+          xl = ((log(rdp)-log(solspe(nd,ns)))**2)/ &
+                (2.*(log(solspe(nsi,ns)))**2)
+          xl = min(xl,80.)
+          xm = xk * exp(-xl)
+          if (xm <= 10.*ytiny) xm=0.
+          xn = rop*(2./3.)*(rdp/2.)
           xnv = 1.
-          su_loc = (xm * dstep/xn)
-          su_locv = (xm * dstep/xnv)
+          su_loc = xm*(dstep/xn)
+          su_locv = xm*(dstep/xnv)
         end if
         su  = su  + su_loc
         suv = suv + su_locv
