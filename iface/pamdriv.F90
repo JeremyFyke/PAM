@@ -55,7 +55,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                   )
   !
   use sdparm,  only : isaint,jgs6,jgsp,jhpo,jso2,kext,kint,ntracs,ntract,wh2so4,ws
-  use compar,  only : iavgprd,isaintt,isdiag,isdust,iupdatp,kextt,kintt,kxtra1,kxtra2,nrmfld
+  use compar,  only : iavgprd,isaintt,isdiag,isdust,iupdatp,kextt,kintt,kxtra1,kxtra2,nrmfld,pamfq
   use duparm1, only : cccmabf,w0
 #if defined(GM_PAM)
   use chm_utils_mod,        only: ik
@@ -868,7 +868,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !
   !     cloud microphysical parameters.
   !
-  spmrep =zmratep(il1:il2,msgp1a:ilev)*saverad
+  spmrep =zmratep(il1:il2,msgp1a:ilev)*pamfq
   szmlwc =zmlwc  (il1:il2,msgp1a:ilev)
   spfsnow=zfsnow (il1:il2,msgp1a:ilev)
   spfrain=zfrain (il1:il2,msgp1a:ilev)
