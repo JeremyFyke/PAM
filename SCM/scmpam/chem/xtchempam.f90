@@ -305,6 +305,15 @@
         DO 402 II=1,LONSL
           IL=II+(JJ-1)*LONSL
           ZDAYL(IL)=ZVDAYL
+
+ !=======================================================================
+  !     * calculate fraction of sunlit hours per day (zdayl).
+  !
+          call sunlit_hours_per_day(radj,sind,cosd,il1,il2,ilg,zdayl)
+  !        
+!=======================================================================
+
+
   402   CONTINUE
   403 CONTINUE
 !
