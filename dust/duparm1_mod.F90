@@ -100,13 +100,6 @@ module duparm1
   !       soil type 11 : potential lakes (clay)
   !       soil type 12 : potential lakes australia
   !
-#if defined(GM_PAM)
-    cuscpla = 1.45 
-#endif
-#if defined(SCM_PAM)
-    cuscpla = 0.9  
-#endif
-  !
   !
   real,  dimension(nspe,nats) :: solspe !<
   !
