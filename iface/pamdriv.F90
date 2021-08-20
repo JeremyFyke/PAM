@@ -54,7 +54,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
 #endif
                   )
   !
-  use sdparm,  only : isaint,jgs6,jgsp,jhpo,jso2,kext,kint,ntracs,ntract,wh2so4,ws
+  use sdparm,  only : isaint,jgs6,jgsp,jhpo,jso2,kext,kint,ntracs,ntract,wh2so4,ws,isextss,iexss,sextf
   use compar,  only : iavgprd,isaintt,isdiag,isdust,iupdatp,kextt,kintt,kxtra1,kxtra2,nrmfld,pamfq
   use duparm1, only : cccmabf,w0
 #if defined(GM_PAM)
@@ -562,8 +562,13 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !
   !     * internal variables.
   !
-  integer :: n !<
-  integer :: ns !<
+  integer :: nn !< used in SS-only tracer updates
+  integer :: nm !< used in SS-only tracer updates
+  integer :: nsn !< used in SS-only tracer updates
+  integer :: nsm !< used in SS-only tracer updates
+  integer :: ns !< loop index
+  integer :: n !< loop index
+  integer :: isx !< loop index
   integer :: l !<
   integer :: lo !<
   integer :: msgp1a !<
@@ -1086,14 +1091,19 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
     !
     !     copy tracer fields for SS.
     !
-    xrow   (il1:il2,msgp2a:ilevp1,1)  = trac (1:ilga,1:leva,1)
-    xrow   (il1:il2,msgp2a:ilevp1,2)  = trac (1:ilga,1:leva,2)
-    xrow   (il1:il2,msgp2a:ilevp1,16) = trac (1:ilga,1:leva,16)
-    xrow   (il1:il2,msgp2a:ilevp1,17) = trac (1:ilga,1:leva,17)
-    sfrcrol(il1:il2,msgp1a:ilev,1)    = trrat(1:ilga,1:leva,1)
-    sfrcrol(il1:il2,msgp1a:ilev,2)    = trrat(1:ilga,1:leva,2)
-    sfrcrol(il1:il2,msgp1a:ilev,16)   = trrat(1:ilga,1:leva,16)
-    sfrcrol(il1:il2,msgp1a:ilev,17)   = trrat(1:ilga,1:leva,17)
+    if (isextss > 0) then
+      do isx=1,isextss
+        nsm=sextf%isaer(iexss(isx))%ism !iexss is the aerosol tracer index for sea salt ext. mixture
+        nm=iaind(nsm)
+        xrow (il1:il2,msgp2a:ilevp1,nm) = trac (1:ilga,1:leva,nsm)
+        sfrcrol(il1:il2,msgp1a:ilev,nm) = trrat(1:ilga,1:leva,nsm)
+
+        nsn=sextf%isaer(iexss(isx))%isn 
+        nn=iaind(nsn)
+        xrow (il1:il2,msgp2a:ilevp1,nn) = trac (1:ilga,1:leva,nsn)
+        sfrcrol(il1:il2,msgp1a:ilev,nn) = trrat(1:ilga,1:leva,nsn)
+      end do
+    end if
   end if
   !
   !     make sure concentrations are sufficiently large for further

@@ -1140,11 +1140,13 @@
     !     * update non-ss aerosol number and mass
     !
     if (isaext > 0) then
-      do is=3,isaext
-        penum(:,:,is)=max(penum(:,:,is)+dt*pedndt(:,:,is),0.)
-        pemas(:,:,is)=max(pemas(:,:,is)+dt*pedmdt(:,:,is),0.)
+      do is=1,isaext
+        if ((ANY(is==iexss)) .eqv. .false.)then  ! update only the non-ss values 
+          penum(:,:,is)=max(penum(:,:,is)+dt*pedndt(:,:,is),0.)
+          pemas(:,:,is)=max(pemas(:,:,is)+dt*pedmdt(:,:,is),0.)
+        end if
       end do
-    endif
+    end if
     if (isaint > 0) then
       pinum=max(pinum+dt*pidndt,0.)
       pimas=max(pimas+dt*pidmdt,0.)
@@ -1174,10 +1176,10 @@
   !
   !     * update ss aerosol number and mass
   !
-  if (isaext > 0) then
-    do is=1,2
-      penum(:,:,is)=max(penum(:,:,is)+dtmod*pedndt(:,:,is),0.)
-      pemas(:,:,is)=max(pemas(:,:,is)+dtmod*pedmdt(:,:,is),0.)
+  if (kextss > 0) then
+    do is=1,isextss
+      penum(:,:,iexss(is))=max(penum(:,:,iexss(is))+dtmod*pedndt(:,:,iexss(is)),0.)
+      pemas(:,:,iexss(is))=max(pemas(:,:,iexss(is))+dtmod*pedmdt(:,:,iexss(is)),0.)
     end do
   end if
   !
@@ -1234,9 +1236,11 @@
     !     * update non-ss aerosol number and mass
     !
     if (isaext > 0) then
-      do is=3,isaext
-        penum(:,:,is)=max(penum(:,:,is)+dt*pedndt(:,:,is),0.)
-        pemas(:,:,is)=max(pemas(:,:,is)+dt*pedmdt(:,:,is),0.)
+      do is=1,isaext
+        if ((ANY(is==iexss)) .eqv. .false.)then  ! update only the non-ss values
+          penum(:,:,is)=max(penum(:,:,is)+dt*pedndt(:,:,is),0.)
+          pemas(:,:,is)=max(pemas(:,:,is)+dt*pedmdt(:,:,is),0.)
+        end if
       end do
     end if
     if (isaint > 0) then
@@ -1299,10 +1303,10 @@
   !
   !     * update ss aerosol number and mass
   !
-  if (isaext > 0) then
-    do is=1,2
-      penum(:,:,is)=max(penum(:,:,is)+dtmod*pedndt(:,:,is),0.)
-      pemas(:,:,is)=max(pemas(:,:,is)+dtmod*pedmdt(:,:,is),0.)
+  if (kextss > 0) then
+    do is=1,isextss
+      penum(:,:,iexss(is))=max(penum(:,:,iexss(is))+dtmod*pedndt(:,:,iexss(is)),0.)
+      pemas(:,:,iexss(is))=max(pemas(:,:,iexss(is))+dtmod*pedmdt(:,:,iexss(is)),0.)
     end do
   end if
 
