@@ -4,7 +4,7 @@
 !!    @authors K. von Salzen
 !
 !-----------------------------------------------------------------------
-subroutine pamdiag(xrow,ilg,ilevp1,ntrac,il1,il2, &
+subroutine pamdiag(xrow,ilg,ilevp1,ntrac,iaindt,il1,il2, &
                          ilev,dp,throw,rhc,ph,cldt,rmu, &
                          ssldrow,ressrow,vessrow,dsldrow,redsrow, &
                          vedsrow,bcldrow,rebcrow,vebcrow,ocldrow, &
@@ -23,7 +23,6 @@ subroutine pamdiag(xrow,ilg,ilevp1,ntrac,il1,il2, &
   !
   use sdparm, only : ntracs,ntract,kint,kext
   use compar, only : isdiag,isdnum,kxtra1,kxtra2
-  use tracers_info_mod, only: iaindt
   !
   implicit none
   !
@@ -45,6 +44,7 @@ subroutine pamdiag(xrow,ilg,ilevp1,ntrac,il1,il2, &
   integer, intent(in) :: ilevp1 !< Number of vertical grid cells
   integer, intent(in) :: ntrac !< Number of tracers
   integer, intent(in) :: irfrc !< Flag for calculation of radiative forcing
+  integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
   !
   !     * output variables.
   !

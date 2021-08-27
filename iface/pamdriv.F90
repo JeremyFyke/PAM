@@ -15,8 +15,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                          pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
                          rembrow,recbrow,rivbrow,privrow,rimbrow, &
                          ricbrow, &
-                         xrow,sfrcrol,ilg,ilevp1,ntrac,msgp2, &
-                         il1,il2, &
+                         xrow,sfrcrol,iaindt,ilg,ilevp1,ntrac,msgp2, &
+                         il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
                          ilev,ican,msgp1,zh,zf,ph,pf,dp,throw,qrow, &
                          qtn,hmn,rhc,rht,wg,wsub,zmratep,zmlwc,zfsnow, &
                          zfrain,zclf,clrfr,clrfs,zfevap,zfsubl, &
@@ -29,7 +29,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                          sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
                          dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
                          dsuem4,o3row,hno3row,nh3row,nh4row,timst, &
-                         co2_ppm,kount,zcdnrow,bcicrow,depbrol, &
+                         co2_ppm,kount,tmin,zcdnrow,bcicrow,depbrol, &
                          cornrow,cormrow,rsn1row,rsm1row, &
                          vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
                          vrm2row,rsn3row,rsm3row,vrn3row,vrm3row, &
@@ -57,7 +57,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   use sdparm,  only : isaint,jgs6,jgsp,jhpo,jso2,kext,kint,ntracs,ntract,wh2so4,ws
   use compar,  only : iavgprd,isaintt,isdiag,isdust,iupdatp,kextt,kintt,kxtra1,kxtra2,nrmfld
   use duparm1, only :cccmabf,w0
-  use tracers_info_mod, only: modl_tracers, iaindt, igs6, igsp, ihpo, iso2, ntracp
 #if defined(GM_PAM)
       use chm_species_info_mod, only: sm
       use chm_species_idx_mod
@@ -78,13 +77,20 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   integer, intent(in) :: ntrac !< number of tracers
   integer, intent(in) :: msgp1 !< currently unused parameter
   integer, intent(in) :: msgp2 !< index of highest vertical grid cell
+  integer, intent(in) :: ntracp !< number of aerosol tracers
+  integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
   integer, intent(in) :: ilev !< number of vertical grid cells
   integer, intent(in) :: leva !< number of grid points in the vertical direction
   integer, intent(in) :: ican !< number of land surface scheme canopy types
+  integer, intent(in) :: iso2 !< tracer index for sulphur dioxide gas
+  integer, intent(in) :: ihpo !< tracer index for hydrogen peroxide gas
+  integer, intent(in) :: igs6 !< tracer index for sulphuric acid gas
+  integer, intent(in) :: igsp !< tracer index for secondary organic aerosol precursor gas
   real, intent(in) :: timst !< model time step
   real, intent(in) :: co2_ppm !< carbon dioxide volume mixing ratio (ppm)
   real, intent(in) :: sicn_crt !< critical sea ice fraction
   real, intent(in) :: saverad !< weighting factor for time integration of pla diagnostic results over 1/saverad number of model time steps
+  real, intent(in), dimension(ntrac) :: tmin !< minimum tracer mass mixing ratio (kg/kg)
   real, intent(in), dimension(ilg,ilevp1) :: throw !< grid-cell mean temperature of air (k)
   real, intent(in), dimension(ilg,ilevp1) :: qrow !< grid-cell mean water vapour mass mixing ratio (kg/kg)
   real, intent(in), dimension(ilg,ilev) :: zh !< height of grid cell centres
@@ -556,7 +562,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   integer :: msgp1a !<
   integer :: msgp2a !<
   real, allocatable, dimension(:,:) :: dsa !<
-  real, dimension(ntrac) :: tmin
   !
   !-----------------------------------------------------------------------
   !     size of pla arrays. the size of the vertical domain is
@@ -815,7 +820,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
     n=iaindt + ns -1
     trac (1:ilga,1:leva,ns)=xrow   (il1:il2,msgp2a:ilevp1,n)
     trrat(1:ilga,1:leva,ns)=sfrcrol(il1:il2,msgp1a:ilev,n)
-    tmin (n) = modl_tracers(n) % tmin
   end do
   !
   !     copy gas tracer fields.

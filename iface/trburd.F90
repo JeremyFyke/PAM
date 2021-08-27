@@ -5,15 +5,14 @@
 !
 !-----------------------------------------------------------------------
 subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
-                         dshj,pressg,grav,ntrac,il1,il2,ilg,ilev, &
-                         ilevp1,msg)
+                         dshj,pressg,grav,ntrac,iaindt, &
+                         il1,il2,ilg,ilev,ilevp1,msg)
   !
   use sdparm, only : iexbc,iexmd,iexoc,iexso4,iexss, &
                          iinbc,iinmd,iinoc,iinso4,iinss, &
                          isextbc,isextmd,isextoc,isextso4,isextss, &
                          isintbc,isintmd,isintoc,isintso4,isintss, &
                          kintbc,kintmd,kintoc,kintso4,kintss,sextf,sintf
-  use tracers_info_mod, only: iaindt
   !
   implicit none
   real, intent(in), dimension(ilg) :: pressg !< Surface pressure
@@ -32,6 +31,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
   integer, intent(in) :: ilevp1 !< Number of vertical grid cells
   integer, intent(in) :: msg !< Array dimension for PLA aerosol calculations
   integer, intent(in) :: ntrac !< Number of tracers
+  integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
   !
   !     internal work variables
   !
