@@ -1,110 +1,31 @@
 subroutine xtchempam(xrow,th,qv, &
-                           sgpp,dshj,shj,cszrow,pressg,iaind,ntracp, &
+                           sgpp,dshj,shj,cszrow,pressg, &
                            sfrc,ohrow,h2o2row,o3row,no3row, &
                            hno3row,nh3row,nh4row,isvchem, &
                            dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
                            zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
-                           itrwet,iso2,idms,ihpo,kount,ztmst,nlatj, &
+                           kount,ztmst,nlatj, &
                            saverad,ntrac,ilg,il1,il2,ilev,lev)
   !
   !     * feb 04, 2015 - k.vonsalzen. new version for gcm18:
   !     *                             - zzoh scaled by tuning factor "ATUNE".
+
   !     * jun 10, 2014 - k.vonsalzen  subgrid tracer perturbation concentration.
   !     * june 2, 2013 - k.vonsalzen. pla version of xtchemie.
   !
+  use tracers_info_mod, only: modl_tracers, iso2, idms, ihpo, iaindt, ntracp
   implicit none
-  real :: a
-  real :: ai
-  real :: asq
-  real :: asrphob
-  real :: asrso4
-  real :: aw
-  real :: b
-  real :: bi
-  real :: bw
-  real :: cpres
-  real :: cpresv
-  real :: eps1
-  real :: eps2
-  real :: factcon
-  real :: grav
-  integer, intent(in) :: idms
-  integer, intent(in) :: ihpo
-  integer :: ii
-  integer :: il
   integer, intent(in) :: il1
   integer, intent(in) :: il2
   integer, intent(in) :: ilev
   integer, intent(in) :: ilg
-  integer, intent(in) :: iso2
-  integer :: iso4
   integer, intent(in) :: isvchem
-  integer :: jj
-  integer :: jk
-  integer :: jt
   integer, intent(in) :: kount
   integer, intent(in) :: lev
-  integer :: lonsl
-  integer :: nage
-  integer :: neqp
   integer, intent(in) :: nlatj
   integer, intent(in) :: ntrac
-  integer, intent(in) :: ntracp
-  real :: one
-  real :: pcons2
-  real :: plarge
-  real :: pqtmst
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
   real, intent(in) :: saverad
-  real :: scalf
-  real :: slp
-  real :: t
-  real :: t1s
-  real :: t2s
-  real :: tw
-  real :: ww
-  real :: x
-  real :: y
-  real :: ysmall
-  real :: ysphr
-  real :: ytau
-  real :: zavo
-  real :: zcthr
-  real :: zdms
-  real :: zero
-  real :: zexp
-  real :: zfarr1
-  real :: zfarr2
-  real :: zfarr3
-  real :: zfarr4
-  real :: zh
-  real :: zhil
-  real :: zk
-  real :: zk2
-  real :: zk2f
-  real :: zk2i
-  real :: zk3
-  real :: zm
-  real :: zmin
-  real :: zmolgair
-  real :: zmolgs
-  real :: znamair
-  real :: zso2
-  real :: ztk1
-  real :: ztk2
-  real :: ztk23b
-  real :: ztk3
-  real :: ztka
-  real :: ztkb
   real, intent(in) :: ztmst
-  real :: ztpq
-  real :: zvdayl
-  real :: zxtp1dms
-  real :: zxtp1so2
   !
   real, intent(inout)   :: xrow(ilg,lev,ntrac) !<
   real, intent(inout)   :: sfrc(ilg,ilev,ntrac) !<
@@ -144,9 +65,73 @@ subroutine xtchempam(xrow,th,qv, &
   real, intent(in)   :: clrfs(ilg,ilev) !<
   real, intent(in)   :: zfsubl(ilg,ilev) !<
   !
-  !     * control index arrays for tracers.
+  real, intent(inout)  ,  dimension(ilg,ilev)  :: sgpp !<
   !
-  integer, intent(in), dimension(ntrac) :: itrwet !<
+  real :: a
+  real :: ai
+  real :: asq
+  real :: asrphob
+  real :: asrso4
+  real :: aw
+  real :: b
+  real :: bi
+  real :: bw
+  real :: cpres
+  real :: cpresv
+  real :: eps1
+  real :: eps2
+  real :: factcon
+  real :: grav
+  integer :: ii
+  integer :: il
+  integer :: iso4
+  integer :: jj
+  integer :: jk
+  integer :: jt
+  integer :: lonsl
+  real :: pcons2
+  real :: pqtmst
+  real :: rayon
+  real :: rgas
+  real :: rgasv
+  real :: rgoasq
+  real :: rgocp
+  real :: scalf
+  real :: slp
+  real :: t
+  real :: t1s
+  real :: t2s
+  real :: tw
+  real :: ww
+  real :: x
+  real :: y
+  real :: ysphr
+  real :: zavo
+  real :: zdms
+  real :: zexp
+  real :: zh
+  real :: zhil
+  real :: zk
+  real :: zk2
+  real :: zk2f
+  real :: zk2i
+  real :: zk3
+  real :: zm
+  real :: zmin
+  real :: zmolgair
+  real :: zmolgs
+  real :: znamair
+  real :: zso2
+  real :: ztk1
+  real :: ztk2
+  real :: ztk23b
+  real :: ztk3
+  real :: ztka
+  real :: ztkb
+  real :: ztpq
+  real :: zvdayl
+  real :: zxtp1dms
+  real :: zxtp1so2
   !
   !     * internal work arrays:
   !
@@ -191,12 +176,11 @@ subroutine xtchempam(xrow,th,qv, &
   real  ,  dimension(ilg)  :: zxtp1 !<
   real  ,  dimension(ilg)  :: zza !<
   real  ,  dimension(ilg)  :: zdayl !<
-  real, intent(inout)  ,  dimension(ilg,ilev)  :: sgpp !<
   !
   !     * work arrays used in oxistr3 only.
   !
-  parameter (nage=1)
-  parameter (neqp=13)
+  integer, parameter :: nage = 1
+  integer, parameter :: neqp = 13
   logical, dimension(ilg,ilev)  :: kcalc !<
   real  ,  dimension(ilg,ilev,neqp)  :: achpa !<
   real  ,  dimension(ilg,ilev)  :: roarow !<
@@ -218,7 +202,6 @@ subroutine xtchempam(xrow,th,qv, &
   real  ,  dimension(ilg,ilev)  :: wrk3 !<
   integer, dimension(ilg)       :: ilwcp !<
   integer, dimension(ilg)       :: ichem !<
-  integer, intent(in), dimension(ntracp) :: iaind !<
   !
   real, parameter :: atune=0.7 !<
   !
@@ -227,12 +210,17 @@ subroutine xtchempam(xrow,th,qv, &
   common /params/ rgasv,cpresv
   common /htcp/   t1s,t2s,ai,bi,aw,bw,slp
   !
-  data ytau / 1800. /
-  data zcthr / .99 /
-  data ysmall / 9.e-30 /
+  real, parameter :: ytau = 1800.
+  real, parameter :: zcthr = .99
+  real, parameter :: ysmall = 9.e-30
   !
-  data zero,one,plarge /0., 1., 1.e+02/
-  data zfarr1,zfarr2,zfarr3,zfarr4 /8.e+04, -3650., 9.7e+04, 6600./
+  real, parameter :: one = 1.
+  real, parameter :: plarge = 1.e+02
+  real, parameter :: zero = 0.
+  real, parameter :: zfarr1 = 8.e+04
+  real, parameter :: zfarr2 = -3650.
+  real, parameter :: zfarr3 = 9.7e+04
+  real, parameter :: zfarr4 = 6600.
   !=======================================================================
   !     * define function for changing the units
   !     * from mass-mixing ratio to molecules per cm**3 and vice versa
@@ -274,7 +262,7 @@ subroutine xtchempam(xrow,th,qv, &
       zrhxtoc(il,jk)=xtoc(zrho0(il,jk),zmolgs)
       zrhctox(il,jk)=ctox(zrho0(il,jk),zmolgs)
     end do
-  end do 
+  end do ! loop 100
   !
   !     * oxidant concentrations.
   !
@@ -394,8 +382,8 @@ subroutine xtchempam(xrow,th,qv, &
   !     * processes which are diferent inside and outside of clouds.
   !
   do jt=1,ntrac
-    if (itrwet(jt)/=0 .and. jt/=iso2 .and. jt/=ihpo &
-        .and. (jt<iaind(1) .or. jt>iaind(ntracp))) then
+    if (modl_tracers(jt)%wet/=0 .and. jt/=iso2 .and. jt/=ihpo &
+        .and. (jt<iaindt .or. jt>=(iaindt+ntracp))) then
       do jk=1,ilev
         do il=il1,il2
           !
@@ -431,7 +419,7 @@ subroutine xtchempam(xrow,th,qv, &
         end do 
       end do 
       !
-      if (itrwet(jt)==1) then
+      if (modl_tracers(jt)%wet==1) then
         do jk=1,ilev
           do il=il1,il2
             zhenry(il,jk)=asrso4
@@ -548,8 +536,8 @@ subroutine xtchempam(xrow,th,qv, &
                 /grav*saverad
         end if
       end if
-    end do 
-  end do 
+    end do ! loop 410
+  end do ! loop 412
   !
   !     * night-time chemistry.
   !
@@ -579,7 +567,7 @@ subroutine xtchempam(xrow,th,qv, &
           end if
         end if
       end if
-    end do 
+    end do
   end do 
   !
   !     * fraction of tracers in cloudy part of the grid cell.
@@ -587,11 +575,11 @@ subroutine xtchempam(xrow,th,qv, &
   do jt=1,ntrac
     do jk=1,ilev
       do il=il1,il2
-        if (jt<iaind(1) .or. jt>iaind(ntracp) ) then
+        if (jt<iaindt .or. jt>=(iaindt+ntracp) ) then
           xrow(il,jk+1,jt)=xrow(il,jk+1,jt)+zxte(il,jk,jt)*ztmst
           xrow(il,jk+1,jt)=max(xrow(il,jk+1,jt),zero)
           if (jt /= iso2 .and. jt /= ihpo) then
-            if (itrwet(jt)/=0 .and. xrow(il,jk+1,jt) > zmin &
+            if (modl_tracers(jt)%wet/=0 .and. xrow(il,jk+1,jt) > zmin &
                 .and. zclf(il,jk) > 1.e-02) then
               sfrc(il,jk,jt)=0.
               if (zclf(il,jk) < zcthr &
@@ -604,7 +592,7 @@ subroutine xtchempam(xrow,th,qv, &
             end if
           end if
         end if
-      end do 
+      end do
     end do 
   end do 
   !
