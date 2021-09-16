@@ -170,8 +170,8 @@ subroutine pam(trac,trrat, &
   real, intent(in), dimension(ilga) :: zspddd !< Model surface horizontal wind speed \f$[m/sec]\f$
   real, intent(in), dimension(ilga) :: zspdss !< Model surface horizontal wind speed over open ocean \f$[m/sec]\f$
   real, intent(in), dimension(ilga) :: zspddu !< Model surface horizontal wind speed over bare ground \f$[m/sec]\f$
-  real, intent(in), dimension(ilga) :: cdmla !< Surface drag coefficient over land \f$[m^2/sec^2]\f$
-  real, intent(in), dimension(ilga) :: cdmnla !< Surface drag coefficient over water, ice, and open ocean \f$[m^2/sec^2]\f$
+  real, intent(in), dimension(ilga) :: cdmla !< Surface drag coefficient over land (dimensionless)
+  real, intent(in), dimension(ilga) :: cdmnla !< Surface drag coefficient over water, ice, and open ocean (dimensionless)
   real, intent(in), dimension(ilga) :: ustard !< Friction velocity over bare ground \f$[m/sec]\f$
   real, intent(in), dimension(ilga) :: flnddu !< Fraction of land in a grid cell
   real, intent(in), dimension(ilga) :: focndu !< Fraction of open ocean in a grid cell

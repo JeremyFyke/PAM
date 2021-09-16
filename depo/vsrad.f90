@@ -28,8 +28,8 @@ subroutine vsrad(radw,radd,stick,t,p,rhoa,flnd,fcan, &
   real, intent(in), dimension(ilga) :: fgs !< Fraction of snow on bare ground in a grid cell
   real, intent(in), dimension(ilga) :: fc !< Fraction of snow-free canopy in a grid cell
   real, intent(in), dimension(ilga) :: fg !< Fraction of snow-free bare ground in a grid cell
-  real, intent(in), dimension(ilga) :: cdml !< Surface drag coefficient over land \f$[m^2/s^2]\f$
-  real, intent(in), dimension(ilga) :: cdmnl !< Surface drag coefficient over water, ice, and open ocean \f$[m^2/s^2]\f$
+  real, intent(in), dimension(ilga) :: cdml !< Surface drag coefficient over land (dimensionless)
+  real, intent(in), dimension(ilga) :: cdmnl !< Surface drag coefficient over water, ice, and open ocean (dimensionless)
   real, intent(in), dimension(ilga) :: flnd !< Fraction of land in a grid cell
   real, intent(in), dimension(ilga) :: zspd !< Surface wind speed \f$[m/sec]\f$
   real, intent(in), dimension(ilga,ican+1) :: fcan !<  Fraction of canopy type
