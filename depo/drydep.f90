@@ -18,8 +18,9 @@ subroutine drydep(ilga,leva,zspd,fcan,cdml,cdmnl,flnd,ican, &
   !
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
-  real, intent(in), dimension(ilga) :: cdml !< Surface drag coefficient over land \f$[m^2/s^2]\f$
-  real, intent(in), dimension(ilga) :: cdmnl !< Surface drag coefficient over water, ice, and open ocean \f$[m^2/s^2]\f$
+  real, intent(in) :: dt !< Model time step \f$[s]\f$
+  real, intent(in), dimension(ilga) :: cdml !< Surface drag coefficient over land (dimensionless)
+  real, intent(in), dimension(ilga) :: cdmnl !< Surface drag coefficient over water, ice, and open ocean (dimensionless)
   real, intent(in), dimension(ilga) :: flnd !< Fraction of land in a grid cell
   real, intent(in), dimension(ilga) :: zspd !< Surface wind speed \f$[m/sec]\f$
   real, intent(in), dimension(ilga) :: fcs !< Fraction of canopy over snow on ground in a grid cell
@@ -85,7 +86,6 @@ subroutine drydep(ilga,leva,zspd,fcan,cdml,cdmnl,flnd,ican, &
   integer :: l !<
   real :: dvdp !<
   real :: dephi !<
-  real :: dt !<
   real :: fgr !<
   real :: alfgr !<
   real :: fgr3i !<
