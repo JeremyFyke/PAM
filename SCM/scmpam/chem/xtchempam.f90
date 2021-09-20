@@ -1,5 +1,5 @@
       SUBROUTINE XTCHEMPAM(XROW,TH,QV, &
-                           SGPP,DSHJ,SHJ,CSZROW,PRESSG,IAIND,NTRACP, &
+                           SGPP,DSHJ,SHJ,CSZROW,ZDAYL,PRESSG,IAIND,NTRACP, &
                            SFRC,OHROW,H2O2ROW,O3ROW,NO3ROW, &
                            HNO3ROW,NH3ROW,NH4ROW, &
                            DOX4ROW,DOXDROW,NOXDROW,ZCLF,ZMRATEP,ZFSNOW, &
@@ -288,34 +288,6 @@
 !
        ENDIF
   354 CONTINUE
-!
-!     * CALCULATE THE DAY-LENGTH.
-!
-      LONSL=IL2/NLATJ
-      DO 403 JJ=1,NLATJ
-        ZVDAYL=0.
-        DO 401 II=1,LONSL
-          IL=II+(JJ-1)*LONSL
-          IF(CSZROW(IL).GT.0.) THEN
-            ZVDAYL=ZVDAYL+1.
-          ENDIF
-  401   CONTINUE
-        IF(ZVDAYL.GT.0.) ZVDAYL=REAL(LONSL)/ZVDAYL
-!
-        DO 402 II=1,LONSL
-          IL=II+(JJ-1)*LONSL
-          ZDAYL(IL)=ZVDAYL
-
- !=======================================================================
-  !     * calculate fraction of sunlit hours per day (zdayl).
-  !
-          call sunlit_hours_per_day(radj,sind,cosd,il1,il2,ilg,zdayl)
-  !        
-!=======================================================================
-
-
-  402   CONTINUE
-  403 CONTINUE
 !
       JT=ISO2
 !

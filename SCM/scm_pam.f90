@@ -77,6 +77,11 @@
       INTEGER, PARAMETER :: YSPMIN=60
       REAL, PARAMETER :: ZCTHR=.99
       REAL, PARAMETER :: SPV=99999.
+      real, parameter :: pi=3.1415926 !< pi
+      real :: dec !< declination of the earth
+      real :: doy !< current day of year
+      real :: hr_angle !< hour angle
+      real, allocatable, dimension(:) :: radj !< latitude in radians
 !
 !     * INPUT/OUTPUT FILE UNIT NUMBERS.
 !
@@ -257,6 +262,8 @@
       MODL%CDNN=-SPV
       MODL%ZREF=-SPV
       MODL%CASE=2   ! DEFAULT AUTOCONVERSION PARAMETERIZATION IS WOOD
+      MODL%LAT=0.   ! Latitude, default is equator, units are  degrees from -90 (south pole) to 90 (north pole)
+      MODL%SDOY=1.  ! Day of year
       READ(NUPAR,NML=MODNML)
       REWIND(NUPAR)
 !
@@ -722,6 +729,7 @@
       ALLOCATE(DMSO   (ILG))
       ALLOCATE(DDMSDT (ILG))
       ALLOCATE(CSZROW (ILG))
+      ALLOCATE(radj   (ILG))
       ALLOCATE(DD4ROW (ILG))
       ALLOCATE(DOX4ROW(ILG))
       ALLOCATE(DOXDROW(ILG))
@@ -1526,9 +1534,27 @@
 !       GAS-PHASE CHEMISTRY AND DRY DEPOSITION OF SO2.
 !----------------------------------------------------------------------
 !
-        CSZROW=1.
+!     * calculate cosine of current local zenith angle (cszrow).
+!
+        doy  = MODL%SDOY + NDAY                               ! current day of year
+        dec  = 23.45*sin((2.0*(283.0+doy)/365.0)*pi)/180.0*pi ! declination of earth for current doy (radians)
+        radj = MODL%LAT*pi/180.                               ! latitude (radians)
+        frtime=(float(NHR)*3600.+(float(NMIN)*60.)+(float(NSEC))) ! fractional time of day
+        hr_angle=(2.*pi*(frtime/86400.+0./360.))  ! hour angle (radians)
+!
+        do il=il1,il2
+          cszrow(il) = sin(radj(il))*sin(dec) - cos(radj(il))*cos(dec)*cos(hr_angle)
+          cszrow(il) = max(cszrow(il),zero)
+        end do
+        !
+!     * calculate fraction of sunlit hours per day (zdayl).
+!
+        call sunlit_hours_per_day(radj,sin(dec),cos(dec),il1,il2,ilg,zdayl) !NB zdayl used in xtchempam is the inverse of zdayl from sunlit_hours_per_day
+!
+!     * gas-phase chemistry
+!
         CALL XTCHEMPAM(XROW,THROW,QROW, &
-                       SGPP,DSHJ,SHJ,CSZROW,PRESSG,IAIND,NTRACP, &
+                       SGPP,DSHJ,SHJ,cszrow,1/zdayl,PRESSG,IAIND,NTRACP, &
                        SFRCROL,OHROW,BGHPO,O3ROW,NO3ROW, &
                        HNO3ROW,NH3ROW,NH4ROW, &
                        DOX4ROW,DOXDROW,NOXDROW,ZCLF,ZMRATEP,ZFSNOW, &
