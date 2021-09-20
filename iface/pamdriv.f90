@@ -73,7 +73,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   integer, intent(in) :: kount !< time step number
   integer, intent(in) :: isvdust !< switch for turning on/off extra diagnostic calculations for mineral dust processes
   integer, intent(in) :: ilg !< horizontal (lat/lon) grid cell index
-  integer, intent(in) :: ilevp1 !< number of vertical grid cells
+  integer, intent(in) :: ilevp1 !< number of vertical grid cells 
   integer, intent(in) :: ntrac !< number of tracers
   integer, intent(in) :: msgp1 !< currently unused parameter
   integer, intent(in) :: msgp2 !< index of highest vertical grid cell
@@ -141,8 +141,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(in), dimension(ilg) :: zspd !< model surface horizontal wind speed (m/sec)
   real, intent(in), dimension(ilg) :: zspdso !< model surface horizontal wind speed over open ocean (m/sec)
   real, intent(in), dimension(ilg) :: zspdsbs !< model surface horizontal wind speed over bare ground (m/sec)
-  real, intent(in), dimension(ilg) :: cdml !< surface drag coefficient over land (m2/sec2)
-  real, intent(in), dimension(ilg) :: cdmnl !< surface drag coefficient over water, ice, and open ocean (m2/sec2)
+  real, intent(in), dimension(ilg) :: cdml !< surface drag coefficient over land (dimensionless)
+  real, intent(in), dimension(ilg) :: cdmnl !< surface drag coefficient over water, ice, and open ocean (dimensionless)
   real, intent(in), dimension(ilg) :: ustarbs !< friction velocity over bare ground (m/sec)
   real, intent(in), dimension(ilg) :: flnd !< fraction of land in a grid cell
   real, intent(in), dimension(ilg) :: focn !< fraction of open ocean in a grid cell
@@ -1644,8 +1644,8 @@ end subroutine pamdriv
 !!    |ZSPD     |I         |MODEL SURFACE HORIZONTAL WIND SPEED (M/SEC)|
 !!    |ZSPDSO   |I         |MODEL SURFACE HORIZONTAL WIND SPEED OVER OPEN OCEAN (M/SEC)|
 !!    |ZSPDSBS  |I         |MODEL SURFACE HORIZONTAL WIND SPEED OVER BARE GROUND (M/SEC)|
-!!    |CDML     |I         |SURFACE DRAG COEFFICIENT OVER LAND (M2/SEC2)|
-!!    |CDMNL    |I         |SURFACE DRAG COEFFICIENT OVER WATER, ICE, AND OPEN OCEAN (M2/SEC2)|
+!!    |CDML     |I         |SURFACE DRAG COEFFICIENT OVER LAND (dimensionless)|
+!!    |CDMNL    |I         |SURFACE DRAG COEFFICIENT OVER WATER, ICE, AND OPEN OCEAN (dimensionless)|
 !!    |USTARBS  |I         |FRICTION VELOCITY OVER BARE GROUND (M/SEC)|
 !!    |FLND     |I         |FRACTION OF LAND IN A GRID CELL|
 !!    |FOCN     |I         |FRACTION OF OPEN OCEAN IN A GRID CELL|
