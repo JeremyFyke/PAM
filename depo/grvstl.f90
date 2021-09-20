@@ -8,9 +8,18 @@ subroutine grvstl(pedndt,pedmdt,pidfdt,pidndt,pidmdt,penum,pemas, &
                         pen0,pephi0,pepsi,pephis0,pedphi0,peddn, &
                         pewetrc,pifrc,pinum,pimas,pin0,piphi0, &
                         pipsi,piphis0,pidphi0,piddn,piwetrc, &
-                        t,p,dp,rhoa,grav,dt,ilga,leva)
+                        t,p,dp,rhoa,grav,dt,ilga,leva &
+#if defined(GM_PAM)
+                        ,busvol, busvol_size &
+#endif
+                        )
   !
   use sdparm, only : isaext,isaint,kint,pedryrc,pidryrc,r0,ytiny
+#if defined(GM_PAM)
+      use chm_species_info_mod, only: sm
+      use chm_species_idx_mod
+      use chm_ptopo_grid_mod,   only: chm_ni
+#endif
   !
   implicit none
   !
@@ -52,6 +61,10 @@ subroutine grvstl(pedndt,pedmdt,pidfdt,pidndt,pidmdt,penum,pemas, &
   real, intent(in), dimension(ilga,leva) :: p !< Air pressure \f$[Pa]\f$
   real, intent(in) :: grav !< Gravtiational accelaration \f$[m/s^2]\f$
   real, intent(in) :: dt !< Model time step \f$[s]\f$
+#if defined (GM_PAM)
+integer(kind=4), intent(in)    :: busvol_size !<
+real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
+#endif
   !
   !     internal work variables
   !
@@ -227,6 +240,28 @@ subroutine grvstl(pedndt,pedmdt,pidfdt,pidndt,pidmdt,penum,pemas, &
     pidmdt=(pimasst-pimas)/dt
     pidfdt=(pifrcs-pifrc)/dt
   end if
+  
+#if defined(GM_PAM)
+    busvol(sm(sp_imx1)%ra_offset:sm(sp_imx1)%ra_offset+chm_ni-1) = pigsvdn(:,leva,1)
+    busvol(sm(sp_imx2)%ra_offset:sm(sp_imx2)%ra_offset+chm_ni-1) = pigsvdn(:,leva,2)
+    busvol(sm(sp_imx3)%ra_offset:sm(sp_imx3)%ra_offset+chm_ni-1) = pigsvdn(:,leva,3)
+    busvol(sm(sp_om1 )%ra_offset:sm(sp_om1 )%ra_offset+chm_ni-1) = pigsvdm(:,leva,1)
+    busvol(sm(sp_om2 )%ra_offset:sm(sp_om2 )%ra_offset+chm_ni-1) = pigsvdm(:,leva,2)
+    busvol(sm(sp_om3 )%ra_offset:sm(sp_om3 )%ra_offset+chm_ni-1) = pigsvdm(:,leva,3)
+    
+    busvol(sm(sp_ssn1)%ra_offset:sm(sp_ssn1)%ra_offset+chm_ni-1) = pegsvdn(:,leva,1)
+    busvol(sm(sp_ssn2)%ra_offset:sm(sp_ssn2)%ra_offset+chm_ni-1) = pegsvdn(:,leva,2)
+    busvol(sm(sp_ssm1)%ra_offset:sm(sp_ssm1)%ra_offset+chm_ni-1) = pegsvdm(:,leva,1)
+    busvol(sm(sp_ssm2)%ra_offset:sm(sp_ssm2)%ra_offset+chm_ni-1) = pegsvdm(:,leva,2)
+    busvol(sm(sp_mdn1)%ra_offset:sm(sp_mdn1)%ra_offset+chm_ni-1) = pegsvdn(:,leva,3)
+    busvol(sm(sp_mdn2)%ra_offset:sm(sp_mdn2)%ra_offset+chm_ni-1) = pegsvdn(:,leva,4)
+    busvol(sm(sp_mdm1)%ra_offset:sm(sp_mdm1)%ra_offset+chm_ni-1) = pegsvdm(:,leva,3)
+    busvol(sm(sp_mdm2)%ra_offset:sm(sp_mdm2)%ra_offset+chm_ni-1) = pegsvdm(:,leva,4)
+    busvol(sm(sp_bcn )%ra_offset:sm(sp_bcn )%ra_offset+chm_ni-1) = pegsvdn(:,leva,5)
+    busvol(sm(sp_bcm )%ra_offset:sm(sp_bcm )%ra_offset+chm_ni-1) = pegsvdm(:,leva,5)
+    busvol(sm(sp_ocn )%ra_offset:sm(sp_ocn )%ra_offset+chm_ni-1) = pegsvdn(:,leva,6)
+    busvol(sm(sp_ocm )%ra_offset:sm(sp_ocm )%ra_offset+chm_ni-1) = pegsvdm(:,leva,6)
+#endif
   !
   !-----------------------------------------------------------------------
   !     * deallocate work space.

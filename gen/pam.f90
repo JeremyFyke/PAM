@@ -1150,7 +1150,11 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                   pen0,pephi0,pepsi,pephis0,pedphi0,peddn, &
                   pewetrc,pifrc,pinum,pimas,pin0,piphi0, &
                   pipsi,piphis0,pidphi0,piddn,piwetrc, &
-                  ta,pha,dpa,rhoa,grav,dt,ilga,leva)
+                  ta,pha,dpa,rhoa,grav,dt,ilga,leva &
+#if defined(GM_PAM)
+                     ,busvol, busvol_size &
+#endif
+              )
 #if defined(GM_PAM)
       call timing_stop (58)
 #endif
@@ -1216,9 +1220,9 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
         busvol(sm(sp_imx1)%vd_offset:sm(sp_imx1)%vd_offset+chm_ni-1) = pivdrn(:,1)
         busvol(sm(sp_imx2)%vd_offset:sm(sp_imx2)%vd_offset+chm_ni-1) = pivdrn(:,2)
         busvol(sm(sp_imx3)%vd_offset:sm(sp_imx3)%vd_offset+chm_ni-1) = pivdrn(:,3)
-        busvol(sm(sp_om1)%vd_offset:sm(sp_om1)%vd_offset+chm_ni-1) = pivdrm(:,1)
-        busvol(sm(sp_om2)%vd_offset:sm(sp_om2)%vd_offset+chm_ni-1) = pivdrm(:,2)
-        busvol(sm(sp_om3)%vd_offset:sm(sp_om3)%vd_offset+chm_ni-1) = pivdrm(:,3)
+        busvol(sm(sp_om1 )%vd_offset:sm(sp_om1 )%vd_offset+chm_ni-1) = pivdrm(:,1)
+        busvol(sm(sp_om2 )%vd_offset:sm(sp_om2 )%vd_offset+chm_ni-1) = pivdrm(:,2)
+        busvol(sm(sp_om3 )%vd_offset:sm(sp_om3 )%vd_offset+chm_ni-1) = pivdrm(:,3)
 #endif
   end if
   if (isaext > 0) then
@@ -1236,10 +1240,10 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
         busvol(sm(sp_mdn2)%vd_offset:sm(sp_mdn2)%vd_offset+chm_ni-1) = pevdrn(:,4)
         busvol(sm(sp_mdm1)%vd_offset:sm(sp_mdm1)%vd_offset+chm_ni-1) = pevdrm(:,3)
         busvol(sm(sp_mdm2)%vd_offset:sm(sp_mdm2)%vd_offset+chm_ni-1) = pevdrm(:,4)
-        busvol(sm(sp_bcn)%vd_offset:sm(sp_bcn)%vd_offset+chm_ni-1) = pevdrn(:,5)
-        busvol(sm(sp_bcm)%vd_offset:sm(sp_bcm)%vd_offset+chm_ni-1) = pevdrm(:,5)
-        busvol(sm(sp_ocn)%vd_offset:sm(sp_ocn)%vd_offset+chm_ni-1) = pevdrn(:,6)
-        busvol(sm(sp_ocm)%vd_offset:sm(sp_ocm)%vd_offset+chm_ni-1) = pevdrm(:,6)
+        busvol(sm(sp_bcn )%vd_offset:sm(sp_bcn)%vd_offset+chm_ni-1 ) = pevdrn(:,5)
+        busvol(sm(sp_bcm )%vd_offset:sm(sp_bcm)%vd_offset+chm_ni-1 ) = pevdrm(:,5)
+        busvol(sm(sp_ocn )%vd_offset:sm(sp_ocn)%vd_offset+chm_ni-1 ) = pevdrn(:,6)
+        busvol(sm(sp_ocm )%vd_offset:sm(sp_ocm)%vd_offset+chm_ni-1 ) = pevdrm(:,6)
 #endif
   end if
 #if defined(GM_PAM)
