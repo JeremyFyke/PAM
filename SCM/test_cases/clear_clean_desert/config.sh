@@ -28,6 +28,8 @@ cat > PARAM <<EOF
 !              CLOUD DROPLET NUMBER
 !    ZREF    - TOP OF PROGNOSTIC LAYER (M)
 !    CASE    - CHOICE OF AUTOCONVERSION PARAMETERIZATION
+!    LAT     - Latitude (degrees)
+!    DOY     - Day of year
 !
 ! NOTE: SI-UNITS ARE REQUIRED.
 
