@@ -125,4 +125,4 @@ scm:
 
 clean:
 	@echo "Target clean"
-	rm -f $(SCMNAME) $(LIBNAME) $(SCMLIBNAME) preproc_pam preproc scm_pam ./scmpam/*.mod ./scmpam/*/*.o ./PAM/*/*.o ./PAM/*.mod *.o *.mod ../PAM/*__genmod.f90 *__genmod.f90
+	rm -f $(SCMNAME) $(LIBNAME) $(SCMLIBNAME) preproc_pam preproc scm_pam ./scmpam/*.mod ./scmpam/*/*.o ./PAM/*/*.o ./PAM/*.mod *.o *.mod ./PAM/*__genmod.f90 *__genmod.f90
