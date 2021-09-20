@@ -37,7 +37,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	  coag/coag.f90 coag/coagm.f90 coag/coagn.f90 coag/sdmap.f90 \
 	  depo/drydep.f90 depo/grvstl.f90 depo/gspar.f90 depo/vsrad.f90 diag/amdiag.f90 \
 	  diag/cndiag.f90 diag/diagflx.f90 diag/diagsdw.f90 diag/extac.f90 diag/intsd.f90 diag/intsdpm.f90 diag/pamd.f90 \
-          diag/pamdi.f90 diag/sdfilt.f90 diag/vintsd.f90 \
+      diag/pamdi.f90 diag/sdfilt.f90 diag/vintsd.f90 \
 	  dust/dplaout.f90 dust/dufcc.f90 dust/duinit1.f90 dust/dustem.f90 dust/dustp.f90 \
 	  emis/priaem.f90 emis/sdpemi.f90 \
 	  gen/agebc.f90 gen/avgtnd.f90 gen/avgtndd.f90 gen/avgtndg.f90 gen/cnconf.f90 gen/cornme.f90 gen/cornmi.f90 \
@@ -55,7 +55,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 .SCMMODULES = gen/fpdef_mod.f90 gen/iodatif_mod.f90 gen/iodat_mod.f90 gen/psizes_mod.f90 \
               gen/runinfo_mod.f90 gen/sdphys_mod.f90 gen/trcind_mod.f90 rwflds/wfld_mod.f90
 
-.SCMFILES = chem/xtchempam.f90 cloud/cldphys.f90 cloud/statcld.f90 cloud/zcr.f90 depo/drydepg.f90 depo/wetdep4.f90 emis/emidms.f90 \
+.SCMFILES = chem/xtchempam.f90 chem/sunlit_hours_per_day.f90 cloud/cldphys.f90 cloud/statcld.f90 cloud/zcr.f90 depo/drydepg.f90 depo/wetdep4.f90 emis/emidms.f90 \
             gen/initio.f90 gen/trinfo.f90 gen/chkio.f90 gen/wrn.f90 gen/xit.f90 \
             netcdf/rdncdat.f90 netcdf/rdncdatrs.f90 netcdf/rdncdima.f90 netcdf/setncdim.f90 netcdf/setncdimpre.f90 \
             netcdf/setncdimprepam.f90 netcdf/wncdat.f90 netcdf/wncdatrs.f90 \
@@ -125,4 +125,4 @@ scm:
 
 clean:
 	@echo "Target clean"
-	rm -f $(SCMNAME) $(LIBNAME) $(SCMLIBNAME) preproc_pam preproc scm_pam ./scmpam/*.mod ./scmpam/*/*.o ../PAM/*/*.o ../PAM/*.mod *.o *.mod ../PAM/*__genmod.f90 *__genmod.f90
+	rm -f $(SCMNAME) $(LIBNAME) $(SCMLIBNAME) preproc_pam preproc scm_pam ./scmpam/*.mod ./scmpam/*/*.o ./PAM/*/*.o ./PAM/*.mod *.o *.mod ./PAM/*__genmod.f90 *__genmod.f90
