@@ -84,8 +84,8 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	$(FC) $(OPTS_$(FC)) -c $< -module $(@D) -o $(<D)/$(@F:.mod=.o)
 
 all:
-	@echo "Target all"
-#	$(MAKE) clean
+	@echo "Target all stages"
+	$(MAKE) clean
 	$(MAKE) pamfast
 	$(MAKE) scmfast
 	$(MAKE) pamlibrary
@@ -94,8 +94,8 @@ all:
 
 pamfast:
 	@echo "Target fast"
-	cd ./PAM; $(MAKE) -f ../Makefile  $(.OMODULES) INCLUDE=-I.
-	cd ./PAM; $(MAKE) -f ../Makefile -j 16 $(.OFILES) INCLUDE="-I. $(NETCDFINC_$(FC))"
+	cd ../; $(MAKE) -f ./SCM/Makefile  $(.OMODULES) INCLUDE=-I.
+	cd ../; $(MAKE) -f ./SCM/Makefile -j 16 $(.OFILES) INCLUDE="-I. $(NETCDFINC_$(FC))"
 
 scmfast:
 	@echo "Compile SCM files"
@@ -105,7 +105,7 @@ scmfast:
 pamlibrary:
 	@echo "Target library"
 	rm -f $(LIBNAME)
-	cd ./PAM; ar r $(LIBNAME) $(.OMODULES) $(.OFILES);
+	cd ../; ar r $(LIBNAME) $(.OMODULES) $(.OFILES);
 
 scmlibrary:
 	@echo "Target SCM library"
@@ -117,11 +117,11 @@ scm:
 	@echo "Compile i/o list manager"
 	$(FC) $(OPTS_$(FC)) configlist.f -o configlist
 	@echo "Compile the PAM/SCM preprocessor to generate tracer boundary conditions"
-	$(FC) $(OPTS_$(FC)) ./preproc_pam.f90 $(LIBNAME) $(SCMLIBNAME) -I./PAM/ -I./scmpam/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o preproc_pam
+	$(FC) $(OPTS_$(FC)) ./preproc_pam.f90 $(LIBNAME) $(SCMLIBNAME) -I../ -I./scmpam/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o preproc_pam
 	@echo "Compile the SCM meteorology preprocessor"
 	$(FC) $(OPTS_$(FC)) ./preproc.f90 $(SCMLIBNAME) -I./scmpam/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o preproc
 	@echo "Compile the SCM"
-	$(FC) $(OPTS_$(FC)) ./scm_pam.f90 $(LIBNAME) $(SCMLIBNAME) -I./PAM/ -I./scmpam/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o scm_pam
+	$(FC) $(OPTS_$(FC)) ./scm_pam.f90 $(LIBNAME) $(SCMLIBNAME) -I../ -I./scmpam/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o scm_pam
 
 clean:
 	@echo "Target clean"
