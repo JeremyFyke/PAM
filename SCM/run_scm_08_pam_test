@@ -1,0 +1,68 @@
+#!/bin/sh
+
+#PBS -q development
+#PBS -N scm_pam
+#PBS -l walltime=00:10:00
+#PBS -l select=1:ncpus=1:mem=2gb:res_image=eccc/eccc_all_ppp_ubuntu-18.04-amd64_latest:mach=eccc-ppp4
+#PBS -S /bin/sh
+#PBS -j oe
+
+test_name=$1
+batch_job=$2
+path_to_SCM=$3
+
+if [ "$batch_job" == "batch" ]; then
+    echo "switching to SCM dir"
+    cd ${path_to_SCM} #path/to/SCM/ e.g. /fs/homeu1/eccc/crd/ccrn_shr/$(whoami)/repos/pam/SCM_PAM/SCM/
+fi
+
+# Copy meteorological input files
+rm -f EMISSIONS
+cp -r ./test_cases/${test_name}/PROFDAT .
+
+. ./test_cases/${test_name}/config.sh
+
+# Run i/o list manager
+./configlist T
+
+# Copy input files and run the preprocessors
+cp -r OUTPUT_PRE_PAM OUTPUT
+cp -r RESTART_PRE_PAM RESTART
+
+#echo -e "\n\n\n********************* Start preproc_pam *********************\n\n\n"
+./preproc_pam
+
+cp -r OUTPUT_PRE OUTPUT
+cp -r RESTART_PRE RESTART
+rm -rf OUT1 OUT2 OUT3 OUT4 OUT4X SDPAR
+
+#echo -e "\n\n\n********************* Start preproc *********************\n\n\n"
+./preproc
+
+# Clean up preprocessor files
+rm -rf PREPROC OUTPUT RESTART
+ncks -A ${runname}_pam_bnd.nc ${runname}_bnd.nc
+ncks -A ${runname}_pam_tini.nc ${runname}_tini.nc
+rm -rf ${runname}_pam_bnd.nc ${runname}_pam_tini.nc
+
+# Copy SCM input files
+cp -r INPUT_MOD INPUT
+cp -r OUTPUT_MOD OUTPUT
+cp -r RESTART_MOD RESTART
+
+# Run the SCM and restart, if necessary
+echo -e "\n\n\n********************* Start scm *********************\n\n\n"
+restarts=1
+rstrt=1
+while [ $rstrt -le $restarts ] ; do
+  ./scm_pam
+#  cp ${runname}_tfin.nc ${runname}_tini.nc
+  rstrt=`expr $rstrt + 1`
+done
+
+# copy netcdf files to test case directory
+#cp ${runname}*.nc ./test_cases/${test_name}/
+
+# Final cleanup
+rm -rf PARAM SCMPRE EMISSIONS OUTPUT INPUT RESTART SDPAR OUT?
+rm -rf PROFDAT

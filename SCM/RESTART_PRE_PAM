@@ -1,0 +1,717 @@
+&RVARNML
+
+! INVARIANT PARAMETERS
+
+RVAR(1)%NAME='tstep'
+RVAR(1)%LNAME='Time step index'
+RVAR(1)%UNITS='1'
+
+! TRACERS
+
+RVAR(2)%NAME='rtrac'
+RVAR(2)%LNAME='Tracer concentration'
+RVAR(2)%UNITS='kg m-3'
+RVAR(2)%DIM(1)='level'
+RVAR(2)%DIM(2)='ntrac'
+
+RVAR(3)%NAME='strac'
+RVAR(3)%LNAME='Tracer subgrid concentration'
+RVAR(3)%UNITS='kg m-3'
+RVAR(3)%DIM(1)='level'
+RVAR(3)%DIM(2)='ntrac'
+
+! PLA WORK FIELDS
+
+RVAR(4)%NAME='oidn'
+RVAR(4)%LNAME='PLA work field'
+RVAR(4)%UNITS='NA'
+RVAR(4)%DIM(1)='level'
+
+RVAR(5)%NAME='oirc'
+RVAR(5)%LNAME='PLA work field'
+RVAR(5)%UNITS='NA'
+RVAR(5)%DIM(1)='level'
+
+RVAR(6)%NAME='svvb'
+RVAR(6)%LNAME='PLA work field'
+RVAR(6)%UNITS='NA'
+RVAR(6)%DIM(1)='level'
+
+RVAR(7)%NAME='psvv'
+RVAR(7)%LNAME='PLA work field'
+RVAR(7)%UNITS='NA'
+RVAR(7)%DIM(1)='level'
+
+RVAR(8)%NAME='qgvb'
+RVAR(8)%LNAME='PLA work field'
+RVAR(8)%UNITS='NA'
+RVAR(8)%DIM(1)='level'
+
+RVAR(9)%NAME='qdvb'
+RVAR(9)%LNAME='PLA work field'
+RVAR(9)%UNITS='NA'
+RVAR(9)%DIM(1)='level'
+
+RVAR(10)%NAME='ogvb'
+RVAR(10)%LNAME='PLA work field'
+RVAR(10)%UNITS='NA'
+RVAR(10)%DIM(1)='level'
+
+RVAR(11)%NAME='divb'
+RVAR(11)%LNAME='PLA work field'
+RVAR(11)%UNITS='NA'
+RVAR(11)%DIM(1)='level'
+
+RVAR(12)%NAME='pdiv'
+RVAR(12)%LNAME='PLA work field'
+RVAR(12)%UNITS='NA'
+RVAR(12)%DIM(1)='level'
+
+RVAR(13)%NAME='rivb'
+RVAR(13)%LNAME='PLA work field'
+RVAR(13)%UNITS='NA'
+RVAR(13)%DIM(1)='level'
+
+RVAR(14)%NAME='priv'
+RVAR(14)%LNAME='PLA work field'
+RVAR(14)%UNITS='NA'
+RVAR(14)%DIM(1)='level'
+
+RVAR(15)%NAME='oedn'
+RVAR(15)%LNAME='PLA work field'
+RVAR(15)%UNITS='NA'
+RVAR(15)%DIM(1)='level'
+RVAR(15)%DIM(2)='kextt'
+
+RVAR(16)%NAME='oerc'
+RVAR(16)%LNAME='PLA work field'
+RVAR(16)%UNITS='NA'
+RVAR(16)%DIM(1)='level'
+RVAR(16)%DIM(2)='kextt'
+
+RVAR(17)%NAME='devb'
+RVAR(17)%LNAME='PLA work field'
+RVAR(17)%UNITS='NA'
+RVAR(17)%DIM(1)='level'
+RVAR(17)%DIM(2)='kextt'
+
+RVAR(18)%NAME='pdev'
+RVAR(18)%LNAME='PLA work field'
+RVAR(18)%UNITS='NA'
+RVAR(18)%DIM(1)='level'
+RVAR(18)%DIM(2)='kextt'
+
+RVAR(19)%NAME='revb'
+RVAR(19)%LNAME='PLA work field'
+RVAR(19)%UNITS='NA'
+RVAR(19)%DIM(1)='level'
+RVAR(19)%DIM(2)='kextt'
+
+RVAR(20)%NAME='prev'
+RVAR(20)%LNAME='PLA work field'
+RVAR(20)%UNITS='NA'
+RVAR(20)%DIM(1)='level'
+RVAR(20)%DIM(2)='kextt'
+
+RVAR(21)%NAME='pnvb'
+RVAR(21)%LNAME='PLA work field'
+RVAR(21)%UNITS='NA'
+RVAR(21)%DIM(1)='level'
+RVAR(21)%DIM(2)='isaintt'
+
+RVAR(22)%NAME='qnvb'
+RVAR(22)%LNAME='PLA work field'
+RVAR(22)%UNITS='NA'
+RVAR(22)%DIM(1)='level'
+RVAR(22)%DIM(2)='isaintt'
+
+RVAR(23)%NAME='onvb'
+RVAR(23)%LNAME='PLA work field'
+RVAR(23)%UNITS='NA'
+RVAR(23)%DIM(1)='level'
+RVAR(23)%DIM(2)='isaintt'
+
+RVAR(24)%NAME='svmb'
+RVAR(24)%LNAME='PLA work field'
+RVAR(24)%UNITS='NA'
+RVAR(24)%DIM(1)='level'
+RVAR(24)%DIM(2)='nrmfld'
+
+RVAR(25)%NAME='svcb'
+RVAR(25)%LNAME='PLA work field'
+RVAR(25)%UNITS='NA'
+RVAR(25)%DIM(1)='level'
+RVAR(25)%DIM(2)='nrmfld'
+
+RVAR(26)%NAME='qgmb'
+RVAR(26)%LNAME='PLA work field'
+RVAR(26)%UNITS='NA'
+RVAR(26)%DIM(1)='level'
+RVAR(26)%DIM(2)='nrmfld'
+
+RVAR(27)%NAME='qgcb'
+RVAR(27)%LNAME='PLA work field'
+RVAR(27)%UNITS='NA'
+RVAR(27)%DIM(1)='level'
+RVAR(27)%DIM(2)='nrmfld'
+
+RVAR(28)%NAME='qdmb'
+RVAR(28)%LNAME='PLA work field'
+RVAR(28)%UNITS='NA'
+RVAR(28)%DIM(1)='level'
+RVAR(28)%DIM(2)='nrmfld'
+
+RVAR(29)%NAME='qdcb'
+RVAR(29)%LNAME='PLA work field'
+RVAR(29)%UNITS='NA'
+RVAR(29)%DIM(1)='level'
+RVAR(29)%DIM(2)='nrmfld'
+
+RVAR(30)%NAME='ogmb'
+RVAR(30)%LNAME='PLA work field'
+RVAR(30)%UNITS='NA'
+RVAR(30)%DIM(1)='level'
+RVAR(30)%DIM(2)='nrmfld'
+
+RVAR(31)%NAME='ogcb'
+RVAR(31)%LNAME='PLA work field'
+RVAR(31)%UNITS='NA'
+RVAR(31)%DIM(1)='level'
+RVAR(31)%DIM(2)='nrmfld'
+
+RVAR(32)%NAME='dimb'
+RVAR(32)%LNAME='PLA work field'
+RVAR(32)%UNITS='NA'
+RVAR(32)%DIM(1)='level'
+RVAR(32)%DIM(2)='nrmfld'
+
+RVAR(33)%NAME='dicb'
+RVAR(33)%LNAME='PLA work field'
+RVAR(33)%UNITS='NA'
+RVAR(33)%DIM(1)='level'
+RVAR(33)%DIM(2)='nrmfld'
+
+RVAR(34)%NAME='rimb'
+RVAR(34)%LNAME='PLA work field'
+RVAR(34)%UNITS='NA'
+RVAR(34)%DIM(1)='level'
+RVAR(34)%DIM(2)='nrmfld'
+
+RVAR(35)%NAME='ricb'
+RVAR(35)%LNAME='PLA work field'
+RVAR(35)%UNITS='NA'
+RVAR(35)%DIM(1)='level'
+RVAR(35)%DIM(2)='nrmfld'
+
+RVAR(36)%NAME='psvb'
+RVAR(36)%LNAME='PLA work field'
+RVAR(36)%UNITS='NA'
+RVAR(36)%DIM(1)='level'
+RVAR(36)%DIM(2)='isaintt'
+RVAR(36)%DIM(3)='kintt'
+
+RVAR(37)%NAME='qsvb'
+RVAR(37)%LNAME='PLA work field'
+RVAR(37)%UNITS='NA'
+RVAR(37)%DIM(1)='level'
+RVAR(37)%DIM(2)='isaintt'
+RVAR(37)%DIM(3)='kintt'
+
+RVAR(38)%NAME='osvb'
+RVAR(38)%LNAME='PLA work field'
+RVAR(38)%UNITS='NA'
+RVAR(38)%DIM(1)='level'
+RVAR(38)%DIM(2)='isaintt'
+RVAR(38)%DIM(3)='kintt'
+
+RVAR(39)%NAME='pnmb'
+RVAR(39)%LNAME='PLA work field'
+RVAR(39)%UNITS='NA'
+RVAR(39)%DIM(1)='level'
+RVAR(39)%DIM(2)='isaintt'
+RVAR(39)%DIM(3)='nrmfld'
+
+RVAR(40)%NAME='pncb'
+RVAR(40)%LNAME='PLA work field'
+RVAR(40)%UNITS='NA'
+RVAR(40)%DIM(1)='level'
+RVAR(40)%DIM(2)='isaintt'
+RVAR(40)%DIM(3)='nrmfld'
+
+RVAR(41)%NAME='qnmb'
+RVAR(41)%LNAME='PLA work field'
+RVAR(41)%UNITS='NA'
+RVAR(41)%DIM(1)='level'
+RVAR(41)%DIM(2)='isaintt'
+RVAR(41)%DIM(3)='nrmfld'
+
+RVAR(42)%NAME='qncb'
+RVAR(42)%LNAME='PLA work field'
+RVAR(42)%UNITS='NA'
+RVAR(42)%DIM(1)='level'
+RVAR(42)%DIM(2)='isaintt'
+RVAR(42)%DIM(3)='nrmfld'
+
+RVAR(43)%NAME='onmb'
+RVAR(43)%LNAME='PLA work field'
+RVAR(43)%UNITS='NA'
+RVAR(43)%DIM(1)='level'
+RVAR(43)%DIM(2)='isaintt'
+RVAR(43)%DIM(3)='nrmfld'
+
+RVAR(44)%NAME='oncb'
+RVAR(44)%LNAME='PLA work field'
+RVAR(44)%UNITS='NA'
+RVAR(44)%DIM(1)='level'
+RVAR(44)%DIM(2)='isaintt'
+RVAR(44)%DIM(3)='nrmfld'
+
+RVAR(45)%NAME='demb'
+RVAR(45)%LNAME='PLA work field'
+RVAR(45)%UNITS='NA'
+RVAR(45)%DIM(1)='level'
+RVAR(45)%DIM(2)='kextt'
+RVAR(45)%DIM(3)='nrmfld'
+
+RVAR(46)%NAME='decb'
+RVAR(46)%LNAME='PLA work field'
+RVAR(46)%UNITS='NA'
+RVAR(46)%DIM(1)='level'
+RVAR(46)%DIM(2)='kextt'
+RVAR(46)%DIM(3)='nrmfld'
+
+RVAR(47)%NAME='remb'
+RVAR(47)%LNAME='PLA work field'
+RVAR(47)%UNITS='NA'
+RVAR(47)%DIM(1)='level'
+RVAR(47)%DIM(2)='kextt'
+RVAR(47)%DIM(3)='nrmfld'
+
+RVAR(48)%NAME='recb'
+RVAR(48)%LNAME='PLA work field'
+RVAR(48)%UNITS='NA'
+RVAR(48)%DIM(1)='level'
+RVAR(48)%DIM(2)='kextt'
+RVAR(48)%DIM(3)='nrmfld'
+
+RVAR(49)%NAME='psmb'
+RVAR(49)%LNAME='PLA work field'
+RVAR(49)%UNITS='NA'
+RVAR(49)%DIM(1)='level'
+RVAR(49)%DIM(2)='isaintt'
+RVAR(49)%DIM(3)='kintt'
+RVAR(49)%DIM(4)='nrmfld'
+
+RVAR(50)%NAME='pscb'
+RVAR(50)%LNAME='PLA work field'
+RVAR(50)%UNITS='NA'
+RVAR(50)%DIM(1)='level'
+RVAR(50)%DIM(2)='isaintt'
+RVAR(50)%DIM(3)='kintt'
+RVAR(50)%DIM(4)='nrmfld'
+
+RVAR(51)%NAME='qsmb'
+RVAR(51)%LNAME='PLA work field'
+RVAR(51)%UNITS='NA'
+RVAR(51)%DIM(1)='level'
+RVAR(51)%DIM(2)='isaintt'
+RVAR(51)%DIM(3)='kintt'
+RVAR(51)%DIM(4)='nrmfld'
+
+RVAR(52)%NAME='qscb'
+RVAR(52)%LNAME='PLA work field'
+RVAR(52)%UNITS='NA'
+RVAR(52)%DIM(1)='level'
+RVAR(52)%DIM(2)='isaintt'
+RVAR(52)%DIM(3)='kintt'
+RVAR(52)%DIM(4)='nrmfld'
+
+RVAR(53)%NAME='osmb'
+RVAR(53)%LNAME='PLA work field'
+RVAR(53)%UNITS='NA'
+RVAR(53)%DIM(1)='level'
+RVAR(53)%DIM(2)='isaintt'
+RVAR(53)%DIM(3)='kintt'
+RVAR(53)%DIM(4)='nrmfld'
+
+RVAR(54)%NAME='oscb'
+RVAR(54)%LNAME='PLA work field'
+RVAR(54)%UNITS='NA'
+RVAR(54)%DIM(1)='level'
+RVAR(54)%DIM(2)='isaintt'
+RVAR(54)%DIM(3)='kintt'
+RVAR(54)%DIM(4)='nrmfld'
+
+! KXTRA1 DIAGNOSTIC VARIABLES
+
+RVAR(55)%NAME='emibc'
+RVAR(55)%LNAME='Emission rate of black carbon mass'
+RVAR(55)%UNITS='kg m-2 s-1'
+
+RVAR(56)%NAME='emioa'
+RVAR(56)%LNAME='Emission rate of organic aerosol mass'
+RVAR(56)%UNITS='kg m-2 s-1'
+
+RVAR(57)%NAME='emias'
+RVAR(57)%LNAME='Emission rate of ammonium sulphate mass'
+RVAR(57)%UNITS='kg m-2 s-1'
+
+RVAR(58)%NAME='emiss'
+RVAR(58)%LNAME='Emission rate of sea salt mass'
+RVAR(58)%UNITS='kg m-2 s-1'
+
+RVAR(59)%NAME='emimd'
+RVAR(59)%LNAME='Emission rate of mineral dust mass'
+RVAR(59)%UNITS='kg m-2 s-1'
+
+RVAR(60)%NAME='wetbcl'
+RVAR(60)%LNAME='Wet deposition rate of black carbon aerosol mass due to layer clouds'
+RVAR(60)%UNITS='kg m-2 s-1'
+
+RVAR(61)%NAME='wetoal'
+RVAR(61)%LNAME='Wet deposition rate of organic aerosol mass due to layer clouds'
+RVAR(61)%UNITS='kg m-2 s-1'
+
+RVAR(62)%NAME='wetasl'
+RVAR(62)%LNAME='Wet deposition rate of ammonium sulphate mass due to layer clouds'
+RVAR(62)%UNITS='kg m-2 s-1'
+
+RVAR(63)%NAME='wetssl'
+RVAR(63)%LNAME='Wet deposition rate of sea salt aerosol mass due to layer clouds'
+RVAR(63)%UNITS='kg m-2 s-1'
+
+RVAR(64)%NAME='wetmdl'
+RVAR(64)%LNAME='Wet deposition rate of mineral dust aerosol mass due to layer clouds'
+RVAR(64)%UNITS='kg m-2 s-1'
+
+RVAR(65)%NAME='drybc'
+RVAR(65)%LNAME='Dry deposition rate of black carbon aerosol mass'
+RVAR(65)%UNITS='kg m-2 s-1'
+
+RVAR(66)%NAME='dryoa'
+RVAR(66)%LNAME='Dry deposition rate of organic aerosol mass'
+RVAR(66)%UNITS='kg m-2 s-1'
+
+RVAR(67)%NAME='dryas'
+RVAR(67)%LNAME='Dry deposition rate of ammonium sulphate mass'
+RVAR(67)%UNITS='kg m-2 s-1'
+
+RVAR(68)%NAME='dryss'
+RVAR(68)%LNAME='Dry deposition rate of sea salt aerosol mass'
+RVAR(68)%UNITS='kg m-2 s-1'
+
+RVAR(69)%NAME='drymd'
+RVAR(69)%LNAME='Dry deposition rate of mineral dust aerosol mass'
+RVAR(69)%UNITS='kg m-2 s-1'
+
+RVAR(70)%NAME='vgtpbc'
+RVAR(70)%LNAME='Net gas-to-particle conversion of black carbon'
+RVAR(70)%UNITS='kg m-2 s-1'
+
+RVAR(71)%NAME='vgtpoa'
+RVAR(71)%LNAME='Net gas-to-particle conversion of organic aerosol'
+RVAR(71)%UNITS='kg m-2 s-1'
+
+RVAR(72)%NAME='vgtpas'
+RVAR(72)%LNAME='Net gas-to-particle conversion of ammonium sulphate'
+RVAR(72)%UNITS='kg m-2 s-1'
+
+RVAR(73)%NAME='vgtpss'
+RVAR(73)%LNAME='Net gas-to-particle conversion of sea salt'
+RVAR(73)%UNITS='kg m-2 s-1'
+
+RVAR(74)%NAME='vgtpmd'
+RVAR(74)%LNAME='Net gas-to-particle conversion of mineral dust'
+RVAR(74)%UNITS='kg m-2 s-1'
+
+RVAR(75)%NAME='wetasl1'
+RVAR(75)%LNAME='Stratiform in-cloud scavenging flux of ammonium sulphate'
+RVAR(75)%UNITS='kg m-2 s-1'
+
+RVAR(76)%NAME='wetasl2'
+RVAR(76)%LNAME='Below-cloud scavenging flux of ammonium sulphate due to layer clouds'
+RVAR(76)%UNITS='kg m-2 s-1'
+
+RVAR(77)%NAME='wetasl3'
+RVAR(77)%LNAME='Below-cloud re-evaporation flux of ammonium sulphate due to layer clouds'
+RVAR(77)%UNITS='kg m-2 s-1'
+
+RVAR(78)%NAME='incldasl'
+RVAR(78)%LNAME='In-cloud oxidation flux of ammonium sulphate due to layer clouds'
+RVAR(78)%UNITS='kg m-2 s-1'
+
+RVAR(79)%NAME='vnuclas'
+RVAR(79)%LNAME='Aerosol nulceation rate of ammonium sulphate mass'
+RVAR(79)%UNITS='kg m-2 s-1'
+
+RVAR(80)%NAME='vnucln'
+RVAR(80)%LNAME='Aerosol nulceation rate of ammonium sulphate number'
+RVAR(80)%UNITS='m-2 s-1'
+
+RVAR(81)%NAME='vcondas'
+RVAR(81)%LNAME='Condensation rate of ammonium sulphate mass'
+RVAR(81)%UNITS='kg m-2 s-1'
+
+RVAR(82)%NAME='vgppsa'
+RVAR(82)%LNAME='Gas-phase production rate of sulphuric acid mass'
+RVAR(82)%UNITS='kg m-2 s-1'
+
+RVAR(83)%NAME='emimdacc'
+RVAR(83)%LNAME='Emission rate of mineral dust mass for accumulation mode'
+RVAR(83)%UNITS='kg m-2 s-1'
+
+RVAR(84)%NAME='emimdcoa'
+RVAR(84)%LNAME='Emission rate of mineral dust mass for coarse mode'
+RVAR(84)%UNITS='kg m-2 s-1'
+
+RVAR(85)%NAME='nuclas'
+RVAR(85)%LNAME='Aerosol nulceation rate of ammonium sulphate mass'
+RVAR(85)%UNITS='kg m-3 s-1'
+RVAR(85)%DIM(1)='level'
+
+RVAR(86)%NAME='nucln'
+RVAR(86)%LNAME='Aerosol nulceation rate of ammonium sulphate number'
+RVAR(86)%UNITS='m-3 s-1'
+RVAR(86)%DIM(1)='level'
+
+RVAR(87)%NAME='condas'
+RVAR(87)%LNAME='Condensation rate of ammonium sulphate mass'
+RVAR(87)%UNITS='kg m-3 s-1'
+RVAR(87)%DIM(1)='level'
+
+RVAR(88)%NAME='gppsa'
+RVAR(88)%LNAME='Gas-phase production rate of sulphuric acid mass'
+RVAR(88)%UNITS='kg m-3 s-1'
+RVAR(88)%DIM(1)='level'
+
+RVAR(89)%NAME='ccnc02'
+RVAR(89)%LNAME='CCN concentration at 0.2% supersaturation'
+RVAR(89)%UNITS='cm-3'
+RVAR(89)%DIM(1)='level'
+
+RVAR(90)%NAME='ccnc04'
+RVAR(90)%LNAME='CCN concentration at 0.4% supersaturation'
+RVAR(90)%UNITS='cm-3'
+RVAR(90)%DIM(1)='level'
+
+RVAR(91)%NAME='ccnc08'
+RVAR(91)%LNAME='CCN concentration at 0.8% supersaturation'
+RVAR(91)%UNITS='cm-3'
+RVAR(91)%DIM(1)='level'
+
+RVAR(92)%NAME='ccnc16'
+RVAR(92)%LNAME='CCN concentration at 1.6% supersaturation'
+RVAR(92)%UNITS='cm-3'
+RVAR(92)%DIM(1)='level'
+
+RVAR(93)%NAME='concasd'
+RVAR(93)%LNAME='Mass concentration of ammonium sulphate aerosol in air (accumulated)'
+RVAR(93)%UNITS='kg m-3'
+RVAR(93)%DIM(1)='level'
+
+RVAR(94)%NAME='concoad'
+RVAR(94)%LNAME='Mass concentration of organic aerosol in air (accumulated)'
+RVAR(94)%UNITS='kg m-3'
+RVAR(94)%DIM(1)='level'
+
+RVAR(95)%NAME='concbcd'
+RVAR(95)%LNAME='Mass concentration of black carbon aerosol in air (accumulated)'
+RVAR(95)%UNITS='kg m-3'
+RVAR(95)%DIM(1)='level'
+
+RVAR(96)%NAME='concssd'
+RVAR(96)%LNAME='Mass concentration of sea salt aerosol in air (accumulated)'
+RVAR(96)%UNITS='kg m-3'
+RVAR(96)%DIM(1)='level'
+
+RVAR(97)%NAME='concmdd'
+RVAR(97)%LNAME='Mass concentration of mineral dust aerosol in air (accumulated)'
+RVAR(97)%UNITS='kg m-3'
+RVAR(97)%DIM(1)='level'
+
+RVAR(98)%NAME='cn0'
+RVAR(98)%LNAME='Aerosol number concentration, particle diameter > 0nm'
+RVAR(98)%UNITS='cm-3'
+RVAR(98)%DIM(1)='level'
+
+RVAR(99)%NAME='cn20'
+RVAR(99)%LNAME='Aerosol number concentration, particle diameter > 20nm'
+RVAR(99)%UNITS='cm-3'
+RVAR(99)%DIM(1)='level'
+
+RVAR(100)%NAME='cn50'
+RVAR(100)%LNAME='Aerosol number concentration, particle diameter > 50nm'
+RVAR(100)%UNITS='cm-3'
+RVAR(100)%DIM(1)='level'
+
+RVAR(101)%NAME='cn100'
+RVAR(101)%LNAME='Aerosol number concentration, particle diameter > 100nm'
+RVAR(101)%UNITS='cm-3'
+RVAR(101)%DIM(1)='level'
+
+RVAR(102)%NAME='cn200'
+RVAR(102)%LNAME='Aerosol number concentration, particle diameter > 200nm'
+RVAR(102)%UNITS='cm-3'
+RVAR(102)%DIM(1)='level'
+
+RVAR(103)%NAME='wcn0'
+RVAR(103)%LNAME='Wet aerosol number concentration, particle diameter > 0nm'
+RVAR(103)%UNITS='cm-3'
+RVAR(103)%DIM(1)='level'
+
+RVAR(104)%NAME='wcn20'
+RVAR(104)%LNAME='Wet aerosol number concentration, particle diameter > 20nm'
+RVAR(104)%UNITS='cm-3'
+RVAR(104)%DIM(1)='level'
+
+RVAR(105)%NAME='wcn50'
+RVAR(105)%LNAME='Wet aerosol number concentration, particle diameter > 50nm'
+RVAR(105)%UNITS='cm-3'
+RVAR(105)%DIM(1)='level'
+
+RVAR(106)%NAME='wcn100'
+RVAR(106)%LNAME='Wet aerosol number concentration, particle diameter > 100nm'
+RVAR(106)%UNITS='cm-3'
+RVAR(106)%DIM(1)='level'
+
+RVAR(107)%NAME='wcn200'
+RVAR(107)%LNAME='Wet aerosol number concentration, particle diameter > 200nm'
+RVAR(107)%UNITS='cm-3'
+RVAR(107)%DIM(1)='level'
+
+! KXTRA2 DIAGNOSTIC VARIABLES
+
+RVAR(108)%NAME='vresn1'
+RVAR(108)%LNAME='PLA number concentration residual 1'
+RVAR(108)%UNITS='m-2'
+
+RVAR(109)%NAME='vresn2'
+RVAR(109)%LNAME='PLA number concentration residual 2'
+RVAR(109)%UNITS='m-2'
+
+RVAR(110)%NAME='vresn3'
+RVAR(110)%LNAME='PLA number concentration residual 3'
+RVAR(110)%UNITS='m-2'
+
+RVAR(111)%NAME='vresm1'
+RVAR(111)%LNAME='PLA mass concentration residual 1'
+RVAR(111)%UNITS='kg m-2'
+
+RVAR(112)%NAME='vresm2'
+RVAR(112)%LNAME='PLA mass concentration residual 2'
+RVAR(112)%UNITS='kg m-2'
+
+RVAR(113)%NAME='vresm3'
+RVAR(113)%LNAME='PLA mass concentration residual 3'
+RVAR(113)%UNITS=' kg m-2'
+
+RVAR(114)%NAME='resn'
+RVAR(114)%LNAME='PLA number concentration residual'
+RVAR(114)%UNITS='m-3'
+RVAR(114)%DIM(1)='level'
+
+RVAR(115)%NAME='resm'
+RVAR(115)%LNAME='PLA mass concentration residual'
+RVAR(115)%UNITS='kg m-3'
+RVAR(115)%DIM(1)='level'
+
+RVAR(116)%NAME='resn1'
+RVAR(116)%LNAME='PLA number concentration residual 1'
+RVAR(116)%UNITS='m-3'
+RVAR(116)%DIM(1)='level'
+
+RVAR(117)%NAME='resn2'
+RVAR(117)%LNAME='PLA number concentration residual 2'
+RVAR(117)%UNITS='m-3'
+RVAR(117)%DIM(1)='level'
+
+RVAR(118)%NAME='resn3'
+RVAR(118)%LNAME='PLA number concentration residual 3'
+RVAR(118)%UNITS='m-3'
+RVAR(118)%DIM(1)='level'
+
+RVAR(119)%NAME='resm1'
+RVAR(119)%LNAME='PLA mass concentration residual 1'
+RVAR(119)%UNITS='kg m-3'
+RVAR(119)%DIM(1)='level'
+
+RVAR(120)%NAME='resm2'
+RVAR(120)%LNAME='PLA mass concentration residual 2'
+RVAR(120)%UNITS='kg m-3'
+RVAR(120)%DIM(1)='level'
+
+RVAR(121)%NAME='resm3'
+RVAR(121)%LNAME='PLA mass concentration residual 3'
+RVAR(121)%UNITS='kg m-3'
+RVAR(121)%DIM(1)='level'
+
+RVAR(122)%NAME='vsdvl'
+RVAR(122)%LNAME='Aerosol volume size distribution'
+RVAR(122)%UNITS='m3 m-2'
+RVAR(122)%DIM(1)='raddry'
+
+RVAR(123)%NAME='defxmd'
+RVAR(123)%LNAME='Emission size distribution for mineral dust mass'
+RVAR(123)%UNITS='10-6 g m-3'
+RVAR(123)%DIM(1)='raddry'
+
+RVAR(124)%NAME='defnmd'
+RVAR(124)%LNAME='Emission size distribution for mineral dust number'
+RVAR(124)%UNITS='cm-3'
+RVAR(124)%DIM(1)='raddry'
+
+RVAR(125)%NAME='diagmd1'
+RVAR(125)%LNAME='Emission size distribution flux for mineral dust mass 1'
+RVAR(125)%UNITS='kg m-2 s-1'
+RVAR(125)%DIM(1)='isdust'
+
+RVAR(126)%NAME='diagmd2'
+RVAR(126)%LNAME='Emission size distribution flux for mineral dust mass 2'
+RVAR(126)%UNITS='kg m-2 s-1'
+RVAR(126)%DIM(1)='isdust'
+
+RVAR(127)%NAME='diagmdn1'
+RVAR(127)%LNAME='Emission size distribution flux for mineral dust number 1'
+RVAR(127)%UNITS='m-2 s-1'
+RVAR(127)%DIM(1)='isdust'
+
+RVAR(128)%NAME='diagmdn2'
+RVAR(128)%LNAME='Emission size distribution flux for mineral dust number 2'
+RVAR(128)%UNITS='m-2 s-1'
+RVAR(128)%DIM(1)='isdust'
+
+! ISVDUST DIAGNOSTIC VARIABLES
+
+!NAME='umd'
+!LNAME='Wind speed in mineral dust calculations'
+!UNITS='m s-1'
+
+!NAME='ustarmd'
+!LNAME='Friction velocity in mineral dust calculations'
+!UNITS='cm s-1'
+
+!NAME='ustarmdthr'
+!LNAME='Friction velocity threshold in mineral dust calculations'
+!UNITS='cm s-1'
+
+!NAME='fallmd'
+!LNAME='fluxall in mineral dust calculations'
+!UNITS='NA'
+
+!NAME='fa10md'
+!LNAME='fa10 in mineral dust calculations'
+!UNITS='NA'
+
+!NAME='fa2md'
+!LNAME='fa2 in mineral dust calculations'
+!UNITS='NA'
+
+!NAME='fa1md'
+!LNAME='fa1 in mineral dust calculations'
+!UNITS='NA'
+
+!NAME='ustarmdthtfr'
+!LNAME='Time fraction friction velocity threshold exceedance in mineral dust calculations'
+!UNITS='1'
+
+/
