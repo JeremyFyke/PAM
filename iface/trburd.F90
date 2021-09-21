@@ -4,9 +4,9 @@
 !! @author Knut von Salzen
 !
 !-----------------------------------------------------------------------
-subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow,iaind, &
-                         dshj,pressg,grav,ntrac,ntracp,il1,il2,ilg,ilev, &
-                         ilevp1,msg)
+subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
+                         dshj,pressg,grav,ntrac,iaindt, &
+                         il1,il2,ilg,ilev,ilevp1,msg)
   !
   use sdparm, only : iexbc,iexmd,iexoc,iexso4,iexss, &
                          iinbc,iinmd,iinoc,iinso4,iinss, &
@@ -15,8 +15,6 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow,iaind, &
                          kintbc,kintmd,kintoc,kintso4,kintss,sextf,sintf
   !
   implicit none
-  !
-  integer, intent(in), dimension(ntracp) :: iaind !< Aerosol tracer index array
   real, intent(in), dimension(ilg) :: pressg !< Surface pressure
   real, intent(in), dimension(ilg,ilev) :: dshj !< Vertical depth of the grid cells (hybrid variable)
   real, intent(in), dimension(ilg,ilevp1,ntrac) :: xrow !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\f$
@@ -33,7 +31,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow,iaind, &
   integer, intent(in) :: ilevp1 !< Number of vertical grid cells
   integer, intent(in) :: msg !< Array dimension for PLA aerosol calculations
   integer, intent(in) :: ntrac !< Number of tracers
-  integer, intent(in) :: ntracp !< Number of aerosol tracers
+  integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
   !
   !     internal work variables
   !
@@ -61,7 +59,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow,iaind, &
   if (isextoc > 0) then
     do isx=1,isextoc
       is=iexoc(isx)
-      imlex=iaind(sextf%isaer(is)%ism)
+      imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
           voabrd(il)=voabrd(il) &
@@ -76,7 +74,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow,iaind, &
       do ist=1,sintf%isaer(is)%itypt
         kx=sintf%isaer(is)%ityp(ist)
         if (kx == kintoc) then
-          imlin=iaind(sintf%isaer(is)%ism(ist))
+          imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
               voabrd(il)=voabrd(il) &
@@ -93,7 +91,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow,iaind, &
   if (isextbc > 0) then
     do isx=1,isextbc
       is=iexbc(isx)
-      imlex=iaind(sextf%isaer(is)%ism)
+      imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
           vbcbrd(il)=vbcbrd(il) &
@@ -108,7 +106,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow,iaind, &
       do ist=1,sintf%isaer(is)%itypt
         kx=sintf%isaer(is)%ityp(ist)
         if (kx == kintbc) then
-          imlin=iaind(sintf%isaer(is)%ism(ist))
+          imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
               vbcbrd(il)=vbcbrd(il) &
@@ -125,7 +123,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow,iaind, &
   if (isextso4 > 0) then
     do isx=1,isextso4
       is=iexso4(isx)
-      imlex=iaind(sextf%isaer(is)%ism)
+      imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
           vasbrd(il)=vasbrd(il) &
@@ -140,7 +138,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow,iaind, &
       do ist=1,sintf%isaer(is)%itypt
         kx=sintf%isaer(is)%ityp(ist)
         if (kx == kintso4) then
-          imlin=iaind(sintf%isaer(is)%ism(ist))
+          imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
               vasbrd(il)=vasbrd(il) &
@@ -157,7 +155,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow,iaind, &
   if (isextmd > 0) then
     do isx=1,isextmd
       is=iexmd(isx)
-      imlex=iaind(sextf%isaer(is)%ism)
+      imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
           vmdbrd(il)=vmdbrd(il) &
@@ -172,7 +170,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow,iaind, &
       do ist=1,sintf%isaer(is)%itypt
         kx=sintf%isaer(is)%ityp(ist)
         if (kx == kintmd) then
-          imlin=iaind(sintf%isaer(is)%ism(ist))
+          imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
               vmdbrd(il)=vmdbrd(il) &
@@ -189,7 +187,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow,iaind, &
   if (isextss > 0) then
     do isx=1,isextss
       is=iexss(isx)
-      imlex=iaind(sextf%isaer(is)%ism)
+      imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
           vssbrd(il)=vssbrd(il) &
@@ -204,7 +202,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow,iaind, &
       do ist=1,sintf%isaer(is)%itypt
         kx=sintf%isaer(is)%ityp(ist)
         if (kx == kintss) then
-          imlin=iaind(sintf%isaer(is)%ism(ist))
+          imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
               vssbrd(il)=vssbrd(il) &
