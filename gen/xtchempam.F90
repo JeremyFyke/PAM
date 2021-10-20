@@ -13,6 +13,7 @@ subroutine xtchempam(xrow,th,qv, &
   !     * jun 10, 2014 - k.vonsalzen  subgrid tracer perturbation concentration.
   !     * june 2, 2013 - k.vonsalzen. pla version of xtchemie.
   !
+  use phys_consts, only : grav, rgas, rgasv
   use tracers_info_mod, only: modl_tracers, iso2, idms, ihpo, iaindt, ntracp
   implicit none
   integer, intent(in) :: il1
@@ -67,39 +68,17 @@ subroutine xtchempam(xrow,th,qv, &
   !
   real, intent(inout)  ,  dimension(ilg,ilev)  :: sgpp !<
   !
-  real :: a
-  real :: ai
-  real :: asq
   real :: asrphob
   real :: asrso4
-  real :: aw
-  real :: b
-  real :: bi
-  real :: bw
-  real :: cpres
-  real :: cpresv
-  real :: eps1
-  real :: eps2
   real :: factcon
-  real :: grav
   integer :: il
   integer :: iso4
   integer :: jk
   integer :: jt
   real :: pcons2
   real :: pqtmst
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
   real :: scalf
-  real :: slp
   real :: t
-  real :: t1s
-  real :: t2s
-  real :: tw
-  real :: ww
   real :: x
   real :: y
   real :: ysphr
@@ -199,11 +178,6 @@ subroutine xtchempam(xrow,th,qv, &
   integer, dimension(ilg)       :: ichem !<
   !
   real, parameter :: atune=0.7 !<
-  !
-  common /eps/    a,b,eps1,eps2
-  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
-  common /htcp/   t1s,t2s,ai,bi,aw,bw,slp
   !
   real, parameter :: ytau = 1800.
   real, parameter :: zcthr = .99
