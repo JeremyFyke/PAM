@@ -1240,37 +1240,37 @@
 !       LOAD CURRENT BOUNDARY CONDITIONS FOR PAM AND OTHER ROUTINES.
 !----------------------------------------------------------------------
 !
-        CALL R2DFLD('paf',FLV1T,ILEV1,NSTP,1,ILEV1,IT,IT)
+        CALL R2DFLD('paf',FLV1T,ILEV1,NSTP,1,ILEV1,IT,IT)  ! Air pressure at grid cell interfaces (Pa)
         PFT(:)=FLV1T(1,IT)
         DO IZ=1,ILEV
           PF(1,IZ)=FLV1T(IZ+1,IT)
         ENDDO
-        PRESSG(1)=FLV1T(ILEV1,IT)
-        CALL R2DFLD('pa',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        PRESSG(1)=FLV1T(ILEV1,IT)                           ! Surface pressure (Pa)
+        CALL R2DFLD('pa',FLVT,ILEV,NSTP,1,ILEV,IT,IT)       ! Air pressure (Pa)
         PH(1,:)=FLVT(:,IT)
-        CALL R2DFLD('taf',FLV1T,ILEV1,NSTP,1,ILEV1,IT,IT)
+        CALL R2DFLD('taf',FLV1T,ILEV1,NSTP,1,ILEV1,IT,IT)   ! Air temperature at grid cell interfaces (K)
         DO IZ=1,ILEV
           TFROW(1,IZ)=FLV1T(IZ+1,IT)
         ENDDO
-        CALL R2DFLD('ta',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        CALL R2DFLD('ta',FLVT,ILEV,NSTP,1,ILEV,IT,IT)       ! Air temperature (K)
         THROWR(1,:)=FLVT(:,IT)
-        CALL R2DFLD('ua',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        CALL R2DFLD('ua',FLVT,ILEV,NSTP,1,ILEV,IT,IT)       ! Horizontal wind speed (m/s)
         UROWR(1,:)=FLVT(:,IT)
-        CALL R2DFLD('wa',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        CALL R2DFLD('wa',FLVT,ILEV,NSTP,1,ILEV,IT,IT)       ! Vertical wind speed (m/s)
         WG(1,:)=FLVT(:,IT)
-        CALL R2DFLD('rv',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        CALL R2DFLD('rv',FLVT,ILEV,NSTP,1,ILEV,IT,IT)       ! Water vapour mass mixing ratio (kg/kg)
         QROWR(1,:)=FLVT(:,IT)
-        CALL R2DFLD('rl',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        CALL R2DFLD('rl',FLVT,ILEV,NSTP,1,ILEV,IT,IT)       ! Liquid water mass mixing ratio (kg/kg)
         QLWCR(1,:)=FLVT(:,IT)
-        CALL R2DFLD('perta',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        CALL R2DFLD('perta',FLVT,ILEV,NSTP,1,ILEV,IT,IT)    ! Temperature perturbation (K/s)
         PERTA(1,:)=FLVT(:,IT)
-        CALL R2DFLD('perrv',FLVT,ILEV,NSTP,1,ILEV,IT,IT)
+        CALL R2DFLD('perrv',FLVT,ILEV,NSTP,1,ILEV,IT,IT)    ! Water mixing ratio perturbation (kg/kg/s)
         PERRV(1,:)=FLVT(:,IT)
-        CALL R1DFLD('rliqgnd',FT,NSTP,IT,IT)
+        CALL R1DFLD('rliqgnd',FT,NSTP,IT,IT)                ! Soil water content (kg/kg)
         THLIQG(1)=FT(IT)
-        CALL R1DFLD('zo',FT,NSTP,IT,IT)
+        CALL R1DFLD('zo',FT,NSTP,IT,IT)                     ! Roughness length (m)
         ZO(1)=FT(IT)
-        CALL R1DFLD('tsurf',FT,NSTP,IT,IT)
+        CALL R1DFLD('tsurf',FT,NSTP,IT,IT)                  ! Surface temperature of ground (K)
         GTROW(1)=FT(IT)
 !
 !>>>> * AEROSOL * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -1653,7 +1653,7 @@
         EXOMGA = 1.0E-20
         FA     = 0.0
         ABSA   = 1.0E-20
-        DPRAD  = DP*0.01/GRAV
+        DPRAD  = DP*0.1/GRAV ! Units for DPRAD are g/cm2 = 0.1 kg/m2
         AODS   = 0.
         AOD86  = 0.
         MASS   = 0.
