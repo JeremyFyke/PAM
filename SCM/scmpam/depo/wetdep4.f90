@@ -1,161 +1,176 @@
-      SUBROUTINE WETDEP4(ILG,IL1,IL2,ILEV,ZTMST, PCONS2, PXTP10, &
-                         PXTP1C,DSHJ,SHJ,PRESSG,TH,QV,PMRATEP,ZMLWC, &
-                         PFSNOW,PFRAIN,PDEP3D,ZCLF,CLRFR,PHENRY, &
-                         CLRFS,PFEVAP,PFSUBL,PDCLR,PDCLD,JT,ISO4)
-!
-!     *WETDEP4* CALCULATES THE WET DEPOSITION OF TRACE GASES OR AEROSOLS
-!
-!     * FEB 18/2009 - K.VONSALZEN. NEW VERSION FOR GCM15H:
-!     *                            - ADD DIAGNOSTICS FOR IN-CLOUD AND
-!     *                              CLEAR-SKY SOURCES AND SINKS OF
-!     *                              TRACERS.
-!     * DEC 16/07 -  K. VONSALZEN. PREVIOUS VERSION WETDEP3 FOR GCM15G:
-!     *                            - BUGFIXES FOR SCAVENGING.
-!     * JUN 20/06 -  M. LAZARE.    PREVIOUS VERSION WETDEP2 FOR GCM15F:
-!     *                            - USE VARIABLE INSTEAD OF CONSTANT
-!     *                              IN INTRINSICS SUCH AS "MAX",
-!     *                              SO THAT CAN COMPILE IN 32-BIT MODE
-!     *                              WITH REAL*8.
-!
-!   P RPOSE
-!  --------- &
-!   T  CALCULATE THE WET SCAVENGING OF GASES OR AEROSOLS IN CLOUDS
-!
-!   I TERFACE
-!  ------------- &
-!   T IS ROUTINE IS CALLED FROM *XTCHEMIE*
-!   C
-!
-      USE SDPHYS
-!
-      IMPLICIT REAL   (A-H,O-Z), &
-      INTEGER (I-N)
-!
-      REAL   ZMLWC(ILG,ILEV),PXTP10(ILG,ILEV),  PXTP1C(ILG,ILEV), &
-             DSHJ(ILG,ILEV),SHJ(ILG,ILEV), PMRATEP(ILG,ILEV), &
-             PFSNOW(ILG,ILEV), TH(ILG,ILEV),PFEVAP(ILG,ILEV), &
-             ZCLF(ILG,ILEV),CLRFR(ILG,ILEV),PRESSG(ILG),QV(ILG,ILEV), &
-             PFRAIN(ILG,ILEV),CLRFS(ILG,ILEV),PFSUBL(ILG,ILEV)
-      REAL   PDEP3D(ILG,ILEV),PHENRY(ILG,ILEV),ZDEPR(ILG),ZDEPS(ILG), &
-             PDEPR(ILG,ILEV),PDEPS(ILG,ILEV),PDCLR(ILG,ILEV), &
-             PDCLD(ILG,ILEV)
-!
-      DATA ZERO,ONE /0., 1./
-!====================================================================
-!     * PHYSICAL CONSTANTS
-!
-      PQTMST=1./ZTMST
-      ZCONS1=5.2
-      ZCOLLEFF=0.1
-      ZMIN=1.E-20
-      ZEP=1.
-      VTMPC1=RGASV/RGAS-1.
-!
-      PDEPS=0.
-      PDEPR=0.
-      PDCLR=0.
-      PDCLD=0.
-      DO 100 IL=IL1,IL2
-         ZDEPR(IL)=0.
-         ZDEPS(IL)=0.
- 100  CONTINUE
-!
-!     * MAJOR VERTICAL LOOP.
-!
-      DO 160 JK=1,ILEV
-         DO 110 IL=IL1,IL2
-          PXTP1C(IL,JK)=MAX(ZERO,PXTP1C(IL,JK))
-          PXTP10(IL,JK)=MAX(ZERO,PXTP10(IL,JK))
-  110    CONTINUE
-!
-!   2  IN-CLOUD SCAVENGING (GIORGI + CHAMEIDES)
-!
-         DO 120 IL=IL1,IL2
-          IF(PMRATEP(IL,JK).GT.ZMIN) THEN
-            ZICSCAV=PMRATEP(IL,JK)/ZMLWC(IL,JK)
-            ZICSCAV=MAX(ZERO,MIN(ONE,ZICSCAV))
-            ZEPS=ZEP*PHENRY(IL,JK)
-            ZICSCAV=ZEPS*ZICSCAV
-!
-!           NO SCAVENGING IN ICE-CLOUDS
-!
-            PDEPR(IL,JK)=PDEPR(IL,JK)+PXTP1C(IL,JK)*ZICSCAV &
-                   *ZCLF(IL,JK)
-            PDCLD(IL,JK)=PDCLD(IL,JK)+PXTP1C(IL,JK)*ZICSCAV
-!           PXTP1C(IL,JK)=PXTP1C(IL,JK)*(1.-ZICSCAV)
-          END IF
-  120    CONTINUE
-!
-!   3  BELOW CLOUD SCAVENGING FOR ICE AND WATER CLOUDS.
-!
-         DO 140 IL=IL1,IL2
-          IF(PFSNOW(IL,JK).GT.ZMIN.AND.CLRFS(IL,JK).GE.0.05) THEN
-            ZZEFF=ZCOLLEFF*3.
-            ZFTOM=1./(DSHJ(IL,JK)*PRESSG(IL)*PCONS2)
-            ZRHO0=PRESSG(IL)*SHJ(IL,JK)/(RGAS*TH(IL,JK) &
-                     *(1.+VTMPC1*QV(IL,JK)))
-            ZBCSCAV=ZCONS1*ZZEFF*(PFSNOW(IL,JK)/CLRFS(IL,JK)) &
-                   *ZFTOM*ZRHO0
-            ZBCSCAV=MAX(ZERO,MIN(ONE,ZBCSCAV))
-            PDEPS(IL,JK)=PDEPS(IL,JK)+ZBCSCAV*PXTP10(IL,JK)* &
-                         CLRFS(IL,JK)
-            IF ( ZCLF(IL,JK) < 0.99 ) THEN
-              PDCLR(IL,JK)=PDCLR(IL,JK)+ZBCSCAV*PXTP10(IL,JK) &
-                          *CLRFS(IL,JK)/(1.-ZCLF(IL,JK))
-            ENDIF
-          END IF
-  140    CONTINUE
-         DO 145 IL=IL1,IL2
-          IF(PFRAIN(IL,JK).GT.ZMIN.AND.CLRFR(IL,JK).GE.0.05) THEN
-            ZZEFF=ZCOLLEFF*3.
-            ZFTOM=1./(DSHJ(IL,JK)*PRESSG(IL)*PCONS2)
-            ZRHO0=PRESSG(IL)*SHJ(IL,JK)/(RGAS*TH(IL,JK) &
-                     *(1.+VTMPC1*QV(IL,JK)))
-            ZBCSCAV=ZCONS1*ZZEFF*(PFRAIN(IL,JK)/CLRFR(IL,JK)) &
-                   *ZFTOM*ZRHO0
-            ZBCSCAV=MAX(ZERO,MIN(ONE,ZBCSCAV))
-            PDEPR(IL,JK)=PDEPR(IL,JK)+ZBCSCAV*PXTP10(IL,JK)* &
-                         CLRFR(IL,JK)
-            IF ( ZCLF(IL,JK) < 0.99 ) THEN
-              PDCLR(IL,JK)=PDCLR(IL,JK)+ZBCSCAV*PXTP10(IL,JK) &
-                          *CLRFR(IL,JK)/(1.-ZCLF(IL,JK))
-            ENDIF
-          END IF
-  145    CONTINUE
-         DO IL=IL1,IL2
-          ZMTOF=DSHJ(IL,JK)*PRESSG(IL)*PCONS2
-          ZDEPR(IL)=ZDEPR(IL)+PDEPR(IL,JK)*ZMTOF
-          ZDEPS(IL)=ZDEPS(IL)+PDEPS(IL,JK)*ZMTOF
-         ENDDO
-!
-!   4  REEVAPORATION. ONLY COMPLETE EVAPORATION OF RRECIP IN THE
-!      CLEAR-SKY PORTION OF THE GRID CELL THAT IS AFFECTED BY RAIN)
-!      WILL CAUSE TRACERS TO BE RELEASED INTO THE ENVIRONMENT.
-!
-         DO IL=IL1,IL2
-          ZFTOM=1./(DSHJ(IL,JK)*PRESSG(IL)*PCONS2)
-          PDEPS(IL,JK)=PDEPS(IL,JK)-ZDEPS(IL)*ZFTOM*PFSUBL(IL,JK)
-          IF ( ZCLF(IL,JK) < 0.99 ) THEN
-            PDCLR(IL,JK)=PDCLR(IL,JK) &
-                        -ZDEPS(IL)*ZFTOM*PFSUBL(IL,JK)/(1.-ZCLF(IL,JK))
-          ENDIF
-          ZDEPS(IL)=ZDEPS(IL)*(1.-PFSUBL(IL,JK))
-         ENDDO
-         DO IL=IL1,IL2
-          ZFTOM=1./(DSHJ(IL,JK)*PRESSG(IL)*PCONS2)
-          PDEPR(IL,JK)=PDEPR(IL,JK)-ZDEPR(IL)*ZFTOM*PFEVAP(IL,JK)
-          IF ( ZCLF(IL,JK) < 0.99 ) THEN
-            PDCLR(IL,JK)=PDCLR(IL,JK) &
-                        -ZDEPR(IL)*ZFTOM*PFEVAP(IL,JK)/(1.-ZCLF(IL,JK))
-          ENDIF
-          ZDEPR(IL)=ZDEPR(IL)*(1.-PFEVAP(IL,JK))
-         ENDDO
-         DO IL=IL1,IL2
-           PDEP3D(IL,JK)=PDEP3D(IL,JK)+PDEPR(IL,JK)+PDEPS(IL,JK)
-           PDCLR (IL,JK)=MIN(PDCLR(IL,JK),PXTP10(IL,JK))
-           PDCLD (IL,JK)=MIN(PDCLD(IL,JK),PXTP1C(IL,JK))
-         ENDDO
-  160 CONTINUE
-!
-      RETURN
-      END
+subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
+                         pxtp1c,dshj,shj,pressg,th,qv,pmratep,zmlwc, &
+                         pfsnow,pfrain,pdep3d,zclf,clrfr,phenry, &
+                         clrfs,pfevap,pfsubl,pdclr,pdcld,jt,iso4)
+  !
+  !     *wetdep4* calculates the wet deposition of trace gases or aerosols
+  !
+  !     * feb 18/2009 - k.vonsalzen. new version for gcm15h:
+  !     *                            - add diagnostics for in-cloud and
+  !     *                              clear-sky sources and sinks of
+  !     *                              tracers.
+  !     * dec 16/07 -  k. vonsalzen. previous version wetdep3 for gcm15g:
+  !     *                            - bugfixes for scavenging.
+  !     * jun 20/06 -  m. lazare.    previous version wetdep2 for gcm15f:
+  !     *                            - use variable instead of constant
+  !     *                              in intrinsics such as "MAX",
+  !     *                              so that can compile in 32-bit mode
+  !     *                              with real*8.
+  !
+  !   p rpose
+  !  --------- &
+  !   t  calculate the wet scavenging of gases or aerosols in clouds
+  !
+  !   i terface
+  !  ------------- &
+  !   t is routine is called from *xtchemie*
+  !   c
+  !
+  use sdphys
+  !
+  implicit real   (a-h,o-z),       integer (i-n)
+  !
+  real   :: zmlwc(ilg,ilev) !<
+  real   :: pxtp10(ilg,ilev) !<
+  real   :: pxtp1c(ilg,ilev) !<
+  real   :: dshj(ilg,ilev) !<
+  real   :: shj(ilg,ilev) !<
+  real   :: pmratep(ilg,ilev) !<
+  real   :: pfsnow(ilg,ilev) !<
+  real   :: th(ilg,ilev) !<
+  real   :: pfevap(ilg,ilev) !<
+  real   :: zclf(ilg,ilev) !<
+  real   :: clrfr(ilg,ilev) !<
+  real   :: pressg(ilg) !<
+  real   :: qv(ilg,ilev) !<
+  real   :: pfrain(ilg,ilev) !<
+  real   :: clrfs(ilg,ilev) !<
+  real   :: pfsubl(ilg,ilev) !<
+  real   :: pdep3d(ilg,ilev) !<
+  real   :: phenry(ilg,ilev) !<
+  real   :: zdepr(ilg) !<
+  real   :: zdeps(ilg) !<
+  real   :: pdepr(ilg,ilev) !<
+  real   :: pdeps(ilg,ilev) !<
+  real   :: pdclr(ilg,ilev) !<
+  real   :: pdcld(ilg,ilev) !<
+  !
+  data zero,one /0., 1./
+  !====================================================================
+  !     * physical constants
+  !
+  pqtmst=1./ztmst
+  zcons1=5.2
+  zcolleff=0.1
+  zmin=1.e-20
+  zep=1.
+  vtmpc1=rgasv/rgas-1.
+  !
+  pdeps=0.
+  pdepr=0.
+  pdclr=0.
+  pdcld=0.
+  do il=il1,il2
+    zdepr(il)=0.
+    zdeps(il)=0.
+  end do ! loop 100
+  !
+  !     * major vertical loop.
+  !
+  do jk=1,ilev
+    do il=il1,il2
+      pxtp1c(il,jk)=max(zero,pxtp1c(il,jk))
+      pxtp10(il,jk)=max(zero,pxtp10(il,jk))
+    end do ! loop 110
+    !
+    !   2  in-cloud scavenging (giorgi + chameides)
+    !
+    do il=il1,il2
+      if (pmratep(il,jk)>zmin) then
+        zicscav=pmratep(il,jk)/zmlwc(il,jk)
+        zicscav=max(zero,min(one,zicscav))
+        zeps=zep*phenry(il,jk)
+        zicscav=zeps*zicscav
+        !
+        !           no scavenging in ice-clouds
+        !
+        pdepr(il,jk)=pdepr(il,jk)+pxtp1c(il,jk)*zicscav &
+                   *zclf(il,jk)
+        pdcld(il,jk)=pdcld(il,jk)+pxtp1c(il,jk)*zicscav
+        !           pxtp1c(il,jk)=pxtp1c(il,jk)*(1.-zicscav)
+      end if
+    end do ! loop 120
+    !
+    !   3  below cloud scavenging for ice and water clouds.
+    !
+    do il=il1,il2
+      if (pfsnow(il,jk)>zmin.and.clrfs(il,jk)>=0.05) then
+        zzeff=zcolleff*3.
+        zftom=1./(dshj(il,jk)*pressg(il)*pcons2)
+        zrho0=pressg(il)*shj(il,jk)/(rgas*th(il,jk) &
+                     *(1.+vtmpc1*qv(il,jk)))
+        zbcscav=zcons1*zzeff*(pfsnow(il,jk)/clrfs(il,jk)) &
+                   *zftom*zrho0
+        zbcscav=max(zero,min(one,zbcscav))
+        pdeps(il,jk)=pdeps(il,jk)+zbcscav*pxtp10(il,jk)* &
+                         clrfs(il,jk)
+        if (zclf(il,jk) < 0.99) then
+          pdclr(il,jk)=pdclr(il,jk)+zbcscav*pxtp10(il,jk) &
+                          *clrfs(il,jk)/(1.-zclf(il,jk))
+        end if
+      end if
+    end do ! loop 140
+    do il=il1,il2
+      if (pfrain(il,jk)>zmin.and.clrfr(il,jk)>=0.05) then
+        zzeff=zcolleff*3.
+        zftom=1./(dshj(il,jk)*pressg(il)*pcons2)
+        zrho0=pressg(il)*shj(il,jk)/(rgas*th(il,jk) &
+                     *(1.+vtmpc1*qv(il,jk)))
+        zbcscav=zcons1*zzeff*(pfrain(il,jk)/clrfr(il,jk)) &
+                   *zftom*zrho0
+        zbcscav=max(zero,min(one,zbcscav))
+        pdepr(il,jk)=pdepr(il,jk)+zbcscav*pxtp10(il,jk)* &
+                         clrfr(il,jk)
+        if (zclf(il,jk) < 0.99) then
+          pdclr(il,jk)=pdclr(il,jk)+zbcscav*pxtp10(il,jk) &
+                          *clrfr(il,jk)/(1.-zclf(il,jk))
+        end if
+      end if
+    end do ! loop 145
+    do il=il1,il2
+      zmtof=dshj(il,jk)*pressg(il)*pcons2
+      zdepr(il)=zdepr(il)+pdepr(il,jk)*zmtof
+      zdeps(il)=zdeps(il)+pdeps(il,jk)*zmtof
+    end do
+    !
+    !   4  reevaporation. only complete evaporation of rrecip in the
+    !      clear-sky portion of the grid cell that is affected by rain)
+    !      will cause tracers to be released into the environment.
+    !
+    do il=il1,il2
+      zftom=1./(dshj(il,jk)*pressg(il)*pcons2)
+      pdeps(il,jk)=pdeps(il,jk)-zdeps(il)*zftom*pfsubl(il,jk)
+      if (zclf(il,jk) < 0.99) then
+        pdclr(il,jk)=pdclr(il,jk) &
+                        -zdeps(il)*zftom*pfsubl(il,jk)/(1.-zclf(il,jk))
+      end if
+      zdeps(il)=zdeps(il)*(1.-pfsubl(il,jk))
+    end do
+    do il=il1,il2
+      zftom=1./(dshj(il,jk)*pressg(il)*pcons2)
+      pdepr(il,jk)=pdepr(il,jk)-zdepr(il)*zftom*pfevap(il,jk)
+      if (zclf(il,jk) < 0.99) then
+        pdclr(il,jk)=pdclr(il,jk) &
+                        -zdepr(il)*zftom*pfevap(il,jk)/(1.-zclf(il,jk))
+      end if
+      zdepr(il)=zdepr(il)*(1.-pfevap(il,jk))
+    end do
+    do il=il1,il2
+      pdep3d(il,jk)=pdep3d(il,jk)+pdepr(il,jk)+pdeps(il,jk)
+      pdclr (il,jk)=min(pdclr(il,jk),pxtp10(il,jk))
+      pdcld (il,jk)=min(pdcld(il,jk),pxtp1c(il,jk))
+    end do
+  end do ! loop 160
+  !
+  return
+end

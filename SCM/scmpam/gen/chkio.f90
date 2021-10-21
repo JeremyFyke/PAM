@@ -1,67 +1,67 @@
-      SUBROUTINE CHKIO
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CHECKS AND TRIMS MODEL INPUT.
-!
-!     HISTORY:
-!     --------
-!     * FEB 12/2010 - K.VONSALZEN   ADD NEW PARAMETERS.
-!     * SEP 14/2007 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      USE PSIZES
-      USE RUNINFO
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-!---------------------------------------------------------------------
-!     * CHECK PARAMETER RANGES.
-!
-      ILENG=LEN_TRIM(MODL%RUNNAME)
-      IF ( ILENG == 0 .OR. ILENG > IMAXL ) CALL XIT('CHKIO',-1)
-      IF ( MODL%PLEV < 1 ) CALL XIT('CHKIO',-2)
-      IF ( MODL%DZSFC <= 0. ) CALL XIT('CHKIO',-3)
-      IF ( MODL%DT <= 0. ) CALL XIT('CHKIO',-5)
-      IF ( AIR%ZHI < 0. )  CALL XIT('CHKIO',-6)
-      IF ( AIR%TEMPI <= 273.15-5. .OR. AIR%TEMPI >= 323. ) &
-                           CALL XIT('CHKIO',-7)
-      IF ( AIR%PRESI <= 30000. .OR. AIR%PRESI >= 110000. ) &
-                           CALL XIT('CHKIO',-8)
-      IF ( AIR%SVICLR < -1. .OR. AIR%SVICLR > 0.3 ) &
-                           CALL XIT('CHKIO',-9)
-      IF ( AIR%NPER < 0 .OR. AIR%NPER > NPERMX ) &
-                           CALL XIT('CHKIO',-10)
-      DO NC=1,AIR%NPER
-        IF ( ABS(AIR%DRV(NC)) > 1.E-09 &
-                                .OR. ABS(AIR%DTA(NC)) > 1.E-09 ) THEN
-          IF ( AIR%LVBOT(NC) > ILEV .OR. AIR%LVTOP(NC) < 1 ) &
-                           CALL XIT('CHKIO',-12)
-          IF ( AIR%LVBOT(NC) < AIR%LVTOP(NC) ) &
-                           CALL XIT('CHKIO',-13)
-          IF ( AIR%PERON(NC) > AIR%PEROFF(NC) .OR. AIR%PERON(NC) < 1 &
-             .OR. AIR%PEROFF(NC) > MODL%NTSTP ) &
-                           CALL XIT('CHKIO',-14)
-        ENDIF
-        IF ( AIR%CLDF(NC) > 1. ) &
-                           CALL XIT('CHKIO',-15)
-        IF ( AIR%CLDF(NC) > 0. ) THEN
-          IF ( AIR%SVICLD(NC) < -1. .OR. AIR%SVICLD(NC) > 0.3 ) &
-                           CALL XIT('CHKIO',-16)
-          IF ( AIR%LVBOT(NC) > ILEV .OR. AIR%LVTOP(NC) < 1 ) &
-                           CALL XIT('CHKIO',-17)
-          IF ( AIR%LVBOT(NC) < AIR%LVTOP(NC) ) &
-                           CALL XIT('CHKIO',-18)
-          IF ( AIR%PERON(NC) > AIR%PEROFF(NC) .OR. AIR%PERON(NC) < 1 &
-             .OR. AIR%PEROFF(NC) > MODL%NTSTP ) &
-                           CALL XIT('CHKIO',-19)
-        ENDIF
-        IF ( ABS(AIR%DTG(NC)) > 1.E-09 ) THEN
-          IF ( AIR%DTGON(NC) > AIR%DTGOFF(NC) .OR. AIR%DTGON(NC) < 1 &
-             .OR. AIR%DTGOFF(NC) > MODL%NTSTP ) &
-                           CALL XIT('CHKIO',-20)
-        ENDIF
-      ENDDO
-!
-      END SUBROUTINE CHKIO
+subroutine chkio
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     checks and trims model input.
+  !
+  !     history:
+  !     --------
+  !     * feb 12/2010 - k.vonsalzen   add new parameters.
+  !     * sep 14/2007 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  use psizes
+  use runinfo
+  !
+  implicit real (a-h,o-z), integer (i-n)
+  !
+  !---------------------------------------------------------------------
+  !     * check parameter ranges.
+  !
+  ileng=len_trim(modl%runname)
+  if (ileng == 0 .or. ileng > imaxl) call xit('CHKIO',-1)
+  if (modl%plev < 1) call xit('CHKIO',-2)
+  if (modl%dzsfc <= 0. ) call xit('CHKIO',-3)
+  if (modl%dt <= 0. ) call xit('CHKIO',-5)
+  if (air%zhi < 0. )  call xit('CHKIO',-6)
+  if (air%tempi <= 273.15-5. .or. air%tempi >= 323. ) &
+      call xit('CHKIO',-7)
+  if (air%presi <= 30000. .or. air%presi >= 110000. ) &
+      call xit('CHKIO',-8)
+  if (air%sviclr < -1. .or. air%sviclr > 0.3) &
+      call xit('CHKIO',-9)
+  if (air%nper < 0 .or. air%nper > npermx) &
+      call xit('CHKIO',-10)
+  do nc=1,air%nper
+    if (abs(air%drv(nc)) > 1.e-09 &
+        .or. abs(air%dta(nc)) > 1.e-09) then
+      if (air%lvbot(nc) > ilev .or. air%lvtop(nc) < 1) &
+          call xit('CHKIO',-12)
+      if (air%lvbot(nc) < air%lvtop(nc) ) &
+          call xit('CHKIO',-13)
+      if (air%peron(nc) > air%peroff(nc) .or. air%peron(nc) < 1 &
+          .or. air%peroff(nc) > modl%ntstp) &
+          call xit('CHKIO',-14)
+    end if
+    if (air%cldf(nc) > 1. ) &
+        call xit('CHKIO',-15)
+    if (air%cldf(nc) > 0. ) then
+      if (air%svicld(nc) < -1. .or. air%svicld(nc) > 0.3) &
+          call xit('CHKIO',-16)
+      if (air%lvbot(nc) > ilev .or. air%lvtop(nc) < 1) &
+          call xit('CHKIO',-17)
+      if (air%lvbot(nc) < air%lvtop(nc) ) &
+          call xit('CHKIO',-18)
+      if (air%peron(nc) > air%peroff(nc) .or. air%peron(nc) < 1 &
+          .or. air%peroff(nc) > modl%ntstp) &
+          call xit('CHKIO',-19)
+    end if
+    if (abs(air%dtg(nc)) > 1.e-09) then
+      if (air%dtgon(nc) > air%dtgoff(nc) .or. air%dtgon(nc) < 1 &
+          .or. air%dtgoff(nc) > modl%ntstp) &
+          call xit('CHKIO',-20)
+    end if
+  end do
+  !
+end subroutine chkio

@@ -1,43 +1,45 @@
-      SUBROUTINE W1DDIM(CNAME,AVAR,IDIM1,J1,J2)
-!
-      USE IODAT
-!
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
-!
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(IN), DIMENSION(IDIM1) :: AVAR
-      INTEGER, INTENT(IN) :: IDIM1
-      INTEGER, OPTIONAL :: J1,J2
-      INTEGER :: J1T,J2T
-      INTEGER, DIMENSION(1) :: ISHAPE
-!
-      IF ( PRESENT(J1) .AND. PRESENT(J2) ) THEN
-        IF ( J1 < 1 .OR. J2 > IDIM1 ) CALL XIT('W1DDIM',-1)
-        J1T=J1
-        J2T=J2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-      ENDIF
-!
-      ICHCK=0
-      DO IT=1,NDIM
-        IF ( ALLOCATED(DIM(IT)%VAL) &
-              .AND. TRIM(DIM(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
-!
-          ISHAPE=SHAPE(DIM(IT)%VAL)
-          IF ( ISHAPE(1) == IDIM1 ) THEN
-            DIM(IT)%VAL(J1T:J2T)=AVAR(J1T:J2T)
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('W1DDIM',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO DIMENSION ',TRIM(CNAME),' IN LIST OF DIMENSIONS'
-        CALL XIT('W1DDIM',-3)
-      ENDIF
-!
-      END SUBROUTINE W1DDIM
+subroutine w1ddim(cname,avar,idim1,j1,j2)
+  !
+  use iodat
+  !
+  implicit real (a-h,o-z),integer (i-n)
+  !
+  character(len=*), intent(in) :: cname !<
+  real, intent(in), dimension(idim1) :: avar !<
+  integer, intent(in) :: idim1 !<
+  integer, optional :: j1 !<
+  integer, optional :: j2 !<
+  integer :: j1t !<
+  integer :: j2t !<
+  integer, dimension(1) :: ishape !<
+  !
+  if (present(j1) .and. present(j2) ) then
+    if (j1 < 1 .or. j2 > idim1) call xit('W1DDIM',-1)
+    j1t=j1
+    j2t=j2
+  else
+    j1t=1
+    j2t=idim1
+  end if
+  !
+  ichck=0
+  do it=1,ndim
+    if (allocated(dim(it)%val) &
+        .and. trim(dim(it)%name) == trim(cname) ) then
+      ichck=1
+      !
+      ishape=shape(dim(it)%val)
+      if (ishape(1) == idim1) then
+        dim(it)%val(j1t:j2t)=avar(j1t:j2t)
+      else
+        print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+        call xit('W1DDIM',-2)
+      end if
+    end if
+  end do
+  if (ichck==0) then
+    print*,'NO DIMENSION ',trim(cname),' IN LIST OF DIMENSIONS'
+    call xit('W1DDIM',-3)
+  end if
+  !
+end subroutine w1ddim

@@ -1,419 +1,453 @@
-      PROGRAM PREPROC
-!
-      USE FPDEF           ! FLOATING POINT PRECISION INFORMATION
-      USE RUNINFO         ! ATMOSPHERIC PROPERTIES AND OTHER INFORMATION
-                          ! ABOUT GENERAL SETUP OF SIMULATION.
-      USE PSIZES          ! CONTAINS DIMENSIONAL PARAMETERS FOR
-                          ! ATMOSPHERIC MODEL
-      USE IODAT           ! CONTAINS VARIABLES THAT ARE WRITTEN TO THE
-                          ! OUTPUT FILE
-      USE IODATIF         ! CONTAINS I/O SUBROUTINE INTERFACE DEFITIONS
-      USE SDPHYS          ! PHYSICAL CONSTANTS
-!
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
-!
-      CHARACTER(LEN=50) :: CFILE,CFILX
-!
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: QR, QRV, QRC, RI, &
-                                           RELHI, RELHIB, QRB, QRVB, &
-                                           WG, TMP1, TMP2, TMP3, &
-                                           ESW, RS, PHI, PFI, THI, &
-                                           TFI, DP, VITRM, SVI, USPD, &
-                                           ZCLF, ZCDNROW, USPDF, &
-                                           PERTA, PERRV, TFIX, PFIX, &
-                                           RHOA, TFIXX, THIXX
-      REAL, ALLOCATABLE, DIMENSION(:) :: SMFRAC, THLIQG, ZO, &
-                                         MODTIM, GTROW, ZHI, ZFI, &
-                                         ZFIX, USTAR, PBLI, DZ, RHIP
-!
-      REAL, PARAMETER :: YSPDAY=24.*60.*60.
-!
-!     * INPUT/OUTPUT FILE UNIT NUMBERS.
-!
-      DATA NUPAR /5 /
-!
-!-----------------------------------------------------------------------
-!     * OPEN AND READ FILE THAT CONTAINS BASIC INFORMATION ABOUT THE
-!     * AIR PROPERTIES.
-!
-      OPEN(NUPAR,FILE='SCMPRE')
-!
-!-----------------------------------------------------------------------
-!     * READ IN BASIC INFORMATION ABOUT SIMULATION (E.G. NAME, VERTICAL
-!     * LEVELS, TIME STEP ETC.).
-!
-      MODL%NTSTP=INAX
-      READ(NUPAR,NML=MODNML)
-!
-!-----------------------------------------------------------------------
-!     * GRID DIMENSIONS.
-!
-      ILEV=MODL%PLEV   ! NUMBER OF VERTICAL GRID CELLS FOR ATMOSPHERE
-      ILEVP1=ILEV+1
-      ITS=MODL%NTSTP   ! NUMBER OF TIME STEPS
-!
-!-----------------------------------------------------------------------
-!     * READ FILE THAT CONTAINS INFORMATION ABOUT AIR PROPERTIES.
-!
-      AIR%NPER=0
-      AIR%CLDF=0.
-      AIR%DTG=0.
-      AIR%DTA=0.
-      AIR%DRV=0.
-      AIR%DTGON=1
-      AIR%DTGOFF=1
-      AIR%PERON=1
-      AIR%PEROFF=1
-      AIR%ZHI=0.
-      REWIND(NUPAR)
-      READ(NUPAR,NML=AIRNML)
-      REWIND(NUPAR)
-!
-!-----------------------------------------------------------------------
-!     * CHECK INPUT INFORMATION AND TRIM.
-!
-      CALL CHKIO
-      CFILE=TRIM(MODL%RUNNAME)
-      IF ( MODL%NTSTP == INAX ) CALL XIT('MAIN',-1)
-      DT=MODL%DT
-!
-!-----------------------------------------------------------------------
-!     * ALLOCATE MEMORY.
-!
-      ALLOCATE(MODTIM (ITS))
-      ALLOCATE(DZ     (ILEV))
-      ALLOCATE(ZHI    (ILEV))
-      ALLOCATE(ZFI    (0:ILEV))
-      ALLOCATE(QR     (ILEV,ITS))
-      ALLOCATE(QRV    (ILEV,ITS))
-      ALLOCATE(QRC    (ILEV,ITS))
-      ALLOCATE(ZCDNROW(ILEV,ITS))
-      ALLOCATE(RELHI  (ILEV,ITS))
-      ALLOCATE(RELHIB (ILEV,ITS))
-      ALLOCATE(QRB    (ILEV,ITS))
-      ALLOCATE(QRVB   (ILEV,ITS))
-      ALLOCATE(WG     (ILEV,ITS))
-      ALLOCATE(TMP1   (ILEV,ITS))
-      ALLOCATE(TMP2   (ILEV,ITS))
-      ALLOCATE(TMP3   (ILEV,ITS))
-      ALLOCATE(ESW    (ILEV,ITS))
-      ALLOCATE(RS     (ILEV,ITS))
-      ALLOCATE(RHOA   (ILEV,ITS))
-      ALLOCATE(PHI    (ILEV,ITS))
-      ALLOCATE(PFI    (0:ILEV,ITS))
-      ALLOCATE(PFIX   (1:ILEVP1,ITS))
-      ALLOCATE(DP     (ILEV,ITS))
-      ALLOCATE(VITRM  (ILEV,ITS))
-      ALLOCATE(THI    (ILEV,ITS))
-      ALLOCATE(RHIP   (ILEV))
-      ALLOCATE(TFI    (0:ILEV,ITS))
-      ALLOCATE(TFIXX  (0:ILEV,ITS))
-      ALLOCATE(TFIX   (1:ILEVP1,ITS))
-      ALLOCATE(ZFIX   (1:ILEVP1))
-      ALLOCATE(SVI    (ILEV,ITS))
-      ALLOCATE(ZCLF   (ILEV,ITS))
-      ALLOCATE(USPD   (ILEV,ITS))
-      ALLOCATE(USPDF  (ILEV,ITS))
-      ALLOCATE(RI     (ILEV,ITS))
-      ALLOCATE(PERTA  (ILEV,ITS))
-      ALLOCATE(PERRV  (ILEV,ITS))
-!
-      ALLOCATE(USTAR  (ITS))
-      ALLOCATE(ZO     (ITS))
-      ALLOCATE(THLIQG (ITS))
-      ALLOCATE(GTROW  (ITS))
-      ALLOCATE(PBLI   (ITS))
-!
-      ALLOCATE(THIXX(ILEV,ITS))
-!
-!-----------------------------------------------------------------------
-!     * MODEL TIME.
-!
-      DO IZ=1,ITS
-        MODTIM(IZ)=REAL(IZ-1)*DT
-      ENDDO
-!
-!     * VERTICAL LEVEL HEIGHTS (IN METRES). "F" REFERS TO GRID CELL
-!     * INTERFACES, "H" TO MID-POINTS.
-!
-      DZ=MODL%DZSFC
-      ZFI(ILEV)=AIR%ZHI
-      ZFI(ILEV-1)=ZFI(ILEV)+1.5*DZ(ILEV)
-      DO IZ=ILEV-2,0,-1
-        ZFI(IZ)=ZFI(IZ+1)+DZ(IZ+1)
-      ENDDO
-      ZHI(ILEV)=DZ(ILEV)
-      DO IZ=ILEV-1,1,-1
-        ZHI(IZ)=ZHI(IZ+1)+DZ(IZ+1)
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * READ PROFILES OF TEMPERATURE, RELATIVE HUMIDITY, AND HORIZONTAL
-!     * WIND SPEED. IT IS ASSUMED THAT CONTINUOUS VERTICAL PROFILES ARE
-!     * AVAILABLE ABOVE A MIMINUM AND BELOW A MAXIMUM ALTITUDE, ACCORDING
-!     * TO AIRCRAFT ALTITUDE RANGE.
-!
-      OPEN(33,FILE='PROFDAT')
-      READ(33,'(1X)')
-      IZT=0
-      DO IZ=1,2*ILEV
-        READ(33,'(F8.0)',END=777) ZTMP
-        IF ( ZTMP > MODL%PLEV*MODL%DZSFC+1.E-20 ) GOTO 777
-        IZT=IZT+1
-        IF ( IZ == 1 ) THEN
-          ZHIN=ZTMP
-        ELSE
-          IF ( ABS((ZTMP-ZTMPP)-MODL%DZSFC) > 1.E-20 ) &
-            CALL XIT('MAIN',-2)
-        ENDIF
-        ZTMPP=ZTMP
-      ENDDO
- 777  CONTINUE
-      ILEVI=IZT
-      REWIND(33)
-      READ(33,'(1X)')
-!
-!     * CHECK IF POINT IS EITHER A GRID POINT VALUE
-!
-      IF ( .NOT. MOD(ZHIN,MODL%DZSFC) < 1.E-20 ) CALL XIT('MAIN',-3)
-      IF ( MOD(ZHIN,MODL%DZSFC) < 1.E-20 ) THEN
-        IZT=NINT(ZHIN/MODL%DZSFC)-1
-      ENDIF
-      INUM=ILEVI
-      IF ( INUM < 1 ) CALL XIT('MAIN',-4)
-      IF ( INUM+IZT < MODL%PLEV ) THEN
-        PRINT*,'REQUESTED NUMBER OF LEVELS = ',MODL%PLEV
-        PRINT*,'AVAILABLE NUMBER OF LEVELS = ',INUM+IZT
-        CALL XIT('MAIN',-5)
-      ENDIF
-!
-!     * READ FIRST INTERFACE VALUE, IF AVAILABLE
-!
-      IZT=ILEV-IZT
-      DO ILX=1,INUM
-!
-!       * READ GRID POINT VALUE
-!
-        READ(33,'(F8.3,3X,F7.3,4(8X,E11.4))') &
-                ZHIP,THIP,RHIPT,UIP,ACLIP,ACDNC
-        THI(IZT,:)=THIP
-        USPD(IZT,:)=UIP
-        RHIP(IZT)=MIN(RHIPT/100.,1.)
-        QRC(IZT,:)=MAX(0.,ACLIP)*1.E-03
-        ZCDNROW(IZT,:)=MAX(0.,ACDNC)*1.E+06
-!
-!       * LINEAR INTERPOLATION BETWEEN LOWEST AVAILABLE LEVEL AND GROUND
-!
-        IF ( ILX==1 ) THEN
-          DO IZ=IZT+1,ILEV
-            THI(IZ,:)=AIR%TEMPI+(THI(IZT,:)-AIR%TEMPI) &
-                             *(ZHI(IZ)-AIR%ZHI)/(ZHI(IZT)-AIR%ZHI)
-            USPD(IZ,:)=USPD(IZT,:) &
-                             *(ZHI(IZ)-AIR%ZHI)/(ZHI(IZT)-AIR%ZHI)
-            RHIP(IZ)=RHIP(IZT)
-            QRC(IZ,:)=QRC(IZT,:)
-            ZCDNROW(IZ,:)=ZCDNROW(IZT,:)
-          ENDDO
-        ENDIF
-        IZT=IZT-1
-      ENDDO
-!
-!     * SMOOTH WIND SPEED PROFILE, IF APPLICABLE.
-!
-      IOFF=0
-      DO IZ=1,ILEV
-        IZTT=0
-        USPDF(IZ,:)=0.
-        DO IZT=IZ-IOFF,IZ+IOFF
-          IF ( IZT <= ILEV .AND. IZT >= 1) THEN
-            USPDF(IZ,:)=USPDF(IZ,:)+USPD(IZT,:)
-            IZTT=IZTT+1
-          ENDIF
-        ENDDO
-        USPDF(IZ,:)=USPDF(IZ,:)/REAL(IZTT)
-      ENDDO
-      USPD=USPDF
-!
-!     * TEMPERATURE (IN KELVIN).
-!
-      TFI(ILEV,:)=AIR%TEMPI
-      DO IZ=ILEV-1,1,-1
-        WGT=(ZFI(IZ)-ZHI(IZ+1))/(ZHI(IZ)-ZHI(IZ+1))
-        TFI(IZ,:)=WGT*THI(IZ,:)+(1.-WGT)*THI(IZ+1,:)
-      ENDDO
-      TFI(0,:)=THI(1,:)
-!
-!     * VERTICAL PRESSURE LEVELS, BASED ON HYDROSTATIC ASSUMPTION AND
-!     * IDEAL GAS LAW (IN PASCAL).
-!
-      PFI(ILEV,:)=AIR%PRESI
-      DO IZ=ILEV-1,0,-1
-        PFI(IZ,:)=PFI(IZ+1,:)*EXP(-GRAV*DZ(IZ+1)/(RGAS*THI(IZ+1,:)))
-      ENDDO
-      PHI(ILEV,:)=PFI(ILEV,:)*EXP(-GRAV*(ZHI(ILEV)-ZFI(ILEV)) &
-                                 /(RGAS*TFI(ILEV,:)))
-      DO IZ=ILEV-1,1,-1
-        PHI(IZ,:)=PHI(IZ+1,:)*EXP(-GRAV*(ZHI(IZ)-ZHI(IZ+1)) &
-                                 /(RGAS*TFI(IZ,:)))
-      ENDDO
-      RHOA=PHI/(RGAS*THI)
-!
-!     * PRESSURE LEVEL DEPTH AND SCALING FACTOR FOR CALCULATION
-!     * OF VERTICAL INTEGRALS.
-!
-      DO IZ=1,ILEV
-        DP(IZ,:)=PFI(IZ,:)-PFI(IZ-1,:)
-      ENDDO
-      VITRM=DP/GRAV
-!
-!     * SATURATION MIXING RATIO (IN KG/KG).
-!
-      TMP3=RW1+RW2/THI
-      TMP1=EXP(TMP3)
-      TMP3=RW3
-      TMP2=THI**TMP3
-      ESW=1.E+02*TMP1*TMP2
-      RS=EPS1*ESW/( PHI-ESW )
-!
-!     * INITIAL SUPERSATURATION IN CLOUDY PART OF THE GRID CELLS.
-!     * USED TO GENERATE TOTAL WATER MIXING RATIO IN THE FOLLOWING.
-!
-      SVI=0.
-!
-!     * CORRESPONDING RELATIVE HUMIDITY FOR CLOUDY CONDITIONS.
-!
-      DO IZ=ILEV,1,-1
-        RELHI(IZ,:)=SVI(IZ,:)+RHIP(IZ)
-      ENDDO
-!
-!     * TOTAL WATER MIXING, CLOUD WATER AND WATER VAPOUR
-!     * MIXING RATIO IN THE CLOUDY PARTS OF THE GRID CELLS.
-!
-      QRV=RS*RELHI/(1.+RS*(1.-RELHI)/EPS1)
-      QRC=QRC/RHOA
-      QR=QRV+QRC
-!
-!     * FRACTION OF GRID CELL IN WHICH LIQUID CLOUD WATER OCCURS.
-!
-      ZCLF=0.
-!
-!     * ADD SPECIFIED TEMPERATURE AND MOISTURE PERTURBATIONS.
-!
-      PERTA=0.
-      PERRV=0.
-      DO NC=1,AIR%NPER
-        IF ( ABS(AIR%DTA(NC)) > 1.E-09 ) &
-          PERTA(AIR%LVTOP(NC):AIR%LVBOT(NC), &
-                 AIR%PERON(NC):AIR%PEROFF(NC))=AIR%DTA(NC)/YSPDAY
-        IF ( ABS(AIR%DRV(NC)) > 1.E-09 ) &
-          PERRV(AIR%LVTOP(NC):AIR%LVBOT(NC), &
-                 AIR%PERON(NC):AIR%PEROFF(NC))=AIR%DRV(NC)/YSPDAY
-      ENDDO
-!
-!     * LONGWAVE COOLING OF THE ATMOSPHERE (K/SEC)
-!
-      PERTA=PERTA-0.1/YSPDAY
-!
-!     * RESOLVED (WG) VERTICAL VELOCITY (M/SEC).
-!
-      DO IZ=1,ILEV
-        WG(IZ,:)=-0.E-09*ZHI(IZ)
-      ENDDO
-!
-!     * FRICTION VELOCITY (M/SEC, USED TO INITIALIZE CALCULATIONS).
-!
-      USTAR=0.2
-!
-!     * RICHARDSON NUMBER (DIMENSIONLESS, USED TO INITIALIZE CALCULATIONS).
-!
-      RI=0.
-!
-!     * BOUNDARY LAYER TOP LEVEL INDEX (DIMENSIONLESS, USED TO INITIALIAZE CALCULATIONS).
-!
-      PBLI=ILEV
-!
-!     * AERODYNAMIC SURFACE ROUGHNESS (M, ONLY USED FOR LAND SURFACES).
-!
-      ZO=0.0001
-!
-!     * SELECT MAXIMUM CLOUD DROPLET NUMBER CONCENTRATION.
-!
-      DO IT=1,ITS
-        ACDNC=0.
-        DO IZ=1,ILEV
-          IF ( ZCDNROW(IZ,IT) > ACDNC ) ACDNC=ZCDNROW(IZ,IT)
-        ENDDO
-        ZCDNROW(:,IT)=ACDNC
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * LAND-SURFACE PROPERTIES.
-!
-      GTROW=AIR%TEMPI    ! SURFACE TEMPERATURE (K, FROM CLASS).
-      DO NC=1,AIR%NPER
-        GTROW(AIR%DTGON(NC):AIR%DTGOFF(NC))= &
-                      GTROW(AIR%DTGON(NC):AIR%DTGOFF(NC))+AIR%DTG(NC)
-      ENDDO
-!
-!     * SOIL WATER CONTENT (KG/KG).
-!
-      THLIQG=1.
-!
-!=======================================================================
-!     * OUTPUT.
-!=======================================================================
-!     * DEFINITION OF FIELD DIMENSIONS.
-!
-      ZFIX(1:ILEVP1)=ZFI(0:ILEV)
-      CALL SETNCDIMPRE(ZHI,ZFIX,MODTIM,ILEV,ILEVP1,ITS)
-!
-!     * INITIALIZE INPUT AND OUTPUT ARRAYS.
-!
-      CALL INITIO(.FALSE.,.FALSE.)
-!
-!     * WRITE ATMOSPHERIC BOUNDARY CONDITIONS FOR CLOUD AND PLA
-!     * PARAMETERIZATIONS.
-!
-      CALL W0DFLD('delt',DT)
-!
-      PFIX(1:ILEVP1,:)=PFI(0:ILEV,:)
-      CALL W2DFLD('paf',PFIX,ILEVP1,ITS)
-      CALL W2DFLD('pa',PHI,ILEV,ITS)
-      TFIX(1:ILEVP1,:)=TFI(0:ILEV,:)
-      CALL W2DFLD('taf',TFIX,ILEVP1,ITS)
-      CALL W2DFLD('ta',THI,ILEV,ITS)
-      CALL W2DFLD('ua',USPD,ILEV,ITS)
-      CALL W2DFLD('wa',WG,ILEV,ITS)
-      CALL W2DFLD('rv',QRV,ILEV,ITS)
-      CALL W2DFLD('rl',QRC,ILEV,ITS)
-      CALL W2DFLD('perta',PERTA,ILEV,ITS)
-      CALL W2DFLD('perrv',PERRV,ILEV,ITS)
-      CALL W1DFLD('rliqgnd',THLIQG,ITS)
-      CALL W1DFLD('zo',ZO,ITS)
-      CALL W1DFLD('tsurf',GTROW,ITS)
-!
-!     * WRITE BOUNDARY CONDITIONS TO OUTPUT FILE.
-!
-      CFILX=TRIM(CFILE)//'_bnd'
-      CALL WNCDAT(CFILX)
-!
-!-----------------------------------------------------------------------
-!     * WRITE INITIAL PROGNOSTIC FIELDS TO RESTART FILE.
-!
-      CALL W0DFLDRS('tstep',REAL(0))
-      CALL W0DFLDRS('ustar',USTAR(1))
-      CALL W1DFLDRS('ua',USPD(:,1),ILEV)
-      CALL W1DFLDRS('ta',THI(:,1),ILEV)
-      CALL W1DFLDRS('rv',QRV(:,1),ILEV)
-      CALL W1DFLDRS('rl',QRC(:,1),ILEV)
-      CALL W1DFLDRS('clf',ZCLF(:,1),ILEV)
-      CALL W1DFLDRS('cldnc',ZCDNROW(:,1),ILEV)
-      CALL W1DFLDRS('ri',RI(:,1),ILEV)
-      CALL W0DFLDRS('indpbl',PBLI(1))
-!
-!     * WRITE THE DATA.
-!
-      CFILX=TRIM(CFILE)//'_tini'
-      CALL WNCDATRS(CFILX)
-!
-      END PROGRAM PREPROC
+program preproc
+  !
+  use fpdef           ! floating point precision information
+  use runinfo         ! atmospheric properties and other information
+  ! about general setup of simulation.
+  use psizes          ! contains dimensional parameters for
+  ! atmospheric model
+  use iodat           ! contains variables that are written to the
+  ! output file
+  use iodatif         ! contains i/o subroutine interface defitions
+  use sdphys          ! physical constants
+  !
+  implicit real (a-h,o-z),integer (i-n)
+  !
+  character(len=50) :: cfile !<
+  character(len=50) :: cfilx !<
+  !
+  real, allocatable, dimension(:,:) :: qr !<
+  real, allocatable, dimension(:,:) :: qrv !<
+  real, allocatable, dimension(:,:) :: qrc !<
+  real, allocatable, dimension(:,:) :: ri !<
+  real, allocatable, dimension(:,:) :: relhi !<
+  real, allocatable, dimension(:,:) :: relhib !<
+  real, allocatable, dimension(:,:) :: qrb !<
+  real, allocatable, dimension(:,:) :: qrvb !<
+  real, allocatable, dimension(:,:) :: wg !<
+  real, allocatable, dimension(:,:) :: tmp1 !<
+  real, allocatable, dimension(:,:) :: tmp2 !<
+  real, allocatable, dimension(:,:) :: tmp3 !<
+  real, allocatable, dimension(:,:) :: esw !<
+  real, allocatable, dimension(:,:) :: rs !<
+  real, allocatable, dimension(:,:) :: phi !<
+  real, allocatable, dimension(:,:) :: pfi !<
+  real, allocatable, dimension(:,:) :: thi !<
+  real, allocatable, dimension(:,:) :: tfi !<
+  real, allocatable, dimension(:,:) :: dp !<
+  real, allocatable, dimension(:,:) :: vitrm !<
+  real, allocatable, dimension(:,:) :: svi !<
+  real, allocatable, dimension(:,:) :: uspd !<
+  real, allocatable, dimension(:,:) :: zclf !<
+  real, allocatable, dimension(:,:) :: zcdnrow !<
+  real, allocatable, dimension(:,:) :: uspdf !<
+  real, allocatable, dimension(:,:) :: perta !<
+  real, allocatable, dimension(:,:) :: perrv !<
+  real, allocatable, dimension(:,:) :: tfix !<
+  real, allocatable, dimension(:,:) :: pfix !<
+  real, allocatable, dimension(:,:) :: rhoa !<
+  real, allocatable, dimension(:,:) :: tfixx !<
+  real, allocatable, dimension(:,:) :: thixx !<
+  real, allocatable, dimension(:) :: smfrac !<
+  real, allocatable, dimension(:) :: thliqg !<
+  real, allocatable, dimension(:) :: zo !<
+  real, allocatable, dimension(:) :: modtim !<
+  real, allocatable, dimension(:) :: gtrow !<
+  real, allocatable, dimension(:) :: zhi !<
+  real, allocatable, dimension(:) :: zfi !<
+  real, allocatable, dimension(:) :: zfix !<
+  real, allocatable, dimension(:) :: ustar !<
+  real, allocatable, dimension(:) :: pbli !<
+  real, allocatable, dimension(:) :: dz !<
+  real, allocatable, dimension(:) :: rhip !<
+  !
+  real, parameter :: yspday=24.*60.*60. !<
+  !
+  !     * input/output file unit numbers.
+  !
+  data nupar /5 /
+  !
+  !-----------------------------------------------------------------------
+  !     * open and read file that contains basic information about the
+  !     * air properties.
+  !
+  open(nupar,file='SCMPRE')
+  !
+  !-----------------------------------------------------------------------
+  !     * read in basic information about simulation (e.g. name, vertical
+  !     * levels, time step etc.).
+  !
+  modl%ntstp=inax
+  read(nupar,nml=modnml)
+  !
+  !-----------------------------------------------------------------------
+  !     * grid dimensions.
+  !
+  ilev=modl%plev   ! number of vertical grid cells for atmosphere
+  ilevp1=ilev+1
+  its=modl%ntstp   ! number of time steps
+  !
+  !-----------------------------------------------------------------------
+  !     * read file that contains information about air properties.
+  !
+  air%nper=0
+  air%cldf=0.
+  air%dtg=0.
+  air%dta=0.
+  air%drv=0.
+  air%dtgon=1
+  air%dtgoff=1
+  air%peron=1
+  air%peroff=1
+  air%zhi=0.
+  rewind(nupar)
+  read(nupar,nml=airnml)
+  rewind(nupar)
+  !
+  !-----------------------------------------------------------------------
+  !     * check input information and trim.
+  !
+  call chkio
+  cfile=trim(modl%runname)
+  if (modl%ntstp == inax) call xit('MAIN',-1)
+  dt=modl%dt
+  !
+  !-----------------------------------------------------------------------
+  !     * allocate memory.
+  !
+  allocate(modtim (its))
+  allocate(dz     (ilev))
+  allocate(zhi    (ilev))
+  allocate(zfi    (0:ilev))
+  allocate(qr     (ilev,its))
+  allocate(qrv    (ilev,its))
+  allocate(qrc    (ilev,its))
+  allocate(zcdnrow(ilev,its))
+  allocate(relhi  (ilev,its))
+  allocate(relhib (ilev,its))
+  allocate(qrb    (ilev,its))
+  allocate(qrvb   (ilev,its))
+  allocate(wg     (ilev,its))
+  allocate(tmp1   (ilev,its))
+  allocate(tmp2   (ilev,its))
+  allocate(tmp3   (ilev,its))
+  allocate(esw    (ilev,its))
+  allocate(rs     (ilev,its))
+  allocate(rhoa   (ilev,its))
+  allocate(phi    (ilev,its))
+  allocate(pfi    (0:ilev,its))
+  allocate(pfix   (1:ilevp1,its))
+  allocate(dp     (ilev,its))
+  allocate(vitrm  (ilev,its))
+  allocate(thi    (ilev,its))
+  allocate(rhip   (ilev))
+  allocate(tfi    (0:ilev,its))
+  allocate(tfixx  (0:ilev,its))
+  allocate(tfix   (1:ilevp1,its))
+  allocate(zfix   (1:ilevp1))
+  allocate(svi    (ilev,its))
+  allocate(zclf   (ilev,its))
+  allocate(uspd   (ilev,its))
+  allocate(uspdf  (ilev,its))
+  allocate(ri     (ilev,its))
+  allocate(perta  (ilev,its))
+  allocate(perrv  (ilev,its))
+  !
+  allocate(ustar  (its))
+  allocate(zo     (its))
+  allocate(thliqg (its))
+  allocate(gtrow  (its))
+  allocate(pbli   (its))
+  !
+  allocate(thixx(ilev,its))
+  !
+  !-----------------------------------------------------------------------
+  !     * model time.
+  !
+  do iz=1,its
+    modtim(iz)=real(iz-1)*dt
+  end do
+  !
+  !     * vertical level heights (in metres). "F" refers to grid cell
+  !     * interfaces, "H" to mid-points.
+  !
+  dz=modl%dzsfc
+  zfi(ilev)=air%zhi
+  zfi(ilev-1)=zfi(ilev)+1.5*dz(ilev)
+  do iz=ilev-2,0,-1
+    zfi(iz)=zfi(iz+1)+dz(iz+1)
+  end do
+  zhi(ilev)=dz(ilev)
+  do iz=ilev-1,1,-1
+    zhi(iz)=zhi(iz+1)+dz(iz+1)
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * read profiles of temperature, relative humidity, and horizontal
+  !     * wind speed. it is assumed that continuous vertical profiles are
+  !     * available above a miminum and below a maximum altitude, according
+  !     * to aircraft altitude range.
+  !
+  open(33,file='PROFDAT')
+  read(33,'(1X)')
+  izt=0
+  do iz=1,2*ilev
+    read(33,'(F8.0)',end=777) ztmp
+    if (ztmp > modl%plev*modl%dzsfc+1.e-20) goto 777
+    izt=izt+1
+    if (iz == 1) then
+      zhin=ztmp
+    else
+      if (abs((ztmp-ztmpp)-modl%dzsfc) > 1.e-20) &
+          call xit('MAIN',-2)
+    end if
+    ztmpp=ztmp
+  end do
+777 continue
+  ilevi=izt
+  rewind(33)
+  read(33,'(1X)')
+  !
+  !     * check if point is either a grid point value
+  !
+  if ( .not. mod(zhin,modl%dzsfc) < 1.e-20) call xit('MAIN',-3)
+  if (mod(zhin,modl%dzsfc) < 1.e-20) then
+    izt=nint(zhin/modl%dzsfc)-1
+  end if
+  inum=ilevi
+  if (inum < 1) call xit('MAIN',-4)
+  if (inum+izt < modl%plev) then
+    print*,'REQUESTED NUMBER OF LEVELS = ',modl%plev
+    print*,'AVAILABLE NUMBER OF LEVELS = ',inum+izt
+    call xit('MAIN',-5)
+  end if
+  !
+  !     * read first interface value, if available
+  !
+  izt=ilev-izt
+  do ilx=1,inum
+    !
+    !       * read grid point value
+    !
+    read(33,'(F8.3,3X,F7.3,4(8X,E11.4))') &
+                zhip,thip,rhipt,uip,aclip,acdnc
+    thi(izt,:)=thip
+    uspd(izt,:)=uip
+    rhip(izt)=min(rhipt/100.,1.)
+    qrc(izt,:)=max(0.,aclip)*1.e-03
+    zcdnrow(izt,:)=max(0.,acdnc)*1.e+06
+    !
+    !       * linear interpolation between lowest available level and ground
+    !
+    if (ilx==1) then
+      do iz=izt+1,ilev
+        thi(iz,:)=air%tempi+(thi(izt,:)-air%tempi) &
+                             *(zhi(iz)-air%zhi)/(zhi(izt)-air%zhi)
+        uspd(iz,:)=uspd(izt,:) &
+                             *(zhi(iz)-air%zhi)/(zhi(izt)-air%zhi)
+        rhip(iz)=rhip(izt)
+        qrc(iz,:)=qrc(izt,:)
+        zcdnrow(iz,:)=zcdnrow(izt,:)
+      end do
+    end if
+    izt=izt-1
+  end do
+  !
+  !     * smooth wind speed profile, if applicable.
+  !
+  ioff=0
+  do iz=1,ilev
+    iztt=0
+    uspdf(iz,:)=0.
+    do izt=iz-ioff,iz+ioff
+      if (izt <= ilev .and. izt >= 1) then
+        uspdf(iz,:)=uspdf(iz,:)+uspd(izt,:)
+        iztt=iztt+1
+      end if
+    end do
+    uspdf(iz,:)=uspdf(iz,:)/real(iztt)
+  end do
+  uspd=uspdf
+  !
+  !     * temperature (in kelvin).
+  !
+  tfi(ilev,:)=air%tempi
+  do iz=ilev-1,1,-1
+    wgt=(zfi(iz)-zhi(iz+1))/(zhi(iz)-zhi(iz+1))
+    tfi(iz,:)=wgt*thi(iz,:)+(1.-wgt)*thi(iz+1,:)
+  end do
+  tfi(0,:)=thi(1,:)
+  !
+  !     * vertical pressure levels, based on hydrostatic assumption and
+  !     * ideal gas law (in pascal).
+  !
+  pfi(ilev,:)=air%presi
+  do iz=ilev-1,0,-1
+    pfi(iz,:)=pfi(iz+1,:)*exp(-grav*dz(iz+1)/(rgas*thi(iz+1,:)))
+  end do
+  phi(ilev,:)=pfi(ilev,:)*exp(-grav*(zhi(ilev)-zfi(ilev)) &
+                                 /(rgas*tfi(ilev,:)))
+  do iz=ilev-1,1,-1
+    phi(iz,:)=phi(iz+1,:)*exp(-grav*(zhi(iz)-zhi(iz+1)) &
+                                 /(rgas*tfi(iz,:)))
+  end do
+  rhoa=phi/(rgas*thi)
+  !
+  !     * pressure level depth and scaling factor for calculation
+  !     * of vertical integrals.
+  !
+  do iz=1,ilev
+    dp(iz,:)=pfi(iz,:)-pfi(iz-1,:)
+  end do
+  vitrm=dp/grav
+  !
+  !     * saturation mixing ratio (in kg/kg).
+  !
+  tmp3=rw1+rw2/thi
+  tmp1=exp(tmp3)
+  tmp3=rw3
+  tmp2=thi**tmp3
+  esw=1.e+02*tmp1*tmp2
+  rs=eps1*esw/( phi-esw)
+  !
+  !     * initial supersaturation in cloudy part of the grid cells.
+  !     * used to generate total water mixing ratio in the following.
+  !
+  svi=0.
+  !
+  !     * corresponding relative humidity for cloudy conditions.
+  !
+  do iz=ilev,1,-1
+    relhi(iz,:)=svi(iz,:)+rhip(iz)
+  end do
+  !
+  !     * total water mixing, cloud water and water vapour
+  !     * mixing ratio in the cloudy parts of the grid cells.
+  !
+  qrv=rs*relhi/(1.+rs*(1.-relhi)/eps1)
+  qrc=qrc/rhoa
+  qr=qrv+qrc
+  !
+  !     * fraction of grid cell in which liquid cloud water occurs.
+  !
+  zclf=0.
+  !
+  !     * add specified temperature and moisture perturbations.
+  !
+  perta=0.
+  perrv=0.
+  do nc=1,air%nper
+    if (abs(air%dta(nc)) > 1.e-09) &
+        perta(air%lvtop(nc):air%lvbot(nc), &
+        air%peron(nc):air%peroff(nc))=air%dta(nc)/yspday
+    if (abs(air%drv(nc)) > 1.e-09) &
+        perrv(air%lvtop(nc):air%lvbot(nc), &
+        air%peron(nc):air%peroff(nc))=air%drv(nc)/yspday
+  end do
+  !
+  !     * longwave cooling of the atmosphere (k/sec)
+  !
+  perta=perta-0.1/yspday
+  !
+  !     * resolved (wg) vertical velocity (m/sec).
+  !
+  do iz=1,ilev
+    wg(iz,:)=-0.e-09*zhi(iz)
+  end do
+  !
+  !     * friction velocity (m/sec, used to initialize calculations).
+  !
+  ustar=0.2
+  !
+  !     * richardson number (dimensionless, used to initialize calculations).
+  !
+  ri=0.
+  !
+  !     * boundary layer top level index (dimensionless, used to initialiaze calculations).
+  !
+  pbli=ilev
+  !
+  !     * aerodynamic surface roughness (m, only used for land surfaces).
+  !
+  zo=0.0001
+  !
+  !     * select maximum cloud droplet number concentration.
+  !
+  do it=1,its
+    acdnc=0.
+    do iz=1,ilev
+      if (zcdnrow(iz,it) > acdnc) acdnc=zcdnrow(iz,it)
+    end do
+    zcdnrow(:,it)=acdnc
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * land-surface properties.
+  !
+  gtrow=air%tempi    ! surface temperature (k, from class).
+  do nc=1,air%nper
+    gtrow(air%dtgon(nc):air%dtgoff(nc))= &
+                                             gtrow(air%dtgon(nc):air%dtgoff(nc))+air%dtg(nc)
+  end do
+  !
+  !     * soil water content (kg/kg).
+  !
+  thliqg=1.
+  !
+  !=======================================================================
+  !     * output.
+  !=======================================================================
+  !     * definition of field dimensions.
+  !
+  zfix(1:ilevp1)=zfi(0:ilev)
+  call setncdimpre(zhi,zfix,modtim,ilev,ilevp1,its)
+  !
+  !     * initialize input and output arrays.
+  !
+  call initio(.false.,.false.)
+  !
+  !     * write atmospheric boundary conditions for cloud and pla
+  !     * parameterizations.
+  !
+  call w0dfld('delt',dt)
+  !
+  pfix(1:ilevp1,:)=pfi(0:ilev,:)
+  call w2dfld('paf',pfix,ilevp1,its)
+  call w2dfld('pa',phi,ilev,its)
+  tfix(1:ilevp1,:)=tfi(0:ilev,:)
+  call w2dfld('taf',tfix,ilevp1,its)
+  call w2dfld('ta',thi,ilev,its)
+  call w2dfld('ua',uspd,ilev,its)
+  call w2dfld('wa',wg,ilev,its)
+  call w2dfld('rv',qrv,ilev,its)
+  call w2dfld('rl',qrc,ilev,its)
+  call w2dfld('perta',perta,ilev,its)
+  call w2dfld('perrv',perrv,ilev,its)
+  call w1dfld('rliqgnd',thliqg,its)
+  call w1dfld('zo',zo,its)
+  call w1dfld('tsurf',gtrow,its)
+  !
+  !     * write boundary conditions to output file.
+  !
+  cfilx=trim(cfile)//'_bnd'
+  call wncdat(cfilx)
+  !
+  !-----------------------------------------------------------------------
+  !     * write initial prognostic fields to restart file.
+  !
+  call w0dfldrs('tstep',real(0))
+  call w0dfldrs('ustar',ustar(1))
+  call w1dfldrs('ua',uspd(:,1),ilev)
+  call w1dfldrs('ta',thi(:,1),ilev)
+  call w1dfldrs('rv',qrv(:,1),ilev)
+  call w1dfldrs('rl',qrc(:,1),ilev)
+  call w1dfldrs('clf',zclf(:,1),ilev)
+  call w1dfldrs('cldnc',zcdnrow(:,1),ilev)
+  call w1dfldrs('ri',ri(:,1),ilev)
+  call w0dfldrs('indpbl',pbli(1))
+  !
+  !     * write the data.
+  !
+  cfilx=trim(cfile)//'_tini'
+  call wncdatrs(cfilx)
+  !
+end program preproc

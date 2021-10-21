@@ -1,137 +1,226 @@
-     MODULE IODATIF
-!
-      INTERFACE
-        SUBROUTINE W0DFLD(CNAME,AVAR)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL :: AVAR
-        END SUBROUTINE W0DFLD
+module iodatif
+  !
+  interface
+    subroutine w0dfld(cname,avar)
+      character(len=*), intent(in) :: cname !<
+      real :: avar !<
+    end subroutine w0dfld
 
-        SUBROUTINE W1DDIM(CNAME,AVAR,IDIM1,J1,J2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(OUT), DIMENSION(IDIM1) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1
-        INTEGER, OPTIONAL :: J1,J2
-        END SUBROUTINE W1DDIM
-!
-        SUBROUTINE W1DFLD(CNAME,AVAR,IDIM1,J1,J2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1
-        INTEGER, OPTIONAL :: J1,J2
-        END SUBROUTINE W1DFLD
-!
-        SUBROUTINE W2DFLD(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2
-        INTEGER, OPTIONAL :: J1,J2,K1,K2
-        END SUBROUTINE W2DFLD
-!
-        SUBROUTINE W3DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
-                          J1,J2,K1,K2,L1,L2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
-        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
-        END SUBROUTINE W3DFLD
-!
-        SUBROUTINE W4DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
-                          J1,J2,K1,K2,L1,L2,M1,M2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
-        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
-        END SUBROUTINE W4DFLD
-!
-        SUBROUTINE W1DFLDRS(CNAME,AVAR,IDIM1,J1,J2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1
-        INTEGER, OPTIONAL :: J1,J2
-        END SUBROUTINE W1DFLDRS
-!
-        SUBROUTINE W2DFLDRS(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2
-        INTEGER, OPTIONAL :: J1,J2,K1,K2
-        END SUBROUTINE W2DFLDRS
-!
-        SUBROUTINE W3DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
-                            J1,J2,K1,K2,L1,L2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
-        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
-        END SUBROUTINE W3DFLDRS
-!
-        SUBROUTINE W4DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
-                            J1,J2,K1,K2,L1,L2,M1,M2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
-        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
-        END SUBROUTINE W4DFLDRS
-!
-        SUBROUTINE R1DFLD(CNAME,AVAR,IDIM1,J1,J2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1
-        INTEGER, OPTIONAL :: J1,J2
-        END SUBROUTINE R1DFLD
-!
-        SUBROUTINE R2DFLD(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2
-        INTEGER, OPTIONAL :: J1,J2,K1,K2
-        END SUBROUTINE R2DFLD
-!
-        SUBROUTINE R3DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
-                          J1,J2,K1,K2,L1,L2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
-        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
-        END SUBROUTINE R3DFLD
-!
-        SUBROUTINE R4DFLD(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
-                          J1,J2,K1,K2,L1,L2,M1,M2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
-        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
-        END SUBROUTINE R4DFLD
-!
-        SUBROUTINE R1DFLDRS(CNAME,AVAR,IDIM1,J1,J2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1
-        INTEGER, OPTIONAL :: J1,J2
-        END SUBROUTINE R1DFLDRS
-!
-        SUBROUTINE R2DFLDRS(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2
-        INTEGER, OPTIONAL :: J1,J2,K1,K2
-        END SUBROUTINE R2DFLDRS
-!
-        SUBROUTINE R3DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3, &
-                            J1,J2,K1,K2,L1,L2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3
-        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2
-        END SUBROUTINE R3DFLDRS
-!
-        SUBROUTINE R4DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
-                            J1,J2,K1,K2,L1,L2,M1,M2)
-        CHARACTER(LEN=*), INTENT(IN) :: CNAME
-        REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
-        INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
-        INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
-        END SUBROUTINE R4DFLDRS
-      END INTERFACE
-!
-      END MODULE IODATIF
+    subroutine w1ddim(cname,avar,idim1,j1,j2)
+      character(len=*), intent(in) :: cname !<
+      real, intent(out), dimension(idim1) :: avar !<
+      integer, intent(in) :: idim1 !<
+      integer, optional :: j1 !<
+      integer, optional :: j2 !<
+    end subroutine w1ddim
+    !
+    subroutine w1dfld(cname,avar,idim1,j1,j2)
+      character(len=*), intent(in) :: cname !<
+      real, intent(in), dimension(idim1) :: avar !<
+      integer, intent(in) :: idim1 !<
+      integer, optional :: j1 !<
+      integer, optional :: j2 !<
+    end subroutine w1dfld
+    !
+    subroutine w2dfld(cname,avar,idim1,idim2,j1,j2,k1,k2)
+      character(len=*), intent(in) :: cname !<
+      real, intent(in), dimension(idim1,idim2) :: avar !<
+      integer, intent(in) :: idim1 !<
+      integer, intent(in) :: idim2 !<
+      integer, optional :: j1 !<
+      integer, optional :: j2 !<
+      integer, optional :: k1 !<
+      integer, optional :: k2 !<
+    end subroutine w2dfld
+    !
+    subroutine w3dfld(cname,avar,idim1,idim2,idim3, &
+                          j1,j2,k1,k2,l1,l2)
+      character(len=*), intent(in) :: cname !<
+      real, intent(in), dimension(idim1,idim2,idim3) :: avar !<
+      integer, intent(in) :: idim1 !<
+      integer, intent(in) :: idim2 !<
+      integer, intent(in) :: idim3 !<
+      integer, optional :: j1 !<
+      integer, optional :: j2 !<
+      integer, optional :: k1 !<
+      integer, optional :: k2 !<
+      integer, optional :: l1 !<
+      integer, optional :: l2 !<
+    end subroutine w3dfld
+    !
+    subroutine w4dfld(cname,avar,idim1,idim2,idim3,idim4, &
+                          j1,j2,k1,k2,l1,l2,m1,m2)
+      character(len=*), intent(in) :: cname !<
+      real, intent(in), dimension(idim1,idim2,idim3,idim4) :: avar !<
+      integer, intent(in) :: idim1 !<
+      integer, intent(in) :: idim2 !<
+      integer, intent(in) :: idim3 !<
+      integer, intent(in) :: idim4 !<
+      integer, optional :: j1 !<
+      integer, optional :: j2 !<
+      integer, optional :: k1 !<
+      integer, optional :: k2 !<
+      integer, optional :: l1 !<
+      integer, optional :: l2 !<
+      integer, optional :: m1 !<
+      integer, optional :: m2 !<
+    end subroutine w4dfld
+    !
+    subroutine w1dfldrs(cname,avar,idim1,j1,j2)
+      character(len=*), intent(in) :: cname !<
+      real, intent(in), dimension(idim1) :: avar !<
+      integer, intent(in) :: idim1 !<
+      integer, optional :: j1 !<
+      integer, optional :: j2 !<
+    end subroutine w1dfldrs
+    !
+    subroutine w2dfldrs(cname,avar,idim1,idim2,j1,j2,k1,k2)
+      character(len=*), intent(in) :: cname !<
+      real, intent(in), dimension(idim1,idim2) :: avar !<
+      integer, intent(in) :: idim1 !<
+      integer, intent(in) :: idim2 !<
+      integer, optional :: j1 !<
+      integer, optional :: j2 !<
+      integer, optional :: k1 !<
+      integer, optional :: k2 !<
+    end subroutine w2dfldrs
+    !
+    subroutine w3dfldrs(cname,avar,idim1,idim2,idim3, &
+                            j1,j2,k1,k2,l1,l2)
+      character(len=*), intent(in) :: cname !<
+      real, intent(in), dimension(idim1,idim2,idim3) :: avar !<
+      integer, intent(in) :: idim1 !<
+      integer, intent(in) :: idim2 !<
+      integer, intent(in) :: idim3 !<
+      integer, optional :: j1 !<
+      integer, optional :: j2 !<
+      integer, optional :: k1 !<
+      integer, optional :: k2 !<
+      integer, optional :: l1 !<
+      integer, optional :: l2 !<
+    end subroutine w3dfldrs
+    !
+    subroutine w4dfldrs(cname,avar,idim1,idim2,idim3,idim4, &
+                            j1,j2,k1,k2,l1,l2,m1,m2)
+      character(len=*), intent(in) :: cname !<
+      real, intent(in), dimension(idim1,idim2,idim3,idim4) :: avar !<
+      integer, intent(in) :: idim1 !<
+      integer, intent(in) :: idim2 !<
+      integer, intent(in) :: idim3 !<
+      integer, intent(in) :: idim4 !<
+      integer, optional :: j1 !<
+      integer, optional :: j2 !<
+      integer, optional :: k1 !<
+      integer, optional :: k2 !<
+      integer, optional :: l1 !<
+      integer, optional :: l2 !<
+      integer, optional :: m1 !<
+      integer, optional :: m2 !<
+    end subroutine w4dfldrs
+    !
+    subroutine r1dfld(cname,avar,idim1,j1,j2)
+      character(len=*), intent(in) :: cname !<
+      real, intent(in), dimension(idim1) :: avar !<
+      integer, intent(in) :: idim1 !<
+      integer, optional :: j1 !<
+      integer, optional :: j2 !<
+    end subroutine r1dfld
+    !
+    subroutine r2dfld(cname,avar,idim1,idim2,j1,j2,k1,k2)
+      character(len=*), intent(in) :: cname !<
+      real, intent(in), dimension(idim1,idim2) :: avar !<
+      integer, intent(in) :: idim1 !<
+      integer, intent(in) :: idim2 !<
+      integer, optional :: j1 !<
+      integer, optional :: j2 !<
+      integer, optional :: k1 !<
+      integer, optional :: k2 !<
+    end subroutine r2dfld
+    !
+    subroutine r3dfld(cname,avar,idim1,idim2,idim3, &
+                          j1,j2,k1,k2,l1,l2)
+      character(len=*), intent(in) :: cname !<
+      real, intent(in), dimension(idim1,idim2,idim3) :: avar !<
+      integer, intent(in) :: idim1 !<
+      integer, intent(in) :: idim2 !<
+      integer, intent(in) :: idim3 !<
+      integer, optional :: j1 !<
+      integer, optional :: j2 !<
+      integer, optional :: k1 !<
+      integer, optional :: k2 !<
+      integer, optional :: l1 !<
+      integer, optional :: l2 !<
+    end subroutine r3dfld
+    !
+    subroutine r4dfld(cname,avar,idim1,idim2,idim3,idim4, &
+                          j1,j2,k1,k2,l1,l2,m1,m2)
+      character(len=*), intent(in) :: cname !<
+      real, intent(in), dimension(idim1,idim2,idim3,idim4) :: avar !<
+      integer, intent(in) :: idim1 !<
+      integer, intent(in) :: idim2 !<
+      integer, intent(in) :: idim3 !<
+      integer, intent(in) :: idim4 !<
+      integer, optional :: j1 !<
+      integer, optional :: j2 !<
+      integer, optional :: k1 !<
+      integer, optional :: k2 !<
+      integer, optional :: l1 !<
+      integer, optional :: l2 !<
+      integer, optional :: m1 !<
+      integer, optional :: m2 !<
+    end subroutine r4dfld
+    !
+    subroutine r1dfldrs(cname,avar,idim1,j1,j2)
+      character(len=*), intent(in) :: cname !<
+      real, intent(in), dimension(idim1) :: avar !<
+      integer, intent(in) :: idim1 !<
+      integer, optional :: j1 !<
+      integer, optional :: j2 !<
+    end subroutine r1dfldrs
+    !
+    subroutine r2dfldrs(cname,avar,idim1,idim2,j1,j2,k1,k2)
+      character(len=*), intent(in) :: cname !<
+      real, intent(in), dimension(idim1,idim2) :: avar !<
+      integer, intent(in) :: idim1 !<
+      integer, intent(in) :: idim2 !<
+      integer, optional :: j1 !<
+      integer, optional :: j2 !<
+      integer, optional :: k1 !<
+      integer, optional :: k2 !<
+    end subroutine r2dfldrs
+    !
+    subroutine r3dfldrs(cname,avar,idim1,idim2,idim3, &
+                            j1,j2,k1,k2,l1,l2)
+      character(len=*), intent(in) :: cname !<
+      real, intent(in), dimension(idim1,idim2,idim3) :: avar !<
+      integer, intent(in) :: idim1 !<
+      integer, intent(in) :: idim2 !<
+      integer, intent(in) :: idim3 !<
+      integer, optional :: j1 !<
+      integer, optional :: j2 !<
+      integer, optional :: k1 !<
+      integer, optional :: k2 !<
+      integer, optional :: l1 !<
+      integer, optional :: l2 !<
+    end subroutine r3dfldrs
+    !
+    subroutine r4dfldrs(cname,avar,idim1,idim2,idim3,idim4, &
+                            j1,j2,k1,k2,l1,l2,m1,m2)
+      character(len=*), intent(in) :: cname !<
+      real, intent(in), dimension(idim1,idim2,idim3,idim4) :: avar !<
+      integer, intent(in) :: idim1 !<
+      integer, intent(in) :: idim2 !<
+      integer, intent(in) :: idim3 !<
+      integer, intent(in) :: idim4 !<
+      integer, optional :: j1 !<
+      integer, optional :: j2 !<
+      integer, optional :: k1 !<
+      integer, optional :: k2 !<
+      integer, optional :: l1 !<
+      integer, optional :: l2 !<
+      integer, optional :: m1 !<
+      integer, optional :: m2 !<
+    end subroutine r4dfldrs
+  end interface
+  !
+end module iodatif

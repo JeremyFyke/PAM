@@ -1,62 +1,67 @@
-      SUBROUTINE VROSSR(P, A,B,C,D,DELTA,ILG,IL1,IL2,M)
+subroutine vrossr(p, a,b,c,d,delta,ilg,il1,il2,m)
 
-!     * CCRN MARS 18/85 - B.DUGAS. (VECTORISER...)
-!     * PROGRAMMER  ANDREW STANIFORTH, RPN.
-!     * SOLVE THE TRI-DIAGONAL MATRIX PROBLEM BELOW.
+  !     * ccrn mars 18/85 - b.dugas. (vectoriser...)
+  !     * programmer  andrew staniforth, rpn.
+  !     * solve the tri-diagonal matrix problem below.
 
-!  ** **                                      ****  ****     ***    **** &
-!  ** **                                      ****  ****     ***    ****
-!  ** B(1),C(1), 0  , 0  , 0  , - - - -  ,  0   **  **  P(1)  **    **
-!  ** A(2),B(2),C(2), 0  , 0  , - - - -  ,  0   **  **  P(2)  **    **
-!  **  0  ,A(3),B(3),C(3), 0  , - - - -  ,  0   **  **  P(3)  **    **
-!  **  0  , 0  ,A(4),B(4),C(4), - - - -  ,  0   **  **  P(4)  **    **
-!  **  0  , 0  , 0  ,A(5),B(5), - - - -  ,  0   **  **  P(5)  ** -- **
-!  **  -                                    -   **  **    -   ** -- **
-!  **  -                                    -   **  **    -   **    **
-!  **  0  , - - , 0 ,A(M-2),B(M-2),C(M-2),  0   **  ** P(M-2) **    ** D
-!  **  0  , - - , 0 ,  0   ,A(M-1),B(M-1),C(M-1)**  ** P(M-1) **    ** D
-!  **  0  , - - , 0 ,  0   ,  0   , A(M) , B(M) **  **  P(M)  **    ** &
-!  ** *                                       ****  ****    ****    **** &
-!  ** *                                       ****  ****    ****    ****
+  !  ** **                                      ****  ****     ***    **** &
+  !  ** **                                      ****  ****     ***    ****
+  !  ** b(1),c(1), 0  , 0  , 0  , - - - -  ,  0   **  **  p(1)  **    **
+  !  ** a(2),b(2),c(2), 0  , 0  , - - - -  ,  0   **  **  p(2)  **    **
+  !  **  0  ,a(3),b(3),c(3), 0  , - - - -  ,  0   **  **  p(3)  **    **
+  !  **  0  , 0  ,a(4),b(4),c(4), - - - -  ,  0   **  **  p(4)  **    **
+  !  **  0  , 0  , 0  ,a(5),b(5), - - - -  ,  0   **  **  p(5)  ** -- **
+  !  **  -                                    -   **  **    -   ** -- **
+  !  **  -                                    -   **  **    -   **    **
+  !  **  0  , - - , 0 ,a(m-2),b(m-2),c(m-2),  0   **  ** p(m-2) **    ** d
+  !  **  0  , - - , 0 ,  0   ,a(m-1),b(m-1),c(m-1)**  ** p(m-1) **    ** d
+  !  **  0  , - - , 0 ,  0   ,  0   , a(m) , b(m) **  **  p(m)  **    ** &
+  !  ** *                                       ****  ****    ****    **** &
+  !  ** *                                       ****  ****    ****    ****
 
 
-!     * THE ROUTINE SOLVES IL2-IL1+1 OF THESE PROBLEMS SIMULTANIOUSLY,
-!     * THAT IS, IT DOES ONE LATITUDE CIRCLE AT A TIME.
-!     * DELTA IS A WORKING ARRAY OF DIMENSION ILG X M.
+  !     * the routine solves il2-il1+1 of these problems simultaniously,
+  !     * that is, it does one latitude circle at a time.
+  !     * delta is a working array of dimension ilg x m.
 
-      IMPLICIT REAL   (A-H,O-Z), &
-      INTEGER (I-N)
+  implicit real   (a-h,o-z),       integer (i-n)
 
-!      REAL   P(ILG,1),A(ILG,1),B(ILG,1),C(ILG,1),D(ILG,1)
-!      REAL   DELTA(ILG,1)
-      REAL   P(ILG,M),A(ILG,M),B(ILG,M),C(ILG,M),D(ILG,M)
-      REAL   DELTA(ILG,M)
-!-----------------------------------------------------------------------
-      DO 10 I=IL1,IL2
-         C(I,M)=0.
-   10 CONTINUE
+  !      real   :: p(ilg,1),a(ilg,1),b(ilg,1),c(ilg,1),d(ilg,1)
+  !      real   :: delta(ilg,1)
+  real   :: p(ilg,m) !<
+  real   :: a(ilg,m) !<
+  real   :: b(ilg,m) !<
+  real   :: c(ilg,m) !<
+  real   :: d(ilg,m) !<
+  real, dimension(ilg,m) :: delta !<
+  !-----------------------------------------------------------------------
+  do i=il1,il2
+    c(i,m)=0.
+  end do ! loop 10
 
-      DO 30 I=IL1,IL2
-         X         =1./B(I,1)
-         P(I,1)    =-C(I,1)*X
-         DELTA(I,1)=D(I,1)*X
-   30 CONTINUE
+  do i=il1,il2
+    x         =1./b(i,1)
+    p(i,1)    =-c(i,1)*x
+    delta(i,1)=d(i,1)*x
+  end do ! loop 30
 
-      DO 50 L=2,M
-         DO 50 I=IL1,IL2
-            X         =1./(B(I,L)+A(I,L)*P(I,L-1))
-            P(I,L)    =-C(I,L)*X
-            DELTA(I,L)=(D(I,L)-A(I,L)*DELTA(I,L-1))*X
-   50 CONTINUE
+  do l=2,m
+    do i=il1,il2
+      x         =1./(b(i,l)+a(i,l)*p(i,l-1))
+      p(i,l)    =-c(i,l)*x
+      delta(i,l)=(d(i,l)-a(i,l)*delta(i,l-1))*x
+    end do
+  end do ! loop 50
 
-      DO 60 I=IL1,IL2
-         P(I,M)=DELTA(I,M)
-   60 CONTINUE
+  do i=il1,il2
+    p(i,m)=delta(i,m)
+  end do ! loop 60
 
-      DO 70 L=M-1,1,-1
-         DO 70 I=IL1,IL2
-            P(I,L)=P(I,L)*P(I,L+1)+DELTA(I,L)
-   70 CONTINUE
+  do l=m-1,1,-1
+    do i=il1,il2
+      p(i,l)=p(i,l)*p(i,l+1)+delta(i,l)
+    end do
+  end do ! loop 70
 
-      RETURN
-      END
+  return
+end

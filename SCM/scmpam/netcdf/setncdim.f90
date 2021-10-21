@@ -1,16 +1,16 @@
-      SUBROUTINE SETNCDIM(NSTPO,IDIM)
-!
-      USE IODAT
-!
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
-!
-!     * DEFINE NETCDF DIMENSIONS AND ASSOCIATE WITH DIMENSIONS
-!     * IN THE MODEL.
-!
-      PRINT*,'SETTING DIMENSION ',TRIM(DIM(IDIM)%NAME)
-      DIM(IDIM)%LNAME(1:12)='Output time '
-      DIM(IDIM)%UNITS(1:12)='s           '
-      DIM(IDIM)%SIZE=NSTPO
-      ALLOCATE(DIM(IDIM)%VAL(DIM(IDIM)%SIZE))
-!
-      END SUBROUTINE SETNCDIM
+subroutine setncdim(nstpo,idim)
+  !
+  use iodat
+  !
+  implicit real (a-h,o-z),integer (i-n)
+  !
+  !     * define netcdf dimensions and associate with dimensions
+  !     * in the model.
+  !
+  print*,'SETTING DIMENSION ',trim(dim(idim)%name)
+  dim(idim)%lname(1:12)='Output time '
+  dim(idim)%units(1:12)='s           '
+  dim(idim)%size=nstpo
+  allocate(dim(idim)%val(dim(idim)%size))
+  !
+end subroutine setncdim

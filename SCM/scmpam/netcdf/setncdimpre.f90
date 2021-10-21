@@ -1,49 +1,51 @@
-      SUBROUTINE SETNCDIMPRE(ALEV,ALEV1,ATIME,ILEV,ILEV1,ITIME)
-!
-      USE IODAT
-!
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
-!
-      INTEGER, INTENT(IN) :: ILEV,ILEV1,ITIME
-      REAL, INTENT(IN), DIMENSION(ILEV)    :: ALEV
-      REAL, INTENT(IN), DIMENSION(ILEV1)   :: ALEV1
-      REAL, INTENT(IN), DIMENSION(ITIME)   :: ATIME
-!
-!     * DEFINE NETCDF DIMENSIONS AND ASSOCIATE WITH DIMENSIONS
-!     * IN THE MODEL.
-!
-      NDIM=10
-      ALLOCATE(DIM(NDIM))
-      DIM(:)%FLGI=0
-      DIM(:)%FLGO=0
-      DIM(:)%FLGRS=0
-      DO ND=1,NDIM
-      DO I=1,IMAXL
-        DIM(ND)%NAME(I:I)=' '
-        DIM(ND)%UNITS(I:I)=' '
-        DIM(ND)%LNAME(I:I)=' '
-      ENDDO
-      ENDDO
-!
-      DIM(1)%NAME (1:12)='level       '
-      DIM(1)%LNAME(1:12)='Altitude    '
-      DIM(1)%UNITS(1:12)='m           '
-      DIM(1)%SIZE=ILEV
-      ALLOCATE(DIM(1)%VAL(DIM(1)%SIZE))
-      DIM(1)%VAL(:)=ALEV(:)
-!
-      DIM(2)%NAME (1:12)='level1      '
-      DIM(2)%LNAME(1:35)='Altitude of grid cell interfaces   '
-      DIM(2)%UNITS(1:12)='m           '
-      DIM(2)%SIZE=ILEV+1
-      ALLOCATE(DIM(2)%VAL(DIM(2)%SIZE))
-      DIM(2)%VAL(:)=ALEV1(:)
-!
-      DIM(3)%NAME (1:12)='time        '
-      DIM(3)%LNAME(1:12)='Model time  '
-      DIM(3)%UNITS(1:12)='s           '
-      DIM(3)%SIZE=ITIME
-      ALLOCATE(DIM(3)%VAL(DIM(3)%SIZE))
-      DIM(3)%VAL(:)=ATIME(:)
-!
-      END SUBROUTINE SETNCDIMPRE
+subroutine setncdimpre(alev,alev1,atime,ilev,ilev1,itime)
+  !
+  use iodat
+  !
+  implicit real (a-h,o-z),integer (i-n)
+  !
+  integer, intent(in) :: ilev !<
+  integer, intent(in) :: ilev1 !<
+  integer, intent(in) :: itime !<
+  real, intent(in), dimension(ilev)    :: alev !<
+  real, intent(in), dimension(ilev1)   :: alev1 !<
+  real, intent(in), dimension(itime)   :: atime !<
+  !
+  !     * define netcdf dimensions and associate with dimensions
+  !     * in the model.
+  !
+  ndim=10
+  allocate(dim(ndim))
+  dim(:)%flgi=0
+  dim(:)%flgo=0
+  dim(:)%flgrs=0
+  do nd=1,ndim
+    do i=1,imaxl
+      dim(nd)%name(i:i)=' '
+      dim(nd)%units(i:i)=' '
+      dim(nd)%lname(i:i)=' '
+    end do
+  end do
+  !
+  dim(1)%name (1:12)='level       '
+  dim(1)%lname(1:12)='Altitude    '
+  dim(1)%units(1:12)='m           '
+  dim(1)%size=ilev
+  allocate(dim(1)%val(dim(1)%size))
+  dim(1)%val(:)=alev(:)
+  !
+  dim(2)%name (1:12)='level1      '
+  dim(2)%lname(1:35)='Altitude of grid cell interfaces   '
+  dim(2)%units(1:12)='m           '
+  dim(2)%size=ilev+1
+  allocate(dim(2)%val(dim(2)%size))
+  dim(2)%val(:)=alev1(:)
+  !
+  dim(3)%name (1:12)='time        '
+  dim(3)%lname(1:12)='Model time  '
+  dim(3)%units(1:12)='s           '
+  dim(3)%size=itime
+  allocate(dim(3)%val(dim(3)%size))
+  dim(3)%val(:)=atime(:)
+  !
+end subroutine setncdimpre

@@ -1,57 +1,64 @@
-      SUBROUTINE W2DFLD(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
-!
-      USE IODAT
-!
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
-!
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(IN), DIMENSION(IDIM1,IDIM2) :: AVAR
-      INTEGER, INTENT(IN) :: IDIM1,IDIM2
-      INTEGER, OPTIONAL :: J1,J2,K1,K2
-      INTEGER :: J1T,J2T,K1T,K2T
-      INTEGER, DIMENSION(2) :: ISHAPE
-!
-      IF (       PRESENT(J1) .AND. PRESENT(J2) &
-           .AND. PRESENT(K1) .AND. PRESENT(K2) ) THEN
-        IF ( J1 < 1 .OR. K1 < 1 .OR. J2 > IDIM1 .OR. K2 > IDIM2 ) &
-           CALL XIT('W2DFLD',-1)
-        J1T=J1
-        J2T=J2
-        K1T=K1
-        K2T=K2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-        K1T=1
-        K2T=IDIM2
-      ENDIF
-!
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ALLOCATED(OVARV(IT)%FLD2D) &
-              .AND. TRIM(OVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
-!
-          ISHAPE=SHAPE(OVARV(IT)%FLD2D)
-          IF ( ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 ) THEN
-            OVARV(IT)%FLD2D(J1T:J2T,K1T:K2T)=AVAR(J1T:J2T,K1T:K2T)
-          ELSE IF ( ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM1 ) THEN
-            DO I1=K1T,K2T
-            DO I2=J1T,J2T
-              OVARV(IT)%FLD2D(I1,I2)=AVAR(I2,I1)
-            ENDDO
-            ENDDO
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('W2DFLD',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME),' IN LIST OF IO VARIABLES'
-        CALL XIT('W2DFLD',-3)
-      ENDIF
-!      print '("W2DFLD: ", a10, "   [",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', &
-!       CNAME, IDIM1,IDIM2, J1T,J2T, K1T,K2T, sum(avar)/size(avar)
-!
-      END SUBROUTINE W2DFLD
+subroutine w2dfld(cname,avar,idim1,idim2,j1,j2,k1,k2)
+  !
+  use iodat
+  !
+  implicit real (a-h,o-z),integer (i-n)
+  !
+  character(len=*), intent(in) :: cname !<
+  real, intent(in), dimension(idim1,idim2) :: avar !<
+  integer, intent(in) :: idim1 !<
+  integer, intent(in) :: idim2 !<
+  integer, optional :: j1 !<
+  integer, optional :: j2 !<
+  integer, optional :: k1 !<
+  integer, optional :: k2 !<
+  integer :: j1t !<
+  integer :: j2t !<
+  integer :: k1t !<
+  integer :: k2t !<
+  integer, dimension(2) :: ishape !<
+  !
+  if (present(j1) .and. present(j2) &
+      .and. present(k1) .and. present(k2) ) then
+    if (j1 < 1 .or. k1 < 1 .or. j2 > idim1 .or. k2 > idim2) &
+        call xit('W2DFLD',-1)
+    j1t=j1
+    j2t=j2
+    k1t=k1
+    k2t=k2
+  else
+    j1t=1
+    j2t=idim1
+    k1t=1
+    k2t=idim2
+  end if
+  !
+  ichck=0
+  do it=1,itot
+    if (allocated(ovarv(it)%fld2d) &
+        .and. trim(ovar(it)%name) == trim(cname) ) then
+      ichck=1
+      !
+      ishape=shape(ovarv(it)%fld2d)
+      if (ishape(1) == idim1 .and. ishape(2) == idim2) then
+        ovarv(it)%fld2d(j1t:j2t,k1t:k2t)=avar(j1t:j2t,k1t:k2t)
+      else if (ishape(1) == idim2 .and. ishape(2) == idim1) then
+        do i1=k1t,k2t
+          do i2=j1t,j2t
+            ovarv(it)%fld2d(i1,i2)=avar(i2,i1)
+          end do
+        end do
+      else
+        print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+        call xit('W2DFLD',-2)
+      end if
+    end if
+  end do
+  if (ichck==0) then
+    print*,'NO VARIABLE ',trim(cname),' IN LIST OF IO VARIABLES'
+    call xit('W2DFLD',-3)
+  end if
+  !      print '("W2DFLD: ", a10, "   [",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', &
+  !       cname, idim1,idim2, j1t,j2t, k1t,k2t, sum(avar)/size(avar)
+  !
+end subroutine w2dfld

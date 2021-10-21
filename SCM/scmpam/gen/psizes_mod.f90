@@ -1,31 +1,31 @@
-      MODULE PSIZES
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     BASIC ARRAY DIMENSIONS.
-!
-!     HISTORY:
-!     --------
-!     * FEB 10/2010 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-!-----------------------------------------------------------------------
-!     * Number of grid points in horizontal direction
-      INTEGER :: ILG
-!     * Vertical levels in driving atmospheric model.
-      INTEGER :: ILEV
-      INTEGER :: ILEVP1
-      INTEGER :: LEVS
-!     * Array dimensions for PLA aerosol calculations
-      INTEGER :: MSGT
-      INTEGER :: MSGP1
-      INTEGER :: MSGP2
-!     * Tracers
-      INTEGER :: NTRAC
-!     * Number of distinct canopy types in class
-      INTEGER, PARAMETER :: ICAN = 4
-!
-      END MODULE PSIZES
+module psizes
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     basic array dimensions.
+  !
+  !     history:
+  !     --------
+  !     * feb 10/2010 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  implicit real (a-h,o-z), integer (i-n)
+  !
+  !-----------------------------------------------------------------------
+  !     * number of grid points in horizontal direction
+  integer :: ilg !<
+  !     * vertical levels in driving atmospheric model.
+  integer :: ilev !<
+  integer :: ilevp1 !<
+  integer :: levs !<
+  !     * array dimensions for pla aerosol calculations
+  integer :: msgt !<
+  integer :: msgp1 !<
+  integer :: msgp2 !<
+  !     * tracers
+  integer :: ntrac !<
+  !     * number of distinct canopy types in class
+  integer, parameter :: ican = 4 !<
+  !
+end module psizes

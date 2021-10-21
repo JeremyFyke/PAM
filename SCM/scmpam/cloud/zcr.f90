@@ -1,22 +1,25 @@
-      FUNCTION ZCR(Q1,IMOD)
-!
-!     * JUN 26/2013 - K.VONSALZEN.
-!
-!     * CALLED BY STATCLD5.
-!
-!     * RATIO OF MOMENTS OF CLOUD LIQUID WATER CONTENT. THE RATIO
-!     * <QLWC**COEFF>/<QLWC>**COEFF IS CALCULATED BY INTEGRATING
-!     * OVER A GAUSSIAN DISTRIBUTION USING THE STATISTICAL CLOUD
-!     * SCHEME BY MELLOR (1977). FOR IMOD=0 -> COEFF=2.47 AND
-!     * FOR IMOD=1 -> COEFF=3.
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL :: ZCR
-      REAL, PARAMETER :: Q1MIN=-2., Q1MAX=2.
-      INTEGER, PARAMETER :: INUM=61
-      REAL, DIMENSION(INUM) :: ZCRLD, ZCRKK, ZCRR
-      DATA ZCRLD / 8889.942, 6454.475, 4721.926, 3480.747, 2584.975, &
+function zcr(q1,imod)
+  !
+  !     * jun 26/2013 - k.vonsalzen.
+  !
+  !     * called by statcld5.
+  !
+  !     * ratio of moments of cloud liquid water content. the ratio
+  !     * <qlwc**coeff>/<qlwc>**coeff is calculated by integrating
+  !     * over a gaussian distribution using the statistical cloud
+  !     * scheme by mellor (1977). for imod=0 -> coeff=2.47 and
+  !     * for imod=1 -> coeff=3.
+  !
+  implicit real (a-h,o-z), integer (i-n)
+  !
+  real :: zcr !<
+  real, parameter :: q1min=-2. !<
+  real, parameter :: q1max=2. !<
+  integer, parameter :: inum=61 !<
+  real, dimension(inum) :: zcrld !<
+  real, dimension(inum) :: zcrkk !<
+  real, dimension(inum) :: zcrr !<
+  data zcrld / 8889.942, 6454.475, 4721.926, 3480.747, 2584.975, &
                    1934.007, 1457.707, 1106.815,  846.462,  652.041, &
                     505.868,  395.250,  311.001,  246.407,  196.574, &
                     157.888,  127.668,  103.925,   85.150,   70.220, &
@@ -29,7 +32,7 @@
                       2.462,    2.353,    2.254,    2.165,    2.084, &
                       2.011,    1.944,    1.883,    1.827,    1.776, &
                       1.729 /
-      DATA ZCRKK /  708.636,  560.461,  445.761,  356.524,  286.721, &
+  data zcrkk /  708.636,  560.461,  445.761,  356.524,  286.721, &
                     231.848,  188.502,  154.094,  126.637,  104.629, &
                      86.902,   72.556,   60.895,   51.368,   43.552, &
                      37.112,   31.781,   27.350,   23.650,   20.549, &
@@ -42,23 +45,23 @@
                       1.829,    1.772,    1.720,    1.672,    1.628, &
                       1.588,    1.551,    1.517,    1.485,    1.457, &
                       1.430 /
-!
-      Q1DELT=(Q1MAX-Q1MIN)/REAL(INUM-1)
-      IF ( IMOD == 0 ) THEN
-        ZCRR=ZCRKK
-      ELSE
-        ZCRR=ZCRLD
-      ENDIF
-!
-      IF ( Q1 < Q1MIN ) THEN
-        ZCR=ZCRR(1)
-      ELSE IF ( Q1 > Q1MAX ) THEN
-        ZCR=ZCRR(INUM)
-      ELSE
-        Q1V=(Q1-Q1MIN)/Q1DELT+1.
-        IND=INT(Q1V)
-        WGT=Q1V-REAL(IND)
-        ZCR=WGT*ZCRR(IND+1)+(1.-WGT)*ZCRR(IND)
-      ENDIF
-!
-      END FUNCTION ZCR
+  !
+  q1delt=(q1max-q1min)/real(inum-1)
+  if (imod == 0) then
+    zcrr=zcrkk
+  else
+    zcrr=zcrld
+  end if
+  !
+  if (q1 < q1min) then
+    zcr=zcrr(1)
+  else if (q1 > q1max) then
+    zcr=zcrr(inum)
+  else
+    q1v=(q1-q1min)/q1delt+1.
+    ind=int(q1v)
+    wgt=q1v-real(ind)
+    zcr=wgt*zcrr(ind+1)+(1.-wgt)*zcrr(ind)
+  end if
+  !
+end function zcr

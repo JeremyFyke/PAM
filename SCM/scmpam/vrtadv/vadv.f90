@@ -1,151 +1,181 @@
-      SUBROUTINE VADV(DXDT,XROW,DTDT,THROW,DQDT,QROW,DQLDT,QLWC, &
-                      DUDT,U,W,ZF,ZH,PH,DP,ALMC,ALMX, &
-                      DT,IL1,IL2,ILG,ILEV,ILEVP1,MSGP,NTRAC)
-!
-      USE SDPHYS
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: ZF,ZH,PH,DP,ALMC,ALMX
-      REAL, DIMENSION(ILG,ILEVP1), INTENT(INOUT) :: THROW,QROW
-      REAL, DIMENSION(ILG,ILEV), INTENT(IN) :: QLWC
-      REAL, DIMENSION(ILG,ILEV), INTENT(INOUT) :: U,W
-      REAL, DIMENSION(ILG,ILEV,NTRAC) :: RKX
-      REAL, DIMENSION(ILG,ILEVP1,NTRAC), INTENT(IN) :: XROW
-      REAL, DIMENSION(ILG,ILEVP1,NTRAC), INTENT(OUT) :: DXDT
-      REAL, DIMENSION(ILG,ILEVP1), INTENT(OUT) :: DQDT,DTDT
-      REAL, DIMENSION(ILG,ILEV), INTENT(OUT) :: DQLDT
-      REAL, DIMENSION(ILG,ILEV), INTENT(OUT) :: DUDT
-      REAL, DIMENSION(ILG,ILEV) :: QT,HMN,WF
-      REAL, DIMENSION(ILG,ILEV) :: QTN, HMNN, CVAR, ZCRAUT, QCWVAR, &
-                                   CVSG, CVDU, ZFRAC, QC, VDPQ, &
-                                   VDPH, VDPU, ZCLF
-      REAL, DIMENSION(ILG,ILEV,NTRAC) :: VDPX
-      REAL, DIMENSION(ILG) :: PMBS, RRL, CPM, ALMIX, DHLDZ, DRWDZ, &
-                              FLAGEST, QCW, SSH, WGT, DZ, TMP
-!
-!     * TOTAL WATER MIXING RATIO AND CLOUD WATER STATIC ENERGY.
-!
-      QT=QROW(:,MSGP:ILEVP1)+QLWC
-      HMN=CPRES*THROW(:,MSGP:ILEVP1)+GRAV*ZH-RL*QLWC
-!
-!     * VERTICAL WIND AT GRID CELL INTERFACES.
-!
-      WF(:,ILEV)=0.
-      DO L=2,ILEV
-        WGT(:)=(ZF(:,L)-ZH(:,L))/(ZH(:,L-1)-ZH(:,L))
-        WF(:,L-1)=(1.-WGT)*W(:,L)+WGT*W(:,L-1)
-      ENDDO
-!
-!     * ADVECT WATER MIXING RATIO, CLOUD WATER STATIC ENERGY VERTICALLY,
-!     * WINDS, AND TRACERS USING EULER FORWARD DIFFERENCES.
-!
-      VDPQ(:,ILEV)=0.
-      VDPH(:,ILEV)=0.
-      VDPU(:,ILEV)=0.
-      VDPX(:,ILEV,:)=0.
-      DO L=3,ILEV
-        WHERE ( WF(:,L-1) <= 0. )
-          DZ=ZF(:,L-2)-ZF(:,L-1)
-          TMP=MAX(WF(:,L-1)*DT/DZ,-1.)*DP(:,L-1)
-          VDPQ(:,L-1)=QT(:,L-1)*TMP
-          VDPH(:,L-1)=HMN(:,L-1)*TMP
-          VDPU(:,L-1)=U(:,L-1)*TMP
-        ELSEWHERE
-          DZ=ZF(:,L-1)-ZF(:,L)
-          TMP=MIN(WF(:,L-1)*DT/DZ,1.)*DP(:,L)
-          VDPQ(:,L-1)=QT(:,L)*TMP
-          VDPH(:,L-1)=HMN(:,L)*TMP
-          VDPU(:,L-1)=U(:,L)*TMP
-        ENDWHERE
-        DO N=1,NTRAC
-          WHERE ( WF(:,L-1) <= 0. )
-            DZ=ZF(:,L-2)-ZF(:,L-1)
-            TMP=MAX(WF(:,L-1)*DT/DZ,-1.)*DP(:,L-1)
-            VDPX(:,L-1,N)=XROW(:,L-1,N)*TMP
-          ELSEWHERE
-            DZ=ZF(:,L-1)-ZF(:,L)
-            TMP=MIN(WF(:,L-1)*DT/DZ,1.)*DP(:,L)
-            VDPX(:,L-1,N)=XROW(:,L,N)*TMP
-          ENDWHERE
-        ENDDO
-      ENDDO
-      L=2
-      VDPQ(:,1)=0.
-      VDPH(:,1)=0.
-      VDPU(:,1)=0.
-      VDPX(:,1,:)=0.
-      WHERE ( WF(:,L-1) > 0. )
-        DZ=ZF(:,L-1)-ZF(:,L)
-        TMP=MIN(WF(:,L-1)*DT/DZ,1.)*DP(:,L)
-        VDPQ(:,L-1)=QT(:,L)*TMP
-        VDPH(:,L-1)=HMN(:,L)*TMP
-        VDPU(:,L-1)=U(:,L)*TMP
-      ENDWHERE
-      DO N=1,NTRAC
-        WHERE ( WF(:,L-1) > 0. )
-          DZ=ZF(:,L-1)-ZF(:,L)
-          TMP=MIN(WF(:,L-1)*DT/DZ,1.)*DP(:,L)
-          VDPX(:,L-1,N)=XROW(:,L,N)*TMP
-        ENDWHERE
-      ENDDO
-      L=1
-      QT(:,L)=QT(:,L)+VDPQ(:,L)/DP(:,L)
-      HMN(:,L)=HMN(:,L)+VDPH(:,L)/DP(:,L)
-      DUDT(:,L)=VDPU(:,L)/DP(:,L)/DT
-      DO N=1,NTRAC
-        DXDT(:,L,N)=VDPX(:,L,N)/DP(:,L)/DT
-      ENDDO
-      DO L=2,ILEV
-        QT(:,L)=QT(:,L)-(VDPQ(:,L-1)-VDPQ(:,L))/DP(:,L)
-        HMN(:,L)=HMN(:,L)-(VDPH(:,L-1)-VDPH(:,L))/DP(:,L)
-        DUDT(:,L)=-(VDPU(:,L-1)-VDPU(:,L))/DP(:,L)/DT
-        DO N=1,NTRAC
-          DXDT(:,L,N)=-(VDPX(:,L-1,N)-VDPX(:,L,N))/DP(:,L)/DT
-        ENDDO
-      ENDDO
-!
-!     * TEMPERATURE AND WATER VAPOUR MIXING RATIO FROM STATISTICAL
-!     * CLOUD SCHEME.
-!
-      FACTE=1./EPS1-1.
-      I2NDIE=1
-      FLAGEST=1.
-      CVSG=0.
-      CVDU=0.
-      ZFRAC=0.
-      ICVSG=1
-      ISUBG=1
-      ICALL=1
-      DO JK=1,ILEV
-        DO IL=1,ILG
-          PMBS(IL)=0.01*PH(IL,JK)
-          RRL(IL)=RL
-          CPM(IL)=CPRES
-          ALMIX(IL)=MAX(ALMC(IL,JK),ALMX(IL,JK),10.)
-          IF(JK.GT.1)                              THEN
-            DZT      =ZH  (IL,JK-1)-ZH (IL,JK)
-            DHLDZ(IL)=(HMN(IL,JK-1)-HMN(IL,JK))/DZT
-            DRWDZ(IL)=(QT (IL,JK-1)-QT (IL,JK))/DZT
-          ELSE
-            DHLDZ(IL)=0.
-            DRWDZ(IL)=0.
-          ENDIF
-        ENDDO
-        CALL STATCLD (QCW,ZCLF(1,JK),CVAR(1,JK),ZCRAUT(1,JK), &
-                      QCWVAR(1,JK),SSH,CVSG(1,JK),QT(1,JK), &
-                      HMN(1,JK),ZFRAC(1,JK),CPM, &
-                      PMBS,ZH(1,JK),RRL,CVDU(1,JK),FLAGEST, &
-                      ALMIX,DHLDZ,DRWDZ,I2NDIE, &
-                      DT,ILEV,ILG,1,ILG,ICVSG,ISUBG, &
-                      JK,ICALL)
-!
-        DO IL=1,ILG
-          DTDT(IL,JK)=((HMN(IL,JK)-GRAV*ZH(IL,JK)+RRL(IL)*QCW(IL)) &
-                       /CPM(IL)-THROW(IL,JK))/DT
-          DQDT(IL,JK)=((QT(IL,JK)-QCW(IL))-QROW(IL,JK))/DT
-          DQLDT(IL,JK)=(QCW(IL)-QLWC(IL,JK))/DT
-        ENDDO
-      ENDDO
-!
-      END SUBROUTINE VADV
+subroutine vadv(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
+                      dudt,u,w,zf,zh,ph,dp,almc,almx, &
+                      dt,il1,il2,ilg,ilev,ilevp1,msgp,ntrac)
+  !
+  use sdphys
+  !
+  implicit real (a-h,o-z), integer (i-n)
+  !
+  real, intent(in), dimension(ilg,ilev) :: zf !<
+  real, intent(in), dimension(ilg,ilev) :: zh !<
+  real, intent(in), dimension(ilg,ilev) :: ph !<
+  real, intent(in), dimension(ilg,ilev) :: dp !<
+  real, intent(in), dimension(ilg,ilev) :: almc !<
+  real, intent(in), dimension(ilg,ilev) :: almx !<
+  real, dimension(ilg,ilevp1), intent(inout) :: throw !<
+  real, dimension(ilg,ilevp1), intent(inout) :: qrow !<
+  real, dimension(ilg,ilev), intent(in) :: qlwc !<
+  real, dimension(ilg,ilev), intent(inout) :: u !<
+  real, dimension(ilg,ilev), intent(inout) :: w !<
+  real, dimension(ilg,ilev,ntrac) :: rkx !<
+  real, dimension(ilg,ilevp1,ntrac), intent(in) :: xrow !<
+  real, dimension(ilg,ilevp1,ntrac), intent(out) :: dxdt !<
+  real, dimension(ilg,ilevp1), intent(out) :: dqdt !<
+  real, dimension(ilg,ilevp1), intent(out) :: dtdt !<
+  real, dimension(ilg,ilev), intent(out) :: dqldt !<
+  real, dimension(ilg,ilev), intent(out) :: dudt !<
+  real, dimension(ilg,ilev) :: qt !<
+  real, dimension(ilg,ilev) :: hmn !<
+  real, dimension(ilg,ilev) :: wf !<
+  real, dimension(ilg,ilev) :: qtn !<
+  real, dimension(ilg,ilev) :: hmnn !<
+  real, dimension(ilg,ilev) :: cvar !<
+  real, dimension(ilg,ilev) :: zcraut !<
+  real, dimension(ilg,ilev) :: qcwvar !<
+  real, dimension(ilg,ilev) :: cvsg !<
+  real, dimension(ilg,ilev) :: cvdu !<
+  real, dimension(ilg,ilev) :: zfrac !<
+  real, dimension(ilg,ilev) :: qc !<
+  real, dimension(ilg,ilev) :: vdpq !<
+  real, dimension(ilg,ilev) :: vdph !<
+  real, dimension(ilg,ilev) :: vdpu !<
+  real, dimension(ilg,ilev) :: zclf !<
+  real, dimension(ilg,ilev,ntrac) :: vdpx !<
+  real, dimension(ilg) :: pmbs !<
+  real, dimension(ilg) :: rrl !<
+  real, dimension(ilg) :: cpm !<
+  real, dimension(ilg) :: almix !<
+  real, dimension(ilg) :: dhldz !<
+  real, dimension(ilg) :: drwdz !<
+  real, dimension(ilg) :: flagest !<
+  real, dimension(ilg) :: qcw !<
+  real, dimension(ilg) :: ssh !<
+  real, dimension(ilg) :: wgt !<
+  real, dimension(ilg) :: dz !<
+  real, dimension(ilg) :: tmp !<
+  !
+  !     * total water mixing ratio and cloud water static energy.
+  !
+  qt=qrow(:,msgp:ilevp1)+qlwc
+  hmn=cpres*throw(:,msgp:ilevp1)+grav*zh-rl*qlwc
+  !
+  !     * vertical wind at grid cell interfaces.
+  !
+  wf(:,ilev)=0.
+  do l=2,ilev
+    wgt(:)=(zf(:,l)-zh(:,l))/(zh(:,l-1)-zh(:,l))
+    wf(:,l-1)=(1.-wgt)*w(:,l)+wgt*w(:,l-1)
+  end do
+  !
+  !     * advect water mixing ratio, cloud water static energy vertically,
+  !     * winds, and tracers using euler forward differences.
+  !
+  vdpq(:,ilev)=0.
+  vdph(:,ilev)=0.
+  vdpu(:,ilev)=0.
+  vdpx(:,ilev,:)=0.
+  do l=3,ilev
+    where (wf(:,l-1) <= 0. )
+      dz=zf(:,l-2)-zf(:,l-1)
+      tmp=max(wf(:,l-1)*dt/dz,-1.)*dp(:,l-1)
+      vdpq(:,l-1)=qt(:,l-1)*tmp
+      vdph(:,l-1)=hmn(:,l-1)*tmp
+      vdpu(:,l-1)=u(:,l-1)*tmp
+    else where
+      dz=zf(:,l-1)-zf(:,l)
+      tmp=min(wf(:,l-1)*dt/dz,1.)*dp(:,l)
+      vdpq(:,l-1)=qt(:,l)*tmp
+      vdph(:,l-1)=hmn(:,l)*tmp
+      vdpu(:,l-1)=u(:,l)*tmp
+    end where
+    do n=1,ntrac
+      where (wf(:,l-1) <= 0. )
+        dz=zf(:,l-2)-zf(:,l-1)
+        tmp=max(wf(:,l-1)*dt/dz,-1.)*dp(:,l-1)
+        vdpx(:,l-1,n)=xrow(:,l-1,n)*tmp
+      else where
+        dz=zf(:,l-1)-zf(:,l)
+        tmp=min(wf(:,l-1)*dt/dz,1.)*dp(:,l)
+        vdpx(:,l-1,n)=xrow(:,l,n)*tmp
+      end where
+    end do
+  end do
+  l=2
+  vdpq(:,1)=0.
+  vdph(:,1)=0.
+  vdpu(:,1)=0.
+  vdpx(:,1,:)=0.
+  where (wf(:,l-1) > 0. )
+    dz=zf(:,l-1)-zf(:,l)
+    tmp=min(wf(:,l-1)*dt/dz,1.)*dp(:,l)
+    vdpq(:,l-1)=qt(:,l)*tmp
+    vdph(:,l-1)=hmn(:,l)*tmp
+    vdpu(:,l-1)=u(:,l)*tmp
+  end where
+  do n=1,ntrac
+    where (wf(:,l-1) > 0. )
+      dz=zf(:,l-1)-zf(:,l)
+      tmp=min(wf(:,l-1)*dt/dz,1.)*dp(:,l)
+      vdpx(:,l-1,n)=xrow(:,l,n)*tmp
+    end where
+  end do
+  l=1
+  qt(:,l)=qt(:,l)+vdpq(:,l)/dp(:,l)
+  hmn(:,l)=hmn(:,l)+vdph(:,l)/dp(:,l)
+  dudt(:,l)=vdpu(:,l)/dp(:,l)/dt
+  do n=1,ntrac
+    dxdt(:,l,n)=vdpx(:,l,n)/dp(:,l)/dt
+  end do
+  do l=2,ilev
+    qt(:,l)=qt(:,l)-(vdpq(:,l-1)-vdpq(:,l))/dp(:,l)
+    hmn(:,l)=hmn(:,l)-(vdph(:,l-1)-vdph(:,l))/dp(:,l)
+    dudt(:,l)=-(vdpu(:,l-1)-vdpu(:,l))/dp(:,l)/dt
+    do n=1,ntrac
+      dxdt(:,l,n)=-(vdpx(:,l-1,n)-vdpx(:,l,n))/dp(:,l)/dt
+    end do
+  end do
+  !
+  !     * temperature and water vapour mixing ratio from statistical
+  !     * cloud scheme.
+  !
+  facte=1./eps1-1.
+  i2ndie=1
+  flagest=1.
+  cvsg=0.
+  cvdu=0.
+  zfrac=0.
+  icvsg=1
+  isubg=1
+  icall=1
+  do jk=1,ilev
+    do il=1,ilg
+      pmbs(il)=0.01*ph(il,jk)
+      rrl(il)=rl
+      cpm(il)=cpres
+      almix(il)=max(almc(il,jk),almx(il,jk),10.)
+      if (jk>1) then
+        dzt      =zh  (il,jk-1)-zh (il,jk)
+        dhldz(il)=(hmn(il,jk-1)-hmn(il,jk))/dzt
+        drwdz(il)=(qt (il,jk-1)-qt (il,jk))/dzt
+      else
+        dhldz(il)=0.
+        drwdz(il)=0.
+      end if
+    end do
+    call statcld (qcw,zclf(1,jk),cvar(1,jk),zcraut(1,jk), &
+                      qcwvar(1,jk),ssh,cvsg(1,jk),qt(1,jk), &
+                      hmn(1,jk),zfrac(1,jk),cpm, &
+                      pmbs,zh(1,jk),rrl,cvdu(1,jk),flagest, &
+                      almix,dhldz,drwdz,i2ndie, &
+                      dt,ilev,ilg,1,ilg,icvsg,isubg, &
+                      jk,icall)
+    !
+    do il=1,ilg
+      dtdt(il,jk)=((hmn(il,jk)-grav*zh(il,jk)+rrl(il)*qcw(il)) &
+                       /cpm(il)-throw(il,jk))/dt
+      dqdt(il,jk)=((qt(il,jk)-qcw(il))-qrow(il,jk))/dt
+      dqldt(il,jk)=(qcw(il)-qlwc(il,jk))/dt
+    end do
+  end do
+  !
+end subroutine vadv
