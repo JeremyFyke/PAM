@@ -1,59 +1,109 @@
-      MODULE RUNINFO
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     BASIC INFORMATION ABOUT EXPERIMENT AND AIR PROPERIES.
-!
-!     HISTORY:
-!     --------
-!     * SEP 19/2008 - K.VONSALZEN   ADD MUTLI LEVEL INFO
-!     * AUG 11/2006 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-!-----------------------------------------------------------------------
-!     * GENERAL MODEL INFORMATION (NAME, LEVELS, TIME STEP).
-!
-      INTEGER, PARAMETER :: IMAXL=50
-      TYPE MPRP
-        CHARACTER(LEN=IMAXL) :: RUNNAME
-        REAL :: DZSFC, DT, WUP, LAT, SDOY
-        REAL :: NUGALT, NUGVD, TAUX, TAUT, TAUQ, TAUM
-        REAL :: CDN, CDNN, ZREF
-        INTEGER :: PLEV, NTSTP
-        INTEGER :: PLTFQ, TRAX, TRAT, TRAQ, TRUP, CASE
-      END TYPE MPRP
-      TYPE(MPRP) :: MODL
-      NAMELIST /MODNML/ MODL
-!
-!     * INITIAL PROPERTIES OF THE AIR.
-!
-      INTEGER, PARAMETER :: NPERMX=100
-      TYPE AIRPRP
-        REAL :: ZHI, TEMPI, PRESI, SVICLR
-        REAL, DIMENSION(NPERMX) ::  SVICLD, CLDF, DTG, DTA, DRV
-        INTEGER :: NPER
-        INTEGER, DIMENSION(NPERMX) :: &
-                  LVBOT, LVTOP, PERON, PEROFF, DTGON, DTGOFF
-      END TYPE AIRPRP
-      TYPE(AIRPRP) :: AIR
-      NAMELIST /AIRNML/ AIR
-!
-!     * EMISSIONS .
-!
-      TYPE EMISS
-        REAL :: SO2EM, ORGEM, OHROW, O3ROW, &
-                FLND, FOCN, &
-                DOCEM1, DOCEM2, DOCEM3, DOCEM4, &
-                DBCEM1, DBCEM2, DBCEM3, DBCEM4, &
-                ST02ROW, ST03ROW, ST04ROW, ST06ROW, &
-                ST13ROW, ST14ROW, ST15ROW, ST16ROW, ST17ROW, &
-                FCANROW1, FCANROW2, FCANROW3, FCANROW4, SPOTROW, &
-                SMFRAC, BSFRAC
-      END TYPE EMISS
-      TYPE(EMISS) :: EMIS
-      NAMELIST /EMISNML/ EMIS
-!
-      END MODULE RUNINFO
+module runinfo
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     basic information about experiment and air properies.
+  !
+  !     history:
+  !     --------
+  !     * sep 19/2008 - k.vonsalzen   add mutli level info
+  !     * aug 11/2006 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  implicit none
+  !
+  !-----------------------------------------------------------------------
+  !     * general model information (name, levels, time step).
+  !
+  integer, parameter :: imaxl=50 !<
+  type mprp
+    character(len=imaxl) :: runname !<
+    real :: dzsfc !<
+    real :: dt !<
+    real :: wup !<
+    real :: lat !<
+    real :: sdoy !<
+    real :: nugalt !<
+    real :: nugvd !<
+    real :: taux !<
+    real :: taut !<
+    real :: tauq !<
+    real :: taum !<
+    real :: cdn !<
+    real :: cdnn !<
+    real :: zref !<
+    integer :: plev !<
+    integer :: ntstp !<
+    integer :: pltfq !<
+    integer :: trax !<
+    integer :: trat !<
+    integer :: traq !<
+    integer :: trup !<
+    integer :: case !<
+    end type mprp
+    type(mprp) :: modl
+    namelist /modnml/ modl
+    !
+    !     * initial properties of the air.
+    !
+    integer, parameter :: npermx=100 !<
+    type airprp
+      real :: zhi !<
+      real :: tempi !<
+      real :: presi !<
+      real :: sviclr !<
+      real, dimension(npermx) :: svicld !<
+      real, dimension(npermx) :: cldf !<
+      real, dimension(npermx) :: dtg !<
+      real, dimension(npermx) :: dta !<
+      real, dimension(npermx) :: drv !<
+      integer :: nper !<
+      integer, dimension(npermx) :: lvbot !<
+      integer, dimension(npermx) :: lvtop !<
+      integer, dimension(npermx) :: peron !<
+      integer, dimension(npermx) :: peroff !<
+      integer, dimension(npermx) :: dtgon !<
+      integer, dimension(npermx) :: dtgoff !<
+    end type airprp
+    type(airprp) :: air
+    namelist /airnml/ air
+    !
+    !     * emissions .
+    !
+    type emiss
+      real :: so2em !<
+      real :: orgem !<
+      real :: ohrow !<
+      real :: o3row !<
+      real :: flnd !<
+      real :: focn !<
+      real :: docem1 !<
+      real :: docem2 !<
+      real :: docem3 !<
+      real :: docem4 !<
+      real :: dbcem1 !<
+      real :: dbcem2 !<
+      real :: dbcem3 !<
+      real :: dbcem4 !<
+      real :: st02row !<
+      real :: st03row !<
+      real :: st04row !<
+      real :: st06row !<
+      real :: st13row !<
+      real :: st14row !<
+      real :: st15row !<
+      real :: st16row !<
+      real :: st17row !<
+      real :: fcanrow1 !<
+      real :: fcanrow2 !<
+      real :: fcanrow3 !<
+      real :: fcanrow4 !<
+      real :: spotrow !<
+      real :: smfrac !<
+      real :: bsfrac !<
+    end type emiss
+    type(emiss) :: emis
+    namelist /emisnml/ emis
+    !
+  end module runinfo

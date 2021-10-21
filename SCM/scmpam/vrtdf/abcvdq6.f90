@@ -1,73 +1,100 @@
-      SUBROUTINE ABCVDQ6 (A,B,C,CL, EF ,CDVLH,GRAV, &
-                          IL1,IL2,ILG,ILEV,LEV,LEVS, &
-                          RGAS,RKQ,SHTJ,SHJ,DSHJ, &
-                          THL,TF,TODT)
+subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
+                          il1,il2,ilg,ilev,lev,levs, &
+                          rgas,rkq,shtj,shj,dshj, &
+                          thl,tf,todt)
 
-!     * JUL 15/88 - M.LAZARE : REVERSE ORDER OF LOCAL SIGMA ARRAYS.
-!     * MAR 14/88 - R.LAPRISE: PREVIOUS HYBRID VERSION FOR GCM3H.
+  !     * jul 15/88 - m.lazare : reverse order of local sigma arrays.
+  !     * mar 14/88 - r.laprise: previous hybrid version for gcm3h.
 
-!     * CALCULATES THE THREE VECTORS FORMING THE TRI-DIAGONAL MATRIX FOR
-!     * THE IMPLICIT VERTICAL DIFFUSION OF MOISTURE OH HYBRID VERSION OF
-!     * MODEL. A IS THE LOWER DIAGONAL, B IS THE MAIN DIAGONAL
-!     * AND C IS THE UPPER DIAGONAL.
-!     * ILEV = NUMBER OF MODEL LEVELS,
-!     * LEVS = NUMBER OF MOISTURE LEVELS.
+  !     * calculates the three vectors forming the tri-diagonal matrix for
+  !     * the implicit vertical diffusion of moisture oh hybrid version of
+  !     * model. a is the lower diagonal, b is the main diagonal
+  !     * and c is the upper diagonal.
+  !     * ilev = number of model levels,
+  !     * levs = number of moisture levels.
 
-      IMPLICIT REAL   (A-H,O-Z), &
-      INTEGER (I-N)
-      REAL   A   (ILG,ILEV),B   (ILG,ILEV),C   (ILG,ILEV),RKQ (ILG,ILEV)
-      REAL   SHTJ(ILG, LEV),SHJ (ILG,ILEV),DSHJ(ILG,ILEV)
-      REAL   TF  (ILG,ILEV),THL (ILG) ,    CL (ILG),EF (ILG),CDVLH (ILG)
-!-----------------------------------------------------------------------
-      MSG=ILEV-LEVS
-      L=MSG+1
-      M=L+1
+  implicit none
+  real :: d
+  real, intent(in) :: grav
+  integer :: i
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer :: l
+  integer, intent(in) :: lev
+  integer, intent(in) :: levs
+  integer :: m
+  integer :: msg
+  real :: ovds
+  real, intent(in) :: rgas
+  real, intent(in) :: todt
+  real, intent(inout)   :: a   (ilg,ilev) !<
+  real, intent(inout)   :: b   (ilg,ilev) !<
+  real, intent(inout)   :: c   (ilg,ilev) !<
+  real, intent(in)   :: rkq (ilg,ilev) !<
+  real, intent(in)   :: shtj(ilg, lev) !<
+  real, intent(in)   :: shj (ilg,ilev) !<
+  real, intent(in)   :: dshj(ilg,ilev) !<
+  real, intent(in)   :: tf  (ilg,ilev) !<
+  real, intent(in)   :: thl (ilg) !<
+  real, intent(inout)   :: cl (ilg) !<
+  real, intent(in)   :: ef (ilg) !<
+  real, intent(inout)   :: cdvlh (ilg) !<
+  !-----------------------------------------------------------------------
+  msg=ilev-levs
+  l=msg+1
+  m=l+1
 
-      DO 50 I=IL1,IL2
-         OVDS   = (GRAV*SHTJ(I,M)/RGAS)**2 &
-                 /( DSHJ(I,L) * (SHJ(I,M)-SHJ(I,L)) )
-         C(I,L) = OVDS*RKQ(I,M)*(1./TF(I,M))**2
-   50 CONTINUE
+  do i=il1,il2
+    ovds   = (grav*shtj(i,m)/rgas)**2 &
+                  /(dshj(i,l) * (shj(i,m)-shj(i,l)) )
+    c(i,l) = ovds*rkq(i,m)*(1./tf(i,m))**2
+  end do ! loop 50
 
-      DO 75 I=IL1,IL2
-         B(I,L) = -C(I,L)
-   75 CONTINUE
+  do i=il1,il2
+    b(i,l) = -c(i,l)
+  end do ! loop 75
 
-      DO 100 L=MSG+2,ILEV
-      DO 100 I=IL1,IL2
-         OVDS   = (GRAV*SHTJ(I,L)/RGAS)**2 &
-                 /( (SHJ(I,L)-SHJ(I,L-1)) * DSHJ(I,L) )
-         A(I,L) = OVDS*(1./TF(I,L))**2*RKQ(I,L)
-  100 CONTINUE
+  do l=msg+2,ilev
+    do i=il1,il2
+      ovds   = (grav*shtj(i,l)/rgas)**2 &
+                  /( (shj(i,l)-shj(i,l-1)) * dshj(i,l) )
+      a(i,l) = ovds*(1./tf(i,l))**2*rkq(i,l)
+    end do
+  end do ! loop 100
 
-      DO 200 L=MSG+2,ILEV-1
-      DO 200 I=IL1,IL2
-         D      = DSHJ(I,L+1) / DSHJ(I,L)
-         C(I,L) = A(I,L+1)*D
-         B(I,L) =-A(I,L+1)*D - A(I,L)
-  200 CONTINUE
+  do l=msg+2,ilev-1
+    do i=il1,il2
+      d      = dshj(i,l+1) / dshj(i,l)
+      c(i,l) = a(i,l+1)*d
+      b(i,l) =-a(i,l+1)*d - a(i,l)
+    end do
+  end do ! loop 200
 
-      L=ILEV
-      DO 250 I=IL1,IL2
-         CL(I)=GRAV*SHJ(I,L)*EF(I)*CDVLH(I)/(RGAS*THL(I)*DSHJ(I,L))
-  250 CONTINUE
+  l=ilev
+  do i=il1,il2
+    cl(i)=grav*shj(i,l)*ef(i)*cdvlh(i)/(rgas*thl(i)*dshj(i,l))
+  end do ! loop 250
 
-      DO 300 I=IL1,IL2
-         B(I,L) = -A(I,L) -CL(I)
-  300 CONTINUE
+  do i=il1,il2
+    b(i,l) = -a(i,l) -cl(i)
+  end do ! loop 300
 
-!     * DEFINE MATRIX TO INVERT = I-2*DT*MAT(A,B,C).
+  !     * define matrix to invert = i-2*dt*mat(a,b,c).
 
-      DO 500 L=MSG+1,ILEV-1
-      DO 500 I=IL1,IL2
-         A(I,L+1) = -TODT*A(I,L+1)
-         C(I,L  ) = -TODT*C(I,L  )
-  500 CONTINUE
+  do l=msg+1,ilev-1
+    do i=il1,il2
+      a(i,l+1) = -todt*a(i,l+1)
+      c(i,l) = -todt*c(i,l)
+    end do
+  end do ! loop 500
 
-      DO 550 L=MSG+1,ILEV
-      DO 550 I=IL1,IL2
-         B(I,L) = 1.-TODT*B(I,L)
-  550 CONTINUE
+  do l=msg+1,ilev
+    do i=il1,il2
+      b(i,l) = 1.-todt*b(i,l)
+    end do
+  end do ! loop 550
 
-      RETURN
-      END
+  return
+end

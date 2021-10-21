@@ -1,66 +1,86 @@
-     SUBROUTINE R4DFLDRS(CNAME,AVAR,IDIM1,IDIM2,IDIM3,IDIM4, &
-                          J1,J2,K1,K2,L1,L2,M1,M2)
-!
-      USE IODAT
-!
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
-!
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(OUT), DIMENSION(IDIM1,IDIM2,IDIM3,IDIM4) :: AVAR
-      INTEGER, INTENT(IN) :: IDIM1,IDIM2,IDIM3,IDIM4
-      INTEGER, OPTIONAL :: J1,J2,K1,K2,L1,L2,M1,M2
-      INTEGER :: J1T,J2T,K1T,K2T,L1T,L2T,M1T,M2T
-      INTEGER, DIMENSION(4) :: ISHAPE
-!
-      IF (       PRESENT(J1) .AND. PRESENT(J2) &
-           .AND. PRESENT(K1) .AND. PRESENT(K2) &
-           .AND. PRESENT(L1) .AND. PRESENT(L2) &
-           .AND. PRESENT(M1) .AND. PRESENT(M2) ) THEN
-        IF (      J1 < 1 .OR. K1 < 1 .OR. L1 < 1 .OR. M1 < 1 &
-             .OR. J2 > IDIM1 .OR. K2 > IDIM2 .OR. L2 > IDIM3 &
-             .OR. M2 > IDIM4 ) &
-           CALL XIT('R4DFLDRS',-1)
-        J1T=J1
-        J2T=J2
-        K1T=K1
-        K2T=K2
-        L1T=L1
-        L2T=L2
-        M1T=M1
-        M2T=M2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-        K1T=1
-        K2T=IDIM2
-        L1T=1
-        L2T=IDIM3
-        M1T=1
-        M2T=IDIM4
-      ENDIF
-!
-      print '(2a10,32i5)', 'R4DFLDRS',CNAME,IDIM1,IDIM2,IDIM3,IDIM4,J1T,J2T,K1T,K2T,L1T,L2T,M1T,M2T
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ALLOCATED(RVARV(IT)%FLD4D) &
-              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
-!
-          ISHAPE=SHAPE(RVARV(IT)%FLD4D)
-          IF (       ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 &
-               .AND. ISHAPE(3) == IDIM3 .AND. ISHAPE(4) == IDIM4 ) THEN
-            AVAR(J1T:J2T,K1T:K2T,L1T:L2T,M1T:M2T)= &
-                RVARV(IT)%FLD4D(J1T:J2T,K1T:K2T,L1T:L2T,M1T:M2T)
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('R4DFLDRS',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+subroutine r4dfldrs(cname,avar,idim1,idim2,idim3,idim4, &
+                         j1,j2,k1,k2,l1,l2,m1,m2)
+  !
+  use iodat
+  !
+  implicit none
+  !
+  integer :: ichck
+  integer :: it
+  !
+  character(len=*), intent(in) :: cname !<
+  real, intent(out), dimension(idim1,idim2,idim3,idim4) :: avar !<
+  integer, intent(in) :: idim1 !<
+  integer, intent(in) :: idim2 !<
+  integer, intent(in) :: idim3 !<
+  integer, intent(in) :: idim4 !<
+  integer, intent(in), optional :: j1 !<
+  integer, intent(in), optional :: j2 !<
+  integer, intent(in), optional :: k1 !<
+  integer, intent(in), optional :: k2 !<
+  integer, intent(in), optional :: l1 !<
+  integer, intent(in), optional :: l2 !<
+  integer, intent(in), optional :: m1 !<
+  integer, intent(in), optional :: m2 !<
+  integer :: j1t !<
+  integer :: j2t !<
+  integer :: k1t !<
+  integer :: k2t !<
+  integer :: l1t !<
+  integer :: l2t !<
+  integer :: m1t !<
+  integer :: m2t !<
+  integer, dimension(4) :: ishape !<
+  !
+  if (present(j1) .and. present(j2) &
+      .and. present(k1) .and. present(k2) &
+      .and. present(l1) .and. present(l2) &
+      .and. present(m1) .and. present(m2) ) then
+    if (j1 < 1 .or. k1 < 1 .or. l1 < 1 .or. m1 < 1 &
+        .or. j2 > idim1 .or. k2 > idim2 .or. l2 > idim3 &
+        .or. m2 > idim4) &
+        call xit('R4DFLDRS',-1)
+    j1t=j1
+    j2t=j2
+    k1t=k1
+    k2t=k2
+    l1t=l1
+    l2t=l2
+    m1t=m1
+    m2t=m2
+  else
+    j1t=1
+    j2t=idim1
+    k1t=1
+    k2t=idim2
+    l1t=1
+    l2t=idim3
+    m1t=1
+    m2t=idim4
+  end if
+  !
+  print '(2a10,32i5)', 'R4DFLDRS',cname,idim1,idim2,idim3,idim4,j1t,j2t,k1t,k2t,l1t,l2t,m1t,m2t
+  ichck=0
+  do it=1,itot
+    if (allocated(rvarv(it)%fld4d) &
+        .and. trim(rvar(it)%name) == trim(cname) ) then
+      ichck=1
+      !
+      ishape=shape(rvarv(it)%fld4d)
+      if (ishape(1) == idim1 .and. ishape(2) == idim2 &
+          .and. ishape(3) == idim3 .and. ishape(4) == idim4) then
+        avar(j1t:j2t,k1t:k2t,l1t:l2t,m1t:m2t)= &
+                                                   rvarv(it)%fld4d(j1t:j2t,k1t:k2t,l1t:l2t,m1t:m2t)
+      else
+        print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+        call xit('R4DFLDRS',-2)
+      end if
+    end if
+  end do
+  if (ichck==0) then
+    print*,'NO VARIABLE ',trim(cname), &
                ' IN LIST OF RESTART VARIABLES'
-        CALL XIT('R4DFLDRS',-3)
-      ENDIF
-!
-      END SUBROUTINE R4DFLDRS
+    call xit('R4DFLDRS',-3)
+  end if
+  !
+end subroutine r4dfldrs

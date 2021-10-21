@@ -1,52 +1,67 @@
-      SUBROUTINE IMPLVD7 (A,B,C, CL,X,XG, IL1,IL2,ILG,ILEV,TODT, &
-                          TEND,DELSIG,RAUS,WORK,VINT)
+subroutine implvd7 (a,b,c, cl,x,xg, il1,il2,ilg,ilev,todt, &
+                          tend,delsig,raus,work,vint)
 
-!     * DEC 07/89 - D.VERSEGHY: SAME AS PREVIOUS VERSION IMPLVD6
-!     *                         EXCEPT FOR REMOVAL OF UPDATE OF
-!     *                         SURFACE FLUXES.
+  !     * dec 07/89 - d.verseghy: same as previous version implvd6
+  !     *                         except for removal of update of
+  !     *                         surface fluxes.
 
-!     * CALCULATE TENDENCIES DUE TO VERTICAL DIFFUSION IN HYBRID MODEL.
-!     * THE SCHEME IS IMPLICIT BACKWARD.
-!     * A,B,C ARE RESPECTIVELY THE LOWER, MAIN AND UPPER DIAG.
+  !     * calculate tendencies due to vertical diffusion in hybrid model.
+  !     * the scheme is implicit backward.
+  !     * a,b,c are respectively the lower, main and upper diag.
 
-      IMPLICIT REAL   (A-H,O-Z), &
-      INTEGER (I-N)
+  implicit none
+  integer :: i
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer :: l
+  real, intent(in) :: todt
 
-      REAL   A     (ILG,ILEV),B     (ILG,ILEV),C     (ILG,ILEV)
-      REAL   X     (ILG,ILEV),WORK  (ILG,ILEV)
-      REAL   CL    (ILG),     XG    (ILG),     VINT(ILG)
-      REAL   TEND  (ILG,ILEV),DELSIG(ILG,ILEV),RAUS  (ILG)
-!-----------------------------------------------------------------------
-!     * GET X+ (IN ARRAY TEND) FROM X-. SAVE X(I,ILEV) IN VINT(I).
+  real, intent(in)   :: a     (ilg,ilev) !<
+  real, intent(in)   :: b     (ilg,ilev) !<
+  real, intent(in)   :: c     (ilg,ilev) !<
+  real, intent(inout)   :: x     (ilg,ilev) !<
+  real, intent(in)   :: work  (ilg,ilev) !<
+  real, intent(in)   :: cl    (ilg) !<
+  real, intent(inout)   :: xg    (ilg) !<
+  real, intent(inout)   :: vint(ilg) !<
+  real, intent(inout)   :: tend  (ilg,ilev) !<
+  real, intent(in)   :: delsig(ilg,ilev) !<
+  real, intent(in)   :: raus  (ilg) !<
+  !-----------------------------------------------------------------------
+  !     * get x+ (in array tend) from x-. save x(i,ilev) in vint(i).
 
-      DO 100 I=IL1,IL2
-         VINT(I)   = X(I,ILEV)
-         X(I,ILEV) = X(I,ILEV) +TODT*CL(I)*XG(I)
-  100 CONTINUE
+  do i=il1,il2
+    vint(i)   = x(i,ilev)
+    x(i,ilev) = x(i,ilev) +todt*cl(i)*xg(i)
+  end do ! loop 100
 
-      CALL VROSSR(TEND, A,B,C,X,WORK,ILG,IL1,IL2,ILEV)
+  call vrossr(tend, a,b,c,x,work,ilg,il1,il2,ilev)
 
-      DO 150 I=IL1,IL2
-         X(I,ILEV) = VINT(I)
-  150 CONTINUE
+  do i=il1,il2
+    x(i,ilev) = vint(i)
+  end do ! loop 150
 
-!     * GET TENDENCY FROM X- AND X+.
+  !     * get tendency from x- and x+.
 
-      DO 200 L=1,ILEV
-      DO 200 I=IL1,IL2
-         TEND(I,L) = (TEND(I,L)-X(I,L))*(1./TODT)
-  200 CONTINUE
+  do l=1,ilev
+    do i=il1,il2
+      tend(i,l) = (tend(i,l)-x(i,l))*(1./todt)
+    end do
+  end do ! loop 200
 
-!     * CALCULATE VERTICAL INTEGRAL VINT.
+  !     * calculate vertical integral vint.
 
-      DO 300 I=IL1,IL2
-         VINT(I) = 0.
-  300 CONTINUE
+  do i=il1,il2
+    vint(i) = 0.
+  end do ! loop 300
 
-      DO 400 L=1,ILEV
-      DO 400 I=IL1,IL2
-         VINT(I) = VINT(I) +TEND(I,L)*DELSIG(I,L)
-  400 CONTINUE
+  do l=1,ilev
+    do i=il1,il2
+      vint(i) = vint(i) +tend(i,l)*delsig(i,l)
+    end do
+  end do ! loop 400
 
-      RETURN
-      END
+  return
+end
