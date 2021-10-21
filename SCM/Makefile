@@ -115,7 +115,7 @@ scmlibrary:
 scm:
 	@echo "Target SCM"
 	@echo "Compile i/o list manager"
-	$(FC) $(OPTS_$(FC)) configlist.f -o configlist
+	$(FC) $(OPTS_$(FC)) configlist.f90 -o configlist
 	@echo "Compile the PAM/SCM preprocessor to generate tracer boundary conditions"
 	$(FC) $(OPTS_$(FC)) ./preproc_pam.f90 $(LIBNAME) $(SCMLIBNAME) -I../ -I./scmpam/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o preproc_pam
 	@echo "Compile the SCM meteorology preprocessor"
@@ -125,4 +125,5 @@ scm:
 
 clean:
 	@echo "Target clean"
-	rm -f $(SCMNAME) $(LIBNAME) $(SCMLIBNAME) preproc_pam preproc scm_pam ./scmpam/*.mod ./scmpam/*/*.o ./PAM/*/*.o ./PAM/*.mod *.o *.mod ./PAM/*__genmod.f90 *__genmod.f90
+	rm -f $(SCMNAME) $(LIBNAME) $(SCMLIBNAME) preproc_pam preproc scm_pam configlist ./scmpam/*.mod ./scmpam/*/*.o ../*/*.o ../*.mod *.o *.mod ../*__genmod.f90 *__genmod.f90
+
