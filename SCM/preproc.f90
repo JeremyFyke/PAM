@@ -10,7 +10,30 @@ program preproc
   use iodatif         ! contains i/o subroutine interface defitions
   use sdphys          ! physical constants
   !
-  implicit real (a-h,o-z),integer (i-n)
+  implicit none
+  !
+  real :: acdnc
+  real :: aclip
+  real :: dt
+  integer :: ilevi
+  integer :: ilx
+  integer :: inum
+  integer :: ioff
+  integer :: it
+  integer :: its
+  integer :: iz
+  integer :: izt
+  integer :: iztt
+  integer :: nc
+  integer :: nupar
+  real :: rhipt
+  real :: thip
+  real :: uip
+  real :: wgt
+  real :: zhin
+  real :: zhip
+  real :: ztmp
+  real :: ztmpp
   !
   character(len=50) :: cfile !<
   character(len=50) :: cfilx !<

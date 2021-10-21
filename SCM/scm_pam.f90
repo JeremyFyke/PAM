@@ -37,7 +37,74 @@ program driver_pam
   use rdmod
   !< <<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
   !
-  implicit real (a-h,o-z),integer (i-n)
+  implicit none
+  !
+  real :: aits
+  real :: am3loads
+  real :: co2_ppm
+  real :: cuscpla
+  real :: dsloads
+  real :: dt
+  real :: dts
+  real :: fac
+  real :: fdphi0s
+  real :: fphis
+  real :: fr3
+  real :: frtime
+  integer :: i
+  integer :: ichk
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev1
+  integer :: inits
+  integer :: irfrc
+  integer :: is
+  integer :: isaintti
+  integer :: isdiagi
+  integer :: isdusti
+  integer :: isub
+  integer :: isvdust
+  integer :: it
+  integer :: itx
+  integer :: ity
+  integer :: iz
+  integer :: j
+  integer :: k
+  integer :: kextti
+  integer :: kintti
+  integer :: l
+  integer :: leva
+  integer :: mynode
+  integer :: n
+  integer :: nd
+  integer :: nday
+  integer :: ndtim
+  integer :: nhr
+  integer :: nlvl
+  integer :: nlvl1
+  integer :: nmin
+  integer :: nrmfldi
+  integer :: nsec
+  integer :: nsiz
+  integer :: nstp
+  integer :: nstpo
+  integer :: ntr
+  integer :: nuact
+  integer :: nucoa
+  integer :: nupar
+  integer :: nurad
+  real :: saverad
+  real :: sicn_crt
+  real :: ssloads
+  real :: taul
+  real :: taur
+  real :: wso2
+  real :: x55
+  real :: x86
+  real :: zdayl
+  real :: zero
+  real :: zref
   !
   !     * physical and chemical fields for driving atmospheric model.
   !

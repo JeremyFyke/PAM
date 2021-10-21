@@ -12,7 +12,32 @@ program pam_pre
   use trcind, only : iso2,ihpo,igs6,igsp,idms ! gas-phase tracer indices
   !
   !
-  implicit real (a-h,o-z),integer (i-n)
+  implicit none
+  !
+  real :: co2_ppm
+  real :: dt
+  real :: factc
+  integer :: i
+  integer :: ilevi
+  integer :: ilx
+  integer :: imode
+  integer :: inum
+  integer :: its
+  integer :: iz
+  integer :: izt
+  integer :: mynode
+  integer :: n
+  integer :: nucoa
+  integer :: nuemi
+  integer :: nupar
+  real :: thip
+  real :: wgt
+  real :: wst
+  real :: zhin
+  real :: zhip
+  real :: zmolgair
+  real :: ztmp
+  real :: ztmpp
   !
   real(r8), parameter :: tstt2=1. !<
   real(r4), parameter :: tstt1=1. !<
