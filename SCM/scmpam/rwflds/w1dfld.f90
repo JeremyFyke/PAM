@@ -10,8 +10,8 @@ subroutine w1dfld(cname,avar,idim1,j1,j2)
   character(len=*), intent(in) :: cname !<
   real, intent(in), dimension(idim1) :: avar !<
   integer, intent(in) :: idim1 !<
-  integer, optional :: j1 !<
-  integer, optional :: j2 !<
+  integer, intent(in), optional :: j1 !<
+  integer, intent(in), optional :: j2 !<
   integer :: j1t !<
   integer :: j2t !<
   integer, dimension(1) :: ishape !<

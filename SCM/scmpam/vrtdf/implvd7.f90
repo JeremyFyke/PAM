@@ -11,24 +11,24 @@ subroutine implvd7 (a,b,c, cl,x,xg, il1,il2,ilg,ilev,todt, &
 
   implicit none
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
   integer :: l
-  real :: todt
+  real, intent(in) :: todt
 
-  real   :: a     (ilg,ilev) !<
-  real   :: b     (ilg,ilev) !<
-  real   :: c     (ilg,ilev) !<
-  real   :: x     (ilg,ilev) !<
-  real   :: work  (ilg,ilev) !<
-  real   :: cl    (ilg) !<
-  real   :: xg    (ilg) !<
-  real   :: vint(ilg) !<
-  real   :: tend  (ilg,ilev) !<
-  real   :: delsig(ilg,ilev) !<
-  real   :: raus  (ilg) !<
+  real, intent(in)   :: a     (ilg,ilev) !<
+  real, intent(in)   :: b     (ilg,ilev) !<
+  real, intent(in)   :: c     (ilg,ilev) !<
+  real, intent(inout)   :: x     (ilg,ilev) !<
+  real, intent(in)   :: work  (ilg,ilev) !<
+  real, intent(in)   :: cl    (ilg) !<
+  real, intent(inout)   :: xg    (ilg) !<
+  real, intent(inout)   :: vint(ilg) !<
+  real, intent(inout)   :: tend  (ilg,ilev) !<
+  real, intent(in)   :: delsig(ilg,ilev) !<
+  real, intent(in)   :: raus  (ilg) !<
   !-----------------------------------------------------------------------
   !     * get x+ (in array tend) from x-. save x(i,ilev) in vint(i).
 

@@ -25,33 +25,33 @@ subroutine drcoef(cdm,cdh,cflux,zomin,zohin,crib,tvirtg, &
 
   !     * integer :: constants.
 
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
   integer :: jl !<
   integer :: i !<
 
   !     * real :: constants
 
-  real :: grav !<
-  real :: vkc !<
+  real, intent(in) :: grav !<
+  real, intent(in) :: vkc !<
 
   !     * output arrays.
 
-  real :: cdm    (ilg) !<
-  real :: cdh    (ilg) !<
+  real, intent(inout) :: cdm    (ilg) !<
+  real, intent(inout) :: cdh    (ilg) !<
   real :: rib    (ilg) !<
-  real :: cflux  (ilg) !<
+  real, intent(inout) :: cflux  (ilg) !<
   real, dimension(ilg) :: ustar !<
 
   !     * input arrays.
 
-  real :: zomin  (ilg) !<
-  real :: zohin  (ilg) !<
-  real :: crib   (ilg) !<
-  real :: tvirtg (ilg) !<
-  real :: tvirta (ilg) !<
-  real :: va     (ilg) !<
+  real, intent(in) :: zomin  (ilg) !<
+  real, intent(in) :: zohin  (ilg) !<
+  real, intent(in) :: crib   (ilg) !<
+  real, intent(in) :: tvirtg (ilg) !<
+  real, intent(in) :: tvirta (ilg) !<
+  real, intent(in) :: va     (ilg) !<
 
   !     * work arrays.
 

@@ -6,24 +6,24 @@ subroutine vadv(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
   !
   implicit none
   !
-  real :: dt
+  real, intent(in) :: dt
   real :: dzt
   real :: facte
   integer :: i2ndie
   integer :: icall
   integer :: icvsg
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilevp1
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilevp1
+  integer, intent(in) :: ilg
   integer :: isubg
   integer :: jk
   integer :: l
-  integer :: msgp
+  integer, intent(in) :: msgp
   integer :: n
-  integer :: ntrac
+  integer, intent(in) :: ntrac
   !
   real, intent(in), dimension(ilg,ilev) :: zf !<
   real, intent(in), dimension(ilg,ilev) :: zh !<

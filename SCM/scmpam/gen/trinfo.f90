@@ -15,8 +15,8 @@ subroutine trinfo(ntracp,iaindt,itrwet,ntrac)
   implicit none
   !
   integer :: i
-  integer :: ntrac
-  integer :: ntracp
+  integer, intent(in) :: ntrac
+  integer, intent(inout) :: ntracp
   !
   !     * maximum number of aerosol tracers. maxaero should be
   !     * equal to the number of aerosol tracers that are specified
@@ -30,8 +30,8 @@ subroutine trinfo(ntracp,iaindt,itrwet,ntrac)
   !
   character(len=4) :: chtmp !<
   character(len=4), dimension(ntrac) :: chmnam !<
-  integer, dimension(ntrac) :: iaindt !<
-  integer, dimension(ntrac) :: itrwet !<
+  integer, intent(inout), dimension(ntrac) :: iaindt !<
+  integer, intent(inout), dimension(ntrac) :: itrwet !<
   !
   !-----------------------------------------------------------------------
   !     * check if sufficient memory is available to accommodate tracers.

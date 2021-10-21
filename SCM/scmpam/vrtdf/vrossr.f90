@@ -26,21 +26,21 @@ subroutine vrossr(p, a,b,c,d,delta,ilg,il1,il2,m)
 
   implicit none
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: l
-  integer :: m
+  integer, intent(in) :: m
   real :: x
 
   !      real   :: p(ilg,1),a(ilg,1),b(ilg,1),c(ilg,1),d(ilg,1)
   !      real   :: delta(ilg,1)
-  real   :: p(ilg,m) !<
-  real   :: a(ilg,m) !<
-  real   :: b(ilg,m) !<
-  real   :: c(ilg,m) !<
-  real   :: d(ilg,m) !<
-  real, dimension(ilg,m) :: delta !<
+  real, intent(inout)   :: p(ilg,m) !<
+  real, intent(in)   :: a(ilg,m) !<
+  real, intent(in)   :: b(ilg,m) !<
+  real, intent(inout)   :: c(ilg,m) !<
+  real, intent(in)   :: d(ilg,m) !<
+  real, intent(inout), dimension(ilg,m) :: delta !<
   !-----------------------------------------------------------------------
   do i=il1,il2
     c(i,m)=0.

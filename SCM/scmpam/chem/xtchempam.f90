@@ -16,22 +16,22 @@ subroutine xtchempam(xrow,th,qv, &
   real :: asrso4
   real :: fac
   real :: factcon
-  integer :: idms
-  integer :: ihpo
+  integer, intent(in) :: idms
+  integer, intent(in) :: ihpo
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
-  integer :: iso2
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer, intent(in) :: iso2
   integer :: iso4
   integer :: jk
   integer :: jt
   integer :: nage
   integer :: neqp
-  integer :: nlatj
-  integer :: ntrac
-  integer :: ntracp
+  integer, intent(in) :: nlatj
+  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntracp
   real :: one
   real :: pcons2
   real :: plarge
@@ -71,52 +71,52 @@ subroutine xtchempam(xrow,th,qv, &
   real :: ztk3
   real :: ztka
   real :: ztkb
-  real :: ztmst
+  real, intent(in) :: ztmst
   real :: ztpq
   real :: zxtp1dms
   real :: zxtp1so2
   !
-  real   :: xrow(ilg,ilev,ntrac) !<
-  real   :: sfrc(ilg,ilev,ntrac) !<
+  real, intent(inout)   :: xrow(ilg,ilev,ntrac) !<
+  real, intent(inout)   :: sfrc(ilg,ilev,ntrac) !<
   !
-  real   :: th  (ilg,ilev) !<
-  real   :: qv  (ilg,ilev) !<
-  real   :: dshj(ilg,ilev) !<
-  real   :: shj (ilg,ilev) !<
+  real, intent(in)   :: th  (ilg,ilev) !<
+  real, intent(in)   :: qv  (ilg,ilev) !<
+  real, intent(in)   :: dshj(ilg,ilev) !<
+  real, intent(in)   :: shj (ilg,ilev) !<
   !
-  real   :: cszrow(ilg) !<
-  real   :: pressg(ilg) !<
-  real   :: atau(ilg) !<
+  real, intent(in)   :: cszrow(ilg) !<
+  real, intent(in)   :: pressg(ilg) !<
+  real, intent(inout)   :: atau(ilg) !<
   !
   !     * species passed in vmr (dimensionless).
   !
-  real   :: ohrow  (ilg,ilev) !<
-  real   :: h2o2row(ilg,ilev) !<
-  real   :: o3row  (ilg,ilev) !<
-  real   :: no3row (ilg,ilev) !<
-  real   :: hno3row(ilg,ilev) !<
-  real   :: nh3row (ilg,ilev) !<
-  real   :: nh4row (ilg,ilev) !<
+  real, intent(in)   :: ohrow  (ilg,ilev) !<
+  real, intent(in)   :: h2o2row(ilg,ilev) !<
+  real, intent(in)   :: o3row  (ilg,ilev) !<
+  real, intent(in)   :: no3row (ilg,ilev) !<
+  real, intent(in)   :: hno3row(ilg,ilev) !<
+  real, intent(in)   :: nh3row (ilg,ilev) !<
+  real, intent(in)   :: nh4row (ilg,ilev) !<
   !
-  real   :: dox4row(ilg) !<
-  real   :: doxdrow(ilg) !<
-  real   :: noxdrow(ilg) !<
+  real, intent(inout)   :: dox4row(ilg) !<
+  real, intent(inout)   :: doxdrow(ilg) !<
+  real, intent(inout)   :: noxdrow(ilg) !<
   !
   !     * arrays shared with cond in physics.
   !
-  real   :: zclf(ilg,ilev) !<
-  real   :: zmratep(ilg,ilev) !<
-  real   :: zfrain(ilg,ilev) !<
-  real   :: clrfr(ilg,ilev) !<
-  real   :: zfsnow(ilg,ilev) !<
-  real   :: zmlwc(ilg,ilev) !<
-  real   :: zfevap(ilg,ilev) !<
-  real   :: clrfs(ilg,ilev) !<
-  real   :: zfsubl(ilg,ilev) !<
+  real, intent(in)   :: zclf(ilg,ilev) !<
+  real, intent(inout)   :: zmratep(ilg,ilev) !<
+  real, intent(in)   :: zfrain(ilg,ilev) !<
+  real, intent(in)   :: clrfr(ilg,ilev) !<
+  real, intent(in)   :: zfsnow(ilg,ilev) !<
+  real, intent(inout)   :: zmlwc(ilg,ilev) !<
+  real, intent(in)   :: zfevap(ilg,ilev) !<
+  real, intent(in)   :: clrfs(ilg,ilev) !<
+  real, intent(in)   :: zfsubl(ilg,ilev) !<
   !
   !     * control index arrays for tracers.
   !
-  integer, dimension(ntrac) :: itrwet !<
+  integer, intent(in), dimension(ntrac) :: itrwet !<
   !
   !     * internal work arrays:
   !
@@ -160,8 +160,8 @@ subroutine xtchempam(xrow,th,qv, &
   real  ,  dimension(ilg)  :: zsumo3 !<
   real  ,  dimension(ilg)  :: zxtp1 !<
   real  ,  dimension(ilg)  :: zza !<
-  real  ,  dimension(ilg)  :: zdayl !<
-  real  ,  dimension(ilg,ilev)  :: sgpp !<
+  real, intent(in)  ,  dimension(ilg)  :: zdayl !<
+  real, intent(inout)  ,  dimension(ilg,ilev)  :: sgpp !<
   !
   !     * work arrays used in oxistr3 only.
   !
@@ -188,7 +188,7 @@ subroutine xtchempam(xrow,th,qv, &
   real  ,  dimension(ilg,ilev)  :: wrk3 !<
   integer, dimension(ilg)       :: ilwcp !<
   integer, dimension(ilg)       :: ichem !<
-  integer, dimension(ntracp) :: iaind !<
+  integer, intent(in), dimension(ntracp) :: iaind !<
   !
   data ytau / 1800. /
   data zcthr / .99 /

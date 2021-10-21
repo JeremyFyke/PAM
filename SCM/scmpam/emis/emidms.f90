@@ -7,8 +7,8 @@ subroutine emidms(ddmsdt,focn,dmso,gt,zspd,dp,ilg,ilev)
   real :: amwr
   real :: gamma
   integer :: il
-  integer :: ilev
-  integer :: ilg
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
   integer :: ka
   real :: sstmax
   real :: zdmscon

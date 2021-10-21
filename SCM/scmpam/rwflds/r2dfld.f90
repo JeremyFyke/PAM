@@ -13,10 +13,10 @@ subroutine r2dfld(cname,avar,idim1,idim2,j1,j2,k1,k2)
   real, intent(out), dimension(idim1,idim2) :: avar !<
   integer, intent(in) :: idim1 !<
   integer, intent(in) :: idim2 !<
-  integer, optional :: j1 !<
-  integer, optional :: j2 !<
-  integer, optional :: k1 !<
-  integer, optional :: k2 !<
+  integer, intent(in), optional :: j1 !<
+  integer, intent(in), optional :: j2 !<
+  integer, intent(in), optional :: k1 !<
+  integer, intent(in), optional :: k2 !<
   integer :: j1t !<
   integer :: j2t !<
   integer :: k1t !<

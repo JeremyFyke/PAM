@@ -13,12 +13,12 @@ subroutine r3dfld(cname,avar,idim1,idim2,idim3, &
   !
   character(len=*), intent(in) :: cname !<
   real, intent(out), dimension(idim1,idim2,idim3) :: avar !<
-  integer, optional :: j1 !<
-  integer, optional :: j2 !<
-  integer, optional :: k1 !<
-  integer, optional :: k2 !<
-  integer, optional :: l1 !<
-  integer, optional :: l2 !<
+  integer, intent(in), optional :: j1 !<
+  integer, intent(in), optional :: j2 !<
+  integer, intent(in), optional :: k1 !<
+  integer, intent(in), optional :: k2 !<
+  integer, intent(in), optional :: l1 !<
+  integer, intent(in), optional :: l2 !<
   integer, intent(in) :: idim1 !<
   integer, intent(in) :: idim2 !<
   integer, intent(in) :: idim3 !<

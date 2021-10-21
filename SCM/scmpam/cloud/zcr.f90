@@ -11,9 +11,9 @@ function zcr(q1,imod)
   !     * for imod=1 -> coeff=3.
   !
   implicit none
-  integer :: imod
+  integer, intent(in) :: imod
   integer :: ind
-  real :: q1
+  real, intent(in) :: q1
   real :: q1delt
   real :: q1v
   real :: wgt

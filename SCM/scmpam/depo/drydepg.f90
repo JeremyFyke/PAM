@@ -11,16 +11,16 @@ subroutine drydepg(xrow,flndrow,gtrowl,gtrowi,pressg,dshj,throw, &
   real :: fac1l
   real :: fac1nl
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
-  integer :: iso2
-  integer :: ntrac
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer, intent(in) :: iso2
+  integer, intent(in) :: ntrac
   real :: zero
   real :: zmaxvdry
   real :: zrho0
-  real :: ztmst
+  real, intent(in) :: ztmst
   real :: zvd2ice
   real :: zvd2nof
   real :: zvd4ice
@@ -31,27 +31,27 @@ subroutine drydepg(xrow,flndrow,gtrowl,gtrowi,pressg,dshj,throw, &
   real :: zzdp
   real :: zzfcrow
 
-  real   :: gtrowl(ilg) !<
-  real   :: gtrowi(ilg) !<
-  real   :: dshj(ilg,ilev) !<
-  real   :: pressg(ilg) !<
-  real   :: shj(ilg,ilev) !<
-  real   :: throw(ilg,ilev) !<
-  real   :: sicnrow(ilg) !<
-  real   :: snorow(ilg) !<
-  real   :: qrow(ilg,ilev) !<
-  real   :: xrow(ilg,ilev,ntrac) !<
-  real   :: flndrow(ilg) !<
-  real   :: hmfnrow(ilg) !<
+  real, intent(in)   :: gtrowl(ilg) !<
+  real, intent(in)   :: gtrowi(ilg) !<
+  real, intent(in)   :: dshj(ilg,ilev) !<
+  real, intent(in)   :: pressg(ilg) !<
+  real, intent(in)   :: shj(ilg,ilev) !<
+  real, intent(in)   :: throw(ilg,ilev) !<
+  real, intent(in)   :: sicnrow(ilg) !<
+  real, intent(in)   :: snorow(ilg) !<
+  real, intent(in)   :: qrow(ilg,ilev) !<
+  real, intent(inout)   :: xrow(ilg,ilev,ntrac) !<
+  real, intent(in)   :: flndrow(ilg) !<
+  real, intent(in)   :: hmfnrow(ilg) !<
   real   :: zvwc2 !<
   real   :: zvw02 !<
   real   :: zvwc4 !<
   real   :: zvw04 !<
   real   :: zsncri !<
   real   :: alfa !<
-  real, dimension(ilg) :: zsoi !<
-  real   :: zfor(ilg) !<
-  real   :: dd4(ilg) !<
+  real, intent(in), dimension(ilg) :: zsoi !<
+  real, intent(in)   :: zfor(ilg) !<
+  real, intent(inout)   :: dd4(ilg) !<
   real   :: t1s !<
   !
   data zero /0./

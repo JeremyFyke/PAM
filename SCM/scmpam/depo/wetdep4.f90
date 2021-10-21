@@ -30,15 +30,15 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
   !
   implicit none
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
-  integer :: iso4
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer, intent(in) :: iso4
   integer :: jk
-  integer :: jt
+  integer, intent(in) :: jt
   real :: one
-  real :: pcons2
+  real, intent(in) :: pcons2
   real :: pqtmst
   real :: rgasv
   real :: vtmpc1
@@ -53,33 +53,33 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
   real :: zmin
   real :: zmtof
   real :: zrho0
-  real :: ztmst
+  real, intent(in) :: ztmst
   real :: zzeff
   !
-  real   :: zmlwc(ilg,ilev) !<
-  real   :: pxtp10(ilg,ilev) !<
-  real   :: pxtp1c(ilg,ilev) !<
-  real   :: dshj(ilg,ilev) !<
-  real   :: shj(ilg,ilev) !<
-  real   :: pmratep(ilg,ilev) !<
-  real   :: pfsnow(ilg,ilev) !<
-  real   :: th(ilg,ilev) !<
-  real   :: pfevap(ilg,ilev) !<
-  real   :: zclf(ilg,ilev) !<
-  real   :: clrfr(ilg,ilev) !<
-  real   :: pressg(ilg) !<
-  real   :: qv(ilg,ilev) !<
-  real   :: pfrain(ilg,ilev) !<
-  real   :: clrfs(ilg,ilev) !<
-  real   :: pfsubl(ilg,ilev) !<
-  real   :: pdep3d(ilg,ilev) !<
-  real   :: phenry(ilg,ilev) !<
+  real, intent(in)   :: zmlwc(ilg,ilev) !<
+  real, intent(inout)   :: pxtp10(ilg,ilev) !<
+  real, intent(inout)   :: pxtp1c(ilg,ilev) !<
+  real, intent(in)   :: dshj(ilg,ilev) !<
+  real, intent(in)   :: shj(ilg,ilev) !<
+  real, intent(in)   :: pmratep(ilg,ilev) !<
+  real, intent(in)   :: pfsnow(ilg,ilev) !<
+  real, intent(in)   :: th(ilg,ilev) !<
+  real, intent(in)   :: pfevap(ilg,ilev) !<
+  real, intent(in)   :: zclf(ilg,ilev) !<
+  real, intent(in)   :: clrfr(ilg,ilev) !<
+  real, intent(in)   :: pressg(ilg) !<
+  real, intent(in)   :: qv(ilg,ilev) !<
+  real, intent(in)   :: pfrain(ilg,ilev) !<
+  real, intent(in)   :: clrfs(ilg,ilev) !<
+  real, intent(in)   :: pfsubl(ilg,ilev) !<
+  real, intent(inout)   :: pdep3d(ilg,ilev) !<
+  real, intent(in)   :: phenry(ilg,ilev) !<
   real   :: zdepr(ilg) !<
   real   :: zdeps(ilg) !<
   real   :: pdepr(ilg,ilev) !<
   real   :: pdeps(ilg,ilev) !<
-  real   :: pdclr(ilg,ilev) !<
-  real   :: pdcld(ilg,ilev) !<
+  real, intent(inout)   :: pdclr(ilg,ilev) !<
+  real, intent(inout)   :: pdcld(ilg,ilev) !<
   !
   data zero,one /0., 1./
   !====================================================================

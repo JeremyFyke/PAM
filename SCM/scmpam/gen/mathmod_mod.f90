@@ -12,9 +12,9 @@ contains
     ! vec or exponential. substitute by appropriate function on supercomputer.
     !=======================================================================
     use fpdef
-    integer :: nin !<
-    real(r8), dimension(nin) :: xout !<
-    real(r8), dimension(nin) :: xin !<
+    integer, intent(in) :: nin !<
+    real, intent(inout)(r8), dimension(nin) :: xout !<
+    real, intent(in)(r8), dimension(nin) :: xin !<
     !
     if (kdbl) then
       xout(1:nin) = exp(xin(1:nin))
@@ -29,9 +29,9 @@ contains
     ! vec or log. substitute by appropriate function on supercomputer.
     !=======================================================================
     use fpdef
-    integer :: nin !<
-    real(r8), dimension(nin) :: xout !<
-    real(r8), dimension(nin) :: xin !<
+    integer, intent(in) :: nin !<
+    real, intent(inout)(r8), dimension(nin) :: xout !<
+    real, intent(in)(r8), dimension(nin) :: xin !<
     !
     if (kdbl) then
       xout(1:nin) = log(xin(1:nin))
@@ -46,9 +46,9 @@ contains
     ! vec or square root, substitute by appropriate function on supercomputer.
     !=======================================================================
     use fpdef
-    integer :: nin !<
-    real(r8), dimension(nin) :: xout !<
-    real(r8), dimension(nin) :: xin !<
+    integer, intent(in) :: nin !<
+    real, intent(inout)(r8), dimension(nin) :: xout !<
+    real, intent(in)(r8), dimension(nin) :: xin !<
     !
     if (kdbl) then
       xout(1:nin) = sqrt(xin(1:nin))
@@ -63,7 +63,7 @@ contains
     ! vec or power. substitute by appropriate function on supercomputer.
     !=======================================================================
     use fpdef
-    integer :: nin !<
+    integer, intent(in) :: nin !<
     real(r8), intent(in), dimension(nin) :: xin !<
     real(r8), intent(in), dimension(nin) :: yin !<
     real(r8), intent(out), dimension(nin) :: xout !<
@@ -75,9 +75,9 @@ contains
     !======================================================================= &
     ! vec or exponential. substitute by appropriate function on supercomputer.
     !=======================================================================
-    integer :: nin !<
-    real, dimension(nin) :: xout !<
-    real, dimension(nin) :: xin !<
+    integer, intent(in) :: nin !<
+    real, intent(inout), dimension(nin) :: xout !<
+    real, intent(in), dimension(nin) :: xin !<
     !
     xout(1:nin) = exp(xin(1:nin))
     !
@@ -86,9 +86,9 @@ contains
     !======================================================================= &
     ! vec or log. substitute by appropriate function on supercomputer.
     !=======================================================================
-    integer :: nin !<
-    real, dimension(nin) :: xout !<
-    real, dimension(nin) :: xin !<
+    integer, intent(in) :: nin !<
+    real, intent(inout), dimension(nin) :: xout !<
+    real, intent(in), dimension(nin) :: xin !<
     !
     xout(1:nin) = log(xin(1:nin))
     !
@@ -97,9 +97,9 @@ contains
     !======================================================================= &
     ! vec or square root. substitute by appropriate function on supercomputer.
     !=======================================================================
-    integer :: nin !<
-    real, dimension(nin) :: xout !<
-    real, dimension(nin) :: xin !<
+    integer, intent(in) :: nin !<
+    real, intent(inout), dimension(nin) :: xout !<
+    real, intent(in), dimension(nin) :: xin !<
     !
     xout(1:nin) = sqrt(xin(1:nin))
     !
@@ -108,7 +108,7 @@ contains
     !======================================================================= &
     ! vec or power. substitute by appropriate function on supercomputer.
     !=======================================================================
-    integer :: nin !<
+    integer, intent(in) :: nin !<
     real, intent(in), dimension(nin) :: xin !<
     real, intent(in), dimension(nin) :: yin !<
     real, intent(out), dimension(nin) :: xout !<

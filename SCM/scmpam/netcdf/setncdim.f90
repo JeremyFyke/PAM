@@ -4,8 +4,8 @@ subroutine setncdim(nstpo,idim)
   !
   implicit none
   !
-  integer :: idim
-  integer :: nstpo
+  integer, intent(in) :: idim
+  integer, intent(in) :: nstpo
   !
   !     * define netcdf dimensions and associate with dimensions
   !     * in the model.

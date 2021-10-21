@@ -15,32 +15,32 @@ subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
 
   implicit none
   real :: d
-  real :: grav
+  real, intent(in) :: grav
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
   integer :: l
-  integer :: lev
-  integer :: levs
+  integer, intent(in) :: lev
+  integer, intent(in) :: levs
   integer :: m
   integer :: msg
   real :: ovds
-  real :: rgas
-  real :: todt
-  real   :: a   (ilg,ilev) !<
-  real   :: b   (ilg,ilev) !<
-  real   :: c   (ilg,ilev) !<
-  real   :: rkq (ilg,ilev) !<
-  real   :: shtj(ilg, lev) !<
-  real   :: shj (ilg,ilev) !<
-  real   :: dshj(ilg,ilev) !<
-  real   :: tf  (ilg,ilev) !<
-  real   :: thl (ilg) !<
-  real   :: cl (ilg) !<
-  real   :: ef (ilg) !<
-  real   :: cdvlh (ilg) !<
+  real, intent(in) :: rgas
+  real, intent(in) :: todt
+  real, intent(inout)   :: a   (ilg,ilev) !<
+  real, intent(inout)   :: b   (ilg,ilev) !<
+  real, intent(inout)   :: c   (ilg,ilev) !<
+  real, intent(in)   :: rkq (ilg,ilev) !<
+  real, intent(in)   :: shtj(ilg, lev) !<
+  real, intent(in)   :: shj (ilg,ilev) !<
+  real, intent(in)   :: dshj(ilg,ilev) !<
+  real, intent(in)   :: tf  (ilg,ilev) !<
+  real, intent(in)   :: thl (ilg) !<
+  real, intent(inout)   :: cl (ilg) !<
+  real, intent(in)   :: ef (ilg) !<
+  real, intent(inout)   :: cdvlh (ilg) !<
   !-----------------------------------------------------------------------
   msg=ilev-levs
   l=msg+1

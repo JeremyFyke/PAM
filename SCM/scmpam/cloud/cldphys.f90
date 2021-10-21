@@ -32,7 +32,7 @@ subroutine cldphys(zclf,zrfln,clrfr,clrfs,zfrain,zfsnow,zfevap, &
   real :: cotmp1
   real :: cotmp2
   real :: dqhdq
-  real :: dt
+  real, intent(in) :: dt
   real :: dz
   real :: ep
   real :: eps2
@@ -48,11 +48,11 @@ subroutine cldphys(zclf,zrfln,clrfr,clrfs,zfrain,zfsnow,zfevap, &
   real :: facte
   integer :: i2ndie
   integer :: icall
-  integer :: icase
+  integer, intent(in) :: icase
   integer :: icvsg
   integer :: il
-  integer :: ilev
-  integer :: ilg
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
   integer :: isubg
   integer :: it
   integer :: itotevp

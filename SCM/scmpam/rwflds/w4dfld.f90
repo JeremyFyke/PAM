@@ -14,14 +14,14 @@ subroutine w4dfld(cname,avar,idim1,idim2,idim3,idim4, &
   integer, intent(in) :: idim2 !<
   integer, intent(in) :: idim3 !<
   integer, intent(in) :: idim4 !<
-  integer, optional :: j1 !<
-  integer, optional :: j2 !<
-  integer, optional :: k1 !<
-  integer, optional :: k2 !<
-  integer, optional :: l1 !<
-  integer, optional :: l2 !<
-  integer, optional :: m1 !<
-  integer, optional :: m2 !<
+  integer, intent(in), optional :: j1 !<
+  integer, intent(in), optional :: j2 !<
+  integer, intent(in), optional :: k1 !<
+  integer, intent(in), optional :: k2 !<
+  integer, intent(in), optional :: l1 !<
+  integer, intent(in), optional :: l2 !<
+  integer, intent(in), optional :: m1 !<
+  integer, intent(in), optional :: m2 !<
   integer :: j1t !<
   integer :: j2t !<
   integer :: k1t !<

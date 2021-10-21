@@ -10,7 +10,7 @@ subroutine xit(name,n)
   implicit none
   !
   integer :: i !<
-  integer :: n !<
+  integer, intent(in) :: n !<
   character(len=*) :: name !<
   character(len=8) :: name8 !<
   character(len=8) :: dash !<

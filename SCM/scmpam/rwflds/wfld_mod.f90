@@ -9,7 +9,7 @@ contains
     implicit real (a-h,o-z),integer (i-n)
     !
     character(len=*), intent(in) :: cname !<
-    real :: avar !<
+    real, intent(in) :: avar !<
     !
     ichck=0
     do it=1,itot
@@ -58,8 +58,8 @@ contains
     character(len=*), intent(in) :: cname !<
     real, intent(in), dimension(idim1) :: avar !<
     integer, intent(in) :: idim1 !<
-    integer, optional :: j1 !<
-    integer, optional :: j2 !<
+    integer, intent(in), optional :: j1 !<
+    integer, intent(in), optional :: j2 !<
     integer :: j1t !<
     integer :: j2t !<
     integer, dimension(1) :: ishape !<
@@ -104,8 +104,8 @@ contains
     character(len=*), intent(in) :: cname !<
     real, intent(in), dimension(idim1) :: avar !<
     integer, intent(in) :: idim1 !<
-    integer, optional :: j1 !<
-    integer, optional :: j2 !<
+    integer, intent(in), optional :: j1 !<
+    integer, intent(in), optional :: j2 !<
     integer :: j1t !<
     integer :: j2t !<
     integer, dimension(1) :: ishape !<
@@ -151,10 +151,10 @@ contains
     real, intent(in), dimension(idim1,idim2) :: avar !<
     integer, intent(in) :: idim1 !<
     integer, intent(in) :: idim2 !<
-    integer, optional :: j1 !<
-    integer, optional :: j2 !<
-    integer, optional :: k1 !<
-    integer, optional :: k2 !<
+    integer, intent(in), optional :: j1 !<
+    integer, intent(in), optional :: j2 !<
+    integer, intent(in), optional :: k1 !<
+    integer, intent(in), optional :: k2 !<
     integer :: j1t !<
     integer :: j2t !<
     integer :: k1t !<
@@ -215,10 +215,10 @@ contains
     real, intent(in), dimension(idim1,idim2) :: avar !<
     integer, intent(in) :: idim1 !<
     integer, intent(in) :: idim2 !<
-    integer, optional :: j1 !<
-    integer, optional :: j2 !<
-    integer, optional :: k1 !<
-    integer, optional :: k2 !<
+    integer, intent(in), optional :: j1 !<
+    integer, intent(in), optional :: j2 !<
+    integer, intent(in), optional :: k1 !<
+    integer, intent(in), optional :: k2 !<
     integer :: j1t !<
     integer :: j2t !<
     integer :: k1t !<
@@ -277,12 +277,12 @@ contains
     !
     character(len=*), intent(in) :: cname !<
     real, intent(in), dimension(idim1,idim2,idim3) :: avar !<
-    integer, optional :: j1 !<
-    integer, optional :: j2 !<
-    integer, optional :: k1 !<
-    integer, optional :: k2 !<
-    integer, optional :: l1 !<
-    integer, optional :: l2 !<
+    integer, intent(in), optional :: j1 !<
+    integer, intent(in), optional :: j2 !<
+    integer, intent(in), optional :: k1 !<
+    integer, intent(in), optional :: k2 !<
+    integer, intent(in), optional :: l1 !<
+    integer, intent(in), optional :: l2 !<
     integer, intent(in) :: idim1 !<
     integer, intent(in) :: idim2 !<
     integer, intent(in) :: idim3 !<
@@ -391,12 +391,12 @@ contains
     integer, intent(in) :: idim1 !<
     integer, intent(in) :: idim2 !<
     integer, intent(in) :: idim3 !<
-    integer, optional :: j1 !<
-    integer, optional :: j2 !<
-    integer, optional :: k1 !<
-    integer, optional :: k2 !<
-    integer, optional :: l1 !<
-    integer, optional :: l2 !<
+    integer, intent(in), optional :: j1 !<
+    integer, intent(in), optional :: j2 !<
+    integer, intent(in), optional :: k1 !<
+    integer, intent(in), optional :: k2 !<
+    integer, intent(in), optional :: l1 !<
+    integer, intent(in), optional :: l2 !<
     integer :: j1t !<
     integer :: j2t !<
     integer :: k1t !<
@@ -502,14 +502,14 @@ contains
     integer, intent(in) :: idim2 !<
     integer, intent(in) :: idim3 !<
     integer, intent(in) :: idim4 !<
-    integer, optional :: j1 !<
-    integer, optional :: j2 !<
-    integer, optional :: k1 !<
-    integer, optional :: k2 !<
-    integer, optional :: l1 !<
-    integer, optional :: l2 !<
-    integer, optional :: m1 !<
-    integer, optional :: m2 !<
+    integer, intent(in), optional :: j1 !<
+    integer, intent(in), optional :: j2 !<
+    integer, intent(in), optional :: k1 !<
+    integer, intent(in), optional :: k2 !<
+    integer, intent(in), optional :: l1 !<
+    integer, intent(in), optional :: l2 !<
+    integer, intent(in), optional :: m1 !<
+    integer, intent(in), optional :: m2 !<
     integer :: j1t !<
     integer :: j2t !<
     integer :: k1t !<
@@ -583,14 +583,14 @@ contains
     integer, intent(in) :: idim2 !<
     integer, intent(in) :: idim3 !<
     integer, intent(in) :: idim4 !<
-    integer, optional :: j1 !<
-    integer, optional :: j2 !<
-    integer, optional :: k1 !<
-    integer, optional :: k2 !<
-    integer, optional :: l1 !<
-    integer, optional :: l2 !<
-    integer, optional :: m1 !<
-    integer, optional :: m2 !<
+    integer, intent(in), optional :: j1 !<
+    integer, intent(in), optional :: j2 !<
+    integer, intent(in), optional :: k1 !<
+    integer, intent(in), optional :: k2 !<
+    integer, intent(in), optional :: l1 !<
+    integer, intent(in), optional :: l2 !<
+    integer, intent(in), optional :: m1 !<
+    integer, intent(in), optional :: m2 !<
     integer :: j1t !<
     integer :: j2t !<
     integer :: k1t !<

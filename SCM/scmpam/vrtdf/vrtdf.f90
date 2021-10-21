@@ -81,7 +81,7 @@ subroutine vrtdf(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
   real :: zrho0
   real :: zrsld
   real :: zruf
-  real :: ztop
+  real, intent(in) :: ztop
   !
   integer, intent(in) :: ilg !<
   integer, intent(in) :: ilev !<

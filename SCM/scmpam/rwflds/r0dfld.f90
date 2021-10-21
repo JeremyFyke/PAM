@@ -8,7 +8,7 @@ subroutine r0dfld(cname,avar)
   integer :: it
   !
   character(len=*), intent(in) :: cname !<
-  real :: avar !<
+  real, intent(in) :: avar !<
   !
   ichck=0
   do it=1,itot
