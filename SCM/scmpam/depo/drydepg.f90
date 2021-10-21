@@ -6,7 +6,30 @@ subroutine drydepg(xrow,flndrow,gtrowl,gtrowi,pressg,dshj,throw, &
   !
   use sdphys
   !
-  implicit real   (a-h,o-z),       integer (i-n)
+  implicit none
+  real :: fac1
+  real :: fac1l
+  real :: fac1nl
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: iso2
+  integer :: ntrac
+  real :: zero
+  real :: zmaxvdry
+  real :: zrho0
+  real :: ztmst
+  real :: zvd2ice
+  real :: zvd2nof
+  real :: zvd4ice
+  real :: zvd4nof
+  real :: zvdrd1
+  real :: zvdrd1l
+  real :: zvdrd1nl
+  real :: zzdp
+  real :: zzfcrow
 
   real   :: gtrowl(ilg) !<
   real   :: gtrowi(ilg) !<

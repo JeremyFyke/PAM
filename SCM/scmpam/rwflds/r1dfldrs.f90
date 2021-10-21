@@ -2,7 +2,10 @@ subroutine r1dfldrs(cname,avar,idim1,j1,j2)
   !
   use iodat
   !
-  implicit real (a-h,o-z),integer (i-n)
+  implicit none
+  !
+  integer :: ichck
+  integer :: it
   !
   character(len=*), intent(in) :: cname !<
   real, intent(out), dimension(idim1) :: avar !<

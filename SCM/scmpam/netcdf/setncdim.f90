@@ -2,7 +2,10 @@ subroutine setncdim(nstpo,idim)
   !
   use iodat
   !
-  implicit real (a-h,o-z),integer (i-n)
+  implicit none
+  !
+  integer :: idim
+  integer :: nstpo
   !
   !     * define netcdf dimensions and associate with dimensions
   !     * in the model.

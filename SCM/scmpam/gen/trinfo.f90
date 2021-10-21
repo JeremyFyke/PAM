@@ -12,7 +12,11 @@ subroutine trinfo(ntracp,iaindt,itrwet,ntrac)
   !
   use trcind, only : iso2,ihpo,igs6,igsp,idms ! gas-phase tracer indices
   !
-  implicit real (a-h,o-z), integer (i-n)
+  implicit none
+  !
+  integer :: i
+  integer :: ntrac
+  integer :: ntracp
   !
   !     * maximum number of aerosol tracers. maxaero should be
   !     * equal to the number of aerosol tracers that are specified

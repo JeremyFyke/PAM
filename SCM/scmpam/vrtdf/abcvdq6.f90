@@ -13,7 +13,22 @@ subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
   !     * ilev = number of model levels,
   !     * levs = number of moisture levels.
 
-  implicit real   (a-h,o-z),       integer (i-n)
+  implicit none
+  real :: d
+  real :: grav
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: l
+  integer :: lev
+  integer :: levs
+  integer :: m
+  integer :: msg
+  real :: ovds
+  real :: rgas
+  real :: todt
   real   :: a   (ilg,ilev) !<
   real   :: b   (ilg,ilev) !<
   real   :: c   (ilg,ilev) !<

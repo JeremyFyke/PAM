@@ -3,7 +3,10 @@ subroutine w4dfld(cname,avar,idim1,idim2,idim3,idim4, &
   !
   use iodat
   !
-  implicit real (a-h,o-z),integer (i-n)
+  implicit none
+  !
+  integer :: ichck
+  integer :: it
   !
   character(len=*), intent(in) :: cname !<
   real, intent(in), dimension(idim1,idim2,idim3,idim4) :: avar !<

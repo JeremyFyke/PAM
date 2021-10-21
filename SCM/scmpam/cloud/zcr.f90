@@ -10,7 +10,13 @@ function zcr(q1,imod)
   !     * scheme by mellor (1977). for imod=0 -> coeff=2.47 and
   !     * for imod=1 -> coeff=3.
   !
-  implicit real (a-h,o-z), integer (i-n)
+  implicit none
+  integer :: imod
+  integer :: ind
+  real :: q1
+  real :: q1delt
+  real :: q1v
+  real :: wgt
   !
   real :: zcr !<
   real, parameter :: q1min=-2. !<

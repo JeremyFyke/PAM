@@ -11,7 +11,7 @@ module runinfo
   !
   !-----------------------------------------------------------------------
   !
-  implicit real (a-h,o-z), integer (i-n)
+  implicit none
   !
   !-----------------------------------------------------------------------
   !     * general model information (name, levels, time step).

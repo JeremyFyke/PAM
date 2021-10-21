@@ -97,7 +97,68 @@ subroutine statcld (qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   use sdphys
   use fpdef
   !
-  implicit real   (a-h,o-z),       integer (i-n)
+  implicit none
+  real :: aexp
+  real :: apa
+  real :: apb
+  real :: ar
+  real :: csigma
+  real :: dhmnpr
+  real :: drssdt
+  real :: drssdtl
+  real :: eps2
+  real :: est
+  real :: expm1
+  real :: hmnpr
+  integer :: i2ndie
+  integer :: icall
+  integer :: icvsg
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilbad
+  integer :: ilev
+  integer :: ilg
+  integer :: indx
+  integer :: isubg
+  integer :: lvl
+  real :: one
+  real :: pi
+  real :: q1
+  real :: q1m
+  real :: q1max
+  real :: q1maxm
+  real :: q1min
+  real :: q1min1
+  real :: q1min2
+  real :: q1minm
+  real :: qcwmax
+  real :: qcwt
+  real :: qcwtbad
+  real :: qdelt
+  real :: ql
+  real :: qlvar
+  real :: rc
+  real :: rss
+  real :: rsstl
+  real :: sigcbbad
+  real :: sigfac
+  real :: sigmacb
+  real :: sigmamax
+  real :: sigmasum
+  real :: sigmaxbad
+  real :: sqrt2
+  real :: sqrt2pi
+  real :: tausig
+  real :: tl
+  real :: ttt
+  real :: tx
+  real :: yfr
+  real :: zcr
+  real :: zepclc
+  real :: zero
+  real :: zsec
+  real :: ztmst
   !
   real  , dimension(ilg), intent(out) :: qcw !<
   real  , dimension(ilg), intent(out) :: zclf !<
@@ -123,6 +184,8 @@ subroutine statcld (qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   real*8 :: r8val !<
   integer :: machine !<
   !
+  real :: esw
+  real :: esi
   esw(ttt)    = exp(rw1+rw2/ttt)*ttt**rw3
   esi(ttt)    = exp(ri1+ri2/ttt)*ttt**ri3
   !

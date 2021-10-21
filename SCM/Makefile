@@ -85,7 +85,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 
 all:
 	@echo "Target all stages"
-	$(MAKE) clean
+#	$(MAKE) clean
 	$(MAKE) pamfast
 	$(MAKE) scmfast
 	$(MAKE) pamlibrary

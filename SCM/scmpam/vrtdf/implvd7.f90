@@ -9,7 +9,14 @@ subroutine implvd7 (a,b,c, cl,x,xg, il1,il2,ilg,ilev,todt, &
   !     * the scheme is implicit backward.
   !     * a,b,c are respectively the lower, main and upper diag.
 
-  implicit real   (a-h,o-z),       integer (i-n)
+  implicit none
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: l
+  real :: todt
 
   real   :: a     (ilg,ilev) !<
   real   :: b     (ilg,ilev) !<

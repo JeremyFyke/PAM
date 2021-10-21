@@ -5,7 +5,94 @@ subroutine cldphys(zclf,zrfln,clrfr,clrfs,zfrain,zfsnow,zfevap, &
   !
   use sdphys
   !
-  implicit real (a-h,o-z), integer (i-n)
+  implicit none
+  real :: adfun
+  real :: aexpf
+  real :: afun
+  real :: akr
+  real :: alambr
+  real :: alpha
+  real :: api
+  real :: apk
+  real :: aqhat
+  real :: aqhat1
+  real :: aqhat2
+  real :: ascl
+  real :: aterm1
+  real :: aterm2
+  real :: aterm3
+  real :: aterm4
+  real :: beta6
+  real :: cdnc
+  real :: cdne
+  real :: cdnp
+  real :: cdnr
+  real :: coacc
+  real :: coaut
+  real :: cotmp1
+  real :: cotmp2
+  real :: dqhdq
+  real :: dt
+  real :: dz
+  real :: ep
+  real :: eps2
+  real :: epslim
+  real :: esat
+  real :: estref
+  real :: etmp
+  real :: faacc
+  real :: faaut
+  real :: facacc
+  real :: facaut
+  real :: facautn
+  real :: facte
+  integer :: i2ndie
+  integer :: icall
+  integer :: icase
+  integer :: icvsg
+  integer :: il
+  integer :: ilev
+  integer :: ilg
+  integer :: isubg
+  integer :: it
+  integer :: itotevp
+  integer :: jk
+  integer :: l
+  real :: qcwi
+  real :: qcwl
+  real :: qsw
+  real :: r6
+  real :: r6c
+  real :: rgasv
+  real :: rhcw
+  real :: rhodz
+  real :: rvol
+  real :: susatw
+  real :: ttt
+  real :: zast
+  real :: zbst
+  real :: zcnd
+  real :: zcons2
+  real :: zdv
+  real :: zepclc
+  real :: zka
+  real :: zlv
+  real :: zlvdcp
+  real :: zplim
+  real :: zqest
+  real :: zqest1
+  real :: zqest2
+  real :: zqrho0
+  real :: zrflnl
+  real :: zrflnl_max
+  real :: zrho0
+  real :: zsec
+  real :: zsr
+  real :: zxrp1
+  real :: zxsec
+  real :: zzdrr
+  real :: zzepr
+  real :: zzepr1
   !
   real, intent(inout), dimension(ilg,ilev) :: qr !<
   real, intent(inout), dimension(ilg,ilev) :: qlr !<
@@ -68,6 +155,7 @@ subroutine cldphys(zclf,zrfln,clrfr,clrfs,zfrain,zfsnow,zfevap, &
   integer, parameter :: ispcdnc=0 ! switch to specified cdnc
   real, parameter :: spcdnc=300.e+06 !<
   !
+  real :: esw
   esw(ttt) = exp(rw1+rw2/ttt)*ttt**rw3
 
   !

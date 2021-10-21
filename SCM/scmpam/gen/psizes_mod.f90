@@ -10,7 +10,7 @@ module psizes
   !
   !-----------------------------------------------------------------------
   !
-  implicit real (a-h,o-z), integer (i-n)
+  implicit none
   !
   !-----------------------------------------------------------------------
   !     * number of grid points in horizontal direction

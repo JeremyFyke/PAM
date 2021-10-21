@@ -28,7 +28,33 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
   !
   use sdphys
   !
-  implicit real   (a-h,o-z),       integer (i-n)
+  implicit none
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: iso4
+  integer :: jk
+  integer :: jt
+  real :: one
+  real :: pcons2
+  real :: pqtmst
+  real :: rgasv
+  real :: vtmpc1
+  real :: zbcscav
+  real :: zcolleff
+  real :: zcons1
+  real :: zep
+  real :: zeps
+  real :: zero
+  real :: zftom
+  real :: zicscav
+  real :: zmin
+  real :: zmtof
+  real :: zrho0
+  real :: ztmst
+  real :: zzeff
   !
   real   :: zmlwc(ilg,ilev) !<
   real   :: pxtp10(ilg,ilev) !<

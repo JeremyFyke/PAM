@@ -2,7 +2,7 @@ module iodat
   !
   use fpdef
   !
-  implicit real (a-h,o-z),integer (i-n)
+  implicit none
   !
   integer, parameter :: imaxl=100 ! maximum length of variable long names
   integer, parameter :: itot=1000 ! maximum number of fields per file

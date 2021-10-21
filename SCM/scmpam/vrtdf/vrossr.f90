@@ -24,7 +24,14 @@ subroutine vrossr(p, a,b,c,d,delta,ilg,il1,il2,m)
   !     * that is, it does one latitude circle at a time.
   !     * delta is a working array of dimension ilg x m.
 
-  implicit real   (a-h,o-z),       integer (i-n)
+  implicit none
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: l
+  integer :: m
+  real :: x
 
   !      real   :: p(ilg,1),a(ilg,1),b(ilg,1),c(ilg,1),d(ilg,1)
   !      real   :: delta(ilg,1)

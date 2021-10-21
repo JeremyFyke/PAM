@@ -11,7 +11,70 @@ subroutine xtchempam(xrow,th,qv, &
   !
   use sdphys
   !
-  implicit real   (a-h,o-z),       integer (i-n)
+  implicit none
+  real :: asrphob
+  real :: asrso4
+  real :: fac
+  real :: factcon
+  integer :: idms
+  integer :: ihpo
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: iso2
+  integer :: iso4
+  integer :: jk
+  integer :: jt
+  integer :: nage
+  integer :: neqp
+  integer :: nlatj
+  integer :: ntrac
+  integer :: ntracp
+  real :: one
+  real :: pcons2
+  real :: plarge
+  real :: pqtmst
+  real :: scalf
+  real :: t
+  real :: x
+  real :: y
+  real :: ysmall
+  real :: ysphr
+  real :: ytau
+  real :: zavo
+  real :: zcthr
+  real :: zdms
+  real :: zero
+  real :: zexp
+  real :: zfarr1
+  real :: zfarr2
+  real :: zfarr3
+  real :: zfarr4
+  real :: zh
+  real :: zhil
+  real :: zk
+  real :: zk2
+  real :: zk2f
+  real :: zk2i
+  real :: zk3
+  real :: zm
+  real :: zmin
+  real :: zmolgair
+  real :: zmolgs
+  real :: znamair
+  real :: zso2
+  real :: ztk1
+  real :: ztk2
+  real :: ztk23b
+  real :: ztk3
+  real :: ztka
+  real :: ztkb
+  real :: ztmst
+  real :: ztpq
+  real :: zxtp1dms
+  real :: zxtp1so2
   !
   real   :: xrow(ilg,ilev,ntrac) !<
   real   :: sfrc(ilg,ilev,ntrac) !<
@@ -137,6 +200,9 @@ subroutine xtchempam(xrow,th,qv, &
   !     * define function for changing the units
   !     * from mass-mixing ratio to molecules per cm**3 and vice versa
   !
+  real :: xtoc
+  real :: ctox
+  real :: zfarr
   xtoc(x,y)=x*6.022e+20/y
   ctox(x,y)=y/(6.022e+20*x)
   !

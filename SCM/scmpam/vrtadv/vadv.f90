@@ -4,7 +4,26 @@ subroutine vadv(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
   !
   use sdphys
   !
-  implicit real (a-h,o-z), integer (i-n)
+  implicit none
+  !
+  real :: dt
+  real :: dzt
+  real :: facte
+  integer :: i2ndie
+  integer :: icall
+  integer :: icvsg
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilevp1
+  integer :: ilg
+  integer :: isubg
+  integer :: jk
+  integer :: l
+  integer :: msgp
+  integer :: n
+  integer :: ntrac
   !
   real, intent(in), dimension(ilg,ilev) :: zf !<
   real, intent(in), dimension(ilg,ilev) :: zh !<

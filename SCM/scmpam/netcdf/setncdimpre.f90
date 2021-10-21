@@ -2,7 +2,10 @@ subroutine setncdimpre(alev,alev1,atime,ilev,ilev1,itime)
   !
   use iodat
   !
-  implicit real (a-h,o-z),integer (i-n)
+  implicit none
+  !
+  integer :: i
+  integer :: nd
   !
   integer, intent(in) :: ilev !<
   integer, intent(in) :: ilev1 !<

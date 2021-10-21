@@ -2,7 +2,21 @@ subroutine emidms(ddmsdt,focn,dmso,gt,zspd,dp,ilg,ilev)
   !
   use sdphys
   !
-  implicit real (a-h,o-z), integer (i-n)
+  implicit none
+  real :: alpha
+  real :: amwr
+  real :: gamma
+  integer :: il
+  integer :: ilev
+  integer :: ilg
+  integer :: ka
+  real :: sstmax
+  real :: zdmscon
+  real :: zdmsemiss
+  real :: zkw
+  real :: zschmidt
+  real :: zsst
+  real :: zvdms
   !
   real, intent(in), dimension(ilg) :: focn !<
   real, intent(in), dimension(ilg) :: dmso !<

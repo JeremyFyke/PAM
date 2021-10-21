@@ -3,7 +3,13 @@ subroutine r3dfld(cname,avar,idim1,idim2,idim3, &
   !
   use iodat
   !
-  implicit real (a-h,o-z),integer (i-n)
+  implicit none
+  !
+  integer :: i1
+  integer :: i2
+  integer :: i3
+  integer :: ichck
+  integer :: it
   !
   character(len=*), intent(in) :: cname !<
   real, intent(out), dimension(idim1,idim2,idim3) :: avar !<

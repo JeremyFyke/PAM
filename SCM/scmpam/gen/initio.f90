@@ -2,7 +2,14 @@ subroutine initio(ktime1,rdinput)
   !
   use iodat
   !
-  implicit real (a-h,o-z),integer (i-n)
+  implicit none
+!
+  integer :: ichk
+  integer :: idim
+  integer :: is
+  integer :: it
+  integer :: itx
+  integer :: nd
   !
   logical, intent(in) :: ktime1 !<
   logical, intent(in) :: rdinput !<

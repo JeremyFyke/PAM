@@ -14,7 +14,10 @@ subroutine chkio
   use psizes
   use runinfo
   !
-  implicit real (a-h,o-z), integer (i-n)
+  implicit none
+  !   
+  integer :: ileng
+  integer :: nc
   !
   !---------------------------------------------------------------------
   !     * check parameter ranges.

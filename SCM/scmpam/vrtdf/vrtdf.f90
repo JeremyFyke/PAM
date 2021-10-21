@@ -7,7 +7,81 @@ subroutine vrtdf(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
   !
   use sdphys
   !
-  implicit real (a-h,o-z), integer (i-n)
+  implicit none
+  !
+  real :: ald
+  real :: alfah
+  real :: all
+  real :: alu
+  real :: alwc
+  real :: atmp
+  real :: beem
+  real :: cevap
+  real :: dvmins
+  real :: dz
+  real :: elh
+  real :: elm
+  real :: epssh
+  real :: epssm
+  real :: esw
+  real :: evbeta
+  real :: fac
+  real :: facmom
+  real :: fact
+  real :: fact0
+  real :: facte
+  real :: facth
+  real :: factm
+  real :: facts
+  real :: gamrh
+  real :: gamrm
+  real :: heat
+  integer :: i
+  integer :: i2ndie
+  integer :: icall
+  integer :: icvsg
+  integer :: ievap
+  integer :: il
+  integer :: isubg
+  integer :: jk
+  integer :: l
+  integer :: lpbl
+  integer :: n
+  real :: pblx
+  real :: pi
+  real :: prandtl
+  real :: prandtl_max
+  real :: prandtl_min
+  real :: q0sat
+  real :: ratfca
+  real :: ratfca1
+  real :: riinf
+  real :: rineut
+  real :: rit
+  real :: sari
+  real :: tauadj
+  real :: taur
+  real :: tfrez
+  real :: thetvm
+  real :: thetvp
+  real :: thfc
+  real :: thlmin
+  real :: utmp
+  real :: vmin
+  real :: vtmp
+  real :: wzero
+  real :: xh
+  real :: ximin
+  real :: ximint
+  real :: xinglh
+  real :: xinglm
+  real :: xlmin
+  real :: xm
+  real :: zannom
+  real :: zrho0
+  real :: zrsld
+  real :: zruf
+  real :: ztop
   !
   integer, intent(in) :: ilg !<
   integer, intent(in) :: ilev !<
