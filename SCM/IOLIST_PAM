@@ -261,6 +261,23 @@ DIM(3)='ntrac'
 
 * OUTPUT MODEL *
 
+NAME='dbug1'
+LNAME='Debug output 1'
+UNITS='1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='dbug2'
+LNAME='Debug output 2'
+UNITS='1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='dbug3'
+LNAME='Ambient SS aerosol optical thickness at 550 nm'
+UNITS='1'
+DIM(1)='time'
+
 NAME='loadbc'
 LNAME='Load of black carbon aerosol mass'
 UNITS='kg m-2'

@@ -60,6 +60,7 @@
                                              DTPHS,ZCDNPAM
       REAL, ALLOCATABLE, DIMENSION(:)   :: FT,FT1
       REAL, ALLOCATABLE, DIMENSION(:,:) :: FLVT,FLVT1,FLVT2,FLV1T,FLV1T1
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: DBUG
       REAL, ALLOCATABLE, DIMENSION(:,:,:)   :: FLVTN,FLVT1N,FLVT1S
       REAL, ALLOCATABLE, DIMENSION(:) :: PCP,CDM,USTAR,TG,THLIQG,ZO, &
                                          ZSPDA,QSENS,QLAT
@@ -434,6 +435,7 @@
       ALLOCATE(FLVT2(ILEV+1,NSTPO))
       ALLOCATE(FLVTN(ILEV,NSTP,NTRAC))
       ALLOCATE(FLVT1N(ILEV,NSTPO,NTRAC))
+      ALLOCATE(DBUG(ILEV,8))
 !
       ALLOCATE(ZSPDA  (ILG))
       ALLOCATE(ZSPD   (ILG))
@@ -1641,6 +1643,9 @@
                      PM25ROW,PM10ROW,DM25ROW,DM10ROW,SAVERAD,IRFRC)
 !
 !       * USE SIMULATED CLOUD DROPLET NUMBER FROM PAM FOR CLOUD MICROPHYSICS.
+
+        DBUG(:,1) = RESSROW(1,:)
+        DBUG(:,2) = VESSROW(1,:)
 !
         IF ( KCDNC ) ZCDNROW=ZCDNPAM
 !
@@ -2088,6 +2093,16 @@
           CALL W2DFLD('nconcss',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
           FLVT1(:,ITY)=CMDN(1,:)
           CALL W2DFLD('nconcmd',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+
+!         debug outputs
+          FLVT1(:,ITY)=DBUG(:,1)
+          CALL W2DFLD('dbug1',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+          FLVT1(:,ITY)=DBUG(:,2)
+          CALL W2DFLD('dbug2',FLVT1,ILEV,NSTPO,1,ILEV,ITY,ITY)
+          FT1(ITY)=AODS(1,2)
+          CALL W1DFLD('dbug3',FT1,NSTPO,ITY,ITY)
+
+                  
 !
           IF ( KXTRA1) THEN
             FT1(ITY)=VCCNROW(1)
