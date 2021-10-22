@@ -1,58 +1,70 @@
-      SUBROUTINE R2DFLDRS(CNAME,AVAR,IDIM1,IDIM2,J1,J2,K1,K2)
-!
-      USE IODAT
-!
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
-!
-      CHARACTER(LEN=*), INTENT(IN) :: CNAME
-      REAL, INTENT(OUT), DIMENSION(IDIM1,IDIM2) :: AVAR
-      INTEGER, INTENT(IN) :: IDIM1,IDIM2
-      INTEGER, OPTIONAL :: J1,J2,K1,K2
-      INTEGER :: J1T,J2T,K1T,K2T
-      INTEGER, DIMENSION(2) :: ISHAPE
-!
-      IF (       PRESENT(J1) .AND. PRESENT(J2) &
-           .AND. PRESENT(K1) .AND. PRESENT(K2) ) THEN
-        IF ( J1 < 1 .OR. K1 < 1 .OR. J2 > IDIM1 .OR. K2 > IDIM2 ) &
-           CALL XIT('R2DFLDRS',-1)
-        J1T=J1
-        J2T=J2
-        K1T=K1
-        K2T=K2
-      ELSE
-        J1T=1
-        J2T=IDIM1
-        K1T=1
-        K2T=IDIM2
-      ENDIF
-!
-      ICHCK=0
-      DO IT=1,ITOT
-        IF ( ALLOCATED(RVARV(IT)%FLD2D) &
-              .AND. TRIM(RVAR(IT)%NAME) == TRIM(CNAME) ) THEN
-          ICHCK=1
-!
-          ISHAPE=SHAPE(RVARV(IT)%FLD2D)
-          IF ( ISHAPE(1) == IDIM1 .AND. ISHAPE(2) == IDIM2 ) THEN
-            AVAR(J1T:J2T,K1T:K2T)=RVARV(IT)%FLD2D(J1T:J2T,K1T:K2T)
-          ELSE IF ( ISHAPE(1) == IDIM2 .AND. ISHAPE(2) == IDIM1 ) THEN
-            DO I1=K1T,K2T
-            DO I2=J1T,J2T
-              AVAR(I2,I1)=RVARV(IT)%FLD2D(I1,I2)
-            ENDDO
-            ENDDO
-          ELSE
-            PRINT*,'INCOMPATIBLE DIMENSIONS VARIABLE ',TRIM(CNAME)
-            CALL XIT('R2DFLDRS',-2)
-          ENDIF
-        ENDIF
-      ENDDO
-      IF ( ICHCK==0 ) THEN
-        PRINT*,'NO VARIABLE ',TRIM(CNAME), &
+subroutine r2dfldrs(cname,avar,idim1,idim2,j1,j2,k1,k2)
+  !
+  use iodat
+  !
+  implicit none
+  !
+  integer :: i1
+  integer :: i2
+  integer :: ichck
+  integer :: it
+  !
+  character(len=*), intent(in) :: cname !<
+  real, intent(out), dimension(idim1,idim2) :: avar !<
+  integer, intent(in) :: idim1 !<
+  integer, intent(in) :: idim2 !<
+  integer, intent(in), optional :: j1 !<
+  integer, intent(in), optional :: j2 !<
+  integer, intent(in), optional :: k1 !<
+  integer, intent(in), optional :: k2 !<
+  integer :: j1t !<
+  integer :: j2t !<
+  integer :: k1t !<
+  integer :: k2t !<
+  integer, dimension(2) :: ishape !<
+  !
+  if (present(j1) .and. present(j2) &
+      .and. present(k1) .and. present(k2) ) then
+    if (j1 < 1 .or. k1 < 1 .or. j2 > idim1 .or. k2 > idim2) &
+        call xit('R2DFLDRS',-1)
+    j1t=j1
+    j2t=j2
+    k1t=k1
+    k2t=k2
+  else
+    j1t=1
+    j2t=idim1
+    k1t=1
+    k2t=idim2
+  end if
+  !
+  ichck=0
+  do it=1,itot
+    if (allocated(rvarv(it)%fld2d) &
+        .and. trim(rvar(it)%name) == trim(cname) ) then
+      ichck=1
+      !
+      ishape=shape(rvarv(it)%fld2d)
+      if (ishape(1) == idim1 .and. ishape(2) == idim2) then
+        avar(j1t:j2t,k1t:k2t)=rvarv(it)%fld2d(j1t:j2t,k1t:k2t)
+      else if (ishape(1) == idim2 .and. ishape(2) == idim1) then
+        do i1=k1t,k2t
+          do i2=j1t,j2t
+            avar(i2,i1)=rvarv(it)%fld2d(i1,i2)
+          end do
+        end do
+      else
+        print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
+        call xit('R2DFLDRS',-2)
+      end if
+    end if
+  end do
+  if (ichck==0) then
+    print*,'NO VARIABLE ',trim(cname), &
                ' IN LIST OF RESTART VARIABLES'
-        CALL XIT('R2DFLDRS',-3)
-      ENDIF
-!
-      print '("R2DFLDRS: ", a10, "   [",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', &
-       CNAME, IDIM1,IDIM2, J1T,J2T, K1T,K2T, sum(avar)/size(avar)
-      END SUBROUTINE R2DFLDRS
+    call xit('R2DFLDRS',-3)
+  end if
+  !
+  print '("R2DFLDRS: ", a10, "   [",i2,"x",i2,"]  [",i2,"-",i2,"]  [",i2,"-",i2,"]", es12.2)', &
+       cname, idim1,idim2, j1t,j2t, k1t,k2t, sum(avar)/size(avar)
+end subroutine r2dfldrs

@@ -1,109 +1,119 @@
-      SUBROUTINE SETNCDIMPREPAM(ALEV,ALEV1,ATIME,ARDDR,ATRAC,AEXTT,AINTT, &
-                                ASAIN,ANRMF,ASDUS, &
-                                ILEV,ILEV1,ITIME,IRDDR,ITRAC,KEXTT,KINTT, &
-                                ISAINTT,NRMFLD,ISDUST)
-!
-      USE IODAT
-!
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
-!
-      INTEGER, INTENT(IN) :: ILEV,ILEV1,ITIME,IRDDR,ITRAC,KEXTT,KINTT, &
-                             ISAINTT,NRMFLD,ISDUST
-      REAL, INTENT(IN), DIMENSION(ILEV)    :: ALEV
-      REAL, INTENT(IN), DIMENSION(ILEV1)   :: ALEV1
-      REAL, INTENT(IN), DIMENSION(ITIME)   :: ATIME
-      REAL, INTENT(IN), DIMENSION(IRDDR)   :: ARDDR
-      REAL, INTENT(IN), DIMENSION(ITRAC)   :: ATRAC
-      REAL, INTENT(IN), DIMENSION(KEXTT)   :: AEXTT
-      REAL, INTENT(IN), DIMENSION(KINTT)   :: AINTT
-      REAL, INTENT(IN), DIMENSION(ISAINTT) :: ASAIN
-      REAL, INTENT(IN), DIMENSION(NRMFLD)  :: ANRMF
-      REAL, INTENT(IN), DIMENSION(ISDUST)  :: ASDUS
-!
-!     * DEFINE NETCDF DIMENSIONS AND ASSOCIATE WITH DIMENSIONS
-!     * IN THE MODEL.
-!
-      NDIM=10
-      ALLOCATE(DIM(NDIM))
-      DIM(:)%FLGI=0
-      DIM(:)%FLGO=0
-      DIM(:)%FLGRS=0
-      DO ND=1,NDIM
-      DO I=1,IMAXL
-        DIM(ND)%NAME(I:I)=' '
-        DIM(ND)%UNITS(I:I)=' '
-        DIM(ND)%LNAME(I:I)=' '
-      ENDDO
-      ENDDO
-!
-      DIM(1)%NAME (1:12)='level       '
-      DIM(1)%LNAME(1:12)='Altitude    '
-      DIM(1)%UNITS(1:12)='m           '
-      DIM(1)%SIZE=ILEV
-      ALLOCATE(DIM(1)%VAL(DIM(1)%SIZE))
-      DIM(1)%VAL(:)=ALEV(:)
-!
-      DIM(2)%NAME (1:12)='level1      '
-      DIM(2)%LNAME(1:35)='Altitude of grid cell interfaces   '
-      DIM(2)%UNITS(1:12)='m           '
-      DIM(2)%SIZE=ILEV+1
-      ALLOCATE(DIM(2)%VAL(DIM(2)%SIZE))
-      DIM(2)%VAL(:)=ALEV1(:)
-!
-      DIM(3)%NAME (1:12)='time        '
-      DIM(3)%LNAME(1:12)='Model time  '
-      DIM(3)%UNITS(1:12)='s           '
-      DIM(3)%SIZE=ITIME
-      ALLOCATE(DIM(3)%VAL(DIM(3)%SIZE))
-      DIM(3)%VAL(:)=ATIME(:)
-!
-      DIM(4)%NAME (1:12)='raddry      '
-      DIM(4)%LNAME(1:12)='log10(R/R0) '
-      DIM(4)%UNITS(1:12)='1           '
-      DIM(4)%SIZE=IRDDR
-      ALLOCATE(DIM(4)%VAL(DIM(4)%SIZE))
-      DIM(4)%VAL(:)=ARDDR(:)
-!
-      DIM(5)%NAME (1:12)='ntrac       '
-      DIM(5)%LNAME(1:12)='Tracer index'
-      DIM(5)%UNITS(1:12)='1           '
-      DIM(5)%SIZE=ITRAC
-      ALLOCATE(DIM(5)%VAL(DIM(5)%SIZE))
-      DIM(5)%VAL(:)=ATRAC(:)
-!
-      DIM(6)%NAME (1:12)='kextt       '
-      DIM(6)%LNAME(1:30)='Externally mixed species index'
-      DIM(6)%UNITS(1:12)='1           '
-      DIM(6)%SIZE=KEXTT
-      ALLOCATE(DIM(6)%VAL(DIM(6)%SIZE))
-      DIM(6)%VAL(:)=AEXTT(:)
-!
-      DIM(7)%NAME (1:12)='kintt       '
-      DIM(7)%LNAME(1:30)='Internally mixed species index'
-      DIM(7)%UNITS(1:12)='1           '
-      DIM(7)%SIZE=KINTT
-      ALLOCATE(DIM(7)%VAL(DIM(7)%SIZE))
-      DIM(7)%VAL(:)=AINTT(:)
-!
-      DIM(8)%NAME (1:12)='isaintt     '
-      DIM(8)%LNAME(1:30)='Internally mixed section index'
-      DIM(8)%UNITS(1:12)='1           '
-      DIM(8)%SIZE=ISAINTT
-      ALLOCATE(DIM(8)%VAL(DIM(8)%SIZE))
-      DIM(8)%VAL(:)=ASAIN(:)
-!
-      DIM(9)%NAME (1:12)='nrmfld      '
-      DIM(9)%LNAME(1:20)='Time level index    '
-      DIM(9)%UNITS(1:12)='1           '
-      DIM(9)%SIZE=NRMFLD
-      ALLOCATE(DIM(9)%VAL(DIM(9)%SIZE))
-      DIM(9)%VAL(:)=ANRMF(:)
-!
-      DIM(10)%NAME (1:12)='isdust       '
-      DIM(10)%LNAME(1:30)='Dust section index           '
-      DIM(10)%UNITS(1:12)='1           '
-      DIM(10)%SIZE=ISDUST
-      ALLOCATE(DIM(10)%VAL(DIM(10)%SIZE))
-      DIM(10)%VAL(:)=ASDUS(:)
-!
-      END SUBROUTINE SETNCDIMPREPAM
+subroutine setncdimprepam(alev,alev1,atime,arddr,atrac,aextt,aintt, &
+                                asain,anrmf,asdus, &
+                                ilev,ilev1,itime,irddr,itrac,kextt,kintt, &
+                                isaintt,nrmfld,isdust)
+  !
+  use iodat
+  !
+  implicit none
+  integer :: i
+  integer :: nd
+  !
+  integer, intent(in) :: ilev !<
+  integer, intent(in) :: ilev1 !<
+  integer, intent(in) :: itime !<
+  integer, intent(in) :: irddr !<
+  integer, intent(in) :: itrac !<
+  integer, intent(in) :: kextt !<
+  integer, intent(in) :: kintt !<
+  integer, intent(in) :: isaintt !<
+  integer, intent(in) :: nrmfld !<
+  integer, intent(in) :: isdust !<
+  real, intent(in), dimension(ilev)    :: alev !<
+  real, intent(in), dimension(ilev1)   :: alev1 !<
+  real, intent(in), dimension(itime)   :: atime !<
+  real, intent(in), dimension(irddr)   :: arddr !<
+  real, intent(in), dimension(itrac)   :: atrac !<
+  real, intent(in), dimension(kextt)   :: aextt !<
+  real, intent(in), dimension(kintt)   :: aintt !<
+  real, intent(in), dimension(isaintt) :: asain !<
+  real, intent(in), dimension(nrmfld)  :: anrmf !<
+  real, intent(in), dimension(isdust)  :: asdus !<
+  !
+  !     * define netcdf dimensions and associate with dimensions
+  !     * in the model.
+  !
+  ndim=10
+  allocate(dim(ndim))
+  dim(:)%flgi=0
+  dim(:)%flgo=0
+  dim(:)%flgrs=0
+  do nd=1,ndim
+    do i=1,imaxl
+      dim(nd)%name(i:i)=' '
+      dim(nd)%units(i:i)=' '
+      dim(nd)%lname(i:i)=' '
+    end do
+  end do
+  !
+  dim(1)%name (1:12)='level       '
+  dim(1)%lname(1:12)='Altitude    '
+  dim(1)%units(1:12)='m           '
+  dim(1)%size=ilev
+  allocate(dim(1)%val(dim(1)%size))
+  dim(1)%val(:)=alev(:)
+  !
+  dim(2)%name (1:12)='level1      '
+  dim(2)%lname(1:35)='Altitude of grid cell interfaces   '
+  dim(2)%units(1:12)='m           '
+  dim(2)%size=ilev+1
+  allocate(dim(2)%val(dim(2)%size))
+  dim(2)%val(:)=alev1(:)
+  !
+  dim(3)%name (1:12)='time        '
+  dim(3)%lname(1:12)='Model time  '
+  dim(3)%units(1:12)='s           '
+  dim(3)%size=itime
+  allocate(dim(3)%val(dim(3)%size))
+  dim(3)%val(:)=atime(:)
+  !
+  dim(4)%name (1:12)='raddry      '
+  dim(4)%lname(1:12)='log10(R/R0) '
+  dim(4)%units(1:12)='1           '
+  dim(4)%size=irddr
+  allocate(dim(4)%val(dim(4)%size))
+  dim(4)%val(:)=arddr(:)
+  !
+  dim(5)%name (1:12)='ntrac       '
+  dim(5)%lname(1:12)='Tracer index'
+  dim(5)%units(1:12)='1           '
+  dim(5)%size=itrac
+  allocate(dim(5)%val(dim(5)%size))
+  dim(5)%val(:)=atrac(:)
+  !
+  dim(6)%name (1:12)='kextt       '
+  dim(6)%lname(1:30)='Externally mixed species index'
+  dim(6)%units(1:12)='1           '
+  dim(6)%size=kextt
+  allocate(dim(6)%val(dim(6)%size))
+  dim(6)%val(:)=aextt(:)
+  !
+  dim(7)%name (1:12)='kintt       '
+  dim(7)%lname(1:30)='Internally mixed species index'
+  dim(7)%units(1:12)='1           '
+  dim(7)%size=kintt
+  allocate(dim(7)%val(dim(7)%size))
+  dim(7)%val(:)=aintt(:)
+  !
+  dim(8)%name (1:12)='isaintt     '
+  dim(8)%lname(1:30)='Internally mixed section index'
+  dim(8)%units(1:12)='1           '
+  dim(8)%size=isaintt
+  allocate(dim(8)%val(dim(8)%size))
+  dim(8)%val(:)=asain(:)
+  !
+  dim(9)%name (1:12)='nrmfld      '
+  dim(9)%lname(1:20)='Time level index    '
+  dim(9)%units(1:12)='1           '
+  dim(9)%size=nrmfld
+  allocate(dim(9)%val(dim(9)%size))
+  dim(9)%val(:)=anrmf(:)
+  !
+  dim(10)%name (1:12)='isdust       '
+  dim(10)%lname(1:30)='Dust section index           '
+  dim(10)%units(1:12)='1           '
+  dim(10)%size=isdust
+  allocate(dim(10)%val(dim(10)%size))
+  dim(10)%val(:)=asdus(:)
+  !
+end subroutine setncdimprepam

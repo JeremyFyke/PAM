@@ -1,198 +1,209 @@
-      SUBROUTINE WNCDATRS(FILE_NAME)
-!
-      USE IODAT
-      USE NETCDF
-!
-      IMPLICIT NONE
-!
-      INTEGER :: IS,IT,ND,IV,ICHCK,IDIM
+subroutine wncdatrs(file_name)
+  !
+  use iodat
+  use netcdf
+  !
+  implicit none
+  !
+  integer :: is !<
+  integer :: it !<
+  integer :: nd !<
+  integer :: iv !<
+  integer :: ichck !<
+  integer :: idim !<
 
-      CHARACTER(LEN=*), INTENT(IN) :: FILE_NAME
-      INTEGER :: ncid, fil_varid
-      INTEGER, DIMENSION(NDIM) :: lvl_dimid, lvl_varid
-      INTEGER, DIMENSION(ITOT) :: var_varid
-      INTEGER, DIMENSION(1) :: DIMD1D, CNT1D
-      INTEGER, DIMENSION(2) :: DIMD2D, CNT2D
-      INTEGER, DIMENSION(3) :: DIMD3D, CNT3D
-      INTEGER, DIMENSION(4) :: DIMD4D, CNT4D
-!
-!     * CREATE OUTPUT FILE.
-!
-      CALL CHECK (nf90_create(TRIM(FILE_NAME)//'.nc', &
-                              nf90_clobber, ncid) )
-!
-!     * DEFINE THE DIMENSIONS.
-!
-      DO ND=1,NDIM
-        IF ( DIM(ND)%FLGRS == 1 ) THEN
-          CALL CHECK( nf90_def_dim(ncid, TRIM(DIM(ND)%NAME), &
-                                   DIM(ND)%SIZE, lvl_dimid(ND)) )
-        ENDIF
-      ENDDO
-!
-!     * DEFINE THE COORDINDATE VARIABLES.
-!
-      DO ND=1,NDIM
-        IF ( DIM(ND)%FLGRS == 1 ) THEN
-          CALL CHECK( nf90_def_var(ncid, TRIM(DIM(ND)%NAME), &
-                                   NF90_REAL, lvl_dimid(ND), &
-                                   lvl_varid(ND)) )
-        ENDIF
-      ENDDO
-!
-!     * ASSIGN ATTRIBUTES TO COORDINATE VARIABLES.
-!
-      DO ND=1,NDIM
-        IF ( DIM(ND)%FLGRS == 1 ) THEN
-          CALL CHECK( nf90_put_att(ncid, lvl_varid(ND), "units", &
-                                   TRIM(DIM(ND)%UNITS)) )
-          CALL CHECK( nf90_put_att(ncid, lvl_varid(ND), "long_name", &
-                                    TRIM(DIM(ND)%LNAME)) )
-        ENDIF
-      ENDDO
-!
-!      DEFINE THE NETCDF VARIABLES FOR EACH FIELD.
-!
-      IV=0
-      DO IT=1,ITOT
-        ICHCK=0
-        IF ( ABS(RVARV(IT)%FLD0D+YNAX) > YSMALLX ) THEN
-          ICHCK=1
-          IV=IV+1
-          CALL CHECK( nf90_def_var(ncid,TRIM(RVAR(IT)%NAME), &
-                                   NF90_REAL, var_varid(IV)) )
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD1D) ) THEN
-          ICHCK=1
-          IV=IV+1
-          IDIM=0
-          DO IS=1,ISMX
-            CTMP=RVAR(IT)%DIM(IS)
-            IF ( CTMP /= CNA ) THEN
-              IDIM=IDIM+1
-              DO ND=1,NDIM
-                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
-                  DIMD1D(IDIM)=lvl_varid(ND)
-                ENDIF
-              ENDDO
-            ENDIF
-          ENDDO
-          CALL CHECK( nf90_def_var(ncid,TRIM(RVAR(IT)%NAME), &
-                                   NF90_REAL, DIMD1D, var_varid(IV)) )
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD2D) ) THEN
-          ICHCK=1
-          IV=IV+1
-          IDIM=0
-          DO IS=1,ISMX
-            CTMP=RVAR(IT)%DIM(IS)
-            IF ( CTMP /= CNA ) THEN
-              IDIM=IDIM+1
-              DO ND=1,NDIM
-                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
-                  DIMD2D(IDIM)=lvl_varid(ND)
-                ENDIF
-              ENDDO
-            ENDIF
-          ENDDO
-          CALL CHECK( nf90_def_var(ncid,TRIM(RVAR(IT)%NAME), &
-                                   NF90_REAL, DIMD2D, var_varid(IV)) )
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD3D) ) THEN
-          ICHCK=1
-          IV=IV+1
-          IDIM=0
-          DO IS=1,ISMX
-            CTMP=RVAR(IT)%DIM(IS)
-            IF ( CTMP /= CNA ) THEN
-              IDIM=IDIM+1
-              DO ND=1,NDIM
-                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
-                  DIMD3D(IDIM)=lvl_varid(ND)
-                ENDIF
-              ENDDO
-            ENDIF
-          ENDDO
-          CALL CHECK( nf90_def_var(ncid,TRIM(RVAR(IT)%NAME), &
-                                   NF90_REAL, DIMD3D, var_varid(IV)) )
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD4D) ) THEN
-          ICHCK=1
-          IV=IV+1
-          IDIM=0
-          DO IS=1,ISMX
-            CTMP=RVAR(IT)%DIM(IS)
-            IF ( CTMP /= CNA ) THEN
-              IDIM=IDIM+1
-              DO ND=1,NDIM
-                IF ( TRIM(CTMP) == TRIM(DIM(ND)%NAME) ) THEN
-                  DIMD4D(IDIM)=lvl_varid(ND)
-                ENDIF
-              ENDDO
-            ENDIF
-          ENDDO
-          CALL CHECK( nf90_def_var(ncid,TRIM(RVAR(IT)%NAME), &
-                                   NF90_REAL, DIMD4D, var_varid(IV)) )
-        ENDIF
-!
-!       * ASSIGN ATTRIBUTES TO THE VARIABLE.
-!
-        IF ( ICHCK == 1 ) THEN
-          CALL CHECK( nf90_put_att(ncid, var_varid(IV), "units", &
-                                   TRIM(RVAR(IT)%UNITS) ) )
-          CALL CHECK( nf90_put_att(ncid, var_varid(IV), "long_name", &
-                                   TRIM(RVAR(IT)%LNAME) ) )
-          CALL CHECK( nf90_put_att(ncid, var_varid(IV), "_FillValue", &
-                                   YNAX) )
-        ENDIF
-      ENDDO
-!
-!     * END DEFINE MODE.
-!
-      CALL CHECK( nf90_enddef(ncid) )
-!
-!     * WRITE THE LEVEL DATA.
-!
-      DO ND=1,NDIM
-        IF ( DIM(ND)%FLGRS == 1 ) THEN
-          CALL CHECK( nf90_put_var(ncid, lvl_varid(ND), DIM(ND)%VAL) )
-        ENDIF
-      ENDDO
-!
-!     * WRITE DATA FOR EACH FIELD.
-!
-      IV=0
-      DO IT=1,ITOT
-        IF ( ABS(RVARV(IT)%FLD0D+YNAX) > YSMALLX ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
-                      RVARV(IT)%FLD0D) )
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD1D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
-                      RVARV(IT)%FLD1D) )
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD2D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
-                      RVARV(IT)%FLD2D) )
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD3D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
-                      RVARV(IT)%FLD3D) )
-        ELSE IF ( ALLOCATED(RVARV(IT)%FLD4D) ) THEN
-          IV=IV+1
-          CALL CHECK( nf90_put_var(ncid, var_varid(IV), &
-                      RVARV(IT)%FLD4D) )
-        ENDIF
-      ENDDO
-!
-!     * CLOSE THE FILE.
-!
-      CALL CHECK( nf90_close(ncid) )
-!
-      CONTAINS
-      SUBROUTINE CHECK(status)
-      integer, intent (in) :: status
+  character(len=*), intent(in) :: file_name !<
+  integer :: ncid !<
+  integer :: fil_varid !<
+  integer, dimension(ndim) :: lvl_dimid !<
+  integer, dimension(ndim) :: lvl_varid !<
+  integer, dimension(itot) :: var_varid !<
+  integer, dimension(1) :: dimd1d !<
+  integer, dimension(1) :: cnt1d !<
+  integer, dimension(2) :: dimd2d !<
+  integer, dimension(2) :: cnt2d !<
+  integer, dimension(3) :: dimd3d !<
+  integer, dimension(3) :: cnt3d !<
+  integer, dimension(4) :: dimd4d !<
+  integer, dimension(4) :: cnt4d !<
+  !
+  !     * create output file.
+  !
+  call check (nf90_create(trim(file_name)//'.nc', &
+                  nf90_clobber, ncid) )
+  !
+  !     * define the dimensions.
+  !
+  do nd=1,ndim
+    if (dim(nd)%flgrs == 1) then
+      call check(nf90_def_dim(ncid, trim(dim(nd)%name), &
+                     dim(nd)%size, lvl_dimid(nd)) )
+    end if
+  end do
+  !
+  !     * define the coordindate variables.
+  !
+  do nd=1,ndim
+    if (dim(nd)%flgrs == 1) then
+      call check(nf90_def_var(ncid, trim(dim(nd)%name), &
+                     nf90_real, lvl_dimid(nd), &
+                     lvl_varid(nd)) )
+    end if
+  end do
+  !
+  !     * assign attributes to coordinate variables.
+  !
+  do nd=1,ndim
+    if (dim(nd)%flgrs == 1) then
+      call check(nf90_put_att(ncid, lvl_varid(nd), "units", &
+                     trim(dim(nd)%units)) )
+      call check(nf90_put_att(ncid, lvl_varid(nd), "long_name", &
+                     trim(dim(nd)%lname)) )
+    end if
+  end do
+  !
+  !      define the netcdf variables for each field.
+  !
+  iv=0
+  do it=1,itot
+    ichck=0
+    if (abs(rvarv(it)%fld0d+ynax) > ysmallx) then
+      ichck=1
+      iv=iv+1
+      call check(nf90_def_var(ncid,trim(rvar(it)%name), &
+                     nf90_real, var_varid(iv)) )
+    else if (allocated(rvarv(it)%fld1d) ) then
+      ichck=1
+      iv=iv+1
+      idim=0
+      do is=1,ismx
+        ctmp=rvar(it)%dim(is)
+        if (ctmp /= cna) then
+          idim=idim+1
+          do nd=1,ndim
+            if (trim(ctmp) == trim(dim(nd)%name) ) then
+              dimd1d(idim)=lvl_varid(nd)
+            end if
+          end do
+        end if
+      end do
+      call check(nf90_def_var(ncid,trim(rvar(it)%name), &
+                     nf90_real, dimd1d, var_varid(iv)) )
+    else if (allocated(rvarv(it)%fld2d) ) then
+      ichck=1
+      iv=iv+1
+      idim=0
+      do is=1,ismx
+        ctmp=rvar(it)%dim(is)
+        if (ctmp /= cna) then
+          idim=idim+1
+          do nd=1,ndim
+            if (trim(ctmp) == trim(dim(nd)%name) ) then
+              dimd2d(idim)=lvl_varid(nd)
+            end if
+          end do
+        end if
+      end do
+      call check(nf90_def_var(ncid,trim(rvar(it)%name), &
+                     nf90_real, dimd2d, var_varid(iv)) )
+    else if (allocated(rvarv(it)%fld3d) ) then
+      ichck=1
+      iv=iv+1
+      idim=0
+      do is=1,ismx
+        ctmp=rvar(it)%dim(is)
+        if (ctmp /= cna) then
+          idim=idim+1
+          do nd=1,ndim
+            if (trim(ctmp) == trim(dim(nd)%name) ) then
+              dimd3d(idim)=lvl_varid(nd)
+            end if
+          end do
+        end if
+      end do
+      call check(nf90_def_var(ncid,trim(rvar(it)%name), &
+                     nf90_real, dimd3d, var_varid(iv)) )
+    else if (allocated(rvarv(it)%fld4d) ) then
+      ichck=1
+      iv=iv+1
+      idim=0
+      do is=1,ismx
+        ctmp=rvar(it)%dim(is)
+        if (ctmp /= cna) then
+          idim=idim+1
+          do nd=1,ndim
+            if (trim(ctmp) == trim(dim(nd)%name) ) then
+              dimd4d(idim)=lvl_varid(nd)
+            end if
+          end do
+        end if
+      end do
+      call check(nf90_def_var(ncid,trim(rvar(it)%name), &
+                     nf90_real, dimd4d, var_varid(iv)) )
+    end if
+    !
+    !       * assign attributes to the variable.
+    !
+    if (ichck == 1) then
+      call check(nf90_put_att(ncid, var_varid(iv), "units", &
+                     trim(rvar(it)%units) ) )
+      call check(nf90_put_att(ncid, var_varid(iv), "long_name", &
+                     trim(rvar(it)%lname) ) )
+      call check(nf90_put_att(ncid, var_varid(iv), "_FillValue", &
+                     ynax) )
+    end if
+  end do
+  !
+  !     * end define mode.
+  !
+  call check(nf90_enddef(ncid) )
+  !
+  !     * write the level data.
+  !
+  do nd=1,ndim
+    if (dim(nd)%flgrs == 1) then
+      call check(nf90_put_var(ncid, lvl_varid(nd), dim(nd)%val) )
+    end if
+  end do
+  !
+  !     * write data for each field.
+  !
+  iv=0
+  do it=1,itot
+    if (abs(rvarv(it)%fld0d+ynax) > ysmallx) then
+      iv=iv+1
+      call check(nf90_put_var(ncid, var_varid(iv), &
+                     rvarv(it)%fld0d) )
+    else if (allocated(rvarv(it)%fld1d) ) then
+      iv=iv+1
+      call check(nf90_put_var(ncid, var_varid(iv), &
+                     rvarv(it)%fld1d) )
+    else if (allocated(rvarv(it)%fld2d) ) then
+      iv=iv+1
+      call check(nf90_put_var(ncid, var_varid(iv), &
+                     rvarv(it)%fld2d) )
+    else if (allocated(rvarv(it)%fld3d) ) then
+      iv=iv+1
+      call check(nf90_put_var(ncid, var_varid(iv), &
+                     rvarv(it)%fld3d) )
+    else if (allocated(rvarv(it)%fld4d) ) then
+      iv=iv+1
+      call check(nf90_put_var(ncid, var_varid(iv), &
+                     rvarv(it)%fld4d) )
+    end if
+  end do
+  !
+  !     * close the file.
+  !
+  call check(nf90_close(ncid) )
+  !
+contains
+  subroutine check(status)
+    integer, intent (in) :: status !<
 
-      if(status /= nf90_noerr) then
-        print *, trim(nf90_strerror(status))
-        stop 2
-      end if
-      END SUBROUTINE CHECK
-      END SUBROUTINE WNCDATRS
+    if (status /= nf90_noerr) then
+      print *, trim(nf90_strerror(status))
+      stop 2
+    end if
+  end subroutine check
+end subroutine wncdatrs

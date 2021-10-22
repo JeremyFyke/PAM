@@ -1,38 +1,41 @@
-!>\file 
-!>\brief Terminates a program by printing the program name and
+!> \file
+!> \brief Terminates a program by printing the program name and
 !>       a line across the page followed by a number N.
 !!
 !! @authors J.D. Henderson and E. Chan
-!     
+!
 !-----------------------------------------------------------------------
-      SUBROUTINE XIT(NAME,N)
-!
-      IMPLICIT NONE
-!
-      INTEGER :: I, N
-      CHARACTER(LEN=*) :: NAME
-      CHARACTER(LEN=8) :: NAME8, DASH, STAR
-      CHARACTER(LEN=30) :: FRMT
-!
-      FRMT = "('0',A8,'  END  ',A8,9A8,I8)"
-!
-      DATA DASH /'--------'/, STAR /'********'/
-!---------------------------------------------------------------------
-!
-      NAME8 = NAME
-      IF(N.GE.0) WRITE(6,FRMT) DASH,NAME8,(DASH,I=1,9),N
-!
-      IF(N.LT.0) WRITE(6,FRMT) STAR,NAME8,(STAR,I=1,9),N
-!
-      IF ( N.GE.0 .OR. N.LT.-100 ) THEN
-        STOP
-      ELSE
-        CALL ABORT
-      ENDIF
-!
-      END
+subroutine xit(name,n)
+  !
+  implicit none
+  !
+  integer :: i !<
+  integer, intent(in) :: n !<
+  character(len=*) :: name !<
+  character(len=8) :: name8 !<
+  character(len=8) :: dash !<
+  character(len=8) :: star !<
+  character(len=30) :: frmt !<
+  !
+  FRMT = "('0',A8,'  END  ',A8,9A8,I8)"
+  !
+  data dash /'--------'/, star /'********'/
+  !---------------------------------------------------------------------
+  !
+  name8 = name
+  if (n>=0) write(6,frmt) dash,name8,(dash,i=1,9),n
+  !
+  if (n<0) write(6,frmt) star,name8,(star,i=1,9),n
+  !
+  if (n>=0 .or. n<-100) then
+    stop
+  else
+    call abort
+  end if
+  !
+end
 !> \file
-!! \subsection ssec_details Details 
+!! \subsection ssec_details Details
 !!     N > 0 is for a normal end. The line is dashed.
 !!     normal ends terminate with stop.
 !!     N < 0 is for an abnormal end. The line is dotted.

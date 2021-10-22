@@ -25,3 +25,12 @@ scmpam_ifort
 #ignore compiled libraries
 libpam_ifort.a
 libscm_ifort.a
+
+#ignore intermediate i/o files for SCM
+OUTPUT_MOD
+OUTPUT_PRE
+OUTPUT_PRE_PAM
+RESTART_MOD
+RESTART_PRE
+RESTART_PRE_PAM
+INPUT_MOD
