@@ -1,4 +1,4 @@
-subroutine trinfo(ntracp,iaindt,itrwet,ntrac)
+subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
   !-----------------------------------------------------------------------
   !     purpose:
   !     --------
@@ -15,8 +15,8 @@ subroutine trinfo(ntracp,iaindt,itrwet,ntrac)
   implicit none
   !
   integer :: i
-  integer, intent(in) :: ntrac
-  integer, intent(inout) :: ntracp
+  integer, intent(in) :: ntrac !< Number of tracers
+  integer, intent(inout) :: ntracp !< Number of aerosol tracers
   !
   !     * maximum number of aerosol tracers. maxaero should be
   !     * equal to the number of aerosol tracers that are specified
@@ -30,8 +30,9 @@ subroutine trinfo(ntracp,iaindt,itrwet,ntrac)
   !
   character(len=4) :: chtmp !<
   character(len=4), dimension(ntrac) :: chmnam !<
-  integer, intent(inout), dimension(ntrac) :: iaindt !<
-  integer, intent(inout), dimension(ntrac) :: itrwet !<
+  integer, intent(inout), dimension(ntrac) :: iainda !< Tracer index array
+  integer, intent(inout) :: iaindt !< First index for PLA/PAM tracers
+  integer, intent(inout), dimension(ntrac) :: itrwet !< Flags to enable wet deposition
   !
   !-----------------------------------------------------------------------
   !     * check if sufficient memory is available to accommodate tracers.
@@ -126,7 +127,7 @@ subroutine trinfo(ntracp,iaindt,itrwet,ntrac)
   write(6,'(2X,A62)') &
             'Aer Index          Aer Type                             Tra &
       cer'
-  iaindt=-1
+  iainda=-1
   ntracp=0
   do i=1,ntrac
     itrwet(i)=0
@@ -148,8 +149,9 @@ subroutine trinfo(ntracp,iaindt,itrwet,ntrac)
         ) then
       ntracp=ntracp+1
       if (ntracp > ntrac) call xit('TRINFO',-4)
-      iaindt(ntracp)=i
+      iainda(ntracp)=i
     end if
   end do
+  iaindt = iainda(1)
   !
 end subroutine trinfo
