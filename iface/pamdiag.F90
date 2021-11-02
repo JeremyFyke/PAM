@@ -4,7 +4,7 @@
 !!    @authors K. von Salzen
 !
 !-----------------------------------------------------------------------
-subroutine pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
+subroutine pamdiag(xrow,ilg,ilevp1,ntrac,iaindt,il1,il2, &
                          ilev,dp,throw,rhc,ph,cldt,rmu, &
                          ssldrow,ressrow,vessrow,dsldrow,redsrow, &
                          vedsrow,bcldrow,rebcrow,vebcrow,ocldrow, &
@@ -29,7 +29,6 @@ subroutine pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
   !-----------------------------------------------------------------------
   !     * input variables.
   !
-  integer, intent(in), dimension(ntracp) :: iaind !< Aerosol tracer index array
   real, intent(in), dimension(ilg,ilevp1,ntrac) :: xrow !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\$
   real, intent(in), dimension(ilg,ilevp1) :: throw !< Grid-cell mean temperature of air \f$[K]\f$
   real, intent(in), dimension(ilg,ilev) :: dp !< Depth of grid cells \f$[Pa]\f$
@@ -44,8 +43,8 @@ subroutine pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
   integer, intent(in) :: ilev !< Number of vertical grid cells
   integer, intent(in) :: ilevp1 !< Number of vertical grid cells
   integer, intent(in) :: ntrac !< Number of tracers
-  integer, intent(in) :: ntracp !< Number of aerosol tracers
   integer, intent(in) :: irfrc !< Flag for calculation of radiative forcing
+  integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
   !
   !     * output variables.
   !
@@ -301,7 +300,7 @@ subroutine pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
   msgp2a=ilevp1-leva+1
   msgp1a=ilev  -leva+1
   do ns=1,ntracs
-    n=iaind(ns)
+    n=iaindt + ns - 1
     trac (1:ilga,1:leva,ns)=xrow(il1:il2,msgp2a:ilevp1,n)
   end do
   !

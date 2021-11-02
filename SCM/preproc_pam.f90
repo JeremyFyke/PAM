@@ -266,7 +266,8 @@ program pam_pre
   real, dimension(isdust) :: asdus !<
   !
   integer :: ntracp !<
-  integer, allocatable, dimension(:) :: iaindt !<
+  integer :: iaindt !< First index for PLA/PAM tracers 
+  integer, allocatable, dimension(:) :: iainda !<
   integer, allocatable, dimension(:) :: itrwet !<
   integer, allocatable, dimension(:) :: iaind !<
   real,    allocatable, dimension(:) :: atrac !<
@@ -277,7 +278,7 @@ program pam_pre
   !
   ntrac = 29
   allocate(atrac(ntrac))
-  allocate(iaindt(ntrac))
+  allocate(iainda(ntrac))
   allocate(itrwet(ntrac))
   !
   !=======================================================================
@@ -305,13 +306,13 @@ program pam_pre
   !-----------------------------------------------------------------------
   !     * tracer information for driving model.
   !
-  call trinfo(ntracp,iaindt,itrwet,ntrac)
+  call trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
   !
   !     * allocate and initialize array for aerosol tracer indices.
   !
   if ( .not.allocated(iaind) ) allocate(iaind(ntracp))
   do n=1,ntracp
-    iaind(n)=iaindt(n)
+    iaind(n)=iainda(n)
   end do
   !
   !-----------------------------------------------------------------------

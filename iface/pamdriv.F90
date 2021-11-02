@@ -15,7 +15,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                          pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
                          rembrow,recbrow,rivbrow,privrow,rimbrow, &
                          ricbrow, &
-                         xrow,sfrcrol,iaind,ilg,ilevp1,ntrac,msgp2, &
+                         xrow,sfrcrol,iaindt,ilg,ilevp1,ntrac,msgp2, &
                          il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
                          ilev,ican,msgp1,zh,zf,ph,pf,dp,throw,qrow, &
                          qtn,hmn,rhc,rht,wg,wsub,zmratep,zmlwc,zfsnow, &
@@ -78,6 +78,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   integer, intent(in) :: msgp1 !< currently unused parameter
   integer, intent(in) :: msgp2 !< index of highest vertical grid cell
   integer, intent(in) :: ntracp !< number of aerosol tracers
+  integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
   integer, intent(in) :: ilev !< number of vertical grid cells
   integer, intent(in) :: leva !< number of grid points in the vertical direction
   integer, intent(in) :: ican !< number of land surface scheme canopy types
@@ -85,7 +86,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   integer, intent(in) :: ihpo !< tracer index for hydrogen peroxide gas
   integer, intent(in) :: igs6 !< tracer index for sulphuric acid gas
   integer, intent(in) :: igsp !< tracer index for secondary organic aerosol precursor gas
-  integer, intent(in), dimension(ntracp) :: iaind !< aerosol tracer index array
   real, intent(in) :: timst !< model time step
   real, intent(in) :: co2_ppm !< carbon dioxide volume mixing ratio (ppm)
   real, intent(in) :: sicn_crt !< critical sea ice fraction
@@ -817,7 +817,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   msgp2a=ilevp1-leva+1
   msgp1a=ilev  -leva+1
   do ns=1,ntracs
-    n=iaind(ns)
+    n=iaindt + ns -1
     trac (1:ilga,1:leva,ns)=xrow   (il1:il2,msgp2a:ilevp1,n)
     trrat(1:ilga,1:leva,ns)=sfrcrol(il1:il2,msgp1a:ilev,n)
   end do
@@ -1053,7 +1053,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !     copy aerosol tracer fields.
   !
   do ns=1,ntracs
-    n=iaind(ns)
+    n=iaindt + ns - 1
     xrow   (il1:il2,msgp2a:ilevp1,n) = trac (1:ilga,1:leva,ns)
     sfrcrol(il1:il2,msgp1a:ilev  ,n) = trrat(1:ilga,1:leva,ns)
   end do
@@ -1073,7 +1073,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !     calculations (hybrid variable).
   !
   if (ntracs > 0) then
-    do n=iaind(1),iaind(ntracs)
+    do n=iaindt, iaindt + ntracs - 1
       xrow(il1:il2,msgp2a:ilevp1,n)=max(xrow(il1:il2,msgp2a:ilevp1,n),tmin(n))
     end do
   end if

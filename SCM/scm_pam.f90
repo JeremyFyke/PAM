@@ -42,7 +42,6 @@ program driver_pam
   real :: aits
   real :: am3loads
   real :: co2_ppm
-  real :: cuscpla
   real :: dsloads
   real :: dt
   real :: dts
@@ -587,10 +586,12 @@ program driver_pam
   logical :: kactd !<
   logical :: krad !<
   logical, parameter :: kcdnc = .true. !<
-  integer :: ntracp !<
-  integer, allocatable, dimension(:) :: iaindt !<
-  integer, allocatable, dimension(:) :: itrwet !<
-  integer, allocatable, dimension(:) :: iaind !<
+  integer :: ntracp !< Number of aerosol tracers
+  integer :: iaindt !< First index for PLA/PAM tracers 
+  integer, allocatable, dimension(:) :: iainda !< Tracer index array
+  integer, allocatable, dimension(:) :: iaind !< Aerosol tracer index array
+  integer, allocatable, dimension(:) :: itrwet !< Flags to enable wet deposition
+
   !
   !     * input/output file unit numbers.
   !
@@ -918,10 +919,6 @@ program driver_pam
     !
     sicn_crt=0.15
     !
-    !     * dust tuning factor.
-    !
-    cuscpla=0.9
-    !
     !     * lower bound on tracer mixing ratios.
     !
     allocate(tmin(ntrac))
@@ -935,15 +932,15 @@ program driver_pam
     !-----------------------------------------------------------------------
     !     * tracer information for driving model.
     !
-    allocate(iaindt(ntrac))
+    allocate(iainda(ntrac))
     allocate(itrwet(ntrac))
-    call trinfo(ntracp,iaindt,itrwet,ntrac)
+    call trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
     !
     !     * allocate and initialize array for aerosol tracer indices.
     !
     if ( .not.allocated(iaind) ) allocate(iaind(ntracp))
     do n=1,ntracp
-      iaind(n)=iaindt(n)
+      iaind(n)=iainda(n)
     end do
     !
     !     * check if the number of fields for averaging of cloud
@@ -1945,7 +1942,7 @@ program driver_pam
                      pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
                      rembrow,recbrow,rivbrow,privrow,rimbrow, &
                      ricbrow, &
-                     xrow,sfrcrol,iaind,ilg,ilevp1,ntrac,msgp2, &
+                     xrow,sfrcrol,iaindt,ilg,ilevp1,ntrac,msgp2, &
                      il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
                      ilev,ican,msgp1,zh,zf,ph,pf,dp,throw,qrow, &
                      qtn,hmn,rhc,rh,wg,wsub,zmratep,zmlwc,zfsnow, &
@@ -1983,7 +1980,7 @@ program driver_pam
       !       * diagnostic calculations for aerosol optical and other
       !       * properties.
       !
-      call pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
+      call pamdiag(xrow,ilg,ilevp1,ntrac,iaindt,il1,il2, &
                      ilev,dp,throw,rhc,ph,cldt,rmu, &
                      ssldrow,ressrow,vessrow,dsldrow,redsrow, &
                      vedsrow,bcldrow,rebcrow,vebcrow,ocldrow, &
@@ -2163,13 +2160,13 @@ program driver_pam
           xburd(:,n)=xburd(:,n)+xrow(:,iz,n)*dp(:,iz)/grav
         end do
       end do
-      call trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow,iaind, &
-                     dshj,pressg,grav,ntrac,ntracp,il1,il2,ilg,ilev, &
+      call trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
+                     dshj,pressg,grav,ntrac,iaindt,il1,il2,ilg,ilev, &
                      ilevp1,msgt)
       call trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
-                     iaind,ntrac,ntracp,il1,il2,ilg,ilev,ilevp1,msgt)
+                     ntrac,iaindt,il1,il2,ilg,ilev,ilevp1,msgt)
       call trnum (cssn,cmdn,cinn,vssn,vmdn,vinn,xrow,rhoa, &
-                    iaind,dshj,pressg,grav,ntrac,ntracp, &
+                    dshj,pressg,grav,ntrac,iaindt, &
                     il1,il2,ilg,ilev,ilevp1,msgt)
       !
       !< <<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
