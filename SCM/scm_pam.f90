@@ -2165,7 +2165,7 @@ program driver_pam
           xburd(:,n)=xburd(:,n)+xrow(:,iz,n)*dp(:,iz)/grav
         end do
       end do
-      call trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow,iaind, &
+      call trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
                      dshj,pressg,grav,ntrac,iaindt,il1,il2,ilg,ilev, &
                      ilevp1,msgt)
       call trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
