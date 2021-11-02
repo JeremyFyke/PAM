@@ -14,7 +14,7 @@ subroutine dustp (pn0,phi0,psi,ilga,isec, &
                         diagmas,diagnum,isdust)
   !
   use sdparm,  only : r0,yna,ypi
-  use duparm1, only : cuscpla,nats,nclass
+  use duparm1, only : nats,nclass
   !
   implicit none
   !
@@ -71,7 +71,7 @@ subroutine dustp (pn0,phi0,psi,ilga,isec, &
   !-----------------------------------------------------------------------
   !      dust emission from the surface
   !
-  call duinit1(uth,srel,srelv,su_srelv,cuscpla)
+  call duinit1(uth,srel,srelv,su_srelv)
   !
   call dufcc (flnd,gt,smfr,fn,zspd,ustard, &
                    suz0,slai,spot,st02,st03,st04,st06, &

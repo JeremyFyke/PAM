@@ -42,7 +42,6 @@ program driver_pam
   real :: aits
   real :: am3loads
   real :: co2_ppm
-  real :: cuscpla
   real :: dsloads
   real :: dt
   real :: dts
@@ -919,10 +918,6 @@ program driver_pam
     !     * grid point is considered to be sea-ice.
     !
     sicn_crt=0.15
-    !
-    !     * dust tuning factor.
-    !
-    cuscpla=0.9
     !
     !     * lower bound on tracer mixing ratios.
     !
