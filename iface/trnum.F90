@@ -5,14 +5,13 @@
 !
 !-----------------------------------------------------------------------
 subroutine trnum (cssn,cmdn,cinn,vssn,vmdn,vinn,xrow,rhoa, &
-                        iaind,dshj,pressg,grav,ntrac,ntracp, &
+                        dshj,pressg,grav,ntrac,iaindt, &
                         il1,il2,ilg,ilev,ilevp1,msg)
   !
-  use sdparm, only : iexmd,iexss,infin,insin,isaint,isextmd,isextss,sextf
+  use sdparm, only : iexmd,iexss,infin,insin,isaint,isextmd,isextss,sextf, sintf
   !
   implicit none
   !
-  integer, intent(in), dimension(ntracp) :: iaind !< Aerosol tracer index array
   real, intent(in), dimension(ilg) :: pressg !< Surface pressure
   real, intent(in), dimension(ilg,ilev) :: dshj !< Vertical depth of the grid cells (hybrid variable)
   real, intent(in), dimension(ilg,ilev) :: rhoa !< Air density \f$[kg/m^3]\f$
@@ -31,7 +30,7 @@ subroutine trnum (cssn,cmdn,cinn,vssn,vmdn,vinn,xrow,rhoa, &
   integer, intent(in) :: ilevp1 !< Number of vertical grid cells
   integer, intent(in) :: msg !< Array dimension for PLA aerosol calculations
   integer, intent(in) :: ntrac !< Number of tracers
-  integer, intent(in) :: ntracp !< Number of aerosol tracers
+  integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
   !
   !     internal work variables
   !
@@ -59,7 +58,7 @@ subroutine trnum (cssn,cmdn,cinn,vssn,vmdn,vinn,xrow,rhoa, &
   if (isextss > 0) then
     do isx=1,isextss
       is=iexss(isx)
-      inlex=iaind(sextf%isaer(is)%isn)
+      inlex=iaindt + sextf%isaer(is)%isn - 1
       do il=il1,il2
         do l=msg+1,ilev
           cssn(il,l)=cssn(il,l)+xrow(il,l+ioff,inlex)
@@ -75,7 +74,7 @@ subroutine trnum (cssn,cmdn,cinn,vssn,vmdn,vinn,xrow,rhoa, &
   if (isextmd > 0) then
     do isx=1,isextmd
       is=iexmd(isx)
-      inlex=iaind(sextf%isaer(is)%isn)
+      inlex=iaindt + sextf%isaer(is)%isn - 1
       do il=il1,il2
         do l=msg+1,ilev
           cmdn(il,l)=cmdn(il,l)+xrow(il,l+ioff,inlex)
@@ -89,8 +88,8 @@ subroutine trnum (cssn,cmdn,cinn,vssn,vmdn,vinn,xrow,rhoa, &
   !     internally mixed aerosol number concentration and burden.
   !
   if (isaint > 0) then
-    inlins=iaind(insin)
-    inlinf=iaind(infin)
+    inlins=iaindt + sintf%isaer(1)%isn - 1
+    inlinf=iaindt + sintf%isaer(infin-insin+1)%isn -1
     do is=inlins,inlinf
       do il=il1,il2
         do l=msg+1,ilev

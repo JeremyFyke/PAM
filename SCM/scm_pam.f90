@@ -2171,7 +2171,7 @@ program driver_pam
       call trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
                      ntrac,iaindt,il1,il2,ilg,ilev,ilevp1,msgt)
       call trnum (cssn,cmdn,cinn,vssn,vmdn,vinn,xrow,rhoa, &
-                    iaind,dshj,pressg,grav,ntrac,ntracp, &
+                    dshj,pressg,grav,ntrac,iaindt, &
                     il1,il2,ilg,ilev,ilevp1,msgt)
       !
       !< <<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
