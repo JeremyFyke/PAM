@@ -294,11 +294,11 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   real, intent(out), dimension(ilga) :: usmk !< PLA diagnostic array (time fraction of threshold exceedence in mineral dust calculation)
   real, intent(out), dimension(ilga) :: defa !< PLA diagnostic array (emission flux of mineral dust mass for accumulation mode) \f$[kg/m^2/sec]\f$
   real, intent(out), dimension(ilga) :: defc !< PLA diagnostic array (emission flux of mineral dust mass for coarse mode) \f$[kg/m^2/sec]\f$
-  real, intent(out), dimension(ilga,leva) :: acas !< PLA diagnostic array (ammonium sulphate mass mixing ratio) \f$[kg/kg]\f$
-  real, intent(out), dimension(ilga,leva) :: acoa !< PLA diagnostic array (organic aerosol mass mixing ratio) \f$[kg/kg]\f$
-  real, intent(out), dimension(ilga,leva) :: acbc !< PLA diagnostic array (black carbon mass mixing ratio) \f$[kg/kg]\f$
-  real, intent(out), dimension(ilga,leva) :: acss !< PLA diagnostic array (sea salt mass mixing ratio) \f$[kg/kg]\f$
-  real, intent(out), dimension(ilga,leva) :: acmd !< PLA diagnostic array (mineral dust mass mixing ratio) \f$[kg/kg]\f$
+  real, intent(out), dimension(ilga,leva) :: acas !< PLA diagnostic array (ammonium sulphate mass mixing ratio) \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilga,leva) :: acoa !< PLA diagnostic array (organic aerosol mass mixing ratio) \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilga,leva) :: acbc !< PLA diagnostic array (black carbon mass mixing ratio) \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilga,leva) :: acss !< PLA diagnostic array (sea salt mass mixing ratio) \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilga,leva) :: acmd !< PLA diagnostic array (mineral dust mass mixing ratio) \f$[kg/m^3]\f$
   !
   !     * general pla variables.
   !
@@ -306,13 +306,13 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   real, dimension(ilga,leva)          :: h2so4 !<
   real, dimension(ilga,leva)          :: resn !<
   real, dimension(ilga,leva)          :: resm !<
-  real, dimension(ilga,leva)          :: rhoa !<
+  real, dimension(ilga,leva)          :: rhoa !< Air density \f$[kg/m^3]\f$ 
   real, dimension(ilga,leva)          :: sv !<
   real, dimension(ilga,leva)          :: pihenr !<
   real, dimension(ilga,leva)          :: pehenr !<
-  real, dimension(ilga,leva)          :: vitrm !<
+  real, dimension(ilga,leva)          :: vitrm !< Pressure in \f$kg/m^2\f$ 
   real, dimension(ilga,leva)          :: svb !<
-  real, dimension(ilga,leva)          :: svf !<
+  real, dimension(ilga,leva)          :: svf !< Supersaturation
   real, dimension(ilga,leva)          :: so2 !<
   real, dimension(ilga,leva)          :: h2o2 !<
   real, dimension(ilga,leva)          :: dsivdt !<
@@ -358,35 +358,33 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   real, allocatable, dimension(:,:)   :: desize !<
   real, allocatable, dimension(:,:)   :: deflux !<
   real, allocatable, dimension(:,:)   :: defnum !<
-  real, allocatable, dimension(:,:,:) :: pedphi0 !<
-  real, allocatable, dimension(:,:,:) :: pephis0 !<
-  real, allocatable, dimension(:,:,:) :: peddn !<
+  real, allocatable, dimension(:,:,:) :: pedphi0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$ 
+  real, allocatable, dimension(:,:,:) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for externally mixed aerosol 
+  real, allocatable, dimension(:,:,:) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture 
   real, allocatable, dimension(:,:,:) :: pewetrc !<
   real, allocatable, dimension(:,:,:) :: penfrc !<
   real, allocatable, dimension(:,:,:) :: pemfrc !<
   real, allocatable, dimension(:,:,:) :: pestick !<
-  real, allocatable, dimension(:,:,:) :: pidphi0 !<
-  real, allocatable, dimension(:,:,:) :: piphis0 !<
-  real, allocatable, dimension(:,:,:) :: piddn !<
+  real, allocatable, dimension(:,:,:) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$ 
+  real, allocatable, dimension(:,:,:) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for internally mixed aerosol 
+  real, allocatable, dimension(:,:,:) ::  piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture 
   real, allocatable, dimension(:,:,:) :: piwetrc !<
   real, allocatable, dimension(:,:,:) :: pinfrc !<
   real, allocatable, dimension(:,:,:) :: pisum !<
   real, allocatable, dimension(:,:,:) :: pistick !<
-  real, allocatable, dimension(:,:,:) :: pen0 !<
-  real, allocatable, dimension(:,:,:) :: pephi0 !<
-  real, allocatable, dimension(:,:,:) :: pepsi !<
-  real, allocatable, dimension(:,:,:) :: penum !<
-  real, allocatable, dimension(:,:,:) :: pemas !<
+  real, allocatable, dimension(:,:,:) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture  real, allocatable, dimension(:,:,:) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture 
+  real, allocatable, dimension(:,:,:) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture  real, allocatable, dimension(:,:,:) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$ 
+  real, allocatable, dimension(:,:,:) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$ 
   real, allocatable, dimension(:,:,:) :: pedndt !<
   real, allocatable, dimension(:,:,:) :: pedmdt !<
-  real, allocatable, dimension(:,:,:) :: pin0 !<
-  real, allocatable, dimension(:,:,:) :: piphi0 !<
-  real, allocatable, dimension(:,:,:) :: pipsi !<
-  real, allocatable, dimension(:,:,:) :: pinum !<
-  real, allocatable, dimension(:,:,:) :: pimas !<
+  real, allocatable, dimension(:,:,:) :: pin0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture 
+  real, allocatable, dimension(:,:,:) :: piphi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture 
+  real, allocatable, dimension(:,:,:) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture 
+  real, allocatable, dimension(:,:,:) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$ 
+  real, allocatable, dimension(:,:,:) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$ 
   real, allocatable, dimension(:,:,:) :: pidndt !<
   real, allocatable, dimension(:,:,:) :: pidmdt !<
-  real, allocatable, dimension(:,:,:,:) :: pifrc !<
+  real, allocatable, dimension(:,:,:,:) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type 
   real, allocatable, dimension(:,:,:,:) :: pimfrc !<
   real, allocatable, dimension(:,:,:,:) :: pidfdt !<
   logical :: kavgo !<
@@ -405,10 +403,10 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   !     * ccn-related fields.
   !
   real, dimension(ilga,leva) :: tmpm !<
-  real, allocatable, dimension(:,:,:) :: pecdnc !<
-  real, allocatable, dimension(:,:,:) :: perci !<
-  real, allocatable, dimension(:,:)   :: picdnc !<
-  real, allocatable, dimension(:,:)   :: pirci !<
+  real, allocatable, dimension(:,:,:) :: pecdnc !< cloud droplet number externally mixed aerosol
+  real, allocatable, dimension(:,:,:) :: perci !< critical droplet radius externally mixed aerosol
+  real, allocatable, dimension(:,:)   :: picdnc !< cloud droplet number internally mixed aerosol
+  real, allocatable, dimension(:,:)   :: pirci !< critical droplet radius internally mixed aerosol
   real, allocatable, dimension(:,:,:) :: cecdnc !<
   real, allocatable, dimension(:,:,:) :: cerci !<
   real, allocatable, dimension(:,:)   :: cicdnc !<
@@ -417,24 +415,24 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   real, allocatable, dimension(:,:,:) :: serci !<
   real, allocatable, dimension(:,:)   :: sicdnc !<
   real, allocatable, dimension(:,:)   :: sirci !<
-  real, allocatable, dimension(:,:,:) :: ceddnsl !<
-  real, allocatable, dimension(:,:,:) :: ceddnis !<
-  real, allocatable, dimension(:,:,:) :: cewetrb !<
+  real, allocatable, dimension(:,:,:) :: ceddnsl !< Dry particle densities (externally mixed aerosols) for soluble aerosol \f$[kg/m^3]\f$
+  real, allocatable, dimension(:,:,:) :: ceddnis !< Density of insoluble material for externally mixed aerosol types \f$[kg/m^3]\f$
+  real, allocatable, dimension(:,:,:) :: cewetrb !< Radius for wet externally mixed aerosol particles
   real, allocatable, dimension(:,:,:) :: cenuio !<
   real, allocatable, dimension(:,:,:) :: ceepsm !<
   real, allocatable, dimension(:,:,:) :: cemolw !<
   real, allocatable, dimension(:,:,:) :: ceddnc !<
-  real, allocatable, dimension(:,:,:) :: cekappa !<
+  real, allocatable, dimension(:,:,:) :: cekappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
   real, allocatable, dimension(:,:,:) :: cephis0 !<
   real, allocatable, dimension(:,:,:) :: cedphi0 !<
-  real, allocatable, dimension(:,:,:) :: ciddnsl !<
-  real, allocatable, dimension(:,:,:) :: ciddnis !<
-  real, allocatable, dimension(:,:,:) :: ciwetrb !<
-  real, allocatable, dimension(:,:,:) :: cinuio !<
-  real, allocatable, dimension(:,:,:) :: ciepsm !<
-  real, allocatable, dimension(:,:,:) :: cimolw !<
+  real, allocatable, dimension(:,:,:) :: ciddnsl !< Dry particle densities (internally mixed aerosols) for soluble aerosol fractions \f$[kg/m^3]\f$\n
+  real, allocatable, dimension(:,:,:) :: ciddnis !< Dry particle densities (internally mixed aerosols) for insoluble aerosol fractions \f$[kg/m^3]\f$
+  real, allocatable, dimension(:,:,:) :: ciwetrb !< Radius for wet internally mixed aerosol particles
+  real, allocatable, dimension(:,:,:) :: cinuio !< Number of ions in solution for internally mixed aerosol
+  real, allocatable, dimension(:,:,:) :: ciepsm !< Fraction of soluble mass for internally mixed aerosol types
+  real, allocatable, dimension(:,:,:) :: cimolw !< Molecular weight of ions in solution for internally mixed aerosol types \f$[kg/mol]\f$\n
   real, allocatable, dimension(:,:,:) :: ciddnc !<
-  real, allocatable, dimension(:,:,:) :: cikappa !<
+  real, allocatable, dimension(:,:,:) :: cikappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
   real, allocatable, dimension(:,:,:) :: ciphis0 !<
   real, allocatable, dimension(:,:,:) :: cidphi0 !<
   !

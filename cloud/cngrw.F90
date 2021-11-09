@@ -33,7 +33,7 @@ subroutine cngrw(sv,qrv,rs,qrc,temp,cewmass,cerc,cesc,cewetrb, &
   integer, intent(in) :: ilga !<
   integer, intent(in) :: leva !<
   logical, intent(in) , dimension(ilga,leva) :: lmsk !<
-  real, intent(in), dimension(ilga,leva) :: rhoa !<
+  real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$ 
   real, intent(in), dimension(ilga,leva) :: pres !<
   real, intent(in), dimension(ilga,leva) :: hlst !<
   real, intent(in), dimension(ilga,leva) :: dhdt !<
@@ -46,12 +46,12 @@ subroutine cngrw(sv,qrv,rs,qrc,temp,cewmass,cerc,cesc,cewetrb, &
   real, intent(in), dimension(ilga,leva,isextb) :: cenuio !<
   real, intent(in), dimension(ilga,leva,isextb) :: cekappa !<
   real, intent(in), dimension(ilga,leva,isextb) :: cemolw !<
-  real, intent(in), dimension(ilga,leva,isintb) :: ciddnsl !<
-  real, intent(in), dimension(ilga,leva,isintb) :: ciddnis !<
-  real, intent(in), dimension(ilga,leva,isintb) :: cinuio !<
-  real, intent(in), dimension(ilga,leva,isintb) :: cikappa !<
-  real, intent(in), dimension(ilga,leva,isintb) :: cimolw !<
-  real, intent(in), dimension(ilga,leva,isintb) :: ciepsm !<
+  real, intent(in), dimension(ilga,leva,isintb) :: ciddnsl !< Dry particle densities (internally mixed aerosols) for soluble aerosol fractions \f$[kg/m^3]\f$ 
+  real, intent(in), dimension(ilga,leva,isintb) :: ciddnis !< Dry particle densities (internally mixed aerosols) for insoluble aerosol fractions \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilga,leva,isintb) :: cinuio !< Number of ions in solution for internally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isintb) :: cikappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isintb) :: cimolw !< Molecular weight of ions in solution for internally mixed aerosol types \f$[kg/mol]\f$
+  real, intent(in), dimension(ilga,leva,isintb) :: ciepsm !< Fraction of soluble mass for internally mixed aerosol types
   real, intent(in), dimension(ilga,leva,isext) :: cen0 !<
   real, intent(in), dimension(ilga,leva,isext) :: cepsi !<
   real(r8), intent(in), dimension(ilga,leva,isext) :: cemom2 !<
@@ -70,8 +70,8 @@ subroutine cngrw(sv,qrv,rs,qrc,temp,cewmass,cerc,cesc,cewetrb, &
   real(r8), intent(in), dimension(ilga,leva,isint) :: cimom6 !<
   real(r8), intent(in), dimension(ilga,leva,isint) :: cimom7 !<
   real(r8), intent(in), dimension(ilga,leva,isint) :: cimom8 !<
-  real, intent(inout), dimension(ilga,leva,isextb) :: cewetrb !<
-  real, intent(inout), dimension(ilga,leva,isintb) :: ciwetrb !<
+  real, intent(inout), dimension(ilga,leva,isextb) :: cewetrb !< Radius for wet externally mixed aerosol particles
+  real, intent(inout), dimension(ilga,leva,isintb) :: ciwetrb !< Radius for wet internally mixed aerosol particles
   real, intent(inout), dimension(ilga,leva) :: temp !<
   real, intent(inout), dimension(ilga,leva) :: sv !<
   integer, intent(out), dimension(ilga,leva,isextb) :: cemod1 !<

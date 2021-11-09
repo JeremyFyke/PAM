@@ -118,7 +118,7 @@ program pam_pre
   real, allocatable, dimension(:,:) :: tfi !<
   real, allocatable, dimension(:,:) :: phi !<
   real, allocatable, dimension(:,:) :: pfi !<
-  real, allocatable, dimension(:,:) :: rhoa !<
+  real, allocatable, dimension(:,:) :: rhoa !< Air density \f$[kg/m^3]\f$ 
   !
   !     * fields used for i/o for pla.
   !

@@ -19,11 +19,11 @@ subroutine amdiag(acas,acoa,acbc,acss,acmd,pemas,pimas,pifrc, &
   !
   implicit none
   !
-  real, intent(out), dimension(ilga,leva) :: acas !< Ammonium sulphate mass concentration \f$[kg/kg]\f$
-  real, intent(out), dimension(ilga,leva) :: acoa !< Organic aerosol mass concentration \f$[kg/kg]\f$
-  real, intent(out), dimension(ilga,leva) :: acbc !< Black carbon mass concentration \f$[kg/kg]\f$
-  real, intent(out), dimension(ilga,leva) :: acss !< Sea salt mass concentration \f$[kg/kg]\f$
-  real, intent(out), dimension(ilga,leva) :: acmd !< Mineral dust mass concentration \f$[kg/kg]\f$
+  real, intent(out), dimension(ilga,leva) :: acas !< Ammonium sulphate mass concentration \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilga,leva) :: acoa !< Organic aerosol mass concentration \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilga,leva) :: acbc !< Black carbon mass concentration \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilga,leva) :: acss !< Sea salt mass concentration \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilga,leva) :: acmd !< Mineral dust mass concentration \f$[kg/m^3]\f$
   real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$
   real, intent(in), dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed
   !< aerosol \f$[kg/kg]\f$

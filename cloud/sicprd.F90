@@ -35,19 +35,19 @@ subroutine sicprd (pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   real, intent(out), dimension(ilga,leva,isaint) :: pidndt !<
   real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !<
   real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt !<
-  real, intent(in), dimension(ilga,leva,isaext) :: penum !<
-  real, intent(in), dimension(ilga,leva,isaext) :: pemas !<
-  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !<
-  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !<
-  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !<
-  real, intent(in), dimension(ilga,leva,isaext) :: peddn !<
-  real, intent(in), dimension(ilga,leva,isaint) :: pinum !<
-  real, intent(in), dimension(ilga,leva,isaint) :: pimas !<
-  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !<
-  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !<
-  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !<
-  real, intent(in), dimension(ilga,leva,isaint) :: piddn !<
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real, intent(in), dimension(ilga,leva,isaext) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$ 
+  real, intent(in), dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$ 
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture 
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture 
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$ 
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$ 
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture 
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture 
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture 
+  real, intent(in), dimension(ilga,leva,isaint) :: piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture 
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type 
   real, intent(in), dimension(ilga,leva) :: pesmas !<
   real, intent(in), dimension(ilga,leva) :: pismas !<
   real, intent(in), dimension(ilga,leva) :: timass !<
