@@ -38,11 +38,11 @@ subroutine cndiag (cnt,cn20,cn50,cn100,cn200,peradc,piradc, &
   !< the size sections for internally mixed aerosol
   real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !< Dry particle radius in the centres of the size
   !< sections for internally mixed aerosol \f$[m]\f$
-  real, intent(out), dimension(ilga,leva) :: cnt !< Total aerosol number concentration
-  real, intent(out), dimension(ilga,leva) :: cn20 !< Aerosol number concentration, particle diameter > 20nm
-  real, intent(out), dimension(ilga,leva) :: cn50 !< Aerosol number concentration, particle diameter > 50nm
-  real, intent(out), dimension(ilga,leva) :: cn100 !< Aerosol number concentration, particle diameter > 100nm
-  real, intent(out), dimension(ilga,leva) :: cn200 !< Aerosol number concentration, particle diameter > 200nm
+  real, intent(out), dimension(ilga,leva) :: cnt !< Total aerosol number concentration \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva) :: cn20 !< Aerosol number concentration, particle diameter > 20nm \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva) :: cn50 !< Aerosol number concentration, particle diameter > 50nm \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva) :: cn100 !< Aerosol number concentration, particle diameter > 100nm \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva) :: cn200 !< Aerosol number concentration, particle diameter > 200nm \f$[/cm^3]\f$
   !
   !     internal work variables
   !

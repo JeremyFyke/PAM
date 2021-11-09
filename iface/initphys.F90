@@ -46,23 +46,23 @@ subroutine initphys(xrow,sfrc,iaind,ntracp,ilg,il1,il2,ilev, &
   real, allocatable, dimension(:,:) :: cormt !<
   real, allocatable, dimension(:,:) :: cornt !<
   !
-  real, allocatable, dimension(:,:,:) :: pedphi0 !<
-  real, allocatable, dimension(:,:,:) :: pephis0 !<
-  real, allocatable, dimension(:,:,:) :: peddn !<
-  real, allocatable, dimension(:,:,:) :: pidphi0 !<
-  real, allocatable, dimension(:,:,:) :: piphis0 !<
-  real, allocatable, dimension(:,:,:) :: piddn !<
-  real, allocatable, dimension(:,:,:) :: pen0 !<
-  real, allocatable, dimension(:,:,:) :: pephi0 !<
-  real, allocatable, dimension(:,:,:) :: pepsi !<
-  real, allocatable, dimension(:,:,:) :: penum !<
-  real, allocatable, dimension(:,:,:) :: pemas !<
-  real, allocatable, dimension(:,:,:) :: pin0 !<
-  real, allocatable, dimension(:,:,:) :: piphi0 !<
-  real, allocatable, dimension(:,:,:) :: pipsi !<
-  real, allocatable, dimension(:,:,:) :: pinum !<
-  real, allocatable, dimension(:,:,:) :: pimas !<
-  real, allocatable, dimension(:,:,:,:) :: pifrc !<
+  real, allocatable, dimension(:,:,:) :: pedphi0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$ 
+  real, allocatable, dimension(:,:,:) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for externally mixed aerosol 
+  real, allocatable, dimension(:,:,:) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture 
+  real, allocatable, dimension(:,:,:) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$ 
+  real, allocatable, dimension(:,:,:) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for internally mixed aerosol 
+  real, allocatable, dimension(:,:,:) :: piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture 
+  real, allocatable, dimension(:,:,:) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+  real, allocatable, dimension(:,:,:) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture 
+  real, allocatable, dimension(:,:,:) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+  real, allocatable, dimension(:,:,:) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$ 
+  real, allocatable, dimension(:,:,:) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$ 
+  real, allocatable, dimension(:,:,:) :: pin0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture 
+  real, allocatable, dimension(:,:,:) :: piphi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture 
+  real, allocatable, dimension(:,:,:) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture 
+  real, allocatable, dimension(:,:,:) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$ 
+  real, allocatable, dimension(:,:,:) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$ 
+  real, allocatable, dimension(:,:,:,:) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type 
   integer, allocatable, dimension(:) :: indh !<
   integer, allocatable, dimension(:) :: indv !<
   !

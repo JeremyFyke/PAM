@@ -27,8 +27,8 @@ subroutine cnigwm(fres,svn,sv,qrc,qrvn,rsn,tempn,cerc,cesc, &
   integer, intent(in) :: leva !<
   real, intent(inout), dimension(ilga,leva,isextb) :: cebk !<
   real, intent(inout), dimension(ilga,leva,isintb) :: cibk !<
-  real, intent(inout), dimension(ilga,leva,isextb) :: cewetrb !<
-  real, intent(inout), dimension(ilga,leva,isintb) :: ciwetrb !<
+  real, intent(inout), dimension(ilga,leva,isextb) :: cewetrb !< Radius for wet externally mixed aerosol particles
+  real, intent(inout), dimension(ilga,leva,isintb) :: ciwetrb !< Radius for wet internally mixed aerosol particles
   real, intent(inout), dimension(ilga,leva) :: ak !<
   real, intent(in), dimension(ilga,leva) :: drdt !<
   real, intent(in), dimension(ilga,leva) :: dhdt !<

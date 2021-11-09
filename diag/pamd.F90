@@ -114,24 +114,24 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   !
   !     * work arrays.
   !
-  real, allocatable, dimension(:,:,:) :: pedphi0 !<
-  real, allocatable, dimension(:,:,:) :: pephis0 !<
-  real, allocatable, dimension(:,:,:) :: peddn !<
+  real, allocatable, dimension(:,:,:) :: pedphi0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$ 
+  real, allocatable, dimension(:,:,:) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for externally mixed aerosol 
+  real, allocatable, dimension(:,:,:) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture 
   real, allocatable, dimension(:,:,:) :: pewetrc !<
-  real, allocatable, dimension(:,:,:) :: pidphi0 !<
-  real, allocatable, dimension(:,:,:) :: piphis0 !<
-  real, allocatable, dimension(:,:,:) :: piddn !<
+  real, allocatable, dimension(:,:,:) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$ 
+  real, allocatable, dimension(:,:,:) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for internally mixed aerosol 
+  real, allocatable, dimension(:,:,:) :: piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture 
   real, allocatable, dimension(:,:,:) :: piwetrc !<
-  real, allocatable, dimension(:,:,:) :: pen0 !<
-  real, allocatable, dimension(:,:,:) :: pephi0 !<
-  real, allocatable, dimension(:,:,:) :: pepsi !<
-  real, allocatable, dimension(:,:,:) :: penum !<
-  real, allocatable, dimension(:,:,:) :: pemas !<
-  real, allocatable, dimension(:,:,:) :: pin0 !<
-  real, allocatable, dimension(:,:,:) :: piphi0 !<
-  real, allocatable, dimension(:,:,:) :: pipsi !<
-  real, allocatable, dimension(:,:,:) :: pinum !<
-  real, allocatable, dimension(:,:,:) :: pimas !<
+  real, allocatable, dimension(:,:,:) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+  real, allocatable, dimension(:,:,:) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture 
+  real, allocatable, dimension(:,:,:) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+  real, allocatable, dimension(:,:,:) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$ 
+  real, allocatable, dimension(:,:,:) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$ 
+  real, allocatable, dimension(:,:,:) :: pin0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture 
+  real, allocatable, dimension(:,:,:) :: piphi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture 
+  real, allocatable, dimension(:,:,:) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture 
+  real, allocatable, dimension(:,:,:) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$ 
+  real, allocatable, dimension(:,:,:) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$ 
   real, allocatable, dimension(:,:,:) :: pidm !<
   real, allocatable, dimension(:,:,:) :: pidn !<
   real, allocatable, dimension(:,:,:) :: tiddn !<
@@ -142,7 +142,7 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   real, allocatable, dimension(:,:,:) :: tinum !<
   real, allocatable, dimension(:,:,:) :: timas !<
   real, allocatable, dimension(:,:,:,:) :: pefrc !<
-  real, allocatable, dimension(:,:,:,:) :: pifrc !<
+  real, allocatable, dimension(:,:,:,:) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type 
   real, allocatable, dimension(:,:,:,:) :: pidf !<
   real, allocatable, dimension(:,:,:,:) :: tifrc !<
   real, allocatable, dimension(:,:,:) :: pere !<
@@ -151,11 +151,11 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   real, allocatable, dimension(:,:)   :: pire !<
   real, allocatable, dimension(:,:)   :: pive !<
   real, allocatable, dimension(:,:)   :: piload !<
-  real, allocatable, dimension(:,:) :: vitrm !<
+  real, allocatable, dimension(:,:) :: vitrm !< Pressure in \f$kg/m^2\f$ 
   real, allocatable, dimension(:,:) :: dirsmn !<
   real, allocatable, dimension(:,:) :: dirsn !<
   real, allocatable, dimension(:,:) :: dirsms !<
-  real, allocatable, dimension(:,:)     :: rhoa !<
+  real, allocatable, dimension(:,:)     :: rhoa !< Air density \f$[kg/m^3]\f$ 
   real, allocatable, dimension(:,:)     :: rhat !<
   real, allocatable, dimension(:,:)     :: vvol !<
   real, allocatable, dimension(:,:,:,:) :: fnumo !<

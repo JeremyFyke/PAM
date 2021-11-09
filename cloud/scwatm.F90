@@ -23,8 +23,8 @@ subroutine scwatm(qrc,cewmass,ciwmass,cen0,cepsi,cewetrb,cemom2, &
   !
   integer, intent(in) :: ilga !<
   integer, intent(in) :: leva !<
-  real, intent(in), dimension(ilga,leva,isextb) :: cewetrb !<
-  real, intent(in), dimension(ilga,leva,isintb) :: ciwetrb !<
+  real, intent(in), dimension(ilga,leva,isextb) :: cewetrb !< Radius for wet externally mixed aerosol particles
+  real, intent(in), dimension(ilga,leva,isintb) :: ciwetrb !< Radius for wet internally mixed aerosol particles
   real, intent(in), dimension(ilga,leva,isext) :: cen0 !<
   real, intent(in), dimension(ilga,leva,isext) :: cepsi !<
   real(r8), intent(in), dimension(ilga,leva,isext) :: cemom2 !<
