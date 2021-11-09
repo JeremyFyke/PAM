@@ -177,7 +177,7 @@ program driver_pam
   real, allocatable, dimension(:,:)   :: radeqva !<
   real, allocatable, dimension(:,:)   :: zcdnrow !<
   real, allocatable, dimension(:,:)   :: cdnrow !<
-  real, allocatable, dimension(:,:)   :: rhoa !<
+  real, allocatable, dimension(:,:)   :: rhoa !< Air density \f$[kg/m^3]\f$ 
   real, allocatable, dimension(:,:)   :: dqphs !<
   real, allocatable, dimension(:,:)   :: dtphs !<
   real, allocatable, dimension(:,:)   :: zcdnpam !<
