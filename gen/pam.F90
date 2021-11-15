@@ -768,7 +768,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   oercio=yna
   oidnio=yna
   oircio=yna
-  if (mod(knt,icfrq) == 0) then
+  if (mod(knt,icfrq) == 0 .and. (knt > 1)) then
     !
     !       * droplet growth calculations to obtain supersaturation.
     !
