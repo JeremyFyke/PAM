@@ -42,7 +42,7 @@ subroutine pam(trac,trrat, &
   use compar, only : kxtra2,iavgprd,icfrq,isdiag,isdust,iupdatp,kxtra1,nrmfld
   use sdparm, only : aextf,aintf,iexmd,iexss,iinmd,iinss,imfex,imsex,infex, &
                          infin,insex,insin,isaext,isaint,isextmd,isextss,isintmd, &
-                         isintss,iswext,jgs6,jgsp,jhpo,jso2,kavg,kext,kextbc,kextmd, &
+                         isintss,iswext,jgs6,jgsp,jhpo,jso2,kext,kextbc,kextmd, &
                          kextoc,kextso4,kextss,kint,kintbc,kintmd,kintoc,kintso4, &
                          kintss,ntract,pedphis,pedryrc,pephiss,pidphis,pidryrc,piphiss, &
                          sextf,sintf,wamsul,wh2so4,yna,ytiny
@@ -389,7 +389,6 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   real, allocatable, dimension(:,:,:,:) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type 
   real, allocatable, dimension(:,:,:,:) :: pimfrc !<
   real, allocatable, dimension(:,:,:,:) :: pidfdt !<
-  logical :: kavgo !<
   !
   !     * dry deposition.
   !
@@ -467,13 +466,6 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   real :: xrtmp !<
   real :: adifac !<
   !-----------------------------------------------------------------------
-  !     * switches.
-  !
-  if (kavg .and. kextoc==0 .and. kintoc>0) then
-    kavgo=.true.
-  else
-    kavgo=.false.
-  end if
   !
   !     * allocate memory for pla section size parameter arrays.
   !
@@ -1513,27 +1505,12 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   !
   if (kextoc>0 .or. kintoc>0) then
     ogprt=0.
-    if (mod(knt,icfrq) == 0 .or. .not.kavgo) then
-      call gtsoa (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
-                      peddn,pemas,pen0,penum,pephi0,pepsi,pewetrc, &
-                      pifrc,piddn,pimas,pin0,pinum,piphi0,pipsi, &
-                      piwetrc,ta,rhoa,soap,ogprt,dt,ilga,leva, &
-                      dersn,dersm,dirsn,dirsmn,dirsms,decnd,dicnd, &
-                      ierr)
-    end if
-    if (kavgo) then
-      scf=1.
-      call avgtndg(scf,dgdt,ogprt,ogvbio,ogcbio,ogmbio,ogas,dt, &
-                       knt,ilga,leva)
-      call avgtnd(scf,pidndt,pidmdt,pidfdt,onvbio,osvbio,oncbio, &
-                      oscbio,onmbio,osmbio,pinum,pimas,pifrc,dt, &
-                      knt,ilga,leva)
-      dgdt=dgdt*scf+ogprt*(1.-scf)
-      if (isaext > 0) then
-        pedmdt=0.
-        pedndt=0.
-      end if
-    end if
+    call gtsoa (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
+                    peddn,pemas,pen0,penum,pephi0,pepsi,pewetrc, &
+                    pifrc,piddn,pimas,pin0,pinum,piphi0,pipsi, &
+                    piwetrc,ta,rhoa,soap,ogprt,dt,ilga,leva, &
+                    dersn,dersm,dirsn,dirsmn,dirsms,decnd,dicnd, &
+                    ierr)
     !
     !       * diagnose gas-to-particle transfer for oc, bc, and sulphate.
     !
@@ -1613,16 +1590,8 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   !     * coagulation. only internally mixed aerosol is considered.
   !
   if (isaint > 0) then
-    if (mod(knt,icfrq) == 0 .or. .not.kavg) then
-      call coag(pidndt,pidmdt,pidfdt,pinum,pimas,pifrc,pin0, &
-                    piphi0,pipsi,piddn,piwetrc,ta,pha,dt,ilga,leva)
-    end if
-    if (kavg) then
-      scf=1.
-      call avgtnd(scf,pidndt,pidmdt,pidfdt,pnvbio,psvbio,pncbio, &
-                      pscbio,pnmbio,psmbio,pinum,pimas,pifrc,dt, &
-                      knt,ilga,leva)
-    end if
+    call coag(pidndt,pidmdt,pidfdt,pinum,pimas,pifrc,pin0, &
+                  piphi0,pipsi,piddn,piwetrc,ta,pha,dt,ilga,leva)
     !
     !       * update aerosol number and mass.
     !
