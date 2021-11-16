@@ -18,17 +18,17 @@ subroutine ccnpar(cerc,cesc,circ,cisc,temp,ceddnsl,ceddnis, &
   !
   integer, intent(in) :: ilga !<
   integer, intent(in) :: leva !<
-  real, intent(in), dimension(ilga,leva,isextb) :: ceddnsl !<
-  real, intent(in), dimension(ilga,leva,isextb) :: ceddnis !<
-  real, intent(in), dimension(ilga,leva,isextb) :: cenuio !<
-  real, intent(in), dimension(ilga,leva,isextb) :: cekappa !<
-  real, intent(in), dimension(ilga,leva,isextb) :: cemolw !<
-  real, intent(in), dimension(ilga,leva,isintb) :: ciddnsl !<
-  real, intent(in), dimension(ilga,leva,isintb) :: ciddnis !<
-  real, intent(in), dimension(ilga,leva,isintb) :: cinuio !<
-  real, intent(in), dimension(ilga,leva,isintb) :: cikappa !<
-  real, intent(in), dimension(ilga,leva,isintb) :: cimolw !<
-  real, intent(in), dimension(ilga,leva,isintb) :: ciepsm !<
+  real, intent(in), dimension(ilga,leva,isextb) :: ceddnsl !< Dry particle densities (externally mixed aerosols) for soluble aerosol \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilga,leva,isextb) :: ceddnis !< Density of insoluble material for externally mixed aerosol types \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilga,leva,isextb) :: cenuio !< Number of ions in solution for externally mixed aerosol 
+  real, intent(in), dimension(ilga,leva,isextb) :: cekappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isextb) :: cemolw !< Molecular weight of ions in solution for externally mixed aerosol types \f$[kg/mol]\f$
+  real, intent(in), dimension(ilga,leva,isintb) :: ciddnsl !< Dry particle densities (internally mixed aerosols) for soluble aerosol fractions
+  real, intent(in), dimension(ilga,leva,isintb) :: ciddnis !< Dry particle densities (internally mixed aerosols) for insoluble aerosol fractions \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilga,leva,isintb) :: cinuio !< Number of ions in solution for internally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isintb) :: cikappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol 
+  real, intent(in), dimension(ilga,leva,isintb) :: cimolw !< Molecular weight of ions in solution for internally mixed aerosol types
+  real, intent(in), dimension(ilga,leva,isintb) :: ciepsm !< Fraction of soluble mass for internally mixed aerosol types
   real, intent(in), dimension(ilga,leva) :: temp !<
   real, intent(in), dimension(ilga,leva) :: sv !<
   real, intent(out), dimension(ilga,leva,isextb) :: cerc !<

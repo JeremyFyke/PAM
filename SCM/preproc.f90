@@ -57,7 +57,7 @@ program preproc
   real, allocatable, dimension(:,:) :: thi !<
   real, allocatable, dimension(:,:) :: tfi !<
   real, allocatable, dimension(:,:) :: dp !<
-  real, allocatable, dimension(:,:) :: vitrm !<
+  real, allocatable, dimension(:,:) :: vitrm !< Pressure in \f$kg/m^2\f$ 
   real, allocatable, dimension(:,:) :: svi !<
   real, allocatable, dimension(:,:) :: uspd !<
   real, allocatable, dimension(:,:) :: zclf !<
@@ -67,7 +67,7 @@ program preproc
   real, allocatable, dimension(:,:) :: perrv !<
   real, allocatable, dimension(:,:) :: tfix !<
   real, allocatable, dimension(:,:) :: pfix !<
-  real, allocatable, dimension(:,:) :: rhoa !<
+  real, allocatable, dimension(:,:) :: rhoa !< Air density \f$[kg/m^3]\f$ 
   real, allocatable, dimension(:,:) :: tfixx !<
   real, allocatable, dimension(:,:) :: thixx !<
   real, allocatable, dimension(:) :: smfrac !<

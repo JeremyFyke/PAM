@@ -390,7 +390,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, allocatable, dimension(:,:) :: pha !<
   real, allocatable, dimension(:,:) :: pfa !<
   real, allocatable, dimension(:,:) :: dpa !<
-  real, allocatable, dimension(:,:) :: ta !<
+  real, allocatable, dimension(:,:) :: ta !< Air temperature \f$[K]\f$ 
   real, allocatable, dimension(:,:) :: rva !<
   real, allocatable, dimension(:,:) :: qtna !<
   real, allocatable, dimension(:,:) :: hmna !<
@@ -398,10 +398,10 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, allocatable, dimension(:,:) :: rhta !<
   real, allocatable, dimension(:,:) :: wcta !<
   real, allocatable, dimension(:,:) :: spmrep !<
-  real, allocatable, dimension(:,:) :: szmlwc !<
+  real, allocatable, dimension(:,:) :: szmlwc !< Cloud liquid water mass mixing ratio in cloudy portion of grid cell \f$[kg/kg]\f$ 
   real, allocatable, dimension(:,:) :: spfsnow !<
   real, allocatable, dimension(:,:) :: spfrain !<
-  real, allocatable, dimension(:,:) :: szclf !<
+  real, allocatable, dimension(:,:) :: szclf !< Cloud fraction 
   real, allocatable, dimension(:,:) :: sclrfr !<
   real, allocatable, dimension(:,:) :: sclrfs !<
   real, allocatable, dimension(:,:) :: spfevap !<
@@ -484,32 +484,32 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, allocatable, dimension(:,:) :: ssun !<
   real, allocatable, dimension(:,:) :: scnd !<
   real, allocatable, dimension(:,:) :: sgsp !<
-  real, allocatable, dimension(:,:) :: ccn !<
-  real, allocatable, dimension(:,:) :: ccne !<
-  real, allocatable, dimension(:,:) :: cc02 !<
-  real, allocatable, dimension(:,:) :: cc04 !<
-  real, allocatable, dimension(:,:) :: cc08 !<
-  real, allocatable, dimension(:,:) :: cc16 !<
-  real, allocatable, dimension(:,:) :: rcri !<
-  real, allocatable, dimension(:,:) :: sups !<
+  real, allocatable, dimension(:,:) :: ccn !< Instantaneous cloud droplet number concentration \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: ccne !< Cloud droplet number concentration, empirical approach \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cc02 !< Cloud condensation nuclei concentration at 0.2% supersaturation \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cc04 !< Cloud condensation nuclei concentration at 0.4% supersaturation \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cc08 !< Cloud condensation nuclei concentration at 0.8% supersaturation \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cc16 !< Cloud condensation nuclei concentration at 1.6% supersaturation \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: rcri !< Critical aerosol radius for cloud activation \f$[m]\f$
+  real, allocatable, dimension(:,:) :: sups !< Maximum water vapour supersaturation in cloud \f$[%]\f$
   real, allocatable, dimension(:,:) :: henr !<
   real, allocatable, dimension(:,:) :: o3frc !<
   real, allocatable, dimension(:,:) :: h2o2frc !<
-  real, allocatable, dimension(:,:) :: cnt !<
-  real, allocatable, dimension(:,:) :: cn20 !<
-  real, allocatable, dimension(:,:) :: cn50 !<
-  real, allocatable, dimension(:,:) :: cn100 !<
-  real, allocatable, dimension(:,:) :: cn200 !<
-  real, allocatable, dimension(:,:) :: cntw !<
-  real, allocatable, dimension(:,:) :: cn20w !<
-  real, allocatable, dimension(:,:) :: cn50w !<
-  real, allocatable, dimension(:,:) :: cn100w !<
-  real, allocatable, dimension(:,:) :: cn200w !<
-  real, allocatable, dimension(:,:) :: acas !<
-  real, allocatable, dimension(:,:) :: acoa !<
-  real, allocatable, dimension(:,:) :: acbc !<
-  real, allocatable, dimension(:,:) :: acss !<
-  real, allocatable, dimension(:,:) :: acmd !<
+  real, allocatable, dimension(:,:) :: cnt !< Total aerosol number concentration \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cn20 !< Aerosol number concentration, particle diameter > 20nm \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cn50 !< Aerosol number concentration, particle diameter > 50nm \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cn100 !< Aerosol number concentration, particle diameter > 100nm \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cn200 !< Aerosol number concentration, particle diameter > 200nm \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cntw !< Wet aerosol number concentration \f$[/cm^3]\f$ 
+  real, allocatable, dimension(:,:) :: cn20w !< Wet aerosol number concentration, particle diameter > 20nm \f$[/cm^3]\f 
+  real, allocatable, dimension(:,:) :: cn50w !< Wet aerosol number concentration, particle diameter > 50nm \f$[/cm^3]\f$ 
+  real, allocatable, dimension(:,:) :: cn100w !< Wet aerosol number concentration, particle diameter > 100nm \f$[/cm^3]\f$ 
+  real, allocatable, dimension(:,:) :: cn200w !< Wet aerosol number concentration, particle diameter > 200nm \f$[/cm^3]\f$ 
+  real, allocatable, dimension(:,:) :: acas !< Ammonium sulphate mass mixing ratio \f$[kg/m^3]\f$
+  real, allocatable, dimension(:,:) :: acoa !< Organic aerosol mass mixing ratio \f$[kg/m^3]\f$
+  real, allocatable, dimension(:,:) :: acbc !< Black carbon mass mixing ratio \f$[kg/m^3]\f$
+  real, allocatable, dimension(:,:) :: acss !< Sea salt mass mixing ratio \f$[kg/m^3]\f$
+  real, allocatable, dimension(:,:) :: acmd !< Mineral dust mass mixing ratio \f$[kg/m^3]\f$
   real, allocatable, dimension(:,:) :: defx !<
   real, allocatable, dimension(:,:) :: defn !<
   real, allocatable, dimension(:) :: voae !<

@@ -23,8 +23,8 @@ subroutine suloxi (dxsiv,dxsvi,dxhp,zhenry,o3frc,h2o2frc,xsiv, &
   real, intent(out), dimension(ilga,leva) :: zhenry !<
   real, intent(out), dimension(ilga,leva) :: o3frc !<
   real, intent(out), dimension(ilga,leva) :: h2o2frc !<
-  real, intent(in), dimension(ilga,leva) :: ta !<
-  real, intent(in), dimension(ilga,leva) :: rhoa !<
+  real, intent(in), dimension(ilga,leva) :: ta !< Air temperature \f$[K]\f$ 
+  real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$ 
   real, intent(in), dimension(ilga,leva) :: xsiv !<
   real, intent(in), dimension(ilga,leva) :: xsvi !<
   real, intent(in), dimension(ilga,leva) :: xo3 !<

@@ -25,72 +25,72 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
   !
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
-  real, intent(out), dimension(ilga) :: vccn !<
-  real, intent(out), dimension(ilga) :: vcne !<
-  real, intent(out), dimension(ilga,leva)   :: cnt !<
-  real, intent(out), dimension(ilga,leva)   :: cn20 !<
-  real, intent(out), dimension(ilga,leva)   :: cn50 !<
-  real, intent(out), dimension(ilga,leva)   :: cn100 !<
-  real, intent(out), dimension(ilga,leva)   :: cn200 !<
-  real, intent(out), dimension(ilga,leva)   :: cntw !<
-  real, intent(out), dimension(ilga,leva)   :: cn20w !<
-  real, intent(out), dimension(ilga,leva)   :: cn50w !<
-  real, intent(out), dimension(ilga,leva)   :: cn100w !<
-  real, intent(out), dimension(ilga,leva)   :: cn200w !<
-  real, intent(out), dimension(ilga,leva) :: acas !<
-  real, intent(out), dimension(ilga,leva) :: acoa !<
-  real, intent(out), dimension(ilga,leva) :: acbc !<
-  real, intent(out), dimension(ilga,leva) :: acss !<
-  real, intent(out), dimension(ilga,leva) :: acmd !<
-  real, intent(out), dimension(ilga,leva) :: sups !<
-  real, intent(out), dimension(ilga,leva) :: ccn !<
-  real, intent(out), dimension(ilga,leva) :: rcri !<
-  real, intent(out), dimension(ilga,leva) :: cc02 !<
-  real, intent(out), dimension(ilga,leva) :: cc04 !<
-  real, intent(out), dimension(ilga,leva) :: cc08 !<
-  real, intent(out), dimension(ilga,leva) :: cc16 !<
-  real, intent(out), dimension(ilga,leva) :: ccne !<
+  real, intent(out), dimension(ilga) :: vccn !< Vertically integrated instantaneous cloud droplet number concentration \f$[/m^2]\f$
+  real, intent(out), dimension(ilga) :: vcne !< Vertically integrated instantaneous cloud droplet number concentration, empirical approach \f$[/m^2]\f$
+  real, intent(out), dimension(ilga,leva)   :: cnt !< Total aerosol number concentration \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva)   :: cn20 !< Aerosol number concentration, particle diameter > 20nm \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva)   :: cn50 !< Aerosol number concentration, particle diameter > 50nm \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva)   :: cn100 !< Aerosol number concentration, particle diameter > 100nm \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva)   :: cn200 !< Aerosol number concentration, particle diameter > 200nm \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva)   :: cntw !< Wet aerosol number concentration \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva)   :: cn20w !< Wet aerosol number concentration, particle diameter > 20nm \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva)   :: cn50w !< Wet aerosol number concentration, particle diameter > 50nm \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva)   :: cn100w !< Wet aerosol number concentration, particle diameter > 100nm \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva)   :: cn200w !< Wet aerosol number concentration, particle diameter > 200nm \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva) :: acas !< Ammonium sulphate mass concentration \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilga,leva) :: acoa !< Organic aerosol mass concentration \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilga,leva) :: acbc !< Black carbon mass concentration \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilga,leva) :: acss !< Sea salt mass concentration \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilga,leva) :: acmd !< Mineral dust mass concentration \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilga,leva) :: sups !< Maximum water vapour supersaturation in cloud \f$[%]\f$
+  real, intent(out), dimension(ilga,leva) :: ccn !< Instantaneous cloud droplet number concentration \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva) :: rcri !< Critical aerosol radius for cloud activation \f$[m]\f$
+  real, intent(out), dimension(ilga,leva) :: cc02 !< Cloud condensation nuclei concentration at 0.2% supersaturation \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva) :: cc04 !< Cloud condensation nuclei concentration at 0.4% supersaturation \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva) :: cc08 !< Cloud condensation nuclei concentration at 0.8% supersaturation \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva) :: cc16 !< Cloud condensation nuclei concentration at 1.6% supersaturation \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva) :: ccne !< Cloud droplet number concentration, empirical approach \f$[/cm^3]\f$
   !
-  real, intent(in), dimension(ilga,leva,isextb) :: ceddnis !<
-  real, intent(in), dimension(ilga,leva,isextb) :: ceddnsl !<
-  real, intent(in), dimension(ilga,leva,isextb) :: cenuio !<
-  real, intent(in), dimension(ilga,leva,isextb) :: cemolw !<
-  real, intent(in), dimension(ilga,leva,isextb) :: cekappa !<
-  real, intent(in), dimension(ilga,leva,isextb) :: ceepsm !<
-  real, intent(in), dimension(ilga,leva,isextb) :: cewetrb !<
-  real, intent(in), dimension(ilga,leva,isintb) :: ciddnis !<
-  real, intent(in), dimension(ilga,leva,isintb) :: ciddnsl !<
-  real, intent(in), dimension(ilga,leva,isintb) :: cinuio !<
-  real, intent(in), dimension(ilga,leva,isintb) :: cimolw !<
-  real, intent(in), dimension(ilga,leva,isintb) :: cikappa !<
-  real, intent(in), dimension(ilga,leva,isintb) :: ciepsm !<
-  real, intent(in), dimension(ilga,leva,isintb) :: ciwetrb !<
-  real, intent(in), dimension(ilga,leva) :: ta !<
-  real, intent(in), dimension(ilga,leva) :: rhoa !<
-  real, intent(in), dimension(ilga,leva) :: szclf !<
-  real, intent(in), dimension(ilga,leva) :: szmlwc !<
-  real, intent(in), dimension(ilga,leva) :: svf !<
-  real, intent(in), dimension(ilga,leva) :: vitrm !<
-  real, intent(in), dimension(ilga,leva,kext) :: pecdnc !<
-  real, intent(in), dimension(ilga,leva) :: picdnc !<
-  real, intent(in), dimension(ilga,leva) :: pirci !<
-  real, intent(in), dimension(ilga,leva,isaext) :: pemas !<
-  real, intent(in), dimension(ilga,leva,isaext) :: penum !<
-  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !<
-  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !<
-  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !<
-  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !<
-  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !<
-  real, intent(in), dimension(ilga,leva,isaext) :: peddn !<
-  real, intent(in), dimension(ilga,leva,isaint) :: pimas !<
-  real, intent(in), dimension(ilga,leva,isaint) :: pinum !<
-  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !<
-  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !<
-  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !<
-  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !<
-  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !<
-  real, intent(in), dimension(ilga,leva,isaint) :: piddn !<
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real, intent(in), dimension(ilga,leva,isextb) :: ceddnis !< Density of insoluble material for externally mixed aerosol types \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilga,leva,isextb) :: ceddnsl !< Dry particle densities (externally mixed aerosols) for soluble aerosol \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilga,leva,isextb) :: cenuio !< Number of ions in solution for externally mixed aerosol 
+  real, intent(in), dimension(ilga,leva,isextb) :: cemolw !< Molecular weight of ions in solution for externally mixed aerosol types \f$[kg/mol]\f$
+  real, intent(in), dimension(ilga,leva,isextb) :: cekappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isextb) :: ceepsm !< Fraction of soluble mass for externally mixed aerosol types
+  real, intent(in), dimension(ilga,leva,isextb) :: cewetrb !< Radius for wet externally mixed aerosol particles
+  real, intent(in), dimension(ilga,leva,isintb) :: ciddnis !< Dry particle densities (internally mixed aerosols) for insoluble aerosol fractions \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilga,leva,isintb) :: ciddnsl !< Dry particle densities (internally mixed aerosols) for soluble aerosol fractions \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilga,leva,isintb) :: cinuio !< Number of ions in solution for internally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isintb) :: cimolw !< Molecular weight of ions in solution for internally mixed aerosol types \f$[kg/mol]\f$
+  real, intent(in), dimension(ilga,leva,isintb) :: cikappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isintb) :: ciepsm !< Fraction of soluble mass for internally mixed aerosol types
+  real, intent(in), dimension(ilga,leva,isintb) :: ciwetrb !< Radius for wet internally mixed aerosol particles
+  real, intent(in), dimension(ilga,leva) :: ta !< Air temperature \f$[K]\f$
+  real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$ 
+  real, intent(in), dimension(ilga,leva) :: szclf !< Cloud fraction 
+  real, intent(in), dimension(ilga,leva) :: szmlwc !< Cloud liquid water mass mixing ratio in cloudy portion of grid cell \f$[kg/kg]\f$ 
+  real, intent(in), dimension(ilga,leva) :: svf !< Supersaturation
+  real, intent(in), dimension(ilga,leva) :: vitrm !< Pressure in \f$kg/m^2\f$ 
+  real, intent(in), dimension(ilga,leva,kext) :: pecdnc !< cloud droplet number externally mixed aerosol
+  real, intent(in), dimension(ilga,leva) :: picdnc !< cloud droplet number internally mixed aerosol
+  real, intent(in), dimension(ilga,leva) :: pirci !< critical droplet radius internally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$ 
+  real, intent(in), dimension(ilga,leva,isaext) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$ 
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture 
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for externally mixed aerosol 
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$ 
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture 
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$ 
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$ 
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture 
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture 
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture 
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for internally mixed aerosol 
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$ 
+  real, intent(in), dimension(ilga,leva,isaint) :: piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture 
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type 
   !
   logical, dimension(ilga,leva) :: kcldf !<
   real, dimension(ilga,leva) :: rads !<

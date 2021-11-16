@@ -20,18 +20,18 @@ subroutine scmicp(ciddnc,ciddnsl,ciddnis,cinuio,cikappa,ciepsm, &
   !
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !<
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type 
   real, intent(in), dimension(ilga,leva,isaext) :: pewetrc !<
   real, intent(in), dimension(ilga,leva,isaint) :: piwetrc !<
   real, intent(out), dimension(ilga,leva,isint) :: ciddnc !<
-  real, intent(out), dimension(ilga,leva,isintb) :: ciddnsl !<
-  real, intent(out), dimension(ilga,leva,isintb) :: ciddnis !<
-  real, intent(out), dimension(ilga,leva,isintb) :: cinuio !<
-  real, intent(out), dimension(ilga,leva,isintb) :: cikappa !<
-  real, intent(out), dimension(ilga,leva,isintb) :: ciepsm !<
-  real, intent(out), dimension(ilga,leva,isintb) :: cimolw !<
-  real, intent(out), dimension(ilga,leva,isintb) :: ciwetrb !<
-  real, intent(out), dimension(ilga,leva,isextb) :: cewetrb !<
+  real, intent(out), dimension(ilga,leva,isintb) :: ciddnsl !< Dry particle densities (internally mixed aerosols) for soluble aerosol fractions \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilga,leva,isintb) :: ciddnis !< Dry particle densities (internally mixed aerosols) for insoluble aerosol fractions \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilga,leva,isintb) :: cinuio !< Number of ions in solution for internally mixed aerosol
+  real, intent(out), dimension(ilga,leva,isintb) :: cikappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
+  real, intent(out), dimension(ilga,leva,isintb) :: ciepsm !< Fraction of soluble mass for internally mixed aerosol types
+  real, intent(out), dimension(ilga,leva,isintb) :: cimolw !< Molecular weight of ions in solution for internally mixed aerosol types \f$[kg/mol]\f$
+  real, intent(out), dimension(ilga,leva,isintb) :: ciwetrb !< Radius for wet internally mixed aerosol particles
+  real, intent(out), dimension(ilga,leva,isextb) :: cewetrb !< Radius for wet externally mixed aerosol particles
   !
   !     internal work variables
   !

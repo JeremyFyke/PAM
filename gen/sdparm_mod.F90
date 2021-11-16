@@ -16,7 +16,6 @@ module sdparm
   !
   integer, parameter :: ifyes=1 !<
   integer, parameter :: ifno =0 !<
-  logical, parameter :: kavg =.false. !<
   real, parameter :: ysmall  =9.e-30 !<
   real, parameter :: ysec    =0.99 !<
   real, parameter :: ysecs   =0.001 !<
