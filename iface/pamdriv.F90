@@ -5,12 +5,10 @@
 !
 !-----------------------------------------------------------------------
 subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
-                         psvvrow,svmbrow,svcbrow,pnvbrow,pnmbrow, &
-                         pncbrow,psvbrow,psmbrow,pscbrow,qnvbrow, &
+                         psvvrow,svmbrow,svcbrow,qnvbrow, &
                          qnmbrow,qncbrow,qsvbrow,qsmbrow,qscbrow, &
                          qgvbrow,qgmbrow,qgcbrow,qdvbrow,qdmbrow, &
-                         qdcbrow,onvbrow,onmbrow,oncbrow,osvbrow, &
-                         osmbrow,oscbrow,ogvbrow,ogmbrow,ogcbrow, &
+                         qdcbrow, &
                          devbrow,pdevrow,dembrow,decbrow,divbrow, &
                          pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
                          rembrow,recbrow,rivbrow,privrow,rimbrow, &
@@ -184,13 +182,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(inout), dimension(ilg,ilev,nrmfld) :: svmbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,nrmfld) :: svcbrow !< pla internal array
   !
-  real, intent(inout), dimension(ilg,ilev,isaintt) :: pnvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: pnmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: pncbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt) :: psvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: psmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: pscbrow !< pla internal array
-  !
   real, intent(inout), dimension(ilg,ilev,isaintt) :: qnvbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: qnmbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: qncbrow !< pla internal array
@@ -204,16 +195,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(inout), dimension(ilg,ilev) :: qdvbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,nrmfld) :: qdmbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,nrmfld) :: qdcbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt) :: onvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: onmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: oncbrow !< pla internal array
-  !
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt) :: osvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: osmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: oscbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev) :: ogvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: ogmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: ogcbrow !< pla internal array
   !
   real, intent(inout), dimension(ilg,ilev,kextt) :: devbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,kextt) :: pdevrow !< pla internal array
@@ -335,11 +316,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !
   !     * pam in/output variables and parameters
   !
-  integer, allocatable, dimension(:,:,:,:)   :: oncbio !<
-  integer, allocatable, dimension(:,:,:,:,:) :: oscbio !<
-  integer, allocatable, dimension(:,:,:,:)   :: pncbio !<
-  integer, allocatable, dimension(:,:,:,:,:) :: pscbio !<
-  integer, allocatable, dimension(:,:,:)     :: ogcbio !<
   integer, allocatable, dimension(:,:,:)     :: svcbio !<
   integer, allocatable, dimension(:,:,:,:)   :: decbio !<
   integer, allocatable, dimension(:,:,:)     :: dicbio !<
@@ -355,16 +331,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, allocatable, dimension(:,:)       :: svvbio !<
   real, allocatable, dimension(:,:)       :: psvvio !<
   real, allocatable, dimension(:,:,:)     :: svmbio !<
-  real, allocatable, dimension(:,:,:)     :: pnvbio !<
-  real, allocatable, dimension(:,:,:,:)   :: pnmbio !<
-  real, allocatable, dimension(:,:,:,:)   :: psvbio !<
-  real, allocatable, dimension(:,:,:,:,:) :: psmbio !<
-  real, allocatable, dimension(:,:,:)     :: onvbio !<
-  real, allocatable, dimension(:,:,:,:)   :: onmbio !<
-  real, allocatable, dimension(:,:,:,:)   :: osvbio !<
-  real, allocatable, dimension(:,:,:,:,:) :: osmbio !<
-  real, allocatable, dimension(:,:)       :: ogvbio !<
-  real, allocatable, dimension(:,:,:)     :: ogmbio !<
   real, allocatable, dimension(:,:,:)     :: devbio !<
   real, allocatable, dimension(:,:,:)     :: pdevio !<
   real, allocatable, dimension(:,:,:,:)   :: dembio !<
@@ -686,21 +652,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   allocate(psvvio(ilga,leva))
   allocate(svmbio(ilga,leva,nrmfld))
   allocate(svcbio(ilga,leva,nrmfld))
-  allocate(pnvbio(ilga,leva,isaint))
-  allocate(pnmbio(ilga,leva,isaint,nrmfld))
-  allocate(pncbio(ilga,leva,isaint,nrmfld))
-  allocate(psvbio(ilga,leva,isaint,kint))
-  allocate(psmbio(ilga,leva,isaint,kint,nrmfld))
-  allocate(pscbio(ilga,leva,isaint,kint,nrmfld))
-  allocate(onvbio(ilga,leva,isaint))
-  allocate(onmbio(ilga,leva,isaint,nrmfld))
-  allocate(oncbio(ilga,leva,isaint,nrmfld))
-  allocate(osvbio(ilga,leva,isaint,kint))
-  allocate(osmbio(ilga,leva,isaint,kint,nrmfld))
-  allocate(oscbio(ilga,leva,isaint,kint,nrmfld))
-  allocate(ogvbio(ilga,leva))
-  allocate(ogmbio(ilga,leva,nrmfld))
-  allocate(ogcbio(ilga,leva,nrmfld))
   allocate(devbio(ilga,leva,kext))
   allocate(pdevio(ilga,leva,kext))
   allocate(dembio(ilga,leva,kext,nrmfld))
@@ -976,23 +927,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   svmbio=svmbrow(il1:il2,msgp1a:ilev,:)
   svcbio=nint(svcbrow(il1:il2,msgp1a:ilev,:))
   !
-  pnvbio=pnvbrow(il1:il2,msgp1a:ilev,:)
-  pnmbio=pnmbrow(il1:il2,msgp1a:ilev,:,:)
-  pncbio=nint(pncbrow(il1:il2,msgp1a:ilev,:,:))
-  psvbio=psvbrow(il1:il2,msgp1a:ilev,:,:)
-  psmbio=psmbrow(il1:il2,msgp1a:ilev,:,:,:)
-  pscbio=nint(pscbrow(il1:il2,msgp1a:ilev,:,:,:))
-  !
-  onvbio=onvbrow(il1:il2,msgp1a:ilev,:)
-  onmbio=onmbrow(il1:il2,msgp1a:ilev,:,:)
-  oncbio=nint(oncbrow(il1:il2,msgp1a:ilev,:,:))
-  osvbio=osvbrow(il1:il2,msgp1a:ilev,:,:)
-  osmbio=osmbrow(il1:il2,msgp1a:ilev,:,:,:)
-  oscbio=nint(oscbrow(il1:il2,msgp1a:ilev,:,:,:))
-  ogvbio=ogvbrow(il1:il2,msgp1a:ilev)
-  ogmbio=ogmbrow(il1:il2,msgp1a:ilev,:)
-  ogcbio=nint(ogcbrow(il1:il2,msgp1a:ilev,:))
-  !
   devbio=devbrow(il1:il2,msgp1a:ilev,:)
   pdevio=pdevrow(il1:il2,msgp1a:ilev,:)
   dembio=dembrow(il1:il2,msgp1a:ilev,:,:)
@@ -1026,10 +960,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                flnddu,focndu,sicndu,gtrdu,fndu, &
                spot,st02,st03,st04,st06,st13,st14,st15, &
                st16,st17,suz0,slai,ataus,zfsa,pfsa, &
-               oednio,oercio,oidnio,oircio,svvbio,psvvio,svmbio, &
-               svcbio,pnvbio,pnmbio,pncbio,psvbio,psmbio,pscbio, &
-               onvbio,onmbio, &
-               oncbio,osvbio,osmbio,oscbio,ogvbio,ogmbio,ogcbio, &
+               oednio,oercio,oidnio,oircio,svvbio,psvvio,svmbio,svcbio, &
                devbio,pdevio,dembio,decbio,divbio,pdivio,dimbio, &
                dicbio,revbio,previo,rembio,recbio,rivbio,privio, &
                rimbio,ricbio, &
@@ -1094,23 +1025,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   psvvrow(il1:il2,msgp1a:ilev)  =psvvio
   svmbrow(il1:il2,msgp1a:ilev,:)=svmbio
   svcbrow(il1:il2,msgp1a:ilev,:)=real(svcbio)
-  !
-  pnvbrow(il1:il2,msgp1a:ilev,:)    =pnvbio
-  pnmbrow(il1:il2,msgp1a:ilev,:,:)  =pnmbio
-  pncbrow(il1:il2,msgp1a:ilev,:,:)  =real(pncbio)
-  psvbrow(il1:il2,msgp1a:ilev,:,:)  =psvbio
-  psmbrow(il1:il2,msgp1a:ilev,:,:,:)=psmbio
-  pscbrow(il1:il2,msgp1a:ilev,:,:,:)=real(pscbio)
-  !
-  onvbrow(il1:il2,msgp1a:ilev,:)    =onvbio
-  onmbrow(il1:il2,msgp1a:ilev,:,:)  =onmbio
-  oncbrow(il1:il2,msgp1a:ilev,:,:)  =real(oncbio)
-  osvbrow(il1:il2,msgp1a:ilev,:,:)  =osvbio
-  osmbrow(il1:il2,msgp1a:ilev,:,:,:)=osmbio
-  oscbrow(il1:il2,msgp1a:ilev,:,:,:)=real(oscbio)
-  ogvbrow(il1:il2,msgp1a:ilev)      =ogvbio
-  ogmbrow(il1:il2,msgp1a:ilev,:)    =ogmbio
-  ogcbrow(il1:il2,msgp1a:ilev,:)    =real(ogcbio)
   !
   devbrow(il1:il2,msgp1a:ilev,:)    =devbio
   pdevrow(il1:il2,msgp1a:ilev,:)    =pdevio
@@ -1413,21 +1327,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   deallocate(psvvio)
   deallocate(svmbio)
   deallocate(svcbio)
-  deallocate(pnvbio)
-  deallocate(pnmbio)
-  deallocate(pncbio)
-  deallocate(psvbio)
-  deallocate(psmbio)
-  deallocate(pscbio)
-  deallocate(onvbio)
-  deallocate(onmbio)
-  deallocate(oncbio)
-  deallocate(osvbio)
-  deallocate(osmbio)
-  deallocate(oscbio)
-  deallocate(ogvbio)
-  deallocate(ogmbio)
-  deallocate(ogcbio)
   deallocate(devbio)
   deallocate(pdevio)
   deallocate(dembio)
@@ -1553,12 +1452,6 @@ end subroutine pamdriv
 !!    |PSVVROW  |IO        |PLA INTERNAL ARRAY|
 !!    |SVMBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |SVCBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |PNVBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |PNMBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |PNCBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |PSVBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |PSMBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |PSCBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |QNVBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |QNMBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |QNCBROW  |IO        |PLA INTERNAL ARRAY|
@@ -1571,15 +1464,6 @@ end subroutine pamdriv
 !!    |QDVBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |QDMBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |QDCBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |ONVBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |ONMBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |ONCBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |OSVBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |OSMBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |OSCBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |OGVBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |OGMBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |OGCBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |DEVBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |PDEVROW  |IO        |PLA INTERNAL ARRAY|
 !!    |DEMBROW  |IO        |PLA INTERNAL ARRAY|

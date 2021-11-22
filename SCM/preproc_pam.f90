@@ -130,12 +130,6 @@ program pam_pre
   real, allocatable, dimension(:) :: psvvrow !<
   real, allocatable, dimension(:,:) :: svmbrow !<
   real, allocatable, dimension(:,:) :: svcbrow !<
-  real, allocatable, dimension(:,:) :: pnvbrow !<
-  real, allocatable, dimension(:,:,:) :: pnmbrow !<
-  real, allocatable, dimension(:,:,:) :: pncbrow !<
-  real, allocatable, dimension(:,:,:) :: psvbrow !<
-  real, allocatable, dimension(:,:,:,:) :: psmbrow !<
-  real, allocatable, dimension(:,:,:,:) :: pscbrow !<
   real, allocatable, dimension(:,:) :: qnvbrow !<
   real, allocatable, dimension(:,:,:) :: qnmbrow !<
   real, allocatable, dimension(:,:,:) :: qncbrow !<
@@ -148,15 +142,6 @@ program pam_pre
   real, allocatable, dimension(:) :: qdvbrow !<
   real, allocatable, dimension(:,:) :: qdmbrow !<
   real, allocatable, dimension(:,:) :: qdcbrow !<
-  real, allocatable, dimension(:,:) :: onvbrow !<
-  real, allocatable, dimension(:,:,:) :: onmbrow !<
-  real, allocatable, dimension(:,:,:) :: oncbrow !<
-  real, allocatable, dimension(:,:,:) :: osvbrow !<
-  real, allocatable, dimension(:,:,:,:) :: osmbrow !<
-  real, allocatable, dimension(:,:,:,:) :: oscbrow !<
-  real, allocatable, dimension(:) :: ogvbrow !<
-  real, allocatable, dimension(:,:) :: ogmbrow !<
-  real, allocatable, dimension(:,:) :: ogcbrow !<
   real, allocatable, dimension(:,:) :: devbrow !<
   real, allocatable, dimension(:,:) :: pdevrow !<
   real, allocatable, dimension(:,:,:) :: dembrow !<
@@ -394,12 +379,6 @@ program pam_pre
   allocate(psvvrow(ilev))
   allocate(svmbrow(ilev,nrmfld))
   allocate(svcbrow(ilev,nrmfld))
-  allocate(pnvbrow(ilev,isaintt))
-  allocate(pnmbrow(ilev,isaintt,nrmfld))
-  allocate(pncbrow(ilev,isaintt,nrmfld))
-  allocate(psvbrow(ilev,isaintt,kintt))
-  allocate(psmbrow(ilev,isaintt,kintt,nrmfld))
-  allocate(pscbrow(ilev,isaintt,kintt,nrmfld))
   allocate(qnvbrow(ilev,isaintt))
   allocate(qnmbrow(ilev,isaintt,nrmfld))
   allocate(qncbrow(ilev,isaintt,nrmfld))
@@ -412,15 +391,6 @@ program pam_pre
   allocate(qdvbrow(ilev))
   allocate(qdmbrow(ilev,nrmfld))
   allocate(qdcbrow(ilev,nrmfld))
-  allocate(onvbrow(ilev,isaintt))
-  allocate(onmbrow(ilev,isaintt,nrmfld))
-  allocate(oncbrow(ilev,isaintt,nrmfld))
-  allocate(osvbrow(ilev,isaintt,kintt))
-  allocate(osmbrow(ilev,isaintt,kintt,nrmfld))
-  allocate(oscbrow(ilev,isaintt,kintt,nrmfld))
-  allocate(ogvbrow(ilev))
-  allocate(ogmbrow(ilev,nrmfld))
-  allocate(ogcbrow(ilev,nrmfld))
   allocate(devbrow(ilev,kextt))
   allocate(pdevrow(ilev,kextt))
   allocate(dembrow(ilev,kextt,nrmfld))
@@ -870,12 +840,6 @@ program pam_pre
   psvvrow=yna
   svmbrow=0.
   svcbrow=0.
-  pnvbrow=0.
-  pnmbrow=0.
-  pncbrow=0.
-  psvbrow=0.
-  psmbrow=0.
-  pscbrow=0.
   qnvbrow=0.
   qnmbrow=0.
   qncbrow=0.
@@ -888,15 +852,6 @@ program pam_pre
   qdvbrow=0.
   qdmbrow=0.
   qdcbrow=0.
-  onvbrow=0.
-  onmbrow=0.
-  oncbrow=0.
-  osvbrow=0.
-  osmbrow=0.
-  oscbrow=0.
-  ogvbrow=0.
-  ogmbrow=0.
-  ogcbrow=0.
   devbrow=0.
   pdevrow=yna
   dembrow=0.
@@ -1017,7 +972,6 @@ program pam_pre
   call w1dfldrs('psvv',psvvrow,ilev)
   call w1dfldrs('qgvb',qgvbrow,ilev)
   call w1dfldrs('qdvb',qdvbrow,ilev)
-  call w1dfldrs('ogvb',ogvbrow,ilev)
   call w1dfldrs('divb',divbrow,ilev)
   call w1dfldrs('pdiv',pdivrow,ilev)
   call w1dfldrs('rivb',rivbrow,ilev)
@@ -1028,40 +982,26 @@ program pam_pre
   call w2dfldrs('pdev',pdevrow,ilev,kextt)
   call w2dfldrs('revb',revbrow,ilev,kextt)
   call w2dfldrs('prev',prevrow,ilev,kextt)
-  call w2dfldrs('pnvb',pnvbrow,ilev,isaintt)
   call w2dfldrs('qnvb',qnvbrow,ilev,isaintt)
-  call w2dfldrs('onvb',onvbrow,ilev,isaintt)
   call w2dfldrs('svmb',svmbrow,ilev,nrmfld)
   call w2dfldrs('svcb',svcbrow,ilev,nrmfld)
   call w2dfldrs('qgmb',qgmbrow,ilev,nrmfld)
   call w2dfldrs('qgcb',qgcbrow,ilev,nrmfld)
   call w2dfldrs('qdmb',qdmbrow,ilev,nrmfld)
   call w2dfldrs('qdcb',qdcbrow,ilev,nrmfld)
-  call w2dfldrs('ogmb',ogmbrow,ilev,nrmfld)
-  call w2dfldrs('ogcb',ogcbrow,ilev,nrmfld)
   call w2dfldrs('dimb',dimbrow,ilev,nrmfld)
   call w2dfldrs('dicb',dicbrow,ilev,nrmfld)
   call w2dfldrs('rimb',rimbrow,ilev,nrmfld)
   call w2dfldrs('ricb',ricbrow,ilev,nrmfld)
-  call w3dfldrs('psvb',psvbrow,ilev,isaintt,kintt)
   call w3dfldrs('qsvb',qsvbrow,ilev,isaintt,kintt)
-  call w3dfldrs('osvb',osvbrow,ilev,isaintt,kintt)
-  call w3dfldrs('pnmb',pnmbrow,ilev,isaintt,nrmfld)
-  call w3dfldrs('pncb',pncbrow,ilev,isaintt,nrmfld)
   call w3dfldrs('qnmb',qnmbrow,ilev,isaintt,nrmfld)
   call w3dfldrs('qncb',qncbrow,ilev,isaintt,nrmfld)
-  call w3dfldrs('onmb',onmbrow,ilev,isaintt,nrmfld)
-  call w3dfldrs('oncb',oncbrow,ilev,isaintt,nrmfld)
   call w3dfldrs('demb',dembrow,ilev,kextt,nrmfld)
   call w3dfldrs('decb',decbrow,ilev,kextt,nrmfld)
   call w3dfldrs('remb',rembrow,ilev,kextt,nrmfld)
   call w3dfldrs('recb',recbrow,ilev,kextt,nrmfld)
-  call w4dfldrs('psmb',psmbrow,ilev,isaintt,kintt,nrmfld)
-  call w4dfldrs('pscb',pscbrow,ilev,isaintt,kintt,nrmfld)
   call w4dfldrs('qsmb',qsmbrow,ilev,isaintt,kintt,nrmfld)
   call w4dfldrs('qscb',qscbrow,ilev,isaintt,kintt,nrmfld)
-  call w4dfldrs('osmb',osmbrow,ilev,isaintt,kintt,nrmfld)
-  call w4dfldrs('oscb',oscbrow,ilev,isaintt,kintt,nrmfld)
   !
   !     * pla extra diagnostic fields.
   !
