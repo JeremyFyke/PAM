@@ -16,10 +16,7 @@ subroutine pam(trac,trrat, &
                      flnddu,focndu,sicndu,gtrdu,fndu, &
                      spot,st02,st03,st04,st06,st13,st14,st15, &
                      st16,st17,suz0,slai,ataus,zfsa,pfsa, &
-                     oednio,oercio,oidnio,oircio,svvbio,psvvio,svmbio, &
-                     svcbio,pnvbio,pnmbio,pncbio,psvbio,psmbio,pscbio, &
-                     onvbio,onmbio, &
-                     oncbio,osvbio,osmbio,oscbio,ogvbio,ogmbio,ogcbio, &
+                     oednio,oercio,oidnio,oircio,svvbio,psvvio,svmbio,svcbio, &
                      devbio,pdevio,dembio,decbio,divbio,pdivio,dimbio, &
                      dicbio,revbio,previo,rembio,recbio,rivbio,privio, &
                      rimbio,ricbio, &
@@ -66,11 +63,7 @@ subroutine pam(trac,trrat, &
   !
   !     * pam in/output variables and parameters
   !
-  integer, intent(inout), dimension(ilga,leva,isaint,nrmfld)      :: oncbio !<
-  integer, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld) :: oscbio !<
-  integer, intent(inout), dimension(ilga,leva,isaint,nrmfld)      :: pncbio !<
-  integer, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld) :: pscbio !<
-  integer, intent(inout), dimension(ilga,leva,nrmfld)             :: ogcbio !<
+
   integer, intent(inout), dimension(ilga,leva,nrmfld)             :: svcbio !<
   integer, intent(inout), dimension(ilga,leva,kext,nrmfld)        :: decbio !<
   integer, intent(inout), dimension(ilga,leva,nrmfld)             :: dicbio !<
@@ -86,16 +79,6 @@ subroutine pam(trac,trrat, &
   real, intent(inout), dimension(ilga,leva)                       :: svvbio !<
   real, intent(inout), dimension(ilga,leva)                       :: psvvio !<
   real, intent(inout), dimension(ilga,leva,nrmfld)                :: svmbio !<
-  real, intent(inout), dimension(ilga,leva,isaint)                :: pnvbio !<
-  real, intent(inout), dimension(ilga,leva,isaint,nrmfld)         :: pnmbio !<
-  real, intent(inout), dimension(ilga,leva,isaint,kint)           :: psvbio !<
-  real, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld)    :: psmbio !<
-  real, intent(inout), dimension(ilga,leva,isaint)                :: onvbio !<
-  real, intent(inout), dimension(ilga,leva,isaint,nrmfld)         :: onmbio !<
-  real, intent(inout), dimension(ilga,leva,isaint,kint)           :: osvbio !<
-  real, intent(inout), dimension(ilga,leva,isaint,kint,nrmfld)    :: osmbio !<
-  real, intent(inout), dimension(ilga,leva)                       :: ogvbio !<
-  real, intent(inout), dimension(ilga,leva,nrmfld)                :: ogmbio !<
   real, intent(inout), dimension(ilga,leva,kext)                  :: devbio !<
   real, intent(inout), dimension(ilga,leva,kext)                  :: pdevio !<
   real, intent(inout), dimension(ilga,leva,kext,nrmfld)           :: dembio !<
