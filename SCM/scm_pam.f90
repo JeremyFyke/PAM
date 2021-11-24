@@ -2050,11 +2050,12 @@ program driver_pam
       !       * sulfate, bc and oc. aerosol is hygroscopic growth dependent,
       !       * continuous size distribution.
       !
-      call aeromx3op1 (exta, exoma, exomga, fa, absa, taua055, absa055, &
-                        taua086, rhc, so4load, bcoload, bcyload,ocoload, &
-                        ocyload, reamrow, veamrow, reso4, veso4, rebcy, &
-                        vebcy, reocy, veocy, rebcrow, vebcrow, reocrow, &
-                        veocrow, il1, il2, ilg, ilev)
+      call aeromx3op1 (exta, exoma, exomga, fa, absa, taua055, &
+                        absa055, taua086, rhc, so4load, bcoload, &
+                        bcyload, ocoload, ocyload, reamrow, veamrow, &
+                        reso4, veso4, rebcy, vebcy, reocy, veocy, &
+                        rebcrow, vebcrow, il1, il2, ilg, ilev)
+
       do k = 1, ilev
         do i = il1, il2
           fr3          = min(max((1. - fr1row(i,k) - fr2row(i,k)), &
