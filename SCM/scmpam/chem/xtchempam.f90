@@ -4,7 +4,7 @@ subroutine xtchempam(xrow,th,qv, &
                            hno3row,nh3row,nh4row, &
                            dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
                            zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
-                           itrwet,iso2,idms,ihpo,ztmst,nlatj, &
+                           itrwet,iso2,idms,ihpo,io3,inh3,ihno3,ztmst,nlatj, &
                            ntrac,ilg,il1,il2,ilev)
   !
   !     * june 2, 2013 - k.vonsalzen. pla version of xtchemie.
@@ -12,26 +12,33 @@ subroutine xtchempam(xrow,th,qv, &
   use sdphys
   !
   implicit none
+  !
+  integer, parameter :: nage=1
+  integer, parameter :: ngas=4
+  !
   real :: asrphob
   real :: asrso4
   real :: fac
   real :: factcon
   integer, intent(in) :: idms
   integer, intent(in) :: ihpo
-  integer :: il
+  integer, intent(in) :: io3
+  integer, intent(in) :: ihno3
+  integer, intent(in) :: inh3
   integer, intent(in) :: il1
   integer, intent(in) :: il2
   integer, intent(in) :: ilev
   integer, intent(in) :: ilg
   integer, intent(in) :: iso2
-  integer :: iso4
-  integer :: jk
-  integer :: jt
-  integer :: nage
-  integer :: neqp
   integer, intent(in) :: nlatj
   integer, intent(in) :: ntrac
   integer, intent(in) :: ntracp
+  integer :: il
+  integer :: ig
+  integer :: ng
+  integer :: iso4
+  integer :: jk
+  integer :: jt
   real :: one
   real :: pcons2
   real :: plarge
@@ -87,6 +94,9 @@ subroutine xtchempam(xrow,th,qv, &
   real, intent(in)   :: cszrow(ilg) !<
   real, intent(in)   :: pressg(ilg) !<
   real, intent(inout)   :: atau(ilg) !<
+  real, intent(in)    :: zdayl(ilg) !<
+  real, intent(inout) :: sgpp(ilg,ilev) !<
+  integer, intent(in) :: iaind(ntracp) !<
   !
   !     * species passed in vmr (dimensionless).
   !
@@ -120,8 +130,6 @@ subroutine xtchempam(xrow,th,qv, &
   !
   !     * internal work arrays:
   !
-  !     * general work arrays for xtchemie5
-  !
   real  ,  dimension(ilg,ilev,ntrac)  :: zxte !<
   real  ,  dimension(ilg,ilev,ntrac)  :: xcld !<
   real  ,  dimension(ilg,ilev,ntrac)  :: xclr !<
@@ -134,7 +142,12 @@ subroutine xtchempam(xrow,th,qv, &
   real  ,  dimension(ilg,ilev)  :: zzo3 !<
   real  ,  dimension(ilg,ilev)  :: zzo2 !<
   real  ,  dimension(ilg,ilev)  :: zzno3 !<
+  real  ,  dimension(ilg,ilev)  :: zzhno3 !<
+  real  ,  dimension(ilg,ilev)  :: zznh3 !<
   real  ,  dimension(ilg,ilev)  :: agthpo !<
+  real  ,  dimension(ilg,ilev)  :: agto3 !<
+  real  ,  dimension(ilg,ilev)  :: agthno3 !<
+  real  ,  dimension(ilg,ilev)  :: agtnh3 !<
   real  ,  dimension(ilg,ilev)  :: zrho0 !<
   real  ,  dimension(ilg,ilev)  :: zrhctox !<
   real  ,  dimension(ilg,ilev)  :: zrhxtoc !<
@@ -160,35 +173,8 @@ subroutine xtchempam(xrow,th,qv, &
   real  ,  dimension(ilg)  :: zsumo3 !<
   real  ,  dimension(ilg)  :: zxtp1 !<
   real  ,  dimension(ilg)  :: zza !<
-  real, intent(in)  ,  dimension(ilg)  :: zdayl !<
-  real, intent(inout)  ,  dimension(ilg,ilev)  :: sgpp !<
-  !
-  !     * work arrays used in oxistr3 only.
-  !
-  parameter (nage=1)
-  parameter (neqp=13)
-  logical, dimension(ilg,ilev)  :: kcalc !<
-  real  ,  dimension(ilg,ilev,neqp)  :: achpa !<
-  real  ,  dimension(ilg,ilev)  :: roarow !<
-  real  ,  dimension(ilg,ilev)  :: thg !<
-  real  ,  dimension(ilg,ilev)  :: agtso2 !<
-  real  ,  dimension(ilg,ilev)  :: agtso4 !<
-  real  ,  dimension(ilg,ilev)  :: agto3 !<
-  real  ,  dimension(ilg,ilev)  :: agtco2 !<
-  real  ,  dimension(ilg,ilev)  :: agtho2 !<
-  real  ,  dimension(ilg,ilev)  :: agthno3 !<
-  real  ,  dimension(ilg,ilev)  :: agtnh3 !<
-  real  ,  dimension(ilg,ilev)  :: antso2 !<
-  real  ,  dimension(ilg,ilev)  :: antho2 !<
-  real  ,  dimension(ilg,ilev)  :: antso4 !<
-  real  ,  dimension(ilg,ilev)  :: aoh2o2 !<
-  real  ,  dimension(ilg,ilev)  :: aresid !<
-  real  ,  dimension(ilg,ilev)  :: wrk1 !<
-  real  ,  dimension(ilg,ilev)  :: wrk2 !<
-  real  ,  dimension(ilg,ilev)  :: wrk3 !<
-  integer, dimension(ilg)       :: ilwcp !<
-  integer, dimension(ilg)       :: ichem !<
-  integer, intent(in), dimension(ntracp) :: iaind !<
+  real  ,  dimension(ilg,ilev,ngas)  :: agtg !<
+  integer, dimension(ngas) :: indxg !<
   !
   data ytau / 1800. /
   data zcthr / .99 /
@@ -250,6 +236,8 @@ subroutine xtchempam(xrow,th,qv, &
       zzh2o2(il,jk)=h2o2row(il,jk)*factcon
       zzo3  (il,jk)=o3row  (il,jk)*factcon
       zzno3 (il,jk)=no3row (il,jk)*factcon
+      zzhno3(il,jk)=hno3row(il,jk)*factcon
+      zznh3 (il,jk)=nh3row (il,jk)*factcon
       !
       !       * oxygen concentration in molecules/cm3
       !
@@ -273,65 +261,86 @@ subroutine xtchempam(xrow,th,qv, &
       !
       !---    convert molecules/cm**3 to kg-s/kg
       !
-      agthpo(il,jk) = zzh2o2(il,jk) * 1.e+06 * 32.06e-03 &
+      agthpo(il,jk) = zzh2o2(il,jk) * 32.06e-03 * 1.e+06 &
+                        / (6.022045e+23 * zrho0(il,jk))
+      !
+      !---    convert molecules/cm**3 to kg/kg
+      !
+      agto3(il,jk) = zzo3(il,jk) * 48.00e-03 * 1.e+06 &
+                        / (6.022045e+23 * zrho0(il,jk))
+      agthno3(il,jk) = zzhno3(il,jk) * 63.01e-03 * 1.e+06 &
+                        / (6.022045e+23 * zrho0(il,jk))
+      agtnh3(il,jk) = zznh3(il,jk) * 17.03e-03 * 1.e+06 &
                         / (6.022045e+23 * zrho0(il,jk))
     end do
-  end do ! loop 120
+  end do
   !
-  !     * initial hydrogen peroxide mixing ratios for clear and cloudy sky.
+  !     * indices and concentrations of tracers with specified
+  !     * background concentrations.
   !
-  tmpscl(il1:il2,:)=1.
-  where (zclf(il1:il2,:) < zcthr &
-      .and. (1.-zclf(il1:il2,:)) < zcthr)
-    where (sfrc(il1:il2,:,ihpo) < -ysmall)
-      tmpscl(il1:il2,:)=-xrow(il1:il2,:,ihpo) &
-                             *(1.-zclf(il1:il2,:))/sfrc(il1:il2,:,ihpo)
-    else where (sfrc(il1:il2,:,ihpo) > ysmall)
-      tmpscl(il1:il2,:)=xrow(il1:il2,:,ihpo) &
-                                  *zclf(il1:il2,:)/sfrc(il1:il2,:,ihpo)
-    else where
-      tmpscl(il1:il2,:)=0.
+  indxg(1)=ihpo
+  indxg(2)=io3
+  indxg(3)=inh3
+  indxg(4)=ihno3
+  agtg(:,:,1)=agthpo(:,:)
+  agtg(:,:,2)=agto3(:,:)
+  agtg(:,:,3)=agtnh3(:,:)
+  agtg(:,:,4)=agthno3(:,:)
+  !
+  !     * initial gas-phase species mixing ratios for clear and cloudy sky
+  !     * for tracers with specified background concentrations.
+  !
+  do ng=1,ngas
+    ig=indxg(ng)
+    tmpscl(il1:il2,:)=1.
+    where (zclf(il1:il2,:) < zcthr .and. (1.-zclf(il1:il2,:)) < zcthr)
+      where (sfrc(il1:il2,:,ig) < -ysmall)
+        tmpscl(il1:il2,:)=-xrow(il1:il2,:,ig) &
+                         *(1.-zclf(il1:il2,:))/sfrc(il1:il2,:,ig)
+      else where (sfrc(il1:il2,:,ig) > ysmall)
+      tmpscl(il1:il2,:)=xrow(il1:il2,:,ig) &
+                              *zclf(il1:il2,:)/sfrc(il1:il2,:,ig)
+      else where
+        tmpscl(il1:il2,:)=0.
+      end where
     end where
-  end where
-  tmpscl(il1:il2,:)=max(min(tmpscl(il1:il2,:),1.),0.)
-  sfrc(il1:il2,:,ihpo)=tmpscl(il1:il2,:)*sfrc(il1:il2,:,ihpo)
-  xarow=xrow(il1:il2,:,ihpo)
-  xcrow=xrow(il1:il2,:,ihpo)
-  where (zclf(il1:il2,:) < zcthr &
-      .and. (1.-zclf(il1:il2,:)) < zcthr)
-    xarow(il1:il2,:)=xarow(il1:il2,:) &
-                             +sfrc(il1:il2,:,ihpo)/(1.-zclf(il1:il2,:))
-    xcrow(il1:il2,:)=xcrow(il1:il2,:) &
-                                  -sfrc(il1:il2,:,ihpo)/zclf(il1:il2,:)
-  end where
+    tmpscl(il1:il2,:)=max(min(tmpscl(il1:il2,:),1.),0.)
+    sfrc(il1:il2,:,ig)=tmpscl(il1:il2,:)*sfrc(il1:il2,:,ig)
+    xarow=xrow(il1:il2,:,ig)
+    xcrow=xrow(il1:il2,:,ig)
+    where (zclf(il1:il2,:) < zcthr .and. (1.-zclf(il1:il2,:)) < zcthr)
+      xarow(il1:il2,:)=xarow(il1:il2,:) &
+                             +sfrc(il1:il2,:,ig)/(1.-zclf(il1:il2,:))
+      xcrow(il1:il2,:)=xcrow(il1:il2,:) &
+                                  -sfrc(il1:il2,:,ig)/zclf(il1:il2,:)
+    end where
   !
   !     * change in concentration in cloudy and clear portions
   !     * of the grid cell by adjusting concentrations towards background
   !     * values.
   !
-  dxcdt(il1:il2,:)=-(1./max(ytau,ztmst)) &
-                                  *(xcrow(il1:il2,:)-agthpo(il1:il2,:))
-  dxadt(il1:il2,:)=-(1./max(ytau,ztmst)) &
-                                  *(xarow(il1:il2,:)-agthpo(il1:il2,:))
-  xcrow(il1:il2,:)=xcrow(il1:il2,:)+dxcdt(il1:il2,:)*ztmst
-  xarow(il1:il2,:)=xarow(il1:il2,:)+dxadt(il1:il2,:)*ztmst
+    dxcdt(il1:il2,:)=-(1./max(ytau,ztmst)) &
+                                  *(xcrow(il1:il2,:)-agtg(il1:il2,:,ng))
+    dxadt(il1:il2,:)=-(1./max(ytau,ztmst)) &
+                                  *(xarow(il1:il2,:)-agtg(il1:il2,:,ng))
+    xcrow(il1:il2,:)=xcrow(il1:il2,:)+dxcdt(il1:il2,:)*ztmst
+    xarow(il1:il2,:)=xarow(il1:il2,:)+dxadt(il1:il2,:)*ztmst
   !
   !     * all-sky change.
   !
-  dxdt(il1:il2,:)=zclf(il1:il2,:)*dxcdt(il1:il2,:) &
+    dxdt(il1:il2,:)=zclf(il1:il2,:)*dxcdt(il1:il2,:) &
                                  +(1.-zclf(il1:il2,:))*dxadt(il1:il2,:)
-  xrow(il1:il2,:,ihpo)=xrow(il1:il2,:,ihpo) &
-                                                 +dxdt(il1:il2,:)*ztmst
+    xrow(il1:il2,:,ig)=xrow(il1:il2,:,ig)+dxdt(il1:il2,:)*ztmst
   !
   !     * adjust clear/cloudy concentration difference to account
-  !     * for production of h2o2 in cloudy portion of the grid cell.
+  !     * for production in cloudy portion of the grid cell.
   !
-  sfrc(il1:il2,:,ihpo)=0.
-  where (zclf(il1:il2,:) < zcthr &
-      .and. (1.-zclf(il1:il2,:)) < zcthr)
-    sfrc(il1:il2,:,ihpo)=zclf(il1:il2,:)*(1.-zclf(il1:il2,:)) &
+    sfrc(il1:il2,:,ig)=0.
+    where (zclf(il1:il2,:) < zcthr .and. (1.-zclf(il1:il2,:)) < zcthr)
+      sfrc(il1:il2,:,ig)=zclf(il1:il2,:)*(1.-zclf(il1:il2,:)) &
                                    *(xarow(il1:il2,:)-xcrow(il1:il2,:))
-  end where
+    end where
+  end do 
   !
   do jt=1,ntrac
     do jk=1,ilev
@@ -339,7 +348,7 @@ subroutine xtchempam(xrow,th,qv, &
         zxte(il,jk,jt)=0.
       end do
     end do
-  end do ! loop 200
+  end do
   !
   do jk=1,ilev
     do il=il1,il2
@@ -348,14 +357,15 @@ subroutine xtchempam(xrow,th,qv, &
         zmratep(il,jk)=0.
         zmlwc(il,jk)=0.
       end if
-    end do ! loop 210
-  end do ! loop 212
+    end do
+  end do
   !
   !     * processes which are diferent inside and outside of clouds.
   !
   do jt=1,ntrac
     if (itrwet(jt)/=0 .and. jt/=iso2 .and. jt/=ihpo &
-        .and. (jt<iaind(1) .or. jt>iaind(ntracp))) then
+          .and. jt/=io3 .and. jt/=ihno3 .and. jt/=inh3 &
+          .and. (jt<iaind(1) .or. jt>iaind(ntracp))) then
       do jk=1,ilev
         do il=il1,il2
           !
@@ -386,21 +396,21 @@ subroutine xtchempam(xrow,th,qv, &
                                   -sfrc(il,jk,jt)/zclf(il,jk)
           end if
           zdep3d(il,jk)=0.
-        end do ! loop 332
-      end do ! loop 333
+        end do
+      end do
       !
       if (itrwet(jt)==1) then
         do jk=1,ilev
           do il=il1,il2
             zhenry(il,jk)=asrso4
           end do
-        end do ! loop 334
+        end do
       else
         do jk=1,ilev
           do il=il1,il2
             zhenry(il,jk)=asrphob
           end do
-        end do ! loop 335
+        end do
       end if
       !
       iso4=0
@@ -417,10 +427,10 @@ subroutine xtchempam(xrow,th,qv, &
           xcld(il,jk,jt)=zxtp1c(il,jk)-pdcld(il,jk)
           xclr(il,jk,jt)=zxtp10(il,jk)-pdclr(il,jk)
         end do
-      end do ! loop 336
+      end do
       !
     end if
-  end do ! loop 354
+  end do
   !
   jt=iso2
   !
@@ -487,8 +497,8 @@ subroutine xtchempam(xrow,th,qv, &
         dox4row(il)=dox4row(il)+fac*zso2
         doxdrow(il)=doxdrow(il)+fac*zdms
       end if
-    end do ! loop 410
-  end do ! loop 412
+    end do
+  end do
   !
   !     * night-time chemistry.
   !
@@ -516,8 +526,8 @@ subroutine xtchempam(xrow,th,qv, &
           noxdrow(il)=noxdrow(il)+zdms*fac
         end if
       end if
-    end do ! loop 414
-  end do ! loop 416
+    end do
+  end do
   !
   !     * fraction of tracers in cloudy part of the grid cell.
   !
@@ -527,7 +537,8 @@ subroutine xtchempam(xrow,th,qv, &
         if (jt<iaind(1) .or. jt>iaind(ntracp) ) then
           xrow(il,jk,jt)=xrow(il,jk,jt)+zxte(il,jk,jt)*ztmst
           xrow(il,jk,jt)=max(xrow(il,jk,jt),zero)
-          if (jt /= iso2 .and. jt /= ihpo) then
+          if (jt /= iso2 .and. jt /= ihpo .and. jt/=io3 &
+               .and. jt/=ihno3 .and. jt/=inh3) then
             if (itrwet(jt)/=0 .and. xrow(il,jk,jt) > zmin &
                 .and. zclf(il,jk) > 1.e-02) then
               sfrc(il,jk,jt)=0.
@@ -541,9 +552,9 @@ subroutine xtchempam(xrow,th,qv, &
             end if
           end if
         end if
-      end do ! loop 420
-    end do ! loop 421
-  end do ! loop 422
+      end do
+    end do
+  end do
   !
   return
 end
