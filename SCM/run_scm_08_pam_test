@@ -30,6 +30,7 @@ cp -r OUTPUT_PRE_PAM OUTPUT
 cp -r RESTART_PRE_PAM RESTART
 
 #echo -e "\n\n\n********************* Start preproc_pam *********************\n\n\n"
+export LD_LIBRARY_PATH=/home/opt/NETCDF-4.8.0/GCC/lib
 ./preproc_pam
 
 cp -r OUTPUT_PRE OUTPUT
