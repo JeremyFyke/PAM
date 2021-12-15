@@ -9,15 +9,19 @@
 
 SHELL = /bin/bash
 
-FC = ifort
+#FC = ifort
 
-NETCDFINC_ifort = $(shell nf-config --fflags)  
-NETCDFLIB_ifort = $(shell nf-config --flibs)
-OPTS_ifort = -O0 -fpp -DSCM_PAM -fpe0 -traceback -check all -fp-model precise -init=zero -init=arrays -assume protect_parens -convert big_endian  
+#NETCDFINC_ifort = $(shell nf-config --fflags)  
+#NETCDFLIB_ifort = $(shell nf-config --flibs)
+#OPTS_ifort = -O0 -fpp -DSCM_PAM -fpe0 -traceback -check all -fp-model precise -init=zero -init=arrays -assume protect_parens -convert big_endian  
 
 
 #CCCMA flags
-#OPTS_ifort = -qopenmp -list -traceback -O2 -mp1 -assume buffered_stdout,protect_parens -convert big_endian -threads  
+FC = gfortran
+#OPTS_gfortran = -fbounds-check 
+OPTS_gfortran = -O2 -cpp -DSCM_PAM -ffree-form -fbacktrace -fdefault-double-8 -fdefault-real-8 -fcheck=all -fbounds-check -finit-local-zero -fprotect-parens -fconvert=big-endian
+NETCDFINC_gfortran = -I/home/opt/NETCDF-4.8.0/GCC/include
+NETCDFLIB_gfortran = -L/home/opt/NETCDF-4.8.0/GCC/lib -fPIC -lz -lm -lnetcdf -lnetcdff
 
 LIBNAME    = $(PWD)/libpam_$(FC).a
 SCMLIBNAME = $(PWD)/libscm_$(FC).a
