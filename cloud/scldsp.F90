@@ -4,17 +4,16 @@
 !! @author K. von Salzen
 !
 !-----------------------------------------------------------------------
-subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
-                        dhpdt,dersn,dersm,dirsmn,dirsn,dirsms,dsicp, &
+subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
+                        dersn,dersm,dirsmn,dirsn,dirsms,dsicp, &
                         dwr1n,dwr2n,dwr3n,dwr1m,dwr2m,dwr3m,dws1n, &
                         dws2n,dws3n,dws1m,dws2m,dws3m,pehenr,pihenr, &
                         pemas,penum,pephis0,pedphi0,pepsi,peddn,penfrc, &
                         pemfrc,pewetrc,cerci,pimas,pinum,pifrc,piphis0, &
-                        pidphi0,pipsi,pinfrc,pimfrc,piwetrc,o3frc, &
-                        h2o2frc,circi,xsivfrc,hpfrc,xbc,ta,rhoa,dpa, &
-                        pmrep,zmlwc,pfsnow,pfrain,zclf,clrfr,clrfs, &
-                        pfevap,pfsubl,xsiv,xhp,xo3,xna,xam,co2_ppm,dt, &
-                        zcthr,ilga,leva,ierr)
+                        pidphi0,pipsi,pinfrc,pimfrc,piwetrc,circi, &
+                        xbc,xsvi,dxsvi,ta,rhoa,dpa,pmrep,zmlwc,pfsnow, &
+                        pfrain,zclf,clrfr,clrfs,pfevap,pfsubl,dt,zcthr, &
+                        ilga,leva,ierr)
   !
   use sdparm, only : aextf,aintf, &
                          iexso4,iinso4,ina,isaext,isaint,isextso4,isintso4, &
@@ -33,7 +32,6 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   real, parameter :: cldimx = 0.9 ! limit non-homogeneity in concentration
   ! (1, max. inhom., 0, no inhom.)
   integer, parameter :: isx=1 !<
-  integer, parameter :: neqp=13 !<
   !
   logical, parameter :: ksccn=.false. !<
   !
@@ -41,11 +39,7 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   integer, intent(in)  :: leva !<
   integer, intent(out) :: ierr !<
   real, intent(in) :: zcthr !<
-  real, intent(in) :: co2_ppm !<
   real, intent(in) :: dt !<
-  real, intent(out), dimension(ilga,leva) :: xbc !<
-  real, intent(out), dimension(ilga,leva) :: dsivdt !<
-  real, intent(out), dimension(ilga,leva) :: dhpdt !<
   real, intent(out), dimension(ilga,leva) :: dersn !<
   real, intent(out), dimension(ilga,leva) :: dersm !<
   real, intent(out), dimension(ilga,leva) :: dirsmn !<
@@ -66,8 +60,8 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   real, intent(out), dimension(ilga,leva) :: dws3m !<
   real, intent(out), dimension(ilga,leva) :: pihenr !<
   real, intent(out), dimension(ilga,leva) :: pehenr !<
-  real, intent(out), dimension(ilga,leva) :: o3frc !<
-  real, intent(out), dimension(ilga,leva) :: h2o2frc !<
+  real, intent(out), dimension(ilga,leva) :: xsvi !<
+  real, intent(out), dimension(ilga,leva) :: xbc !<
   real, intent(out), dimension(ilga,leva,isaext) :: pedndt !<
   real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !<
   real, intent(out), dimension(ilga,leva,isaint) :: pidndt !<
@@ -99,15 +93,9 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   real, intent(in), dimension(ilga,leva) :: clrfs !<
   real, intent(in), dimension(ilga,leva) :: pfevap !<
   real, intent(in), dimension(ilga,leva) :: pfsubl !<
-  real, intent(in), dimension(ilga,leva) :: xsiv !<
-  real, intent(in), dimension(ilga,leva) :: xhp !<
-  real, intent(in), dimension(ilga,leva) :: xo3 !<
-  real, intent(in), dimension(ilga,leva) :: xna !<
-  real, intent(in), dimension(ilga,leva) :: xam !<
   real, intent(in), dimension(ilga,leva,kext) :: cerci !<
   real, intent(in), dimension(ilga,leva) :: circi !<
-  real, intent(inout), dimension(ilga,leva) :: xsivfrc !<
-  real, intent(inout), dimension(ilga,leva) :: hpfrc !<
+  real, intent(in), dimension(ilga,leva) :: dxsvi !<
   real, intent(inout), dimension(ilga,leva,isaext) :: penfrc !<
   real, intent(inout), dimension(ilga,leva,isaext) :: pemfrc !<
   real, intent(inout), dimension(ilga,leva,isaint) :: pinfrc !<
@@ -117,17 +105,6 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   real, dimension(ilga,leva) :: aterm !<
   real, dimension(ilga,leva) :: aterms !<
   real, dimension(ilga,leva) :: sdsm !<
-  real, dimension(ilga,leva) :: dxsiv !<
-  real, dimension(ilga,leva) :: dxsvi !<
-  real, dimension(ilga,leva) :: dxhp !<
-  real, dimension(ilga,leva) :: zhenry !<
-  real, dimension(ilga,leva) :: xsvi !<
-  real, dimension(ilga,leva) :: xss !<
-  real, dimension(ilga,leva) :: xcsiv !<
-  real, dimension(ilga,leva) :: xasiv !<
-  real, dimension(ilga,leva) :: xchp !<
-  real, dimension(ilga,leva) :: xahp !<
-  real, dimension(ilga,leva) :: tmpscl !<
   real, dimension(ilga,leva) :: texsvi !<
   real, dimension(ilga,leva) :: texsvip !<
   real, dimension(ilga,leva) :: texsvia !<
@@ -149,10 +126,6 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   real, dimension(ilga,leva,isx) :: dxws1m !<
   real, dimension(ilga,leva,isx) :: dxws2m !<
   real, dimension(ilga,leva,isx) :: dxws3m !<
-  real, dimension(ilga,leva,isx) :: paxmas !<
-  real, dimension(ilga,leva,isx) :: pcxmas !<
-  real, dimension(ilga,leva,isx) :: pxhenm !<
-  real, dimension(ilga,leva,isx) :: pxmcef !<
   real, allocatable, dimension(:,:,:) :: pcedndt !<
   real, allocatable, dimension(:,:,:) :: pcedmdt !<
   real, allocatable, dimension(:,:,:) :: pcidndt !<
@@ -250,7 +223,6 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   real, allocatable, dimension(:,:,:) :: diws3m !<
   integer, allocatable, dimension(:,:,:) :: peicrit !<
   integer, allocatable, dimension(:,:) :: piicrit !<
-  real, parameter :: ysmall2 = 1.e-20 !<
   integer :: kx !<
   integer :: is !<
   integer :: ist !<
@@ -377,7 +349,6 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   !
   !     initializations.
   !
-  xbc=0.
   dersn =0.
   dersm =0.
   dirsmn=0.
@@ -395,6 +366,8 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   dws1m =0.
   dws2m =0.
   dws3m =0.
+  xbc   =0.
+  xsvi  =0.
   !
   !-----------------------------------------------------------------------
   !     * critical particle radius (dry) for cloud processing.
@@ -681,48 +654,6 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
     dcxmas=0.
   end if
   !
-  !     * clear-sky and cloudy-sky concentrations for sulphur dioxide.
-  !
-  tmpscl=1.
-  where (zclf < zcthr .and. (1.-zclf) < zcthr)
-    where (xsivfrc < -ysmall)
-      tmpscl=-xsiv*(1.-zclf)/xsivfrc
-    else where (xsivfrc > ysmall)
-      tmpscl=xsiv*zclf/xsivfrc
-    else where
-      tmpscl=0.
-    end where
-  end where
-  tmpscl=max(min(tmpscl,1.),0.)
-  xsivfrc=tmpscl*xsivfrc
-  xasiv=xsiv
-  xcsiv=xsiv
-  where (zclf < zcthr .and. (1.-zclf) < zcthr)
-    xasiv=xasiv+xsivfrc/(1.-zclf)
-    xcsiv=xcsiv-xsivfrc/zclf
-  end where
-  !
-  !     * clear-sky and cloudy-sky concentrations for hydrogen peroxide.
-  !
-  tmpscl=1.
-  where (zclf < zcthr .and. (1.-zclf) < zcthr)
-    where (hpfrc < -ysmall)
-      tmpscl=-xhp*(1.-zclf)/hpfrc
-    else where (hpfrc > ysmall)
-      tmpscl=xhp*zclf/hpfrc
-    else where
-      tmpscl=0.
-    end where
-  end where
-  tmpscl=max(min(tmpscl,1.),0.)
-  hpfrc=tmpscl*hpfrc
-  xahp=xhp
-  xchp=xhp
-  where (zclf < zcthr .and. (1.-zclf) < zcthr)
-    xahp=xahp+hpfrc/(1.-zclf)
-    xchp=xchp-hpfrc/zclf
-  end where
-  !
   !-----------------------------------------------------------------------
   !     * update density (internal mixture) and pla parameters for
   !     * clear-sky and cloudy-sky.
@@ -855,16 +786,10 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   !
   !     * initialize fields.
   !
-  dsivdt=0.
-  dhpdt=0.
-  o3frc=0.
-  h2o2frc=0.
   texsvi=0.
   texsvip=0.
   texsvia=0.
   tixsvi=0.
-  xss=0.
-  xbc=0.
   timass=0.
   timassp=0.
   timassa=0.
@@ -906,40 +831,6 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
     end do
   end if
   xsvi=(texsvi+tixsvi)*ws/wamsul
-  !
-  !     * cloudy-sky sea salt aerosol mass concentration
-  !     * for activated particles.
-  !
-  if (kextss > 0) then
-    kx=kextss
-    do l=1,leva
-      do il=1,ilga
-        isl=peicrit(il,l,kx)
-        ish=aextf%tp(kx)%iso(aextf%tp(kx)%isec)
-        if (isl /= ina) then
-          do is=isl,ish
-            xss(il,l)=xss(il,l)+pcemas(il,l,is)
-          end do
-          xss(il,l)=max(xss(il,l)-tetrum(il,l,kx),0.)
-        end if
-      end do
-    end do
-  end if
-  if (kintss > 0) then
-    do l=1,leva
-      do il=1,ilga
-        isl=piicrit(il,l)
-        if (isl /= ina) then
-          do is=isl,isaint
-            xss(il,l)=xss(il,l) &
-                        +pcimas(il,l,is)*pcifrc(il,l,is,kintss)
-          end do
-          xss(il,l)=max(xss(il,l)-titrum(il,l) &
-                                   *pcifrc(il,l,isl,kintss),0.)
-        end if
-      end do
-    end do
-  end if
   !
   !     * cloudy-sky black carbon aerosol mass concentration
   !     * for activated particles.
@@ -1004,18 +895,9 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   end if
   if (kextso4 > 0 .or. kintso4 > 0) then
     !
-    !       * changes in so2, so4, and h2o2 concentrations from in-cloud
-    !       * oxidation.
-    !
-    call suloxi (dxsiv,dxsvi,dxhp,zhenry,o3frc,h2o2frc,xsiv, &
-                     xsvi,xo3,xchp,xna,xam,xss,zclf,zmlwc,ta,rhoa, &
-                     co2_ppm,dt,ilga,leva,neqp)
-    sdsm=dxsvi*wamsul/ws
-    o3frc=-o3frc*wamsul/ws
-    h2o2frc=-h2o2frc*wamsul/ws
-    !
     !       * change in total in-cloud aerosol mass after oxidation.
     !
+    sdsm=dxsvi*wamsul/ws
     pcesmas=0.
     pcismas=0.
     if (kext > 0) then
@@ -1067,8 +949,6 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
         end do
       end do
     end if
-    xcsiv=xcsiv+dxsiv
-    xchp=xchp+dxhp
     !
     !-----------------------------------------------------------------------
     !       * update density (internal mixture) and pla parameters for
@@ -1340,20 +1220,6 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
       end do
     end do
   end if
-  if (kextso4>0 .or. kintso4>0) then
-    !
-    !       * wet removal for sulphur dioxide. no below-cloud scavenging.
-    !
-    paxmas(:,:,isx)=xasiv
-    pcxmas(:,:,isx)=xcsiv
-    pxhenm(:,:,isx)=zhenry
-    pxmcef(:,:,isx)=0.
-    call swetdep(pxdmdt,daxmas,dcxmas,dxwr1m,dxwr2m,dxwr3m, &
-                     dxws1m,dxws2m,dxws3m,paxmas,pcxmas,pxhenm, &
-                     pxmcef,rhoa,dpa,pmrep,zmlwc,pfsnow,pfrain, &
-                     zclf,clrfr,clrfs,pfevap,pfsubl,zcthr,dt, &
-                     ilga,leva,isx)
-  end if
   !
   !-----------------------------------------------------------------------
   !     * update aerosol number and mass for clear-sky and in-cloud
@@ -1371,10 +1237,6 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   if (isaint > 0) then
     pcinum=max(pcinum-dcinum,0.)
     painum=max(painum-dainum,0.)
-  end if
-  if (kextso4>0 .or. kintso4>0) then
-    xcsiv=max(xcsiv-dcxmas(:,:,1),0.)
-    xasiv=max(xasiv-daxmas(:,:,1),0.)
   end if
   !
   !     * update number and mass tendencies for externally mixed aerosol
@@ -1427,13 +1289,6 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
     end do
   end if
   !
-  !       * update tendencies for gases.
-  !
-  if (kextso4>0 .or. kintso4>0) then
-    dsivdt=pxdmdt(:,:,1)+zclf*dxsiv/dt
-    dhpdt=zclf*dxhp/dt
-  end if
-  !
   !-----------------------------------------------------------------------
   !     * update clear/cloud concentration differences.
   !
@@ -1472,16 +1327,6 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
         end where
       end do
     end do
-  end if
-  if (kextso4>0 .or. kintso4>0) then
-    xsivfrc=0.
-    where (zclf < zcthr .and. (1.-zclf) < zcthr)
-      xsivfrc=zclf*(1.-zclf)*(xasiv-xcsiv)
-    end where
-    hpfrc=0.
-    where (zclf < zcthr .and. (1.-zclf) < zcthr)
-      hpfrc=zclf*(1.-zclf)*(xahp-xchp)
-    end where
   end if
   !
   !     * reset if necessary.
