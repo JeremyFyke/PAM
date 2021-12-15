@@ -10,7 +10,7 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
   !
   !-----------------------------------------------------------------------
   !
-  use trcind, only : iso2,ihpo,igs6,igsp,idms ! gas-phase tracer indices
+  use trcind, only : iso2,ihpo,igs6,igsp,idms,ihno,io3,inh3 ! gas-phase tracer indices
   !
   implicit none
   !
@@ -26,7 +26,7 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
   !
   !     * number of other tracers in the model.
   !
-  integer, parameter :: maxothr=5 !<
+  integer, parameter :: maxothr=8 !<
   !
   character(len=4) :: chtmp !<
   character(len=4), dimension(ntrac) :: chmnam !<
@@ -70,12 +70,15 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
   !     * specify tracer names for gases (needs to be consistent with
   !     * parameter maxothr).
   !
-  if (maxothr /= 5) call xit('TRINFO',-3)
+  if (maxothr /= 8) call xit('TRINFO',-3)
   chmnam(maxaero+1)=' SO2'
   chmnam(maxaero+2)=' DMS'
   chmnam(maxaero+3)=' HPO'
   chmnam(maxaero+4)=' GS6'
   chmnam(maxaero+5)=' GSP'
+  chmnam(maxaero+6)=' HNO3'
+  chmnam(maxaero+7)=' O3'
+  chmnam(maxaero+8)=' NH3'
   !
   !     * summary of gas tracers.
   !
@@ -95,6 +98,12 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
                                         maxaero+4
   write(6,'(3X,A4,14X,A14,24X,I2)') 'IGSP','SOA PRECURSORS', &
                                         maxaero+5
+  write(6,'(3X,A4,14X,A14,24X,I2)') 'IHNO','HNO3', &
+                                        maxaero+6
+  write(6,'(3X,A4,14X,A14,24X,I2)') 'IO3','O3', &
+                                        maxaero+7
+  write(6,'(3X,A4,14X,A14,24X,I2)') 'INH3','NH3', &
+                                        maxaero+8
   write(6,'(1X)')
   !
   !-----------------------------------------------------------------------
@@ -107,6 +116,9 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
   ihpo=maxaero+3
   igs6=maxaero+4
   igsp=maxaero+5
+  ihno=maxaero+6
+  io3 =maxaero+7
+  inh3=maxaero+8
   !
   !     * flag for wet depostion.
   !
@@ -115,6 +127,9 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
   itrwet(ihpo)=0
   itrwet(igs6)=1
   itrwet(igsp)=1
+  itrwet(ihno)=1
+  itrwet(io3) =1
+  itrwet(inh3)=1
   !
   !-----------------------------------------------------------------------
   !     * extract aerosol tracers for pla calculations. all tracers
