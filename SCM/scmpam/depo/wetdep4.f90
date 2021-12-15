@@ -99,7 +99,7 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
   do il=il1,il2
     zdepr(il)=0.
     zdeps(il)=0.
-  end do ! loop 100
+  end do
   !
   !     * major vertical loop.
   !
@@ -107,7 +107,7 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
     do il=il1,il2
       pxtp1c(il,jk)=max(zero,pxtp1c(il,jk))
       pxtp10(il,jk)=max(zero,pxtp10(il,jk))
-    end do ! loop 110
+    end do
     !
     !   2  in-cloud scavenging (giorgi + chameides)
     !
@@ -125,7 +125,7 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
         pdcld(il,jk)=pdcld(il,jk)+pxtp1c(il,jk)*zicscav
         !           pxtp1c(il,jk)=pxtp1c(il,jk)*(1.-zicscav)
       end if
-    end do ! loop 120
+    end do
     !
     !   3  below cloud scavenging for ice and water clouds.
     !
@@ -145,7 +145,7 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
                           *clrfs(il,jk)/(1.-zclf(il,jk))
         end if
       end if
-    end do ! loop 140
+    end do
     do il=il1,il2
       if (pfrain(il,jk)>zmin.and.clrfr(il,jk)>=0.05) then
         zzeff=zcolleff*3.
@@ -162,7 +162,7 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
                           *clrfr(il,jk)/(1.-zclf(il,jk))
         end if
       end if
-    end do ! loop 145
+    end do
     do il=il1,il2
       zmtof=dshj(il,jk)*pressg(il)*pcons2
       zdepr(il)=zdepr(il)+pdepr(il,jk)*zmtof
@@ -196,7 +196,7 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
       pdclr (il,jk)=min(pdclr(il,jk),pxtp10(il,jk))
       pdcld (il,jk)=min(pdcld(il,jk),pxtp1c(il,jk))
     end do
-  end do ! loop 160
+  end do
   !
   return
 end
