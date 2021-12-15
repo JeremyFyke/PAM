@@ -470,6 +470,8 @@ program driver_pam
   real, allocatable, dimension(:) :: defarow !<
   real, allocatable, dimension(:) :: defcrow !<
   real, allocatable, dimension(:,:) :: bcicrow !<
+  real, allocatable, dimension(:,:) :: xsvirow !<
+  real, allocatable, dimension(:,:) :: dxsvirow !<
   real, allocatable, dimension(:) :: depbrol !<
   real, allocatable, dimension(:,:) :: sulifrc !<
   real, allocatable, dimension(:,:) :: rsuifrc !<
@@ -1055,6 +1057,8 @@ program driver_pam
     allocate(f1ocfrc(ilg,ilev))
     allocate(f2ocfrc(ilg,ilev))
     allocate(bcicrow(ilg,ilev))
+    allocate(xsvirow(ilg,ilev))
+    allocate(dxsvirow(ilg,ilev))
     allocate(cbccnc (ilg,ilev))
     allocate(coacnc (ilg,ilev))
     allocate(cascnc (ilg,ilev))
@@ -1886,6 +1890,7 @@ program driver_pam
       !----------------------------------------------------------------------
       !
       leva=ilev-1
+      dxsvirow = 0.
       call pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                      psvvrow,svmbrow,svcbrow,qnvbrow, &
                      qnmbrow,qncbrow,qsvbrow,qsmbrow,qscbrow, &
@@ -1896,7 +1901,7 @@ program driver_pam
                      rembrow,recbrow,rivbrow,privrow,rimbrow, &
                      ricbrow, &
                      xrow,sfrcrol,iaindt,ilg,ilevp1,ntrac,msgp2, &
-                     il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
+                     il1,il2,igs6,igsp,ntracp, &
                      ilev,ican,msgp1,zh,zf,ph,pf,dp,throw,qrow, &
                      qtn,hmn,rhc,rh,wg,wsub,zmratep,zmlwc,zfsnow, &
                      zfrain,zclf,clrfr,clrfs,zfevap,zfsubl, &
@@ -1908,8 +1913,8 @@ program driver_pam
                      st17row,suz0row,bsfrac,pdsfrow,atau,zfsh,pressg, &
                      sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
                      dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
-                     dsuem4,bgo3,bghno3,bgnh3,nh4row,dt, &
-                     co2_ppm,itx,tmin,zcdnpam,bcicrow,depbrol, &
+                     dsuem4,bgnh3,dxsvirow,dt, &
+                     itx,tmin,zcdnpam,bcicrow,xsvirow,depbrol, &
                      cornrow,cormrow,rsn1row,rsm1row, &
                      vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
                      vrm2row,rsn3row,rsm3row,vrn3row,vrm3row, &
@@ -1924,7 +1929,7 @@ program driver_pam
                      vmdwrow,vsswrow,voadrow,vbcdrow,vasdrow, &
                      vmddrow,vssdrow,voagrow,vbcgrow,vasgrow, &
                      vmdgrow,vssgrow,vasirow,vas1row,vas2row, &
-                     vas3row,henrrow,o3frrow,h2o2frrow,wparrow, &
+                     vas3row,henrrow,wparrow, &
                      vccnrow,vcnerow,dmacrow,dmcorow,dnacrow, &
                      dncorow,duwdrow,dustrow,duthrow,fallrow, &
                      fa10row,fa2row ,fa1row ,usmkrow,defarow, &
