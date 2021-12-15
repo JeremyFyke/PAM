@@ -14,7 +14,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                          rembrow,recbrow,rivbrow,privrow,rimbrow, &
                          ricbrow, &
                          xrow,sfrcrol,iaindt,ilg,ilevp1,ntrac,msgp2, &
-                         il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
+                         il1,il2,igs6,igsp,ntracp, &
                          ilev,ican,msgp1,zh,zf,ph,pf,dp,throw,qrow, &
                          qtn,hmn,rhc,rht,wg,wsub,zmratep,zmlwc,zfsnow, &
                          zfrain,zclf,clrfr,clrfs,zfevap,zfsubl, &
@@ -26,8 +26,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                          st17row,suz0row,bsfrac,pdsfrow,atau,zfs,pfs, &
                          sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
                          dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
-                         dsuem4,o3row,hno3row,nh3row,nh4row,timst, &
-                         co2_ppm,kount,tmin,zcdnrow,bcicrow,depbrol, &
+                         dsuem4,nh3row,dxsvirow,timst, &
+                         kount,tmin,zcdnrow,bcicrow,xsvirow,depbrol, &
                          cornrow,cormrow,rsn1row,rsm1row, &
                          vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
                          vrm2row,rsn3row,rsm3row,vrn3row,vrm3row, &
@@ -42,7 +42,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                          vmdwrow,vsswrow,voadrow,vbcdrow,vasdrow, &
                          vmddrow,vssdrow,voagrow,vbcgrow,vasgrow, &
                          vmdgrow,vssgrow,vasirow,vas1row,vas2row, &
-                         vas3row,henrrow,o3frow,h2o2frow,wparrow, &
+                         vas3row,henrrow,wparrow, &
                          vccnrow,vcnerow,dmacrow,dmcorow,dnacrow, &
                          dncorow,duwdrow,dustrow,duthrow,fallrow, &
                          fa10row,fa2row ,fa1row ,usmkrow,defarow, &
@@ -52,9 +52,9 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
 #endif
                          )
   !
-  use sdparm,  only : isaint,jgs6,jgsp,jhpo,jso2,kext,kint,ntracs,ntract,wh2so4,ws
+  use sdparm,  only : isaint,jgs6,jgsp,kext,kint,ntracs,ntract,wh2so4,ws
   use compar,  only : iavgprd,isaintt,isdiag,isdust,iupdatp,kextt,kintt,kxtra1,kxtra2,nrmfld
-  use duparm1, only :cccmabf,w0
+  use duparm1, only : cccmabf,w0
 #if defined(GM_PAM)
       use chm_species_info_mod, only: sm
       use chm_species_idx_mod
@@ -80,12 +80,9 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   integer, intent(in) :: ilev !< number of vertical grid cells
   integer, intent(in) :: leva !< number of grid points in the vertical direction
   integer, intent(in) :: ican !< number of land surface scheme canopy types
-  integer, intent(in) :: iso2 !< tracer index for sulphur dioxide gas
-  integer, intent(in) :: ihpo !< tracer index for hydrogen peroxide gas
   integer, intent(in) :: igs6 !< tracer index for sulphuric acid gas
   integer, intent(in) :: igsp !< tracer index for secondary organic aerosol precursor gas
   real, intent(in) :: timst !< model time step
-  real, intent(in) :: co2_ppm !< carbon dioxide volume mixing ratio (ppm)
   real, intent(in) :: sicn_crt !< critical sea ice fraction
   real, intent(in) :: saverad !< weighting factor for time integration of pla diagnostic results over 1/saverad number of model time steps
   real, intent(in), dimension(ntrac) :: tmin !< minimum tracer mass mixing ratio (kg/kg)
@@ -125,10 +122,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(in), dimension(ilg,ilev) :: dsuem2 !< ammonium sulphate emission rate for fossil fuel burning (kg/kg/sec)
   real, intent(in), dimension(ilg,ilev) :: dsuem3 !< ammonium sulphate emission rate for aircraft (kg/kg/sec)
   real, intent(in), dimension(ilg,ilev) :: dsuem4 !< ammonium sulphate emission rate for shipping (kg/kg/sec)
-  real, intent(in), dimension(ilg,ilev) :: o3row !< ozone volume mixing ratio (m3/m3)
-  real, intent(in), dimension(ilg,ilev) :: hno3row !< nitric acid volume mixing ratio (m3/m3)
   real, intent(in), dimension(ilg,ilev) :: nh3row !< ammonia volume mixing ratio (m3/m3)
-  real, intent(in), dimension(ilg,ilev) :: nh4row !< ammonium volume mixing ratio (m3/m3)
+  real, intent(in), dimension(ilg,ilev) :: dxsvirow !<
   real, intent(in), dimension(ilg,ican+1) :: fcanrow !<  fraction of canopy type (1: tall coniferous,  2: tall broadleaf, 3: arable and crops, 4: grass, swamp and tundra)
   real, intent(in), dimension(ilg) :: smfrac !< soil moisture fraction
   real, intent(in), dimension(ilg) :: fcs !< fraction of canopy over snow on ground in a grid cell
@@ -239,6 +234,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !
   real, intent(out), dimension(ilg,ilev) :: zcdnrow !< cloud droplet number concentration, hole-filled and time intepolated (1/m3)
   real, intent(out), dimension(ilg,ilev) :: bcicrow !< activated black carbon mass mixing ratio in cloudy portion of grid cell (kg/kg)
+  real, intent(out), dimension(ilg,ilev) :: xsvirow !<
   real, intent(inout), dimension(ilg,ilev) :: sncnrow !< pla diagnostic array (nucleation rate for ammonium sulphate number) (/m3/sec)
   real, intent(inout), dimension(ilg,ilev) :: ssunrow !< pla diagnostic array (nucleation rate for ammonium sulphate mass) (kg/m3/sec)
   real, intent(inout), dimension(ilg,ilev) :: scndrow !< pla diagnostic array (condensation rate for ammonium sulphate mass) (kg/m3/sec)
@@ -250,9 +246,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(inout), dimension(ilg,ilev) :: cc08row !< pla diagnostic array (cloud condensation nuclei concentration at 0.8% supersaturation) (/cm3)
   real, intent(inout), dimension(ilg,ilev) :: cc16row !< pla diagnostic array (cloud condensation nuclei concentration at 1.6% supersaturation) (/cm3)
   real, intent(inout), dimension(ilg,ilev) :: rcrirow !< pla diagnostic array (critical aerosol radius for cloud activation) (m)
+  real, intent(inout), dimension(ilg,ilev) :: henrrow !< pla diagnostic array (henrys law constant for sulfate)
   real, intent(inout), dimension(ilg,ilev) :: supsrow !< pla diagnostic array (maximum water vapour supersaturation in cloud) (%)
-  real, intent(inout), dimension(ilg,ilev) :: henrrow !< pla diagnostic array (henrys law constant for sulphur dioxide)
-  real, intent(inout), dimension(ilg,ilev) :: o3frow !< pla diagnostic array (ammonium sulphate production rate due to in-cloud ozone oxidation) (kg/kg/sec)
   real, intent(inout), dimension(ilg,ilev) :: wparrow !< pla diagnostic array (vertical velocity in cloud updraft) (m/sec)
   real, intent(inout), dimension(ilg,ilev) :: ntrow !< pla diagnostic array (aerosol number concentration) (/cm3)
   real, intent(inout), dimension(ilg,ilev) :: n20row !< pla diagnostic array (aerosol number concentration, diameter > 20nm) (/cm3)
@@ -269,7 +264,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(inout), dimension(ilg,ilev) :: acbcrow !< pla diagnostic array (black carbon mass mixing ratio) (kg/kg)
   real, intent(inout), dimension(ilg,ilev) :: acssrow !< pla diagnostic array (sea salt mass mixing ratio) (kg/kg)
   real, intent(inout), dimension(ilg,ilev) :: acmdrow !< pla diagnostic array (mineral dust mass mixing ratio) (kg/kg)
-  real, intent(inout), dimension(ilg,ilev) :: h2o2frow !< pla diagnostic array (ammonium sulphate production rate due to in-cloud hydrogen peroxide oxidation) (kg/kg/sec)
   real, intent(inout), dimension(ilg) :: depbrol !< total (dry + wet) black carbon deposition flux (kg/m2/sec)
   real, intent(inout), dimension(ilg,isdiag) :: defxrow !< pla diagnostic array (emission size distribution for mineral dust mass) (micro-g/m3)
   real, intent(inout), dimension(ilg,isdiag) :: defnrow !< pla diagnostic array (emission size distribution for mineral dust number) (/cm3)
@@ -343,6 +337,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, allocatable, dimension(:,:)       :: rivbio !<
   real, allocatable, dimension(:,:)       :: privio !<
   real, allocatable, dimension(:,:,:)     :: rimbio !<
+  real, allocatable, dimension(:,:)       :: dxsvi !<
   !
   !     * pam input variables and parameters.
   !
@@ -350,7 +345,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   integer :: ilga !<
   integer :: knt !<
   real :: dt !<
-  real :: co2 !<
   real, allocatable, dimension(:,:) :: zha !<
   real, allocatable, dimension(:,:) :: zfa !<
   real, allocatable, dimension(:,:) :: pha !<
@@ -386,9 +380,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, allocatable, dimension(:,:) :: dsuem2s !<
   real, allocatable, dimension(:,:) :: dsuem3s !<
   real, allocatable, dimension(:,:) :: dsuem4s !<
-  real, allocatable, dimension(:,:) :: xo3 !<
-  real, allocatable, dimension(:,:) :: xna !<
-  real, allocatable, dimension(:,:) :: xam !<
   real, allocatable, dimension(:,:) :: xnh3 !<
   real, allocatable, dimension(:,:) :: fcana !<
   real, allocatable, dimension(:)  :: smfrdu !<
@@ -428,6 +419,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !
   real, allocatable, dimension(:,:) :: cdnc !<
   real, allocatable, dimension(:,:) :: bcic !<
+  real, allocatable, dimension(:,:) :: xsvi !<
   real, allocatable, dimension(:,:) :: corn !<
   real, allocatable, dimension(:,:) :: corm !<
   real, allocatable, dimension(:,:) :: rsn1 !<
@@ -459,8 +451,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, allocatable, dimension(:,:) :: rcri !< Critical aerosol radius for cloud activation \f$[m]\f$
   real, allocatable, dimension(:,:) :: sups !< Maximum water vapour supersaturation in cloud \f$[%]\f$
   real, allocatable, dimension(:,:) :: henr !<
-  real, allocatable, dimension(:,:) :: o3frc !<
-  real, allocatable, dimension(:,:) :: h2o2frc !<
   real, allocatable, dimension(:,:) :: cnt !< Total aerosol number concentration \f$[/cm^3]\f$
   real, allocatable, dimension(:,:) :: cn20 !< Aerosol number concentration, particle diameter > 20nm \f$[/cm^3]\f$
   real, allocatable, dimension(:,:) :: cn50 !< Aerosol number concentration, particle diameter > 50nm \f$[/cm^3]\f$
@@ -545,7 +535,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   dsa=1.
   knt=kount
   dt=timst
-  co2=co2_ppm
   !
   !     test whether number of tracers is sufficient. exit if
   !     insufficient memory (increase ntracs in that case). warning
@@ -605,9 +594,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   allocate(dsuem2s(ilga,leva))
   allocate(dsuem3s(ilga,leva))
   allocate(dsuem4s(ilga,leva))
-  allocate(xo3    (ilga,leva))
-  allocate(xna    (ilga,leva))
-  allocate(xam    (ilga,leva))
   allocate(xnh3   (ilga,leva))
   allocate(fcana  (ilga,icana+1))
   allocate(ataus  (ilga))
@@ -670,6 +656,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   allocate(ricbio(ilga,leva,nrmfld))
   allocate(cdnc(ilga,leva))
   allocate(bcic(ilga,leva))
+  allocate(xsvi(ilga,leva))
+  allocate(dxsvi(ilga,leva))
   !
   allocate(corn(ilga,leva))
   allocate(corm(ilga,leva))
@@ -707,8 +695,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   allocate(rcri(ilga,leva))
   allocate(sups(ilga,leva))
   allocate(henr(ilga,leva))
-  allocate(o3frc(ilga,leva))
-  allocate(h2o2frc(ilga,leva))
   allocate(vrn1(ilga))
   allocate(vrm1(ilga))
   allocate(vrn2(ilga))
@@ -777,12 +763,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !
   trac (1:ilga,1:leva,jgs6)=xrow   (il1:il2,msgp2a:ilevp1,igs6)
   trac (1:ilga,1:leva,jgsp)=xrow   (il1:il2,msgp2a:ilevp1,igsp)
-  trac (1:ilga,1:leva,jso2)=xrow   (il1:il2,msgp2a:ilevp1,iso2)
-  trac (1:ilga,1:leva,jhpo)=xrow   (il1:il2,msgp2a:ilevp1,ihpo)
   trrat(1:ilga,1:leva,jgs6)=sfrcrol(il1:il2,msgp1a:ilev,igs6)
   trrat(1:ilga,1:leva,jgsp)=sfrcrol(il1:il2,msgp1a:ilev,igsp)
-  trrat(1:ilga,1:leva,jso2)=sfrcrol(il1:il2,msgp1a:ilev,iso2)
-  trrat(1:ilga,1:leva,jhpo)=sfrcrol(il1:il2,msgp1a:ilev,ihpo)
   !
   !     copy meteorological :: variables for pla calculations.
   !
@@ -843,15 +825,15 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !
   !     background concentrations.
   !
-  xo3 =o3row  (il1:il2,msgp1a:ilev)
-  xna =hno3row(il1:il2,msgp1a:ilev)
   xnh3=nh3row (il1:il2,msgp1a:ilev)
-  xam =nh3row (il1:il2,msgp1a:ilev) &
-          +nh4row (il1:il2,msgp1a:ilev)
   !
   !     aging time scale.
   !
   ataus =atau   (il1:il2)
+  !
+  !     in-cloud sulfur production.
+  !
+  dxsvi=dxsvirow(il1:il2,msgp1a:ilev)
   !
   !     surface parameters.
   !
@@ -955,7 +937,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                docem1s,docem2s,docem3s,docem4s, &
                dbcem1s,dbcem2s,dbcem3s,dbcem4s, &
                dsuem1s,dsuem2s,dsuem3s,dsuem4s, &
-               xo3,xna,xam,xnh3,fcana,pblts,smfrdu,fcsa,fgsa,fca, &
+               xnh3,fcana,pblts,smfrdu,fcsa,fgsa,fca, &
                fga,zspddd,zspdss,zspddu,cdmla,cdmnla,ustard, &
                flnddu,focndu,sicndu,gtrdu,fndu, &
                spot,st02,st03,st04,st06,st13,st14,st15, &
@@ -964,17 +946,17 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                devbio,pdevio,dembio,decbio,divbio,pdivio,dimbio, &
                dicbio,revbio,previo,rembio,recbio,rivbio,privio, &
                rimbio,ricbio, &
-               cdnc,bcic,acas,acoa,acbc,acss,acmd, &
+               cdnc,bcic,xsvi,dxsvi,acas,acoa,acbc,acss,acmd, &
                corn,corm,rsn1,rsm1,rsn2,rsm2,rsn3,rsm3,sncn,ssun, &
                scnd,sgsp,ccn,ccne,cc02,cc04,cc08,cc16,cnt,cn20, &
                cn50,cn100,cn200,cntw,cn20w,cn50w,cn100w,cn200w, &
                rcri,sups,vrn1,vrm1,vrn2,vrm2,vrn3,vrm3,vncn,vasn, &
                vcnd,vgsp,defx,defn,voae,vbce,vase,vmde,vsse,voaw, &
                vbcw,vasw,vmdw,vssw,voad,vbcd,vasd,vmdd,vssd,voag, &
-               vbcg,vasg,vmdg,vssg,vasi,vas1,vas2,vas3,henr,o3frc, &
-               h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco,duwd,dust, &
+               vbcg,vasg,vmdg,vssg,vasi,vas1,vas2,vas3,henr, &
+               vccn,vcne,dmac,dmco,dnac,dnco,duwd,dust, &
                duth,fall,fa10,fa2,fa1,usmk,defa,defc,dt, &
-               sicn_crt,co2,icana,leva,ilga,knt,isvdust &
+               sicn_crt,icana,leva,ilga,knt,isvdust &
 #if defined (GM_PAM)
                ,busvol, busvol_size &
 #endif
@@ -993,12 +975,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !
   xrow   (il1:il2,msgp2a:ilevp1,igs6)=trac (1:ilga,1:leva,jgs6)
   xrow   (il1:il2,msgp2a:ilevp1,igsp)=trac (1:ilga,1:leva,jgsp)
-  xrow   (il1:il2,msgp2a:ilevp1,iso2)=trac (1:ilga,1:leva,jso2)
-  xrow   (il1:il2,msgp2a:ilevp1,ihpo)=trac (1:ilga,1:leva,jhpo)
   sfrcrol(il1:il2,msgp1a:ilev  ,igs6)=trrat(1:ilga,1:leva,jgs6)
   sfrcrol(il1:il2,msgp1a:ilev  ,igsp)=trrat(1:ilga,1:leva,jgsp)
-  sfrcrol(il1:il2,msgp1a:ilev  ,iso2)=trrat(1:ilga,1:leva,jso2)
-  sfrcrol(il1:il2,msgp1a:ilev  ,ihpo)=trrat(1:ilga,1:leva,jhpo)
   !
   !     make sure concentrations are sufficiently large for further
   !     calculations (hybrid variable).
@@ -1010,8 +988,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   end if
   xrow(il1:il2,msgp2a:ilevp1,igs6)=max(xrow(il1:il2,msgp2a:ilevp1,igs6),tmin(igs6))
   xrow(il1:il2,msgp2a:ilevp1,igsp)=max(xrow(il1:il2,msgp2a:ilevp1,igsp),tmin(igsp))
-  xrow(il1:il2,msgp2a:ilevp1,iso2)=max(xrow(il1:il2,msgp2a:ilevp1,iso2),tmin(iso2))
-  xrow(il1:il2,msgp2a:ilevp1,ihpo)=max(xrow(il1:il2,msgp2a:ilevp1,ihpo),tmin(ihpo))
   !
   !     pam internal input/output fields that are required
   !     for averaging and distributing tendencies from subroutines
@@ -1052,6 +1028,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   ! id  oaerrad
   !      bcicrow(il1:il2,msgp1a:ilev)=0.
   bcicrow(il1:il2,msgp1a:ilev)=bcic
+  xsvirow(il1:il2,msgp1a:ilev)=xsvi
   depbrol(il1:il2)=depbrol(il1:il2)-min(vbcw,0.)-min(vbcd,0.)
   !
   !     the same fields as in the previous section but for the
@@ -1063,7 +1040,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
       !! !!
       ! id  oaerrad
       !          bcicrow(il1:il2,l)=0.
-      bcicrow(il1:il2,l)=bcic(1:ilga,1)
+      bcicrow(il1:il2,l)=0.
+      xsvirow(il1:il2,l)=0.
     end do
   end if
   !
@@ -1113,8 +1091,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
     rcrirow(il1:il2,msgp1a:ilev)=rcri
     supsrow(il1:il2,msgp1a:ilev)=sups
     henrrow(il1:il2,msgp1a:ilev)=henr
-    o3frow(il1:il2,msgp1a:ilev)=o3frc
-    h2o2frow(il1:il2,msgp1a:ilev)=h2o2frc
     wparrow(il1:il2,msgp1a:ilev)=wcta
     voaerow(il1:il2)=voaerow(il1:il2)+voae*saverad
     vbcerow(il1:il2)=vbcerow(il1:il2)+vbce*saverad
@@ -1176,8 +1152,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
         rcrirow(il1:il2,l)=0.
         supsrow(il1:il2,l)=0.
         henrrow(il1:il2,l)=0.
-        o3frow (il1:il2,l)=0.
-        h2o2frow(il1:il2,l)=0.
         wparrow(il1:il2,l)=0.
       end do
     end if
@@ -1280,9 +1254,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   deallocate(dsuem2s)
   deallocate(dsuem3s)
   deallocate(dsuem4s)
-  deallocate(xo3)
-  deallocate(xna)
-  deallocate(xam)
   deallocate(xnh3)
   deallocate(fcana)
   deallocate(ataus)
@@ -1345,6 +1316,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   deallocate(ricbio)
   deallocate(cdnc)
   deallocate(bcic)
+  deallocate(xsvi)
+  deallocate(dxsvi)
   !
   deallocate(corn)
   deallocate(corm)
@@ -1382,8 +1355,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   deallocate(rcri)
   deallocate(sups)
   deallocate(henr)
-  deallocate(o3frc)
-  deallocate(h2o2frc)
   deallocate(vrn1)
   deallocate(vrm1)
   deallocate(vrn2)
@@ -1489,8 +1460,6 @@ end subroutine pamdriv
 !!    |MSGP2    |I         |INDEX OF HIGHEST VERTICAL GRID CELL|
 !!    |IL1      |I         |START INDEX OF FIRST HORIZONTAL GRID CELL|
 !!    |IL2      |I         |INDEX OF LAST HORIZONTAL GRID CELL|
-!!    |ISO2     |I         |TRACER INDEX FOR SULPHUR DIOXIDE GAS|
-!!    |IHPO     |I         |TRACER INDEX FOR HYDROGEN PEROXIDE GAS|
 !!    |IGS6     |I         |TRACER INDEX FOR SULPHURIC ACID GAS|
 !!    |IGSP     |I         |TRACER INDEX FOR SECONDARY ORGANIC AEROSOL PRECURSOR GAS|
 !!    |NTRACP   |I         |NUMBER OF AEROSOL TRACERS|
@@ -1572,7 +1541,6 @@ end subroutine pamdriv
 !!    |NH3ROW   |I         |AMMONIA VOLUME MIXING RATIO (M3/M3)|
 !!    |NH4ROW   |I         |AMMONIUM VOLUME MIXING RATIO (M3/M3)|
 !!    |TIMST    |I         |MODEL TIME STEP|
-!!    |CO2_PPM  |I         |CARBON DIOXIDE VOLUME MIXING RATIO (PPM)|
 !!    |KOUNT    |I         |TIME STEP NUMBER|
 !!    |TMIN     |I         |MINIMUM TRACER MASS MIXING RATIO (KG/KG)|
 !!    |ZCDNROW  |O         |CLOUD DROPLET NUMBER CONCENTRATION, HOLE-FILLED AND TIME INTEPOLATED (1/M3)|
@@ -1649,9 +1617,6 @@ end subroutine pamdriv
 !!    |VAS1ROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED IN-CLOUD SCAVENGING FLUX OF AMMONIUM SULPHATE) (KG/M2/SEC)|
 !!    |VAS2ROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED BELOW-CLOUD SCAVENGING FLUX OF AMMONIUM SULPHATE) (KG/M2/SEC)|
 !!    |VAS3ROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED RE-EVAPORATION OF AMMONIUM SULPHATE IN RAIN) (KG/M2/SEC)|
-!!    |HENRROW  |O         |PLA DIAGNOSTIC ARRAY (HENRYS LAW CONSTANT FOR SULPHUR DIOXIDE)|
-!!    |O3FROW   |O         |PLA DIAGNOSTIC ARRAY (AMMONIUM SULPHATE PRODUCTION RATE DUE TO IN-CLOUD OZONE OXIDATION) (KG/KG/SEC)|
-!!    |H2O2FROW |O         |PLA DIAGNOSTIC ARRAY (AMMONIUM SULPHATE PRODUCTION RATE DUE TO IN-CLOUD HYDROGEN PEROXIDE OXIDATION) (KG/KG/SEC)|
 !!    |WPARROW  |O         |PLA DIAGNOSTIC ARRAY (VERTICAL VELOCITY IN CLOUD UPDRAFT) (M/SEC)|
 !!    |VCCNROW  |O         |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED INSTANTANEOUS CLOUD DROPLET NUMBER CONCENTRATION) (/M2)|
 !!    |VCNEROW  |O         |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED INSTANTANEOUS CLOUD DROPLET NUMBER CONCENTRATION, EMPIRICAL APPROACH) (/M2)|
