@@ -9,7 +9,7 @@ program pam_pre
   use iodat           ! contains variables that are written to the
   ! output file
   use iodatif         ! contains i/o subroutine interface defitions
-  use trcind, only : iso2,ihpo,igs6,igsp,idms ! gas-phase tracer indices
+  use trcind, only : iso2,ihpo,igs6,igsp,idms,ihno,io3,inh3 ! gas-phase tracer indices
   !
   !
   implicit none
@@ -81,9 +81,9 @@ program pam_pre
   real, allocatable, dimension(:,:) :: dsuem2 !<
   real, allocatable, dimension(:,:) :: dsuem3 !<
   real, allocatable, dimension(:,:) :: dsuem4 !<
-  real, allocatable, dimension(:,:) :: o3row !<
-  real, allocatable, dimension(:,:) :: hno3row !<
-  real, allocatable, dimension(:,:) :: nh3row !<
+  real, allocatable, dimension(:,:) :: bgo3 !<
+  real, allocatable, dimension(:,:) :: bghno3 !<
+  real, allocatable, dimension(:,:) :: bgnh3 !<
   real, allocatable, dimension(:,:) :: nh4row !<
   real, allocatable, dimension(:,:) :: no3row !<
   real, allocatable, dimension(:,:) :: ohrow !<
@@ -261,7 +261,7 @@ program pam_pre
   !
   data nupar /5 /
   !
-  ntrac = 29
+  ntrac = 32
   allocate(atrac(ntrac))
   allocate(iainda(ntrac))
   allocate(itrwet(ntrac))
@@ -341,10 +341,10 @@ program pam_pre
   allocate(dsuem4 (ilev,its))
   !
   allocate(ohrow  (ilev,its))
-  allocate(o3row  (ilev,its))
+  allocate(bgo3  (ilev,its))
   allocate(no3row (ilev,its))
-  allocate(hno3row(ilev,its))
-  allocate(nh3row (ilev,its))
+  allocate(bghno3(ilev,its))
+  allocate(bgnh3 (ilev,its))
   allocate(nh4row (ilev,its))
   allocate(bghpo  (ilev,its))
   !
@@ -590,10 +590,10 @@ program pam_pre
   !
   co2_ppm=380.       ! co2 volume mixing ratio.
   ohrow=1.e-14       ! total hydroxyl radical volume mixing ratio.
-  o3row=5.e-08       ! total ozone volume mixing ratio.
+  bgo3=5.e-08       ! total ozone volume mixing ratio.
   no3row=1.e-13      ! total nitrate radical volume mixing ratio.
-  hno3row=1.e-09     ! total nitric acid volume mixing ratio.
-  nh3row=1.e-09      ! total ammonia volume mixing ratio.
+  bghno3=1.e-09     ! total nitric acid volume mixing ratio.
+  bgnh3=1.e-09      ! total ammonia volume mixing ratio.
   nh4row=5.e-10      ! total ammonium volume mixing ratio.
   bghpo=1.e-11       ! total hydrogen volume mixing ratio.
   !
@@ -660,7 +660,7 @@ program pam_pre
     orgem(ilev,:)=emis%orgem
     !
     ohrow=emis%ohrow
-    o3row=emis%o3row
+    bgo3=emis%o3row
     !
     docem1(ilev,:)=emis%docem1
     docem2(ilev,:)=emis%docem2
@@ -734,9 +734,14 @@ program pam_pre
     end do
   end do
   zmolgair=28.84e-03
-  wst=32.060e-03
-  factc=wst/zmolgair
+  factc=32.06e-03/zmolgair
   trac(:,ihpo,:)=bghpo*factc
+  factc=48.00e-03/zmolgair
+  trac(:,io3,:)=bgo3*factc
+  factc=63.01e-03/zmolgair
+  trac(:,ihno,:)=bghno3*factc
+  factc=17.03e-03/zmolgair
+  trac(:,inh3,:)=bgnh3*factc
   !
   !=======================================================================
   !     * output.
@@ -799,11 +804,11 @@ program pam_pre
   call w1dfld('fbgnd',bsfrac,its)
   call w1dfld('fpds',pdsfrow,its)
   !
-  call w2dfld('rvo3',o3row,ilev,its)
+  call w2dfld('rvo3',bgo3,ilev,its)
   call w2dfld('rvno3',no3row,ilev,its)
   call w2dfld('rvoh',ohrow,ilev,its)
-  call w2dfld('rvhno3',hno3row,ilev,its)
-  call w2dfld('rvnh3',nh3row,ilev,its)
+  call w2dfld('rvhno3',bghno3,ilev,its)
+  call w2dfld('rvnh3',bgnh3,ilev,its)
   call w2dfld('rvnh4',nh4row,ilev,its)
   call w2dfld('rvh2o2',bghpo,ilev,its)
   call w2dfld('emiso2',so2em,ilev,its)
