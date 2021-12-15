@@ -29,7 +29,7 @@ program driver_pam
   use iodat            ! for input/output of model data
   use iodatif          ! contains i/o subroutine interface defitions
   use sdphys           ! physical constants
-  use trcind, only : iso2,ihpo,igs6,igsp,idms ! gas-phase tracer indices
+  use trcind, only : iso2,ihpo,igs6,igsp,idms,ihno,io3,inh3 ! gas-phase tracer indices
   !
   !> >>> * AEROSOL * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
   use compar
@@ -270,9 +270,9 @@ program driver_pam
   real, allocatable, dimension(:,:)   :: dsuem4 !<
   real, allocatable, dimension(:,:)   :: so2em !<
   real, allocatable, dimension(:,:)   :: orgem !<
-  real, allocatable, dimension(:,:)   :: o3row !<
-  real, allocatable, dimension(:,:)   :: hno3row !<
-  real, allocatable, dimension(:,:)   :: nh3row !<
+  real, allocatable, dimension(:,:)   :: bgo3 !<
+  real, allocatable, dimension(:,:)   :: bghno3 !<
+  real, allocatable, dimension(:,:)   :: bgnh3 !<
   real, allocatable, dimension(:,:)   :: nh4row !<
   real, allocatable, dimension(:,:)   :: no3row !<
   real, allocatable, dimension(:,:)   :: ohrow !<
@@ -1015,11 +1015,11 @@ program driver_pam
     allocate(dsuem4 (ilg,ilev))
     allocate(so2em  (ilg,ilev))
     allocate(orgem  (ilg,ilev))
-    allocate(o3row  (ilg,ilev))
+    allocate(bgo3  (ilg,ilev))
     allocate(ohrow  (ilg,ilev))
     allocate(no3row (ilg,ilev))
-    allocate(hno3row(ilg,ilev))
-    allocate(nh3row (ilg,ilev))
+    allocate(bghno3(ilg,ilev))
+    allocate(bgnh3 (ilg,ilev))
     allocate(nh4row (ilg,ilev))
     allocate(bghpo  (ilg,ilev))
     allocate(ssldrow(ilg,ilev))
@@ -1596,15 +1596,15 @@ program driver_pam
         sfrcr(1,:,n)=flvtn(:,it,n)
       end do
       call r2dfld('rvo3',flvt,ilev,nstp,1,ilev,it,it)
-      o3row(1,:)=flvt(:,it)
+      bgo3(1,:)=flvt(:,it)
       call r2dfld('rvoh',flvt,ilev,nstp,1,ilev,it,it)
       ohrow(1,:)=flvt(:,it)
       call r2dfld('rvno3',flvt,ilev,nstp,1,ilev,it,it)
       no3row(1,:)=flvt(:,it)
       call r2dfld('rvhno3',flvt,ilev,nstp,1,ilev,it,it)
-      hno3row(1,:)=flvt(:,it)
+      bghno3(1,:)=flvt(:,it)
       call r2dfld('rvnh3',flvt,ilev,nstp,1,ilev,it,it)
-      nh3row(1,:)=flvt(:,it)
+      bgnh3(1,:)=flvt(:,it)
       call r2dfld('rvnh4',flvt,ilev,nstp,1,ilev,it,it)
       nh4row(1,:)=flvt(:,it)
       call r2dfld('rvh2o2',flvt,ilev,nstp,1,ilev,it,it)
@@ -1867,11 +1867,11 @@ program driver_pam
       !
       call xtchempam(xrow,throw,qrow, &
                        sgpp,dshj,shj,cszrow,1/zdayl,pressg,iaind,ntracp, &
-                       sfrcrol,ohrow,bghpo,o3row,no3row, &
-                       hno3row,nh3row,nh4row, &
+                       sfrcrol,ohrow,bghpo,bgo3,no3row, &
+                       bghno3,bgnh3,nh4row, &
                        dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
                        zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
-                       itrwet,iso2,idms,ihpo,dt,1, &
+                       itrwet,iso2,idms,ihpo,io3,inh3,ihno,dt,1, &
                        ntrac,ilg,il1,il2,ilev)
       ogpp=0.
       snorow=0.
@@ -1908,7 +1908,7 @@ program driver_pam
                      st17row,suz0row,bsfrac,pdsfrow,atau,zfsh,pressg, &
                      sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
                      dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
-                     dsuem4,o3row,hno3row,nh3row,nh4row,dt, &
+                     dsuem4,bgo3,bghno3,bgnh3,nh4row,dt, &
                      co2_ppm,itx,tmin,zcdnpam,bcicrow,depbrol, &
                      cornrow,cormrow,rsn1row,rsm1row, &
                      vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
