@@ -11,7 +11,7 @@ subroutine pam(trac,trrat, &
                      docem1s,docem2s,docem3s,docem4s, &
                      dbcem1s,dbcem2s,dbcem3s,dbcem4s, &
                      dsuem1s,dsuem2s,dsuem3s,dsuem4s, &
-                     xo3,xna,xam,xnh3,fcana,pblts,smfrdu,fcsa,fgsa,fca, &
+                     xnh3,fcana,pblts,smfrdu,fcsa,fgsa,fca, &
                      fga,zspddd,zspdss,zspddu,cdmla,cdmnla,ustard, &
                      flnddu,focndu,sicndu,gtrdu,fndu, &
                      spot,st02,st03,st04,st06,st13,st14,st15, &
@@ -20,17 +20,17 @@ subroutine pam(trac,trrat, &
                      devbio,pdevio,dembio,decbio,divbio,pdivio,dimbio, &
                      dicbio,revbio,previo,rembio,recbio,rivbio,privio, &
                      rimbio,ricbio, &
-                     cdnc,bcic,acas,acoa,acbc,acss,acmd, &
+                     cdnc,bcic,xsvi,dxsvi,acas,acoa,acbc,acss,acmd, &
                      corn,corm,rsn1,rsm1,rsn2,rsm2,rsn3,rsm3,sncn,ssun, &
                      scnd,sgsp,ccn,ccne,cc02,cc04,cc08,cc16,cnt,cn20, &
                      cn50,cn100,cn200,cntw,cn20w,cn50w,cn100w,cn200w, &
                      rcri,sups,vrn1,vrm1,vrn2,vrm2,vrn3,vrm3,vncn,vasn, &
                      vcnd,vgsp,defx,defn,voae,vbce,vase,vmde,vsse,voaw, &
                      vbcw,vasw,vmdw,vssw,voad,vbcd,vasd,vmdd,vssd,voag, &
-                     vbcg,vasg,vmdg,vssg,vasi,vas1,vas2,vas3,henr,o3frc, &
-                     h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco,duwd,dust, &
+                     vbcg,vasg,vmdg,vssg,vasi,vas1,vas2,vas3,henr, &
+                     vccn,vcne,dmac,dmco,dnac,dnco,duwd,dust, &
                      duth,fall,fa10,fa2,fa1,usmk,defa,defc,dt, &
-                     sicn_crt,co2,icana,leva,ilga,knt,isvdust &
+                     sicn_crt,icana,leva,ilga,knt,isvdust &
 #if defined(GM_PAM)
                      ,busvol, busvol_size &
 #endif
@@ -39,7 +39,7 @@ subroutine pam(trac,trrat, &
   use compar, only : kxtra2,iavgprd,icfrq,isdiag,isdust,iupdatp,kxtra1,nrmfld
   use sdparm, only : aextf,aintf,iexmd,iexss,iinmd,iinss,imfex,imsex,infex, &
                          infin,insex,insin,isaext,isaint,isextmd,isextss,isintmd, &
-                         isintss,iswext,jgs6,jgsp,jhpo,jso2,kext,kextbc,kextmd, &
+                         isintss,iswext,jgs6,jgsp,kext,kextbc,kextmd, &
                          kextoc,kextso4,kextss,kint,kintbc,kintmd,kintoc,kintso4, &
                          kintss,ntract,pedphis,pedryrc,pephiss,pidphis,pidryrc,piphiss, &
                          sextf,sintf,wamsul,wh2so4,yna,ytiny
@@ -102,7 +102,6 @@ subroutine pam(trac,trrat, &
   integer, intent(in) :: knt !< Time step number
   real, intent(in) :: dt !< Model time step \f$[s]\f$
   real, intent(in) :: sicn_crt !< Critical sea ice fraction
-  real, intent(in) :: co2 !< Carbon dioxide mixing ratio
   real, intent(in), dimension(ilga,leva) :: zha !< Height of grid cell centres
   real, intent(in), dimension(ilga,leva) :: zfa !< Height of grid cell interfaces \f$[m]\f$
   real, intent(in), dimension(ilga,leva) :: pha !< Pressure of grid cell centres \f$[Pa]\f$
@@ -140,10 +139,8 @@ subroutine pam(trac,trrat, &
   real, intent(in), dimension(ilga,leva) :: dsuem2s !< Ammonium sulphate emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
   real, intent(in), dimension(ilga,leva) :: dsuem3s !< Ammonium sulphate emission rate for aircraft \f$[kg/kg/sec]\f$
   real, intent(in), dimension(ilga,leva) :: dsuem4s !< Ammonium sulphate emission rate for shipping \f$[kg/kg/sec]\f$
-  real, intent(in), dimension(ilga,leva) :: xo3 !< Ozone volume mixing ratio \f$[m^3/m^3]\f$
-  real, intent(in), dimension(ilga,leva) :: xna !< Nitric acid volume mixing ratio \f$[m^3/m^3]\f$
-  real, intent(in), dimension(ilga,leva) :: xam !< Ammonia volume mixing ratio plus ammonium volume mixing ratio \f$[m^3/m^3]\f$
   real, intent(in), dimension(ilga,leva) :: xnh3 !< Ammonia volume mixing ratio \f$[m^3/m^3]\f$
+  real, intent(in), dimension(ilga,leva) :: dxsvi !<
   real, intent(in), dimension(ilga,icana+1) :: fcana !< Fraction of canopy
   real, intent(in), dimension(ilga) :: smfrdu !< Soil moisture fraction
   real, intent(in), dimension(ilga) :: fcsa !< Fraction of canopy over snow on ground in a grid cell
@@ -192,8 +189,9 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   real, intent(out), dimension(ilga,leva) :: rsm2 !< PLA numerical diagnostic array (mass residuum 2)
   real, intent(out), dimension(ilga,leva) :: rsn3 !< PLA numerical diagnostic array (number residuum 3)
   real, intent(out), dimension(ilga,leva) :: rsm3 !< PLA numerical diagnostic array (mass residuum 3)
-  real, intent(out), dimension(ilga,leva)   :: cdnc !< Cloud droplet number concentration, hole-filled and time intepolated \f$[1/m^3]\f$
-  real, intent(out), dimension(ilga,leva)   :: bcic !< Activated black carbon mass mixing ratio in cloudy portion of grid cell \f$[kg/kg]\f$
+  real, intent(out), dimension(ilga,leva) :: cdnc !< Cloud droplet number concentration, hole-filled and time intepolated \f$[1/m^3]\f$
+  real, intent(out), dimension(ilga,leva) :: bcic !< Activated black carbon mass mixing ratio in cloudy portion of grid cell \f$[kg/kg]\f$
+  real, intent(out), dimension(ilga,leva) :: xsvi !<
   real, intent(out), dimension(ilga) :: vrn1 !< PLA numerical diagnostic array (vertically integrated number residuum 1)
   real, intent(out), dimension(ilga) :: vrm1 !< PLA numerical diagnostic array (vertically integrated mass residuum 1)
   real, intent(out), dimension(ilga) :: vrn2 !< PLA numerical diagnostic array (vertically integrated number residuum 2)
@@ -220,10 +218,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   real, intent(out), dimension(ilga,leva) :: cc16 !< PLA diagnostic array (cloud condensation nuclei concentration at 1.6% supersaturation) \f$[/cm^3]\f$
   real, intent(out), dimension(ilga,leva) :: rcri !< PLA diagnostic array (critical aerosol radius for cloud activation) \f$[m]\f$
   real, intent(out), dimension(ilga,leva) :: sups !< PLA diagnostic array (maximum water vapour supersaturation in cloud) \f$[%]\f$
-  real, intent(out), dimension(ilga,leva) :: henr !< PLA diagnostic array (henrys law constant for sulphur dioxide)
-  real, intent(out), dimension(ilga,leva) :: o3frc !< PLA diagnostic array (ammonium sulphate production rate due to in-cloud ozone oxidation) \f$[kg/kg/sec]\f$
-  real, intent(out), dimension(ilga,leva) :: h2o2frc !< PLA diagnostic array (ammonium sulphate production rate due to in-cloud
-  !< hydrogen peroxide oxidation) \f$[kg/kg/sec]\f$
+  real, intent(out), dimension(ilga,leva) :: henr !< PLA diagnostic array (henrys law constant for sulfate)
   real, intent(out), dimension(ilga,leva) :: cnt !< Total aerosol number concentration
   real, intent(out), dimension(ilga,leva) :: cn20 !< Aerosol number concentration, particle diameter > 20nm
   real, intent(out), dimension(ilga,leva) :: cn50 !< Aerosol number concentration, particle diameter > 50nm
@@ -296,20 +291,12 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   real, dimension(ilga,leva)          :: vitrm !< Pressure in \f$kg/m^2\f$ 
   real, dimension(ilga,leva)          :: svb !<
   real, dimension(ilga,leva)          :: svf !< Supersaturation
-  real, dimension(ilga,leva)          :: so2 !<
-  real, dimension(ilga,leva)          :: h2o2 !<
-  real, dimension(ilga,leva)          :: dsivdt !<
-  real, dimension(ilga,leva)          :: dhpdt !<
-  real, dimension(ilga,leva)          :: so2frc !<
-  real, dimension(ilga,leva)          :: hpfrc !<
   real, dimension(ilga,leva)          :: scf !<
   real, dimension(ilga,leva)          :: ogas !<
-  real, dimension(ilga,leva)          :: o3frt !<
   real, dimension(ilga,leva)          :: rham !<
   real, dimension(ilga,leva)          :: dgdtx !<
   real, dimension(ilga,leva)          :: soap !<
   real, dimension(ilga,leva)          :: ogprt !<
-  real, dimension(ilga,leva)          :: h2o2frt !<
   real, dimension(ilga,leva)          :: dersn !<
   real, dimension(ilga,leva)          :: dersm !<
   real, dimension(ilga,leva)          :: dirsn !<
@@ -350,7 +337,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   real, allocatable, dimension(:,:,:) :: pestick !<
   real, allocatable, dimension(:,:,:) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$ 
   real, allocatable, dimension(:,:,:) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for internally mixed aerosol 
-  real, allocatable, dimension(:,:,:) ::  piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture 
+  real, allocatable, dimension(:,:,:) :: piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture 
   real, allocatable, dimension(:,:,:) :: piwetrc !<
   real, allocatable, dimension(:,:,:) :: pinfrc !<
   real, allocatable, dimension(:,:,:) :: pisum !<
@@ -707,13 +694,9 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   !
   !     * extract concentrations for gases.
   !
-  so2frc=trrat(:,:,jso2)
-  hpfrc=trrat(:,:,jhpo)
   h2so4=trac(:,:,jgs6)
   ogas=trac(:,:,jgsp)
   soap=ogas+ogpr*dt
-  so2=trac(:,:,jso2)
-  h2o2=trac(:,:,jhpo)
   !
   !-----------------------------------------------------------------------
   !     update density (internal mixture) and pla parameters.
@@ -989,17 +972,16 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   !-----------------------------------------------------------------------
   !     * in-cloud oxidation and wet removal for aerosol.
   !
-  call scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
-                  dhpdt,dersn,dersm,dirsmn,dirsn,dirsms,dsicp, &
+  call scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
+                  dersn,dersm,dirsmn,dirsn,dirsms,dsicp, &
                   dwr1n,dwr2n,dwr3n,dwr1m,dwr2m,dwr3m,dws1n, &
                   dws2n,dws3n,dws1m,dws2m,dws3m,pehenr,pihenr, &
                   pemas,penum,pephis0,pedphi0,pepsi,peddn,penfrc, &
                   pemfrc,pewetrc,perci,pimas,pinum,pifrc,piphis0, &
-                  pidphi0,pipsi,pinfrc,pimfrc,piwetrc,o3frt, &
-                  h2o2frt,pirci,so2frc,hpfrc,bcic,ta,rhoa,dpa, &
-                  spmrep,szmlwc,spfsnow,spfrain,szclf,sclrfr,sclrfs, &
-                  spfevap,spfsubl,so2,h2o2,xo3,xna,xam,co2,dt, &
-                  zcthr,ilga,leva,ierrsd)
+                  pidphi0,pipsi,pinfrc,pimfrc,piwetrc,pirci, &
+                  bcic,xsvi,dxsvi,ta,rhoa,dpa,spmrep,szmlwc,spfsnow, &
+                  spfrain,szclf,sclrfr,sclrfs,spfevap,spfsubl,dt,zcthr, &
+                  ilga,leva,ierrsd)
   !
   !     * diagnose sulphur in-cloud production and wet removal terms.
   !
@@ -1031,11 +1013,6 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
     if (isaint > 0) then
       henr=pihenr
     end if
-    !
-    !       * o3 and h2so2 oxidation rates
-    !
-    o3frc=o3frt
-    h2o2frc=h2o2frt
   end if
   !
   !     * update aerosol number and mass.
@@ -1049,8 +1026,6 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
     pimas=max(pimas+dt*pidmdt,0.)
     pifrc=max(pifrc+dt*pidfdt,0.)
   end if
-  so2=so2+dt*dsivdt
-  h2o2=h2o2+dt*dhpdt
   !
   !     * update density (internal mixture) and pla parameters.
   !
@@ -1601,8 +1576,6 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   !     * copy results into tracer fields.
   !
   trac(:,:,jgs6)=h2so4
-  trac(:,:,jso2)=so2
-  trac(:,:,jhpo)=h2o2
   trac(:,:,jgsp)=soap
   if (isaext > 0) then
     trac(:,:,insex:infex)=penum
@@ -1640,10 +1613,6 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
       end do
     end do
   end do
-  if (isaext > 0 .and. isaint > 0) then
-    trrat(:,:,jso2)=so2frc
-    trrat(:,:,jhpo)=hpfrc
-  end if
   !
   !-----------------------------------------------------------------------
   !     * deallocation of pla arrays.
