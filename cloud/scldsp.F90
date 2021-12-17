@@ -11,10 +11,11 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
                         pemas,penum,pephis0,pedphi0,pepsi,peddn,penfrc, &
                         pemfrc,pewetrc,cerci,pimas,pinum,pifrc,piphis0, &
                         pidphi0,pipsi,pinfrc,pimfrc,piwetrc,circi, &
-                        xbc,xsvi,dxsvi,ta,rhoa,dpa,pmrep,zmlwc,pfsnow, &
+                        xbc,xss,xsvi,dxsvi,ta,rhoa,dpa,pmrep,zmlwc,pfsnow, &
                         pfrain,zclf,clrfr,clrfs,pfevap,pfsubl,dt,zcthr, &
                         ilga,leva,ierr)
   !
+  use fpdef,  only : r8
   use sdparm, only : aextf,aintf, &
                          iexso4,iinso4,ina,isaext,isaint,isextso4,isintso4, &
                          kext,kextbc,kextso4,kextss, &
@@ -30,6 +31,7 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   real, parameter :: asrphil = 1. !<
   real, parameter :: drcrit0= 0.05e-06 !<
   real, parameter :: cldimx = 0.9 ! limit non-homogeneity in concentration
+  real(r8), parameter :: zsec   = 1.e-07 !<
   ! (1, max. inhom., 0, no inhom.)
   integer, parameter :: isx=1 !<
   !
@@ -60,8 +62,8 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   real, intent(out), dimension(ilga,leva) :: dws3m !<
   real, intent(out), dimension(ilga,leva) :: pihenr !<
   real, intent(out), dimension(ilga,leva) :: pehenr !<
-  real, intent(out), dimension(ilga,leva) :: xsvi !<
   real, intent(out), dimension(ilga,leva) :: xbc !<
+  real, intent(out), dimension(ilga,leva) :: xss !<
   real, intent(out), dimension(ilga,leva,isaext) :: pedndt !<
   real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !<
   real, intent(out), dimension(ilga,leva,isaint) :: pidndt !<
@@ -96,6 +98,7 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   real, intent(in), dimension(ilga,leva,kext) :: cerci !<
   real, intent(in), dimension(ilga,leva) :: circi !<
   real, intent(in), dimension(ilga,leva) :: dxsvi !<
+  real, intent(inout), dimension(ilga,leva) :: xsvi !<
   real, intent(inout), dimension(ilga,leva,isaext) :: penfrc !<
   real, intent(inout), dimension(ilga,leva,isaext) :: pemfrc !<
   real, intent(inout), dimension(ilga,leva,isaint) :: pinfrc !<
@@ -367,7 +370,7 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   dws2m =0.
   dws3m =0.
   xbc   =0.
-  xsvi  =0.
+  xss   =0.
   !
   !-----------------------------------------------------------------------
   !     * critical particle radius (dry) for cloud processing.
@@ -830,7 +833,48 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
       end do
     end do
   end if
-  xsvi=(texsvi+tixsvi)*ws/wamsul
+  !
+  !     * update in-cloud sulfur concentration and keep previous value
+  !     * if there is no cloud (used in suloxi to calculate in-cloud
+  !     * production of sulfur).
+  !
+  where (zmlwc > zsec .and. zclf > zsec)
+    xsvi=(texsvi+tixsvi)*ws/wamsul
+  end where
+  !
+  !     * cloudy-sky sea salt aerosol mass concentration
+  !     * for activated particles.
+  !
+  if (kextss > 0) then
+    kx=kextss
+    do l=1,leva
+      do il=1,ilga
+        isl=peicrit(il,l,kx)
+        ish=aextf%tp(kx)%iso(aextf%tp(kx)%isec)
+        if (isl /= ina) then
+          do is=isl,ish
+            xss(il,l)=xss(il,l)+pcemas(il,l,is)
+          end do
+          xss(il,l)=max(xss(il,l)-tetrum(il,l,kx),0.)
+        end if
+      end do
+    end do
+  end if
+  if (kintss > 0) then
+    do l=1,leva
+      do il=1,ilga
+        isl=piicrit(il,l)
+        if (isl /= ina) then
+          do is=isl,isaint
+            xss(il,l)=xss(il,l) &
+                        +pcimas(il,l,is)*pcifrc(il,l,is,kintss)
+          end do
+          xss(il,l)=max(xss(il,l)-titrum(il,l) &
+                                   *pcifrc(il,l,isl,kintss),0.)
+        end if
+      end do
+    end do
+  end if
   !
   !     * cloudy-sky black carbon aerosol mass concentration
   !     * for activated particles.
