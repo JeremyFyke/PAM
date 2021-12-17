@@ -20,7 +20,7 @@ subroutine pam(trac,trrat, &
                      devbio,pdevio,dembio,decbio,divbio,pdivio,dimbio, &
                      dicbio,revbio,previo,rembio,recbio,rivbio,privio, &
                      rimbio,ricbio, &
-                     cdnc,bcic,xsvi,dxsvi,acas,acoa,acbc,acss,acmd, &
+                     cdnc,bcic,ssic,xsvi,dxsvi,acas,acoa,acbc,acss,acmd, &
                      corn,corm,rsn1,rsm1,rsn2,rsm2,rsn3,rsm3,sncn,ssun, &
                      scnd,sgsp,ccn,ccne,cc02,cc04,cc08,cc16,cnt,cn20, &
                      cn50,cn100,cn200,cntw,cn20w,cn50w,cn100w,cn200w, &
@@ -63,7 +63,7 @@ subroutine pam(trac,trrat, &
   !
   !     * pam in/output variables and parameters
   !
-
+  real, intent(inout), dimension(ilga,leva) :: xsvi !<
   integer, intent(inout), dimension(ilga,leva,nrmfld)             :: svcbio !<
   integer, intent(inout), dimension(ilga,leva,kext,nrmfld)        :: decbio !<
   integer, intent(inout), dimension(ilga,leva,nrmfld)             :: dicbio !<
@@ -191,7 +191,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   real, intent(out), dimension(ilga,leva) :: rsm3 !< PLA numerical diagnostic array (mass residuum 3)
   real, intent(out), dimension(ilga,leva) :: cdnc !< Cloud droplet number concentration, hole-filled and time intepolated \f$[1/m^3]\f$
   real, intent(out), dimension(ilga,leva) :: bcic !< Activated black carbon mass mixing ratio in cloudy portion of grid cell \f$[kg/kg]\f$
-  real, intent(out), dimension(ilga,leva) :: xsvi !<
+  real, intent(out), dimension(ilga,leva) :: ssic !< Activated sea salt mass mixing ratio in cloudy portion of grid cell \f$[kg/kg]\f$
   real, intent(out), dimension(ilga) :: vrn1 !< PLA numerical diagnostic array (vertically integrated number residuum 1)
   real, intent(out), dimension(ilga) :: vrm1 !< PLA numerical diagnostic array (vertically integrated mass residuum 1)
   real, intent(out), dimension(ilga) :: vrn2 !< PLA numerical diagnostic array (vertically integrated number residuum 2)
@@ -979,7 +979,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                   pemas,penum,pephis0,pedphi0,pepsi,peddn,penfrc, &
                   pemfrc,pewetrc,perci,pimas,pinum,pifrc,piphis0, &
                   pidphi0,pipsi,pinfrc,pimfrc,piwetrc,pirci, &
-                  bcic,xsvi,dxsvi,ta,rhoa,dpa,spmrep,szmlwc,spfsnow, &
+                  bcic,ssic,xsvi,dxsvi,ta,rhoa,dpa,spmrep,szmlwc,spfsnow, &
                   spfrain,szclf,sclrfr,sclrfs,spfevap,spfsubl,dt,zcthr, &
                   ilga,leva,ierrsd)
   !
