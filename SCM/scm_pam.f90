@@ -226,11 +226,13 @@ program driver_pam
   real, parameter :: zcthr=.99 !<
   real, parameter :: spv=99999. !<
   real, parameter :: pi=3.1415926 !< pi
+  real, parameter :: zmolgair=28.84e-03
   real :: dec !< declination of the earth
   real :: doy !< current day of year
   real :: hr_angle !< hour angle
   real, allocatable, dimension(:) :: radj !< latitude in radians
-  !
+  integer, parameter :: neqp=13 !<
+  integer, parameter :: isx=1 !<
   !     * input/output file unit numbers.
   !
   data nupar /5 /
@@ -470,6 +472,7 @@ program driver_pam
   real, allocatable, dimension(:) :: defarow !<
   real, allocatable, dimension(:) :: defcrow !<
   real, allocatable, dimension(:,:) :: bcicrow !<
+  real, allocatable, dimension(:,:) :: ssicrow !<
   real, allocatable, dimension(:,:) :: xsvirow !<
   real, allocatable, dimension(:,:) :: dxsvirow !<
   real, allocatable, dimension(:) :: depbrol !<
@@ -507,6 +510,32 @@ program driver_pam
   real, allocatable, dimension(:,:) :: cssn !<
   real, allocatable, dimension(:,:) :: cinn !<
   real, allocatable, dimension(:) :: tmin !<
+  real, allocatable, dimension(:,:) :: zhenry !<
+  real, allocatable, dimension(:,:) :: xsiv !<
+  real, allocatable, dimension(:,:) :: xsivfrc !<
+  real, allocatable, dimension(:,:) :: xasiv !<
+  real, allocatable, dimension(:,:) :: xcsiv !<
+  real, allocatable, dimension(:,:) :: dxsiv !<
+  real, allocatable, dimension(:,:) :: xhp !<
+  real, allocatable, dimension(:,:) :: xhpfrc !<
+  real, allocatable, dimension(:,:) :: xahp !<
+  real, allocatable, dimension(:,:) :: xchp !<
+  real, allocatable, dimension(:,:) :: dxhp !<
+  real, allocatable, dimension(:,:) :: xco3 !<
+  real, allocatable, dimension(:,:) :: xam !<
+  real, allocatable, dimension(:,:,:) :: pxdmdt !<
+  real, allocatable, dimension(:,:,:) :: daxmas !<
+  real, allocatable, dimension(:,:,:) :: dcxmas !<
+  real, allocatable, dimension(:,:,:) :: dxwr1m !<
+  real, allocatable, dimension(:,:,:) :: dxwr2m !<
+  real, allocatable, dimension(:,:,:) :: dxwr3m !<
+  real, allocatable, dimension(:,:,:) :: dxws1m !<
+  real, allocatable, dimension(:,:,:) :: dxws2m !<
+  real, allocatable, dimension(:,:,:) :: dxws3m !<
+  real, allocatable, dimension(:,:,:) :: paxmas !<
+  real, allocatable, dimension(:,:,:) :: pcxmas !<
+  real, allocatable, dimension(:,:,:) :: pxhenm !<
+  real, allocatable, dimension(:,:,:) :: pxmcef !<
   !
   !     * fields used for i/o for pla.
   !
@@ -1057,6 +1086,7 @@ program driver_pam
     allocate(f1ocfrc(ilg,ilev))
     allocate(f2ocfrc(ilg,ilev))
     allocate(bcicrow(ilg,ilev))
+    allocate(ssicrow(ilg,ilev))
     allocate(xsvirow(ilg,ilev))
     allocate(dxsvirow(ilg,ilev))
     allocate(cbccnc (ilg,ilev))
@@ -1068,6 +1098,32 @@ program driver_pam
     allocate(cssn   (ilg,ilev))
     allocate(cinn   (ilg,ilev))
     allocate(xburd  (ilg,ntrac))
+    allocate(zhenry (ilg,ilev))
+    allocate(xco3   (ilg,ilev))
+    allocate(xsiv    (ilg,ilev))
+    allocate(xsivfrc (ilg,ilev))
+    allocate(xasiv   (ilg,ilev))
+    allocate(xcsiv   (ilg,ilev))
+    allocate(dxsiv   (ilg,ilev))
+    allocate(xhp    (ilg,ilev))
+    allocate(xhpfrc (ilg,ilev))
+    allocate(xahp   (ilg,ilev))
+    allocate(xchp   (ilg,ilev))
+    allocate(dxhp   (ilg,ilev))
+    allocate(xam    (ilg,ilev))
+    allocate(pxdmdt (ilg,ilev,isx))
+    allocate(daxmas (ilg,ilev,isx))
+    allocate(dcxmas (ilg,ilev,isx))
+    allocate(dxwr1m (ilg,ilev,isx))
+    allocate(dxwr2m (ilg,ilev,isx))
+    allocate(dxwr3m (ilg,ilev,isx))
+    allocate(dxws1m (ilg,ilev,isx))
+    allocate(dxws2m (ilg,ilev,isx))
+    allocate(dxws3m (ilg,ilev,isx))
+    allocate(paxmas (ilg,ilev,isx))
+    allocate(pcxmas (ilg,ilev,isx))
+    allocate(pxhenm (ilg,ilev,isx))
+    allocate(pxmcef (ilg,ilev,isx))
     allocate(mass   (ilg,6))
     allocate(abss   (ilg,6))
     allocate(exts   (ilg,6))
@@ -1328,6 +1384,9 @@ program driver_pam
     allocate(aod86  (ilg,6))
     !
     !-----------------------------------------------------------------------
+    !     * initial sulfur in-cloud concentration and change
+    xsvirow=0.
+    dxsvirow=0.
     !     * initialization of various pla-related diagnostic arrays.
     !
     if (kxtra1) then
@@ -1886,11 +1945,106 @@ program driver_pam
                      zfor,dd4row,dt,iso2,ilg,il1,il2,ilev,ntrac)
       !
       !----------------------------------------------------------------------
+      !       aqueous-phase chemistry.
+      !----------------------------------------------------------------------
+      !
+      rhoa=ph/(rgas*throw)
+      if (kextso4 > 0 .or. kintso4 > 0) then
+      !
+        xam = bgnh3 + nh4row 
+        xco3 = xrow(:,:,io3)*zmolgair/48.00e-03  ! O3 volume mixing ratio
+      !
+      !     * cloudy-sky and clear-sky concentration of sulphur dioxide.
+      !
+        xsiv = xrow(:,:,iso2)
+        xsivfrc=sfrcrol(:,:,iso2)
+        tmpscl=1.
+        where (zclf < zcthr .and. (1.-zclf) < zcthr)
+          where (xsivfrc < -ysmall)
+            tmpscl=-xsiv*(1.-zclf)/xsivfrc
+          else where (xsivfrc > ysmall)
+            tmpscl=xsiv*zclf/xsivfrc
+          else where
+            tmpscl=0.
+          end where
+        end where
+        tmpscl=max(min(tmpscl,1.),0.)
+        xsivfrc=tmpscl*xsivfrc
+        xcsiv=xsiv
+        xasiv=xsiv
+        where (zclf < zcthr .and. (1.-zclf) < zcthr)
+          xcsiv=xcsiv-xsivfrc/zclf
+          xasiv=xasiv+xsivfrc/(1.-zclf)
+        end where
+      !
+      !     * hydrogen peroxide.
+      !
+        xhp = xrow(:,:,ihpo)
+        xhpfrc=sfrcrol(:,:,ihpo)
+        tmpscl=1.
+        where (zclf < zcthr .and. (1.-zclf) < zcthr)
+          where (xhpfrc < -ysmall)
+            tmpscl=-xhp*(1.-zclf)/xhpfrc
+          else where (xhpfrc > ysmall)
+            tmpscl=xhp*zclf/xhpfrc
+          else where
+            tmpscl=0.
+          end where
+        end where
+        tmpscl=max(min(tmpscl,1.),0.)
+        xhpfrc=tmpscl*xhpfrc
+        xahp=xhp
+        xchp=xhp
+        where (zclf < zcthr .and. (1.-zclf) < zcthr)
+          xchp=xchp-xhpfrc/zclf
+          xahp=xahp+xhpfrc/(1.-zclf)
+        end where
+      !
+      !       * chemical reaction rates.
+      !   
+        call suloxi (dxsiv,dxsvirow,dxhp,zhenry,o3frrow,h2o2frrow,xcsiv, &
+                     xsvirow,xco3,xchp,bghno3,xam,ssicrow,zclf,zmlwc,throw,rhoa, &
+                     co2_ppm,dt,ilg,ilev,neqp)
+        o3frrow=-o3frrow*wamsul/ws
+        h2o2frrow=-h2o2frrow*wamsul/ws
+        xcsiv=xcsiv+dxsiv
+        xchp=xchp+dxhp
+      !
+      !       * wet removal for sulphur dioxide. no below-cloud scavenging.
+      !
+        paxmas(:,:,isx)=xasiv
+        pcxmas(:,:,isx)=xcsiv
+        pxhenm(:,:,isx)=zhenry
+        pxmcef(:,:,isx)=0.
+        call swetdep(pxdmdt,daxmas,dcxmas,dxwr1m,dxwr2m,dxwr3m, &
+                     dxws1m,dxws2m,dxws3m,paxmas,pcxmas,pxhenm, &
+                     pxmcef,rhoa,dp,zmratep,zmlwc,zfsnow,zfrain, &
+                     zclf,clrfr,clrfs,zfevap,zfsubl,zcthr,dt, &
+                     ilg,ilev,isx)
+        xcsiv=max(xcsiv-dcxmas(:,:,1),0.)
+        xasiv=max(xasiv-daxmas(:,:,1),0.)
+      !
+      !       * update gases.
+      !
+        xrow(:,:,iso2) = xrow(:,:,iso2) + pxdmdt(:,:,1)+zclf*dxsiv 
+        xrow(:,:,ihpo) = xrow(:,:,ihpo) + zclf*dxhp 
+        xsivfrc=0.
+        where (zclf < zcthr .and. (1.-zclf) < zcthr)
+          xsivfrc=zclf*(1.-zclf)*(xasiv-xcsiv)
+        end where
+        sfrcrol(:,:,iso2)=xsivfrc
+        xhpfrc=0.
+        where (zclf < zcthr .and. (1.-zclf) < zcthr)
+          xhpfrc=zclf*(1.-zclf)*(xahp-xchp)
+        end where
+        sfrcrol(:,:,ihpo)=xhpfrc
+      end if
+      !
+      !----------------------------------------------------------------------
       !       interface with pla aerosol model (pam).
       !----------------------------------------------------------------------
       !
       leva=ilev-1
-      dxsvirow = 0.
       call pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                      psvvrow,svmbrow,svcbrow,qnvbrow, &
                      qnmbrow,qncbrow,qsvbrow,qsmbrow,qscbrow, &
@@ -1914,7 +2068,7 @@ program driver_pam
                      sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
                      dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
                      dsuem4,bgnh3,dxsvirow,dt, &
-                     itx,tmin,zcdnpam,bcicrow,xsvirow,depbrol, &
+                     itx,tmin,zcdnpam,bcicrow,ssicrow,xsvirow,depbrol, &
                      cornrow,cormrow,rsn1row,rsm1row, &
                      vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
                      vrm2row,rsn3row,rsm3row,vrn3row,vrm3row, &
@@ -2111,7 +2265,6 @@ program driver_pam
       !       diagnose tracer burdens and concentrations.
       !----------------------------------------------------------------------
       !
-      rhoa=ph/(rgas*throw)
       xburd=0.
       do n=1,ntrac
         do iz=1,ilev
