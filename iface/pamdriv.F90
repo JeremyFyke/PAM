@@ -27,7 +27,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                          sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
                          dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
                          dsuem4,nh3row,dxsvirow,timst, &
-                         kount,tmin,zcdnrow,bcicrow,xsvirow,depbrol, &
+                         kount,tmin,zcdnrow,bcicrow,ssicrow,xsvirow,depbrol, &
                          cornrow,cormrow,rsn1row,rsm1row, &
                          vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
                          vrm2row,rsn3row,rsm3row,vrn3row,vrm3row, &
@@ -234,7 +234,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !
   real, intent(out), dimension(ilg,ilev) :: zcdnrow !< cloud droplet number concentration, hole-filled and time intepolated (1/m3)
   real, intent(out), dimension(ilg,ilev) :: bcicrow !< activated black carbon mass mixing ratio in cloudy portion of grid cell (kg/kg)
-  real, intent(out), dimension(ilg,ilev) :: xsvirow !<
+  real, intent(out), dimension(ilg,ilev) :: ssicrow !< activated sea salt mass mixing ratio in cloudy portion of grid cell (kg/kg)
+  real, intent(inout), dimension(ilg,ilev) :: xsvirow !<
   real, intent(inout), dimension(ilg,ilev) :: sncnrow !< pla diagnostic array (nucleation rate for ammonium sulphate number) (/m3/sec)
   real, intent(inout), dimension(ilg,ilev) :: ssunrow !< pla diagnostic array (nucleation rate for ammonium sulphate mass) (kg/m3/sec)
   real, intent(inout), dimension(ilg,ilev) :: scndrow !< pla diagnostic array (condensation rate for ammonium sulphate mass) (kg/m3/sec)
@@ -419,6 +420,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !
   real, allocatable, dimension(:,:) :: cdnc !<
   real, allocatable, dimension(:,:) :: bcic !<
+  real, allocatable, dimension(:,:) :: ssic !<
   real, allocatable, dimension(:,:) :: xsvi !<
   real, allocatable, dimension(:,:) :: corn !<
   real, allocatable, dimension(:,:) :: corm !<
@@ -656,6 +658,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   allocate(ricbio(ilga,leva,nrmfld))
   allocate(cdnc(ilga,leva))
   allocate(bcic(ilga,leva))
+  allocate(ssic(ilga,leva))
   allocate(xsvi(ilga,leva))
   allocate(dxsvi(ilga,leva))
   !
@@ -946,7 +949,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                devbio,pdevio,dembio,decbio,divbio,pdivio,dimbio, &
                dicbio,revbio,previo,rembio,recbio,rivbio,privio, &
                rimbio,ricbio, &
-               cdnc,bcic,xsvi,dxsvi,acas,acoa,acbc,acss,acmd, &
+               cdnc,bcic,ssic,xsvi,dxsvi,acas,acoa,acbc,acss,acmd, &
                corn,corm,rsn1,rsm1,rsn2,rsm2,rsn3,rsm3,sncn,ssun, &
                scnd,sgsp,ccn,ccne,cc02,cc04,cc08,cc16,cnt,cn20, &
                cn50,cn100,cn200,cntw,cn20w,cn50w,cn100w,cn200w, &
@@ -1028,6 +1031,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   ! id  oaerrad
   !      bcicrow(il1:il2,msgp1a:ilev)=0.
   bcicrow(il1:il2,msgp1a:ilev)=bcic
+  ssicrow(il1:il2,msgp1a:ilev)=ssic
   xsvirow(il1:il2,msgp1a:ilev)=xsvi
   depbrol(il1:il2)=depbrol(il1:il2)-min(vbcw,0.)-min(vbcd,0.)
   !
@@ -1041,6 +1045,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
       ! id  oaerrad
       !          bcicrow(il1:il2,l)=0.
       bcicrow(il1:il2,l)=0.
+      ssicrow(il1:il2,l)=0.
       xsvirow(il1:il2,l)=0.
     end do
   end if
@@ -1316,6 +1321,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   deallocate(ricbio)
   deallocate(cdnc)
   deallocate(bcic)
+  deallocate(ssic)
   deallocate(xsvi)
   deallocate(dxsvi)
   !
@@ -1545,6 +1551,7 @@ end subroutine pamdriv
 !!    |TMIN     |I         |MINIMUM TRACER MASS MIXING RATIO (KG/KG)|
 !!    |ZCDNROW  |O         |CLOUD DROPLET NUMBER CONCENTRATION, HOLE-FILLED AND TIME INTEPOLATED (1/M3)|
 !!    |BCICROW  |O         |ACTIVATED BLACK CARBON MASS MIXING RATIO IN CLOUDY PORTION OF GRID CELL (KG/KG)|
+!!    |SSICROW  |O         |ACTIVATED SEA SALT MASS MIXING RATIO IN CLOUDY PORTION OF GRID CELL (KG/KG)|
 !!    |DEPBROL  |IO        |TOTAL (DRY + WET) BLACK CARBON DEPOSITION FLUX (KG/M2/SEC)|
 !!    |CORNROW  |IO        |PLA NUMERICAL DIAGNOSTIC ARRAY (NUMBER CORRECTION)|
 !!    |CORMROW  |IO        |PLA NUMERICAL DIAGNOSTIC ARRAY (MASS CORRECTION)|
