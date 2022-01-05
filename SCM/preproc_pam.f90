@@ -84,7 +84,6 @@ program pam_pre
   real, allocatable, dimension(:,:) :: bgo3 !<
   real, allocatable, dimension(:,:) :: bghno3 !<
   real, allocatable, dimension(:,:) :: bgnh3 !<
-  real, allocatable, dimension(:,:) :: nh4row !<
   real, allocatable, dimension(:,:) :: no3row !<
   real, allocatable, dimension(:,:) :: ohrow !<
   real, allocatable, dimension(:,:) :: fcanrow !<
@@ -345,7 +344,6 @@ program pam_pre
   allocate(no3row (ilev,its))
   allocate(bghno3(ilev,its))
   allocate(bgnh3 (ilev,its))
-  allocate(nh4row (ilev,its))
   allocate(bghpo  (ilev,its))
   !
   allocate(smfrac (its))
@@ -593,8 +591,7 @@ program pam_pre
   bgo3=5.e-08       ! total ozone volume mixing ratio.
   no3row=1.e-13      ! total nitrate radical volume mixing ratio.
   bghno3=1.e-09     ! total nitric acid volume mixing ratio.
-  bgnh3=1.e-09      ! total ammonia volume mixing ratio.
-  nh4row=5.e-10      ! total ammonium volume mixing ratio.
+  bgnh3=1.5e-09      ! total ammonia + ammonium volume mixing ratio.
   bghpo=1.e-11       ! total hydrogen volume mixing ratio.
   !
   !     * ocean dms concentration (nmole).
@@ -736,7 +733,7 @@ program pam_pre
   zmolgair=28.84e-03
   factc=32.06e-03/zmolgair
   trac(:,ihpo,:)=bghpo*factc
-  factc=48.00e-03/zmolgair
+!  factc=48.00e-03/zmolgair
   trac(:,io3,:)=bgo3*factc
   factc=63.01e-03/zmolgair
   trac(:,ihno,:)=bghno3*factc
@@ -809,7 +806,6 @@ program pam_pre
   call w2dfld('rvoh',ohrow,ilev,its)
   call w2dfld('rvhno3',bghno3,ilev,its)
   call w2dfld('rvnh3',bgnh3,ilev,its)
-  call w2dfld('rvnh4',nh4row,ilev,its)
   call w2dfld('rvh2o2',bghpo,ilev,its)
   call w2dfld('emiso2',so2em,ilev,its)
   call w2dfld('emisoap',orgem,ilev,its)
