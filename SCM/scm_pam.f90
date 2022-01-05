@@ -137,7 +137,6 @@ program driver_pam
   real, allocatable, dimension(:,:)   :: taus !<
   real, allocatable, dimension(:,:)   :: tauop !<
   real, allocatable, dimension(:,:)   :: xburd !<
-  real, allocatable, dimension(:,:)   :: tmpscl !<
   real, allocatable, dimension(:,:)   :: dprad !<
   real, allocatable, dimension(:,:)   :: taut !<
   real, allocatable, dimension(:,:)   :: tauq !<
@@ -181,6 +180,7 @@ program driver_pam
   real, allocatable, dimension(:,:)   :: dqphs !<
   real, allocatable, dimension(:,:)   :: dtphs !<
   real, allocatable, dimension(:,:)   :: zcdnpam !<
+  real, allocatable, dimension(:,:)   :: alwcvmr !<
   real, allocatable, dimension(:)   :: ft !<
   real, allocatable, dimension(:)   :: ft1 !<
   real, allocatable, dimension(:,:) :: flvt !<
@@ -226,13 +226,14 @@ program driver_pam
   real, parameter :: zcthr=.99 !<
   real, parameter :: spv=99999. !<
   real, parameter :: pi=3.1415926 !< pi
-  real, parameter :: zmolgair=28.84e-03
+  real, parameter :: zmolgair=28.84e-03 !<
+  real, parameter :: asrso4 =0.9 !<
+  real, parameter :: asrphob=0. !<
   real :: dec !< declination of the earth
   real :: doy !< current day of year
   real :: hr_angle !< hour angle
   real, allocatable, dimension(:) :: radj !< latitude in radians
   integer, parameter :: neqp=13 !<
-  integer, parameter :: isx=1 !<
   !     * input/output file unit numbers.
   !
   data nupar /5 /
@@ -275,7 +276,6 @@ program driver_pam
   real, allocatable, dimension(:,:)   :: bgo3 !<
   real, allocatable, dimension(:,:)   :: bghno3 !<
   real, allocatable, dimension(:,:)   :: bgnh3 !<
-  real, allocatable, dimension(:,:)   :: nh4row !<
   real, allocatable, dimension(:,:)   :: no3row !<
   real, allocatable, dimension(:,:)   :: ohrow !<
   real, allocatable, dimension(:,:)   :: ssldrow !<
@@ -345,7 +345,7 @@ program driver_pam
   real, allocatable, dimension(:,:) :: cc16row !<
   real, allocatable, dimension(:,:) :: rcrirow !<
   real, allocatable, dimension(:,:) :: supsrow !<
-  real, allocatable, dimension(:,:) :: henrrow !<
+  real, allocatable, dimension(:,:) :: dfrcrow !<
   real, allocatable, dimension(:,:) :: o3frrow !<
   real, allocatable, dimension(:,:) :: wparrow !<
   real, allocatable, dimension(:,:) :: ntrow !<
@@ -364,6 +364,7 @@ program driver_pam
   real, allocatable, dimension(:,:) :: acssrow !<
   real, allocatable, dimension(:,:) :: acmdrow !<
   real, allocatable, dimension(:,:) :: h2o2frrow !<
+  real, allocatable, dimension(:,:) :: phlwcrow !<
   real, allocatable, dimension(:,:)   :: fcanrow !<
   real, allocatable, dimension(:) :: smfrac !<
   real, allocatable, dimension(:) :: fcs !<
@@ -510,7 +511,11 @@ program driver_pam
   real, allocatable, dimension(:,:) :: cssn !<
   real, allocatable, dimension(:,:) :: cinn !<
   real, allocatable, dimension(:) :: tmin !<
-  real, allocatable, dimension(:,:) :: zhenry !<
+  real, allocatable, dimension(:,:) :: dfrcso2 !<
+  real, allocatable, dimension(:,:) :: dfrch2o2 !<
+  real, allocatable, dimension(:,:) :: dfrco3 !<
+  real, allocatable, dimension(:,:) :: dfrchno3 !<
+  real, allocatable, dimension(:,:) :: dfrcnh3 !<
   real, allocatable, dimension(:,:) :: xsiv !<
   real, allocatable, dimension(:,:) :: xsivfrc !<
   real, allocatable, dimension(:,:) :: xasiv !<
@@ -518,11 +523,29 @@ program driver_pam
   real, allocatable, dimension(:,:) :: dxsiv !<
   real, allocatable, dimension(:,:) :: xhp !<
   real, allocatable, dimension(:,:) :: xhpfrc !<
+  real, allocatable, dimension(:,:) :: xo3frc !<
+  real, allocatable, dimension(:,:) :: xnh3frc !<
+  real, allocatable, dimension(:,:) :: xhno3frc !<
+  real, allocatable, dimension(:,:) :: xgs6frc !<
+  real, allocatable, dimension(:,:) :: xgspfrc !<
+  real, allocatable, dimension(:,:) :: xdmsfrc !<
   real, allocatable, dimension(:,:) :: xahp !<
   real, allocatable, dimension(:,:) :: xchp !<
   real, allocatable, dimension(:,:) :: dxhp !<
+  real, allocatable, dimension(:,:) :: dxo3 !<
+  real, allocatable, dimension(:,:) :: xao3 !<
   real, allocatable, dimension(:,:) :: xco3 !<
-  real, allocatable, dimension(:,:) :: xam !<
+  real, allocatable, dimension(:,:) :: xanh3 !<
+  real, allocatable, dimension(:,:) :: xcnh3 !<
+  real, allocatable, dimension(:,:) :: xahno3 !<
+  real, allocatable, dimension(:,:) :: xchno3 !<
+  real, allocatable, dimension(:,:) :: xags6 !<
+  real, allocatable, dimension(:,:) :: xcgs6 !<
+  real, allocatable, dimension(:,:) :: xagsp !<
+  real, allocatable, dimension(:,:) :: xcgsp !<
+  real, allocatable, dimension(:,:) :: xadms !<
+  real, allocatable, dimension(:,:) :: xcdms !<
+  real, allocatable, dimension(:,:) :: cnh3 !<
   real, allocatable, dimension(:,:,:) :: pxdmdt !<
   real, allocatable, dimension(:,:,:) :: daxmas !<
   real, allocatable, dimension(:,:,:) :: dcxmas !<
@@ -1020,199 +1043,221 @@ program driver_pam
     !-----------------------------------------------------------------------
     !     * allocate memory.
     !
-    allocate(xrowr  (ilg,ilevp1,ntrac))
-    allocate(flvt1s (ilev,nstpo,isdnum))
-    allocate(xarow  (ilg,ilevp1,ntrac))
-    allocate(xcrow  (ilg,ilevp1,ntrac))
-    allocate(dxadt  (ilg,ilevp1,ntrac))
-    allocate(dxcdt  (ilg,ilevp1,ntrac))
-    allocate(sfrcrol(ilg,ilev,ntrac))
-    allocate(sfrcr  (ilg,ilev,ntrac))
-    allocate(zcdnpam(ilg,ilev))
-    allocate(tmpscl (ilg,ilev))
-    allocate(sgpp   (ilg,ilev))
-    allocate(ogpp   (ilg,ilev))
-    allocate(docem1 (ilg,ilev))
-    allocate(docem2 (ilg,ilev))
-    allocate(docem3 (ilg,ilev))
-    allocate(docem4 (ilg,ilev))
-    allocate(dbcem1 (ilg,ilev))
-    allocate(dbcem2 (ilg,ilev))
-    allocate(dbcem3 (ilg,ilev))
-    allocate(dbcem4 (ilg,ilev))
-    allocate(dsuem1 (ilg,ilev))
-    allocate(dsuem2 (ilg,ilev))
-    allocate(dsuem3 (ilg,ilev))
-    allocate(dsuem4 (ilg,ilev))
-    allocate(so2em  (ilg,ilev))
-    allocate(orgem  (ilg,ilev))
-    allocate(bgo3  (ilg,ilev))
-    allocate(ohrow  (ilg,ilev))
-    allocate(no3row (ilg,ilev))
-    allocate(bghno3(ilg,ilev))
-    allocate(bgnh3 (ilg,ilev))
-    allocate(nh4row (ilg,ilev))
-    allocate(bghpo  (ilg,ilev))
-    allocate(ssldrow(ilg,ilev))
-    allocate(ressrow(ilg,ilev))
-    allocate(vessrow(ilg,ilev))
-    allocate(dsldrow(ilg,ilev))
-    allocate(redsrow(ilg,ilev))
-    allocate(vedsrow(ilg,ilev))
-    allocate(bcldrow(ilg,ilev))
-    allocate(rebcrow(ilg,ilev))
-    allocate(vebcrow(ilg,ilev))
-    allocate(ocldrow(ilg,ilev))
-    allocate(reocrow(ilg,ilev))
-    allocate(veocrow(ilg,ilev))
-    allocate(amldrow(ilg,ilev))
-    allocate(reamrow(ilg,ilev))
-    allocate(veamrow(ilg,ilev))
-    allocate(fr1row (ilg,ilev))
-    allocate(fr2row (ilg,ilev))
-    allocate(sulifrc(ilg,ilev))
-    allocate(rsuifrc(ilg,ilev))
-    allocate(vsuifrc(ilg,ilev))
-    allocate(f1sufrc(ilg,ilev))
-    allocate(f2sufrc(ilg,ilev))
-    allocate(bclifrc(ilg,ilev))
-    allocate(rbcifrc(ilg,ilev))
-    allocate(vbcifrc(ilg,ilev))
-    allocate(f1bcfrc(ilg,ilev))
-    allocate(f2bcfrc(ilg,ilev))
-    allocate(oclifrc(ilg,ilev))
-    allocate(rocifrc(ilg,ilev))
-    allocate(vocifrc(ilg,ilev))
-    allocate(f1ocfrc(ilg,ilev))
-    allocate(f2ocfrc(ilg,ilev))
-    allocate(bcicrow(ilg,ilev))
-    allocate(ssicrow(ilg,ilev))
-    allocate(xsvirow(ilg,ilev))
+    allocate(xrowr   (ilg,ilevp1,ntrac))
+    allocate(flvt1s  (ilev,nstpo,isdnum))
+    allocate(xarow   (ilg,ilevp1,ntrac))
+    allocate(xcrow   (ilg,ilevp1,ntrac))
+    allocate(dxadt   (ilg,ilevp1,ntrac))
+    allocate(dxcdt   (ilg,ilevp1,ntrac))
+    allocate(sfrcrol (ilg,ilev,ntrac))
+    allocate(sfrcr   (ilg,ilev,ntrac))
+    allocate(zcdnpam (ilg,ilev))
+    allocate(alwcvmr (ilg,ilev))
+    allocate(sgpp    (ilg,ilev))
+    allocate(ogpp    (ilg,ilev))
+    allocate(docem1  (ilg,ilev))
+    allocate(docem2  (ilg,ilev))
+    allocate(docem3  (ilg,ilev))
+    allocate(docem4  (ilg,ilev))
+    allocate(dbcem1  (ilg,ilev))
+    allocate(dbcem2  (ilg,ilev))
+    allocate(dbcem3  (ilg,ilev))
+    allocate(dbcem4  (ilg,ilev))
+    allocate(dsuem1  (ilg,ilev))
+    allocate(dsuem2  (ilg,ilev))
+    allocate(dsuem3  (ilg,ilev))
+    allocate(dsuem4  (ilg,ilev))
+    allocate(so2em   (ilg,ilev))
+    allocate(orgem   (ilg,ilev))
+    allocate(bgo3    (ilg,ilev))
+    allocate(ohrow   (ilg,ilev))
+    allocate(no3row  (ilg,ilev))
+    allocate(bghno3  (ilg,ilev))
+    allocate(bgnh3   (ilg,ilev))
+    allocate(bghpo   (ilg,ilev))
+    allocate(ssldrow (ilg,ilev))
+    allocate(ressrow (ilg,ilev))
+    allocate(vessrow (ilg,ilev))
+    allocate(dsldrow (ilg,ilev))
+    allocate(redsrow (ilg,ilev))
+    allocate(vedsrow (ilg,ilev))
+    allocate(bcldrow (ilg,ilev))
+    allocate(rebcrow (ilg,ilev))
+    allocate(vebcrow (ilg,ilev))
+    allocate(ocldrow (ilg,ilev))
+    allocate(reocrow (ilg,ilev))
+    allocate(veocrow (ilg,ilev))
+    allocate(amldrow (ilg,ilev))
+    allocate(reamrow (ilg,ilev))
+    allocate(veamrow (ilg,ilev))
+    allocate(fr1row  (ilg,ilev))
+    allocate(fr2row  (ilg,ilev))
+    allocate(sulifrc (ilg,ilev))
+    allocate(rsuifrc (ilg,ilev))
+    allocate(vsuifrc (ilg,ilev))
+    allocate(f1sufrc (ilg,ilev))
+    allocate(f2sufrc (ilg,ilev))
+    allocate(bclifrc (ilg,ilev))
+    allocate(rbcifrc (ilg,ilev))
+    allocate(vbcifrc (ilg,ilev))
+    allocate(f1bcfrc (ilg,ilev))
+    allocate(f2bcfrc (ilg,ilev))
+    allocate(oclifrc (ilg,ilev))
+    allocate(rocifrc (ilg,ilev))
+    allocate(vocifrc (ilg,ilev))
+    allocate(f1ocfrc (ilg,ilev))
+    allocate(f2ocfrc (ilg,ilev))
+    allocate(bcicrow (ilg,ilev))
+    allocate(ssicrow (ilg,ilev))
+    allocate(xsvirow (ilg,ilev))
     allocate(dxsvirow(ilg,ilev))
-    allocate(cbccnc (ilg,ilev))
-    allocate(coacnc (ilg,ilev))
-    allocate(cascnc (ilg,ilev))
-    allocate(csscnc (ilg,ilev))
-    allocate(cmdcnc (ilg,ilev))
-    allocate(cmdn   (ilg,ilev))
-    allocate(cssn   (ilg,ilev))
-    allocate(cinn   (ilg,ilev))
-    allocate(xburd  (ilg,ntrac))
-    allocate(zhenry (ilg,ilev))
-    allocate(xco3   (ilg,ilev))
+    allocate(phlwcrow(ilg,ilev))
+    allocate(cbccnc  (ilg,ilev))
+    allocate(coacnc  (ilg,ilev))
+    allocate(cascnc  (ilg,ilev))
+    allocate(csscnc  (ilg,ilev))
+    allocate(cmdcnc  (ilg,ilev))
+    allocate(cmdn    (ilg,ilev))
+    allocate(cssn    (ilg,ilev))
+    allocate(cinn    (ilg,ilev))
+    allocate(xburd   (ilg,ntrac))
+    allocate(dfrcso2 (ilg,ilev))
+    allocate(dfrch2o2(ilg,ilev))
+    allocate(dfrco3  (ilg,ilev))
+    allocate(dfrchno3(ilg,ilev))
+    allocate(dfrcnh3 (ilg,ilev))
+    allocate(xao3    (ilg,ilev))
+    allocate(xco3    (ilg,ilev))
+    allocate(xanh3   (ilg,ilev))
+    allocate(xcnh3   (ilg,ilev))
+    allocate(xahno3  (ilg,ilev))
+    allocate(xchno3  (ilg,ilev))
+    allocate(xags6   (ilg,ilev))
+    allocate(xcgs6   (ilg,ilev))
+    allocate(xagsp   (ilg,ilev))
+    allocate(xcgsp   (ilg,ilev))
+    allocate(xadms   (ilg,ilev))
+    allocate(xcdms   (ilg,ilev))
     allocate(xsiv    (ilg,ilev))
     allocate(xsivfrc (ilg,ilev))
     allocate(xasiv   (ilg,ilev))
     allocate(xcsiv   (ilg,ilev))
     allocate(dxsiv   (ilg,ilev))
-    allocate(xhp    (ilg,ilev))
-    allocate(xhpfrc (ilg,ilev))
-    allocate(xahp   (ilg,ilev))
-    allocate(xchp   (ilg,ilev))
-    allocate(dxhp   (ilg,ilev))
-    allocate(xam    (ilg,ilev))
-    allocate(pxdmdt (ilg,ilev,isx))
-    allocate(daxmas (ilg,ilev,isx))
-    allocate(dcxmas (ilg,ilev,isx))
-    allocate(dxwr1m (ilg,ilev,isx))
-    allocate(dxwr2m (ilg,ilev,isx))
-    allocate(dxwr3m (ilg,ilev,isx))
-    allocate(dxws1m (ilg,ilev,isx))
-    allocate(dxws2m (ilg,ilev,isx))
-    allocate(dxws3m (ilg,ilev,isx))
-    allocate(paxmas (ilg,ilev,isx))
-    allocate(pcxmas (ilg,ilev,isx))
-    allocate(pxhenm (ilg,ilev,isx))
-    allocate(pxmcef (ilg,ilev,isx))
-    allocate(mass   (ilg,6))
-    allocate(abss   (ilg,6))
-    allocate(exts   (ilg,6))
-    allocate(angstr (ilg,6))
-    allocate(dmso   (ilg))
-    allocate(ddmsdt (ilg))
-    allocate(cszrow (ilg))
-    allocate(radj   (ilg))
-    allocate(dd4row (ilg))
-    allocate(dox4row(ilg))
-    allocate(doxdrow(ilg))
-    allocate(noxdrow(ilg))
-    allocate(snorow (ilg))
-    allocate(hmfnrow(ilg))
-    allocate(zfor   (ilg))
-    allocate(depbrol(ilg))
-    allocate(vbcbrd (ilg))
-    allocate(voabrd (ilg))
-    allocate(vasbrd (ilg))
-    allocate(vssbrd (ilg))
-    allocate(vmdbrd (ilg))
-    allocate(vmdn   (ilg))
-    allocate(vssn   (ilg))
-    allocate(vinn   (ilg))
-    allocate(cldt   (ilg))
-    allocate(rmu    (ilg))
+    allocate(xhp     (ilg,ilev))
+    allocate(xhpfrc  (ilg,ilev))
+    allocate(xo3frc  (ilg,ilev))
+    allocate(xnh3frc (ilg,ilev))
+    allocate(xhno3frc(ilg,ilev))
+    allocate(xgs6frc (ilg,ilev))
+    allocate(xgspfrc (ilg,ilev))
+    allocate(xdmsfrc (ilg,ilev))
+    allocate(xahp    (ilg,ilev))
+    allocate(xchp    (ilg,ilev))
+    allocate(dxhp    (ilg,ilev))
+    allocate(dxo3    (ilg,ilev))
+    allocate(cnh3   (ilg,ilev))
+    allocate(pxdmdt  (ilg,ilev,ntrac))
+    allocate(daxmas  (ilg,ilev,ntrac))
+    allocate(dcxmas  (ilg,ilev,ntrac))
+    allocate(dxwr1m  (ilg,ilev,ntrac))
+    allocate(dxwr2m  (ilg,ilev,ntrac))
+    allocate(dxwr3m  (ilg,ilev,ntrac))
+    allocate(dxws1m  (ilg,ilev,ntrac))
+    allocate(dxws2m  (ilg,ilev,ntrac))
+    allocate(dxws3m  (ilg,ilev,ntrac))
+    allocate(paxmas  (ilg,ilev,ntrac))
+    allocate(pcxmas  (ilg,ilev,ntrac))
+    allocate(pxhenm  (ilg,ilev,ntrac))
+    allocate(pxmcef  (ilg,ilev,ntrac))
+    allocate(mass    (ilg,6))
+    allocate(abss    (ilg,6))
+    allocate(exts    (ilg,6))
+    allocate(angstr  (ilg,6))
+    allocate(dmso    (ilg))
+    allocate(ddmsdt  (ilg))
+    allocate(cszrow  (ilg))
+    allocate(radj    (ilg))
+    allocate(dd4row  (ilg))
+    allocate(dox4row (ilg))
+    allocate(doxdrow (ilg))
+    allocate(noxdrow (ilg))
+    allocate(snorow  (ilg))
+    allocate(hmfnrow (ilg))
+    allocate(zfor    (ilg))
+    allocate(depbrol (ilg))
+    allocate(vbcbrd  (ilg))
+    allocate(voabrd  (ilg))
+    allocate(vasbrd  (ilg))
+    allocate(vssbrd  (ilg))
+    allocate(vmdbrd  (ilg))
+    allocate(vmdn    (ilg))
+    allocate(vssn    (ilg))
+    allocate(vinn    (ilg))
+    allocate(cldt    (ilg))
+    allocate(rmu     (ilg))
     !
     if (kxtra1) then
-      allocate(sncnrow(ilg,ilev))
-      allocate(ssunrow(ilg,ilev))
-      allocate(scndrow(ilg,ilev))
-      allocate(sgsprow(ilg,ilev))
-      allocate(acasrow(ilg,ilev))
-      allocate(acoarow(ilg,ilev))
-      allocate(acbcrow(ilg,ilev))
-      allocate(acssrow(ilg,ilev))
-      allocate(acmdrow(ilg,ilev))
-      allocate(ntrow  (ilg,ilev))
-      allocate(n20row (ilg,ilev))
-      allocate(n50row (ilg,ilev))
-      allocate(n100row(ilg,ilev))
-      allocate(n200row(ilg,ilev))
-      allocate(wtrow  (ilg,ilev))
-      allocate(w20row (ilg,ilev))
-      allocate(w50row (ilg,ilev))
-      allocate(w100row(ilg,ilev))
-      allocate(w200row(ilg,ilev))
-      allocate(ccnrow (ilg,ilev))
-      allocate(cc02row(ilg,ilev))
-      allocate(cc04row(ilg,ilev))
-      allocate(cc08row(ilg,ilev))
-      allocate(cc16row(ilg,ilev))
-      allocate(ccnerow(ilg,ilev))
-      allocate(rcrirow(ilg,ilev))
-      allocate(supsrow(ilg,ilev))
-      allocate(henrrow(ilg,ilev))
-      allocate(o3frrow(ilg,ilev))
+      allocate(sncnrow  (ilg,ilev))
+      allocate(ssunrow  (ilg,ilev))
+      allocate(scndrow  (ilg,ilev))
+      allocate(sgsprow  (ilg,ilev))
+      allocate(acasrow  (ilg,ilev))
+      allocate(acoarow  (ilg,ilev))
+      allocate(acbcrow  (ilg,ilev))
+      allocate(acssrow  (ilg,ilev))
+      allocate(acmdrow  (ilg,ilev))
+      allocate(ntrow    (ilg,ilev))
+      allocate(n20row   (ilg,ilev))
+      allocate(n50row   (ilg,ilev))
+      allocate(n100row  (ilg,ilev))
+      allocate(n200row  (ilg,ilev))
+      allocate(wtrow    (ilg,ilev))
+      allocate(w20row   (ilg,ilev))
+      allocate(w50row   (ilg,ilev))
+      allocate(w100row  (ilg,ilev))
+      allocate(w200row  (ilg,ilev))
+      allocate(ccnrow   (ilg,ilev))
+      allocate(cc02row  (ilg,ilev))
+      allocate(cc04row  (ilg,ilev))
+      allocate(cc08row  (ilg,ilev))
+      allocate(cc16row  (ilg,ilev))
+      allocate(ccnerow  (ilg,ilev))
+      allocate(rcrirow  (ilg,ilev))
+      allocate(supsrow  (ilg,ilev))
+      allocate(dfrcrow  (ilg,ilev))
+      allocate(o3frrow  (ilg,ilev))
       allocate(h2o2frrow(ilg,ilev))
-      allocate(wparrow(ilg,ilev))
-      allocate(vncnrow(ilg))
-      allocate(vasnrow(ilg))
-      allocate(vscdrow(ilg))
-      allocate(vgsprow(ilg))
-      allocate(voaerow(ilg))
-      allocate(vbcerow(ilg))
-      allocate(vaserow(ilg))
-      allocate(vmderow(ilg))
-      allocate(vsserow(ilg))
-      allocate(voawrow(ilg))
-      allocate(vbcwrow(ilg))
-      allocate(vaswrow(ilg))
-      allocate(vmdwrow(ilg))
-      allocate(vsswrow(ilg))
-      allocate(voadrow(ilg))
-      allocate(vbcdrow(ilg))
-      allocate(vasdrow(ilg))
-      allocate(vmddrow(ilg))
-      allocate(vssdrow(ilg))
-      allocate(voagrow(ilg))
-      allocate(vbcgrow(ilg))
-      allocate(vasgrow(ilg))
-      allocate(vmdgrow(ilg))
-      allocate(vssgrow(ilg))
-      allocate(vasirow(ilg))
-      allocate(vas1row(ilg))
-      allocate(vas2row(ilg))
-      allocate(vas3row(ilg))
-      allocate(vccnrow(ilg))
-      allocate(vcnerow(ilg))
+      allocate(wparrow  (ilg,ilev))
+      allocate(vncnrow  (ilg))
+      allocate(vasnrow  (ilg))
+      allocate(vscdrow  (ilg))
+      allocate(vgsprow  (ilg))
+      allocate(voaerow  (ilg))
+      allocate(vbcerow  (ilg))
+      allocate(vaserow  (ilg))
+      allocate(vmderow  (ilg))
+      allocate(vsserow  (ilg))
+      allocate(voawrow  (ilg))
+      allocate(vbcwrow  (ilg))
+      allocate(vaswrow  (ilg))
+      allocate(vmdwrow  (ilg))
+      allocate(vsswrow  (ilg))
+      allocate(voadrow  (ilg))
+      allocate(vbcdrow  (ilg))
+      allocate(vasdrow  (ilg))
+      allocate(vmddrow  (ilg))
+      allocate(vssdrow  (ilg))
+      allocate(voagrow  (ilg))
+      allocate(vbcgrow  (ilg))
+      allocate(vasgrow  (ilg))
+      allocate(vmdgrow  (ilg))
+      allocate(vssgrow  (ilg))
+      allocate(vasirow  (ilg))
+      allocate(vas1row  (ilg))
+      allocate(vas2row  (ilg))
+      allocate(vas3row  (ilg))
+      allocate(vccnrow  (ilg))
+      allocate(vcnerow  (ilg))
     end if
     if (kxtra2) then
       allocate(cornrow(ilg,ilev))
@@ -1394,7 +1439,7 @@ program driver_pam
       ccnerow=0.
       rcrirow=0.
       supsrow=0.
-      henrrow=0.
+      dfrcrow=0.
       o3frrow=0.
       h2o2frrow=0.
       wparrow=0.
@@ -1668,8 +1713,6 @@ program driver_pam
       bghno3(1,:)=flvt(:,it)
       call r2dfld('rvnh3',flvt,ilev,nstp,1,ilev,it,it)
       bgnh3(1,:)=flvt(:,it)
-      call r2dfld('rvnh4',flvt,ilev,nstp,1,ilev,it,it)
-      nh4row(1,:)=flvt(:,it)
       call r2dfld('rvh2o2',flvt,ilev,nstp,1,ilev,it,it)
       bghpo(1,:)=flvt(:,it)
       call r2dfld('emiso2',flvt,ilev,nstp,1,ilev,it,it)
@@ -1890,7 +1933,7 @@ program driver_pam
       !
       !       note on units of tracers: all tracer mass mixing ratios
       !       are for total (dry) masses of tracers, except so2, dms, and h2o2.
-      !       the latter tracers are for mass of sulphur so that chemical
+      !       the latter tracers are for mass of sulfur so that chemical
       !       conversions between these tracers are straightforward.
       !
       dxdt=0.
@@ -1930,12 +1973,16 @@ program driver_pam
       !
       call xtchempam(xrow,throw,qrow, &
                        sgpp,dshj,shj,cszrow,1/zdayl,pressg,iaind,ntracp, &
-                       sfrcrol,ohrow,bghpo,bgo3,no3row, &
-                       bghno3,bgnh3,nh4row, &
+                       ohrow,bghpo,bgo3,no3row, &
+                       bghno3,bgnh3, &
                        dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
                        zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
                        itrwet,iso2,idms,ihpo,io3,inh3,ihno,dt,1, &
                        ntrac,ilg,il1,il2,ilev)
+      !
+      !         * liquid water volume mixing ratio in cloudy portion of the grid cell.
+      !
+      alwcvmr=zmlwc*rhoa/rhoh2o
       ogpp=0.
       snorow=0.
       hmfnrow=0.
@@ -1951,93 +1998,140 @@ program driver_pam
       rhoa=ph/(rgas*throw)
       if (kextso4 > 0 .or. kintso4 > 0) then
       !
-        xam = bgnh3 + nh4row 
-        xco3 = xrow(:,:,io3)*zmolgair/48.00e-03  ! O3 volume mixing ratio
+!!!!         units for ozone and H2o2, clean up eq. constants         
       !
-      !     * cloudy-sky and clear-sky concentration of sulphur dioxide.
+      !       * cloudy-sky and clear-sky mixing ratios. 
       !
-        xsiv = xrow(:,:,iso2)
-        xsivfrc=sfrcrol(:,:,iso2)
-        tmpscl=1.
-        where (zclf < zcthr .and. (1.-zclf) < zcthr)
-          where (xsivfrc < -ysmall)
-            tmpscl=-xsiv*(1.-zclf)/xsivfrc
-          else where (xsivfrc > ysmall)
-            tmpscl=xsiv*zclf/xsivfrc
-          else where
-            tmpscl=0.
-          end where
-        end where
-        tmpscl=max(min(tmpscl,1.),0.)
-        xsivfrc=tmpscl*xsivfrc
-        xcsiv=xsiv
-        xasiv=xsiv
-        where (zclf < zcthr .and. (1.-zclf) < zcthr)
-          xcsiv=xcsiv-xsivfrc/zclf
-          xasiv=xasiv+xsivfrc/(1.-zclf)
-        end where
+        call sgrdtrac(xao3,xco3,sfrcrol(:,:,io3),xrow(:,:,io3),zclf,zcthr,ysmall,ilg,ilev) !ozone
+        call sgrdtrac(xasiv,xcsiv,sfrcrol(:,:,iso2),xrow(:,:,iso2),zclf,zcthr,ysmall,ilg,ilev) !sulfur dioxide
+        call sgrdtrac(xahp,xchp,sfrcrol(:,:,ihpo),xrow(:,:,ihpo),zclf,zcthr,ysmall,ilg,ilev) !hydrogen peroxide
+        call sgrdtrac(xanh3,xcnh3,sfrcrol(:,:,inh3),xrow(:,:,inh3),zclf,zcthr,ysmall,ilg,ilev) !ammonia + ammonium
+        call sgrdtrac(xahno3,xchno3,sfrcrol(:,:,ihno),xrow(:,:,ihno),zclf,zcthr,ysmall,ilg,ilev) !nitric acid + nitrate
+        call sgrdtrac(xags6,xcgs6,sfrcrol(:,:,igs6),xrow(:,:,igs6),zclf,zcthr,ysmall,ilg,ilev) !sulfuric acid
+        call sgrdtrac(xagsp,xcgsp,sfrcrol(:,:,igsp),xrow(:,:,igsp),zclf,zcthr,ysmall,ilg,ilev) !SOA precursors
+        call sgrdtrac(xadms,xcdms,sfrcrol(:,:,idms),xrow(:,:,idms),zclf,zcthr,ysmall,ilg,ilev) !DMS
       !
-      !     * hydrogen peroxide.
-      !
-        xhp = xrow(:,:,ihpo)
-        xhpfrc=sfrcrol(:,:,ihpo)
-        tmpscl=1.
-        where (zclf < zcthr .and. (1.-zclf) < zcthr)
-          where (xhpfrc < -ysmall)
-            tmpscl=-xhp*(1.-zclf)/xhpfrc
-          else where (xhpfrc > ysmall)
-            tmpscl=xhp*zclf/xhpfrc
-          else where
-            tmpscl=0.
-          end where
-        end where
-        tmpscl=max(min(tmpscl,1.),0.)
-        xhpfrc=tmpscl*xhpfrc
-        xahp=xhp
-        xchp=xhp
-        where (zclf < zcthr .and. (1.-zclf) < zcthr)
-          xchp=xchp-xhpfrc/zclf
-          xahp=xahp+xhpfrc/(1.-zclf)
-        end where
-      !
-      !       * chemical reaction rates.
+      !       * chemical reaction rates and solubilities of gases.
       !   
-        call suloxi (dxsiv,dxsvirow,dxhp,zhenry,o3frrow,h2o2frrow,xcsiv, &
-                     xsvirow,xco3,xchp,bghno3,xam,ssicrow,zclf,zmlwc,throw,rhoa, &
-                     co2_ppm,dt,ilg,ilev,neqp)
+        call suloxi (dxsiv,dxsvirow,dxhp,dxo3,dfrcso2,dfrcnh3,dfrchno3,dfrco3,dfrch2o2, &
+                     o3frrow,h2o2frrow,phlwcrow,xcsiv,xsvirow,xco3,xchp,xchno3,xcnh3,ssicrow,zclf, &
+                     zmlwc,throw,rhoa,co2_ppm,dt,ilg,ilev,neqp)
         o3frrow=-o3frrow*wamsul/ws
         h2o2frrow=-h2o2frrow*wamsul/ws
+      !
+      !       * update gas concentrations in the cloudy portion of the grid cells.
+      !
         xcsiv=xcsiv+dxsiv
         xchp=xchp+dxhp
+        xco3=xco3+dxo3
       !
-      !       * wet removal for sulphur dioxide. no below-cloud scavenging.
+      !       * initiate concentrations for wet deposition calculations.
       !
-        paxmas(:,:,isx)=xasiv
-        pcxmas(:,:,isx)=xcsiv
-        pxhenm(:,:,isx)=zhenry
-        pxmcef(:,:,isx)=0.
+        paxmas(:,:,iso2)=xasiv
+        pcxmas(:,:,iso2)=xcsiv
+        paxmas(:,:,ihpo)=xahp
+        pcxmas(:,:,ihpo)=xchp
+        paxmas(:,:,io3)=xao3
+        pcxmas(:,:,io3)=xco3
+        paxmas(:,:,inh3)=xanh3
+        pcxmas(:,:,inh3)=xcnh3
+        paxmas(:,:,ihno)=xahno3
+        pcxmas(:,:,ihno)=xchno3
+        paxmas(:,:,igs6)=xags6
+        pcxmas(:,:,igs6)=xcgs6
+        paxmas(:,:,igsp)=xagsp
+        pcxmas(:,:,igsp)=xcgsp
+        paxmas(:,:,idms)=xadms
+        pcxmas(:,:,idms)=xcdms
+      !
+      !       * Dissolved tracer fractions.
+      !
+        pxhenm = 0.
+        do n=1,ntrac
+          if (n<iaind(1) .or. n>iaind(ntracp)) then
+            if (itrwet(n)==1) then
+              pxhenm(:,:,n)=asrso4
+            else
+              pxhenm(:,:,n)=asrphob
+            end if
+          end if
+        end do
+        if (itrwet(iso2)/=0) pxhenm(:,:,iso2)=dfrcso2
+        if (itrwet(ihpo)/=0) pxhenm(:,:,ihpo)=dfrch2o2
+        if (itrwet(io3)/=0) pxhenm(:,:,io3)=dfrco3
+        if (itrwet(inh3)/=0) pxhenm(:,:,inh3)=dfrcnh3
+        if (itrwet(ihno)/=0) pxhenm(:,:,ihno)=dfrchno3
+      !
+      !       * wet removal for gases. no below-cloud scavenging.
+      !
+        pxmcef(:,:,:)=0.
         call swetdep(pxdmdt,daxmas,dcxmas,dxwr1m,dxwr2m,dxwr3m, &
                      dxws1m,dxws2m,dxws3m,paxmas,pcxmas,pxhenm, &
                      pxmcef,rhoa,dp,zmratep,zmlwc,zfsnow,zfrain, &
                      zclf,clrfr,clrfs,zfevap,zfsubl,zcthr,dt, &
-                     ilg,ilev,isx)
-        xcsiv=max(xcsiv-dcxmas(:,:,1),0.)
-        xasiv=max(xasiv-daxmas(:,:,1),0.)
+                     ilg,ilev,ntrac)
       !
-      !       * update gases.
+      !       * update gases for clear and cloudy skies.
       !
-        xrow(:,:,iso2) = xrow(:,:,iso2) + pxdmdt(:,:,1)+zclf*dxsiv 
-        xrow(:,:,ihpo) = xrow(:,:,ihpo) + zclf*dxhp 
+        xcsiv=max(xcsiv-dcxmas(:,:,iso2),0.)
+        xasiv=max(xasiv-daxmas(:,:,iso2),0.)
+        xchp=max(xchp-dcxmas(:,:,ihpo),0.)
+        xahp=max(xahp-daxmas(:,:,ihpo),0.)
+        xco3=max(xco3-dcxmas(:,:,io3),0.)
+        xao3=max(xao3-daxmas(:,:,io3),0.)
+        xcnh3=max(xcnh3-dcxmas(:,:,inh3),0.)
+        xanh3=max(xanh3-daxmas(:,:,inh3),0.)
+        xchno3=max(xchno3-dcxmas(:,:,ihno),0.)
+        xahno3=max(xahno3-daxmas(:,:,ihno),0.)
+        xcgs6=max(xcgs6-dcxmas(:,:,igs6),0.)
+        xags6=max(xags6-daxmas(:,:,igs6),0.)
+        xcgsp=max(xcgsp-dcxmas(:,:,igsp),0.)
+        xagsp=max(xagsp-daxmas(:,:,igsp),0.)
+        xcdms=max(xcdms-dcxmas(:,:,idms),0.)
+        xadms=max(xadms-daxmas(:,:,idms),0.)
+      !
+      !       * update gases for all-sky.
+      !
+        xrow(:,:,iso2) = xrow(:,:,iso2) + pxdmdt(:,:,iso2) + zclf*dxsiv 
+        xrow(:,:,ihpo) = xrow(:,:,ihpo) + pxdmdt(:,:,ihpo) + zclf*dxhp 
+        xrow(:,:,io3) = xrow(:,:,io3) + pxdmdt(:,:,io3) + zclf*dxo3 
+        xrow(:,:,inh3) = xrow(:,:,inh3) + pxdmdt(:,:,inh3) 
+        xrow(:,:,ihno) = xrow(:,:,ihno) + pxdmdt(:,:,ihno) 
+        xrow(:,:,igs6) = xrow(:,:,igs6) + pxdmdt(:,:,igs6) 
+        xrow(:,:,igsp) = xrow(:,:,igsp) + pxdmdt(:,:,igsp) 
+        xrow(:,:,idms) = xrow(:,:,idms) + pxdmdt(:,:,idms) 
         xsivfrc=0.
+        xhpfrc=0.
+        xo3frc=0.
+        xnh3frc=0.
+        xhno3frc=0.
+        xgs6frc=0.
+        xgspfrc=0.
+        xdmsfrc=0.
         where (zclf < zcthr .and. (1.-zclf) < zcthr)
           xsivfrc=zclf*(1.-zclf)*(xasiv-xcsiv)
+          xhpfrc=zclf*(1.-zclf)*(xahp-xchp)
+          xo3frc=zclf*(1.-zclf)*(xao3-xco3)
+          xnh3frc=zclf*(1.-zclf)*(xanh3-xcnh3)
+          xhno3frc=zclf*(1.-zclf)*(xahno3-xchno3)
+          xgs6frc=zclf*(1.-zclf)*(xags6-xcgs6)
+          xgspfrc=zclf*(1.-zclf)*(xagsp-xcgsp)
+          xdmsfrc=zclf*(1.-zclf)*(xadms-xcdms)
         end where
         sfrcrol(:,:,iso2)=xsivfrc
-        xhpfrc=0.
-        where (zclf < zcthr .and. (1.-zclf) < zcthr)
-          xhpfrc=zclf*(1.-zclf)*(xahp-xchp)
-        end where
         sfrcrol(:,:,ihpo)=xhpfrc
+        sfrcrol(:,:,io3)=xo3frc
+        sfrcrol(:,:,inh3)=xnh3frc
+        sfrcrol(:,:,ihno)=xhno3frc
+        sfrcrol(:,:,igs6)=xgs6frc
+        sfrcrol(:,:,igsp)=xgspfrc
+        sfrcrol(:,:,idms)=xdmsfrc
+       !
+       !      ammonia volume mixing ratio
+       !
+        where (zclf < zcthr .and. (1.-zclf) < zcthr)
+          cnh3 = (zmolgair/wnh3)*(zclf*max((1.-dfrcnh3),0.)*xcnh3+(1.-zclf)*xanh3)
+        end where
       end if
       !
       !----------------------------------------------------------------------
@@ -2067,7 +2161,7 @@ program driver_pam
                      st17row,suz0row,bsfrac,pdsfrow,atau,zfsh,pressg, &
                      sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
                      dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
-                     dsuem4,bgnh3,dxsvirow,dt, &
+                     dsuem4,cnh3,dxsvirow,dt, &
                      itx,tmin,zcdnpam,bcicrow,ssicrow,xsvirow,depbrol, &
                      cornrow,cormrow,rsn1row,rsm1row, &
                      vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
@@ -2083,7 +2177,7 @@ program driver_pam
                      vmdwrow,vsswrow,voadrow,vbcdrow,vasdrow, &
                      vmddrow,vssdrow,voagrow,vbcgrow,vasgrow, &
                      vmdgrow,vssgrow,vasirow,vas1row,vas2row, &
-                     vas3row,henrrow,wparrow, &
+                     vas3row,dfrcrow,wparrow, &
                      vccnrow,vcnerow,dmacrow,dmcorow,dnacrow, &
                      dncorow,duwdrow,dustrow,duthrow,fallrow, &
                      fa10row,fa2row ,fa1row ,usmkrow,defarow, &
@@ -2488,24 +2582,7 @@ program driver_pam
         !         * tracer mixing ratios for clear and cloudy sky.
         !
         do n=1,ntrac
-          tmpscl=1.
-          where (zclf < zcthr .and. (1.-zclf) < zcthr)
-            where (sfrcrol(:,:,n) < -ysmall)
-              tmpscl=-xrow(:,:,n)*(1.-zclf)/sfrcrol(:,:,n)
-            else where (sfrcrol(:,:,n) > ysmall)
-              tmpscl=xrow(:,:,n)*zclf/sfrcrol(:,:,n)
-            else where
-              tmpscl=0.
-            end where
-          end where
-          tmpscl=max(min(tmpscl,1.),0.)
-          sfrcrol(:,:,n)=tmpscl*sfrcrol(:,:,n)
-          xarow(:,:,n)=xrow(:,:,n)
-          xcrow(:,:,n)=xrow(:,:,n)
-          where (zclf < zcthr .and. (1.-zclf) < zcthr)
-            xarow(:,:,n)=xarow(:,:,n)+sfrcrol(:,:,n)/(1.-zclf)
-            xcrow(:,:,n)=xcrow(:,:,n)-sfrcrol(:,:,n)/zclf
-          end where
+          call sgrdtrac(xarow(:,:,n),xcrow(:,:,n),sfrcrol(:,:,n),xrow(:,:,n),zclf,zcthr,ysmall,ilg,ilev)
         end do
         !
         !         * write tracer mixing ratios for clear- and cloudy-sky to output.
@@ -2776,8 +2853,20 @@ program driver_pam
           call w2dfld('rcrit',flvt1,ilev,nstpo,1,ilev,ity,ity)
           flvt1(:,ity)=supsrow(1,:)
           call w2dfld('supmax',flvt1,ilev,nstpo,1,ilev,ity,ity)
-          flvt1(:,ity)=henrrow(1,:)
-          call w2dfld('henr',flvt1,ilev,nstpo,1,ilev,ity,ity)
+          flvt1(:,ity)=dfrcrow(1,:)
+          call w2dfld('dfrcso4',flvt1,ilev,nstpo,1,ilev,ity,ity)
+          flvt1(:,ity)=dfrcso2(1,:)
+          call w2dfld('dfrcso2',flvt1,ilev,nstpo,1,ilev,ity,ity)
+          flvt1(:,ity)=dfrch2o2(1,:)
+          call w2dfld('dfrch2o2',flvt1,ilev,nstpo,1,ilev,ity,ity)
+          flvt1(:,ity)=dfrco3(1,:)
+          call w2dfld('dfrco3',flvt1,ilev,nstpo,1,ilev,ity,ity)
+          flvt1(:,ity)=dfrcnh3(1,:)
+          call w2dfld('dfrcnh3',flvt1,ilev,nstpo,1,ilev,ity,ity)
+          flvt1(:,ity)=dfrchno3(1,:)
+          call w2dfld('dfrchno3',flvt1,ilev,nstpo,1,ilev,ity,ity)
+          flvt1(:,ity)=phlwcrow(1,:)
+          call w2dfld('ph',flvt1,ilev,nstpo,1,ilev,ity,ity)
           flvt1(:,ity)=o3frrow(1,:)
           call w2dfld('fo3',flvt1,ilev,nstpo,1,ilev,ity,ity)
           flvt1(:,ity)=h2o2frrow(1,:)
