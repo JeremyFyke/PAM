@@ -218,7 +218,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   real, intent(out), dimension(ilga,leva) :: cc16 !< PLA diagnostic array (cloud condensation nuclei concentration at 1.6% supersaturation) \f$[/cm^3]\f$
   real, intent(out), dimension(ilga,leva) :: rcri !< PLA diagnostic array (critical aerosol radius for cloud activation) \f$[m]\f$
   real, intent(out), dimension(ilga,leva) :: sups !< PLA diagnostic array (maximum water vapour supersaturation in cloud) \f$[%]\f$
-  real, intent(out), dimension(ilga,leva) :: henr !< PLA diagnostic array (henrys law constant for sulfate)
+  real, intent(out), dimension(ilga,leva) :: henr !< PLA diagnostic array (activated fraction of sulfate)
   real, intent(out), dimension(ilga,leva) :: cnt !< Total aerosol number concentration
   real, intent(out), dimension(ilga,leva) :: cn20 !< Aerosol number concentration, particle diameter > 20nm
   real, intent(out), dimension(ilga,leva) :: cn50 !< Aerosol number concentration, particle diameter > 50nm
