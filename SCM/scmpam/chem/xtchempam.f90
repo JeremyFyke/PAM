@@ -1,7 +1,7 @@
 subroutine xtchempam(xrow,th,qv, &
                            sgpp,dshj,shj,cszrow,zdayl,pressg,iaind,ntracp, &
-                           sfrc,ohrow,h2o2row,o3row,no3row, &
-                           hno3row,nh3row,nh4row, &
+                           ohrow,h2o2row,o3row,no3row, &
+                           hno3row,nh3row, &
                            dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
                            zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
                            itrwet,iso2,idms,ihpo,io3,inh3,ihno3,ztmst,nlatj, &
@@ -84,7 +84,6 @@ subroutine xtchempam(xrow,th,qv, &
   real :: zxtp1so2
   !
   real, intent(inout)   :: xrow(ilg,ilev,ntrac) !<
-  real, intent(inout)   :: sfrc(ilg,ilev,ntrac) !<
   !
   real, intent(in)   :: th  (ilg,ilev) !<
   real, intent(in)   :: qv  (ilg,ilev) !<
@@ -102,11 +101,10 @@ subroutine xtchempam(xrow,th,qv, &
   !
   real, intent(in)   :: ohrow  (ilg,ilev) !<
   real, intent(in)   :: h2o2row(ilg,ilev) !<
-  real, intent(in)   :: o3row  (ilg,ilev) !<
   real, intent(in)   :: no3row (ilg,ilev) !<
   real, intent(in)   :: hno3row(ilg,ilev) !<
   real, intent(in)   :: nh3row (ilg,ilev) !<
-  real, intent(in)   :: nh4row (ilg,ilev) !<
+  real, intent(in)   :: o3row  (ilg,ilev) !<
   !
   real, intent(inout)   :: dox4row(ilg) !<
   real, intent(inout)   :: doxdrow(ilg) !<
@@ -151,14 +149,6 @@ subroutine xtchempam(xrow,th,qv, &
   real  ,  dimension(ilg,ilev)  :: zrho0 !<
   real  ,  dimension(ilg,ilev)  :: zrhctox !<
   real  ,  dimension(ilg,ilev)  :: zrhxtoc !<
-  real  ,  dimension(ilg,ilev)  :: zdep3d !<
-  real  ,  dimension(ilg,ilev)  :: pdclr !<
-  real  ,  dimension(ilg,ilev)  :: pdcld !<
-  real  ,  dimension(ilg,ilev)  :: tmpscl !<
-  real  ,  dimension(ilg,ilev)  :: xarow !<
-  real  ,  dimension(ilg,ilev)  :: xcrow !<
-  real  ,  dimension(ilg,ilev)  :: dxcdt !<
-  real  ,  dimension(ilg,ilev)  :: dxadt !<
   real  ,  dimension(ilg,ilev)  :: dxdt !<
   real  ,  dimension(ilg)  :: za21 !<
   real  ,  dimension(ilg)  :: za22 !<
@@ -263,11 +253,12 @@ subroutine xtchempam(xrow,th,qv, &
       !
       agthpo(il,jk) = zzh2o2(il,jk) * 32.06e-03 * 1.e+06 &
                         / (6.022045e+23 * zrho0(il,jk))
-      !
-      !---    convert molecules/cm**3 to kg/kg
-      !
-      agto3(il,jk) = zzo3(il,jk) * 48.00e-03 * 1.e+06 &
+      agto3(il,jk) = zzo3(il,jk) * 32.06e-03 * 1.e+06 &
                         / (6.022045e+23 * zrho0(il,jk))
+      !
+      !---    convert molecules/cm**3 to kg/kg, total concentrations
+      !---    of nitric acid and ammonia, including all associated/dissolved species.
+      !
       agthno3(il,jk) = zzhno3(il,jk) * 63.01e-03 * 1.e+06 &
                         / (6.022045e+23 * zrho0(il,jk))
       agtnh3(il,jk) = zznh3(il,jk) * 17.03e-03 * 1.e+06 &
@@ -292,54 +283,9 @@ subroutine xtchempam(xrow,th,qv, &
   !
   do ng=1,ngas
     ig=indxg(ng)
-    tmpscl(il1:il2,:)=1.
-    where (zclf(il1:il2,:) < zcthr .and. (1.-zclf(il1:il2,:)) < zcthr)
-      where (sfrc(il1:il2,:,ig) < -ysmall)
-        tmpscl(il1:il2,:)=-xrow(il1:il2,:,ig) &
-                         *(1.-zclf(il1:il2,:))/sfrc(il1:il2,:,ig)
-      else where (sfrc(il1:il2,:,ig) > ysmall)
-      tmpscl(il1:il2,:)=xrow(il1:il2,:,ig) &
-                              *zclf(il1:il2,:)/sfrc(il1:il2,:,ig)
-      else where
-        tmpscl(il1:il2,:)=0.
-      end where
-    end where
-    tmpscl(il1:il2,:)=max(min(tmpscl(il1:il2,:),1.),0.)
-    sfrc(il1:il2,:,ig)=tmpscl(il1:il2,:)*sfrc(il1:il2,:,ig)
-    xarow=xrow(il1:il2,:,ig)
-    xcrow=xrow(il1:il2,:,ig)
-    where (zclf(il1:il2,:) < zcthr .and. (1.-zclf(il1:il2,:)) < zcthr)
-      xarow(il1:il2,:)=xarow(il1:il2,:) &
-                             +sfrc(il1:il2,:,ig)/(1.-zclf(il1:il2,:))
-      xcrow(il1:il2,:)=xcrow(il1:il2,:) &
-                                  -sfrc(il1:il2,:,ig)/zclf(il1:il2,:)
-    end where
-  !
-  !     * change in concentration in cloudy and clear portions
-  !     * of the grid cell by adjusting concentrations towards background
-  !     * values.
-  !
-    dxcdt(il1:il2,:)=-(1./max(ytau,ztmst)) &
-                                  *(xcrow(il1:il2,:)-agtg(il1:il2,:,ng))
-    dxadt(il1:il2,:)=-(1./max(ytau,ztmst)) &
-                                  *(xarow(il1:il2,:)-agtg(il1:il2,:,ng))
-    xcrow(il1:il2,:)=xcrow(il1:il2,:)+dxcdt(il1:il2,:)*ztmst
-    xarow(il1:il2,:)=xarow(il1:il2,:)+dxadt(il1:il2,:)*ztmst
-  !
-  !     * all-sky change.
-  !
-    dxdt(il1:il2,:)=zclf(il1:il2,:)*dxcdt(il1:il2,:) &
-                                 +(1.-zclf(il1:il2,:))*dxadt(il1:il2,:)
+    dxdt(il1:il2,:)=-(1./max(ytau,ztmst)) &
+                    *(xrow(il1:il2,:,ig)-agtg(il1:il2,:,ng))
     xrow(il1:il2,:,ig)=xrow(il1:il2,:,ig)+dxdt(il1:il2,:)*ztmst
-  !
-  !     * adjust clear/cloudy concentration difference to account
-  !     * for production in cloudy portion of the grid cell.
-  !
-    sfrc(il1:il2,:,ig)=0.
-    where (zclf(il1:il2,:) < zcthr .and. (1.-zclf(il1:il2,:)) < zcthr)
-      sfrc(il1:il2,:,ig)=zclf(il1:il2,:)*(1.-zclf(il1:il2,:)) &
-                                   *(xarow(il1:il2,:)-xcrow(il1:il2,:))
-    end where
   end do 
   !
   do jt=1,ntrac
@@ -358,78 +304,6 @@ subroutine xtchempam(xrow,th,qv, &
         zmlwc(il,jk)=0.
       end if
     end do
-  end do
-  !
-  !     * processes which are diferent inside and outside of clouds.
-  !
-  do jt=1,ntrac
-    if (itrwet(jt)/=0 .and. jt/=iso2 .and. jt/=ihpo &
-          .and. jt/=io3 .and. jt/=ihno3 .and. jt/=inh3 &
-          .and. (jt<iaind(1) .or. jt>iaind(ntracp))) then
-      do jk=1,ilev
-        do il=il1,il2
-          !
-          !          * diagnose initial mixing ratios for clear and cloudy sky.
-          !
-          tmpscl(il,jk)=1.
-          if (zclf(il,jk) < zcthr .and. (1.-zclf(il,jk)) < zcthr &
-              ) then
-            if (sfrc(il,jk,jt) < -ysmall) then
-              tmpscl(il,jk)=-xrow(il,jk,jt) &
-                                       *(1.-zclf(il,jk))/sfrc(il,jk,jt)
-            else if (sfrc(il,jk,jt) > ysmall) then
-              tmpscl(il,jk)=xrow(il,jk,jt) &
-                                            *zclf(il,jk)/sfrc(il,jk,jt)
-            else
-              tmpscl(il,jk)=0.
-            end if
-          end if
-          tmpscl(il,jk)=max(min(tmpscl(il,jk),1.),0.)
-          sfrc(il,jk,jt)=tmpscl(il,jk)*sfrc(il,jk,jt)
-          zxtp10(il,jk)=xrow(il,jk,jt)
-          zxtp1c(il,jk)=xrow(il,jk,jt)
-          if (zclf(il,jk) < zcthr .and. (1.-zclf(il,jk)) < zcthr &
-              ) then
-            zxtp10(il,jk)=zxtp10(il,jk) &
-                             +sfrc(il,jk,jt)/(1.-zclf(il,jk))
-            zxtp1c(il,jk)=zxtp1c(il,jk) &
-                                  -sfrc(il,jk,jt)/zclf(il,jk)
-          end if
-          zdep3d(il,jk)=0.
-        end do
-      end do
-      !
-      if (itrwet(jt)==1) then
-        do jk=1,ilev
-          do il=il1,il2
-            zhenry(il,jk)=asrso4
-          end do
-        end do
-      else
-        do jk=1,ilev
-          do il=il1,il2
-            zhenry(il,jk)=asrphob
-          end do
-        end do
-      end if
-      !
-      iso4=0
-      call wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, zxtp10, &
-                     zxtp1c,dshj,shj,pressg,th,qv, zmratep,zmlwc, &
-                     zfsnow,zfrain,zdep3d,zclf,clrfr,zhenry, &
-                     clrfs,zfevap,zfsubl,pdclr,pdcld,jt,iso4)
-      do jk=1,ilev
-        do il=il1,il2
-          zxtp1(il)=(1.-zclf(il,jk))*zxtp10(il,jk)+ &
-                 zclf(il,jk)*zxtp1c(il,jk)
-          zxtp1(il)=zxtp1(il)-zdep3d(il,jk)
-          zxte(il,jk,jt)=(zxtp1(il)-xrow(il,jk,jt))*pqtmst
-          xcld(il,jk,jt)=zxtp1c(il,jk)-pdcld(il,jk)
-          xclr(il,jk,jt)=zxtp10(il,jk)-pdclr(il,jk)
-        end do
-      end do
-      !
-    end if
   end do
   !
   jt=iso2
@@ -537,20 +411,6 @@ subroutine xtchempam(xrow,th,qv, &
         if (jt<iaind(1) .or. jt>iaind(ntracp) ) then
           xrow(il,jk,jt)=xrow(il,jk,jt)+zxte(il,jk,jt)*ztmst
           xrow(il,jk,jt)=max(xrow(il,jk,jt),zero)
-          if (jt /= iso2 .and. jt /= ihpo .and. jt/=io3 &
-               .and. jt/=ihno3 .and. jt/=inh3) then
-            if (itrwet(jt)/=0 .and. xrow(il,jk,jt) > zmin &
-                .and. zclf(il,jk) > 1.e-02) then
-              sfrc(il,jk,jt)=0.
-              if (zclf(il,jk) < zcthr &
-                  .and. (1.-zclf(il,jk)) < zcthr) then
-                sfrc(il,jk,jt)=zclf(il,jk)*(1.-zclf(il,jk)) &
-                                   *(xclr(il,jk,jt)-xcld(il,jk,jt))
-              end if
-            else
-              sfrc(il,jk,jt)=0.
-            end if
-          end if
         end if
       end do
     end do
