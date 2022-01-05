@@ -20,7 +20,7 @@ subroutine swetdep(dpxdt,pdclr,pdcld,dwr1,dwr2,dwr3, &
   real, intent(in) :: dt !< Time step \f$[s]\f$
   real, intent(in), dimension (ilga,leva,isec) :: pxclr !< The total aerosol concentration in the clear part of the grid cell \f$[kg/kg]\f$ or \f$[1/kg]\f$
   real, intent(in), dimension (ilga,leva,isec) :: pxcld !< The total aerosol concentration in the cloudy part of the grid cell \f$[kg/kg]\f$ or \f$[1/kg]\f$
-  real, intent(in), dimension (ilga,leva,isec) :: phenry !< The fraction of aerosol that is activated
+  real, intent(in), dimension (ilga,leva,isec) :: phenry !< The fraction of species that is activated or dissolved
   real, intent(in), dimension (ilga,leva,isec) :: pcef !< Collection efficiency
   real, intent(in), dimension (ilga,leva) :: zmlwc !< Liquid water content in the cloudy part of the grid cell \f$[kg/kg]\f$
   real, intent(in), dimension (ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$
