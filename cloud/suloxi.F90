@@ -166,7 +166,7 @@ subroutine suloxi (dxsiv,dxsvi,dxhp,dxo3,dfrcso2,dfrcnh3,dfrchno3,dfrco3,dfrch2o
   agtho2 =xhp*rhoa/(ws*ycom3l)
   ogthno3=xna*rhoa/(whno3*ycom3l)
   ogtnh3 =xnh3*rhoa/(wnh3*ycom3l)
-  ogtco2 =co2_ppm*1.e-06*rhoa/(wa*ycom3l)
+  ogtco2 =co2_ppm*rhoa/(wa*ycom3l)
   !
   !     * save input.
   !
