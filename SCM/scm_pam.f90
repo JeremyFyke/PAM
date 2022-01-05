@@ -966,7 +966,6 @@ program driver_pam
     !     * get scalar input fields supplied in file with boundary conditions.
     !
     call r0dfld('rvco2',co2_ppm)
-    if (nint(co2_ppm-yna) == 0) call xit('MAIN',-11)
     !
     !-----------------------------------------------------------------------
     !     * tracer information for driving model.
