@@ -5,12 +5,10 @@
 !
 !-----------------------------------------------------------------------
 subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
-                         psvvrow,svmbrow,svcbrow,pnvbrow,pnmbrow, &
-                         pncbrow,psvbrow,psmbrow,pscbrow,qnvbrow, &
+                         psvvrow,svmbrow,svcbrow,qnvbrow, &
                          qnmbrow,qncbrow,qsvbrow,qsmbrow,qscbrow, &
                          qgvbrow,qgmbrow,qgcbrow,qdvbrow,qdmbrow, &
-                         qdcbrow,onvbrow,onmbrow,oncbrow,osvbrow, &
-                         osmbrow,oscbrow,ogvbrow,ogmbrow,ogcbrow, &
+                         qdcbrow, &
                          devbrow,pdevrow,dembrow,decbrow,divbrow, &
                          pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
                          rembrow,recbrow,rivbrow,privrow,rimbrow, &
@@ -73,7 +71,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   integer, intent(in) :: kount !< time step number
   integer, intent(in) :: isvdust !< switch for turning on/off extra diagnostic calculations for mineral dust processes
   integer, intent(in) :: ilg !< horizontal (lat/lon) grid cell index
-  integer, intent(in) :: ilevp1 !< number of vertical grid cells
+  integer, intent(in) :: ilevp1 !< number of vertical grid cells 
   integer, intent(in) :: ntrac !< number of tracers
   integer, intent(in) :: msgp1 !< currently unused parameter
   integer, intent(in) :: msgp2 !< index of highest vertical grid cell
@@ -141,8 +139,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(in), dimension(ilg) :: zspd !< model surface horizontal wind speed (m/sec)
   real, intent(in), dimension(ilg) :: zspdso !< model surface horizontal wind speed over open ocean (m/sec)
   real, intent(in), dimension(ilg) :: zspdsbs !< model surface horizontal wind speed over bare ground (m/sec)
-  real, intent(in), dimension(ilg) :: cdml !< surface drag coefficient over land (m2/sec2)
-  real, intent(in), dimension(ilg) :: cdmnl !< surface drag coefficient over water, ice, and open ocean (m2/sec2)
+  real, intent(in), dimension(ilg) :: cdml !< surface drag coefficient over land (dimensionless)
+  real, intent(in), dimension(ilg) :: cdmnl !< surface drag coefficient over water, ice, and open ocean (dimensionless)
   real, intent(in), dimension(ilg) :: ustarbs !< friction velocity over bare ground (m/sec)
   real, intent(in), dimension(ilg) :: flnd !< fraction of land in a grid cell
   real, intent(in), dimension(ilg) :: focn !< fraction of open ocean in a grid cell
@@ -184,13 +182,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(inout), dimension(ilg,ilev,nrmfld) :: svmbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,nrmfld) :: svcbrow !< pla internal array
   !
-  real, intent(inout), dimension(ilg,ilev,isaintt) :: pnvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: pnmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: pncbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt) :: psvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: psmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: pscbrow !< pla internal array
-  !
   real, intent(inout), dimension(ilg,ilev,isaintt) :: qnvbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: qnmbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: qncbrow !< pla internal array
@@ -204,16 +195,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(inout), dimension(ilg,ilev) :: qdvbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,nrmfld) :: qdmbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,nrmfld) :: qdcbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt) :: onvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: onmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: oncbrow !< pla internal array
-  !
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt) :: osvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: osmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: oscbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev) :: ogvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: ogmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: ogcbrow !< pla internal array
   !
   real, intent(inout), dimension(ilg,ilev,kextt) :: devbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,kextt) :: pdevrow !< pla internal array
@@ -335,11 +316,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !
   !     * pam in/output variables and parameters
   !
-  integer, allocatable, dimension(:,:,:,:)   :: oncbio !<
-  integer, allocatable, dimension(:,:,:,:,:) :: oscbio !<
-  integer, allocatable, dimension(:,:,:,:)   :: pncbio !<
-  integer, allocatable, dimension(:,:,:,:,:) :: pscbio !<
-  integer, allocatable, dimension(:,:,:)     :: ogcbio !<
   integer, allocatable, dimension(:,:,:)     :: svcbio !<
   integer, allocatable, dimension(:,:,:,:)   :: decbio !<
   integer, allocatable, dimension(:,:,:)     :: dicbio !<
@@ -355,16 +331,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, allocatable, dimension(:,:)       :: svvbio !<
   real, allocatable, dimension(:,:)       :: psvvio !<
   real, allocatable, dimension(:,:,:)     :: svmbio !<
-  real, allocatable, dimension(:,:,:)     :: pnvbio !<
-  real, allocatable, dimension(:,:,:,:)   :: pnmbio !<
-  real, allocatable, dimension(:,:,:,:)   :: psvbio !<
-  real, allocatable, dimension(:,:,:,:,:) :: psmbio !<
-  real, allocatable, dimension(:,:,:)     :: onvbio !<
-  real, allocatable, dimension(:,:,:,:)   :: onmbio !<
-  real, allocatable, dimension(:,:,:,:)   :: osvbio !<
-  real, allocatable, dimension(:,:,:,:,:) :: osmbio !<
-  real, allocatable, dimension(:,:)       :: ogvbio !<
-  real, allocatable, dimension(:,:,:)     :: ogmbio !<
   real, allocatable, dimension(:,:,:)     :: devbio !<
   real, allocatable, dimension(:,:,:)     :: pdevio !<
   real, allocatable, dimension(:,:,:,:)   :: dembio !<
@@ -390,7 +356,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, allocatable, dimension(:,:) :: pha !<
   real, allocatable, dimension(:,:) :: pfa !<
   real, allocatable, dimension(:,:) :: dpa !<
-  real, allocatable, dimension(:,:) :: ta !<
+  real, allocatable, dimension(:,:) :: ta !< Air temperature \f$[K]\f$ 
   real, allocatable, dimension(:,:) :: rva !<
   real, allocatable, dimension(:,:) :: qtna !<
   real, allocatable, dimension(:,:) :: hmna !<
@@ -398,10 +364,10 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, allocatable, dimension(:,:) :: rhta !<
   real, allocatable, dimension(:,:) :: wcta !<
   real, allocatable, dimension(:,:) :: spmrep !<
-  real, allocatable, dimension(:,:) :: szmlwc !<
+  real, allocatable, dimension(:,:) :: szmlwc !< Cloud liquid water mass mixing ratio in cloudy portion of grid cell \f$[kg/kg]\f$ 
   real, allocatable, dimension(:,:) :: spfsnow !<
   real, allocatable, dimension(:,:) :: spfrain !<
-  real, allocatable, dimension(:,:) :: szclf !<
+  real, allocatable, dimension(:,:) :: szclf !< Cloud fraction 
   real, allocatable, dimension(:,:) :: sclrfr !<
   real, allocatable, dimension(:,:) :: sclrfs !<
   real, allocatable, dimension(:,:) :: spfevap !<
@@ -484,32 +450,32 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, allocatable, dimension(:,:) :: ssun !<
   real, allocatable, dimension(:,:) :: scnd !<
   real, allocatable, dimension(:,:) :: sgsp !<
-  real, allocatable, dimension(:,:) :: ccn !<
-  real, allocatable, dimension(:,:) :: ccne !<
-  real, allocatable, dimension(:,:) :: cc02 !<
-  real, allocatable, dimension(:,:) :: cc04 !<
-  real, allocatable, dimension(:,:) :: cc08 !<
-  real, allocatable, dimension(:,:) :: cc16 !<
-  real, allocatable, dimension(:,:) :: rcri !<
-  real, allocatable, dimension(:,:) :: sups !<
+  real, allocatable, dimension(:,:) :: ccn !< Instantaneous cloud droplet number concentration \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: ccne !< Cloud droplet number concentration, empirical approach \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cc02 !< Cloud condensation nuclei concentration at 0.2% supersaturation \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cc04 !< Cloud condensation nuclei concentration at 0.4% supersaturation \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cc08 !< Cloud condensation nuclei concentration at 0.8% supersaturation \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cc16 !< Cloud condensation nuclei concentration at 1.6% supersaturation \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: rcri !< Critical aerosol radius for cloud activation \f$[m]\f$
+  real, allocatable, dimension(:,:) :: sups !< Maximum water vapour supersaturation in cloud \f$[%]\f$
   real, allocatable, dimension(:,:) :: henr !<
   real, allocatable, dimension(:,:) :: o3frc !<
   real, allocatable, dimension(:,:) :: h2o2frc !<
-  real, allocatable, dimension(:,:) :: cnt !<
-  real, allocatable, dimension(:,:) :: cn20 !<
-  real, allocatable, dimension(:,:) :: cn50 !<
-  real, allocatable, dimension(:,:) :: cn100 !<
-  real, allocatable, dimension(:,:) :: cn200 !<
-  real, allocatable, dimension(:,:) :: cntw !<
-  real, allocatable, dimension(:,:) :: cn20w !<
-  real, allocatable, dimension(:,:) :: cn50w !<
-  real, allocatable, dimension(:,:) :: cn100w !<
-  real, allocatable, dimension(:,:) :: cn200w !<
-  real, allocatable, dimension(:,:) :: acas !<
-  real, allocatable, dimension(:,:) :: acoa !<
-  real, allocatable, dimension(:,:) :: acbc !<
-  real, allocatable, dimension(:,:) :: acss !<
-  real, allocatable, dimension(:,:) :: acmd !<
+  real, allocatable, dimension(:,:) :: cnt !< Total aerosol number concentration \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cn20 !< Aerosol number concentration, particle diameter > 20nm \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cn50 !< Aerosol number concentration, particle diameter > 50nm \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cn100 !< Aerosol number concentration, particle diameter > 100nm \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cn200 !< Aerosol number concentration, particle diameter > 200nm \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cntw !< Wet aerosol number concentration \f$[/cm^3]\f$ 
+  real, allocatable, dimension(:,:) :: cn20w !< Wet aerosol number concentration, particle diameter > 20nm \f$[/cm^3]\f 
+  real, allocatable, dimension(:,:) :: cn50w !< Wet aerosol number concentration, particle diameter > 50nm \f$[/cm^3]\f$ 
+  real, allocatable, dimension(:,:) :: cn100w !< Wet aerosol number concentration, particle diameter > 100nm \f$[/cm^3]\f$ 
+  real, allocatable, dimension(:,:) :: cn200w !< Wet aerosol number concentration, particle diameter > 200nm \f$[/cm^3]\f$ 
+  real, allocatable, dimension(:,:) :: acas !< Ammonium sulphate mass mixing ratio \f$[kg/m^3]\f$
+  real, allocatable, dimension(:,:) :: acoa !< Organic aerosol mass mixing ratio \f$[kg/m^3]\f$
+  real, allocatable, dimension(:,:) :: acbc !< Black carbon mass mixing ratio \f$[kg/m^3]\f$
+  real, allocatable, dimension(:,:) :: acss !< Sea salt mass mixing ratio \f$[kg/m^3]\f$
+  real, allocatable, dimension(:,:) :: acmd !< Mineral dust mass mixing ratio \f$[kg/m^3]\f$
   real, allocatable, dimension(:,:) :: defx !<
   real, allocatable, dimension(:,:) :: defn !<
   real, allocatable, dimension(:) :: voae !<
@@ -686,21 +652,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   allocate(psvvio(ilga,leva))
   allocate(svmbio(ilga,leva,nrmfld))
   allocate(svcbio(ilga,leva,nrmfld))
-  allocate(pnvbio(ilga,leva,isaint))
-  allocate(pnmbio(ilga,leva,isaint,nrmfld))
-  allocate(pncbio(ilga,leva,isaint,nrmfld))
-  allocate(psvbio(ilga,leva,isaint,kint))
-  allocate(psmbio(ilga,leva,isaint,kint,nrmfld))
-  allocate(pscbio(ilga,leva,isaint,kint,nrmfld))
-  allocate(onvbio(ilga,leva,isaint))
-  allocate(onmbio(ilga,leva,isaint,nrmfld))
-  allocate(oncbio(ilga,leva,isaint,nrmfld))
-  allocate(osvbio(ilga,leva,isaint,kint))
-  allocate(osmbio(ilga,leva,isaint,kint,nrmfld))
-  allocate(oscbio(ilga,leva,isaint,kint,nrmfld))
-  allocate(ogvbio(ilga,leva))
-  allocate(ogmbio(ilga,leva,nrmfld))
-  allocate(ogcbio(ilga,leva,nrmfld))
   allocate(devbio(ilga,leva,kext))
   allocate(pdevio(ilga,leva,kext))
   allocate(dembio(ilga,leva,kext,nrmfld))
@@ -976,23 +927,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   svmbio=svmbrow(il1:il2,msgp1a:ilev,:)
   svcbio=nint(svcbrow(il1:il2,msgp1a:ilev,:))
   !
-  pnvbio=pnvbrow(il1:il2,msgp1a:ilev,:)
-  pnmbio=pnmbrow(il1:il2,msgp1a:ilev,:,:)
-  pncbio=nint(pncbrow(il1:il2,msgp1a:ilev,:,:))
-  psvbio=psvbrow(il1:il2,msgp1a:ilev,:,:)
-  psmbio=psmbrow(il1:il2,msgp1a:ilev,:,:,:)
-  pscbio=nint(pscbrow(il1:il2,msgp1a:ilev,:,:,:))
-  !
-  onvbio=onvbrow(il1:il2,msgp1a:ilev,:)
-  onmbio=onmbrow(il1:il2,msgp1a:ilev,:,:)
-  oncbio=nint(oncbrow(il1:il2,msgp1a:ilev,:,:))
-  osvbio=osvbrow(il1:il2,msgp1a:ilev,:,:)
-  osmbio=osmbrow(il1:il2,msgp1a:ilev,:,:,:)
-  oscbio=nint(oscbrow(il1:il2,msgp1a:ilev,:,:,:))
-  ogvbio=ogvbrow(il1:il2,msgp1a:ilev)
-  ogmbio=ogmbrow(il1:il2,msgp1a:ilev,:)
-  ogcbio=nint(ogcbrow(il1:il2,msgp1a:ilev,:))
-  !
   devbio=devbrow(il1:il2,msgp1a:ilev,:)
   pdevio=pdevrow(il1:il2,msgp1a:ilev,:)
   dembio=dembrow(il1:il2,msgp1a:ilev,:,:)
@@ -1026,10 +960,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                flnddu,focndu,sicndu,gtrdu,fndu, &
                spot,st02,st03,st04,st06,st13,st14,st15, &
                st16,st17,suz0,slai,ataus,zfsa,pfsa, &
-               oednio,oercio,oidnio,oircio,svvbio,psvvio,svmbio, &
-               svcbio,pnvbio,pnmbio,pncbio,psvbio,psmbio,pscbio, &
-               onvbio,onmbio, &
-               oncbio,osvbio,osmbio,oscbio,ogvbio,ogmbio,ogcbio, &
+               oednio,oercio,oidnio,oircio,svvbio,psvvio,svmbio,svcbio, &
                devbio,pdevio,dembio,decbio,divbio,pdivio,dimbio, &
                dicbio,revbio,previo,rembio,recbio,rivbio,privio, &
                rimbio,ricbio, &
@@ -1094,23 +1025,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   psvvrow(il1:il2,msgp1a:ilev)  =psvvio
   svmbrow(il1:il2,msgp1a:ilev,:)=svmbio
   svcbrow(il1:il2,msgp1a:ilev,:)=real(svcbio)
-  !
-  pnvbrow(il1:il2,msgp1a:ilev,:)    =pnvbio
-  pnmbrow(il1:il2,msgp1a:ilev,:,:)  =pnmbio
-  pncbrow(il1:il2,msgp1a:ilev,:,:)  =real(pncbio)
-  psvbrow(il1:il2,msgp1a:ilev,:,:)  =psvbio
-  psmbrow(il1:il2,msgp1a:ilev,:,:,:)=psmbio
-  pscbrow(il1:il2,msgp1a:ilev,:,:,:)=real(pscbio)
-  !
-  onvbrow(il1:il2,msgp1a:ilev,:)    =onvbio
-  onmbrow(il1:il2,msgp1a:ilev,:,:)  =onmbio
-  oncbrow(il1:il2,msgp1a:ilev,:,:)  =real(oncbio)
-  osvbrow(il1:il2,msgp1a:ilev,:,:)  =osvbio
-  osmbrow(il1:il2,msgp1a:ilev,:,:,:)=osmbio
-  oscbrow(il1:il2,msgp1a:ilev,:,:,:)=real(oscbio)
-  ogvbrow(il1:il2,msgp1a:ilev)      =ogvbio
-  ogmbrow(il1:il2,msgp1a:ilev,:)    =ogmbio
-  ogcbrow(il1:il2,msgp1a:ilev,:)    =real(ogcbio)
   !
   devbrow(il1:il2,msgp1a:ilev,:)    =devbio
   pdevrow(il1:il2,msgp1a:ilev,:)    =pdevio
@@ -1413,21 +1327,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   deallocate(psvvio)
   deallocate(svmbio)
   deallocate(svcbio)
-  deallocate(pnvbio)
-  deallocate(pnmbio)
-  deallocate(pncbio)
-  deallocate(psvbio)
-  deallocate(psmbio)
-  deallocate(pscbio)
-  deallocate(onvbio)
-  deallocate(onmbio)
-  deallocate(oncbio)
-  deallocate(osvbio)
-  deallocate(osmbio)
-  deallocate(oscbio)
-  deallocate(ogvbio)
-  deallocate(ogmbio)
-  deallocate(ogcbio)
   deallocate(devbio)
   deallocate(pdevio)
   deallocate(dembio)
@@ -1553,12 +1452,6 @@ end subroutine pamdriv
 !!    |PSVVROW  |IO        |PLA INTERNAL ARRAY|
 !!    |SVMBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |SVCBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |PNVBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |PNMBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |PNCBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |PSVBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |PSMBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |PSCBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |QNVBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |QNMBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |QNCBROW  |IO        |PLA INTERNAL ARRAY|
@@ -1571,15 +1464,6 @@ end subroutine pamdriv
 !!    |QDVBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |QDMBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |QDCBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |ONVBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |ONMBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |ONCBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |OSVBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |OSMBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |OSCBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |OGVBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |OGMBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |OGCBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |DEVBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |PDEVROW  |IO        |PLA INTERNAL ARRAY|
 !!    |DEMBROW  |IO        |PLA INTERNAL ARRAY|
@@ -1644,8 +1528,8 @@ end subroutine pamdriv
 !!    |ZSPD     |I         |MODEL SURFACE HORIZONTAL WIND SPEED (M/SEC)|
 !!    |ZSPDSO   |I         |MODEL SURFACE HORIZONTAL WIND SPEED OVER OPEN OCEAN (M/SEC)|
 !!    |ZSPDSBS  |I         |MODEL SURFACE HORIZONTAL WIND SPEED OVER BARE GROUND (M/SEC)|
-!!    |CDML     |I         |SURFACE DRAG COEFFICIENT OVER LAND (M2/SEC2)|
-!!    |CDMNL    |I         |SURFACE DRAG COEFFICIENT OVER WATER, ICE, AND OPEN OCEAN (M2/SEC2)|
+!!    |CDML     |I         |SURFACE DRAG COEFFICIENT OVER LAND (dimensionless)|
+!!    |CDMNL    |I         |SURFACE DRAG COEFFICIENT OVER WATER, ICE, AND OPEN OCEAN (dimensionless)|
 !!    |USTARBS  |I         |FRICTION VELOCITY OVER BARE GROUND (M/SEC)|
 !!    |FLND     |I         |FRACTION OF LAND IN A GRID CELL|
 !!    |FOCN     |I         |FRACTION OF OPEN OCEAN IN A GRID CELL|

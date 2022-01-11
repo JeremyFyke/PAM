@@ -23,7 +23,7 @@ compile:
       - SCM/preproc
       - SCM/scm_pam
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 
 
@@ -44,7 +44,7 @@ run_prof1f08:
   dependencies:
     - compile
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 test_prof1f08:
   stage: test
@@ -56,7 +56,7 @@ test_prof1f08:
   dependencies:
     - run_prof1f08
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 
 
@@ -77,7 +77,7 @@ run_high_wind_ocean:
   dependencies:
     - compile
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 test_high_wind_ocean:
   stage: test
@@ -89,7 +89,7 @@ test_high_wind_ocean:
   dependencies:
     - run_high_wind_ocean
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 
 
@@ -110,7 +110,7 @@ run_low_wind_ocean:
   dependencies:
     - compile
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 test_low_wind_ocean:
   stage: test
@@ -122,7 +122,7 @@ test_low_wind_ocean:
   dependencies:
     - run_low_wind_ocean
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 
 
@@ -143,7 +143,7 @@ run_cloudy_polluted_cont:
   dependencies:
     - compile
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 
 test_cloudy_polluted_cont:
@@ -156,7 +156,7 @@ test_cloudy_polluted_cont:
   dependencies:
     - run_cloudy_polluted_cont
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 
 
@@ -177,7 +177,7 @@ run_cloudy_clean_ocean:
   dependencies:
     - compile
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 
 test_cloudy_clean_ocean:
@@ -190,7 +190,7 @@ test_cloudy_clean_ocean:
   dependencies:
     - run_cloudy_clean_ocean
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 
 
@@ -211,7 +211,7 @@ run_clear_polluted_ocean:
   dependencies:
     - compile
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 
 test_clear_polluted_ocean:
@@ -224,7 +224,7 @@ test_clear_polluted_ocean:
   dependencies:
     - run_clear_polluted_ocean
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 
 
@@ -245,7 +245,7 @@ run_clear_polluted_desert:
   dependencies:
     - compile
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 
 test_clear_polluted_desert:
@@ -258,7 +258,7 @@ test_clear_polluted_desert:
   dependencies:
     - run_clear_polluted_desert
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 
 
@@ -279,7 +279,7 @@ run_clear_clean_desert:
   dependencies:
     - compile
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 
 test_clear_clean_desert:
@@ -292,7 +292,7 @@ test_clear_clean_desert:
   dependencies:
     - run_clear_clean_desert
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 
 
@@ -313,7 +313,7 @@ run_clear_clean_arctic:
   dependencies:
     - compile
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 
 test_clear_clean_arctic:
@@ -326,7 +326,7 @@ test_clear_clean_arctic:
   dependencies:
     - run_clear_clean_arctic
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 
   
@@ -347,7 +347,7 @@ run_clear_arctic:
   dependencies:
     - compile
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 
 test_clear_arctic:
@@ -360,7 +360,7 @@ test_clear_arctic:
   dependencies:
     - run_clear_arctic
   only:
-    - overflow_fix_merge
+    - CI_fix
     - master
 
 

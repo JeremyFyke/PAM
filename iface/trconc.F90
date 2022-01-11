@@ -5,7 +5,7 @@
 !
 !-----------------------------------------------------------------------
 subroutine trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
-                         iaind,ntrac,ntracp,il1,il2,ilg,ilev,ilevp1,msg)
+                         ntrac,iaindt,il1,il2,ilg,ilev,ilevp1,msg)
   !
   use sdparm, only : iexbc,iexmd,iexoc,iexso4,iexss, &
                          iinbc,iinmd,iinoc,iinso4,iinss, &
@@ -15,7 +15,6 @@ subroutine trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
   !
   implicit none
   !
-  integer, intent(in), dimension(ntracp) :: iaind !< Aerosol tracer index array
   real, intent(in), dimension(ilg,ilev) :: rhoa !< Air density \f$[kg/m^3]\f$
   real, intent(in), dimension(ilg,ilevp1,ntrac) :: xrow !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\f$
   real, intent(out), dimension(ilg,ilev) :: coacnc !< Mass concentration of organic aerosol in air \f$[kg/m^3]\f$
@@ -30,7 +29,7 @@ subroutine trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
   integer, intent(in) :: ilevp1 !< Number of vertical grid cells
   integer, intent(in) :: msg !< Array dimension for PLA aerosol calculations
   integer, intent(in) :: ntrac !< Number of tracers
-  integer, intent(in) :: ntracp !< Number of aerosol tracers
+  integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
   !
   !     internal work variables
   !
@@ -59,7 +58,7 @@ subroutine trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
   if (isextoc > 0) then
     do isx=1,isextoc
       is=iexoc(isx)
-      imlex=iaind(sextf%isaer(is)%ism)
+      imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
           coacnc(il,l)=coacnc(il,l)+xrow(il,l+ioff,imlex)
@@ -73,7 +72,7 @@ subroutine trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
       do ist=1,sintf%isaer(is)%itypt
         kx=sintf%isaer(is)%ityp(ist)
         if (kx == kintoc) then
-          imlin=iaind(sintf%isaer(is)%ism(ist))
+          imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
               coacnc(il,l)=coacnc(il,l)+xrow(il,l+ioff,imlin)
@@ -89,7 +88,7 @@ subroutine trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
   if (isextbc > 0) then
     do isx=1,isextbc
       is=iexbc(isx)
-      imlex=iaind(sextf%isaer(is)%ism)
+      imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
           cbccnc(il,l)=cbccnc(il,l)+xrow(il,l+ioff,imlex)
@@ -103,7 +102,7 @@ subroutine trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
       do ist=1,sintf%isaer(is)%itypt
         kx=sintf%isaer(is)%ityp(ist)
         if (kx == kintbc) then
-          imlin=iaind(sintf%isaer(is)%ism(ist))
+          imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
               cbccnc(il,l)=cbccnc(il,l)+xrow(il,l+ioff,imlin)
@@ -119,7 +118,7 @@ subroutine trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
   if (isextso4 > 0) then
     do isx=1,isextso4
       is=iexso4(isx)
-      imlex=iaind(sextf%isaer(is)%ism)
+      imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
           cascnc(il,l)=cascnc(il,l)+xrow(il,l+ioff,imlex)
@@ -133,7 +132,7 @@ subroutine trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
       do ist=1,sintf%isaer(is)%itypt
         kx=sintf%isaer(is)%ityp(ist)
         if (kx == kintso4) then
-          imlin=iaind(sintf%isaer(is)%ism(ist))
+          imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
               cascnc(il,l)=cascnc(il,l)+xrow(il,l+ioff,imlin)
@@ -149,7 +148,7 @@ subroutine trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
   if (isextmd > 0) then
     do isx=1,isextmd
       is=iexmd(isx)
-      imlex=iaind(sextf%isaer(is)%ism)
+      imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
           cmdcnc(il,l)=cmdcnc(il,l)+xrow(il,l+ioff,imlex)
@@ -163,7 +162,7 @@ subroutine trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
       do ist=1,sintf%isaer(is)%itypt
         kx=sintf%isaer(is)%ityp(ist)
         if (kx == kintmd) then
-          imlin=iaind(sintf%isaer(is)%ism(ist))
+          imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
               cmdcnc(il,l)=cmdcnc(il,l)+xrow(il,l+ioff,imlin)
@@ -179,7 +178,7 @@ subroutine trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
   if (isextss > 0) then
     do isx=1,isextss
       is=iexss(isx)
-      imlex=iaind(sextf%isaer(is)%ism)
+      imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
           csscnc(il,l)=csscnc(il,l)+xrow(il,l+ioff,imlex)
@@ -193,7 +192,7 @@ subroutine trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
       do ist=1,sintf%isaer(is)%itypt
         kx=sintf%isaer(is)%ityp(ist)
         if (kx == kintss) then
-          imlin=iaind(sintf%isaer(is)%ism(ist))
+          imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
               csscnc(il,l)=csscnc(il,l)+xrow(il,l+ioff,imlin)
