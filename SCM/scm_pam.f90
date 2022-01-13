@@ -295,6 +295,7 @@ program driver_pam
   real, allocatable, dimension(:,:)   :: reamrow !<
   real, allocatable, dimension(:,:)   :: fr1row !<
   real, allocatable, dimension(:,:)   :: fr2row !<
+  real, allocatable, dimension(:,:) :: dnh3row !<
   real, allocatable, dimension(:,:) :: cornrow !<
   real, allocatable, dimension(:,:) :: cormrow !<
   real, allocatable, dimension(:,:) :: rsn1row !<
@@ -1111,6 +1112,7 @@ program driver_pam
     allocate(xsvirow (ilg,ilev))
     allocate(dxsvirow(ilg,ilev))
     allocate(phlwcrow(ilg,ilev))
+    allocate(dnh3row (ilg,ilev))
     allocate(cbccnc  (ilg,ilev))
     allocate(coacnc  (ilg,ilev))
     allocate(cascnc  (ilg,ilev))
@@ -1154,7 +1156,7 @@ program driver_pam
     allocate(xchp    (ilg,ilev))
     allocate(dxhp    (ilg,ilev))
     allocate(dxo3    (ilg,ilev))
-    allocate(cnh3   (ilg,ilev))
+    allocate(cnh3    (ilg,ilev))
     allocate(pxdmdt  (ilg,ilev,ntrac))
     allocate(daxmas  (ilg,ilev,ntrac))
     allocate(dcxmas  (ilg,ilev,ntrac))
@@ -1429,6 +1431,7 @@ program driver_pam
     !
     !-----------------------------------------------------------------------
     !     * initial sulfur in-cloud concentration and change
+    dnh3row=0.
     xsvirow=0.
     dxsvirow=0.
     !     * initialization of various pla-related diagnostic arrays.
@@ -2160,7 +2163,7 @@ program driver_pam
                      dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
                      dsuem4,cnh3,dxsvirow,dt, &
                      itx,tmin,zcdnpam,bcicrow,ssicrow,xsvirow,depbrol, &
-                     cornrow,cormrow,rsn1row,rsm1row, &
+                     dnh3row,cornrow,cormrow,rsn1row,rsm1row, &
                      vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
                      vrm2row,rsn3row,rsm3row,vrn3row,vrm3row, &
                      vncnrow,vasnrow,vscdrow,vgsprow,sncnrow, &
@@ -2203,6 +2206,13 @@ program driver_pam
       !       * use simulated cloud droplet number from pam for cloud microphysics.
       !
       if (kcdnc) zcdnrow=zcdnpam
+      !
+      !       * account for loss of ammonium by gas-to-particle formation.
+      !       * note that this may lead to artificial sources of ammonia
+      !       * given that it is currently assumed that sulfate is fully
+      !       * neutralized by ammonium under all circumstances.
+      !
+      xrow(:,:,inh3)=max(xrow(:,:,inh3)+dnh3row(:,:)*dt,0.)
       !
       !----------------------------------------------------------------------
       !       * aerosol radiative properties.
