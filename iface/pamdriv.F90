@@ -28,7 +28,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                          dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
                          dsuem4,nh3row,dxsvirow,timst, &
                          kount,tmin,zcdnrow,bcicrow,ssicrow,xsvirow,depbrol, &
-                         cornrow,cormrow,rsn1row,rsm1row, &
+                         dnh3row,cornrow,cormrow,rsn1row,rsm1row, &
                          vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
                          vrm2row,rsn3row,rsm3row,vrn3row,vrm3row, &
                          vncnrow,vasnrow,vscdrow,vgsprow,sncnrow, &
@@ -209,6 +209,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(inout), dimension(ilg,ilev,nrmfld) :: rimbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,nrmfld) :: ricbrow !< pla internal array
   !
+  real, intent(inout), dimension(ilg,ilev) :: dnh3row !< NH3(gas) mass mixing ratio tendency \f$[kg/kg/sec]\f$
   real, intent(inout), dimension(ilg,ilev) :: cornrow !< pla numerical diagnostic array (number correction)
   real, intent(inout), dimension(ilg,ilev) :: cormrow !< pla numerical diagnostic array (mass correction)
   real, intent(inout), dimension(ilg,ilev) :: rsn1row !< pla numerical diagnostic array (number residuum 1)
@@ -316,6 +317,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   integer, allocatable, dimension(:,:,:)     :: dicbio !<
   integer, allocatable, dimension(:,:,:,:)   :: recbio !<
   integer, allocatable, dimension(:,:,:)     :: ricbio !<
+  real, allocatable, dimension(:,:)          :: dnh3dt !< NH3(gas) mass mixing ratio tendency \f$[kg/kg/sec]\f$
   !
   real, allocatable, dimension(:,:,:)     :: trac !<
   real, allocatable, dimension(:,:,:)     :: trrat !<
@@ -661,6 +663,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   allocate(ssic(ilga,leva))
   allocate(xsvi(ilga,leva))
   allocate(dxsvi(ilga,leva))
+  allocate(dnh3dt(ilga,leva))
   !
   allocate(corn(ilga,leva))
   allocate(corm(ilga,leva))
@@ -948,7 +951,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                oednio,oercio,oidnio,oircio,svvbio,psvvio,svmbio,svcbio, &
                devbio,pdevio,dembio,decbio,divbio,pdivio,dimbio, &
                dicbio,revbio,previo,rembio,recbio,rivbio,privio, &
-               rimbio,ricbio, &
+               rimbio,ricbio,dnh3dt, &
                cdnc,bcic,ssic,xsvi,dxsvi,acas,acoa,acbc,acss,acmd, &
                corn,corm,rsn1,rsm1,rsn2,rsm2,rsn3,rsm3,sncn,ssun, &
                scnd,sgsp,ccn,ccne,cc02,cc04,cc08,cc16,cnt,cn20, &
@@ -1033,6 +1036,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   bcicrow(il1:il2,msgp1a:ilev)=bcic
   ssicrow(il1:il2,msgp1a:ilev)=ssic
   xsvirow(il1:il2,msgp1a:ilev)=xsvi
+  dnh3row(il1:il2,msgp1a:ilev)=dnh3dt
   depbrol(il1:il2)=depbrol(il1:il2)-min(vbcw,0.)-min(vbcd,0.)
   !
   !     the same fields as in the previous section but for the
@@ -1047,6 +1051,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
       bcicrow(il1:il2,l)=0.
       ssicrow(il1:il2,l)=0.
       xsvirow(il1:il2,l)=0.
+      dnh3row(il1:il2,l)=0.
     end do
   end if
   !
@@ -1324,6 +1329,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   deallocate(ssic)
   deallocate(xsvi)
   deallocate(dxsvi)
+  deallocate(dnh3dt)
   !
   deallocate(corn)
   deallocate(corm)
