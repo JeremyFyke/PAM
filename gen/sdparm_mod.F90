@@ -35,6 +35,7 @@ module sdparm
   ! acid (kg/mol)
   real, parameter :: wso4    =96.058e-03 ! molecular weight of sulphate
   real, parameter :: wnh3    =17.030e-03 ! molecular weight of nh3 (kg/mol)
+  real, parameter :: wnh4    =18.040e-03 ! molecular weight of nh4 (kg/mol)
   real, parameter :: ws      =32.060e-03 ! molecular weight of s (kg/mol)
   real, parameter :: wamsul  =wh2so4+2.*wnh3 !<
   !                                              ! molecular weight of (nh4)2so4
