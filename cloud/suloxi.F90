@@ -167,8 +167,12 @@ subroutine suloxi (dxsiv,dxsvi,dxhp,dxo3,dfrcso2,dfrcnh3,dfrchno3,dfrco3,dfrch2o
   agto3  =xo3*rhoa/(wo3*ycom3l)
   agtho2 =xhp*rhoa/(whpo*ycom3l)
   ogthno3=xna*rhoa/(whno3*ycom3l)
-  ogtnh3 =xnh3*rhoa/(wnh3*ycom3l)
   ogtco2 =co2_ppm*rhoa/(wa*ycom3l)
+  !
+  !     * ammonium is assumed to be fully neutralized by sulfate in the aerosol.
+  !     * It is added to the total available dissolved + gaseous ammonium.
+  !
+  ogtnh3 =xnh3*rhoa/(wnh3*ycom3l)+2.*agtso4
   !
   !     * save input.
   !
