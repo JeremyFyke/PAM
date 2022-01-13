@@ -587,12 +587,12 @@ program pam_pre
   !     * (for calculations of in-cloud oxidation and cloud water ph).
   !
   co2_ppm=380.e-06   ! co2 volume mixing ratio.
-  ohrow=1.e-14       ! total hydroxyl radical volume mixing ratio.
-  bgo3=5.e-08       ! total ozone volume mixing ratio.
-  no3row=1.e-13      ! total nitrate radical volume mixing ratio.
-  bghno3=1.e-09     ! total nitric acid volume mixing ratio.
-  bgnh3=1.5e-09      ! total ammonia + ammonium volume mixing ratio.
-  bghpo=1.e-11       ! total hydrogen volume mixing ratio.
+  ohrow=1.e-14       ! hydroxyl radical volume mixing ratio.
+  no3row=1.e-13      ! nitrate radical volume mixing ratio.
+  bgo3=5.e-08        ! total dissolved + gaseous ozone volume mixing ratio.
+  bghno3=1.e-09      ! total dissolved + gaseous nitric acid volume mixing ratio.
+  bgnh3=1.5e-09      ! total dissolved ammonium + ammonia volume mixing ratio.
+  bghpo=1.e-11       ! total dissolved + gaseous hydrogen volume mixing ratio.
   !
   !     * ocean dms concentration (nmole).
   !
