@@ -1997,8 +1997,6 @@ program driver_pam
       rhoa=ph/(rgas*throw)
       if (kextso4 > 0 .or. kintso4 > 0) then
       !
-!!!!         units for ozone and H2o2, clean up eq. constants         
-      !
       !       * cloudy-sky and clear-sky mixing ratios. 
       !
         call sgrdtrac(xao3,xco3,sfrcrol(:,:,io3),xrow(:,:,io3),zclf,zcthr,ysmall,ilg,ilev) !ozone
