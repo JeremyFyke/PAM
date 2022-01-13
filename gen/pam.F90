@@ -19,7 +19,7 @@ subroutine pam(trac,trrat, &
                      oednio,oercio,oidnio,oircio,svvbio,psvvio,svmbio,svcbio, &
                      devbio,pdevio,dembio,decbio,divbio,pdivio,dimbio, &
                      dicbio,revbio,previo,rembio,recbio,rivbio,privio, &
-                     rimbio,ricbio, &
+                     rimbio,ricbio,dnh3dt, &
                      cdnc,bcic,ssic,xsvi,dxsvi,acas,acoa,acbc,acss,acmd, &
                      corn,corm,rsn1,rsm1,rsn2,rsm2,rsn3,rsm3,sncn,ssun, &
                      scnd,sgsp,ccn,ccne,cc02,cc04,cc08,cc16,cnt,cn20, &
@@ -37,12 +37,12 @@ subroutine pam(trac,trrat, &
                      )
   !
   use compar, only : kxtra2,iavgprd,icfrq,isdiag,isdust,iupdatp,kxtra1,nrmfld
-  use sdparm, only : aextf,aintf,iexmd,iexss,iinmd,iinss,imfex,imsex,infex, &
+  use sdparm, only : aextf,aintf,iexmd,iexss,iinmd,iinss,iinso4,imfex,imsex,infex, &
                          infin,insex,insin,isaext,isaint,isextmd,isextss,isintmd, &
                          isintss,iswext,jgs6,jgsp,kext,kextbc,kextmd, &
                          kextoc,kextso4,kextss,kint,kintbc,kintmd,kintoc,kintso4, &
                          kintss,ntract,pedphis,pedryrc,pephiss,pidphis,pidryrc,piphiss, &
-                         sextf,sintf,wamsul,wh2so4,yna,ytiny
+                         sextf,sintf,wamsul,wh2so4,wnh3,yna,ytiny,isintso4
   use scparm, only : cephi,ciphi,isesc,isext,isextb,isint,isintb
   use sdphys, only : grav,rgas
 #if defined(GM_PAM)
@@ -277,6 +277,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   real, intent(out), dimension(ilga,leva) :: acbc !< PLA diagnostic array (black carbon mass mixing ratio) \f$[kg/m^3]\f$
   real, intent(out), dimension(ilga,leva) :: acss !< PLA diagnostic array (sea salt mass mixing ratio) \f$[kg/m^3]\f$
   real, intent(out), dimension(ilga,leva) :: acmd !< PLA diagnostic array (mineral dust mass mixing ratio) \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilga,leva) :: dnh3dt !< NH3(gas) mass mixing ratio tendency \f$[kg/kg/sec]\f$
   !
   !     * general pla variables.
   !
@@ -1429,6 +1430,12 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
         end do
       end if
     end if
+    if (kintso4 > 0) then
+      dnh3dt = 0.
+      do is=1,isintso4
+        dnh3dt(:,:)=dnh3dt(:,:)+pimas(:,:,iinso4(is))*pifrc(:,:,iinso4(is),kintso4)
+      end do
+    end if
     !
     !       * update aerosol number and mass.
     !
@@ -1442,6 +1449,15 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
       pifrc=max(pifrc+dt*pidfdt,0.)
     end if
     h2so4=h2so4+dt*dgdt
+    if (kintso4 > 0) then
+      do is=1,isintso4
+        dnh3dt(:,:)=dnh3dt(:,:)-pimas(:,:,iinso4(is))*pifrc(:,:,iinso4(is),kintso4)
+      end do
+    !
+    !     * ammonium is assumed to be fully neutralized by sulfate in the aerosol.
+    !  
+      dnh3dt=(2.*wnh3/wamsul)*dnh3dt/dt
+    end if
     !
     !       * update density (internal mixture) and pla parameters.
     !
