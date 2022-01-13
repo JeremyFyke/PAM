@@ -249,11 +249,11 @@ subroutine xtchempam(xrow,th,qv, &
   do jk=1,ilev
     do il=il1,il2
       !
-      !---    convert molecules/cm**3 to kg-s/kg
+      !---    convert molecules/cm**3 to kg/kg
       !
-      agthpo(il,jk) = zzh2o2(il,jk) * 32.06e-03 * 1.e+06 &
+      agthpo(il,jk) = zzh2o2(il,jk) * 34.01e-03 * 1.e+06 &
                         / (6.022045e+23 * zrho0(il,jk))
-      agto3(il,jk) = zzo3(il,jk) * 32.06e-03 * 1.e+06 &
+      agto3(il,jk) = zzo3(il,jk) * 48.00e-03 * 1.e+06 &
                         / (6.022045e+23 * zrho0(il,jk))
       !
       !---    convert molecules/cm**3 to kg/kg, total concentrations
