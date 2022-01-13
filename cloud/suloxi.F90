@@ -115,6 +115,8 @@ subroutine suloxi (dxsiv,dxsvi,dxhp,dxo3,dfrcso2,dfrcnh3,dfrchno3,dfrco3,dfrch2o
   real(r8), dimension(ilga,leva)         :: chno3 !<
   real(r8), dimension(ilga,leva)         :: hhno3 !<
   real(r8), dimension(ilga,leva,neqp) :: achpa !<
+  real, parameter :: whpo = 34.01e-03 !<
+  real, parameter :: wo3 = 48.00e-03 !<
   real, parameter :: wnh3 = 17.03e-03 !<
   real, parameter :: whno3 = 63.01e-03 !<
   real, parameter :: ycom3l = 1.e+03_r8 !<
@@ -156,14 +158,14 @@ subroutine suloxi (dxsiv,dxsvi,dxhp,dxo3,dfrcso2,dfrcnh3,dfrchno3,dfrco3,dfrch2o
   call equip(ilga,leva,neqp,levi,ilgas,ilga,achpa,ta)
   !
   !     * conversion of units to mol/litre for following input units:
-  !     * so2, so4, h2o2, o3: kg-s/kg-air
-  !     * nh3, hno3: kg/kg-air
+  !     * so2, so4: kg-s/kg-air
+  !     * o3, nh3, hno3, h2o2: kg/kg-air
   !     * co2: volume mixing ratio (ppmv)
   !
   ogtso2 =xsiv*rhoa/(ws*ycom3l)
   agtso4 =xsvi*rhoa/(ws*ycom3l)
-  agto3  =xo3*rhoa/(ws*ycom3l)
-  agtho2 =xhp*rhoa/(ws*ycom3l)
+  agto3  =xo3*rhoa/(wo3*ycom3l)
+  agtho2 =xhp*rhoa/(whpo*ycom3l)
   ogthno3=xna*rhoa/(whno3*ycom3l)
   ogtnh3 =xnh3*rhoa/(wnh3*ycom3l)
   ogtco2 =co2_ppm*rhoa/(wa*ycom3l)
@@ -401,6 +403,11 @@ subroutine suloxi (dxsiv,dxsvi,dxhp,dxo3,dfrcso2,dfrcnh3,dfrchno3,dfrco3,dfrch2o
   !     * ozone mass mixing ratio change (kg-S/kg).
   !
   dxo3=min(dxsiv-dxhp,0._r8)
+  !
+  !     * convert to mass mixing ratios (kg/kg).
+  !
+  dxhp = (whpo/ws)*dxhp
+  dxo3 = (wo3/ws)*dxo3
   !
   !     * ozone and hydrogen peroxide oxidation rates.
   !
