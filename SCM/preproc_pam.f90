@@ -731,9 +731,9 @@ program pam_pre
     end do
   end do
   zmolgair=28.84e-03
-  factc=32.06e-03/zmolgair
+  factc=34.01e-03/zmolgair
   trac(:,ihpo,:)=bghpo*factc
-!  factc=48.00e-03/zmolgair
+  factc=48.00e-03/zmolgair
   trac(:,io3,:)=bgo3*factc
   factc=63.01e-03/zmolgair
   trac(:,ihno,:)=bghno3*factc
