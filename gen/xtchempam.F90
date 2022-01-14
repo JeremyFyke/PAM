@@ -1,10 +1,10 @@
 subroutine xtchempam(xrow,th,qv, &
-                           sgpp,dshj,shj,cszrow,pressg, &
+                           sgpp,dshj,shj,cszrow,zdayl,pressg, &
                            sfrc,ohrow,h2o2row,o3row,no3row, &
                            hno3row,nh3row,nh4row,isvchem, &
                            dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
                            zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
-                           kount,ztmst,nlatj, &
+                           kount,ztmst, &
                            saverad,ntrac,ilg,il1,il2,ilev,lev)
   !
   !     * feb 04, 2015 - k.vonsalzen. new version for gcm18:
@@ -13,6 +13,7 @@ subroutine xtchempam(xrow,th,qv, &
   !     * jun 10, 2014 - k.vonsalzen  subgrid tracer perturbation concentration.
   !     * june 2, 2013 - k.vonsalzen. pla version of xtchemie.
   !
+  use phys_consts, only : grav, rgas, rgasv
   use tracers_info_mod, only: modl_tracers, iso2, idms, ihpo, iaindt, ntracp
   implicit none
   integer, intent(in) :: il1
@@ -22,7 +23,6 @@ subroutine xtchempam(xrow,th,qv, &
   integer, intent(in) :: isvchem
   integer, intent(in) :: kount
   integer, intent(in) :: lev
-  integer, intent(in) :: nlatj
   integer, intent(in) :: ntrac
   real, intent(in) :: saverad
   real, intent(in) :: ztmst
@@ -36,6 +36,7 @@ subroutine xtchempam(xrow,th,qv, &
   real, intent(in)   :: shj (ilg,ilev) !<
   !
   real, intent(in)   :: cszrow(ilg) !<
+  real, intent(in)   :: zdayl(ilg) !<
   real, intent(in)   :: pressg(ilg) !<
   real, intent(inout)   :: atau(ilg) !<
   !
@@ -67,42 +68,17 @@ subroutine xtchempam(xrow,th,qv, &
   !
   real, intent(inout)  ,  dimension(ilg,ilev)  :: sgpp !<
   !
-  real :: a
-  real :: ai
-  real :: asq
   real :: asrphob
   real :: asrso4
-  real :: aw
-  real :: b
-  real :: bi
-  real :: bw
-  real :: cpres
-  real :: cpresv
-  real :: eps1
-  real :: eps2
   real :: factcon
-  real :: grav
-  integer :: ii
   integer :: il
   integer :: iso4
-  integer :: jj
   integer :: jk
   integer :: jt
-  integer :: lonsl
   real :: pcons2
   real :: pqtmst
-  real :: rayon
-  real :: rgas
-  real :: rgasv
-  real :: rgoasq
-  real :: rgocp
   real :: scalf
-  real :: slp
   real :: t
-  real :: t1s
-  real :: t2s
-  real :: tw
-  real :: ww
   real :: x
   real :: y
   real :: ysphr
@@ -129,7 +105,6 @@ subroutine xtchempam(xrow,th,qv, &
   real :: ztka
   real :: ztkb
   real :: ztpq
-  real :: zvdayl
   real :: zxtp1dms
   real :: zxtp1so2
   !
@@ -175,7 +150,6 @@ subroutine xtchempam(xrow,th,qv, &
   real  ,  dimension(ilg)  :: zsumo3 !<
   real  ,  dimension(ilg)  :: zxtp1 !<
   real  ,  dimension(ilg)  :: zza !<
-  real  ,  dimension(ilg)  :: zdayl !<
   !
   !     * work arrays used in oxistr3 only.
   !
@@ -204,11 +178,6 @@ subroutine xtchempam(xrow,th,qv, &
   integer, dimension(ilg)       :: ichem !<
   !
   real, parameter :: atune=0.7 !<
-  !
-  common /eps/    a,b,eps1,eps2
-  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
-  common /params/ rgasv,cpresv
-  common /htcp/   t1s,t2s,ai,bi,aw,bw,slp
   !
   real, parameter :: ytau = 1800.
   real, parameter :: zcthr = .99
@@ -281,7 +250,7 @@ subroutine xtchempam(xrow,th,qv, &
       !
       zzo2 (il,jk)=0.21*1.e-06*factcon
     end do
-  end do 
+  end do
   sgpp=0.
   !
   !     * background aging time scale for carbonaceous aerosol.
@@ -304,7 +273,7 @@ subroutine xtchempam(xrow,th,qv, &
                         / (6.022045e+23 * zrho0(il,jk))
       zdep3d(il,jk)=0.
     end do
-  end do 
+  end do
   !
   !     * initial hydrogen peroxide mixing ratios for clear and cloudy sky.
   !
@@ -367,7 +336,7 @@ subroutine xtchempam(xrow,th,qv, &
         zxte(il,jk,jt)=0.
       end do
     end do
-  end do 
+  end do
   !
   do jk=1,ilev
     do il=il1,il2
@@ -376,8 +345,8 @@ subroutine xtchempam(xrow,th,qv, &
         zmratep(il,jk)=0.
         zmlwc(il,jk)=0.
       end if
-    end do 
-  end do 
+    end do
+  end do
   !
   !     * processes which are diferent inside and outside of clouds.
   !
@@ -416,21 +385,21 @@ subroutine xtchempam(xrow,th,qv, &
           xcld(il,jk,jt)=zxtp1c(il,jk)
           xclr(il,jk,jt)=zxtp10(il,jk)
           zdep3d(il,jk)=0.
-        end do 
-      end do 
+        end do
+      end do
       !
       if (modl_tracers(jt)%wet==1) then
         do jk=1,ilev
           do il=il1,il2
             zhenry(il,jk)=asrso4
           end do
-        end do 
+        end do
       else
         do jk=1,ilev
           do il=il1,il2
             zhenry(il,jk)=asrphob
           end do
-        end do 
+        end do
       end if
       !
       iso4=0
@@ -447,29 +416,10 @@ subroutine xtchempam(xrow,th,qv, &
           xcld(il,jk,jt)=zxtp1c(il,jk)-pdcld(il,jk)
           xclr(il,jk,jt)=zxtp10(il,jk)-pdclr(il,jk)
         end do
-      end do 
+      end do
       !
     end if
-  end do 
-  !
-  !     * calculate the day-length.
-  !
-  lonsl=il2/nlatj
-  do jj=1,nlatj
-    zvdayl=0.
-    do ii=1,lonsl
-      il=ii+(jj-1)*lonsl
-      if (cszrow(il)>0.) then
-        zvdayl=zvdayl+1.
-      end if
-    end do 
-    if (zvdayl>0.) zvdayl=real(lonsl)/zvdayl
-    !
-    do ii=1,lonsl
-      il=ii+(jj-1)*lonsl
-      zdayl(il)=zvdayl
-    end do 
-  end do 
+  end do
   !
   jt=iso2
   !
@@ -568,7 +518,7 @@ subroutine xtchempam(xrow,th,qv, &
         end if
       end if
     end do
-  end do 
+  end do
   !
   !     * fraction of tracers in cloudy part of the grid cell.
   !
@@ -593,8 +543,8 @@ subroutine xtchempam(xrow,th,qv, &
           end if
         end if
       end do
-    end do 
-  end do 
+    end do
+  end do
   !
   return
 end subroutine xtchempam
