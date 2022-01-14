@@ -43,7 +43,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	  gen/agebc.F90 gen/avgtnd.F90 gen/avgtndd.F90 gen/avgtndg.F90 gen/cnconf.F90 gen/cornme.F90 gen/cornmi.F90 \
 	  gen/nm2par.F90 gen/nm2pari.F90 gen/nm2parx.F90 gen/nm2pla.F90 gen/pam.F90 gen/pla2nm.F90 \
 	  gen/sdaprop.F90 gen/sdconf.F90 gen/sddens.F90 \
-	  gen/sdread.F90 gen/sdsum.F90 gen/trc2nm.F90 gen/wrn.F90 gen/xit.F90 gtpconv/bhnucl.F90 \
+	  gen/sdread.F90 gen/sdsum.F90 gen/trc2nm.F90 gen/wrn.F90 gtpconv/bhnucl.F90 \
 	  gtpconv/dunnepar.F90 gtpconv/dunucl.F90 gtpconv/grwtrm.F90 gtpconv/gtpcnv.F90 gtpconv/gtsoa.F90 gtpconv/gtss.F90 \
 	  gtpconv/pgrpar.F90 gtpconv/pgrwth0.F90 gtpconv/pgrwthc.F90 gtpconv/pgrwthn.F90 gtpconv/pgrwths.F90 gtpconv/tbnucl.F90 \
 	  iface/geninit.F90 iface/initphys.F90 iface/pamdiag.F90 iface/pamdriv.F90 iface/sdcopye.F90 iface/sdcopyi.F90 \
