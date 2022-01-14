@@ -14,6 +14,9 @@ compile:
   image: climateimpactlab/gfortran-netcdf-notebook 
   script:
     - cd SCM
+    - wget -r --no-directories https://zenodo.org/record/5842118/files/ACTDAT1
+    - wget -r --no-directories https://zenodo.org/record/5842118/files/COAGDAT
+    - wget -r --no-directories https://zenodo.org/record/5842118/files/SSDAT
     - make -f Makefile_CI
     - echo "compiled successfully"
   artifacts:
@@ -22,6 +25,9 @@ compile:
       - SCM/preproc_pam
       - SCM/preproc
       - SCM/scm_pam
+      - SCM/ACTDAT1
+      - SCM/COAGDAT
+      - SCM/SSDAT
   only:
     - fix_pages
     - master
