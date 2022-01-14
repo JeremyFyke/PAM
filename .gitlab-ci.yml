@@ -25,6 +25,9 @@ compile:
       - SCM/preproc_pam
       - SCM/preproc
       - SCM/scm_pam
+      - SCM/ACTDAT1
+      - SCM/COAGDAT
+      - SCM/SSDAT
   only:
     - CanESMv51_update
     - master
