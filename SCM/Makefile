@@ -28,7 +28,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	    gen/sdphys_mod.F90 gen/sdpio_mod.F90 gen/sdtblf_mod.F90 \
 	    cloud/cnparmb_mod.F90 cloud/cnparm_mod.F90 cloud/cnparmt_mod.F90 cloud/scparm_mod.F90 \
 	    coag/coadat_mod.F90 dust/duparm1_mod.F90 emis/sdemi_mod.F90 \
-	    iface/compar_mod.F90 iface/sdi_mod.F90 iface/sdinfo_mod.F90 rad/rdmod_mod.F90
+	    iface/compar_mod.F90 iface/sdi_mod.F90 iface/sdinfo_mod.F90 iface/rdmod_mod.F90
 
 .FFILES = cloud/ccnact.F90 cloud/ccnc.F90 cloud/ccnpar.F90 cloud/cdncem.F90 cloud/cnbnds.F90 cloud/cncdnca.F90 cloud/cncdncb.F90 cloud/cnextr.F90 \
 	  cloud/cnextrp.F90 cloud/cngrw.F90 cloud/cnigge.F90 cloud/cnigwm.F90 cloud/cnintp.F90  \
@@ -40,10 +40,10 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
       diag/pamdi.F90 diag/sdfilt.F90 diag/vintsd.F90 \
 	  dust/dplaout.F90 dust/dufcc.F90 dust/duinit1.F90 dust/dustem.F90 dust/dustp.F90 \
 	  emis/priaem.F90 emis/sdpemi.F90 \
-	  gen/agebc.F90 gen/avgtnd.F90 gen/avgtndd.F90 gen/avgtndg.F90 gen/cnconf.F90 gen/cornme.F90 gen/cornmi.F90 \
+	  gen/agebc.F90 gen/cnconf.F90 gen/cornme.F90 gen/cornmi.F90 \
 	  gen/nm2par.F90 gen/nm2pari.F90 gen/nm2parx.F90 gen/nm2pla.F90 gen/pam.F90 gen/pla2nm.F90 \
 	  gen/sdaprop.F90 gen/sdconf.F90 gen/sddens.F90 \
-	  gen/sdread.F90 gen/sdsum.F90 gen/trc2nm.F90 gen/wrn.F90 gen/xit.F90 gtpconv/bhnucl.F90 \
+	  gen/sdread.F90 gen/sdsum.F90 gen/trc2nm.F90 gen/wrn.F90 gtpconv/bhnucl.F90 \
 	  gtpconv/dunnepar.F90 gtpconv/dunucl.F90 gtpconv/grwtrm.F90 gtpconv/gtpcnv.F90 gtpconv/gtsoa.F90 gtpconv/gtss.F90 \
 	  gtpconv/pgrpar.F90 gtpconv/pgrwth0.F90 gtpconv/pgrwthc.F90 gtpconv/pgrwthn.F90 gtpconv/pgrwths.F90 gtpconv/tbnucl.F90 \
 	  iface/geninit.F90 iface/initphys.F90 iface/pamdiag.F90 iface/pamdriv.F90 iface/sdcopye.F90 iface/sdcopyi.F90 \
