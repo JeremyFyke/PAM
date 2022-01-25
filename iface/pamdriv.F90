@@ -948,6 +948,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !-----------------------------------------------------------------------
   !     aerosol microphysical and chemical calculations.
   !
+  call tmg_start(11,'pam')
   call pam(trac,trrat, &
                zha,zfa,pha,pfa,dpa,ta,rva,qtna,hmna,rha,rhta,wcta, &
                spmrep,szmlwc,spfsnow,spfrain,szclf,sclrfr,sclrfs, &
@@ -979,6 +980,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                ,busvol, busvol_size &
 #endif
                )
+call tmg_stop(11)
   !
   !-----------------------------------------------------------------------
   !     copy aerosol tracer fields.

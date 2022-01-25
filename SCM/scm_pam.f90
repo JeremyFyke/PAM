@@ -1529,6 +1529,7 @@ program driver_pam
     end do
     if (ichk /= 1) call xit('MAIN',-18)
     ity=0
+    call tmg_init(99,'SCMPAM')
     do it=1,nstp
       !
       !----------------------------------------------------------------------
@@ -1885,6 +1886,8 @@ program driver_pam
       !----------------------------------------------------------------------
       !
       leva=ilev-1
+      
+      call tmg_start(10,'pamdriv')
       call pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                      psvvrow,svmbrow,svcbrow,qnvbrow, &
                      qnmbrow,qncbrow,qsvbrow,qsmbrow,qscbrow, &
@@ -1932,6 +1935,7 @@ program driver_pam
       !       * diagnostic calculations for aerosol optical and other
       !       * properties.
       !
+      call tmg_stop(10)
       call pamdiag(xrow,ilg,ilevp1,ntrac,iaindt,il1,il2, &
                      ilev,dp,throw,rhc,ph,cldt,rmu, &
                      ssldrow,ressrow,vessrow,dsldrow,redsrow, &
@@ -2719,6 +2723,7 @@ program driver_pam
         !< <<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
       end if
     end do
+    call tmg_terminate(99)
     !----------------------------------------------------------------------
     !     * copy final results of pam simulation. these fields will
     !     * be needed for model restarts.

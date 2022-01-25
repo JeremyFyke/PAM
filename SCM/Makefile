@@ -13,11 +13,7 @@ FC = ifort
 
 NETCDFINC_ifort = $(shell nf-config --fflags)  
 NETCDFLIB_ifort = $(shell nf-config --flibs)
-OPTS_ifort = -O0 -fpp -DSCM_PAM -fpe0 -traceback -check all -fp-model precise -init=zero -init=arrays -assume protect_parens -convert big_endian  
-
-
-#CCCMA flags
-#OPTS_ifort = -qopenmp -list -traceback -O2 -mp1 -assume buffered_stdout,protect_parens -convert big_endian -threads  
+OPTS_ifort = -O2 -fpp -traceback -assume buffered_stdout,protect_parens -convert big_endian -mkl -mp1 -static-intel -align array64byte -DSCM_PAM -p
 
 LIBNAME    = $(PWD)/libpam_$(FC).a
 SCMLIBNAME = $(PWD)/libscm_$(FC).a
@@ -77,19 +73,19 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 
 .F90.o:
 	@echo "$< =-> $@"
-	$(FC) $(OPTS_$(FC)) $(INCLUDE) -c $< -o $@
+	$(FC) $(OPTS_$(FC)) $(INCLUDE) -c $< -o $@ -lhpcoperf
 
 .f90.o:
 	@echo "$< =-> $@"
-	$(FC) $(OPTS_$(FC)) $(INCLUDE) -c $< -o $@
+	$(FC) $(OPTS_$(FC)) $(INCLUDE) -c $< -o $@ -lhpcoperf
 
 .F90.mod:
 	@echo "$< =-> $(<D)/$(@F:.mod=.o)"
-	$(FC) $(OPTS_$(FC)) -c $< -module $(@D) -o $(<D)/$(@F:.mod=.o)
+	$(FC) $(OPTS_$(FC)) -c $< -module $(@D) -o $(<D)/$(@F:.mod=.o) -lhpcoperf
 
 .f90.mod:
 	@echo "$< =-> $(<D)/$(@F:.mod=.o)"
-	$(FC) $(OPTS_$(FC)) -c $< -module $(@D) -o $(<D)/$(@F:.mod=.o)
+	$(FC) $(OPTS_$(FC)) -c $< -module $(@D) -o $(<D)/$(@F:.mod=.o) -lhpcoperf
 
 all:
 	@echo "Target all stages"
@@ -129,7 +125,7 @@ scm:
 	@echo "Compile the SCM meteorology preprocessor"
 	$(FC) $(OPTS_$(FC)) ./preproc.f90 $(SCMLIBNAME) -I./scmpam/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o preproc
 	@echo "Compile the SCM"
-	$(FC) $(OPTS_$(FC)) ./scm_pam.f90 $(LIBNAME) $(SCMLIBNAME) -I../ -I./scmpam/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o scm_pam
+	$(FC) $(OPTS_$(FC)) ./scm_pam.f90 $(LIBNAME) $(SCMLIBNAME) -I../ -I./scmpam/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -lhpcoperf -o scm_pam
 
 clean:
 	@echo "Target clean"
