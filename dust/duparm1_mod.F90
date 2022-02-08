@@ -28,7 +28,7 @@ module duparm1
   ! physical (adjustable) parameters
   !     * tuning parameter for pla dust
   !
-  real, parameter :: cuscpla = 1.45 !< scale factor for wind stress threshold
+  real, parameter :: cuscpla = 1.25 !< scale factor for wind stress threshold
   !
 !==================================================================
   !       soil particle size parameters (cm) /midified for gcm16 and pla (0.05~54.83um)
