@@ -1,0 +1,1418 @@
+* MODEL BOUNDARY CONDITIONS *
+
+NAME='rvco2'
+LNAME='Carbon dioxide volume mixing ratio'
+UNITS='m3 m-3'
+
+NAME='dmso'
+LNAME='DMS concentration in ocean'
+UNITS='nM'
+DIM(1)='time'
+
+NAME='flnd'
+LNAME='Fraction of land'
+UNITS='1'
+DIM(1)='time'
+
+NAME='focn'
+LNAME='Fraction of ocean'
+UNITS='1'
+DIM(1)='time'
+
+NAME='sicn'
+LNAME='Fraction of sea ice'
+UNITS='1'
+DIM(1)='time'
+
+NAME='fsm'
+LNAME='Soil moisture fraction'
+UNITS='1'
+DIM(1)='time'
+
+NAME='fcan1'
+LNAME='Fraction of tall coniferous trees'
+UNITS='1'
+DIM(1)='time'
+
+NAME='fcan2'
+LNAME='Fraction of tall broadleaf trees'
+UNITS='1'
+DIM(1)='time'
+
+NAME='fcan3'
+LNAME='Fraction of arable land and crops'
+UNITS='1'
+DIM(1)='time'
+
+NAME='fcan4'
+LNAME='Fraction of grass, swamp, tundra, and other'
+UNITS='1'
+DIM(1)='time'
+
+NAME='fsnw'
+LNAME='Fraction of snow on ground'
+UNITS='1'
+DIM(1)='time'
+
+NAME='suzo'
+LNAME='Aerodynamic surface roughness length for bare ground'
+UNITS='cm'
+DIM(1)='time'
+
+NAME='spot'
+LNAME='Fraction of paleo lake beds'
+UNITS='1'
+DIM(1)='time'
+
+NAME='st2'
+LNAME='Fraction of bare ground with medium grain size'
+UNITS='1'
+DIM(1)='time'
+
+NAME='st3'
+LNAME='Fraction of bare ground with fine grain size'
+UNITS='1'
+DIM(1)='time'
+
+NAME='st4'
+LNAME='Fraction of bare ground with coarse to medium grain size'
+UNITS='1'
+DIM(1)='time'
+
+NAME='st6'
+LNAME='Fraction of bare ground with fine to medium grain size'
+UNITS='1'
+DIM(1)='time'
+
+NAME='st13'
+LNAME='Fraction of bare ground for Asian Taklimakan'
+UNITS='1'
+DIM(1)='time'
+
+NAME='st14'
+LNAME='Fraction of bare ground for Asian loess'
+UNITS='1'
+DIM(1)='time'
+
+NAME='st15'
+LNAME='Fraction of bare ground for Asian Gobi'
+UNITS='1'
+DIM(1)='time'
+
+NAME='st16'
+LNAME='Fraction of bare ground for Asian desert and sandland'
+UNITS='1'
+DIM(1)='time'
+
+NAME='st17'
+LNAME='Fraction of bare ground for Asian other mixture soil'
+UNITS='1'
+DIM(1)='time'
+
+NAME='fbgnd'
+LNAME='Fraction of bare ground'
+UNITS='1'
+DIM(1)='time'
+
+NAME='fpds'
+LNAME='Fraction of potential dust source'
+UNITS='1'
+DIM(1)='time'
+
+NAME='rvo3'
+LNAME='Ozone volume mixing ratio'
+UNITS='m3 m-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='rvno3'
+LNAME='Nitrate radical volume mixing ratio'
+UNITS='m3 m-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='rvoh'
+LNAME='Hydroxyl radical volume mixing ratio'
+UNITS='m3 m-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='rvhno3'
+LNAME='Nitric acid volume mixing ratio'
+UNITS='m3 m-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='rvnh3'
+LNAME='Ammonia volume mixing ratio'
+UNITS='m3 m-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='rvnh4'
+LNAME='Ammonium volume mixing ratio'
+UNITS='m3 m-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='rvh2o2'
+LNAME='Hydrogen peroxide volume mixing ratio'
+UNITS='m3 m-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='emiso2'
+LNAME='Emission flux of sulphur dioxide'
+UNITS='kg kg-1 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='emisoap'
+LNAME='Emission flux of secondary organic precursor gases'
+UNITS='kg kg-1 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='emibc1'
+LNAME='Emission flux of black carbon from vegetation and biofuel burning'
+UNITS='kg kg-1 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='emibc2'
+LNAME='Emission flux of black carbon from fossil fuel burning'
+UNITS='kg kg-1 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='emibc3'
+LNAME='Emission flux of black carbon from aircrafts'
+UNITS='kg kg-1 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='emibc4'
+LNAME='Emission flux of black carbon from shipping'
+UNITS='kg kg-1 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='emioa1'
+LNAME='Emission flux of organic aerosol from vegetation and biofuel burning'
+UNITS='kg kg-1 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='emioa2'
+LNAME='Emission flux of organic aerosol from fossil fuel burning'
+UNITS='kg kg-1 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='emioa3'
+LNAME='Emission flux of organic aerosol from aircrafts'
+UNITS='kg kg-1 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='emioa4'
+LNAME='Emission flux of organic aerosol from shipping'
+UNITS='kg kg-1 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='emias1'
+LNAME='Emission flux of ammonium sulphate from vegetation and biofuel burning'
+UNITS='kg kg-1 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='emias2'
+LNAME='Emission flux of ammonium sulphate from fossil fuel burning'
+UNITS='kg kg-1 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='emias3'
+LNAME='Emission flux of ammonium sulphate from aircrafts'
+UNITS='kg kg-1 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='emias4'
+LNAME='Emission flux of ammonium sulphate from shipping'
+UNITS='kg kg-1 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='rtrac'
+LNAME='Tracer mass mixing ratio'
+UNITS='kg kg-3'
+DIM(1)='level'
+DIM(2)='time'
+DIM(3)='ntrac'
+
+NAME='strac'
+LNAME='Tracer subgrid mass mixing ratio'
+UNITS='kg kg-3'
+DIM(1)='level'
+DIM(2)='time'
+DIM(3)='ntrac'
+
+* OUTPUT MODEL *
+
+NAME='loadbc'
+LNAME='Load of black carbon aerosol mass'
+UNITS='kg m-2'
+DIM(1)='time'
+
+NAME='loadoa'
+LNAME='Load of organic aerosol mass'
+UNITS='kg m-2'
+DIM(1)='time'
+
+NAME='loadas'
+LNAME='Load of ammonium sulphate aerosol mass'
+UNITS='kg m-2'
+DIM(1)='time'
+
+NAME='loadss'
+LNAME='Load of sea salt aerosol mass'
+UNITS='kg m-2'
+DIM(1)='time'
+
+NAME='loadmd'
+LNAME='Load of mineral dust aerosol mass'
+UNITS='kg m-2'
+DIM(1)='time'
+
+NAME='nloadint'
+LNAME='Load of internally mixed aerosol number'
+UNITS='m-2'
+DIM(1)='time'
+
+NAME='nloadss'
+LNAME='Load of sea salt aerosol number'
+UNITS='m-2'
+DIM(1)='time'
+
+NAME='nloadmd'
+LNAME='Load of mineral dust aerosol number'
+UNITS='m-2'
+DIM(1)='time'
+
+NAME='od550aer'
+LNAME='Ambient aerosol optical thickness at 550 nm'
+UNITS='1'
+DIM(1)='time'
+
+NAME='abs550aer'
+LNAME='Ambient aerosol absorption optical thickness at 550 nm'
+UNITS='1'
+DIM(1)='time'
+
+NAME='angaer'
+LNAME='Ambient aerosol angstrom parameter'
+UNITS='1'
+DIM(1)='time'
+
+NAME='rtrac'
+LNAME='Tracer mass mixing ratio'
+UNITS='kg kg-1'
+DIM(1)='level'
+DIM(2)='time'
+DIM(3)='ntrac'
+
+NAME='rtracclr'
+LNAME='Tracer mass mixing ratio for clear-sky'
+UNITS='kg kg-1'
+DIM(1)='level'
+DIM(2)='time'
+DIM(3)='ntrac'
+
+NAME='rtraccld'
+LNAME='Tracer mass mixing ratio for cloudy-sky'
+UNITS='kg kg-1'
+DIM(1)='level'
+DIM(2)='time'
+DIM(3)='ntrac'
+
+NAME='concbc'
+LNAME='Mass concentration of black carbon aerosol in air'
+UNITS='kg m-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='concoa'
+LNAME='Mass concentration of organic aerosol in air'
+UNITS='kg m-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='concas'
+LNAME='Mass concentration of ammonium sulphate aerosol in air'
+UNITS='kg m-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='concss'
+LNAME='Mass concentration of sea salt aerosol in air'
+UNITS='kg m-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='concmd'
+LNAME='Mass concentration of mineral dust aerosol in air'
+UNITS='kg m-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='nconcint'
+LNAME='Number concentration of internally mixed aerosol in air'
+UNITS='cm-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='nconcss'
+LNAME='Number concentration of sea salt aerosol in air'
+UNITS='cm-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='nconcmd'
+LNAME='Number concentration of mineral dust aerosol in air'
+UNITS='cm-3'
+DIM(1)='level'
+DIM(2)='time'
+
+! KXTRA1 OUTPUT
+
+NAME='emibc'
+LNAME='Emission rate of black carbon aerosol mass'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='emioa'
+LNAME='Emission rate of organic aerosol mass'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='emias'
+LNAME='Emission rate of ammonium sulphate aerosol mass'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='emiss'
+LNAME='Emission rate of sea salt aerosol mass'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='emimd'
+LNAME='Emission rate of mineral dust aerosol mass'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='wetbcl'
+LNAME='Wet deposition rate of black carbon aerosol mass due to layer clouds'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='wetoal'
+LNAME='Wet deposition rate of organic aerosol mass due to layer clouds'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='wetasl'
+LNAME='Wet deposition rate of ammonium sulphate aerosol mass due to layer clouds'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='wetssl'
+LNAME='Wet deposition rate of sea salt aerosol mass due to layer clouds'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='wetmdl'
+LNAME='Wet deposition rate of mineral dust aerosol mass due to layer clouds'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='vgtpbc'
+LNAME='Net gas-to-particle conversion of black carbon'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='vgtpoa'
+LNAME='Net gas-to-particle conversion of organic carbon'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='vgtpas'
+LNAME='Net gas-to-particle conversion of ammonium sulphate'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='vgtpss'
+LNAME='Net gas-to-particle conversion of sea salt'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='vgtpmd'
+LNAME='Net gas-to-particle conversion of mineral dust'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='drybc'
+LNAME='Dry deposition rate of black carbon aerosol mass'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='dryoa'
+LNAME='Dry deposition rate of organic aerosol mass'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='dryas'
+LNAME='Dry deposition rate of ammonium sulphate aerosol mass'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='dryss'
+LNAME='Dry deposition rate of sea salt aerosol mass'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='drymd'
+LNAME='Dry deposition rate of mineral dust aerosol mass'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='loadcldnci'
+LNAME='Load of instantaneous cloud droplet number concentration'
+UNITS='cm-3'
+DIM(1)='time'
+
+NAME='incldasl'
+LNAME='In-cloud oxidation flux of ammonium sulphate due to layer clouds'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='wetasl1'
+LNAME='In-cloud scavenging flux of ammonium sulphate due to layer clouds'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='wetasl2'
+LNAME='Below-cloud scavenging flux of ammonium sulphate due to layer clouds'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='wetasl3'
+LNAME='Stratiform below-cloud re-evaporation flux of ammonium sulphate'
+UNITS='kg m-2 s-1'
+DIM(1)='time'
+
+NAME='cldnci'
+LNAME='Instantaneous cloud droplet number concentration'
+UNITS='cm-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='ccnc02'
+LNAME='CCN concentration at 0.2% supersaturation'
+UNITS='cm-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='ccnc04'
+LNAME='CCN concentration at 0.4% supersaturation'
+UNITS='cm-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='ccnc08'
+LNAME='CCN concentration at 0.8% supersaturation'
+UNITS='cm-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='ccnc16'
+LNAME='CCN concentration at 1.6% supersaturation'
+UNITS='cm-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='gtpcndas'
+LNAME='Gas-to-particle condensation of ammonium sulphate'
+UNITS='kg m-3 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='gtpnclan'
+LNAME='Gas-to-particle nucleation of aerosol number'
+UNITS='m-3 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='gtpnclas'
+LNAME='Gas-to-particle nucleation of ammonium sulphate'
+UNITS='kg m-3 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='gppsa'
+LNAME='Gas-phase production rate of sulphuric acid'
+UNITS='kg m-3 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='rcrit'
+LNAME='Critical aerosol radius'
+UNITS='10-6 m'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='supmax'
+LNAME='Maximum water vapour supersaturation in cloud'
+UNITS='1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='henr'
+LNAME='Henrys law constant for sulphur dioxide in-cloud liquid water'
+UNITS='1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='fo3'
+LNAME='Production of ammonium sulphate by in-cloud ozone oxidation'
+UNITS='kg kg-1 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='fhp'
+LNAME='Production of ammonium sulphate by in-cloud hydrogen peroxide oxidation'
+UNITS='kg kg-1 s-1'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='concasd'
+LNAME='Mass concentration of ammonium sulphate aerosol in air (accumulated)'
+UNITS='kg m-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='concoad'
+LNAME='Mass concentration of organic aerosol in air (accumulated)'
+UNITS='kg m-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='concbcd'
+LNAME='Mass concentration of black carbon aerosol in air (accumulated)'
+UNITS='kg m-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='concssd'
+LNAME='Mass concentration of sea salt aerosol in air (accumulated)'
+UNITS='kg m-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='concmdd'
+LNAME='Mass concentration of mineral dust aerosol in air (accumulated)'
+UNITS='kg m-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='cn0'
+LNAME='Aerosol number concentration, particle diameter > 0nm'
+UNITS='cm-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='cn20'
+LNAME='Aerosol number concentration, particle diameter > 20nm'
+UNITS='cm-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='cn50'
+LNAME='Aerosol number concentration, particle diameter > 50nm'
+UNITS='cm-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='cn100'
+LNAME='Aerosol number concentration, particle diameter > 100nm'
+UNITS='cm-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='cn200'
+LNAME='Aerosol number concentration, particle diameter > 200nm'
+UNITS='cm-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='wcn0'
+LNAME='Wet aerosol number concentration, particle diameter > 0nm'
+UNITS='cm-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='wcn20'
+LNAME='Wet aerosol number concentration, particle diameter > 20nm'
+UNITS='cm-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='wcn50'
+LNAME='Wet aerosol number concentration, particle diameter > 50nm'
+UNITS='cm-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='wcn100'
+LNAME='Wet aerosol number concentration, particle diameter > 100nm'
+UNITS='cm-3'
+DIM(1)='level'
+DIM(2)='time'
+
+NAME='wcn200'
+LNAME='Wet aerosol number concentration, particle diameter > 200nm'
+UNITS='cm-3'
+DIM(1)='level'
+DIM(2)='time'
+
+! KXTRA2 OUTPUT
+
+NAME='nsdss'
+LNAME='Sea salt aerosol number mixing ratio'
+UNITS='kg-1'
+DIM(1)='level'
+DIM(2)='time'
+DIM(3)='raddry'
+
+NAME='nsdmd'
+LNAME='Mineral dust aerosol number mixing ratio'
+UNITS='kg-1'
+DIM(1)='level'
+DIM(2)='time'
+DIM(3)='raddry'
+
+NAME='nsdint'
+LNAME='Internally mixed aerosol number mixing ratio'
+UNITS='kg-1'
+DIM(1)='level'
+DIM(2)='time'
+DIM(3)='raddry'
+
+NAME='nsd'
+LNAME='Aerosol number mixing ratio'
+UNITS='kg-1'
+DIM(1)='level'
+DIM(2)='time'
+DIM(3)='raddry'
+
+NAME='msd'
+LNAME='Aerosol mass mixing ratio'
+UNITS='kg kg-1'
+DIM(1)='level'
+DIM(2)='time'
+DIM(3)='raddry'
+
+NAME='msdextdry'
+LNAME='Externally mixed dry aerosol mass mixing ratio'
+UNITS='kg kg-1'
+DIM(1)='level'
+DIM(2)='time'
+DIM(3)='raddry'
+
+NAME='msdintdry'
+LNAME='Internally mixed dry aerosol mass mixing ratio'
+UNITS='kg kg-1'
+DIM(1)='level'
+DIM(2)='time'
+DIM(3)='raddry'
+
+NAME='msdss'
+LNAME='Sea salt aerosol mass mixing ratio'
+UNITS='kg kg-1'
+DIM(1)='level'
+DIM(2)='time'
+DIM(3)='raddry'
+
+NAME='msdmd'
+LNAME='Mineral dust aerosol mass mixing ratio'
+UNITS='kg kg-1'
+DIM(1)='level'
+DIM(2)='time'
+DIM(3)='raddry'
+
+NAME='msdwatext'
+LNAME='Externally mixed aerosol water content mass mixing ratio'
+UNITS='kg kg-1'
+DIM(1)='level'
+DIM(2)='time'
+DIM(3)='raddry'
+
+NAME='msdwatint'
+LNAME='Internally mixed aerosol water content mass mixing ratio'
+UNITS='kg kg-1'
+DIM(1)='level'
+DIM(2)='time'
+DIM(3)='raddry'
+
+NAME='msdas'
+LNAME='Ammonium sulphate aerosol mass mixing ratio'
+UNITS='kg kg-1'
+DIM(1)='level'
+DIM(2)='time'
+DIM(3)='raddry'
+
+NAME='msdoa'
+LNAME='Organic aerosol mass mixing ratio'
+UNITS='kg kg-1'
+DIM(1)='level'
+DIM(2)='time'
+DIM(3)='raddry'
+
+NAME='msdbc'
+LNAME='Black carbon aerosol mass mixing ratio'
+UNITS='kg kg-1'
+DIM(1)='level'
+DIM(2)='time'
+DIM(3)='raddry'
+
+! KMETOUT VARIABLES (NOT PREDICTED BY PAM)
+
+NAME='dryso2'
+LNAME='Dry deposition rate of sulphur dioxide mass'
+UNITS='kg-S m-2 s-1'
+DIM(1)='time'
+
+NAME='oxso2oh'
+LNAME='Oxidation of sulphur dioxide by hydroxyl'
+UNITS='kg-S m-2 s-1'
+DIM(1)='time'
+
+NAME='oxdmsoh'
+LNAME='Oxidation of DMS by hydroxyl'
+UNITS='kg-S m-2 s-1'
+DIM(1)='time'
+
+NAME='oxdmsno3'
+LNAME='Oxidation of DMS by nitrate'
+UNITS='kg-S m-2 s-1'
+DIM(1)='time'
+
+* RESTART MODEL *
+
+! TRACERS
+
+NAME='rtrac'
+LNAME='Tracer concentration'
+UNITS='kg m-3'
+DIM(1)='level'
+DIM(2)='ntrac'
+
+NAME='strac'
+LNAME='Tracer subgrid concentration'
+UNITS='kg m-3'
+DIM(1)='level'
+DIM(2)='ntrac'
+
+! PLA WORK FIELDS
+
+NAME='oidn'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+
+NAME='oirc'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+
+NAME='svvb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+
+NAME='psvv'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+
+NAME='qgvb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+
+NAME='qdvb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+
+NAME='divb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+
+NAME='pdiv'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+
+NAME='rivb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+
+NAME='priv'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+
+NAME='oedn'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='kextt'
+
+NAME='oerc'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='kextt'
+
+NAME='devb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='kextt'
+
+NAME='pdev'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='kextt'
+
+NAME='revb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='kextt'
+
+NAME='prev'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='kextt'
+
+NAME='qnvb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='isaintt'
+
+NAME='svmb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='nrmfld'
+
+NAME='svcb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='nrmfld'
+
+NAME='qgmb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='nrmfld'
+
+NAME='qgcb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='nrmfld'
+
+NAME='qdmb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='nrmfld'
+
+NAME='qdcb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='nrmfld'
+
+NAME='dimb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='nrmfld'
+
+NAME='dicb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='nrmfld'
+
+NAME='rimb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='nrmfld'
+
+NAME='ricb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='nrmfld'
+
+NAME='qsvb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='isaintt'
+DIM(3)='kintt'
+
+NAME='qnmb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='isaintt'
+DIM(3)='nrmfld'
+
+NAME='qncb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='isaintt'
+DIM(3)='nrmfld'
+
+NAME='demb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='kextt'
+DIM(3)='nrmfld'
+
+NAME='decb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='kextt'
+DIM(3)='nrmfld'
+
+NAME='remb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='kextt'
+DIM(3)='nrmfld'
+
+NAME='recb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='kextt'
+DIM(3)='nrmfld'
+
+NAME='qsmb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='isaintt'
+DIM(3)='kintt'
+DIM(4)='nrmfld'
+
+NAME='qscb'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='isaintt'
+DIM(3)='kintt'
+DIM(4)='nrmfld'
+
+
+! KXTRA1 DIAGNOSTIC VARIABLES
+
+NAME='emibc'
+LNAME='Emission rate of black carbon mass'
+UNITS='kg m-2 s-1'
+
+NAME='emioa'
+LNAME='Emission rate of organic aerosol mass'
+UNITS='kg m-2 s-1'
+
+NAME='emias'
+LNAME='Emission rate of ammonium sulphate mass'
+UNITS='kg m-2 s-1'
+
+NAME='emiss'
+LNAME='Emission rate of sea salt mass'
+UNITS='kg m-2 s-1'
+
+NAME='emimd'
+LNAME='Emission rate of mineral dust mass'
+UNITS='kg m-2 s-1'
+
+NAME='wetbcl'
+LNAME='Wet deposition rate of black carbon aerosol mass due to layer clouds'
+UNITS='kg m-2 s-1'
+
+NAME='wetoal'
+LNAME='Wet deposition rate of organic aerosol mass due to layer clouds'
+UNITS='kg m-2 s-1'
+
+NAME='wetasl'
+LNAME='Wet deposition rate of ammonium sulphate mass due to layer clouds'
+UNITS='kg m-2 s-1'
+
+NAME='wetssl'
+LNAME='Wet deposition rate of sea salt aerosol mass due to layer clouds'
+UNITS='kg m-2 s-1'
+
+NAME='wetmdl'
+LNAME='Wet deposition rate of mineral dust aerosol mass due to layer clouds'
+UNITS='kg m-2 s-1'
+
+NAME='drybc'
+LNAME='Dry deposition rate of black carbon aerosol mass'
+UNITS='kg m-2 s-1'
+
+NAME='dryoa'
+LNAME='Dry deposition rate of organic aerosol mass'
+UNITS='kg m-2 s-1'
+
+NAME='dryas'
+LNAME='Dry deposition rate of ammonium sulphate mass'
+UNITS='kg m-2 s-1'
+
+NAME='dryss'
+LNAME='Dry deposition rate of sea salt aerosol mass'
+UNITS='kg m-2 s-1'
+
+NAME='drymd'
+LNAME='Dry deposition rate of mineral dust aerosol mass'
+UNITS='kg m-2 s-1'
+
+NAME='vgtpbc'
+LNAME='Net gas-to-particle conversion of black carbon'
+UNITS='kg m-2 s-1'
+
+NAME='vgtpoa'
+LNAME='Net gas-to-particle conversion of organic aerosol'
+UNITS='kg m-2 s-1'
+
+NAME='vgtpas'
+LNAME='Net gas-to-particle conversion of ammonium sulphate'
+UNITS='kg m-2 s-1'
+
+NAME='vgtpss'
+LNAME='Net gas-to-particle conversion of sea salt'
+UNITS='kg m-2 s-1'
+
+NAME='vgtpmd'
+LNAME='Net gas-to-particle conversion of mineral dust'
+UNITS='kg m-2 s-1'
+
+NAME='wetasl1'
+LNAME='Stratiform in-cloud scavenging flux of ammonium sulphate'
+UNITS='kg m-2 s-1'
+
+NAME='wetasl2'
+LNAME='Below-cloud scavenging flux of ammonium sulphate due to layer clouds'
+UNITS='kg m-2 s-1'
+
+NAME='wetasl3'
+LNAME='Below-cloud re-evaporation flux of ammonium sulphate due to layer clouds'
+UNITS='kg m-2 s-1'
+
+NAME='incldasl'
+LNAME='In-cloud oxidation flux of ammonium sulphate due to layer clouds'
+UNITS='kg m-2 s-1'
+
+NAME='vnuclas'
+LNAME='Aerosol nulceation rate of ammonium sulphate mass'
+UNITS='kg m-2 s-1'
+
+NAME='vnucln'
+LNAME='Aerosol nulceation rate of ammonium sulphate number'
+UNITS='m-2 s-1'
+
+NAME='vcondas'
+LNAME='Condensation rate of ammonium sulphate mass'
+UNITS='kg m-2 s-1'
+
+NAME='vgppsa'
+LNAME='Gas-phase production rate of sulphuric acid mass'
+UNITS='kg m-2 s-1'
+
+NAME='emimdacc'
+LNAME='Emission rate of mineral dust mass for accumulation mode'
+UNITS='kg m-2 s-1'
+
+NAME='emimdcoa'
+LNAME='Emission rate of mineral dust mass for coarse mode'
+UNITS='kg m-2 s-1'
+
+NAME='nuclas'
+LNAME='Aerosol nulceation rate of ammonium sulphate mass'
+UNITS='kg m-3 s-1'
+DIM(1)='level'
+
+NAME='nucln'
+LNAME='Aerosol nulceation rate of ammonium sulphate number'
+UNITS='m-3 s-1'
+DIM(1)='level'
+
+NAME='condas'
+LNAME='Condensation rate of ammonium sulphate mass'
+UNITS='kg m-3 s-1'
+DIM(1)='level'
+
+NAME='gppsa'
+LNAME='Gas-phase production rate of sulphuric acid mass'
+UNITS='kg m-3 s-1'
+DIM(1)='level'
+
+NAME='ccnc02'
+LNAME='CCN concentration at 0.2% supersaturation'
+UNITS='cm-3'
+DIM(1)='level'
+
+NAME='ccnc04'
+LNAME='CCN concentration at 0.4% supersaturation'
+UNITS='cm-3'
+DIM(1)='level'
+
+NAME='ccnc08'
+LNAME='CCN concentration at 0.8% supersaturation'
+UNITS='cm-3'
+DIM(1)='level'
+
+NAME='ccnc16'
+LNAME='CCN concentration at 1.6% supersaturation'
+UNITS='cm-3'
+DIM(1)='level'
+
+NAME='concasd'
+LNAME='Mass concentration of ammonium sulphate aerosol in air (accumulated)'
+UNITS='kg m-3'
+DIM(1)='level'
+
+NAME='concoad'
+LNAME='Mass concentration of organic aerosol in air (accumulated)'
+UNITS='kg m-3'
+DIM(1)='level'
+
+NAME='concbcd'
+LNAME='Mass concentration of black carbon aerosol in air (accumulated)'
+UNITS='kg m-3'
+DIM(1)='level'
+
+NAME='concssd'
+LNAME='Mass concentration of sea salt aerosol in air (accumulated)'
+UNITS='kg m-3'
+DIM(1)='level'
+
+NAME='concmdd'
+LNAME='Mass concentration of mineral dust aerosol in air (accumulated)'
+UNITS='kg m-3'
+DIM(1)='level'
+
+NAME='cn0'
+LNAME='Aerosol number concentration, particle diameter > 0nm'
+UNITS='cm-3'
+DIM(1)='level'
+
+NAME='cn20'
+LNAME='Aerosol number concentration, particle diameter > 20nm'
+UNITS='cm-3'
+DIM(1)='level'
+
+NAME='cn50'
+LNAME='Aerosol number concentration, particle diameter > 50nm'
+UNITS='cm-3'
+DIM(1)='level'
+
+NAME='cn100'
+LNAME='Aerosol number concentration, particle diameter > 100nm'
+UNITS='cm-3'
+DIM(1)='level'
+
+NAME='cn200'
+LNAME='Aerosol number concentration, particle diameter > 200nm'
+UNITS='cm-3'
+DIM(1)='level'
+
+NAME='wcn0'
+LNAME='Wet aerosol number concentration, particle diameter > 0nm'
+UNITS='cm-3'
+DIM(1)='level'
+
+NAME='wcn20'
+LNAME='Wet aerosol number concentration, particle diameter > 20nm'
+UNITS='cm-3'
+DIM(1)='level'
+
+NAME='wcn50'
+LNAME='Wet aerosol number concentration, particle diameter > 50nm'
+UNITS='cm-3'
+DIM(1)='level'
+
+NAME='wcn100'
+LNAME='Wet aerosol number concentration, particle diameter > 100nm'
+UNITS='cm-3'
+DIM(1)='level'
+
+NAME='wcn200'
+LNAME='Wet aerosol number concentration, particle diameter > 200nm'
+UNITS='cm-3'
+DIM(1)='level'
+
+! KXTRA2 DIAGNOSTIC VARIABLES
+
+NAME='vresn1'
+LNAME='PLA number concentration residual 1'
+UNITS='m-2'
+
+NAME='vresn2'
+LNAME='PLA number concentration residual 2'
+UNITS='m-2'
+
+NAME='vresn3'
+LNAME='PLA number concentration residual 3'
+UNITS='m-2'
+
+NAME='vresm1'
+LNAME='PLA mass concentration residual 1'
+UNITS='kg m-2'
+
+NAME='vresm2'
+LNAME='PLA mass concentration residual 2'
+UNITS='kg m-2'
+
+NAME='vresm3'
+LNAME='PLA mass concentration residual 3'
+UNITS=' kg m-2'
+
+NAME='resn'
+LNAME='PLA number concentration residual'
+UNITS='m-3'
+DIM(1)='level'
+
+NAME='resm'
+LNAME='PLA mass concentration residual'
+UNITS='kg m-3'
+DIM(1)='level'
+
+NAME='resn1'
+LNAME='PLA number concentration residual 1'
+UNITS='m-3'
+DIM(1)='level'
+
+NAME='resn2'
+LNAME='PLA number concentration residual 2'
+UNITS='m-3'
+DIM(1)='level'
+
+NAME='resn3'
+LNAME='PLA number concentration residual 3'
+UNITS='m-3'
+DIM(1)='level'
+
+NAME='resm1'
+LNAME='PLA mass concentration residual 1'
+UNITS='kg m-3'
+DIM(1)='level'
+
+NAME='resm2'
+LNAME='PLA mass concentration residual 2'
+UNITS='kg m-3'
+DIM(1)='level'
+
+NAME='resm3'
+LNAME='PLA mass concentration residual 3'
+UNITS='kg m-3'
+DIM(1)='level'
+
+NAME='vsdvl'
+LNAME='Aerosol volume size distribution'
+UNITS='m3 m-2'
+DIM(1)='raddry'
+
+NAME='defxmd'
+LNAME='Emission size distribution for mineral dust mass'
+UNITS='10-6 g m-3'
+DIM(1)='raddry'
+
+NAME='defnmd'
+LNAME='Emission size distribution for mineral dust number'
+UNITS='cm-3'
+DIM(1)='raddry'
+
+NAME='diagmd1'
+LNAME='Emission size distribution flux for mineral dust mass 1'
+UNITS='kg m-2 s-1'
+DIM(1)='isdust'
+
+NAME='diagmd2'
+LNAME='Emission size distribution flux for mineral dust mass 2'
+UNITS='kg m-2 s-1'
+DIM(1)='isdust'
+
+NAME='diagmdn1'
+LNAME='Emission size distribution flux for mineral dust number 1'
+UNITS='m-2 s-1'
+DIM(1)='isdust'
+
+NAME='diagmdn2'
+LNAME='Emission size distribution flux for mineral dust number 2'
+UNITS='m-2 s-1'
+DIM(1)='isdust'
+
+! ISVDUST DIAGNOSTIC VARIABLES
+
+!NAME='umd'
+!LNAME='Wind speed in mineral dust calculations'
+!UNITS='m s-1'
+
+!NAME='ustarmd'
+!LNAME='Friction velocity in mineral dust calculations'
+!UNITS='cm s-1' 
+
+!NAME='ustarmdthr'
+!LNAME='Friction velocity threshold in mineral dust calculations'
+!UNITS='cm s-1'
+
+!NAME='fallmd'
+!LNAME='fluxall in mineral dust calculations'
+!UNITS='NA'
+
+!NAME='fa10md'
+!LNAME='fa10 in mineral dust calculations'
+!UNITS='NA'
+
+!NAME='fa2md'
+!LNAME='fa2 in mineral dust calculations'
+!UNITS='NA'
+
+!NAME='fa1md'
+!LNAME='fa1 in mineral dust calculations'
+!UNITS='NA'
+
+!NAME='ustarmdthtfr'
+!LNAME='Time fraction friction velocity threshold exceedance in mineral dust calculations'
+!UNITS='1'
+

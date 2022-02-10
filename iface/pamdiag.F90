@@ -4,7 +4,7 @@
 !!    @authors K. von Salzen
 !
 !-----------------------------------------------------------------------
-subroutine pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
+subroutine pamdiag(xrow,ilg,ilevp1,ntrac,iaindt,il1,il2, &
                          ilev,dp,throw,rhc,ph,cldt,rmu, &
                          ssldrow,ressrow,vessrow,dsldrow,redsrow, &
                          vedsrow,bcldrow,rebcrow,vebcrow,ocldrow, &
@@ -29,7 +29,6 @@ subroutine pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
   !-----------------------------------------------------------------------
   !     * input variables.
   !
-  integer, intent(in), dimension(ntracp) :: iaind !< Aerosol tracer index array
   real, intent(in), dimension(ilg,ilevp1,ntrac) :: xrow !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\$
   real, intent(in), dimension(ilg,ilevp1) :: throw !< Grid-cell mean temperature of air \f$[K]\f$
   real, intent(in), dimension(ilg,ilev) :: dp !< Depth of grid cells \f$[Pa]\f$
@@ -44,8 +43,8 @@ subroutine pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
   integer, intent(in) :: ilev !< Number of vertical grid cells
   integer, intent(in) :: ilevp1 !< Number of vertical grid cells
   integer, intent(in) :: ntrac !< Number of tracers
-  integer, intent(in) :: ntracp !< Number of aerosol tracers
   integer, intent(in) :: irfrc !< Flag for calculation of radiative forcing
+  integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
   !
   !     * output variables.
   !
@@ -114,10 +113,10 @@ subroutine pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
   real, intent(out), dimension(ilg) :: tmocrow !< Extra diagnostic output
   real, intent(out), dimension(ilg) :: tmbcrow !< Extra diagnostic output
   real, intent(out), dimension(ilg) :: tmsprow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,ilev,kint+kext) :: pm25row !< PM2.5
-  real, intent(out), dimension(ilg,ilev,kint+kext) :: pm10row !< PM10
-  real, intent(out), dimension(ilg,ilev,kint+kext) :: dm25row !< PM2.5 dry
-  real, intent(out), dimension(ilg,ilev,kint+kext) :: dm10row !< PM10 dry
+  real, intent(out), dimension(ilg,ilev) :: pm25row !< PM2.5
+  real, intent(out), dimension(ilg,ilev) :: pm10row !< PM10
+  real, intent(out), dimension(ilg,ilev) :: dm25row !< PM2.5 dry
+  real, intent(out), dimension(ilg,ilev) :: dm10row !< PM10 dry
   !
   !     * diagnostic input variables.
   !
@@ -196,10 +195,10 @@ subroutine pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
   real, allocatable, dimension(:,:,:) :: socm !<
   real, allocatable, dimension(:,:,:) :: sbcm !<
   real, allocatable, dimension(:,:,:) :: siwm !<
-  real, allocatable, dimension(:,:,:) :: pm2p5 !<
-  real, allocatable, dimension(:,:,:) :: pm10 !<
-  real, allocatable, dimension(:,:,:) :: pm2p5d !<
-  real, allocatable, dimension(:,:,:) :: pm10d !<
+  real, allocatable, dimension(:,:,:) :: pm2p5 !< wet PM2.5 separated by aerosol type (int and ext mixed)
+  real, allocatable, dimension(:,:,:) :: pm10 !< wet PM10 separated by aerosol type (int and ext mixed)
+  real, allocatable, dimension(:,:,:) :: pm2p5d !< dry PM2.5 separated by aerosol type (int and ext mixed)
+  real, allocatable, dimension(:,:,:) :: pm10d !< dry PM10 separated by aerosol type (int and ext mixed)
   !
   !     internal work variables
   !
@@ -301,7 +300,7 @@ subroutine pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
   msgp2a=ilevp1-leva+1
   msgp1a=ilev  -leva+1
   do ns=1,ntracs
-    n=iaind(ns)
+    n=iaindt + ns - 1
     trac (1:ilga,1:leva,ns)=xrow(il1:il2,msgp2a:ilevp1,n)
   end do
   !
@@ -370,14 +369,10 @@ subroutine pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
   !     extra diagnostic output.
   !
   if (kxtra1) then
-    pm25row(il1:il2,msgp1a:ilev,1:kint+kext)=pm25row(il1:il2,msgp1a:ilev,1:kint+kext) &
-                                    +pm2p5*saverad
-    pm10row(il1:il2,msgp1a:ilev,1:kint+kext)=pm10row(il1:il2,msgp1a:ilev,1:kint+kext) &
-                                    +pm10*saverad
-    dm25row(il1:il2,msgp1a:ilev,1:kint+kext)=dm25row(il1:il2,msgp1a:ilev,1:kint+kext) &
-                                    +pm2p5d*saverad
-    dm10row(il1:il2,msgp1a:ilev,1:kint+kext)=dm10row(il1:il2,msgp1a:ilev,1:kint+kext) &
-                                    +pm10d*saverad
+    pm25row(il1:il2,msgp1a:ilev)=pm25row(il1:il2,msgp1a:ilev) + sum(pm2p5, dim=3)*saverad
+    pm10row(il1:il2,msgp1a:ilev)=pm10row(il1:il2,msgp1a:ilev) + sum(pm10, dim=3)*saverad
+    dm25row(il1:il2,msgp1a:ilev)=dm25row(il1:il2,msgp1a:ilev) + sum(pm2p5d, dim=3)*saverad
+    dm10row(il1:il2,msgp1a:ilev)=dm10row(il1:il2,msgp1a:ilev) + sum(pm10d, dim=3)*saverad
   end if
   if (kxtra2) then
     sdvlrow(il1:il2,:)=sdvl(:,:)
@@ -481,10 +476,10 @@ subroutine pamdiag(xrow,iaind,ilg,ilevp1,ntrac,il1,il2,ntracp, &
     socmrow(il1:il2,1:msgp1a-1,:)=0.
     sbcmrow(il1:il2,1:msgp1a-1,:)=0.
     siwmrow(il1:il2,1:msgp1a-1,:)=0.
-    pm25row(il1:il2,1:msgp1a-1,1:kint+kext)=0.
-    pm10row(il1:il2,1:msgp1a-1,1:kint+kext)=0.
-    dm25row(il1:il2,1:msgp1a-1,1:kint+kext)=0.
-    dm10row(il1:il2,1:msgp1a-1,1:kint+kext)=0.
+    pm25row(il1:il2,1:msgp1a-1)=0.
+    pm10row(il1:il2,1:msgp1a-1)=0.
+    dm25row(il1:il2,1:msgp1a-1)=0.
+    dm10row(il1:il2,1:msgp1a-1)=0.
   end if
   !
   !-----------------------------------------------------------------------

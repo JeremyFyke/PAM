@@ -10,14 +10,14 @@ subroutine xit(name,n)
   implicit none
   !
   integer :: i !<
-  integer :: n !<
+  integer, intent(in) :: n !<
   character(len=*) :: name !<
   character(len=8) :: name8 !<
   character(len=8) :: dash !<
   character(len=8) :: star !<
   character(len=30) :: frmt !<
   !
-  frmt = "('0',A8,'  END  ',A8,9A8,I8)"
+  FRMT = "('0',A8,'  END  ',A8,9A8,I8)"
   !
   data dash /'--------'/, star /'********'/
   !---------------------------------------------------------------------
@@ -41,4 +41,3 @@ end
 !!     N < 0 is for an abnormal end. The line is dotted.
 !!     If N is less than -100 the program simply terminates.
 !!     Otherwise if N is less than zero the program aborts.
-

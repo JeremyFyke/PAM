@@ -5,50 +5,48 @@
 !
 !-----------------------------------------------------------------------
 subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
-                  psvvrow,svmbrow,svcbrow,pnvbrow,pnmbrow, &
-                  pncbrow,psvbrow,psmbrow,pscbrow,qnvbrow, &
-                  qnmbrow,qncbrow,qsvbrow,qsmbrow,qscbrow, &
-                  qgvbrow,qgmbrow,qgcbrow,qdvbrow,qdmbrow, &
-                  qdcbrow,onvbrow,onmbrow,oncbrow,osvbrow, &
-                  osmbrow,oscbrow,ogvbrow,ogmbrow,ogcbrow, &
-                  devbrow,pdevrow,dembrow,decbrow,divbrow, &
-                  pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
-                  rembrow,recbrow,rivbrow,privrow,rimbrow, &
-                  ricbrow, &
-                  xrow,sfrcrol,iaind,ilg,ilevp1,ntrac,msgp2, &
-                  il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
-                  ilev,ican,msgp1,zh,zf,ph,pf,dp,throw,qrow, &
-                  qtn,hmn,rhc,rht,wg,wsub,zmratep,zmlwc,zfsnow, &
-                  zfrain,zclf,clrfr,clrfs,zfevap,zfsubl, &
-                  pbltrow,smfrac,fcs,fgs,fc,fg, &
-                  zspd,zspdso,zspdsbs,cdml,cdmnl,ustarbs, &
-                  flnd,focn,sicn,gtrow,fnrol, &
-                  fcanrow,spotrow,st02row,st03row,st04row, &
-                  st06row,st13row,st14row,st15row,st16row, &
-                  st17row,suz0row,bsfrac,pdsfrow,atau,zfs,pfs, &
-                  sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
-                  dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
-                  dsuem4,o3row,hno3row,nh3row,nh4row,timstpam, &
-                  co2_ppm,kount,tmin,zcdnrow,bcicrow,depbrol, &
-                  cornrow,cormrow,rsn1row,rsm1row, &
-                  vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
-                  vrm2row,rsn3row,rsm3row,vrn3row,vrm3row, &
-                  vncnrow,vasnrow,vscdrow,vgsprow,sncnrow, &
-                  ssunrow,scndrow,sgsprow,defxrow,defnrow, &
-                  acasrow,acoarow,acbcrow,acssrow,acmdrow, &
-                  ntrow,n20row,n50row,n100row,n200row, &
-                  wtrow,w20row,w50row,w100row,w200row,ccnrow, &
-                  ccnerow,cc02row,cc04row,cc08row,cc16row, &
-                  rcrirow,supsrow,voaerow,vbcerow,vaserow, &
-                  vmderow,vsserow,voawrow,vbcwrow,vaswrow, &
-                  vmdwrow,vsswrow,voadrow,vbcdrow,vasdrow, &
-                  vmddrow,vssdrow,voagrow,vbcgrow,vasgrow, &
-                  vmdgrow,vssgrow,vasirow,vas1row,vas2row, &
-                  vas3row,henrrow,o3frow,h2o2frow,wparrow, &
-                  vccnrow,vcnerow,dmacrow,dmcorow,dnacrow, &
-                  dncorow,duwdrow,dustrow,duthrow,fallrow, &
-                  fa10row,fa2row ,fa1row ,usmkrow,defarow, &
-                  defcrow,sicn_crt,saverad,isvdust,leva,mynode,runall,timstmod &
+                         psvvrow,svmbrow,svcbrow,qnvbrow, &
+                         qnmbrow,qncbrow,qsvbrow,qsmbrow,qscbrow, &
+                         qgvbrow,qgmbrow,qgcbrow,qdvbrow,qdmbrow, &
+                         qdcbrow, &
+                         devbrow,pdevrow,dembrow,decbrow,divbrow, &
+                         pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
+                         rembrow,recbrow,rivbrow,privrow,rimbrow, &
+                         ricbrow, &
+                         xrow,sfrcrol,iaindt,ilg,ilevp1,ntrac,msgp2, &
+                         il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
+                         ilev,ican,msgp1,zh,zf,ph,pf,dp,throw,qrow, &
+                         qtn,hmn,rhc,rht,wg,wsub,zmratep,zmlwc,zfsnow, &
+                         zfrain,zclf,clrfr,clrfs,zfevap,zfsubl, &
+                         pbltrow,smfrac,fcs,fgs,fc,fg, &
+                         zspd,zspdso,zspdsbs,cdml,cdmnl,ustarbs, &
+                         flnd,focn,sicn,gtrow,fnrol, &
+                         fcanrow,spotrow,st02row,st03row,st04row, &
+                         st06row,st13row,st14row,st15row,st16row, &
+                         st17row,suz0row,bsfrac,pdsfrow,atau,zfs,pfs, &
+                         sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
+                         dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
+                         dsuem4,o3row,hno3row,nh3row,nh4row,timstpam, &
+                         co2_ppm,kount,tmin,zcdnrow,bcicrow,depbrol, &
+                         cornrow,cormrow,rsn1row,rsm1row, &
+                         vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
+                         vrm2row,rsn3row,rsm3row,vrn3row,vrm3row, &
+                         vncnrow,vasnrow,vscdrow,vgsprow,sncnrow, &
+                         ssunrow,scndrow,sgsprow,defxrow,defnrow, &
+                         acasrow,acoarow,acbcrow,acssrow,acmdrow, &
+                         ntrow,n20row,n50row,n100row,n200row, &
+                         wtrow,w20row,w50row,w100row,w200row,ccnrow, &
+                         ccnerow,cc02row,cc04row,cc08row,cc16row, &
+                         rcrirow,supsrow,voaerow,vbcerow,vaserow, &
+                         vmderow,vsserow,voawrow,vbcwrow,vaswrow, &
+                         vmdwrow,vsswrow,voadrow,vbcdrow,vasdrow, &
+                         vmddrow,vssdrow,voagrow,vbcgrow,vasgrow, &
+                         vmdgrow,vssgrow,vasirow,vas1row,vas2row, &
+                         vas3row,henrrow,o3frow,h2o2frow,wparrow, &
+                         vccnrow,vcnerow,dmacrow,dmcorow,dnacrow, &
+                         dncorow,duwdrow,dustrow,duthrow,fallrow, &
+                         fa10row,fa2row ,fa1row ,usmkrow,defarow, &
+                         defcrow,sicn_crt,saverad,isvdust,leva,mynode,runall,timstmod &
 #if defined(GM_PAM)
                   ,busper, busvol, busper_size, busvol_size &
 #endif
@@ -81,6 +79,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   integer, intent(in) :: msgp1 !< currently unused parameter
   integer, intent(in) :: msgp2 !< index of highest vertical grid cell
   integer, intent(in) :: ntracp !< number of aerosol tracers
+  integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
   integer, intent(in) :: ilev !< number of vertical grid cells
   integer, intent(in) :: ican !< number of land surface scheme canopy types
   integer, intent(in) :: iso2 !< tracer index for sulphur dioxide gas
@@ -144,8 +143,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(in), dimension(ilg) :: zspd !< model surface horizontal wind speed (m/sec)
   real, intent(in), dimension(ilg) :: zspdso !< model surface horizontal wind speed over open ocean (m/sec)
   real, intent(in), dimension(ilg) :: zspdsbs !< model surface horizontal wind speed over bare ground (m/sec)
-  real, intent(in), dimension(ilg) :: cdml !< surface drag coefficient over land (m2/sec2)
-  real, intent(in), dimension(ilg) :: cdmnl !< surface drag coefficient over water, ice, and open ocean (m2/sec2)
+  real, intent(in), dimension(ilg) :: cdml !< surface drag coefficient over land (dimensionless)
+  real, intent(in), dimension(ilg) :: cdmnl !< surface drag coefficient over water, ice, and open ocean (dimensionless)
   real, intent(in), dimension(ilg) :: ustarbs !< friction velocity over bare ground (m/sec)
   real, intent(in), dimension(ilg) :: flnd !< fraction of land in a grid cell
   real, intent(in), dimension(ilg) :: focn !< fraction of open ocean in a grid cell
@@ -189,13 +188,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(inout), dimension(ilg,ilev,nrmfld) :: svmbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,nrmfld) :: svcbrow !< pla internal array
   !
-  real, intent(inout), dimension(ilg,ilev,isaintt) :: pnvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: pnmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: pncbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt) :: psvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: psmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: pscbrow !< pla internal array
-  !
   real, intent(inout), dimension(ilg,ilev,isaintt) :: qnvbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: qnmbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: qncbrow !< pla internal array
@@ -209,16 +201,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(inout), dimension(ilg,ilev) :: qdvbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,nrmfld) :: qdmbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,nrmfld) :: qdcbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt) :: onvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: onmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: oncbrow !< pla internal array
-  !
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt) :: osvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: osmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: oscbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev) :: ogvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: ogmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: ogcbrow !< pla internal array
   !
   real, intent(inout), dimension(ilg,ilev,kextt) :: devbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,kextt) :: pdevrow !< pla internal array
@@ -340,11 +322,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !
   !     * pam in/output variables and parameters
   !
-  integer, allocatable, dimension(:,:,:,:)   :: oncbio !<
-  integer, allocatable, dimension(:,:,:,:,:) :: oscbio !<
-  integer, allocatable, dimension(:,:,:,:)   :: pncbio !<
-  integer, allocatable, dimension(:,:,:,:,:) :: pscbio !<
-  integer, allocatable, dimension(:,:,:)     :: ogcbio !<
   integer, allocatable, dimension(:,:,:)     :: svcbio !<
   integer, allocatable, dimension(:,:,:,:)   :: decbio !<
   integer, allocatable, dimension(:,:,:)     :: dicbio !<
@@ -360,16 +337,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, allocatable, dimension(:,:)       :: svvbio !<
   real, allocatable, dimension(:,:)       :: psvvio !<
   real, allocatable, dimension(:,:,:)     :: svmbio !<
-  real, allocatable, dimension(:,:,:)     :: pnvbio !<
-  real, allocatable, dimension(:,:,:,:)   :: pnmbio !<
-  real, allocatable, dimension(:,:,:,:)   :: psvbio !<
-  real, allocatable, dimension(:,:,:,:,:) :: psmbio !<
-  real, allocatable, dimension(:,:,:)     :: onvbio !<
-  real, allocatable, dimension(:,:,:,:)   :: onmbio !<
-  real, allocatable, dimension(:,:,:,:)   :: osvbio !<
-  real, allocatable, dimension(:,:,:,:,:) :: osmbio !<
-  real, allocatable, dimension(:,:)       :: ogvbio !<
-  real, allocatable, dimension(:,:,:)     :: ogmbio !<
   real, allocatable, dimension(:,:,:)     :: devbio !<
   real, allocatable, dimension(:,:,:)     :: pdevio !<
   real, allocatable, dimension(:,:,:,:)   :: dembio !<
@@ -397,7 +364,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, allocatable, dimension(:,:) :: pha !<
   real, allocatable, dimension(:,:) :: pfa !<
   real, allocatable, dimension(:,:) :: dpa !<
-  real, allocatable, dimension(:,:) :: ta !<
+  real, allocatable, dimension(:,:) :: ta !< Air temperature \f$[K]\f$ 
   real, allocatable, dimension(:,:) :: rva !<
   real, allocatable, dimension(:,:) :: qtna !<
   real, allocatable, dimension(:,:) :: hmna !<
@@ -405,10 +372,10 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, allocatable, dimension(:,:) :: rhta !<
   real, allocatable, dimension(:,:) :: wcta !<
   real, allocatable, dimension(:,:) :: spmrep !<
-  real, allocatable, dimension(:,:) :: szmlwc !<
+  real, allocatable, dimension(:,:) :: szmlwc !< Cloud liquid water mass mixing ratio in cloudy portion of grid cell \f$[kg/kg]\f$ 
   real, allocatable, dimension(:,:) :: spfsnow !<
   real, allocatable, dimension(:,:) :: spfrain !<
-  real, allocatable, dimension(:,:) :: szclf !<
+  real, allocatable, dimension(:,:) :: szclf !< Cloud fraction 
   real, allocatable, dimension(:,:) :: sclrfr !<
   real, allocatable, dimension(:,:) :: sclrfs !<
   real, allocatable, dimension(:,:) :: spfevap !<
@@ -491,32 +458,32 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, allocatable, dimension(:,:) :: ssun !<
   real, allocatable, dimension(:,:) :: scnd !<
   real, allocatable, dimension(:,:) :: sgsp !<
-  real, allocatable, dimension(:,:) :: ccn !<
-  real, allocatable, dimension(:,:) :: ccne !<
-  real, allocatable, dimension(:,:) :: cc02 !<
-  real, allocatable, dimension(:,:) :: cc04 !<
-  real, allocatable, dimension(:,:) :: cc08 !<
-  real, allocatable, dimension(:,:) :: cc16 !<
-  real, allocatable, dimension(:,:) :: rcri !<
-  real, allocatable, dimension(:,:) :: sups !<
+  real, allocatable, dimension(:,:) :: ccn !< Instantaneous cloud droplet number concentration \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: ccne !< Cloud droplet number concentration, empirical approach \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cc02 !< Cloud condensation nuclei concentration at 0.2% supersaturation \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cc04 !< Cloud condensation nuclei concentration at 0.4% supersaturation \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cc08 !< Cloud condensation nuclei concentration at 0.8% supersaturation \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cc16 !< Cloud condensation nuclei concentration at 1.6% supersaturation \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: rcri !< Critical aerosol radius for cloud activation \f$[m]\f$
+  real, allocatable, dimension(:,:) :: sups !< Maximum water vapour supersaturation in cloud \f$[%]\f$
   real, allocatable, dimension(:,:) :: henr !<
   real, allocatable, dimension(:,:) :: o3frc !<
   real, allocatable, dimension(:,:) :: h2o2frc !<
-  real, allocatable, dimension(:,:) :: cnt !<
-  real, allocatable, dimension(:,:) :: cn20 !<
-  real, allocatable, dimension(:,:) :: cn50 !<
-  real, allocatable, dimension(:,:) :: cn100 !<
-  real, allocatable, dimension(:,:) :: cn200 !<
-  real, allocatable, dimension(:,:) :: cntw !<
-  real, allocatable, dimension(:,:) :: cn20w !<
-  real, allocatable, dimension(:,:) :: cn50w !<
-  real, allocatable, dimension(:,:) :: cn100w !<
-  real, allocatable, dimension(:,:) :: cn200w !<
-  real, allocatable, dimension(:,:) :: acas !<
-  real, allocatable, dimension(:,:) :: acoa !<
-  real, allocatable, dimension(:,:) :: acbc !<
-  real, allocatable, dimension(:,:) :: acss !<
-  real, allocatable, dimension(:,:) :: acmd !<
+  real, allocatable, dimension(:,:) :: cnt !< Total aerosol number concentration \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cn20 !< Aerosol number concentration, particle diameter > 20nm \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cn50 !< Aerosol number concentration, particle diameter > 50nm \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cn100 !< Aerosol number concentration, particle diameter > 100nm \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cn200 !< Aerosol number concentration, particle diameter > 200nm \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cntw !< Wet aerosol number concentration \f$[/cm^3]\f$ 
+  real, allocatable, dimension(:,:) :: cn20w !< Wet aerosol number concentration, particle diameter > 20nm \f$[/cm^3]\f 
+  real, allocatable, dimension(:,:) :: cn50w !< Wet aerosol number concentration, particle diameter > 50nm \f$[/cm^3]\f$ 
+  real, allocatable, dimension(:,:) :: cn100w !< Wet aerosol number concentration, particle diameter > 100nm \f$[/cm^3]\f$ 
+  real, allocatable, dimension(:,:) :: cn200w !< Wet aerosol number concentration, particle diameter > 200nm \f$[/cm^3]\f$ 
+  real, allocatable, dimension(:,:) :: acas !< Ammonium sulphate mass mixing ratio \f$[kg/m^3]\f$
+  real, allocatable, dimension(:,:) :: acoa !< Organic aerosol mass mixing ratio \f$[kg/m^3]\f$
+  real, allocatable, dimension(:,:) :: acbc !< Black carbon mass mixing ratio \f$[kg/m^3]\f$
+  real, allocatable, dimension(:,:) :: acss !< Sea salt mass mixing ratio \f$[kg/m^3]\f$
+  real, allocatable, dimension(:,:) :: acmd !< Mineral dust mass mixing ratio \f$[kg/m^3]\f$
   real, allocatable, dimension(:,:) :: defx !<
   real, allocatable, dimension(:,:) :: defn !<
   real, allocatable, dimension(:) :: voae !<
@@ -699,21 +666,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   allocate(psvvio(ilga,leva))
   allocate(svmbio(ilga,leva,nrmfld))
   allocate(svcbio(ilga,leva,nrmfld))
-  allocate(pnvbio(ilga,leva,isaint))
-  allocate(pnmbio(ilga,leva,isaint,nrmfld))
-  allocate(pncbio(ilga,leva,isaint,nrmfld))
-  allocate(psvbio(ilga,leva,isaint,kint))
-  allocate(psmbio(ilga,leva,isaint,kint,nrmfld))
-  allocate(pscbio(ilga,leva,isaint,kint,nrmfld))
-  allocate(onvbio(ilga,leva,isaint))
-  allocate(onmbio(ilga,leva,isaint,nrmfld))
-  allocate(oncbio(ilga,leva,isaint,nrmfld))
-  allocate(osvbio(ilga,leva,isaint,kint))
-  allocate(osmbio(ilga,leva,isaint,kint,nrmfld))
-  allocate(oscbio(ilga,leva,isaint,kint,nrmfld))
-  allocate(ogvbio(ilga,leva))
-  allocate(ogmbio(ilga,leva,nrmfld))
-  allocate(ogcbio(ilga,leva,nrmfld))
   allocate(devbio(ilga,leva,kext))
   allocate(pdevio(ilga,leva,kext))
   allocate(dembio(ilga,leva,kext,nrmfld))
@@ -830,9 +782,9 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   msgp2a=ilevp1-leva+1
   msgp1a=ilev  -leva+1
   do ns=1,ntracs
-        n=iaind(ns)
-        trac (1:ilga,1:leva,ns)=xrow   (il1:il2,msgp2a:ilevp1,n)
-        trrat(1:ilga,1:leva,ns)=sfrcrol(il1:il2,msgp1a:ilev,n)
+    n=iaindt + ns -1
+    trac (1:ilga,1:leva,ns)=xrow   (il1:il2,msgp2a:ilevp1,n)
+    trrat(1:ilga,1:leva,ns)=sfrcrol(il1:il2,msgp1a:ilev,n)
   end do
   !
   !     copy gas tracer fields.
@@ -989,23 +941,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   svmbio=svmbrow(il1:il2,msgp1a:ilev,:)
   svcbio=nint(svcbrow(il1:il2,msgp1a:ilev,:))
   !
-  pnvbio=pnvbrow(il1:il2,msgp1a:ilev,:)
-  pnmbio=pnmbrow(il1:il2,msgp1a:ilev,:,:)
-  pncbio=nint(pncbrow(il1:il2,msgp1a:ilev,:,:))
-  psvbio=psvbrow(il1:il2,msgp1a:ilev,:,:)
-  psmbio=psmbrow(il1:il2,msgp1a:ilev,:,:,:)
-  pscbio=nint(pscbrow(il1:il2,msgp1a:ilev,:,:,:))
-  !
-  onvbio=onvbrow(il1:il2,msgp1a:ilev,:)
-  onmbio=onmbrow(il1:il2,msgp1a:ilev,:,:)
-  oncbio=nint(oncbrow(il1:il2,msgp1a:ilev,:,:))
-  osvbio=osvbrow(il1:il2,msgp1a:ilev,:,:)
-  osmbio=osmbrow(il1:il2,msgp1a:ilev,:,:,:)
-  oscbio=nint(oscbrow(il1:il2,msgp1a:ilev,:,:,:))
-  ogvbio=ogvbrow(il1:il2,msgp1a:ilev)
-  ogmbio=ogmbrow(il1:il2,msgp1a:ilev,:)
-  ogcbio=nint(ogcbrow(il1:il2,msgp1a:ilev,:))
-  !
   devbio=devbrow(il1:il2,msgp1a:ilev,:)
   pdevio=pdevrow(il1:il2,msgp1a:ilev,:)
   dembio=dembrow(il1:il2,msgp1a:ilev,:,:)
@@ -1028,35 +963,32 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !     aerosol microphysical and chemical calculations.
   !
   call pam(trac,trrat, &
-                zha,zfa,pha,pfa,dpa,ta,rva,qtna,hmna,rha,rhta,wcta, &
-                spmrep,szmlwc,spfsnow,spfrain,szclf,sclrfr,sclrfs, &
-                spfevap,spfsubl,sgpr,soap, &
-                docem1s,docem2s,docem3s,docem4s, &
-                dbcem1s,dbcem2s,dbcem3s,dbcem4s, &
-                dsuem1s,dsuem2s,dsuem3s,dsuem4s, &
-                xo3,xna,xam,xnh3,fcana,pblts,smfrdu,fcsa,fgsa,fca, &
-                fga,zspddd,zspdss,zspddu,cdmla,cdmnla,ustard, &
-                flnddu,focndu,sicndu,gtrdu,fndu, &
-                spot,st02,st03,st04,st06,st13,st14,st15, &
-                st16,st17,suz0,slai,ataus,zfsa,pfsa, &
-                oednio,oercio,oidnio,oircio,svvbio,psvvio,svmbio, &
-                svcbio,pnvbio,pnmbio,pncbio,psvbio,psmbio,pscbio, &
-                onvbio,onmbio, &
-                oncbio,osvbio,osmbio,oscbio,ogvbio,ogmbio,ogcbio, &
-                devbio,pdevio,dembio,decbio,divbio,pdivio,dimbio, &
-                dicbio,revbio,previo,rembio,recbio,rivbio,privio, &
-                rimbio,ricbio, &
-                cdnc,bcic,acas,acoa,acbc,acss,acmd, &
-                corn,corm,rsn1,rsm1,rsn2,rsm2,rsn3,rsm3,sncn,ssun, &
-                scnd,sgsp,ccn,ccne,cc02,cc04,cc08,cc16,cnt,cn20, &
-                cn50,cn100,cn200,cntw,cn20w,cn50w,cn100w,cn200w, &
-                rcri,sups,vrn1,vrm1,vrn2,vrm2,vrn3,vrm3,vncn,vasn, &
-                vcnd,vgsp,defx,defn,voae,vbce,vase,vmde,vsse,voaw, &
-                vbcw,vasw,vmdw,vssw,voad,vbcd,vasd,vmdd,vssd,voag, &
-                vbcg,vasg,vmdg,vssg,vasi,vas1,vas2,vas3,henr,o3frc, &
-                h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco,duwd,dust, &
-                duth,fall,fa10,fa2,fa1,usmk,defa,defc,dt, &
-                sicn_crt,co2,icana,leva,ilga,knt,isvdust,runall,dtmod &
+               zha,zfa,pha,pfa,dpa,ta,rva,qtna,hmna,rha,rhta,wcta, &
+               spmrep,szmlwc,spfsnow,spfrain,szclf,sclrfr,sclrfs, &
+               spfevap,spfsubl,sgpr,soap, &
+               docem1s,docem2s,docem3s,docem4s, &
+               dbcem1s,dbcem2s,dbcem3s,dbcem4s, &
+               dsuem1s,dsuem2s,dsuem3s,dsuem4s, &
+               xo3,xna,xam,xnh3,fcana,pblts,smfrdu,fcsa,fgsa,fca, &
+               fga,zspddd,zspdss,zspddu,cdmla,cdmnla,ustard, &
+               flnddu,focndu,sicndu,gtrdu,fndu, &
+               spot,st02,st03,st04,st06,st13,st14,st15, &
+               st16,st17,suz0,slai,ataus,zfsa,pfsa, &
+               oednio,oercio,oidnio,oircio,svvbio,psvvio,svmbio,svcbio, &
+               devbio,pdevio,dembio,decbio,divbio,pdivio,dimbio, &
+               dicbio,revbio,previo,rembio,recbio,rivbio,privio, &
+               rimbio,ricbio, &
+               cdnc,bcic,acas,acoa,acbc,acss,acmd, &
+               corn,corm,rsn1,rsm1,rsn2,rsm2,rsn3,rsm3,sncn,ssun, &
+               scnd,sgsp,ccn,ccne,cc02,cc04,cc08,cc16,cnt,cn20, &
+               cn50,cn100,cn200,cntw,cn20w,cn50w,cn100w,cn200w, &
+               rcri,sups,vrn1,vrm1,vrn2,vrm2,vrn3,vrm3,vncn,vasn, &
+               vcnd,vgsp,defx,defn,voae,vbce,vase,vmde,vsse,voaw, &
+               vbcw,vasw,vmdw,vssw,voad,vbcd,vasd,vmdd,vssd,voag, &
+               vbcg,vasg,vmdg,vssg,vasi,vas1,vas2,vas3,henr,o3frc, &
+               h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco,duwd,dust, &
+               duth,fall,fa10,fa2,fa1,usmk,defa,defc,dt, &
+               sicn_crt,co2,icana,leva,ilga,knt,isvdust,runall,dtmod &
 #if defined (GM_PAM)
                ,busvol, busvol_size, metvar2d, metvar3d &
 #endif
@@ -1072,7 +1004,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
     !     copy aerosol tracer fields.
     !
     do ns=1,ntracs
-      n=iaind(ns)
+      n=iaindt + ns - 1
       xrow   (il1:il2,msgp2a:ilevp1,n) = trac (1:ilga,1:leva,ns)
       sfrcrol(il1:il2,msgp1a:ilev  ,n) = trrat(1:ilga,1:leva,ns)
     end do
@@ -1110,7 +1042,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !     calculations (hybrid variable).
   !
   if (ntracs > 0) then
-    do n=iaind(1),iaind(ntracs)
+    do n=iaindt, iaindt + ntracs - 1
       xrow(il1:il2,msgp2a:ilevp1,n)=max(xrow(il1:il2,msgp2a:ilevp1,n),tmin(n))
     end do
   end if
@@ -1456,21 +1388,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   deallocate(psvvio)
   deallocate(svmbio)
   deallocate(svcbio)
-  deallocate(pnvbio)
-  deallocate(pnmbio)
-  deallocate(pncbio)
-  deallocate(psvbio)
-  deallocate(psmbio)
-  deallocate(pscbio)
-  deallocate(onvbio)
-  deallocate(onmbio)
-  deallocate(oncbio)
-  deallocate(osvbio)
-  deallocate(osmbio)
-  deallocate(oscbio)
-  deallocate(ogvbio)
-  deallocate(ogmbio)
-  deallocate(ogcbio)
   deallocate(devbio)
   deallocate(pdevio)
   deallocate(dembio)
@@ -1588,247 +1505,232 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
 !!    list of variables (type, i: input, o: output, io: in+output)
 !!    |name     | in/out   | type description (units)                                 |
 !!    |:--------|:---------|:---------------------------------------------------------|
-!!    |oednrow  |io        |pla internal array|
-!!    |oercrow  |io        |pla internal array|
-!!    |oidnrow  |io        |pla internal array|
-!!    |oircrow  |io        |pla internal array|
-!!    |svvbrow  |io        |pla internal array|
-!!    |psvvrow  |io        |pla internal array|
-!!    |svmbrow  |io        |pla internal array|
-!!    |svcbrow  |io        |pla internal array|
-!!    |pnvbrow  |io        |pla internal array|
-!!    |pnmbrow  |io        |pla internal array|
-!!    |pncbrow  |io        |pla internal array|
-!!    |psvbrow  |io        |pla internal array|
-!!    |psmbrow  |io        |pla internal array|
-!!    |pscbrow  |io        |pla internal array|
-!!    |qnvbrow  |io        |pla internal array|
-!!    |qnmbrow  |io        |pla internal array|
-!!    |qncbrow  |io        |pla internal array|
-!!    |qsvbrow  |io        |pla internal array|
-!!    |qsmbrow  |io        |pla internal array|
-!!    |qscbrow  |io        |pla internal array|
-!!    |qgvbrow  |io        |pla internal array|
-!!    |qgmbrow  |io        |pla internal array|
-!!    |qgcbrow  |io        |pla internal array|
-!!    |qdvbrow  |io        |pla internal array|
-!!    |qdmbrow  |io        |pla internal array|
-!!    |qdcbrow  |io        |pla internal array|
-!!    |onvbrow  |io        |pla internal array|
-!!    |onmbrow  |io        |pla internal array|
-!!    |oncbrow  |io        |pla internal array|
-!!    |osvbrow  |io        |pla internal array|
-!!    |osmbrow  |io        |pla internal array|
-!!    |oscbrow  |io        |pla internal array|
-!!    |ogvbrow  |io        |pla internal array|
-!!    |ogmbrow  |io        |pla internal array|
-!!    |ogcbrow  |io        |pla internal array|
-!!    |devbrow  |io        |pla internal array|
-!!    |pdevrow  |io        |pla internal array|
-!!    |dembrow  |io        |pla internal array|
-!!    |decbrow  |io        |pla internal array|
-!!    |divbrow  |io        |pla internal array|
-!!    |pdivrow  |io        |pla internal array|
-!!    |dimbrow  |io        |pla internal array|
-!!    |dicbrow  |io        |pla internal array|
-!!    |revbrow  |io        |pla internal array|
-!!    |prevrow  |io        |pla internal array|
-!!    |rembrow  |io        |pla internal array|
-!!    |recbrow  |io        |pla internal array|
-!!    |rivbrow  |io        |pla internal array|
-!!    |privrow  |io        |pla internal array|
-!!    |rimbrow  |io        |pla internal array|
-!!    |ricbrow  |io        |pla internal array|
-!!    |xrow     |io        |grid-cell mean tracer mass mixing ratio (kg/kg)|
-!!    |sfrcrol  |io        |pla internal array|
-!!    |iaind    |i         |aerosol tracer index array|
-!!    |ilg      |i         |horizontal (lat/lon) grid cell index|
-!!    |ilevp1   |i         |number of vertical grid cells|
-!!    |ntrac    |i         |number of tracers|
-!!    |msgp2    |i         |index of highest vertical grid cell|
-!!    |il1      |i         |start index of first horizontal grid cell|
-!!    |il2      |i         |index of last horizontal grid cell|
-!!    |iso2     |i         |tracer index for sulphur dioxide gas|
-!!    |ihpo     |i         |tracer index for hydrogen peroxide gas|
-!!    |igs6     |i         |tracer index for sulphuric acid gas|
-!!    |igsp     |i         |tracer index for secondary organic aerosol precursor gas|
-!!    |ntracp   |i         |number of aerosol tracers|
-!!    |ilev     |i         |number of vertical grid cells|
-!!    |ican     |i         |number of land surface scheme canopy types|
-!!    |msgp1    |i         |currently unused parameter|
-!!    |zh       |i         |height of grid cell centres|
-!!    |zf       |i         |height of grid cell interfaces (m)|
-!!    |ph       |i         |pressure of grid cell centres (pa)|
-!!    |pf       |i         |pressure of grid cell interfaces (pa)|
-!!    |dp       |i         |depth of grid cells (pa)|
-!!    |throw    |i         |grid-cell mean temperature of air (k)|
-!!    |qrow     |i         |grid-cell mean water vapour mass mixing ratio (kg/kg)|
-!!    |qtn      |i         |total water mass mixing ratio in cloud updraft (kg/kg)|
-!!    |hmn      |i         |cloud water static energy in cloud updraft (j/kg)|
-!!    |rhc      |i         |relative humidity for clear sky portion of grid cell|
-!!    |rht      |i         |grid-cell mean relative humidity|
-!!    |wg       |i         |grid-cell mean vertical velocity (m/sec)|
-!!    |wsub     |i         |subgrid-scale component of vertical velocity in cloud updraft (m/sec)|
-!!    |zmratep  |i         |autoconversion + accretion rate in cloudy portion of grid cell|
-!!    |zmlwc    |i         |cloud liquid water mass mixing ratio in cloudy portion of grid cell (kg/kg)|
-!!    |zfsnow   |i         |grid-cell mean snowfall rate (kg/m2/sec), at bottom of each grid cell|
-!!    |zfrain   |i         |grid-cell mean rainfall rate (kg/m2/sec), at bottom of each grid cell|
-!!    |zclf     |i         |cloud fraction|
-!!    |clrfr    |i         |rain fraction (clear-sky part of grid cell that contains rain)|
-!!    |clrfs    |i         |snow fraction (clear-sky part of grid cell that contains snow)|
-!!    |zfevap   |i         |fraction of rain that evaporates in a model time step|
-!!    |zfsubl   |i         |fraction of snow that sublimates in a model time step|
-!!    |pbltrow  |i         |vertical index of grid cell immediately below the planetary boundary layer|
-!!    |smfrac   |i         |soil moisture fraction|
-!!    |fcs      |i         |fraction of canopy over snow on ground in a grid cell|
-!!    |fgs      |i         |fraction of snow on bare ground in a grid cell|
-!!    |fc       |i         |fraction of snow-free canopy in a grid cell|
-!!    |fg       |i         |fraction of snow-free bare ground in a grid cell|
-!!    |zspd     |i         |model surface horizontal wind speed (m/sec)|
-!!    |zspdso   |i         |model surface horizontal wind speed over open ocean (m/sec)|
-!!    |zspdsbs  |i         |model surface horizontal wind speed over bare ground (m/sec)|
-!!    |cdml     |i         |surface drag coefficient over land (m2/sec2)|
-!!    |cdmnl    |i         |surface drag coefficient over water, ice, and open ocean (m2/sec2)|
-!!    |ustarbs  |i         |friction velocity over bare ground (m/sec)|
-!!    |flnd     |i         |fraction of land in a grid cell|
-!!    |focn     |i         |fraction of open ocean in a grid cell|
-!!    |sicn     |i         |sea ice fraction|
-!!    |gtrow    |i         |temperature in bare ground (k)|
-!!    |fnrol    |i         |fraction of snow on ground|
-!!    |fcanrow  |i         |fraction of canopy type (1: tall coniferous,  2: tall broadleaf, 3: arable and crops, 4: grass, swamp and tundra)|
-!!    |spotrow  |i         |fraction of paleo lake beds|
-!!    |st02row  |i         |fraction of bare ground with medium grain size|
-!!    |st03row  |i         |fraction of bare ground with fine grain size|
-!!    |st04row  |i         |fraction of bare ground with coarse to medium grain size|
-!!    |st06row  |i         |fraction of bare ground with fine to medium grain size|
-!!    |st13row  |i         |fraction of bare ground for asian taklimakan|
-!!    |st14row  |i         |fraction of bare ground for asian loess|
-!!    |st15row  |i         |fraction of bare ground for asian gobi|
-!!    |st16row  |i         |fraction of bare ground for asian desert and sandland|
-!!    |st17row  |i         |fraction of bare ground for asian other mixture soil|
-!!    |suz0row  |i         |aerodynamic roughness length for bare ground|
-!!    |bsfrac   |i         |fraction of bare ground, method 1 (default)|
-!!    |pdsfrow  |i         |fraction of bare ground, method 2|
-!!    |atau     |i         |aging time scale of hydrophobic black carbon (sec)|
-!!    |zfs      |i         |height of surface (bottom of atmosphere) (m)|
-!!    |pfs      |i         |pressure at surface (bottom of atmosphere) (pa)|
-!!    |sgpp     |i         |sulphuric acid (gas) chemical production or emission rate (kg of sulphur/kg/sec)|
-!!    |ogpp     |i         |secondary organic aerosol precursor gas chemical production or emission rate (kg/kg/sec)|
-!!    |docem1   |i         |organic aerosol emission rate for open vegetation and biofuel burning (kg/kg/sec)|
-!!    |docem2   |i         |organic aerosol emission rate for fossil fuel burning (kg/kg/sec)|
-!!    |docem3   |i         |organic aerosol emission rate for aircraft (kg/kg/sec)|
-!!    |docem4   |i         |organic aerosol emission rate for shipping (kg/kg/sec)|
-!!    |dbcem1   |i         |black aerosol emission rate for open vegetation and biofuel burning (kg/kg/sec)|
-!!    |dbcem2   |i         |black aerosol emission rate for fossil fuel burning (kg/kg/sec)|
-!!    |dbcem3   |i         |black aerosol emission rate for aircraft (kg/kg/sec)|
-!!    |dbcem4   |i         |black aerosol emission rate for shipping (kg/kg/sec)|
-!!    |dsuem1   |i         |ammonium sulphate emission rate for open vegetation and biofuel burning (kg/kg/sec)|
-!!    |dsuem2   |i         |ammonium sulphate emission rate for fossil fuel burning (kg/kg/sec)|
-!!    |dsuem3   |i         |ammonium sulphate emission rate for aircraft (kg/kg/sec)|
-!!    |dsuem4   |i         |ammonium sulphate emission rate for shipping (kg/kg/sec)|
-!!    |o3row    |i         |ozone volume mixing ratio (m3/m3)|
-!!    |hno3row  |i         |nitric acid volume mixing ratio (m3/m3)|
-!!    |nh3row   |i         |ammonia volume mixing ratio (m3/m3)|
-!!    |nh4row   |i         |ammonium volume mixing ratio (m3/m3)|
-!!    |timst    |i         |model time step|
-!!    |co2_ppm  |i         |carbon dioxide volume mixing ratio (ppm)|
-!!    |kount    |i         |time step number|
-!!    |tmin     |i         |minimum tracer mass mixing ratio (kg/kg)|
-!!    |zcdnrow  |o         |cloud droplet number concentration, hole-filled and time intepolated (1/m3)|
-!!    |bcicrow  |o         |activated black carbon mass mixing ratio in cloudy portion of grid cell (kg/kg)|
-!!    |depbrol  |io        |total (dry + wet) black carbon deposition flux (kg/m2/sec)|
-!!    |cornrow  |io        |pla numerical diagnostic array (number correction)|
-!!    |cormrow  |io        |pla numerical diagnostic array (mass correction)|
-!!    |rsn1row  |io        |pla numerical diagnostic array (number residuum 1)|
-!!    |rsm1row  |io        |pla numerical diagnostic array (mass residuum 1)|
-!!    |vrn1row  |io        |pla numerical diagnostic array (vertically integrated number residuum 1)|
-!!    |vrm1row  |io        |pla numerical diagnostic array (vertically integrated mass residuum 1)|
-!!    |rsn2row  |io        |pla numerical diagnostic array (number residuum 2)|
-!!    |rsm2row  |io        |pla numerical diagnostic array (mass residuum 2)|
-!!    |vrn2row  |io        |pla numerical diagnostic array (vertically integrated number residuum 2)|
-!!    |vrm2row  |io        |pla numerical diagnostic array (vertically integrated mass residuum 2)|
-!!    |rsn3row  |io        |pla numerical diagnostic array (number residuum 3)|
-!!    |rsm3row  |io        |pla numerical diagnostic array (mass residuum 3)|
-!!    |vrn3row  |io        |pla numerical diagnostic array (vertically integrated number residuum 3)|
-!!    |vrm3row  |io        |pla numerical diagnostic array (vertically integrated mass residuum 3)|
-!!    |vncnrow  |io        |pla diagnostic array (vertically integrated nucleation rate for ammonium sulphate number) (/m2/sec)|
-!!    |vasnrow  |io        |pla diagnostic array (vertically integrated nucleation rate for ammoinum sulphate mass) (kg/m2/sec)|
-!!    |vscdrow  |io        |pla diagnostic array (vertically integrated condensation rate for ammonium sulphate mass) (kg/m2/sec)|
-!!    |vgsprow  |io        |pla diagnostic array (vertically integrated gas-phase production rate of sulphuric acid) (kg/m2/sec)|
-!!    |sncnrow  |o         |pla diagnostic array (nucleation rate for ammonium sulphate number) (/m3/sec)|
-!!    |ssunrow  |io        |pla diagnostic array (nucleation rate for ammonium sulphate mass) (kg/m3/sec)|
-!!    |scndrow  |o         |pla diagnostic array (condensation rate for ammonium sulphate mass) (kg/m3/sec)|
-!!    |sgsprow  |o         |pla diagnostic array (gas-phase production rate of sulphuric acid) (kg/m3/sec)|
-!!    |defxrow  |io        |pla diagnostic array (emission size distribution for mineral dust mass) (micro-g/m3)|
-!!    |defnrow  |io        |pla diagnostic array (emission size distribution for mineral dust number) (/cm3)|
-!!    |acasrow  |io        |pla diagnostic array (ammonium sulphate mass mixing ratio) (kg/kg)|
-!!    |acoarow  |io        |pla diagnostic array (organic aerosol mass mixing ratio) (kg/kg)|
-!!    |acbcrow  |io        |pla diagnostic array (black carbon mass mixing ratio) (kg/kg)|
-!!    |acssrow  |io        |pla diagnostic array (sea salt mass mixing ratio) (kg/kg)|
-!!    |acmdrow  |io        |pla diagnostic array (mineral dust mass mixing ratio) (kg/kg)|
-!!    |ntrow    |io        |pla diagnostic array (aerosol number concentration) (/cm3)|
-!!    |n20row   |io        |pla diagnostic array (aerosol number concentration, diameter > 20nm) (/cm3)|
-!!    |n50row   |io        |pla diagnostic array (aerosol number concentration, diameter > 50nm) (/cm3)|
-!!    |n100row  |io        |pla diagnostic array (aerosol number concentration, diameter > 100nm) (/cm3)|
-!!    |n200row  |io        |pla diagnostic array (aerosol number concentration, diameter > 200nm) (/cm3)|
-!!    |wtrow    |io        |pla diagnostic array (wet aerosol number concentration) (/cm3)|
-!!    |w20row   |io        |pla diagnostic array (wet aerosol number concentration, diameter > 20nm) (/cm3)|
-!!    |w50row   |io        |pla diagnostic array (wet aerosol number concentration, diameter > 50nm) (/cm3)|
-!!    |w100row  |io        |pla diagnostic array (wet aerosol number concentration, diameter > 100nm) (/cm3)|
-!!    |w200row  |io        |pla diagnostic array (wet aerosol number concentration, diameter > 200nm) (/cm3)|
-!!    |ccnrow   |o         |pla diagnostic array (instantaneous cloud droplet number concentration) (/cm3)|
-!!    |ccnerow  |o         |pla diagnostic array (cloud droplet number concentration, empirical approach) (/cm3)|
-!!    |cc02row  |io        |pla diagnostic array (cloud condensation nuclei concentration at 0.2% supersaturation) (/cm3)|
-!!    |cc04row  |io        |pla diagnostic array (cloud condensation nuclei concentration at 0.4% supersaturation) (/cm3)|
-!!    |cc08row  |io        |pla diagnostic array (cloud condensation nuclei concentration at 0.8% supersaturation) (/cm3)|
-!!    |cc16row  |io        |pla diagnostic array (cloud condensation nuclei concentration at 1.6% supersaturation) (/cm3)|
-!!    |rcrirow  |o         |pla diagnostic array (critical aerosol radius for cloud activation) (m)|
-!!    |supsrow  |o         |pla diagnostic array (maximum water vapour supersaturation in cloud) (%)|
-!!    |voaerow  |io        |pla diagnostic array (vertically integrated emission flux of organic aerosol) (kg/m2/sec)|
-!!    |vbcerow  |io        |pla diagnostic array (vertically integrated emission flux of black carbon) (kg/m2/sec)|
-!!    |vaserow  |io        |pla diagnostic array (vertically integrated emission flux of ammonium sulphate) (kg/m2/sec)|
-!!    |vmderow  |io        |pla diagnostic array (vertically integrated emission flux of mineral dust) (kg/m2/sec)|
-!!    |vsserow  |io        |pla diagnostic array (vertically integrated emission flux of sea salt) (kg/m2/sec)|
-!!    |voawrow  |io        |pla diagnostic array (vertically integrated wet deposition flux of organic aerosol) (kg/m2/sec)|
-!!    |vbcwrow  |io        |pla diagnostic array (vertically integrated wet deposition flux of black carbon) (kg/m2/sec)|
-!!    |vaswrow  |io        |pla diagnostic array (vertically integrated wet deposition flux of ammonium sulphate) (kg/m2/sec)|
-!!    |vmdwrow  |io        |pla diagnostic array (vertically integrated wet deposition flux of mineral dust) (kg/m2/sec)|
-!!    |vsswrow  |io        |pla diagnostic array (vertically integrated wet deposition flux of sea salt) (kg/m2/sec)|
-!!    |voadrow  |io        |pla diagnostic array (vertically integrated dry deposition flux of organic aerosol) (kg/m2/sec)|
-!!    |vbcdrow  |io        |pla diagnostic array (vertically integrated dry deposition flux of black carbon) (kg/m2/sec)|
-!!    |vasdrow  |io        |pla diagnostic array (vertically integrated dry deposition flux of ammonium sulphate) (kg/m2/sec)|
-!!    |vmddrow  |io        |pla diagnostic array (vertically integrated dry deposition flux of mineral dust) (kg/m2/sec)|
-!!    |vssdrow  |io        |pla diagnostic array (vertically integrated dry deposition flux of sea salt) (kg/m2/sec)|
-!!    |voagrow  |io        |pla diagnostic array (vertically integrated gas-to-particle conversion flux of organic aerosol) (kg/m2/sec)|
-!!    |vbcgrow  |io        |pla diagnostic array (vertically integrated gas-to-particle conversion flux of black carbon) (kg/m2/sec)|
-!!    |vasgrow  |io        |pla diagnostic array (vertically integrated gas-to-particle conversion flux of ammonium sulphate) (kg/m2/sec)|
-!!    |vmdgrow  |io        |pla diagnostic array (vertically integrated gas-to-particle conversion flux of mineral dust) (kg/m2/sec)|
-!!    |vssgrow  |io        |pla diagnostic array (vertically integrated gas-to-particle conversion flux of sea salt) (kg/m2/sec)|
-!!    |vasirow  |io        |pla diagnostic array (vertically integrated in-cloud oxidation flux of ammonium sulphate) (kg/m2/sec)|
-!!    |vas1row  |io        |pla diagnostic array (vertically integrated in-cloud scavenging flux of ammonium sulphate) (kg/m2/sec)|
-!!    |vas2row  |io        |pla diagnostic array (vertically integrated below-cloud scavenging flux of ammonium sulphate) (kg/m2/sec)|
-!!    |vas3row  |io        |pla diagnostic array (vertically integrated re-evaporation of ammonium sulphate in rain) (kg/m2/sec)|
-!!    |henrrow  |o         |pla diagnostic array (henrys law constant for sulphur dioxide)|
-!!    |o3frow   |o         |pla diagnostic array (ammonium sulphate production rate due to in-cloud ozone oxidation) (kg/kg/sec)|
-!!    |h2o2frow |o         |pla diagnostic array (ammonium sulphate production rate due to in-cloud hydrogen peroxide oxidation) (kg/kg/sec)|
-!!    |wparrow  |o         |pla diagnostic array (vertical velocity in cloud updraft) (m/sec)|
-!!    |vccnrow  |o         |pla diagnostic array (vertically integrated instantaneous cloud droplet number concentration) (/m2)|
-!!    |vcnerow  |o         |pla diagnostic array (vertically integrated instantaneous cloud droplet number concentration, empirical approach) (/m2)|
-!!    |dmacrow  |io        |pla diagnostic array (emission mass size distribution flux for mineral dust 1) (kg/m2/sec)|
-!!    |dmcorow  |io        |pla diagnostic array (emission mass size distribution flux for mineral dust 2) (kg/m2/sec)|
-!!    |dnacrow  |io        |pla diagnostic array (emission number size distribution flux for mineral dust 1) (kg/m2/sec)|
-!!    |dncorow  |io        |pla diagnostic array (emission number size distribution flux for mineral dust 2) (kg/m2/sec)|
-!!    |duwdrow  |io        |pla diagnostic array (wind speed in mineral dust calculation) (m/sec)|
-!!    |dustrow  |io        |pla diagnostic array (friction velocity in mineral dust calculation (m/sec)|
-!!    |duthrow  |io        |pla diagnostic array (friction velocity threshold in mineral dust calculation) (m/sec)|
-!!    |fallrow  |io        |pla diagnostic array (fluxall array in mineral dust calculation)|
-!!    |fa10row  |io        |pla diagnostic array (fa10 array in mineral dust calculation)|
-!!    |fa2row   |io        |pla diagnostic array (fa2 array in mineral dust calculation)|
-!!    |fa1row   |io        |pla diagnostic array (fa1 array in mineral dust calculation)|
-!!    |usmkrow  |io        |pla diagnostic array (time fraction of threshold exceedence in mineral dust calculation)|
-!!    |defarow  |io        |pla diagnostic array (emission flux of mineral dust mass for accumulation mode) (kg/m2/sec)|
-!!    |defcrow  |io        |pla diagnostic array (emission flux of mineral dust mass for coarse mode) (kg/m2/sec)|
-!!    |sicn_crt |i         |critical sea ice fraction|
-!!    |saverad  |i         |weighting factor for time integration of pla diagnostic results over 1/saverad number of model time steps|
-!!    |isvdust  |i         |switch for turning on/off extra diagnostic calculations for mineral dust processes|
-!!    |mynode   |i         |processor id|
+!!    |OEDNROW  |IO        |PLA INTERNAL ARRAY|
+!!    |OERCROW  |IO        |PLA INTERNAL ARRAY|
+!!    |OIDNROW  |IO        |PLA INTERNAL ARRAY|
+!!    |OIRCROW  |IO        |PLA INTERNAL ARRAY|
+!!    |SVVBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |PSVVROW  |IO        |PLA INTERNAL ARRAY|
+!!    |SVMBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |SVCBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |QNVBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |QNMBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |QNCBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |QSVBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |QSMBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |QSCBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |QGVBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |QGMBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |QGCBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |QDVBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |QDMBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |QDCBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |DEVBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |PDEVROW  |IO        |PLA INTERNAL ARRAY|
+!!    |DEMBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |DECBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |DIVBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |PDIVROW  |IO        |PLA INTERNAL ARRAY|
+!!    |DIMBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |DICBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |REVBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |PREVROW  |IO        |PLA INTERNAL ARRAY|
+!!    |REMBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |RECBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |RIVBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |PRIVROW  |IO        |PLA INTERNAL ARRAY|
+!!    |RIMBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |RICBROW  |IO        |PLA INTERNAL ARRAY|
+!!    |XROW     |IO        |GRID-CELL MEAN TRACER MASS MIXING RATIO (KG/KG)|
+!!    |SFRCROL  |IO        |PLA INTERNAL ARRAY|
+!!    |IAIND    |I         |AEROSOL TRACER INDEX ARRAY|
+!!    |ILG      |I         |HORIZONTAL (LAT/LON) GRID CELL INDEX|
+!!    |ILEVP1   |I         |NUMBER OF VERTICAL GRID CELLS|
+!!    |NTRAC    |I         |NUMBER OF TRACERS|
+!!    |MSGP2    |I         |INDEX OF HIGHEST VERTICAL GRID CELL|
+!!    |IL1      |I         |START INDEX OF FIRST HORIZONTAL GRID CELL|
+!!    |IL2      |I         |INDEX OF LAST HORIZONTAL GRID CELL|
+!!    |ISO2     |I         |TRACER INDEX FOR SULPHUR DIOXIDE GAS|
+!!    |IHPO     |I         |TRACER INDEX FOR HYDROGEN PEROXIDE GAS|
+!!    |IGS6     |I         |TRACER INDEX FOR SULPHURIC ACID GAS|
+!!    |IGSP     |I         |TRACER INDEX FOR SECONDARY ORGANIC AEROSOL PRECURSOR GAS|
+!!    |NTRACP   |I         |NUMBER OF AEROSOL TRACERS|
+!!    |ILEV     |I         |NUMBER OF VERTICAL GRID CELLS|
+!!    |ICAN     |I         |NUMBER OF LAND SURFACE SCHEME CANOPY TYPES|
+!!    |MSGP1    |I         |CURRENTLY UNUSED PARAMETER|
+!!    |ZH       |I         |HEIGHT OF GRID CELL CENTRES|
+!!    |ZF       |I         |HEIGHT OF GRID CELL INTERFACES (M)|
+!!    |PH       |I         |PRESSURE OF GRID CELL CENTRES (PA)|
+!!    |PF       |I         |PRESSURE OF GRID CELL INTERFACES (PA)|
+!!    |DP       |I         |DEPTH OF GRID CELLS (PA)|
+!!    |THROW    |I         |GRID-CELL MEAN TEMPERATURE OF AIR (K)|
+!!    |QROW     |I         |GRID-CELL MEAN WATER VAPOUR MASS MIXING RATIO (KG/KG)|
+!!    |QTN      |I         |TOTAL WATER MASS MIXING RATIO IN CLOUD UPDRAFT (KG/KG)|
+!!    |HMN      |I         |CLOUD WATER STATIC ENERGY IN CLOUD UPDRAFT (J/KG)|
+!!    |RHC      |I         |RELATIVE HUMIDITY FOR CLEAR SKY PORTION OF GRID CELL|
+!!    |RHT      |I         |GRID-CELL MEAN RELATIVE HUMIDITY|
+!!    |WG       |I         |GRID-CELL MEAN VERTICAL VELOCITY (M/SEC)|
+!!    |WSUB     |I         |SUBGRID-SCALE COMPONENT OF VERTICAL VELOCITY IN CLOUD UPDRAFT (M/SEC)|
+!!    |ZMRATEP  |I         |AUTOCONVERSION + ACCRETION RATE IN CLOUDY PORTION OF GRID CELL|
+!!    |ZMLWC    |I         |CLOUD LIQUID WATER MASS MIXING RATIO IN CLOUDY PORTION OF GRID CELL (KG/KG)|
+!!    |ZFSNOW   |I         |GRID-CELL MEAN SNOWFALL RATE (KG/M2/SEC), AT BOTTOM OF EACH GRID CELL|
+!!    |ZFRAIN   |I         |GRID-CELL MEAN RAINFALL RATE (KG/M2/SEC), AT BOTTOM OF EACH GRID CELL|
+!!    |ZCLF     |I         |CLOUD FRACTION|
+!!    |CLRFR    |I         |RAIN FRACTION (CLEAR-SKY PART OF GRID CELL THAT CONTAINS RAIN)|
+!!    |CLRFS    |I         |SNOW FRACTION (CLEAR-SKY PART OF GRID CELL THAT CONTAINS SNOW)|
+!!    |ZFEVAP   |I         |FRACTION OF RAIN THAT EVAPORATES IN A MODEL TIME STEP|
+!!    |ZFSUBL   |I         |FRACTION OF SNOW THAT SUBLIMATES IN A MODEL TIME STEP|
+!!    |PBLTROW  |I         |VERTICAL INDEX OF GRID CELL IMMEDIATELY BELOW THE PLANETARY BOUNDARY LAYER|
+!!    |SMFRAC   |I         |SOIL MOISTURE FRACTION|
+!!    |FCS      |I         |FRACTION OF CANOPY OVER SNOW ON GROUND IN A GRID CELL|
+!!    |FGS      |I         |FRACTION OF SNOW ON BARE GROUND IN A GRID CELL|
+!!    |FC       |I         |FRACTION OF SNOW-FREE CANOPY IN A GRID CELL|
+!!    |FG       |I         |FRACTION OF SNOW-FREE BARE GROUND IN A GRID CELL|
+!!    |ZSPD     |I         |MODEL SURFACE HORIZONTAL WIND SPEED (M/SEC)|
+!!    |ZSPDSO   |I         |MODEL SURFACE HORIZONTAL WIND SPEED OVER OPEN OCEAN (M/SEC)|
+!!    |ZSPDSBS  |I         |MODEL SURFACE HORIZONTAL WIND SPEED OVER BARE GROUND (M/SEC)|
+!!    |CDML     |I         |SURFACE DRAG COEFFICIENT OVER LAND (dimensionless)|
+!!    |CDMNL    |I         |SURFACE DRAG COEFFICIENT OVER WATER, ICE, AND OPEN OCEAN (dimensionless)|
+!!    |USTARBS  |I         |FRICTION VELOCITY OVER BARE GROUND (M/SEC)|
+!!    |FLND     |I         |FRACTION OF LAND IN A GRID CELL|
+!!    |FOCN     |I         |FRACTION OF OPEN OCEAN IN A GRID CELL|
+!!    |SICN     |I         |SEA ICE FRACTION|
+!!    |GTROW    |I         |TEMPERATURE IN BARE GROUND (K)|
+!!    |FNROL    |I         |FRACTION OF SNOW ON GROUND|
+!!    |FCANROW  |I         |FRACTION OF CANOPY TYPE (1: TALL CONIFEROUS,  2: TALL BROADLEAF, 3: ARABLE AND CROPS, 4: GRASS, SWAMP AND TUNDRA)|
+!!    |SPOTROW  |I         |FRACTION OF PALEO LAKE BEDS|
+!!    |ST02ROW  |I         |FRACTION OF BARE GROUND WITH MEDIUM GRAIN SIZE|
+!!    |ST03ROW  |I         |FRACTION OF BARE GROUND WITH FINE GRAIN SIZE|
+!!    |ST04ROW  |I         |FRACTION OF BARE GROUND WITH COARSE TO MEDIUM GRAIN SIZE|
+!!    |ST06ROW  |I         |FRACTION OF BARE GROUND WITH FINE TO MEDIUM GRAIN SIZE|
+!!    |ST13ROW  |I         |FRACTION OF BARE GROUND FOR ASIAN TAKLIMAKAN|
+!!    |ST14ROW  |I         |FRACTION OF BARE GROUND FOR ASIAN LOESS|
+!!    |ST15ROW  |I         |FRACTION OF BARE GROUND FOR ASIAN GOBI|
+!!    |ST16ROW  |I         |FRACTION OF BARE GROUND FOR ASIAN DESERT AND SANDLAND|
+!!    |ST17ROW  |I         |FRACTION OF BARE GROUND FOR ASIAN OTHER MIXTURE SOIL|
+!!    |SUZ0ROW  |I         |AERODYNAMIC ROUGHNESS LENGTH FOR BARE GROUND|
+!!    |BSFRAC   |I         |FRACTION OF BARE GROUND, METHOD 1 (DEFAULT)|
+!!    |PDSFROW  |I         |FRACTION OF BARE GROUND, METHOD 2|
+!!    |ATAU     |I         |AGING TIME SCALE OF HYDROPHOBIC BLACK CARBON (SEC)|
+!!    |ZFS      |I         |HEIGHT OF SURFACE (BOTTOM OF ATMOSPHERE) (M)|
+!!    |PFS      |I         |PRESSURE AT SURFACE (BOTTOM OF ATMOSPHERE) (PA)|
+!!    |SGPP     |I         |SULPHURIC ACID (GAS) CHEMICAL PRODUCTION OR EMISSION RATE (KG OF SULPHUR/KG/SEC)|
+!!    |OGPP     |I         |SECONDARY ORGANIC AEROSOL PRECURSOR GAS CHEMICAL PRODUCTION OR EMISSION RATE (KG/KG/SEC)|
+!!    |DOCEM1   |I         |ORGANIC AEROSOL EMISSION RATE FOR OPEN VEGETATION AND BIOFUEL BURNING (KG/KG/SEC)|
+!!    |DOCEM2   |I         |ORGANIC AEROSOL EMISSION RATE FOR FOSSIL FUEL BURNING (KG/KG/SEC)|
+!!    |DOCEM3   |I         |ORGANIC AEROSOL EMISSION RATE FOR AIRCRAFT (KG/KG/SEC)|
+!!    |DOCEM4   |I         |ORGANIC AEROSOL EMISSION RATE FOR SHIPPING (KG/KG/SEC)|
+!!    |DBCEM1   |I         |BLACK AEROSOL EMISSION RATE FOR OPEN VEGETATION AND BIOFUEL BURNING (KG/KG/SEC)|
+!!    |DBCEM2   |I         |BLACK AEROSOL EMISSION RATE FOR FOSSIL FUEL BURNING (KG/KG/SEC)|
+!!    |DBCEM3   |I         |BLACK AEROSOL EMISSION RATE FOR AIRCRAFT (KG/KG/SEC)|
+!!    |DBCEM4   |I         |BLACK AEROSOL EMISSION RATE FOR SHIPPING (KG/KG/SEC)|
+!!    |DSUEM1   |I         |AMMONIUM SULPHATE EMISSION RATE FOR OPEN VEGETATION AND BIOFUEL BURNING (KG/KG/SEC)|
+!!    |DSUEM2   |I         |AMMONIUM SULPHATE EMISSION RATE FOR FOSSIL FUEL BURNING (KG/KG/SEC)|
+!!    |DSUEM3   |I         |AMMONIUM SULPHATE EMISSION RATE FOR AIRCRAFT (KG/KG/SEC)|
+!!    |DSUEM4   |I         |AMMONIUM SULPHATE EMISSION RATE FOR SHIPPING (KG/KG/SEC)|
+!!    |O3ROW    |I         |OZONE VOLUME MIXING RATIO (M3/M3)|
+!!    |HNO3ROW  |I         |NITRIC ACID VOLUME MIXING RATIO (M3/M3)|
+!!    |NH3ROW   |I         |AMMONIA VOLUME MIXING RATIO (M3/M3)|
+!!    |NH4ROW   |I         |AMMONIUM VOLUME MIXING RATIO (M3/M3)|
+!!    |TIMST    |I         |MODEL TIME STEP|
+!!    |CO2_PPM  |I         |CARBON DIOXIDE VOLUME MIXING RATIO (PPM)|
+!!    |KOUNT    |I         |TIME STEP NUMBER|
+!!    |TMIN     |I         |MINIMUM TRACER MASS MIXING RATIO (KG/KG)|
+!!    |ZCDNROW  |O         |CLOUD DROPLET NUMBER CONCENTRATION, HOLE-FILLED AND TIME INTEPOLATED (1/M3)|
+!!    |BCICROW  |O         |ACTIVATED BLACK CARBON MASS MIXING RATIO IN CLOUDY PORTION OF GRID CELL (KG/KG)|
+!!    |DEPBROL  |IO        |TOTAL (DRY + WET) BLACK CARBON DEPOSITION FLUX (KG/M2/SEC)|
+!!    |CORNROW  |IO        |PLA NUMERICAL DIAGNOSTIC ARRAY (NUMBER CORRECTION)|
+!!    |CORMROW  |IO        |PLA NUMERICAL DIAGNOSTIC ARRAY (MASS CORRECTION)|
+!!    |RSN1ROW  |IO        |PLA NUMERICAL DIAGNOSTIC ARRAY (NUMBER RESIDUUM 1)|
+!!    |RSM1ROW  |IO        |PLA NUMERICAL DIAGNOSTIC ARRAY (MASS RESIDUUM 1)|
+!!    |VRN1ROW  |IO        |PLA NUMERICAL DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED NUMBER RESIDUUM 1)|
+!!    |VRM1ROW  |IO        |PLA NUMERICAL DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED MASS RESIDUUM 1)|
+!!    |RSN2ROW  |IO        |PLA NUMERICAL DIAGNOSTIC ARRAY (NUMBER RESIDUUM 2)|
+!!    |RSM2ROW  |IO        |PLA NUMERICAL DIAGNOSTIC ARRAY (MASS RESIDUUM 2)|
+!!    |VRN2ROW  |IO        |PLA NUMERICAL DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED NUMBER RESIDUUM 2)|
+!!    |VRM2ROW  |IO        |PLA NUMERICAL DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED MASS RESIDUUM 2)|
+!!    |RSN3ROW  |IO        |PLA NUMERICAL DIAGNOSTIC ARRAY (NUMBER RESIDUUM 3)|
+!!    |RSM3ROW  |IO        |PLA NUMERICAL DIAGNOSTIC ARRAY (MASS RESIDUUM 3)|
+!!    |VRN3ROW  |IO        |PLA NUMERICAL DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED NUMBER RESIDUUM 3)|
+!!    |VRM3ROW  |IO        |PLA NUMERICAL DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED MASS RESIDUUM 3)|
+!!    |VNCNROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED NUCLEATION RATE FOR AMMONIUM SULPHATE NUMBER) (/M2/SEC)|
+!!    |VASNROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED NUCLEATION RATE FOR AMMOINUM SULPHATE MASS) (KG/M2/SEC)|
+!!    |VSCDROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED CONDENSATION RATE FOR AMMONIUM SULPHATE MASS) (KG/M2/SEC)|
+!!    |VGSPROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED GAS-PHASE PRODUCTION RATE OF SULPHURIC ACID) (KG/M2/SEC)|
+!!    |SNCNROW  |O         |PLA DIAGNOSTIC ARRAY (NUCLEATION RATE FOR AMMONIUM SULPHATE NUMBER) (/M3/SEC)|
+!!    |SSUNROW  |IO        |PLA DIAGNOSTIC ARRAY (NUCLEATION RATE FOR AMMONIUM SULPHATE MASS) (KG/M3/SEC)|
+!!    |SCNDROW  |O         |PLA DIAGNOSTIC ARRAY (CONDENSATION RATE FOR AMMONIUM SULPHATE MASS) (KG/M3/SEC)|
+!!    |SGSPROW  |O         |PLA DIAGNOSTIC ARRAY (GAS-PHASE PRODUCTION RATE OF SULPHURIC ACID) (KG/M3/SEC)|
+!!    |DEFXROW  |IO        |PLA DIAGNOSTIC ARRAY (EMISSION SIZE DISTRIBUTION FOR MINERAL DUST MASS) (MICRO-G/M3)|
+!!    |DEFNROW  |IO        |PLA DIAGNOSTIC ARRAY (EMISSION SIZE DISTRIBUTION FOR MINERAL DUST NUMBER) (/CM3)|
+!!    |ACASROW  |IO        |PLA DIAGNOSTIC ARRAY (AMMONIUM SULPHATE MASS MIXING RATIO) (KG/KG)|
+!!    |ACOAROW  |IO        |PLA DIAGNOSTIC ARRAY (ORGANIC AEROSOL MASS MIXING RATIO) (KG/KG)|
+!!    |ACBCROW  |IO        |PLA DIAGNOSTIC ARRAY (BLACK CARBON MASS MIXING RATIO) (KG/KG)|
+!!    |ACSSROW  |IO        |PLA DIAGNOSTIC ARRAY (SEA SALT MASS MIXING RATIO) (KG/KG)|
+!!    |ACMDROW  |IO        |PLA DIAGNOSTIC ARRAY (MINERAL DUST MASS MIXING RATIO) (KG/KG)|
+!!    |NTROW    |IO        |PLA DIAGNOSTIC ARRAY (AEROSOL NUMBER CONCENTRATION) (/CM3)|
+!!    |N20ROW   |IO        |PLA DIAGNOSTIC ARRAY (AEROSOL NUMBER CONCENTRATION, DIAMETER > 20NM) (/CM3)|
+!!    |N50ROW   |IO        |PLA DIAGNOSTIC ARRAY (AEROSOL NUMBER CONCENTRATION, DIAMETER > 50NM) (/CM3)|
+!!    |N100ROW  |IO        |PLA DIAGNOSTIC ARRAY (AEROSOL NUMBER CONCENTRATION, DIAMETER > 100NM) (/CM3)|
+!!    |N200ROW  |IO        |PLA DIAGNOSTIC ARRAY (AEROSOL NUMBER CONCENTRATION, DIAMETER > 200NM) (/CM3)|
+!!    |WTROW    |IO        |PLA DIAGNOSTIC ARRAY (WET AEROSOL NUMBER CONCENTRATION) (/CM3)|
+!!    |W20ROW   |IO        |PLA DIAGNOSTIC ARRAY (WET AEROSOL NUMBER CONCENTRATION, DIAMETER > 20NM) (/CM3)|
+!!    |W50ROW   |IO        |PLA DIAGNOSTIC ARRAY (WET AEROSOL NUMBER CONCENTRATION, DIAMETER > 50NM) (/CM3)|
+!!    |W100ROW  |IO        |PLA DIAGNOSTIC ARRAY (WET AEROSOL NUMBER CONCENTRATION, DIAMETER > 100NM) (/CM3)|
+!!    |W200ROW  |IO        |PLA DIAGNOSTIC ARRAY (WET AEROSOL NUMBER CONCENTRATION, DIAMETER > 200NM) (/CM3)|
+!!    |CCNROW   |O         |PLA DIAGNOSTIC ARRAY (INSTANTANEOUS CLOUD DROPLET NUMBER CONCENTRATION) (/CM3)|
+!!    |CCNEROW  |O         |PLA DIAGNOSTIC ARRAY (CLOUD DROPLET NUMBER CONCENTRATION, EMPIRICAL APPROACH) (/CM3)|
+!!    |CC02ROW  |IO        |PLA DIAGNOSTIC ARRAY (CLOUD CONDENSATION NUCLEI CONCENTRATION AT 0.2% SUPERSATURATION) (/CM3)|
+!!    |CC04ROW  |IO        |PLA DIAGNOSTIC ARRAY (CLOUD CONDENSATION NUCLEI CONCENTRATION AT 0.4% SUPERSATURATION) (/CM3)|
+!!    |CC08ROW  |IO        |PLA DIAGNOSTIC ARRAY (CLOUD CONDENSATION NUCLEI CONCENTRATION AT 0.8% SUPERSATURATION) (/CM3)|
+!!    |CC16ROW  |IO        |PLA DIAGNOSTIC ARRAY (CLOUD CONDENSATION NUCLEI CONCENTRATION AT 1.6% SUPERSATURATION) (/CM3)|
+!!    |RCRIROW  |O         |PLA DIAGNOSTIC ARRAY (CRITICAL AEROSOL RADIUS FOR CLOUD ACTIVATION) (M)|
+!!    |SUPSROW  |O         |PLA DIAGNOSTIC ARRAY (MAXIMUM WATER VAPOUR SUPERSATURATION IN CLOUD) (%)|
+!!    |VOAEROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED EMISSION FLUX OF ORGANIC AEROSOL) (KG/M2/SEC)|
+!!    |VBCEROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED EMISSION FLUX OF BLACK CARBON) (KG/M2/SEC)|
+!!    |VASEROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED EMISSION FLUX OF AMMONIUM SULPHATE) (KG/M2/SEC)|
+!!    |VMDEROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED EMISSION FLUX OF MINERAL DUST) (KG/M2/SEC)|
+!!    |VSSEROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED EMISSION FLUX OF SEA SALT) (KG/M2/SEC)|
+!!    |VOAWROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED WET DEPOSITION FLUX OF ORGANIC AEROSOL) (KG/M2/SEC)|
+!!    |VBCWROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED WET DEPOSITION FLUX OF BLACK CARBON) (KG/M2/SEC)|
+!!    |VASWROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED WET DEPOSITION FLUX OF AMMONIUM SULPHATE) (KG/M2/SEC)|
+!!    |VMDWROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED WET DEPOSITION FLUX OF MINERAL DUST) (KG/M2/SEC)|
+!!    |VSSWROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED WET DEPOSITION FLUX OF SEA SALT) (KG/M2/SEC)|
+!!    |VOADROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED DRY DEPOSITION FLUX OF ORGANIC AEROSOL) (KG/M2/SEC)|
+!!    |VBCDROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED DRY DEPOSITION FLUX OF BLACK CARBON) (KG/M2/SEC)|
+!!    |VASDROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED DRY DEPOSITION FLUX OF AMMONIUM SULPHATE) (KG/M2/SEC)|
+!!    |VMDDROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED DRY DEPOSITION FLUX OF MINERAL DUST) (KG/M2/SEC)|
+!!    |VSSDROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED DRY DEPOSITION FLUX OF SEA SALT) (KG/M2/SEC)|
+!!    |VOAGROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED GAS-TO-PARTICLE CONVERSION FLUX OF ORGANIC AEROSOL) (KG/M2/SEC)|
+!!    |VBCGROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED GAS-TO-PARTICLE CONVERSION FLUX OF BLACK CARBON) (KG/M2/SEC)|
+!!    |VASGROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED GAS-TO-PARTICLE CONVERSION FLUX OF AMMONIUM SULPHATE) (KG/M2/SEC)|
+!!    |VMDGROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED GAS-TO-PARTICLE CONVERSION FLUX OF MINERAL DUST) (KG/M2/SEC)|
+!!    |VSSGROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED GAS-TO-PARTICLE CONVERSION FLUX OF SEA SALT) (KG/M2/SEC)|
+!!    |VASIROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED IN-CLOUD OXIDATION FLUX OF AMMONIUM SULPHATE) (KG/M2/SEC)|
+!!    |VAS1ROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED IN-CLOUD SCAVENGING FLUX OF AMMONIUM SULPHATE) (KG/M2/SEC)|
+!!    |VAS2ROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED BELOW-CLOUD SCAVENGING FLUX OF AMMONIUM SULPHATE) (KG/M2/SEC)|
+!!    |VAS3ROW  |IO        |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED RE-EVAPORATION OF AMMONIUM SULPHATE IN RAIN) (KG/M2/SEC)|
+!!    |HENRROW  |O         |PLA DIAGNOSTIC ARRAY (HENRYS LAW CONSTANT FOR SULPHUR DIOXIDE)|
+!!    |O3FROW   |O         |PLA DIAGNOSTIC ARRAY (AMMONIUM SULPHATE PRODUCTION RATE DUE TO IN-CLOUD OZONE OXIDATION) (KG/KG/SEC)|
+!!    |H2O2FROW |O         |PLA DIAGNOSTIC ARRAY (AMMONIUM SULPHATE PRODUCTION RATE DUE TO IN-CLOUD HYDROGEN PEROXIDE OXIDATION) (KG/KG/SEC)|
+!!    |WPARROW  |O         |PLA DIAGNOSTIC ARRAY (VERTICAL VELOCITY IN CLOUD UPDRAFT) (M/SEC)|
+!!    |VCCNROW  |O         |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED INSTANTANEOUS CLOUD DROPLET NUMBER CONCENTRATION) (/M2)|
+!!    |VCNEROW  |O         |PLA DIAGNOSTIC ARRAY (VERTICALLY INTEGRATED INSTANTANEOUS CLOUD DROPLET NUMBER CONCENTRATION, EMPIRICAL APPROACH) (/M2)|
+!!    |DMACROW  |IO        |PLA DIAGNOSTIC ARRAY (EMISSION MASS SIZE DISTRIBUTION FLUX FOR MINERAL DUST 1) (KG/M2/SEC)|
+!!    |DMCOROW  |IO        |PLA DIAGNOSTIC ARRAY (EMISSION MASS SIZE DISTRIBUTION FLUX FOR MINERAL DUST 2) (KG/M2/SEC)|
+!!    |DNACROW  |IO        |PLA DIAGNOSTIC ARRAY (EMISSION NUMBER SIZE DISTRIBUTION FLUX FOR MINERAL DUST 1) (KG/M2/SEC)|
+!!    |DNCOROW  |IO        |PLA DIAGNOSTIC ARRAY (EMISSION NUMBER SIZE DISTRIBUTION FLUX FOR MINERAL DUST 2) (KG/M2/SEC)|
+!!    |DUWDROW  |IO        |PLA DIAGNOSTIC ARRAY (WIND SPEED IN MINERAL DUST CALCULATION) (M/SEC)|
+!!    |DUSTROW  |IO        |PLA DIAGNOSTIC ARRAY (FRICTION VELOCITY IN MINERAL DUST CALCULATION (M/SEC)|
+!!    |DUTHROW  |IO        |PLA DIAGNOSTIC ARRAY (FRICTION VELOCITY THRESHOLD IN MINERAL DUST CALCULATION) (M/SEC)|
+!!    |FALLROW  |IO        |PLA DIAGNOSTIC ARRAY (FLUXALL ARRAY IN MINERAL DUST CALCULATION)|
+!!    |FA10ROW  |IO        |PLA DIAGNOSTIC ARRAY (FA10 ARRAY IN MINERAL DUST CALCULATION)|
+!!    |FA2ROW   |IO        |PLA DIAGNOSTIC ARRAY (FA2 ARRAY IN MINERAL DUST CALCULATION)|
+!!    |FA1ROW   |IO        |PLA DIAGNOSTIC ARRAY (FA1 ARRAY IN MINERAL DUST CALCULATION)|
+!!    |USMKROW  |IO        |PLA DIAGNOSTIC ARRAY (TIME FRACTION OF THRESHOLD EXCEEDENCE IN MINERAL DUST CALCULATION)|
+!!    |DEFAROW  |IO        |PLA DIAGNOSTIC ARRAY (EMISSION FLUX OF MINERAL DUST MASS FOR ACCUMULATION MODE) (KG/M2/SEC)|
+!!    |DEFCROW  |IO        |PLA DIAGNOSTIC ARRAY (EMISSION FLUX OF MINERAL DUST MASS FOR COARSE MODE) (KG/M2/SEC)|
+!!    |SICN_CRT |I         |CRITICAL SEA ICE FRACTION|
+!!    |SAVERAD  |I         |WEIGHTING FACTOR FOR TIME INTEGRATION OF PLA DIAGNOSTIC RESULTS OVER 1/SAVERAD NUMBER OF MODEL TIME STEPS|
+!!    |ISVDUST  |I         |SWITCH FOR TURNING ON/OFF EXTRA DIAGNOSTIC CALCULATIONS FOR MINERAL DUST PROCESSES|
+!!    |MYNODE   |I         |PROCESSOR ID|

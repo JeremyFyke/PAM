@@ -1,0 +1,36 @@
+#ignore netcdf files
+*.nc
+
+#ignore diagnostic txt files
+*.txt
+
+#ignore .swp files
+*.swp
+
+#ignore .mod and .o files 
+*.mod
+*.o
+
+#ignore .sha1 files in base directory 
+/*.sha1
+
+#ignore all executables
+configlist
+pamlib
+preproc
+preproc_pam
+scm_pam
+scmpam_ifort
+
+#ignore compiled libraries
+libpam_ifort.a
+libscm_ifort.a
+
+#ignore intermediate i/o files for SCM
+OUTPUT_MOD
+OUTPUT_PRE
+OUTPUT_PRE_PAM
+RESTART_MOD
+RESTART_PRE
+RESTART_PRE_PAM
+INPUT_MOD
