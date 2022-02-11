@@ -744,7 +744,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   !     update density (internal mixture) and pla parameters.
   !
 #if defined(GM_PAM)
-      call timing_start2 (51, 'PAM-nm2par', 50)
+      call timing_start2 (501, 'nm2par', 350)
 #endif
   if (kxtra2) then
     call nm2parx (pen0,pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
@@ -758,33 +758,33 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                      pinum,pimas,pifrc,ilga,leva)
   end if
 #if defined(GM_PAM)
-      call timing_stop (51)
+      call timing_stop (501)
 #endif
   !
   !-----------------------------------------------------------------------
   !     * wet particle sizes.
   !
 #if defined(GM_PAM)
-      call timing_start2 (52, 'PAM-sdaprop', 50)
+  call timing_start2 (502, 'sdaprop', 350)
 #endif
   call sdaprop (pewetrc,piwetrc,pen0,pephi0,pepsi,peddn, &
                     pin0,piphi0,pipsi,pifrc,piddn,ta,rhta, &
                     ilga,leva)
 #if defined(GM_PAM)
-      call timing_stop (52)
+  call timing_stop (502)
 #endif
   !
   !-----------------------------------------------------------------------
   !     * aerosol microphysical parameters for ccn calculations.
   !
 #if defined(GM_PAM)
-      call timing_start2 (53, 'PAM-scmicp', 50)
+  call timing_start2 (503, 'scmicp', 350)
 #endif
   call scmicp(ciddnc,ciddnsl,ciddnis,cinuio,cikappa,ciepsm, &
                   cimolw,ciwetrb,cewetrb,pifrc,pewetrc,piwetrc, &
                   ilga,leva)
 #if defined(GM_PAM)
-      call timing_stop (53)
+  call timing_stop (503)
 #endif
   !
   !-----------------------------------------------------------------------
@@ -800,7 +800,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
     !       * droplet growth calculations to obtain supersaturation.
     !
 #if defined(GM_PAM)
-       call timing_start2 (54, 'PAM-ccnact', 50)
+       call timing_start2 (504, 'ccnact', 350)
 #endif
     call ccnact(svb,sv,cecdnc,cicdnc,qtna,hmna,ta, &
                    zha,zfa,pha,pfa,rhoa,wcta,pen0,pephi0,pepsi, &
@@ -810,7 +810,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                    cinuio,cikappa,cimolw,ciepsm,ciphis0,cidphi0, &
                    zfsa,pfsa,szclf,szmlwc,zcthr,ilga,leva)
 #if defined(GM_PAM)
-       call timing_stop (54)
+       call timing_stop (504)
 #endif
     !
     !       * cloud condensation nuclei concentrations and critical droplet
@@ -1025,7 +1025,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   !
   if (kxtra1) then
 #if defined(GM_PAM)
-        call timing_start2 (56, 'PAM-di', 50)
+        call timing_start2 (506, 'pamdi', 350)
 #endif
     call pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
                    cn100w,cn200w,cc02,cc04,cc08,cc16,acas,acoa, &
@@ -1038,7 +1038,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                    cimolw,cikappa,ciepsm,ciwetrb,ta,rhoa,szclf, &
                    szmlwc,svf,vitrm,zcthr,svref,ilga,leva)
 #if defined(GM_PAM)
-        call timing_stop (56)
+        call timing_stop (506)
 #endif
   end if
   !
@@ -1046,7 +1046,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   !     * in-cloud oxidation and wet removal for aerosol.
   !
 #if defined(GM_PAM)
-      call timing_start2 (57, 'PAM-cldsp', 50)
+      call timing_start2 (507, 'scldsp', 350)
 #endif
   call scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
                   dhpdt,dersn,dersm,dirsmn,dirsn,dirsms,dsicp, &
@@ -1060,7 +1060,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                   spfevap,spfsubl,so2,h2o2,xo3,xna,xam,co2,dt, &
                   zcthr,ilga,leva,ierrsd)
 #if defined(GM_PAM)
-      call timing_stop (57)
+      call timing_stop (507)
 #endif
   !
   !     * diagnose sulphur in-cloud production and wet removal terms.
@@ -1079,13 +1079,13 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   !     * diagnose wet deposition from net cloud tendencies.
   !
 #if defined(GM_PAM)
-      call timing_start2 (55, 'PAM-diagflx', 50)
+  call timing_start2 (505, 'diagflx', 350)
 #endif
   call diagflx(voaw,vbcw,vasw,vmdw,vssw, &
                    pedmdt,pidmdt,pidfdt,pemas,pimas,pifrc, &
                    vitrm,dt,ilga,leva)
 #if defined(GM_PAM)
-      call timing_stop (55)
+  call timing_stop (505)
 #endif
   vasw=vasw-vasi
   if (kxtra1) then
@@ -1123,7 +1123,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   !     * update density (internal mixture) and pla parameters.
   !
 #if defined(GM_PAM)
-      call timing_start2 (51, 'PAM-nm2par', 50)
+      call timing_start2 (501, 'nm2par', 350)
 #endif
   if (kxtra2) then
     call nm2parx (pen0,pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
@@ -1137,14 +1137,14 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                      pinum,pimas,pifrc,ilga,leva)
   end if
 #if defined(GM_PAM)
-      call timing_stop (51)
+      call timing_stop (501)
 #endif
   !
   !-----------------------------------------------------------------------
   !     * gravitational settling.
   !
 #if defined(GM_PAM)
-      call timing_start2 (58, 'PAM-grvstl', 50)
+  call timing_start2 (508, 'grvstl', 350)
 #endif
   call grvstl(pedndt,pedmdt,pidfdt,pidndt,pidmdt,penum,pemas, &
                   pen0,pephi0,pepsi,pephis0,pedphi0,peddn, &
@@ -1156,19 +1156,19 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
 #endif
               )
 #if defined(GM_PAM)
-      call timing_stop (58)
+  call timing_stop (508)
 #endif
   !
   !     * diagnose aerosol removal by gravitational settling.
   !
 #if defined(GM_PAM)
-      call timing_start2 (55, 'PAM-diagflx', 50)
+  call timing_start2 (505, 'diagflx', 350)
 #endif
   call diagflx(voad,vbcd,vasd,vmdd,vssd, &
                    pedmdt,pidmdt,pidfdt,pemas,pimas,pifrc, &
                    vitrm,dt,ilga,leva)
 #if defined(GM_PAM)
-      call timing_stop (55)
+  call timing_stop (505)
 #endif
   !
   !     * update aerosol number and mass.
@@ -1186,7 +1186,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   !     * update density (internal mixture) and pla parameters.
   !
 #if defined(GM_PAM)
-      call timing_start2 (51, 'PAM-nm2par', 50)
+      call timing_start2 (501, 'nm2par', 350)
 #endif
   if (kxtra2) then
     call nm2parx (pen0,pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
@@ -1200,14 +1200,14 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                      pinum,pimas,pifrc,ilga,leva)
   end if
 #if defined(GM_PAM)
-      call timing_stop (51)
+      call timing_stop (501)
 #endif
   !
   !-----------------------------------------------------------------------
   !     * dry deposition.
   !
 #if defined(GM_PAM)
-      call timing_start2 (59, 'PAM-drydep', 50)
+      call timing_start2 (509, 'drydep', 350)
 #endif
   if (isaint > 0) then
     call drydep(ilga,leva,zspddd,fcana,cdmla,cdmnla,flnddu,icana, &
@@ -1247,19 +1247,19 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
 #endif
   end if
 #if defined(GM_PAM)
-      call timing_stop (59)
+      call timing_stop (509)
 #endif
   !
   !     * diagnose dry deposition of aerosol (together with gravitational settling).
   !
 #if defined(GM_PAM)
-      call timing_start2 (55, 'PAM-diagflx', 50)
+  call timing_start2 (505, 'diagflx', 350)
 #endif
   call diagflx(voat,vbct,vast,vmdt,vsst, &
                    pedmdt,pidmdt,pidfdt,pemas,pimas,pifrc, &
                    vitrm,dt,ilga,leva)
 #if defined(GM_PAM)
-      call timing_stop (55)
+  call timing_stop (505)
 #endif
   voad=voad+voat
   vbcd=vbcd+vbct
@@ -1328,7 +1328,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   !     * primary emissions of aerosol.
   !
 #if defined(GM_PAM)
-      call timing_start2 (42, 'PAM-priaem', 50)
+  call timing_start2 (510, 'priaem', 350)
 #endif
   call priaem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas,pifrc, &
                    docem1s,docem2s,docem3s,docem4s, &
@@ -1336,19 +1336,19 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                    dsuem1s,dsuem2s,dsuem3s,dsuem4s, &
                    dt,ilga,leva)
 #if defined(GM_PAM)
-      call timing_stop (42)
+  call timing_stop (510)
 #endif
   !
   !     * diagnose emissions for primary oc, bc, and sulphate.
   !
 #if defined(GM_PAM)
-      call timing_start2 (55, 'PAM-diagflx', 50)
+  call timing_start2 (505, 'diagflx', 350)
 #endif
   call diagflx(voae,vbce,vase,vmde,vsst, &
                    pedmdt,pidmdt,pidfdt,pemas,pimas,pifrc, &
                    vitrm,dt,ilga,leva)
 #if defined(GM_PAM)
-      call timing_stop (55)
+  call timing_stop (505)
 #endif
   !
   !     * update aerosol number and mass.
@@ -1366,7 +1366,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   !     * update density (internal mixture) and pla parameters.
   !
 #if defined(GM_PAM)
-      call timing_start2 (51, 'PAM-nm2par', 50)
+      call timing_start2 (501, 'nm2par', 350)
 #endif
   if (kxtra2) then
     call nm2parx (pen0,pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
@@ -1380,7 +1380,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                      pinum,pimas,pifrc,ilga,leva)
   end if
 #if defined(GM_PAM)
-      call timing_stop (51)
+      call timing_stop (501)
 #endif
   !
   !-----------------------------------------------------------------------
@@ -1392,7 +1392,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
     allocate (defnum(ilga,isdiag))
     !
 #if defined(GM_PAM)
-        call timing_start2 (43, 'PAM-dustem', 50)
+    call timing_start2 (511, 'dustem', 350)
 #endif
     call dustem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas, &
                      pedphi0,pephis0,pidphi0,piphis0, &
@@ -1406,7 +1406,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                      diagmas,diagnum,isdust,desize,deflux,defnum, &
                      isdiag)
 #if defined(GM_PAM)
-        call timing_stop (43)
+    call timing_stop (511)
 #endif
     !
     !       * write to dust emission size distribution diagnostics
@@ -1467,7 +1467,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
     !       * update density (internal mixture) and pla parameters.
     !
 #if defined(GM_PAM)
-        call timing_start2 (51, 'PAM-nm2par', 50)
+        call timing_start2 (501, 'nm2par', 350)
 #endif
     if (kxtra2) then
       call nm2parx (pen0,pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
@@ -1481,7 +1481,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                        pinum,pimas,pifrc,ilga,leva)
     end if
 #if defined(GM_PAM)
-        call timing_stop (51)
+        call timing_stop (501)
 #endif
   end if
   !
@@ -1489,15 +1489,14 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   !     * convert externally mixed black carbon to internally mixed
   !     * aerosol to mimick aging of hydrophobic black carbon.
   !
-  if ( (kextbc>0 .and. kintbc>0) .or. (kextoc>0 .and. kintoc>0) &
-      ) then
+  if ( (kextbc>0 .and. kintbc>0) .or. (kextoc>0 .and. kintoc>0) ) then
 #if defined(GM_PAM)
-        call timing_start2 (44, 'PAM-agebc', 50)
+    call timing_start2 (512, 'agebc', 350)
 #endif
     call agebc(pedndt,pedmdt,pidndt,pidmdt,pidfdt,peddn,pen0, &
                    pephi0,pepsi,pifrc,pimas,ataus,dt,ilga,leva)
 #if defined(GM_PAM)
-        call timing_stop (44)
+    call timing_stop (512)
 #endif
     !
     !       * update aerosol number and mass.
@@ -1515,7 +1514,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
     !       * update density (internal mixture) and pla parameters.
     !
 #if defined(GM_PAM)
-        call timing_start2 (51, 'PAM-nm2par', 50)
+    call timing_start2 (501, 'nm2par', 350)
 #endif
     if (kxtra2) then
       call nm2parx (pen0,pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
@@ -1529,7 +1528,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                        pinum,pimas,pifrc,ilga,leva)
     end if
 #if defined(GM_PAM)
-        call timing_start2 (51, 'PAM-nm2par', 50)
+    call timing_stop (501)
 #endif
   end if
   !
@@ -1551,7 +1550,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
     !       * nucleation and condensation.
     !
 #if defined(GM_PAM)
-        call timing_start2 (62, 'PAM-gtpcnv', 50)
+    call timing_start2 (499, 'gtpcnv', 350)
 #endif
     call gtpcnv(dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
                     peddn,pemas,pen0,penum,pephi0,pepsi,pewetrc, &
@@ -1560,20 +1559,20 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                     dt,ilga,leva,dersn,dersm,dirsn,dirsmn,dirsms, &
                     denncl,decncl,dinncl,dicncl,decnd,dicnd,ierrsd)
 #if defined(GM_PAM)
-        call timing_stop (62)
+    call timing_stop (499)
 #endif
     dncldt=decncl+dicncl
     !
     !       * diagnose gas-to-particle transfer for oc, bc, and sulphate.
     !
 #if defined(GM_PAM)
-        call timing_start2 (55, 'PAM-diagflx', 50)
+    call timing_start2 (505, 'diagflx', 350)
 #endif
     call diagflx(voag,vbcg,vasg,vmdg,vssg, &
                      pedmdt,pidmdt,pidfdt,pemas,pimas,pifrc, &
                      vitrm,dt,ilga,leva)
 #if defined(GM_PAM)
-        call timing_stop (55)
+    call timing_stop (505)
 #endif
     if (kxtra1) then
       ssun=dncldt*rhoa
@@ -1633,7 +1632,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
     !       * update density (internal mixture) and pla parameters.
     !
 #if defined(GM_PAM)
-        call timing_start2 (51, 'PAM-nm2par', 50)
+    call timing_start2 (501, 'nm2par', 350)
 #endif
     if (kxtra2) then
       call nm2parx (pen0,pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
@@ -1647,7 +1646,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                        pinum,pimas,pifrc,ilga,leva)
     end if
 #if defined(GM_PAM)
-        call timing_stop (51)
+    call timing_stop (501)
 #endif
   end if
   !
@@ -1658,7 +1657,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
     ogprt=0.
     if (mod(knt,icfrq) == 0 .or. .not.kavgo) then
 #if defined(GM_PAM)
-          call timing_start2 (63, 'PAM-gtsoa', 50)
+      call timing_start2 (498, 'gtsoa', 350)
 #endif
       call gtsoa (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
                       peddn,pemas,pen0,penum,pephi0,pepsi,pewetrc, &
@@ -1667,13 +1666,13 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                       dersn,dersm,dirsn,dirsmn,dirsms,decnd,dicnd, &
                       ierr)
 #if defined(GM_PAM)
-          call timing_stop (63)
+      call timing_stop (498)
 #endif
     end if
     if (kavgo) then
       scf=1.
 #if defined(GM_PAM)
-          call timing_start2 (49, 'PAM-avgtn', 50)
+      call timing_start2 (497, 'avgtn', 350)
 #endif
       call avgtndg(scf,dgdt,ogprt,ogvbio,ogcbio,ogmbio,ogas,dt, &
                        knt,ilga,leva)
@@ -1681,7 +1680,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                       oscbio,onmbio,osmbio,pinum,pimas,pifrc,dt, &
                       knt,ilga,leva)
 #if defined(GM_PAM)
-          call timing_stop (49)
+      call timing_stop (497)
 #endif
       dgdt=dgdt*scf+ogprt*(1.-scf)
       if (isaext > 0) then
@@ -1693,13 +1692,13 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
     !       * diagnose gas-to-particle transfer for oc, bc, and sulphate.
     !
 #if defined(GM_PAM)
-        call timing_start2 (55, 'PAM-diagflx', 50)
+    call timing_start2 (505, 'diagflx', 350)
 #endif
     call diagflx(voat,vbct,vast,vmdt,vsst, &
                      pedmdt,pidmdt,pidfdt,pemas,pimas,pifrc, &
                      vitrm,dt,ilga,leva)
 #if defined(GM_PAM)
-        call timing_stop (55)
+    call timing_stop (505)
 #endif
     voag=voag+voat
     vbcg=vbcg+vbct
@@ -1723,7 +1722,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
     !       * update density (internal mixture) and pla parameters.
     !
 #if defined(GM_PAM)
-        call timing_start2 (51, 'PAM-nm2par', 50)
+    call timing_start2 (501, 'nm2par', 350)
 #endif
     if (kxtra2) then
       call nm2parx (pen0,pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
@@ -1737,7 +1736,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                        pinum,pimas,pifrc,ilga,leva)
     end if
 #if defined(GM_PAM)
-        call timing_stop (51)
+    call timing_stop (501)
 #endif
   end if
   !
@@ -1752,13 +1751,13 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
     sgpr=0.
     ogprt=0.
 #if defined(GM_PAM)
-        call timing_start2 (66, 'PAM-gtss', 50)
+    call timing_start2 (496, 'gtss', 350)
 #endif
     call gtss (dgdt,dgdtx,peddn,pen0,penum,pephi0,pepsi, &
                    pewetrc,ta,rhoa,h2so4,soap,sgpr,ogprt,dt, &
                    ilga,leva,decnd,decndx)
 #if defined(GM_PAM)
-        call timing_stop (66)
+    call timing_stop (496)
 #endif
     !
     !       * diagnose gas-to-particle transfer and deposition rates.
@@ -1788,24 +1787,24 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   if (isaint > 0) then
     if (mod(knt,icfrq) == 0 .or. .not.kavg) then
 #if defined(GM_PAM)
-          call timing_start2 (68, 'PAM-coag', 50)
+      call timing_start2 (495, 'coag', 350)
 #endif
       call coag(pidndt,pidmdt,pidfdt,pinum,pimas,pifrc,pin0, &
                     piphi0,pipsi,piddn,piwetrc,ta,pha,dt,ilga,leva)
 #if defined(GM_PAM)
-          call timing_stop (68)
+      call timing_stop (495)
 #endif
     end if
     if (kavg) then
       scf=1.
 #if defined(GM_PAM)
-          call timing_start2 (49, 'PAM-avgtn', 50)
+      call timing_start2 (494, 'avgtn', 350)
 #endif
       call avgtnd(scf,pidndt,pidmdt,pidfdt,pnvbio,psvbio,pncbio, &
                       pscbio,pnmbio,psmbio,pinum,pimas,pifrc,dt, &
                       knt,ilga,leva)
 #if defined(GM_PAM)
-          call timing_stop (49)
+      call timing_stop (494)
 #endif
     end if
     !
@@ -1818,7 +1817,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
     !       * update density (internal mixture) and pla parameters.
     !
 #if defined(GM_PAM)
-        call timing_start2 (51, 'PAM-nm2par', 50)
+    call timing_start2 (501, 'nm2par', 350)
 #endif
     if (kxtra2) then
       call nm2parx (pen0,pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
@@ -1832,7 +1831,7 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                        pinum,pimas,pifrc,ilga,leva)
     end if
 #if defined(GM_PAM)
-        call timing_stop (51)
+    call timing_stop (501)
 #endif
   end if
   !
