@@ -28,8 +28,8 @@ subroutine vsrad(radw,radd,stick,t,p,rhoa,flnd,fcan, &
   real, intent(in), dimension(ilga) :: fgs !< Fraction of snow on bare ground in a grid cell
   real, intent(in), dimension(ilga) :: fc !< Fraction of snow-free canopy in a grid cell
   real, intent(in), dimension(ilga) :: fg !< Fraction of snow-free bare ground in a grid cell
-  real, intent(in), dimension(ilga) :: cdml !< Surface drag coefficient over land (dimensionless)
-  real, intent(in), dimension(ilga) :: cdmnl !< Surface drag coefficient over water, ice, and open ocean (dimensionless)
+  real, intent(in), dimension(ilga) :: cdml !< Surface drag coefficient over land \f$[m^2/s^2]\f$
+  real, intent(in), dimension(ilga) :: cdmnl !< Surface drag coefficient over water, ice, and open ocean \f$[m^2/s^2]\f$
   real, intent(in), dimension(ilga) :: flnd !< Fraction of land in a grid cell
   real, intent(in), dimension(ilga) :: zspd !< Surface wind speed \f$[m/sec]\f$
   real, intent(in), dimension(ilga,ican+1) :: fcan !<  Fraction of canopy type
@@ -201,11 +201,18 @@ subroutine vsrad(radw,radd,stick,t,p,rhoa,flnd,fcan, &
         alfal  = fcs(il)*al1+fgs(il)*al2+fc(il)*al3+fg(il)*al4
         stl    = pdepv*ustal/(grav*aa)
         !         alfal  = 0.8
-        rebl   = sc**(-2.0_r8/3.0_r8)
-        reiml  = ( stl/(stl+alfal))**2
-        reiml  = min(reiml,0.8_r8)
-        reinl  = 0.5_r8*(2.0_r8*radw(il,l,is)/aa)**2
-        reinl  = min(reinl,0.6_r8)
+        
+        ! Original from Zhang (2001)
+!         rebl   = sc**(-2.0_r8/3.0_r8)
+!         reiml  = ( stl/(stl+alfal))**2
+!         reiml  = min(reiml,0.8_r8)
+!         reinl  = 0.5_r8*(2.0_r8*radw(il,l,is)/aa)**2
+!         reinl  = min(reinl,0.6_r8)
+        ! Changes According to Emerson et al. (2020)
+        rebl   = 0.2*sc**(-2.0_r8/3.0_r8)
+        reiml  = 0.4*( stl/(stl+alfal))**1.7
+        reinl  = 2.5_r8*(2.0_r8*radw(il,l,is)/aa)**0.8
+
         r1l    = max(stick(il,l,is)*max(0.5_r8,exp(-sqrt(stl))) &
                    ,0.001_r8)
         rssl   = 1.0_r8/(3._r8*ustal*(rebl+reiml+reinl)*r1l)
@@ -216,12 +223,18 @@ subroutine vsrad(radw,radd,stick,t,p,rhoa,flnd,fcan, &
         raanl  = 1.0_r8/(cdmnl(il)*zspd(il))
         stnl   = pdepv*ustanl**2/(grav*anu(il,l))
         alfanl = 100.0_r8
-        rebnl  = 1._r8/sqrt(sc)
-        reimnl = ( stnl/(stnl+alfanl))**2
-        reimnl = min(reimnl,0.8_r8)
+        
+        ! Original from Zhang (2001)
+!         rebnl  = 1._r8/sqrt(sc)
+!         reimnl = ( stnl/(stnl+alfanl))**2
+!         reimnl = min(reimnl,0.8_r8)
+!         reinnl = 0._r8
+        ! Changes According to Emerson et al. (2020)
+        rebnl  = 0.2*sc**(-2.0_r8/3.0_r8)
+        reimnl = 0.4*(stnl/(stnl+alfanl))**1.7
         reinnl = 0._r8
-        r1nl   = max(stick(il,l,is)*max(0.5_r8,exp(-sqrt(stnl))) &
-                   ,0.001_r8)
+
+        r1nl   = max(stick(il,l,is)*max(0.5_r8,exp(-sqrt(stnl))), 0.001_r8)
         rssnl  = 1.0_r8/(3._r8*ustanl*(rebnl+reimnl+reinnl)*r1nl)
         vdpnl  = 1.0/(raanl+rssnl)
       end if
