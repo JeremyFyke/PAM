@@ -13,9 +13,9 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                          pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
                          rembrow,recbrow,rivbrow,privrow,rimbrow, &
                          ricbrow, &
-                         xrow,sfrcrol,iaindt,ilg,ilevp1,ntrac,msgp2, &
+                         xrow,sfrcrol,iaindt,ilg,ntrac,msgp2, &
                          il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
-                         ilev,ican,msgp1,zh,zf,ph,pf,dp,throw,qrow, &
+                         ilev,ican,zh,zf,ph,pf,dp,throw,qrow, &
                          qtn,hmn,rhc,rht,wg,wsub,zmratep,zmlwc,zfsnow, &
                          zfrain,zclf,clrfr,clrfs,zfevap,zfsubl, &
                          pbltrow,smfrac,fcs,fgs,fc,fg, &
@@ -71,9 +71,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   integer, intent(in) :: kount !< time step number
   integer, intent(in) :: isvdust !< switch for turning on/off extra diagnostic calculations for mineral dust processes
   integer, intent(in) :: ilg !< horizontal (lat/lon) grid cell index
-  integer, intent(in) :: ilevp1 !< number of vertical grid cells 
   integer, intent(in) :: ntrac !< number of tracers
-  integer, intent(in) :: msgp1 !< currently unused parameter
   integer, intent(in) :: msgp2 !< index of highest vertical grid cell
   integer, intent(in) :: ntracp !< number of aerosol tracers
   integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
@@ -89,8 +87,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(in) :: sicn_crt !< critical sea ice fraction
   real, intent(in) :: saverad !< weighting factor for time integration of pla diagnostic results over 1/saverad number of model time steps
   real, intent(in), dimension(ntrac) :: tmin !< minimum tracer mass mixing ratio (kg/kg)
-  real, intent(in), dimension(ilg,ilevp1) :: throw !< grid-cell mean temperature of air (k)
-  real, intent(in), dimension(ilg,ilevp1) :: qrow !< grid-cell mean water vapour mass mixing ratio (kg/kg)
+  real, intent(in), dimension(ilg,ilev) :: throw !< grid-cell mean temperature of air (k)
+  real, intent(in), dimension(ilg,ilev) :: qrow !< grid-cell mean water vapour mass mixing ratio (kg/kg)
   real, intent(in), dimension(ilg,ilev) :: zh !< height of grid cell centres
   real, intent(in), dimension(ilg,ilev) :: zf !< height of grid cell interfaces (m)
   real, intent(in), dimension(ilg,ilev) :: ph !< pressure of grid cell centres (pa)
@@ -232,7 +230,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(inout), dimension(ilg) :: vasnrow !< pla diagnostic array (vertically integrated nucleation rate for ammoinum sulphate mass) (kg/m2/sec)
   real, intent(inout), dimension(ilg) :: vscdrow !< pla diagnostic array (vertically integrated condensation rate for ammonium sulphate mass) (kg/m2/sec)
   real, intent(inout), dimension(ilg) :: vgsprow !< pla diagnostic array (vertically integrated gas-phase production rate of sulphuric acid) (kg/m2/sec)
-  real, intent(inout), dimension(ilg,ilevp1,ntrac) :: xrow !< grid-cell mean tracer mass mixing ratio (kg/kg)
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< grid-cell mean tracer mass mixing ratio (kg/kg)
   real, intent(inout), dimension(ilg,ilev,ntrac) :: sfrcrol !< pla internal array
   !
   !     * output variables.
@@ -356,7 +354,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, allocatable, dimension(:,:) :: pha !<
   real, allocatable, dimension(:,:) :: pfa !<
   real, allocatable, dimension(:,:) :: dpa !<
-  real, allocatable, dimension(:,:) :: ta !< Air temperature \f$[K]\f$ 
+  real, allocatable, dimension(:,:) :: ta !< Air temperature \f$[K]\f$
   real, allocatable, dimension(:,:) :: rva !<
   real, allocatable, dimension(:,:) :: qtna !<
   real, allocatable, dimension(:,:) :: hmna !<
@@ -364,10 +362,10 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, allocatable, dimension(:,:) :: rhta !<
   real, allocatable, dimension(:,:) :: wcta !<
   real, allocatable, dimension(:,:) :: spmrep !<
-  real, allocatable, dimension(:,:) :: szmlwc !< Cloud liquid water mass mixing ratio in cloudy portion of grid cell \f$[kg/kg]\f$ 
+  real, allocatable, dimension(:,:) :: szmlwc !< Cloud liquid water mass mixing ratio in cloudy portion of grid cell \f$[kg/kg]\f$
   real, allocatable, dimension(:,:) :: spfsnow !<
   real, allocatable, dimension(:,:) :: spfrain !<
-  real, allocatable, dimension(:,:) :: szclf !< Cloud fraction 
+  real, allocatable, dimension(:,:) :: szclf !< Cloud fraction
   real, allocatable, dimension(:,:) :: sclrfr !<
   real, allocatable, dimension(:,:) :: sclrfs !<
   real, allocatable, dimension(:,:) :: spfevap !<
@@ -466,11 +464,11 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, allocatable, dimension(:,:) :: cn50 !< Aerosol number concentration, particle diameter > 50nm \f$[/cm^3]\f$
   real, allocatable, dimension(:,:) :: cn100 !< Aerosol number concentration, particle diameter > 100nm \f$[/cm^3]\f$
   real, allocatable, dimension(:,:) :: cn200 !< Aerosol number concentration, particle diameter > 200nm \f$[/cm^3]\f$
-  real, allocatable, dimension(:,:) :: cntw !< Wet aerosol number concentration \f$[/cm^3]\f$ 
-  real, allocatable, dimension(:,:) :: cn20w !< Wet aerosol number concentration, particle diameter > 20nm \f$[/cm^3]\f 
-  real, allocatable, dimension(:,:) :: cn50w !< Wet aerosol number concentration, particle diameter > 50nm \f$[/cm^3]\f$ 
-  real, allocatable, dimension(:,:) :: cn100w !< Wet aerosol number concentration, particle diameter > 100nm \f$[/cm^3]\f$ 
-  real, allocatable, dimension(:,:) :: cn200w !< Wet aerosol number concentration, particle diameter > 200nm \f$[/cm^3]\f$ 
+  real, allocatable, dimension(:,:) :: cntw !< Wet aerosol number concentration \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cn20w !< Wet aerosol number concentration, particle diameter > 20nm \f$[/cm^3]\f
+  real, allocatable, dimension(:,:) :: cn50w !< Wet aerosol number concentration, particle diameter > 50nm \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cn100w !< Wet aerosol number concentration, particle diameter > 100nm \f$[/cm^3]\f$
+  real, allocatable, dimension(:,:) :: cn200w !< Wet aerosol number concentration, particle diameter > 200nm \f$[/cm^3]\f$
   real, allocatable, dimension(:,:) :: acas !< Ammonium sulphate mass mixing ratio \f$[kg/m^3]\f$
   real, allocatable, dimension(:,:) :: acoa !< Organic aerosol mass mixing ratio \f$[kg/m^3]\f$
   real, allocatable, dimension(:,:) :: acbc !< Black carbon mass mixing ratio \f$[kg/m^3]\f$
@@ -526,7 +524,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   integer :: l !<
   integer :: lo !<
   integer :: msgp1a !<
-  integer :: msgp2a !<
   real, allocatable, dimension(:,:) :: dsa !<
   !
   !-----------------------------------------------------------------------
@@ -765,20 +762,19 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !-----------------------------------------------------------------------
   !     copy aerosol tracer fields.
   !
-  msgp2a=ilevp1-leva+1
   msgp1a=ilev  -leva+1
   do ns=1,ntracs
     n=iaindt + ns -1
-    trac (1:ilga,1:leva,ns)=xrow   (il1:il2,msgp2a:ilevp1,n)
+    trac (1:ilga,1:leva,ns)=xrow   (il1:il2,msgp1a:ilev,n)
     trrat(1:ilga,1:leva,ns)=sfrcrol(il1:il2,msgp1a:ilev,n)
   end do
   !
   !     copy gas tracer fields.
   !
-  trac (1:ilga,1:leva,jgs6)=xrow   (il1:il2,msgp2a:ilevp1,igs6)
-  trac (1:ilga,1:leva,jgsp)=xrow   (il1:il2,msgp2a:ilevp1,igsp)
-  trac (1:ilga,1:leva,jso2)=xrow   (il1:il2,msgp2a:ilevp1,iso2)
-  trac (1:ilga,1:leva,jhpo)=xrow   (il1:il2,msgp2a:ilevp1,ihpo)
+  trac (1:ilga,1:leva,jgs6)=xrow   (il1:il2,msgp1a:ilev,igs6)
+  trac (1:ilga,1:leva,jgsp)=xrow   (il1:il2,msgp1a:ilev,igsp)
+  trac (1:ilga,1:leva,jso2)=xrow   (il1:il2,msgp1a:ilev,iso2)
+  trac (1:ilga,1:leva,jhpo)=xrow   (il1:il2,msgp1a:ilev,ihpo)
   trrat(1:ilga,1:leva,jgs6)=sfrcrol(il1:il2,msgp1a:ilev,igs6)
   trrat(1:ilga,1:leva,jgsp)=sfrcrol(il1:il2,msgp1a:ilev,igsp)
   trrat(1:ilga,1:leva,jso2)=sfrcrol(il1:il2,msgp1a:ilev,iso2)
@@ -791,8 +787,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   zha =zh   (il1:il2,msgp1a:ilev)
   pha =ph   (il1:il2,msgp1a:ilev)
   dpa =dp   (il1:il2,msgp1a:ilev)
-  ta  =throw(il1:il2,msgp2a:ilevp1)
-  rva =qrow (il1:il2,msgp2a:ilevp1)*dsa
+  ta  =throw(il1:il2,msgp1a:ilev)
+  rva =qrow (il1:il2,msgp1a:ilev)*dsa
   qtna=qtn  (il1:il2,msgp1a:ilev)
   hmna=hmn  (il1:il2,msgp1a:ilev)
   rha =rhc  (il1:il2,msgp1a:ilev)
@@ -985,33 +981,33 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !
   do ns=1,ntracs
     n=iaindt + ns - 1
-    xrow   (il1:il2,msgp2a:ilevp1,n) = trac (1:ilga,1:leva,ns)
-    sfrcrol(il1:il2,msgp1a:ilev  ,n) = trrat(1:ilga,1:leva,ns)
+    xrow   (il1:il2,msgp1a:ilev,n) = trac (1:ilga,1:leva,ns)
+    sfrcrol(il1:il2,msgp1a:ilev,n) = trrat(1:ilga,1:leva,ns)
   end do
   !
   !     copy gas tracer fields.
   !
-  xrow   (il1:il2,msgp2a:ilevp1,igs6)=trac (1:ilga,1:leva,jgs6)
-  xrow   (il1:il2,msgp2a:ilevp1,igsp)=trac (1:ilga,1:leva,jgsp)
-  xrow   (il1:il2,msgp2a:ilevp1,iso2)=trac (1:ilga,1:leva,jso2)
-  xrow   (il1:il2,msgp2a:ilevp1,ihpo)=trac (1:ilga,1:leva,jhpo)
-  sfrcrol(il1:il2,msgp1a:ilev  ,igs6)=trrat(1:ilga,1:leva,jgs6)
-  sfrcrol(il1:il2,msgp1a:ilev  ,igsp)=trrat(1:ilga,1:leva,jgsp)
-  sfrcrol(il1:il2,msgp1a:ilev  ,iso2)=trrat(1:ilga,1:leva,jso2)
-  sfrcrol(il1:il2,msgp1a:ilev  ,ihpo)=trrat(1:ilga,1:leva,jhpo)
+  xrow   (il1:il2,msgp1a:ilev,igs6)=trac (1:ilga,1:leva,jgs6)
+  xrow   (il1:il2,msgp1a:ilev,igsp)=trac (1:ilga,1:leva,jgsp)
+  xrow   (il1:il2,msgp1a:ilev,iso2)=trac (1:ilga,1:leva,jso2)
+  xrow   (il1:il2,msgp1a:ilev,ihpo)=trac (1:ilga,1:leva,jhpo)
+  sfrcrol(il1:il2,msgp1a:ilev,igs6)=trrat(1:ilga,1:leva,jgs6)
+  sfrcrol(il1:il2,msgp1a:ilev,igsp)=trrat(1:ilga,1:leva,jgsp)
+  sfrcrol(il1:il2,msgp1a:ilev,iso2)=trrat(1:ilga,1:leva,jso2)
+  sfrcrol(il1:il2,msgp1a:ilev,ihpo)=trrat(1:ilga,1:leva,jhpo)
   !
   !     make sure concentrations are sufficiently large for further
   !     calculations (hybrid variable).
   !
   if (ntracs > 0) then
     do n=iaindt, iaindt + ntracs - 1
-      xrow(il1:il2,msgp2a:ilevp1,n)=max(xrow(il1:il2,msgp2a:ilevp1,n),tmin(n))
+      xrow(il1:il2,msgp1a:ilev,n)=max(xrow(il1:il2,msgp1a:ilev,n),tmin(n))
     end do
   end if
-  xrow(il1:il2,msgp2a:ilevp1,igs6)=max(xrow(il1:il2,msgp2a:ilevp1,igs6),tmin(igs6))
-  xrow(il1:il2,msgp2a:ilevp1,igsp)=max(xrow(il1:il2,msgp2a:ilevp1,igsp),tmin(igsp))
-  xrow(il1:il2,msgp2a:ilevp1,iso2)=max(xrow(il1:il2,msgp2a:ilevp1,iso2),tmin(iso2))
-  xrow(il1:il2,msgp2a:ilevp1,ihpo)=max(xrow(il1:il2,msgp2a:ilevp1,ihpo),tmin(ihpo))
+  xrow(il1:il2,msgp1a:ilev,igs6)=max(xrow(il1:il2,msgp1a:ilev,igs6),tmin(igs6))
+  xrow(il1:il2,msgp1a:ilev,igsp)=max(xrow(il1:il2,msgp1a:ilev,igsp),tmin(igsp))
+  xrow(il1:il2,msgp1a:ilev,iso2)=max(xrow(il1:il2,msgp1a:ilev,iso2),tmin(iso2))
+  xrow(il1:il2,msgp1a:ilev,ihpo)=max(xrow(il1:il2,msgp1a:ilev,ihpo),tmin(ihpo))
   !
   !     pam internal input/output fields that are required
   !     for averaging and distributing tendencies from subroutines
@@ -1484,7 +1480,6 @@ end subroutine pamdriv
 !!    |SFRCROL  |IO        |PLA INTERNAL ARRAY|
 !!    |IAIND    |I         |AEROSOL TRACER INDEX ARRAY|
 !!    |ILG      |I         |HORIZONTAL (LAT/LON) GRID CELL INDEX|
-!!    |ILEVP1   |I         |NUMBER OF VERTICAL GRID CELLS|
 !!    |NTRAC    |I         |NUMBER OF TRACERS|
 !!    |MSGP2    |I         |INDEX OF HIGHEST VERTICAL GRID CELL|
 !!    |IL1      |I         |START INDEX OF FIRST HORIZONTAL GRID CELL|
@@ -1496,7 +1491,6 @@ end subroutine pamdriv
 !!    |NTRACP   |I         |NUMBER OF AEROSOL TRACERS|
 !!    |ILEV     |I         |NUMBER OF VERTICAL GRID CELLS|
 !!    |ICAN     |I         |NUMBER OF LAND SURFACE SCHEME CANOPY TYPES|
-!!    |MSGP1    |I         |CURRENTLY UNUSED PARAMETER|
 !!    |ZH       |I         |HEIGHT OF GRID CELL CENTRES|
 !!    |ZF       |I         |HEIGHT OF GRID CELL INTERFACES (M)|
 !!    |PH       |I         |PRESSURE OF GRID CELL CENTRES (PA)|

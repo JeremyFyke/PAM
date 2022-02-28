@@ -5,8 +5,7 @@
 !
 !-----------------------------------------------------------------------
 subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
-                         dshj,pressg,grav,ntrac,iaindt, &
-                         il1,il2,ilg,ilev,ilevp1,msg)
+                   dzth,ntrac,iaindt,il1,il2,ilg,ilev,msg)
   !
   use sdparm, only : iexbc,iexmd,iexoc,iexso4,iexss, &
                          iinbc,iinmd,iinoc,iinso4,iinss, &
@@ -15,20 +14,17 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
                          kintbc,kintmd,kintoc,kintso4,kintss,sextf,sintf
   !
   implicit none
-  real, intent(in), dimension(ilg) :: pressg !< Surface pressure
-  real, intent(in), dimension(ilg,ilev) :: dshj !< Vertical depth of the grid cells (hybrid variable)
-  real, intent(in), dimension(ilg,ilevp1,ntrac) :: xrow !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\f$
+  real, intent(in), dimension(ilg,ilev) :: dzth !< Vertical depth of the grid cells \f$[m]\f$
+  real, intent(in), dimension(ilg,ilev,ntrac) :: xrow !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\f$
   real, intent(out), dimension(ilg) :: voabrd !< Load of organic aerosol mass \f$[kg/m^2]\f$
   real, intent(out), dimension(ilg) :: vbcbrd !< Load of black carbon aerosol mass \f$[kg/m^2]\f$
   real, intent(out), dimension(ilg) :: vasbrd !< Load of ammonium sulphate aerosol mass \f$[kg/m^2]\f$
   real, intent(out), dimension(ilg) :: vmdbrd !< Load of mineral dust aerosol mass \f$[kg/m^2]\f$
   real, intent(out), dimension(ilg) :: vssbrd !< Load of seai salt aerosol mass \f$[kg/m^2]\f$
-  real, intent(in) :: grav !<  Gravtiational acceleration \f$[m/s^2]\f$
   integer, intent(in) :: il1 !< Start index of first horizontal grid cell
   integer, intent(in) :: il2 !< Index of last horizontal grid cell
   integer, intent(in) :: ilg !< Horizontal (lat/lon) grid cell index
   integer, intent(in) :: ilev !< Number of vertical grid cells
-  integer, intent(in) :: ilevp1 !< Number of vertical grid cells
   integer, intent(in) :: msg !< Array dimension for PLA aerosol calculations
   integer, intent(in) :: ntrac !< Number of tracers
   integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
@@ -38,7 +34,6 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
   integer :: is !<
   integer :: il !<
   integer :: l !<
-  integer :: ioff !<
   integer :: isx !<
   integer :: ist !<
   integer :: kx !<
@@ -47,7 +42,6 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
   !
   !     * initialization.
   !
-  ioff=ilevp1-ilev
   voabrd=0.
   vbcbrd=0.
   vasbrd=0.
@@ -62,8 +56,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
       imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
-          voabrd(il)=voabrd(il) &
-                      +xrow(il,l+ioff,imlex)*pressg(il)*dshj(il,l)/grav
+          voabrd(il)=voabrd(il) +xrow(il,l,imlex)*dzth(il,l)
         end do
       end do
     end do
@@ -77,8 +70,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
           imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
-              voabrd(il)=voabrd(il) &
-                      +xrow(il,l+ioff,imlin)*pressg(il)*dshj(il,l)/grav
+              voabrd(il)=voabrd(il) +xrow(il,l,imlin)*dzth(il,l)
             end do
           end do
         end if
@@ -94,8 +86,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
       imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
-          vbcbrd(il)=vbcbrd(il) &
-                      +xrow(il,l+ioff,imlex)*pressg(il)*dshj(il,l)/grav
+          vbcbrd(il)=vbcbrd(il) +xrow(il,l,imlex)*dzth(il,l)
         end do
       end do
     end do
@@ -109,8 +100,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
           imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
-              vbcbrd(il)=vbcbrd(il) &
-                      +xrow(il,l+ioff,imlin)*pressg(il)*dshj(il,l)/grav
+              vbcbrd(il)=vbcbrd(il) +xrow(il,l,imlin)*dzth(il,l)
             end do
           end do
         end if
@@ -126,8 +116,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
       imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
-          vasbrd(il)=vasbrd(il) &
-                      +xrow(il,l+ioff,imlex)*pressg(il)*dshj(il,l)/grav
+          vasbrd(il)=vasbrd(il) +xrow(il,l,imlex)*dzth(il,l)
         end do
       end do
     end do
@@ -141,8 +130,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
           imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
-              vasbrd(il)=vasbrd(il) &
-                      +xrow(il,l+ioff,imlin)*pressg(il)*dshj(il,l)/grav
+              vasbrd(il)=vasbrd(il) +xrow(il,l,imlin)*dzth(il,l)
             end do
           end do
         end if
@@ -158,8 +146,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
       imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
-          vmdbrd(il)=vmdbrd(il) &
-                      +xrow(il,l+ioff,imlex)*pressg(il)*dshj(il,l)/grav
+          vmdbrd(il)=vmdbrd(il) +xrow(il,l,imlex)*dzth(il,l)
         end do
       end do
     end do
@@ -173,8 +160,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
           imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
-              vmdbrd(il)=vmdbrd(il) &
-                      +xrow(il,l+ioff,imlin)*pressg(il)*dshj(il,l)/grav
+              vmdbrd(il)=vmdbrd(il) +xrow(il,l,imlin)*dzth(il,l)
             end do
           end do
         end if
@@ -190,8 +176,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
       imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
-          vssbrd(il)=vssbrd(il) &
-                      +xrow(il,l+ioff,imlex)*pressg(il)*dshj(il,l)/grav
+          vssbrd(il)=vssbrd(il) +xrow(il,l,imlex)*dzth(il,l)
         end do
       end do
     end do
@@ -205,8 +190,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
           imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
-              vssbrd(il)=vssbrd(il) &
-                      +xrow(il,l+ioff,imlin)*pressg(il)*dshj(il,l)/grav
+              vssbrd(il)=vssbrd(il) +xrow(il,l,imlin)*dzth(il,l)
             end do
           end do
         end if

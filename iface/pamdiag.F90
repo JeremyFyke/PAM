@@ -4,7 +4,7 @@
 !!    @authors K. von Salzen
 !
 !-----------------------------------------------------------------------
-subroutine pamdiag(xrow,ilg,ilevp1,ntrac,iaindt,il1,il2, &
+subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
                          ilev,dp,throw,rhc,ph,cldt,rmu, &
                          ssldrow,ressrow,vessrow,dsldrow,redsrow, &
                          vedsrow,bcldrow,rebcrow,vebcrow,ocldrow, &
@@ -29,8 +29,8 @@ subroutine pamdiag(xrow,ilg,ilevp1,ntrac,iaindt,il1,il2, &
   !-----------------------------------------------------------------------
   !     * input variables.
   !
-  real, intent(in), dimension(ilg,ilevp1,ntrac) :: xrow !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\$
-  real, intent(in), dimension(ilg,ilevp1) :: throw !< Grid-cell mean temperature of air \f$[K]\f$
+  real, intent(in), dimension(ilg,ilev,ntrac) :: xrow !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\$
+  real, intent(in), dimension(ilg,ilev) :: throw !< Grid-cell mean temperature of air \f$[K]\f$
   real, intent(in), dimension(ilg,ilev) :: dp !< Depth of grid cells \f$[Pa]\f$
   real, intent(in), dimension(ilg,ilev) :: rhc !< Relative humidity for clear sky portion of grid cell
   real, intent(in), dimension(ilg,ilev) :: ph !< Pressure of grid cell centres \f$[Pa]\f$
@@ -41,7 +41,6 @@ subroutine pamdiag(xrow,ilg,ilevp1,ntrac,iaindt,il1,il2, &
   integer, intent(in) :: il1 !< Start index of first horizontal grid cell
   integer, intent(in) :: il2 !< Index of last horizontal grid cellx
   integer, intent(in) :: ilev !< Number of vertical grid cells
-  integer, intent(in) :: ilevp1 !< Number of vertical grid cells
   integer, intent(in) :: ntrac !< Number of tracers
   integer, intent(in) :: irfrc !< Flag for calculation of radiative forcing
   integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
@@ -205,7 +204,6 @@ subroutine pamdiag(xrow,ilg,ilevp1,ntrac,iaindt,il1,il2, &
   integer :: ilga !< Number of grid points in the horizontal direction
   integer :: leva !< Number of grid points in the vertical direction
   integer :: msgp1a !<
-  integer :: msgp2a !<
   integer :: n !<
   integer :: ns !<
   !
@@ -297,16 +295,15 @@ subroutine pamdiag(xrow,ilg,ilevp1,ntrac,iaindt,il1,il2, &
   !
   !     copy aerosol tracer fields.
   !
-  msgp2a=ilevp1-leva+1
   msgp1a=ilev  -leva+1
   do ns=1,ntracs
     n=iaindt + ns - 1
-    trac (1:ilga,1:leva,ns)=xrow(il1:il2,msgp2a:ilevp1,n)
+    trac (1:ilga,1:leva,ns)=xrow(il1:il2,msgp1a:ilev,n)
   end do
   !
   !     temperature and relative humidity.
   !
-  ta  =throw(il1:il2,msgp2a:ilevp1)
+  ta  =throw(il1:il2,msgp1a:ilev)
   rha =rhc  (il1:il2,msgp1a:ilev)
   dpa =dp   (il1:il2,msgp1a:ilev)
   pha =ph   (il1:il2,msgp1a:ilev)

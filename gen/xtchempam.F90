@@ -27,7 +27,7 @@ subroutine xtchempam(xrow,th,qv, &
   real, intent(in) :: saverad
   real, intent(in) :: ztmst
   !
-  real, intent(inout)   :: xrow(ilg,lev,ntrac) !<
+  real, intent(inout)   :: xrow(ilg,ilev,ntrac) !<
   real, intent(inout)   :: sfrc(ilg,ilev,ntrac) !<
   !
   real, intent(in)   :: th  (ilg,ilev) !<
@@ -128,6 +128,7 @@ subroutine xtchempam(xrow,th,qv, &
   real  ,  dimension(ilg,ilev)  :: zrho0 !<
   real  ,  dimension(ilg,ilev)  :: zrhctox !<
   real  ,  dimension(ilg,ilev)  :: zrhxtoc !<
+  real  ,  dimension(ilg,ilev)  :: zmtof
   real  ,  dimension(ilg,ilev)  :: zdep3d !<
   real  ,  dimension(ilg,ilev)  :: pdclr !<
   real  ,  dimension(ilg,ilev)  :: pdcld !<
@@ -230,6 +231,7 @@ subroutine xtchempam(xrow,th,qv, &
                *(1.+(rgasv/rgas-1.)*qv(il,jk)))
       zrhxtoc(il,jk)=xtoc(zrho0(il,jk),zmolgs)
       zrhctox(il,jk)=ctox(zrho0(il,jk),zmolgs)
+      zmtof(il,jk) = pcons2 * dshj(il,jk) * pressg(il)
     end do
   end do ! loop 100
   !
@@ -281,10 +283,10 @@ subroutine xtchempam(xrow,th,qv, &
   where (zclf(il1:il2,:) < zcthr &
       .and. (1.-zclf(il1:il2,:)) < zcthr)
     where (sfrc(il1:il2,:,ihpo) < -ysmall)
-      tmpscl(il1:il2,:)=-xrow(il1:il2,2:lev,ihpo) &
+      tmpscl(il1:il2,:)=-xrow(il1:il2,1:ilev,ihpo) &
                         *(1.-zclf(il1:il2,:))/sfrc(il1:il2,:,ihpo)
     else where (sfrc(il1:il2,:,ihpo) > ysmall)
-      tmpscl(il1:il2,:)=xrow(il1:il2,2:lev,ihpo) &
+      tmpscl(il1:il2,:)=xrow(il1:il2,1:ilev,ihpo) &
                              *zclf(il1:il2,:)/sfrc(il1:il2,:,ihpo)
     else where
       tmpscl(il1:il2,:)=0.
@@ -292,8 +294,8 @@ subroutine xtchempam(xrow,th,qv, &
   end where
   tmpscl(il1:il2,:)=max(min(tmpscl(il1:il2,:),1.),0.)
   sfrc(il1:il2,:,ihpo)=tmpscl(il1:il2,:)*sfrc(il1:il2,:,ihpo)
-  xarow=xrow(il1:il2,2:lev,ihpo)
-  xcrow=xrow(il1:il2,2:lev,ihpo)
+  xarow=xrow(il1:il2,1:ilev,ihpo)
+  xcrow=xrow(il1:il2,1:ilev,ihpo)
   where (zclf(il1:il2,:) < zcthr &
       .and. (1.-zclf(il1:il2,:)) < zcthr)
     xarow(il1:il2,:)=xarow(il1:il2,:) &
@@ -317,7 +319,7 @@ subroutine xtchempam(xrow,th,qv, &
   !
   dxdt(il1:il2,:)=zclf(il1:il2,:)*dxcdt(il1:il2,:) &
                             +(1.-zclf(il1:il2,:))*dxadt(il1:il2,:)
-  xrow(il1:il2,2:lev,ihpo)=xrow(il1:il2,2:lev,ihpo) &
+  xrow(il1:il2,1:ilev,ihpo)=xrow(il1:il2,1:ilev,ihpo) &
                                             +dxdt(il1:il2,:)*ztmst
   !
   !     * adjust clear/cloudy concentration difference to account
@@ -359,13 +361,12 @@ subroutine xtchempam(xrow,th,qv, &
           !          * diagnose initial mixing ratios for clear and cloudy sky.
           !
           tmpscl(il,jk)=1.
-          if (zclf(il,jk) < zcthr .and. (1.-zclf(il,jk)) < zcthr &
-              ) then
+          if (zclf(il,jk) < zcthr .and. (1.-zclf(il,jk)) < zcthr) then
             if (sfrc(il,jk,jt) < -ysmall) then
-              tmpscl(il,jk)=-xrow(il,jk+1,jt) &
+              tmpscl(il,jk)=-xrow(il,jk,jt) &
                                   *(1.-zclf(il,jk))/sfrc(il,jk,jt)
             else if (sfrc(il,jk,jt) > ysmall) then
-              tmpscl(il,jk)=xrow(il,jk+1,jt) &
+              tmpscl(il,jk)=xrow(il,jk,jt) &
                                        *zclf(il,jk)/sfrc(il,jk,jt)
             else
               tmpscl(il,jk)=0.
@@ -373,10 +374,9 @@ subroutine xtchempam(xrow,th,qv, &
           end if
           tmpscl(il,jk)=max(min(tmpscl(il,jk),1.),0.)
           sfrc(il,jk,jt)=tmpscl(il,jk)*sfrc(il,jk,jt)
-          zxtp10(il,jk)=xrow(il,jk+1,jt)
-          zxtp1c(il,jk)=xrow(il,jk+1,jt)
-          if (zclf(il,jk) < zcthr .and. (1.-zclf(il,jk)) < zcthr &
-              ) then
+          zxtp10(il,jk)=xrow(il,jk,jt)
+          zxtp1c(il,jk)=xrow(il,jk,jt)
+          if (zclf(il,jk) < zcthr .and. (1.-zclf(il,jk)) < zcthr) then
             zxtp10(il,jk)=zxtp10(il,jk) &
                         +sfrc(il,jk,jt)/(1.-zclf(il,jk))
             zxtp1c(il,jk)=zxtp1c(il,jk) &
@@ -403,8 +403,8 @@ subroutine xtchempam(xrow,th,qv, &
       end if
       !
       iso4=0
-      call wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, zxtp10, &
-                     zxtp1c,dshj,shj,pressg,th,qv, zmratep,zmlwc, &
+      call wetdep4(ilg,il1,il2,ilev, zxtp10, &
+                     zxtp1c,zmtof,zrho0,zmratep,zmlwc, &
                      zfsnow,zfrain,zdep3d,zclf,clrfr,zhenry, &
                      clrfs,zfevap,zfsubl,pdclr,pdcld,jt,iso4)
       do jk=1,ilev
@@ -412,7 +412,7 @@ subroutine xtchempam(xrow,th,qv, &
           zxtp1(il)=(1.-zclf(il,jk))*zxtp10(il,jk)+ &
             zclf(il,jk)*zxtp1c(il,jk)
           zxtp1(il)=zxtp1(il)-zdep3d(il,jk)
-          zxte(il,jk,jt)=(zxtp1(il)-xrow(il,jk+1,jt))*pqtmst
+          zxte(il,jk,jt)=(zxtp1(il)-xrow(il,jk,jt))*pqtmst
           xcld(il,jk,jt)=zxtp1c(il,jk)-pdcld(il,jk)
           xclr(il,jk,jt)=zxtp10(il,jk)-pdclr(il,jk)
         end do
@@ -431,7 +431,7 @@ subroutine xtchempam(xrow,th,qv, &
   do jk=1,ilev
     do il=il1,il2
       if (cszrow(il)>0.) then
-        zxtp1so2=xrow(il,jk+1,jt)+zxte(il,jk,jt)*ztmst
+        zxtp1so2=xrow(il,jk,jt)+zxte(il,jk,jt)*ztmst
         if (zxtp1so2<=zmin) then
           zso2=0.
         else
@@ -441,15 +441,14 @@ subroutine xtchempam(xrow,th,qv, &
           zexp=log10(zhil)
           zexp=1./(1.+zexp*zexp)
           ztk23b=ztk2*zm/(1.+zhil)*zk2f**zexp
-          zso2=zxtp1so2*zrhxtoc(il,jk)*zzoh(il,jk)*ztk23b &
-          *zdayl(il)
+          zso2=zxtp1so2*zrhxtoc(il,jk)*zzoh(il,jk)*ztk23b*zdayl(il)
           zso2=zso2*zrhctox(il,jk)
           zso2=min(zso2,zxtp1so2*pqtmst)
           zxte(il,jk,jt)=zxte(il,jk,jt)-zso2
         end if
         sgpp(il,jk)=zso2
         !
-        zxtp1dms=xrow(il,jk+1,idms)+ zxte(il,jk,idms)*ztmst
+        zxtp1dms=xrow(il,jk,idms)+ zxte(il,jk,idms)*ztmst
         if (zxtp1dms<=zmin) then
           zdms=0.
         else
@@ -467,8 +466,7 @@ subroutine xtchempam(xrow,th,qv, &
           ztka=exp(5376./t-87.69668)
           ztkb=1.05e-05*exp(3644./t)
           ztk2=ztka*zzo2(il,jk)/(1.0+ztkb*0.2095)
-          zdms=zxtp1dms*zrhxtoc(il,jk)*zzoh(il,jk)*(ztk1+ztk2) &
-         *zdayl(il)
+          zdms=zxtp1dms*zrhxtoc(il,jk)*zzoh(il,jk)*(ztk1+ztk2)*zdayl(il)
           zdms=zdms*zrhctox(il,jk)
           if (zdms > zxtp1dms*pqtmst) then
             scalf=zxtp1dms*pqtmst/zdms
@@ -497,7 +495,7 @@ subroutine xtchempam(xrow,th,qv, &
   do jk=1,ilev
     do il=il1,il2
       if (cszrow(il)<=0.) then
-        zxtp1dms=xrow(il,jk+1,idms)+ zxte(il,jk,idms)*ztmst
+        zxtp1dms=xrow(il,jk,idms)+ zxte(il,jk,idms)*ztmst
         if (zxtp1dms<=zmin) then
           zdms=0.
         else
@@ -526,10 +524,10 @@ subroutine xtchempam(xrow,th,qv, &
     do jk=1,ilev
       do il=il1,il2
         if (jt<iaindt .or. jt>=(iaindt+ntracp) ) then
-          xrow(il,jk+1,jt)=xrow(il,jk+1,jt)+zxte(il,jk,jt)*ztmst
-          xrow(il,jk+1,jt)=max(xrow(il,jk+1,jt),zero)
+          xrow(il,jk,jt)=xrow(il,jk,jt)+zxte(il,jk,jt)*ztmst
+          xrow(il,jk,jt)=max(xrow(il,jk,jt),zero)
           if (jt /= iso2 .and. jt /= ihpo) then
-            if (modl_tracers(jt)%wet/=0 .and. xrow(il,jk+1,jt) > zmin &
+            if (modl_tracers(jt)%wet/=0 .and. xrow(il,jk,jt) > zmin &
                 .and. zclf(il,jk) > 1.e-02) then
               sfrc(il,jk,jt)=0.
               if (zclf(il,jk) < zcthr &
