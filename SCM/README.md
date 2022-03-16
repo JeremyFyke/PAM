@@ -6,7 +6,7 @@ run_scm_08 - this script runs the basic single column model (without PAM)
 run_scm_08_pam_test - this script runs a version of the single column model with the PLA aerosol model (PAM) 
                       for any of the scenarios in /test_cases/
 
-More details on running the SCM can be found in the [Wiki](https://gitlab.com/PAMdev/SCM/-/wikis/Running-PAM-in-the-Single-Column-Model-(SCM))
+More details on running the SCM can be found in the [Wiki](https://gitlab.com/cccma/PAM/-/wikis/Running-PAM-in-the-Single-Column-Model-(SCM))
 
 
 Source code
