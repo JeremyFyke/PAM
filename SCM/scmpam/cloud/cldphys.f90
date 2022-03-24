@@ -63,7 +63,6 @@ subroutine cldphys(zclf,zrfln,clrfr,clrfs,zfrain,zfsnow,zfevap, &
   real :: qsw
   real :: r6
   real :: r6c
-  real :: rgasv
   real :: rhcw
   real :: rhodz
   real :: rvol
@@ -306,7 +305,6 @@ subroutine cldphys(zclf,zrfln,clrfr,clrfs,zfrain,zfsnow,zfevap, &
   zrflnl_max=0.028
   facacc=1.
   zcons2=1./(dt*grav)
-  rgasv=461.50
   epslim=0.001
   zxsec=1.-1.e-12
   zmratep=0.

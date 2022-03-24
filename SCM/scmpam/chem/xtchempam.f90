@@ -232,7 +232,8 @@ subroutine xtchempam(xrow,th,qv, &
   !
   do jk=1,ilev
     do il=il1,il2
-      zrho0(il,jk)=shj(il,jk)*pressg(il)/(rgas*th(il,jk))
+      zrho0(il,jk)=shj(il,jk)*pressg(il)/(rgas*th(il,jk) &
+               *(1.+(rgasv/rgas-1.)*qv(il,jk)))
       zrhxtoc(il,jk)=xtoc(zrho0(il,jk),zmolgs)
       zrhctox(il,jk)=ctox(zrho0(il,jk),zmolgs)
     end do

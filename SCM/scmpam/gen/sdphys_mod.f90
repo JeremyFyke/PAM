@@ -19,6 +19,7 @@ module sdphys
   real, parameter :: wa     = 28.97e-03 ! molecular weight of air (kg/mol)
   real, parameter :: rgasm  = 8.31441 ! molar gas constant (j/mol/k)
   real, parameter :: rgas   = 287.04 ! gas constant of dry air (j/kg/k)
+  real, parameter :: rgasv  = 461.50 !< Ideal gas constant for water vapor \f$[J kg^{-1} K^{-1}]\f$
   real, parameter :: rgocp  = 2./7. !<
   real, parameter :: cpres  = rgas/rgocp ! heat capacity at constant pressure
   ! for dry air (j/kg/k)
