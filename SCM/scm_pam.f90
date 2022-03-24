@@ -74,6 +74,7 @@ program driver_pam
   integer :: kintti
   integer :: l
   integer :: leva
+  integer :: msgt
   integer :: mynode
   integer :: n
   integer :: nd
@@ -133,6 +134,7 @@ program driver_pam
   real, allocatable, dimension(:,:)   :: shtj !<
   real, allocatable, dimension(:,:)   :: shj !<
   real, allocatable, dimension(:,:)   :: dshj !<
+  real, allocatable, dimension(:,:)   :: dzth !<
   real, allocatable, dimension(:,:)   :: bghpo !<
   real, allocatable, dimension(:,:)   :: taus !<
   real, allocatable, dimension(:,:)   :: tauop !<
@@ -177,7 +179,7 @@ program driver_pam
   real, allocatable, dimension(:,:)   :: radeqva !<
   real, allocatable, dimension(:,:)   :: zcdnrow !<
   real, allocatable, dimension(:,:)   :: cdnrow !<
-  real, allocatable, dimension(:,:)   :: rhoa !< Air density \f$[kg/m^3]\f$ 
+  real, allocatable, dimension(:,:)   :: rhoa !< Air density \f$[kg/m^3]\f$
   real, allocatable, dimension(:,:)   :: dqphs !<
   real, allocatable, dimension(:,:)   :: dtphs !<
   real, allocatable, dimension(:,:)   :: zcdnpam !<
@@ -572,7 +574,7 @@ program driver_pam
   logical :: krad !<
   logical, parameter :: kcdnc = .true. !<
   integer :: ntracp !< Number of aerosol tracers
-  integer :: iaindt !< First index for PLA/PAM tracers 
+  integer :: iaindt !< First index for PLA/PAM tracers
   integer, allocatable, dimension(:) :: iainda !< Tracer index array
   integer, allocatable, dimension(:) :: iaind !< Aerosol tracer index array
   integer, allocatable, dimension(:) :: itrwet !< Flags to enable wet deposition
@@ -671,13 +673,10 @@ program driver_pam
     ilg=1            ! number of horizontal grid cells for atmosphere
     !
     ilev1=nlvl1
-    ilevp1=ilev
     levs=ilev
-    msgt=ilev-levs
-    msgp1=msgt+1
-    msgp2=msgp1
     il1=1
     il2=1
+    msgt=0
     !
     !-----------------------------------------------------------------------
     !     * get scalar input fields supplied in file with boundary conditions.
@@ -703,14 +702,14 @@ program driver_pam
     allocate(pf     (ilg,ilev))
     allocate(dp     (ilg,ilev))
     allocate(dprad  (ilg,ilev))
-    allocate(throw  (ilg,ilevp1))
-    allocate(throwr (ilg,ilevp1))
+    allocate(throw  (ilg,ilev))
+    allocate(throwr (ilg,ilev))
     allocate(urow   (ilg,ilev))
     allocate(vrow   (ilg,ilev))
     allocate(urowr  (ilg,ilev))
     allocate(tfrow  (ilg,ilev))
-    allocate(qrow   (ilg,ilevp1))
-    allocate(qrowr  (ilg,ilevp1))
+    allocate(qrow   (ilg,ilev))
+    allocate(qrowr  (ilg,ilev))
     allocate(qlwc   (ilg,ilev))
     allocate(qlwcr  (ilg,ilev))
     allocate(qtn    (ilg,ilev))
@@ -727,22 +726,23 @@ program driver_pam
     allocate(clrfs  (ilg,ilev))
     allocate(zfevap (ilg,ilev))
     allocate(zfsubl (ilg,ilev))
-    allocate(shtj   (ilg,ilevp1))
+    allocate(shtj   (ilg,ilev+1))
     allocate(shj    (ilg,ilev))
     allocate(dshj   (ilg,ilev))
-    allocate(taut   (ilg,ilevp1))
-    allocate(tauq   (ilg,ilevp1))
+    allocate(dzth   (ilg,ilev))
+    allocate(taut   (ilg,ilev))
+    allocate(tauq   (ilg,ilev))
     allocate(taum   (ilg,ilev))
-    allocate(tautr  (ilg,ilevp1))
-    allocate(tauqr  (ilg,ilevp1))
+    allocate(tautr  (ilg,ilev))
+    allocate(tauqr  (ilg,ilev))
     allocate(taumr  (ilg,ilev))
     allocate(almx   (ilg,ilev))
     allocate(almc   (ilg,ilev))
     allocate(tvp    (ilg,ilev))
-    allocate(dtdt   (ilg,ilevp1))
-    allocate(dqdt   (ilg,ilevp1))
+    allocate(dtdt   (ilg,ilev))
+    allocate(dqdt   (ilg,ilev))
     allocate(dqldt  (ilg,ilev))
-    allocate(dudt   (ilg,ilevp1))
+    allocate(dudt   (ilg,ilev))
     allocate(rkh    (ilg,ilev))
     allocate(rkm    (ilg,ilev))
     allocate(ri     (ilg,ilev))
@@ -791,8 +791,8 @@ program driver_pam
     !
     !     * tracers.
     !
-    allocate(xrow   (ilg,ilevp1,ntrac))
-    allocate(dxdt   (ilg,ilevp1,ntrac))
+    allocate(xrow   (ilg,ilev,ntrac))
+    allocate(dxdt   (ilg,ilev,ntrac))
     !
     !-----------------------------------------------------------------------
     !     * height of vertical levels, grid cell interfaces, and surface
@@ -836,8 +836,8 @@ program driver_pam
     !
     !     * nudging time scales for tracers, temperature, and moisture.
     !
-    allocate(taux (ilg,ilevp1,ntrac))
-    allocate(tauxr(ilg,ilevp1,ntrac))
+    allocate(taux (ilg,ilev,ntrac))
+    allocate(tauxr(ilg,ilev,ntrac))
     taur=60.*60.*24.
     tauxr=0.
     tautr=0.
@@ -988,12 +988,12 @@ program driver_pam
     !-----------------------------------------------------------------------
     !     * allocate memory.
     !
-    allocate(xrowr  (ilg,ilevp1,ntrac))
+    allocate(xrowr  (ilg,ilev,ntrac))
     allocate(flvt1s (ilev,nstpo,isdnum))
-    allocate(xarow  (ilg,ilevp1,ntrac))
-    allocate(xcrow  (ilg,ilevp1,ntrac))
-    allocate(dxadt  (ilg,ilevp1,ntrac))
-    allocate(dxcdt  (ilg,ilevp1,ntrac))
+    allocate(xarow  (ilg,ilev,ntrac))
+    allocate(xcrow  (ilg,ilev,ntrac))
+    allocate(dxadt  (ilg,ilev,ntrac))
+    allocate(dxcdt  (ilg,ilev,ntrac))
     allocate(sfrcrol(ilg,ilev,ntrac))
     allocate(sfrcr  (ilg,ilev,ntrac))
     allocate(zcdnpam(ilg,ilev))
@@ -1700,6 +1700,7 @@ program driver_pam
       do iz=1,ilev
         shj(:,iz)=ph(:,iz)/pressg(:)
         dshj(:,iz)=dp(:,iz)/pressg(:)
+        dzth(:,iz)=pressg(:) * dshj(:,iz) / grav
       end do
       !
       !----------------------------------------------------------------------
@@ -1724,7 +1725,7 @@ program driver_pam
 
       call vadv(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
                   dudt,urow,wg,zf,zh,ph,dp,almc,almx, &
-                  dt,il1,il2,ilg,ilev,ilevp1,msgp2,ntrac)
+                  dt,il1,il2,ilg,ilev,ntrac)
       xrow=max(xrow+dxdt*dt,0.)
       throw=throw+dtdt*dt
       qrow = qrow+dqdt*dt
@@ -1754,8 +1755,7 @@ program driver_pam
                      dudt,urow,vrow,wsub,rkh,rkm,ri,cdm,ustar,zspd, &
                      zspda,zf,pf,tfrow,zh,ph,dp,almc,almx,pbltrow,tvp, &
                      qsens,qlat,zclf,gtrow,thliqg,zo,shtj,shj,dshj, &
-                     pressg,dts,modl%nugalt,il1,il2,ilg,ilev,ilevp1, &
-                     msgp2,ntrac)
+                     pressg,dts,modl%nugalt,il1,il2,ilg,ilev,ntrac)
         xrow=max(xrow+dxdt*dts,0.)
         throw=throw+dtdt*dts
         qrow = qrow+dqdt*dts
@@ -1831,14 +1831,14 @@ program driver_pam
       !
       dxdt=0.
       wso2=64.059e-03
-      dxdt(:,msgp2:ilevp1,iso2)=so2em(:,:)*ws/wso2  ! so2 emissions (kg-s/m2/sec)
-      dxdt(:,msgp2:ilevp1,igsp)=orgem(:,:)
+      dxdt(:,:,iso2)=so2em(:,:)*ws/wso2  ! so2 emissions (kg-s/m2/sec)
+      dxdt(:,:,igsp)=orgem(:,:)
       xrow=max(xrow+dxdt*dt,0.)
       !
       !       * dms emissions (kg-s/m2/sec).
       !
       call emidms(ddmsdt,focn,dmso,gtrow,zspdso,dp,ilg,ilev)
-      xrow(:,ilevp1,idms)=xrow(:,ilevp1,idms) &
+      xrow(:,ilev,idms)=xrow(:,ilev,idms) &
                            +ddmsdt*dt*grav/dp(:,ilev)
       !
       !----------------------------------------------------------------------
@@ -1870,7 +1870,7 @@ program driver_pam
                        hno3row,nh3row,nh4row, &
                        dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
                        zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
-                       itrwet,iso2,idms,ihpo,dt,1, &
+                       itrwet,iso2,idms,ihpo,dt, &
                        ntrac,ilg,il1,il2,ilev)
       ogpp=0.
       snorow=0.
@@ -1894,9 +1894,9 @@ program driver_pam
                      pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
                      rembrow,recbrow,rivbrow,privrow,rimbrow, &
                      ricbrow, &
-                     xrow,sfrcrol,iaindt,ilg,ilevp1,ntrac,msgp2, &
+                     xrow,sfrcrol,iaindt,ilg,ntrac, &
                      il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
-                     ilev,ican,msgp1,zh,zf,ph,pf,dp,throw,qrow, &
+                     ilev,ican,zh,zf,ph,pf,dp,throw,qrow, &
                      qtn,hmn,rhc,rh,wg,wsub,zmratep,zmlwc,zfsnow, &
                      zfrain,zclf,clrfr,clrfs,zfevap,zfsubl, &
                      pbltrow,smfrac,fcs,fgs,fc,fg, &
@@ -1932,7 +1932,7 @@ program driver_pam
       !       * diagnostic calculations for aerosol optical and other
       !       * properties.
       !
-      call pamdiag(xrow,ilg,ilevp1,ntrac,iaindt,il1,il2, &
+      call pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
                      ilev,dp,throw,rhc,ph,cldt,rmu, &
                      ssldrow,ressrow,vessrow,dsldrow,redsrow, &
                      vedsrow,bcldrow,rebcrow,vebcrow,ocldrow, &
@@ -2113,13 +2113,11 @@ program driver_pam
         end do
       end do
       call trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
-                     dshj,pressg,grav,ntrac,iaindt,il1,il2,ilg,ilev, &
-                     ilevp1,msgt)
+                     dzth,ntrac,iaindt,il1,il2,ilg,ilev,msgt)
       call trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
-                     ntrac,iaindt,il1,il2,ilg,ilev,ilevp1,msgt)
+                     ntrac,iaindt,il1,il2,ilg,ilev,msgt)
       call trnum (cssn,cmdn,cinn,vssn,vmdn,vinn,xrow,rhoa, &
-                    dshj,pressg,grav,ntrac,iaindt, &
-                    il1,il2,ilg,ilev,ilevp1,msgt)
+                    dzth,ntrac,iaindt,il1,il2,ilg,ilev,msgt)
       !
       !< <<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
       !

@@ -18,6 +18,7 @@ program pam_pre
   real :: dt
   real :: factc
   integer :: i
+  integer :: ilevp1
   integer :: ilevi
   integer :: ilx
   integer :: imode
@@ -118,7 +119,7 @@ program pam_pre
   real, allocatable, dimension(:,:) :: tfi !<
   real, allocatable, dimension(:,:) :: phi !<
   real, allocatable, dimension(:,:) :: pfi !<
-  real, allocatable, dimension(:,:) :: rhoa !< Air density \f$[kg/m^3]\f$ 
+  real, allocatable, dimension(:,:) :: rhoa !< Air density \f$[kg/m^3]\f$
   !
   !     * fields used for i/o for pla.
   !
@@ -251,7 +252,7 @@ program pam_pre
   real, dimension(isdust) :: asdus !<
   !
   integer :: ntracp !<
-  integer :: iaindt !< First index for PLA/PAM tracers 
+  integer :: iaindt !< First index for PLA/PAM tracers
   integer, allocatable, dimension(:) :: iainda !<
   integer, allocatable, dimension(:) :: itrwet !<
   integer, allocatable, dimension(:) :: iaind !<

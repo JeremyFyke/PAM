@@ -1,5 +1,5 @@
 subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
-                          il1,il2,ilg,ilev,lev,levs, &
+                          il1,il2,ilg,ilev,levs, &
                           rgas,rkq,shtj,shj,dshj, &
                           thl,tf,todt)
 
@@ -22,7 +22,6 @@ subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
   integer, intent(in) :: ilev
   integer, intent(in) :: ilg
   integer :: l
-  integer, intent(in) :: lev
   integer, intent(in) :: levs
   integer :: m
   integer :: msg
@@ -33,7 +32,7 @@ subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
   real, intent(inout)   :: b   (ilg,ilev) !<
   real, intent(inout)   :: c   (ilg,ilev) !<
   real, intent(in)   :: rkq (ilg,ilev) !<
-  real, intent(in)   :: shtj(ilg, lev) !<
+  real, intent(in)   :: shtj(ilg,ilev+1) !<
   real, intent(in)   :: shj (ilg,ilev) !<
   real, intent(in)   :: dshj(ilg,ilev) !<
   real, intent(in)   :: tf  (ilg,ilev) !<
@@ -42,7 +41,7 @@ subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
   real, intent(in)   :: ef (ilg) !<
   real, intent(inout)   :: cdvlh (ilg) !<
   !-----------------------------------------------------------------------
-  msg=ilev-levs
+  msg=levs-ilev
   l=msg+1
   m=l+1
 

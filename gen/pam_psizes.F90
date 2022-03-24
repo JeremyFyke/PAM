@@ -12,12 +12,7 @@ module psizes
   integer :: ilg !<
   !     * vertical levels in driving atmospheric model.
   integer :: ilev !<
-  integer :: ilevp1 !<
   integer :: levs !<
-  !     * array dimensions for pla aerosol calculations
-  integer :: msgt !<
-  integer :: msgp1 !<
-  integer :: msgp2 !<
   !     * tracers
   integer, parameter :: ntrac  = 29 ! number of all tracers
   integer, parameter :: ntracp = 24 ! number of aerosol tracers

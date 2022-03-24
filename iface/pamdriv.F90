@@ -13,7 +13,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                          pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
                          rembrow,recbrow,rivbrow,privrow,rimbrow, &
                          ricbrow, &
-                         xrow,sfrcrol,iaindt,ilg,ntrac,msgp2, &
+                         xrow,sfrcrol,iaindt,ilg,ntrac, &
                          il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
                          ilev,ican,zh,zf,ph,pf,dp,throw,qrow, &
                          qtn,hmn,rhc,rht,wg,wsub,zmratep,zmlwc,zfsnow, &
@@ -72,7 +72,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   integer, intent(in) :: isvdust !< switch for turning on/off extra diagnostic calculations for mineral dust processes
   integer, intent(in) :: ilg !< horizontal (lat/lon) grid cell index
   integer, intent(in) :: ntrac !< number of tracers
-  integer, intent(in) :: msgp2 !< index of highest vertical grid cell
   integer, intent(in) :: ntracp !< number of aerosol tracers
   integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
   integer, intent(in) :: ilev !< number of vertical grid cells
@@ -1481,7 +1480,6 @@ end subroutine pamdriv
 !!    |IAIND    |I         |AEROSOL TRACER INDEX ARRAY|
 !!    |ILG      |I         |HORIZONTAL (LAT/LON) GRID CELL INDEX|
 !!    |NTRAC    |I         |NUMBER OF TRACERS|
-!!    |MSGP2    |I         |INDEX OF HIGHEST VERTICAL GRID CELL|
 !!    |IL1      |I         |START INDEX OF FIRST HORIZONTAL GRID CELL|
 !!    |IL2      |I         |INDEX OF LAST HORIZONTAL GRID CELL|
 !!    |ISO2     |I         |TRACER INDEX FOR SULPHUR DIOXIDE GAS|

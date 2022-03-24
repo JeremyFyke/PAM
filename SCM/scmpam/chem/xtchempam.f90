@@ -4,77 +4,27 @@ subroutine xtchempam(xrow,th,qv, &
                            hno3row,nh3row,nh4row, &
                            dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
                            zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
-                           itrwet,iso2,idms,ihpo,ztmst,nlatj, &
+                           itrwet,iso2,idms,ihpo,ztmst, &
                            ntrac,ilg,il1,il2,ilev)
   !
+  !     * feb 04, 2015 - k.vonsalzen. new version for gcm18:
+  !     *                             - zzoh scaled by tuning factor "ATUNE".
+
+  !     * jun 10, 2014 - k.vonsalzen  subgrid tracer perturbation concentration.
   !     * june 2, 2013 - k.vonsalzen. pla version of xtchemie.
   !
-  use sdphys
-  !
+  use sdphys, only : grav, rgas, rgasv
   implicit none
-  real :: asrphob
-  real :: asrso4
-  real :: fac
-  real :: factcon
-  integer, intent(in) :: idms
-  integer, intent(in) :: ihpo
-  integer :: il
   integer, intent(in) :: il1
   integer, intent(in) :: il2
   integer, intent(in) :: ilev
   integer, intent(in) :: ilg
+  integer, intent(in) :: idms
+  integer, intent(in) :: ihpo
   integer, intent(in) :: iso2
-  integer :: iso4
-  integer :: jk
-  integer :: jt
-  integer :: nage
-  integer :: neqp
-  integer, intent(in) :: nlatj
   integer, intent(in) :: ntrac
   integer, intent(in) :: ntracp
-  real :: one
-  real :: pcons2
-  real :: plarge
-  real :: pqtmst
-  real :: scalf
-  real :: t
-  real :: x
-  real :: y
-  real :: ysmall
-  real :: ysphr
-  real :: ytau
-  real :: zavo
-  real :: zcthr
-  real :: zdms
-  real :: zero
-  real :: zexp
-  real :: zfarr1
-  real :: zfarr2
-  real :: zfarr3
-  real :: zfarr4
-  real :: zh
-  real :: zhil
-  real :: zk
-  real :: zk2
-  real :: zk2f
-  real :: zk2i
-  real :: zk3
-  real :: zm
-  real :: zmin
-  real :: zmolgair
-  real :: zmolgs
-  real :: znamair
-  real :: zso2
-  real :: ztk1
-  real :: ztk2
-  real :: ztk23b
-  real :: ztk3
-  real :: ztka
-  real :: ztkb
   real, intent(in) :: ztmst
-  real :: ztpq
-  real :: zxtp1dms
-  real :: zxtp1so2
   !
   real, intent(inout)   :: xrow(ilg,ilev,ntrac) !<
   real, intent(inout)   :: sfrc(ilg,ilev,ntrac) !<
@@ -85,6 +35,7 @@ subroutine xtchempam(xrow,th,qv, &
   real, intent(in)   :: shj (ilg,ilev) !<
   !
   real, intent(in)   :: cszrow(ilg) !<
+  real, intent(in)   :: zdayl(ilg) !<
   real, intent(in)   :: pressg(ilg) !<
   real, intent(inout)   :: atau(ilg) !<
   !
@@ -114,9 +65,53 @@ subroutine xtchempam(xrow,th,qv, &
   real, intent(in)   :: clrfs(ilg,ilev) !<
   real, intent(in)   :: zfsubl(ilg,ilev) !<
   !
+  real, intent(inout)  ,  dimension(ilg,ilev)  :: sgpp !<
+  !
   !     * control index arrays for tracers.
   !
+  integer, intent(in), dimension(ntracp) :: iaind !<
   integer, intent(in), dimension(ntrac) :: itrwet !<
+  !
+  real :: asrphob
+  real :: asrso4
+  real :: fac
+  real :: factcon
+  integer :: il
+  integer :: iso4
+  integer :: jk
+  integer :: jt
+  real :: pcons2
+  real :: pqtmst
+  real :: scalf
+  real :: t
+  real :: x
+  real :: y
+  real :: ysphr
+  real :: zavo
+  real :: zdms
+  real :: zexp
+  real :: zh
+  real :: zhil
+  real :: zk
+  real :: zk2
+  real :: zk2f
+  real :: zk2i
+  real :: zk3
+  real :: zm
+  real :: zmin
+  real :: zmolgair
+  real :: zmolgs
+  real :: znamair
+  real :: zso2
+  real :: ztk1
+  real :: ztk2
+  real :: ztk23b
+  real :: ztk3
+  real :: ztka
+  real :: ztkb
+  real :: ztpq
+  real :: zxtp1dms
+  real :: zxtp1so2
   !
   !     * internal work arrays:
   !
@@ -138,6 +133,7 @@ subroutine xtchempam(xrow,th,qv, &
   real  ,  dimension(ilg,ilev)  :: zrho0 !<
   real  ,  dimension(ilg,ilev)  :: zrhctox !<
   real  ,  dimension(ilg,ilev)  :: zrhxtoc !<
+  real  ,  dimension(ilg,ilev)  :: zmtof
   real  ,  dimension(ilg,ilev)  :: zdep3d !<
   real  ,  dimension(ilg,ilev)  :: pdclr !<
   real  ,  dimension(ilg,ilev)  :: pdcld !<
@@ -160,13 +156,11 @@ subroutine xtchempam(xrow,th,qv, &
   real  ,  dimension(ilg)  :: zsumo3 !<
   real  ,  dimension(ilg)  :: zxtp1 !<
   real  ,  dimension(ilg)  :: zza !<
-  real, intent(in)  ,  dimension(ilg)  :: zdayl !<
-  real, intent(inout)  ,  dimension(ilg,ilev)  :: sgpp !<
   !
   !     * work arrays used in oxistr3 only.
   !
-  parameter (nage=1)
-  parameter (neqp=13)
+  integer, parameter :: nage = 1
+  integer, parameter :: neqp = 13
   logical, dimension(ilg,ilev)  :: kcalc !<
   real  ,  dimension(ilg,ilev,neqp)  :: achpa !<
   real  ,  dimension(ilg,ilev)  :: roarow !<
@@ -188,14 +182,20 @@ subroutine xtchempam(xrow,th,qv, &
   real  ,  dimension(ilg,ilev)  :: wrk3 !<
   integer, dimension(ilg)       :: ilwcp !<
   integer, dimension(ilg)       :: ichem !<
-  integer, intent(in), dimension(ntracp) :: iaind !<
   !
-  data ytau / 1800. /
-  data zcthr / .99 /
-  data ysmall / 9.e-30 /
+  real, parameter :: atune=0.7 !<
   !
-  data zero,one,plarge /0., 1., 1.e+02/
-  data zfarr1,zfarr2,zfarr3,zfarr4 /8.e+04, -3650., 9.7e+04, 6600./
+  real, parameter :: ytau = 1800.
+  real, parameter :: zcthr = .99
+  real, parameter :: ysmall = 9.e-30
+  !
+  real, parameter :: one = 1.
+  real, parameter :: plarge = 1.e+02
+  real, parameter :: zero = 0.
+  real, parameter :: zfarr1 = 8.e+04
+  real, parameter :: zfarr2 = -3650.
+  real, parameter :: zfarr3 = 9.7e+04
+  real, parameter :: zfarr4 = 6600.
   !=======================================================================
   !     * define function for changing the units
   !     * from mass-mixing ratio to molecules per cm**3 and vice versa
@@ -236,6 +236,7 @@ subroutine xtchempam(xrow,th,qv, &
                *(1.+(rgasv/rgas-1.)*qv(il,jk)))
       zrhxtoc(il,jk)=xtoc(zrho0(il,jk),zmolgs)
       zrhctox(il,jk)=ctox(zrho0(il,jk),zmolgs)
+      zmtof(il,jk) = pcons2 * dshj(il,jk) * pressg(il)
     end do
   end do ! loop 100
   !
@@ -247,7 +248,7 @@ subroutine xtchempam(xrow,th,qv, &
       !       * convert to molecules/cm3 from vmr
       !
       factcon = zrho0(il,jk)*1.e-03*zavo/zmolgair
-      zzoh  (il,jk)=ohrow  (il,jk)*factcon
+      zzoh  (il,jk)=ohrow  (il,jk)*factcon*atune  ! tuning to reduce so4
       zzh2o2(il,jk)=h2o2row(il,jk)*factcon
       zzo3  (il,jk)=o3row  (il,jk)*factcon
       zzno3 (il,jk)=no3row (il,jk)*factcon
@@ -256,7 +257,7 @@ subroutine xtchempam(xrow,th,qv, &
       !
       zzo2 (il,jk)=0.21*1.e-06*factcon
     end do
-  end do ! loop 115
+  end do
   sgpp=0.
   !
   !     * background aging time scale for carbonaceous aerosol.
@@ -276,8 +277,9 @@ subroutine xtchempam(xrow,th,qv, &
       !
       agthpo(il,jk) = zzh2o2(il,jk) * 1.e+06 * 32.06e-03 &
                         / (6.022045e+23 * zrho0(il,jk))
+      zdep3d(il,jk)=0.
     end do
-  end do ! loop 120
+  end do
   !
   !     * initial hydrogen peroxide mixing ratios for clear and cloudy sky.
   !
@@ -285,25 +287,25 @@ subroutine xtchempam(xrow,th,qv, &
   where (zclf(il1:il2,:) < zcthr &
       .and. (1.-zclf(il1:il2,:)) < zcthr)
     where (sfrc(il1:il2,:,ihpo) < -ysmall)
-      tmpscl(il1:il2,:)=-xrow(il1:il2,:,ihpo) &
-                             *(1.-zclf(il1:il2,:))/sfrc(il1:il2,:,ihpo)
+      tmpscl(il1:il2,:)=-xrow(il1:il2,1:ilev,ihpo) &
+                        *(1.-zclf(il1:il2,:))/sfrc(il1:il2,:,ihpo)
     else where (sfrc(il1:il2,:,ihpo) > ysmall)
-      tmpscl(il1:il2,:)=xrow(il1:il2,:,ihpo) &
-                                  *zclf(il1:il2,:)/sfrc(il1:il2,:,ihpo)
+      tmpscl(il1:il2,:)=xrow(il1:il2,1:ilev,ihpo) &
+                             *zclf(il1:il2,:)/sfrc(il1:il2,:,ihpo)
     else where
       tmpscl(il1:il2,:)=0.
     end where
   end where
   tmpscl(il1:il2,:)=max(min(tmpscl(il1:il2,:),1.),0.)
   sfrc(il1:il2,:,ihpo)=tmpscl(il1:il2,:)*sfrc(il1:il2,:,ihpo)
-  xarow=xrow(il1:il2,:,ihpo)
-  xcrow=xrow(il1:il2,:,ihpo)
+  xarow=xrow(il1:il2,1:ilev,ihpo)
+  xcrow=xrow(il1:il2,1:ilev,ihpo)
   where (zclf(il1:il2,:) < zcthr &
       .and. (1.-zclf(il1:il2,:)) < zcthr)
     xarow(il1:il2,:)=xarow(il1:il2,:) &
-                             +sfrc(il1:il2,:,ihpo)/(1.-zclf(il1:il2,:))
+                        +sfrc(il1:il2,:,ihpo)/(1.-zclf(il1:il2,:))
     xcrow(il1:il2,:)=xcrow(il1:il2,:) &
-                                  -sfrc(il1:il2,:,ihpo)/zclf(il1:il2,:)
+                             -sfrc(il1:il2,:,ihpo)/zclf(il1:il2,:)
   end where
   !
   !     * change in concentration in cloudy and clear portions
@@ -311,18 +313,18 @@ subroutine xtchempam(xrow,th,qv, &
   !     * values.
   !
   dxcdt(il1:il2,:)=-(1./max(ytau,ztmst)) &
-                                  *(xcrow(il1:il2,:)-agthpo(il1:il2,:))
+                             *(xcrow(il1:il2,:)-agthpo(il1:il2,:))
   dxadt(il1:il2,:)=-(1./max(ytau,ztmst)) &
-                                  *(xarow(il1:il2,:)-agthpo(il1:il2,:))
+                             *(xarow(il1:il2,:)-agthpo(il1:il2,:))
   xcrow(il1:il2,:)=xcrow(il1:il2,:)+dxcdt(il1:il2,:)*ztmst
   xarow(il1:il2,:)=xarow(il1:il2,:)+dxadt(il1:il2,:)*ztmst
   !
   !     * all-sky change.
   !
   dxdt(il1:il2,:)=zclf(il1:il2,:)*dxcdt(il1:il2,:) &
-                                 +(1.-zclf(il1:il2,:))*dxadt(il1:il2,:)
-  xrow(il1:il2,:,ihpo)=xrow(il1:il2,:,ihpo) &
-                                                 +dxdt(il1:il2,:)*ztmst
+                            +(1.-zclf(il1:il2,:))*dxadt(il1:il2,:)
+  xrow(il1:il2,1:ilev,ihpo)=xrow(il1:il2,1:ilev,ihpo) &
+                                            +dxdt(il1:il2,:)*ztmst
   !
   !     * adjust clear/cloudy concentration difference to account
   !     * for production of h2o2 in cloudy portion of the grid cell.
@@ -331,7 +333,7 @@ subroutine xtchempam(xrow,th,qv, &
   where (zclf(il1:il2,:) < zcthr &
       .and. (1.-zclf(il1:il2,:)) < zcthr)
     sfrc(il1:il2,:,ihpo)=zclf(il1:il2,:)*(1.-zclf(il1:il2,:)) &
-                                   *(xarow(il1:il2,:)-xcrow(il1:il2,:))
+                              *(xarow(il1:il2,:)-xcrow(il1:il2,:))
   end where
   !
   do jt=1,ntrac
@@ -340,7 +342,7 @@ subroutine xtchempam(xrow,th,qv, &
         zxte(il,jk,jt)=0.
       end do
     end do
-  end do ! loop 200
+  end do
   !
   do jk=1,ilev
     do il=il1,il2
@@ -349,8 +351,8 @@ subroutine xtchempam(xrow,th,qv, &
         zmratep(il,jk)=0.
         zmlwc(il,jk)=0.
       end if
-    end do ! loop 210
-  end do ! loop 212
+    end do
+  end do
   !
   !     * processes which are diferent inside and outside of clouds.
   !
@@ -363,14 +365,13 @@ subroutine xtchempam(xrow,th,qv, &
           !          * diagnose initial mixing ratios for clear and cloudy sky.
           !
           tmpscl(il,jk)=1.
-          if (zclf(il,jk) < zcthr .and. (1.-zclf(il,jk)) < zcthr &
-              ) then
+          if (zclf(il,jk) < zcthr .and. (1.-zclf(il,jk)) < zcthr) then
             if (sfrc(il,jk,jt) < -ysmall) then
               tmpscl(il,jk)=-xrow(il,jk,jt) &
-                                       *(1.-zclf(il,jk))/sfrc(il,jk,jt)
+                                  *(1.-zclf(il,jk))/sfrc(il,jk,jt)
             else if (sfrc(il,jk,jt) > ysmall) then
               tmpscl(il,jk)=xrow(il,jk,jt) &
-                                            *zclf(il,jk)/sfrc(il,jk,jt)
+                                       *zclf(il,jk)/sfrc(il,jk,jt)
             else
               tmpscl(il,jk)=0.
             end if
@@ -379,49 +380,50 @@ subroutine xtchempam(xrow,th,qv, &
           sfrc(il,jk,jt)=tmpscl(il,jk)*sfrc(il,jk,jt)
           zxtp10(il,jk)=xrow(il,jk,jt)
           zxtp1c(il,jk)=xrow(il,jk,jt)
-          if (zclf(il,jk) < zcthr .and. (1.-zclf(il,jk)) < zcthr &
-              ) then
+          if (zclf(il,jk) < zcthr .and. (1.-zclf(il,jk)) < zcthr) then
             zxtp10(il,jk)=zxtp10(il,jk) &
-                             +sfrc(il,jk,jt)/(1.-zclf(il,jk))
+                        +sfrc(il,jk,jt)/(1.-zclf(il,jk))
             zxtp1c(il,jk)=zxtp1c(il,jk) &
-                                  -sfrc(il,jk,jt)/zclf(il,jk)
+                             -sfrc(il,jk,jt)/zclf(il,jk)
           end if
+          xcld(il,jk,jt)=zxtp1c(il,jk)
+          xclr(il,jk,jt)=zxtp10(il,jk)
           zdep3d(il,jk)=0.
-        end do ! loop 332
-      end do ! loop 333
+        end do
+      end do
       !
       if (itrwet(jt)==1) then
         do jk=1,ilev
           do il=il1,il2
             zhenry(il,jk)=asrso4
           end do
-        end do ! loop 334
+        end do
       else
         do jk=1,ilev
           do il=il1,il2
             zhenry(il,jk)=asrphob
           end do
-        end do ! loop 335
+        end do
       end if
       !
       iso4=0
-      call wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, zxtp10, &
-                     zxtp1c,dshj,shj,pressg,th,qv, zmratep,zmlwc, &
+      call wetdep4(ilg,il1,il2,ilev, zxtp10, &
+                     zxtp1c,zmtof,zrho0,zmratep,zmlwc, &
                      zfsnow,zfrain,zdep3d,zclf,clrfr,zhenry, &
                      clrfs,zfevap,zfsubl,pdclr,pdcld,jt,iso4)
       do jk=1,ilev
         do il=il1,il2
           zxtp1(il)=(1.-zclf(il,jk))*zxtp10(il,jk)+ &
-                 zclf(il,jk)*zxtp1c(il,jk)
+            zclf(il,jk)*zxtp1c(il,jk)
           zxtp1(il)=zxtp1(il)-zdep3d(il,jk)
           zxte(il,jk,jt)=(zxtp1(il)-xrow(il,jk,jt))*pqtmst
           xcld(il,jk,jt)=zxtp1c(il,jk)-pdcld(il,jk)
           xclr(il,jk,jt)=zxtp10(il,jk)-pdclr(il,jk)
         end do
-      end do ! loop 336
+      end do
       !
     end if
-  end do ! loop 354
+  end do
   !
   jt=iso2
   !
@@ -446,8 +448,7 @@ subroutine xtchempam(xrow,th,qv, &
           zexp=log10(zhil)
           zexp=1./(1.+zexp*zexp)
           ztk23b=ztk2*zm/(1.+zhil)*zk2f**zexp
-          zso2=zxtp1so2*zrhxtoc(il,jk)*zzoh(il,jk)*ztk23b &
-               *zdayl(il)
+          zso2=zxtp1so2*zrhxtoc(il,jk)*zzoh(il,jk)*ztk23b*zdayl(il)
           zso2=zso2*zrhctox(il,jk)
           zso2=min(zso2,zxtp1so2*pqtmst)
           zxte(il,jk,jt)=zxte(il,jk,jt)-zso2
@@ -472,8 +473,7 @@ subroutine xtchempam(xrow,th,qv, &
           ztka=exp(5376./t-87.69668)
           ztkb=1.05e-05*exp(3644./t)
           ztk2=ztka*zzo2(il,jk)/(1.0+ztkb*0.2095)
-          zdms=zxtp1dms*zrhxtoc(il,jk)*zzoh(il,jk)*(ztk1+ztk2) &
-              *zdayl(il)
+          zdms=zxtp1dms*zrhxtoc(il,jk)*zzoh(il,jk)*(ztk1+ztk2)*zdayl(il)
           zdms=zdms*zrhctox(il,jk)
           if (zdms > zxtp1dms*pqtmst) then
             scalf=zxtp1dms*pqtmst/zdms
@@ -517,8 +517,8 @@ subroutine xtchempam(xrow,th,qv, &
           noxdrow(il)=noxdrow(il)+zdms*fac
         end if
       end if
-    end do ! loop 414
-  end do ! loop 416
+    end do
+  end do
   !
   !     * fraction of tracers in cloudy part of the grid cell.
   !
@@ -535,16 +535,16 @@ subroutine xtchempam(xrow,th,qv, &
               if (zclf(il,jk) < zcthr &
                   .and. (1.-zclf(il,jk)) < zcthr) then
                 sfrc(il,jk,jt)=zclf(il,jk)*(1.-zclf(il,jk)) &
-                                   *(xclr(il,jk,jt)-xcld(il,jk,jt))
+                              *(xclr(il,jk,jt)-xcld(il,jk,jt))
               end if
             else
               sfrc(il,jk,jt)=0.
             end if
           end if
         end if
-      end do ! loop 420
-    end do ! loop 421
-  end do ! loop 422
+      end do
+    end do
+  end do
   !
   return
-end
+end subroutine xtchempam

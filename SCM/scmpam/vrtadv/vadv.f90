@@ -1,6 +1,6 @@
 subroutine vadv(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
                       dudt,u,w,zf,zh,ph,dp,almc,almx, &
-                      dt,il1,il2,ilg,ilev,ilevp1,msgp,ntrac)
+                      dt,il1,il2,ilg,ilev,ntrac)
   !
   use sdphys
   !
@@ -16,12 +16,10 @@ subroutine vadv(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
   integer, intent(in) :: il1
   integer, intent(in) :: il2
   integer, intent(in) :: ilev
-  integer, intent(in) :: ilevp1
   integer, intent(in) :: ilg
   integer :: isubg
   integer :: jk
   integer :: l
-  integer, intent(in) :: msgp
   integer :: n
   integer, intent(in) :: ntrac
   !
@@ -31,16 +29,16 @@ subroutine vadv(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
   real, intent(in), dimension(ilg,ilev) :: dp !<
   real, intent(in), dimension(ilg,ilev) :: almc !<
   real, intent(in), dimension(ilg,ilev) :: almx !<
-  real, dimension(ilg,ilevp1), intent(inout) :: throw !<
-  real, dimension(ilg,ilevp1), intent(inout) :: qrow !<
+  real, dimension(ilg,ilev), intent(inout) :: throw !<
+  real, dimension(ilg,ilev), intent(inout) :: qrow !<
   real, dimension(ilg,ilev), intent(in) :: qlwc !<
   real, dimension(ilg,ilev), intent(inout) :: u !<
   real, dimension(ilg,ilev), intent(inout) :: w !<
   real, dimension(ilg,ilev,ntrac) :: rkx !<
-  real, dimension(ilg,ilevp1,ntrac), intent(in) :: xrow !<
-  real, dimension(ilg,ilevp1,ntrac), intent(out) :: dxdt !<
-  real, dimension(ilg,ilevp1), intent(out) :: dqdt !<
-  real, dimension(ilg,ilevp1), intent(out) :: dtdt !<
+  real, dimension(ilg,ilev,ntrac), intent(in) :: xrow !<
+  real, dimension(ilg,ilev,ntrac), intent(out) :: dxdt !<
+  real, dimension(ilg,ilev), intent(out) :: dqdt !<
+  real, dimension(ilg,ilev), intent(out) :: dtdt !<
   real, dimension(ilg,ilev), intent(out) :: dqldt !<
   real, dimension(ilg,ilev), intent(out) :: dudt !<
   real, dimension(ilg,ilev) :: qt !<
@@ -75,8 +73,8 @@ subroutine vadv(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
   !
   !     * total water mixing ratio and cloud water static energy.
   !
-  qt=qrow(:,msgp:ilevp1)+qlwc
-  hmn=cpres*throw(:,msgp:ilevp1)+grav*zh-rl*qlwc
+  qt=qrow(:,:)+qlwc
+  hmn=cpres*throw(:,:)+grav*zh-rl*qlwc
   !
   !     * vertical wind at grid cell interfaces.
   !

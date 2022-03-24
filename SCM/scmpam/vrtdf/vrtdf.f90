@@ -2,8 +2,7 @@ subroutine vrtdf(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
                        dudt,u,v,wsub,rkh,rkm,ri,cdm,ustar,zspd, &
                        zspda,zf,pf,tf,zh,ph,dp,almc,almx,pblt,tvp, &
                        qsens,qlat,zclf,tzero,thliqg,zo,shtj,shj,dshj, &
-                       pressg,dt,ztop,il1,il2,ilg,ilev,ilevp1, &
-                       msgp,ntrac)
+                       pressg,dt,ztop,il1,il2,ilg,ilev,ntrac)
   !
   use sdphys
   !
@@ -85,10 +84,8 @@ subroutine vrtdf(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
   !
   integer, intent(in) :: ilg !<
   integer, intent(in) :: ilev !<
-  integer, intent(in) :: ilevp1 !<
   integer, intent(in) :: il1 !<
   integer, intent(in) :: il2 !<
-  integer, intent(in) :: msgp !<
   integer, intent(in) :: ntrac !<
   real, intent(out), dimension(ilg) :: pblt !<
   real, intent(out), dimension(ilg) :: cdm !<
@@ -118,17 +115,17 @@ subroutine vrtdf(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
   real, intent(in), dimension(ilg,ilev) :: zf !<
   real, intent(in), dimension(ilg,ilev) :: pf !<
   real, intent(in), dimension(ilg,ilev) :: dp !<
-  real, intent(in), dimension(ilg,ilevp1) :: shtj !<
-  real, dimension(ilg,ilevp1), intent(inout) :: throw !<
-  real, dimension(ilg,ilevp1), intent(inout) :: qrow !<
+  real, intent(in), dimension(ilg,ilev+1) :: shtj !<
+  real, dimension(ilg,ilev), intent(inout) :: throw !<
+  real, dimension(ilg,ilev), intent(inout) :: qrow !<
   real, dimension(ilg,ilev), intent(in) :: qlwc !<
   real, dimension(ilg,ilev), intent(inout) :: u !<
   real, dimension(ilg,ilev), intent(inout) :: v !<
   real, dimension(ilg,ilev,ntrac) :: rkx !<
-  real, dimension(ilg,ilevp1,ntrac), intent(in) :: xrow !<
-  real, dimension(ilg,ilevp1,ntrac), intent(out) :: dxdt !<
-  real, dimension(ilg,ilevp1), intent(out) :: dqdt !<
-  real, dimension(ilg,ilevp1), intent(out) :: dtdt !<
+  real, dimension(ilg,ilev,ntrac), intent(in) :: xrow !<
+  real, dimension(ilg,ilev,ntrac), intent(out) :: dxdt !<
+  real, dimension(ilg,ilev), intent(out) :: dqdt !<
+  real, dimension(ilg,ilev), intent(out) :: dtdt !<
   real, dimension(ilg,ilev), intent(out) :: dqldt !<
   real, dimension(ilg,ilev), intent(out) :: dudt !<
   !
@@ -158,7 +155,7 @@ subroutine vrtdf(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
   real, dimension(ilg,ilev) :: dvds !<
   real, dimension(ilg,ilev) :: dttds !<
   real, dimension(ilg,ilev) :: almxt !<
-  real, dimension(ilg,ilevp1) :: shtxkj !<
+  real, dimension(ilg,ilev+1) :: shtxkj !<
   real, dimension(ilg) :: pmbs !<
   real, dimension(ilg) :: rrl !<
   real, dimension(ilg) :: cpm !<
@@ -227,22 +224,22 @@ subroutine vrtdf(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
         cevap=0.25*(1.0-cos(3.14159*thliqg(i)/thfc))**2
       end if
       evbeta=cevap              ! surface evaporation efficiency
-      qzero(i)=evbeta*q0sat+(1.0-evbeta)*qrow(i,ilevp1)
-      if (qzero(i) > qrow(i,ilevp1) .and. ievap == 0) then
+      qzero(i)=evbeta*q0sat+(1.0-evbeta)*qrow(i,ilev)
+      if (qzero(i) > qrow(i,ilev) .and. ievap == 0) then
         evbeta=0.0
-        qzero(i)=qrow(i,ilevp1)
+        qzero(i)=qrow(i,ilev)
       end if
     end if
     !         tvirts(i)=tzero(i)*(1.0+0.61*qzero(i))
     tvirts(i)=tzero(i)*(1.+tvfa*qzero(i)/(1.-qzero(i)))
   end do
   do i=il1,il2
-    zrsld=zh(i,ilevp1)+zo(i)
+    zrsld=zh(i,ilev)+zo(i)
     zosclm(i)=zo(i)/zrsld
     zosclh(i)=zosclm(i)
-    !        tvirta(i)=throw(i,ilevp1)*(1.0+0.61*qrow(i,ilevp1))
-    tvirta(i)=throw(i,ilevp1)*(1.+tvfa*qrow(i,ilevp1) &
-                                    /(1.-qrow(i,ilevp1)))
+    !        tvirta(i)=throw(i,ilev)*(1.0+0.61*qrow(i,ilev))
+    tvirta(i)=throw(i,ilev)*(1.+tvfa*qrow(i,ilev) &
+                                    /(1.-qrow(i,ilev)))
     crib(i)=-grav*zrsld/(tvirta(i)*zspd(i)**2)
   end do
   !
@@ -255,10 +252,10 @@ subroutine vrtdf(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
   !     * surface latent and sensible heat fluxes, and evaporation.
   !
   do i=il1,il2
-    zrho0=ph(i,ilevp1)/(rgas*throw(i,ilevp1))
+    zrho0=ph(i,ilev)/(rgas*throw(i,ilev))
     !! !!
-    qsens(i)=zrho0*cpres*cflux(i)*(tzero(i)-throw(i,ilevp1))
-    evap(i)=zrho0*cflux(i)*(qzero(i)-qrow(i,ilevp1))
+    qsens(i)=zrho0*cpres*cflux(i)*(tzero(i)-throw(i,ilev))
+    evap(i)=zrho0*cflux(i)*(qzero(i)-qrow(i,ilev))
     !
     !        qsens(i)=0.
     !        evap(i)=0./rl
@@ -282,12 +279,12 @@ subroutine vrtdf(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
   dtdt=0.
   dqdt=0.
   do i=il1,il2
-    zrho0=ph(i,ilevp1)/(rgas*throw(i,ilevp1))
+    zrho0=ph(i,ilev)/(rgas*throw(i,ilev))
     fac=grav/dp(i,ilev)
-    !        throw(i,ilevp1)=throw(i,ilevp1)+dt*fac*qsens(i)/cpres
-    !        qrow(i,ilevp1)=qrow(i,ilevp1)+dt*fac*evap(i)
-    dtdt(i,ilevp1)=fac*qsens(i)/cpres
-    dqdt(i,ilevp1)=fac*evap(i)
+    !        throw(i,ilev)=throw(i,ilev)+dt*fac*qsens(i)/cpres
+    !        qrow(i,ilev)=qrow(i,ilev)+dt*fac*evap(i)
+    dtdt(i,ilev)=fac*qsens(i)/cpres
+    dqdt(i,ilev)=fac*evap(i)
     !! !!
     !        du=dt*fac*zrho0*cdm(i)*max(vmin,zspd(il))*u(i,ilev)
     !        u(i,ilev)=u(i,ilev)-du
@@ -531,22 +528,22 @@ subroutine vrtdf(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
   !
   do n=1,ntrac
     rkxt=rkx(:,:,n)
-    tht=throw(:,ilevp1)
+    tht=throw(:,ilev)
     call abcvdq6 (a,b,c,cl,un,cdvlt,grav, &
-                      il1,il2,ilg,ilev,ilevp1,ilev, &
+                      il1,il2,ilg,ilev,ilev, &
                       rgas,rkxt,shtj,shj,dshj, &
                       tht,tf,dt)
-    xrowt=xrow(:,msgp:ilevp1,n)
+    xrowt=xrow(:,:,n)
     call implvd7(a,b,c,cl,xrowt,zer,il1,il2,ilg,ilev, &
                      dt,dxdtt,dshj,raus,work,vint)
-    dxdt(:,msgp:ilevp1,n)=dxdtt(:,:)
+    dxdt(:,:,n)=dxdtt(:,:)
   end do
   !
   !     * mix momentum.
   !
-  tht=throw(:,ilevp1)
+  tht=throw(:,ilev)
   call abcvdq6 (a,b,c,cl,un,cdvlm,grav, &
-                    il1,il2,ilg,ilev,ilevp1,ilev, &
+                    il1,il2,ilg,ilev,ilev, &
                     rgas,rkm,shtj,shj,dshj, &
                     tht,tf,dt)
   call implvd7(a,b,c,cl,u,zer,il1,il2,ilg,ilev, &
@@ -554,8 +551,8 @@ subroutine vrtdf(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
   !
   !     * total water mixing ratio and cloud water static energy.
   !
-  qt=qrow(:,msgp:ilevp1)+qlwc
-  hmn=cpres*throw(:,msgp:ilevp1)+grav*zh-rl*qlwc
+  qt=qrow(:,:)+qlwc
+  hmn=cpres*throw(:,:)+grav*zh-rl*qlwc
   !
   !     * liquid water static energy and total water at surface.
   !
@@ -567,9 +564,9 @@ subroutine vrtdf(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
   !
   !     * mix cloud water static energy and total water.
   !
-  tht=throw(:,ilevp1)
+  tht=throw(:,ilev)
   call abcvdq6 (a,b,c,cl,un,cdvlt,grav, &
-                    il1,il2,ilg,ilev,ilevp1,ilev, &
+                    il1,il2,ilg,ilev,ilev, &
                     rgas,rkh,shtj,shj,dshj, &
                     tht,tf,dt)
   call implvd7(a,b,c,cl,hmn,hmng,il1,il2,ilg,ilev, &
@@ -645,7 +642,7 @@ subroutine vrtdf(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
   !      end do
   !      PRINT*,'DQT=',DQT
   !! !!
-  !        qrow(:,ilevp1)=qzero(:)
-  !        throw(:,ilevp1)=tzero(:)
+  !        qrow(:,ilev)=qzero(:)
+  !        throw(:,ilev)=tzero(:)
   !
 end subroutine vrtdf
