@@ -40,7 +40,6 @@ subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
   real :: one
   real, intent(in) :: pcons2
   real :: pqtmst
-  real :: rgasv
   real :: vtmpc1
   real :: zbcscav
   real :: zcolleff
