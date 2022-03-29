@@ -28,7 +28,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	    gen/sdphys_mod.F90 gen/sdpio_mod.F90 gen/sdtblf_mod.F90 \
 	    cloud/cnparmb_mod.F90 cloud/cnparm_mod.F90 cloud/cnparmt_mod.F90 cloud/scparm_mod.F90 \
 	    coag/coadat_mod.F90 dust/duparm1_mod.F90 emis/sdemi_mod.F90 \
-	    iface/compar_mod.F90 iface/sdi_mod.F90 iface/sdinfo_mod.F90 rad/rdmod_mod.F90
+	    iface/compar_mod.F90 iface/sdi_mod.F90 iface/sdinfo_mod.F90 rad/rdmod_mod.F90 rad/aeromx3data_mod.F90 rad/ssaltdata_mod.F90
 
 .FFILES = cloud/ccnact.F90 cloud/ccnc.F90 cloud/ccnpar.F90 cloud/cdncem.F90 cloud/cnbnds.F90 cloud/cncdnca.F90 cloud/cncdncb.F90 cloud/cnextr.F90 \
 	  cloud/cnextrp.F90 cloud/cngrw.F90 cloud/cnigge.F90 cloud/cnigwm.F90 cloud/cnintp.F90  \
@@ -48,8 +48,8 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	  gtpconv/pgrpar.F90 gtpconv/pgrwth0.F90 gtpconv/pgrwthc.F90 gtpconv/pgrwthn.F90 gtpconv/pgrwths.F90 gtpconv/tbnucl.F90 \
 	  iface/geninit.F90 iface/initphys.F90 iface/pamdiag.F90 iface/pamdriv.F90 iface/sdcopye.F90 iface/sdcopyi.F90 \
 	  iface/sdinit.F90 iface/sdinp.F90 iface/trburd.F90 iface/trconc.F90 iface/trnum.F90 \
-	  rad/aeromx3data.F90 rad/aeromx3op.F90 rad/dustaerop.F90 rad/effrv.F90 rad/effrve.F90 rad/mvidx.F90 rad/radpare.F90 \
-	  rad/radpari.F90 rad/rdconf.F90 rad/ssaltaerop.F90 \
+	  rad/aeromx3op1.F90 rad/dustaerop1.F90 rad/effrv.F90 rad/effrve.F90 rad/mvidx.F90 rad/radpare.F90 \
+	  rad/radpari.F90 rad/rdconf.F90 rad/ssaltaerop1.F90 \
 	  seas/ssfcc.F90 seas/ssgen.F90
 
 .SCMMODULES = gen/fpdef_mod.f90 gen/iodatif_mod.f90 gen/iodat_mod.f90 gen/psizes_mod.f90 \
