@@ -87,7 +87,7 @@ subroutine sdread(nupar)
   !
   ! note: si-units are required.
 
-#if defined(GM_PAM)
+#if defined(ECCCGEM)
     ! internally mixed aerosol
     aint%isec=3
     aint%radb=0.008e-06

@@ -35,7 +35,7 @@ subroutine cnconf(nuact)
   integer :: ibts !<
   integer :: irg !<
   integer :: irts !<
-  integer :: istatus !<
+  integer, dimension(17) :: istatus !<
   real :: dudx !<
   real :: adst !<
   real :: adstt !<
@@ -146,25 +146,29 @@ subroutine cnconf(nuact)
 
   end if
 
-#ifdef GM_PAM
+#ifdef ECCCGEM
+      istatus = -1
       ! broadcast read variables to all processes
-      call rpn_comm_bcast(rat ,       ird      , "MPI_REAL", 0, "GRID", istatus)
-      call rpn_comm_bcast(bsc ,       ird      , "MPI_REAL", 0, "GRID", istatus)
-      call rpn_comm_bcast(bs1p, (ib1p*ird)     , "MPI_REAL", 0, "GRID", istatus)
-      call rpn_comm_bcast(xp1p, (ir1p*ib1p*ird), "MPI_REAL", 0, "GRID", istatus)
-      call rpn_comm_bcast(tp1p, (ir1p*ib1p*ird), "MPI_REAL", 0, "GRID", istatus)
-      call rpn_comm_bcast(bs2p, (ib2p*ird)     , "MPI_REAL", 0, "GRID", istatus)
-      call rpn_comm_bcast(xp2p, (ir2p*ib2p*ird), "MPI_REAL", 0, "GRID", istatus)
-      call rpn_comm_bcast(tp2p, (ir2p*ib2p*ird), "MPI_REAL", 0, "GRID", istatus)
-      call rpn_comm_bcast(bs3p, (ib3p*ird)     , "MPI_REAL", 0, "GRID", istatus)
-      call rpn_comm_bcast(xp3p, (ir3p*ib3p*ird), "MPI_REAL", 0, "GRID", istatus)
-      call rpn_comm_bcast(tp3p, (ir3p*ib3p*ird), "MPI_REAL", 0, "GRID", istatus)
-      call rpn_comm_bcast(bs1n, (ib1n*ird)     , "MPI_REAL", 0, "GRID", istatus)
-      call rpn_comm_bcast(xp1n, (ir1n*ib1n*ird), "MPI_REAL", 0, "GRID", istatus)
-      call rpn_comm_bcast(tp1n, (ir1n*ib1n*ird), "MPI_REAL", 0, "GRID", istatus)
-      call rpn_comm_bcast(bs2n, (ib2n*ird)     , "MPI_REAL", 0, "GRID", istatus)
-      call rpn_comm_bcast(xp2n, (ir2n*ib2n*ird), "MPI_REAL", 0, "GRID", istatus)
-      call rpn_comm_bcast(tp2n, (ir2n*ib2n*ird), "MPI_REAL", 0, "GRID", istatus)
+      call rpn_comm_bcast(rat ,       ird      , "MPI_REAL", 0, "GRID", istatus(1))
+      call rpn_comm_bcast(bsc ,       ird      , "MPI_REAL", 0, "GRID", istatus(2))
+      call rpn_comm_bcast(bs1p, (ib1p*ird)     , "MPI_REAL", 0, "GRID", istatus(3))
+      call rpn_comm_bcast(xp1p, (ir1p*ib1p*ird), "MPI_REAL", 0, "GRID", istatus(4))
+      call rpn_comm_bcast(tp1p, (ir1p*ib1p*ird), "MPI_REAL", 0, "GRID", istatus(5))
+      call rpn_comm_bcast(bs2p, (ib2p*ird)     , "MPI_REAL", 0, "GRID", istatus(6))
+      call rpn_comm_bcast(xp2p, (ir2p*ib2p*ird), "MPI_REAL", 0, "GRID", istatus(7))
+      call rpn_comm_bcast(tp2p, (ir2p*ib2p*ird), "MPI_REAL", 0, "GRID", istatus(8))
+      call rpn_comm_bcast(bs3p, (ib3p*ird)     , "MPI_REAL", 0, "GRID", istatus(9))
+      call rpn_comm_bcast(xp3p, (ir3p*ib3p*ird), "MPI_REAL", 0, "GRID", istatus(10))
+      call rpn_comm_bcast(tp3p, (ir3p*ib3p*ird), "MPI_REAL", 0, "GRID", istatus(11))
+      call rpn_comm_bcast(bs1n, (ib1n*ird)     , "MPI_REAL", 0, "GRID", istatus(12))
+      call rpn_comm_bcast(xp1n, (ir1n*ib1n*ird), "MPI_REAL", 0, "GRID", istatus(13))
+      call rpn_comm_bcast(tp1n, (ir1n*ib1n*ird), "MPI_REAL", 0, "GRID", istatus(14))
+      call rpn_comm_bcast(bs2n, (ib2n*ird)     , "MPI_REAL", 0, "GRID", istatus(15))
+      call rpn_comm_bcast(xp2n, (ir2n*ib2n*ird), "MPI_REAL", 0, "GRID", istatus(16))
+      call rpn_comm_bcast(tp2n, (ir2n*ib2n*ird), "MPI_REAL", 0, "GRID", istatus(17))
+      if (any(istatus < 0)) then
+         write(*, *) 'cnconf rpn_comm_bcast error', istatus
+      end if
 #endif
   !
   !-----------------------------------------------------------------------

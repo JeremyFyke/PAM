@@ -24,7 +24,7 @@
       idx = idx + 1
       write(ia_name, '(i2.2)') ii
       init_agcm_tracers(idx) % name     = " A"//ia_name
-      init_agcm_tracers(idx) % lng_name = "'PAM aerosol specie "//ia_name
+      init_agcm_tracers(idx) % lng_name = "PAM aerosol specie "//ia_name
       init_agcm_tracers(idx) % adv      = 1
       init_agcm_tracers(idx) % phs      = 1
       init_agcm_tracers(idx) % srf      = 0

@@ -37,12 +37,10 @@ subroutine vsrad(radw,radd,stick,t,p,rhoa,flnd,fcan, &
   !
   !     internal work variables
   !
-  real, allocatable, dimension(:,:) :: amu !<
-  real, allocatable, dimension(:,:) :: amfp !<
-  real, allocatable, dimension(:,:) :: term1 !<
-  real, allocatable, dimension(:,:) :: anu !<
-  real, allocatable, dimension(:,:,:) :: wdn !<
-  real, allocatable, dimension(:,:,:) :: ddn !<
+  real, dimension(ilga) :: amu !<
+  real, dimension(ilga) :: amfp !<
+  real, dimension(ilga) :: anu !<
+  real, dimension(ilga,isec) :: wdn !<
   real(r8) :: rssl !<
   real(r8) :: r1l !<
   real(r8) :: rebl !<
@@ -91,52 +89,12 @@ subroutine vsrad(radw,radd,stick,t,p,rhoa,flnd,fcan, &
   real :: cl4 !<
   real :: amob !<
   real :: pdiff !<
+  real :: term1 !<
   real :: vdpl !<
   real :: vdpnl !<
   !
-  !-----------------------------------------------------------------------
-  !     * allocate work arrays.
+  real(r8), parameter :: two_over_3 = 2.0_r8 / 3.0_r8 !<
   !
-  allocate(amu  (ilga,leva))
-  allocate(amfp (ilga,leva))
-  allocate(term1(ilga,leva))
-  allocate(anu  (ilga,leva))
-  !
-  allocate(wdn  (ilga,leva,isec))
-  allocate(ddn  (ilga,leva,isec))
-  !
-  !-----------------------------------------------------------------------
-  !     * surface resistence (rss)
-  !
-  !     * dynamic viscosity of air.
-  !
-  term1=sqrt(t)
-  term1=term1*t
-  amu=145.8*1.e-8*term1/(t+110.4)
-  !
-  !     * kinematic viscosity of air
-  !
-  anu=amu/rhoa
-  !
-  !     * mean free path (k.v. beard, 1976) and cunningham slip
-  !     * correction factor.
-  !
-  term1=sqrt(t/293.15)
-  amfp=6.54e-8*(amu/1.818e-5)*(1.013e5/p)*term1
-  !
-  do is=1,isec
-    do l=1,leva
-      do il=1,ilga
-        ddn(il,l,is)=drydn0
-        fgr=radw(il,l,is)/radd(il,l,is)
-        fgr3i=1./fgr**3
-        wdn(il,l,is)=dnh2o*(1.-fgr3i)+ddn(il,l,is)*fgr3i
-      end do
-    end do
-  end do
-  !
-  vdp=0.
-  !------------------------------------------------------------------
   a1 = 2.0*1e-3                    !! canopy over snow
   a2 = 0.6*1e-3                    !! snow covered ground
   a3 = 5.0*1e-3                    !! canopy
@@ -162,22 +120,54 @@ subroutine vsrad(radw,radd,stick,t,p,rhoa,flnd,fcan, &
   cl3 = 1.2                    !! ARABLE AND CROPS
   cl4 = 10.0                   !! GRASS, SWAMP AND TUNDRA (I.E. OTHER)
   !
+  !-----------------------------------------------------------------------
+  l=leva
+  do il=1,ilga
+  !     * surface resistence (rss)
+  !
+  !     * dynamic viscosity of air.
+  !
+     term1 = sqrt(t(il, l)) * t(il, l)
+     amu(il) = 145.8 * 1.e-8 * term1 / (t(il, l) + 110.4)
+  !
+  !     * kinematic viscosity of air
+  !
+     anu(il) = amu(il) / rhoa(il, l)
+  !
+  !     * mean free path (k.v. beard, 1976) and cunningham slip
+  !     * correction factor.
+  !
+     term1 = sqrt(t(il, l) / 293.15)
+     amfp(il) = 6.54e-8 * (amu(il) / 1.818e-5) * (1.013e5 / p(il, l)) * term1
+  end do
+  !
+  do is=1,isec
+     do il=1,ilga
+        fgr=radw(il,l,is)/radd(il,l,is)
+        fgr3i=1./fgr**3
+        wdn(il,is)=dnh2o*(1.-fgr3i)+drydn0*fgr3i
+     end do
+  end do
+  !
+  vdp=0.
+  !------------------------------------------------------------------
+  !
   l=leva
   do is=1,isec
     do il=1,ilga
       !
       !       * cunninghan factor
       !
-      tmp1=amfp(il,l)/radw(il,l,is)
-      tmp2=radw(il,l,is)/amfp(il,l)
-      tmp2=exp(-1.1_r8*tmp2)
-      cfac=1._r8+tmp1*(1.257_r8+0.4_r8*tmp2)
+      tmp1 = amfp(il) / radw(il,l,is)
+      tmp2 = radw(il,l,is) / amfp(il)
+      tmp2 = exp(-1.1_r8 * tmp2)
+      cfac = 1._r8 + tmp1 * (1.257_r8 + 0.4_r8 * tmp2)
       !
       !       * stokes friction and diffusion coefficients.
       !
-      amob=6.*ypi*amu(il,l)*radw(il,l,is)/cfac
-      pdiff=akb*t(il,l)/amob
-      sc   =anu(il,l)/pdiff
+      amob = 6. * ypi * amu(il) * radw(il,l,is) / cfac
+      pdiff = akb * t(il,l) / amob
+      sc    = anu(il) / pdiff
      !
       !       * surface resistance (zhang et al., 2001,atmospheric environement)
       !
@@ -186,20 +176,18 @@ subroutine vsrad(radw,radd,stick,t,p,rhoa,flnd,fcan, &
       !       * eim  : collection efficiency from impaction
       !       * ein  : collection efficiency from interception
       !
-      tmp1=radw(il,l,is)
-      pdepv=2.0_r8*wdn(il,l,is)*tmp1**2*grav*cfac/(9.0_r8*amu(il,l))
-      vdpl=0.
-      vdpnl=0.
+      pdepv = 2.0_r8 * wdn(il,is) * radw(il,l,is)**2 * grav * cfac / (9.0_r8 * amu(il))
+      vdpl = 0.
+      vdpnl = 0.
       if (flnd(il)>0.) then
-        ustal  = sqrt(cdml(il))*zspd(il)
-        raal   = 1.0_r8/(cdml(il)*zspd(il))
-        a3     = fcan(il,1)*c1+fcan(il,2)*c2+fcan(il,3)*c3 &
-                   +fcan(il,4)*c4
-        al3    = fcan(il,1)*cl1+fcan(il,2)*cl2+fcan(il,3)*cl3 &
-                   +fcan(il,4)*cl4
-        aa     = fcs(il)*a1 +fgs(il)*a2 +fc(il)*a3 +fg(il)*a4
-        alfal  = fcs(il)*al1+fgs(il)*al2+fc(il)*al3+fg(il)*al4
-        stl    = pdepv*ustal/(grav*aa)
+        if (cdml(il) == 0.0 .or. zspd(il) == 0.0) cycle
+        ustal  = sqrt(cdml(il)) * zspd(il)
+        raal   = 1.0_r8 / (cdml(il) * zspd(il))
+        a3     = fcan(il,1) * c1 + fcan(il,2) * c2 + fcan(il,3) * c3 + fcan(il,4) * c4
+        al3    = fcan(il,1) * cl1 + fcan(il,2) * cl2 + fcan(il,3) * cl3 + fcan(il,4) * cl4
+        aa     = fcs(il) * a1  + fgs(il) * a2  + fc(il) * a3  + fg(il) * a4
+        alfal  = fcs(il) * al1 + fgs(il) * al2 + fc(il) * al3 + fg(il) * al4
+        stl    = pdepv * ustal / (grav * aa)
         !         alfal  = 0.8
       !***    original from Zhang (2001)
         !rebl   = sc**(-2.0_r8/3.0_r8)
@@ -208,49 +196,40 @@ subroutine vsrad(radw,radd,stick,t,p,rhoa,flnd,fcan, &
         !reinl  = 0.5_r8*(2.0_r8*radw(il,l,is)/aa)**2
         !reinl  = min(reinl,0.6_r8)
       !***    Changes According to Emerson et al. (2020)
-        rebl   = 0.2*sc**(-2.0_r8/3.0_r8)
-        reiml  = 0.4*( stl/(stl+alfal))**1.7
-        reinl  = 2.5_r8*(2.0_r8*radw(il,l,is)/aa)**0.8
-      !***        
-        r1l    = max(stick(il,l,is)*max(0.5_r8,exp(-sqrt(stl))) &
-                   ,0.001_r8)
-        rssl   = 1.0_r8/(3._r8*ustal*(rebl+reiml+reinl)*r1l)
-        vdpl   = 1.0/(raal+rssl)
+        rebl   = 0.2 * sc**(-two_over_3)
+        reiml  = 0.4 * (stl / (stl + alfal))**1.7
+        reinl  = 2.5_r8 * (2.0_r8 * radw(il,l,is) / aa)**0.8
+      !***
+        r1l    = max(stick(il,l,is) * max(0.5_r8, exp(-sqrt(stl))), 0.001_r8)
+        rssl   = 1.0_r8 / (3._r8 * ustal * (rebl + reiml + reinl) * r1l)
+        vdpl   = 1.0 / (raal + rssl)
       end if
       if (flnd(il)<1.) then
-        ustanl = sqrt(cdmnl(il))*zspd(il)
-        raanl  = 1.0_r8/(cdmnl(il)*zspd(il))
-        stnl   = pdepv*ustanl**2/(grav*anu(il,l))
+        if (cdmnl(il) == 0.0 .or. zspd(il) == 0.0) cycle
+        ustanl = sqrt(cdmnl(il)) * zspd(il)
+        raanl  = 1.0_r8 / (cdmnl(il) * zspd(il))
+        stnl   = pdepv * ustanl**2 / (grav * anu(il))
         alfanl = 100.0_r8
       !***    original from Zhang et al. (2001)
         !rebnl  = 1._r8/sqrt(sc)
         !reimnl = ( stnl/(stnl+alfanl))**2
         !reimnl = min(reimnl,0.8_r8)
       !***    Changes according to Emerson (2020)
-        rebnl  = 0.2*sc**(-2.0_r8/3.0_r8)
-        reimnl = 0.4*( stnl/(stnl+alfanl))**1.7
+        rebnl  = 0.2 * sc**(-two_over_3)
+        reimnl = 0.4 * (stnl / (stnl + alfanl))**1.7
       !***
         reinnl = 0._r8
-        r1nl   = max(stick(il,l,is)*max(0.5_r8,exp(-sqrt(stnl))) &
-                   ,0.001_r8)
-        rssnl  = 1.0_r8/(3._r8*ustanl*(rebnl+reimnl+reinnl)*r1nl)
-        vdpnl  = 1.0/(raanl+rssnl)
+        r1nl   = max(stick(il,l,is) * max(0.5_r8, exp(-sqrt(stnl))), 0.001_r8)
+        rssnl  = 1.0_r8 / (3._r8 * ustanl * (rebnl + reimnl + reinnl) * r1nl)
+        vdpnl  = 1.0 / (raanl + rssnl)
       end if
       !
-      vdp(il,is) = flnd(il)*vdpl + (1.-flnd(il))*vdpnl
+      vdp(il,is) = flnd(il) * vdpl + (1.0 - flnd(il)) * vdpnl
     end do
   end do
   !------------------------------------------------------------------
-  !     * deallocate work arrays.
   !
-  deallocate(amu)
-  deallocate(amfp)
-  deallocate(term1)
-  deallocate(anu)
-  !
-  deallocate(wdn)
-  deallocate(ddn)
-  !
+  return
 end subroutine vsrad
 !> \file
 !! \subsection ssec_details Details

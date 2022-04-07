@@ -5,10 +5,7 @@
 !
 !-----------------------------------------------------------------------
 subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
-                         psvvrow,svmbrow,svcbrow,qnvbrow, &
-                         qnmbrow,qncbrow,qsvbrow,qsmbrow,qscbrow, &
-                         qgvbrow,qgmbrow,qgcbrow,qdvbrow,qdmbrow, &
-                         qdcbrow, &
+                         psvvrow,svmbrow,svcbrow, &
                          devbrow,pdevrow,dembrow,decbrow,divbrow, &
                          pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
                          rembrow,recbrow,rivbrow,privrow,rimbrow, &
@@ -178,20 +175,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(inout), dimension(ilg,ilev) :: psvvrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,nrmfld) :: svmbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,nrmfld) :: svcbrow !< pla internal array
-  !
-  real, intent(inout), dimension(ilg,ilev,isaintt) :: qnvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: qnmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,nrmfld) :: qncbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt) :: qsvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: qsmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt,kintt,nrmfld) :: qscbrow !< pla internal array
-  !
-  real, intent(inout), dimension(ilg,ilev) :: qgvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: qgmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: qgcbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev) :: qdvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: qdmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: qdcbrow !< pla internal array
   !
   real, intent(inout), dimension(ilg,ilev,kextt) :: devbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev,kextt) :: pdevrow !< pla internal array
@@ -1447,18 +1430,6 @@ end subroutine pamdriv
 !!    |PSVVROW  |IO        |PLA INTERNAL ARRAY|
 !!    |SVMBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |SVCBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |QNVBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |QNMBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |QNCBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |QSVBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |QSMBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |QSCBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |QGVBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |QGMBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |QGCBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |QDVBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |QDMBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |QDCBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |DEVBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |PDEVROW  |IO        |PLA INTERNAL ARRAY|
 !!    |DEMBROW  |IO        |PLA INTERNAL ARRAY|

@@ -10,7 +10,7 @@ subroutine rdconf(nurad)
   implicit none
   !
   integer, intent(in) :: nurad !< File unit number
-  integer :: istatus !<
+  integer, dimension(4) :: istatus !<
   integer :: irec !<
   !
   if (nurad>0) then
@@ -22,12 +22,16 @@ subroutine rdconf(nurad)
     end do
   end if
 
-#ifdef GM_PAM
+#ifdef ECCCGEM
+    istatus = -1
     ! broadcast read variables to all processes
-    call rpn_comm_bcast(sextt2, idim2*6, "MPI_REAL", 0, "GRID", istatus)
-    call rpn_comm_bcast(somgt2, idim2*5, "MPI_REAL", 0, "GRID", istatus)
-    call rpn_comm_bcast(sgt2, idim2*5, "MPI_REAL", 0, "GRID", istatus)
-    call rpn_comm_bcast(sabst2, idim2*9, "MPI_REAL", 0, "GRID", istatus)
+    call rpn_comm_bcast(sextt2, idim2*6, "MPI_REAL", 0, "GRID", istatus(1))
+    call rpn_comm_bcast(somgt2, idim2*5, "MPI_REAL", 0, "GRID", istatus(2))
+    call rpn_comm_bcast(sgt2,   idim2*5, "MPI_REAL", 0, "GRID", istatus(3))
+    call rpn_comm_bcast(sabst2, idim2*9, "MPI_REAL", 0, "GRID", istatus(4))
+    if (any(istatus < 0)) then
+       write(*, *) 'sdconf rpn_comm_bcast 2 error', istatus
+    end if
 #endif
 
 end subroutine rdconf

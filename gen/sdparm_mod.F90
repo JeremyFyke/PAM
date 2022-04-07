@@ -7,7 +7,7 @@
 module sdparm
   !
   use mbnds, only : bnds
-  use fpdef, only : r8
+  use fpdef, only : r8, r4
   !
   implicit none
   save
@@ -45,21 +45,24 @@ module sdparm
   !
   !     * key array size parameters and other numerical parameters.
   !
-  real :: ylarge !<
-  real :: ylarges !<
-  real :: ytiny !<
-  real :: yna !<
-  real :: r0 !<
-  real :: ypi !<
-  real :: sqrtpi !<
-  real :: ycnst !<
-  real :: drydn0 !<
-  real(r8) :: ylarge8 !<
-  real(r8) :: ytiny8 !<
-  logical, parameter :: kpext=.true. !<
-  logical, parameter :: kpint=.false. !<
-  integer :: ilarge !<
-  integer :: ina !<
+  real,     parameter :: ylarge=1.e-01_r8*huge(ysec) !<
+  real,     parameter :: ylarges=0.99_r8*ylarge !<
+  real,     parameter :: ytiny=10._r8*tiny(ysec) !<
+  real,     parameter :: yna=-99999._r8 !<
+  real,     parameter :: r0=1.e-06_r8 !<
+  real,     parameter :: ypi=3.141592653589793_r8 !<
+  real,     parameter :: sqrtpi=1.772453850905516_r8 !<
+  real,     parameter :: ycnst=4._r8*ypi/3._r8 !<
+  real(r8), parameter :: tstt2=1. !<
+  real(r4), parameter :: tstt1=1. !<
+  real,     parameter :: tstt=1. !<
+  real(r8), parameter :: ylarge8=1.e-09_r8*huge(tstt2) !<
+  real(r8), parameter :: ytiny8=10._r8*tiny(tstt2) !<
+  logical,  parameter :: kpext=.true. !<
+  logical,  parameter :: kpint=.false. !<
+  integer,  parameter :: ilarge=huge(1) !<
+  integer,  parameter :: ina=nint(yna) !<
+  real    :: drydn0 !<
   integer :: isatr !<
   integer :: idrbm !<
   integer :: kext !<

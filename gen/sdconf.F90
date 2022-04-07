@@ -4,7 +4,7 @@
 !! @author K. von Salzen
 !
 !-----------------------------------------------------------------------
-subroutine sdconf(nupar, nucoa, mynode)
+subroutine sdconf(nucoa, mynode)
   !
   use sdcode, only : aerf, erfi
   use sdparm, only : aextf,aextfg,aintf,aintfg,coagp,fidryr,fidryrb,fidryrc,fidryvb, &
@@ -20,7 +20,8 @@ subroutine sdconf(nupar, nucoa, mynode)
                          kintmd,kintno3,kintoc,kintsac,kintso4,kintss,kwext,kwint,ngas,ntracs,ntract, &
                          pedphis,pedryr,pedryrb,pedryrc,peismax,peismin,peismnk,peismxk,pephiss,pext, &
                          pidphis,pidryr,pidryrb,pidryrc,piismax,piismin,pint,piphiss,r0,sextf,sintf, &
-                         sqrtpi,ycnst,ylarge,ylarge8,ylarges,yna,ypi,ysecs,ytiny,ytiny8
+                         sqrtpi,ycnst,ylarge,ylarge8,ylarges,yna,ypi,ysecs,ytiny,ytiny8, &
+                         tstt, tstt1, tstt2, drydn0, wamsul
   use sdtmp,  only : tblt
   use sdtblf, only : sdtbl0, sdtbl1, sdtbl2, sdtbl3
   use coadat, only : cker,cphi,cpre,ctem,ida,idb,idc,idd
@@ -29,9 +30,8 @@ subroutine sdconf(nupar, nucoa, mynode)
   implicit none
   !
   integer, intent(in) :: nucoa !< File unit number
-  integer, intent(in) :: nupar !< File unit number
   !
-  integer :: mynode !< Processor ID
+  integer, intent(in) :: mynode !< Processor ID
   !
   !     internal work variables
   !
@@ -47,9 +47,6 @@ subroutine sdconf(nupar, nucoa, mynode)
   real(r8) :: ythr1t !<
   real(r8) :: ythr2t !<
   character(len=70) :: cname !<
-  real(r8), parameter :: tstt2=1. !<
-  real(r4), parameter :: tstt1=1. !<
-  real, parameter :: tstt=1. !<
   character(len=1) :: cchck !<
   integer :: icnt !<
   integer :: is !<
@@ -93,7 +90,7 @@ subroutine sdconf(nupar, nucoa, mynode)
   integer :: isce !<
   integer :: itri !<
   integer :: itrim !<
-  integer :: istatus !<
+  integer, dimension(4) :: istatus !<
   real :: adist !<
   real :: adtmp !<
   real :: psit !<
@@ -167,23 +164,6 @@ subroutine sdconf(nupar, nucoa, mynode)
       0.129685e-03,0.117875e-03,0.107302e-03,0.983040e-04,0.884061e-04, &
       0.821075e-04,0.729969e-04,0.681604e-04,0.610745e-04,0.569128e-04 &
       /
-
-  !
-  !-----------------------------------------------------------------------
-  !     * mathematical constants.
-  !
-  ilarge=huge(1)
-  ylarge=1.e-01_r8*huge(rea1)
-  ylarges=0.99_r8*ylarge
-  yna=-99999._r8
-  ina=nint(yna)
-  ytiny=10._r8*tiny(rea1)
-  r0=1.e-06_r8
-  ypi=3.141592653589793_r8
-  sqrtpi=1.772453850905516_r8
-  ycnst=4._r8*ypi/3._r8
-  ylarge8=1.e-09_r8*huge(tstt2)
-  ytiny8=10._r8*tiny(tstt2)
   !
   !     * determine whether autopromotion to double precision
   !     * (8 byte real) is used and check for code compliancy.
@@ -211,11 +191,6 @@ subroutine sdconf(nupar, nucoa, mynode)
   !     1'
   !      if ( .not.((kdbl.and.cchck==' ').or.(.not.kdbl.and.cchck=='d')) )
   !     1  call xit('sdconf',-2)
-  !
-  !-----------------------------------------------------------------------
-  !     * read and save parameters for individual aerosol chemical types.
-  !
-  call sdread(nupar)
   !
   !-----------------------------------------------------------------------
   !     * determine number of externally mixed aerosol tracers.
@@ -632,12 +607,16 @@ subroutine sdconf(nupar, nucoa, mynode)
       read(nucoa,'(4(1X,I3))') idb,idc,ida,idd
     end if
 
-#ifdef GM_PAM
-        ! broadcast read variables to all processes
-        call rpn_comm_bcast(idb, 1, "MPI_INTEGER", 0, "GRID", istatus)
-        call rpn_comm_bcast(idc, 1, "MPI_INTEGER", 0, "GRID", istatus)
-        call rpn_comm_bcast(ida, 1, "MPI_INTEGER", 0, "GRID", istatus)
-        call rpn_comm_bcast(idd, 1, "MPI_INTEGER", 0, "GRID", istatus)
+#ifdef ECCCGEM
+      istatus = -1
+      ! broadcast read variables to all processes
+      call rpn_comm_bcast(idb, 1, "MPI_INTEGER", 0, "GRID", istatus(1))
+      call rpn_comm_bcast(idc, 1, "MPI_INTEGER", 0, "GRID", istatus(2))
+      call rpn_comm_bcast(ida, 1, "MPI_INTEGER", 0, "GRID", istatus(3))
+      call rpn_comm_bcast(idd, 1, "MPI_INTEGER", 0, "GRID", istatus(4))
+      if (any(istatus < 0)) then
+         write(*, *) 'sdconf rpn_comm_bcast 1 error', istatus
+      end if
 #endif
 
     if (allocated(cker)) deallocate(cker)
@@ -669,12 +648,16 @@ subroutine sdconf(nupar, nucoa, mynode)
       end do
     end if
 
-#ifdef GM_PAM
-        ! broadcast read arrays to all processes
-        call rpn_comm_bcast(cker, idb*idc*ida*idd, "MPI_REAL", 0, "GRID", istatus)
-        call rpn_comm_bcast(cpre, idd            , "MPI_REAL", 0, "GRID", istatus)
-        call rpn_comm_bcast(ctem, ida            , "MPI_REAL", 0, "GRID", istatus)
-        call rpn_comm_bcast(cphi, idb            , "MPI_REAL", 0, "GRID", istatus)
+#ifdef ECCCGEM
+      istatus = -1
+      ! broadcast read arrays to all processes
+      call rpn_comm_bcast(cker, idb*idc*ida*idd, "MPI_REAL", 0, "GRID", istatus(1))
+      call rpn_comm_bcast(cpre, idd            , "MPI_REAL", 0, "GRID", istatus(2))
+      call rpn_comm_bcast(ctem, ida            , "MPI_REAL", 0, "GRID", istatus(3))
+      call rpn_comm_bcast(cphi, idb            , "MPI_REAL", 0, "GRID", istatus(4))
+      if (any(istatus < 0)) then
+         write(*, *) 'sdconf rpn_comm_bcast 2 error', istatus
+      end if
 #endif
 
   else
@@ -2380,8 +2363,29 @@ subroutine sdconf(nupar, nucoa, mynode)
   end if
   !
   !-----------------------------------------------------------------------
+  !     density and molecular weight for nucleation particle. check if
+  !     the specified molecular weight from the model input agrees
+  !     with the internally assumed molecular weight for nucleation
+  !     particles.
+  !
+  if (kextso4>0) then
+    drydn0=aextf%tp(kextso4)%dens
+    if (abs(aextf%tp(kextso4)%molw-yna) > ytiny &
+        .and. abs(aextf%tp(kextso4)%molw/wamsul-1.) > ysecs) then
+      call xit('SDCONF',-17)
+    end if
+  else if (kintso4>0) then
+    drydn0=aintf%tp(kintso4)%dens
+    if (abs(aintf%tp(kintso4)%molw-yna) > ytiny &
+        .and. abs(aintf%tp(kintso4)%molw/wamsul-1.) > ysecs) then
+      call xit('SDCONF',-18)
+    end if
+  end if
+  !
+  !-----------------------------------------------------------------------
   !     * summarize aerosol parameters.
   !
   if (mynode==0) call sdsum
 
+  return
 end subroutine sdconf

@@ -11,13 +11,13 @@ SHELL = /bin/bash
 
 FC = ifort
 
-NETCDFINC_ifort = $(shell nf-config --fflags)  
+NETCDFINC_ifort = $(shell nf-config --fflags)
 NETCDFLIB_ifort = $(shell nf-config --flibs)
-OPTS_ifort = -O0 -fpp -DSCM_PAM -fpe0 -traceback -check all -fp-model precise -init=zero -init=arrays -assume protect_parens -convert big_endian  
+OPTS_ifort = -O0 -fpp -DSCM_PAM -fpe0 -traceback -check all -fp-model precise -init=zero -init=arrays -assume protect_parens -convert big_endian
 
 
 #CCCMA flags
-#OPTS_ifort = -qopenmp -list -traceback -O2 -mp1 -assume buffered_stdout,protect_parens -convert big_endian -threads  
+#OPTS_ifort = -qopenmp -list -traceback -O2 -mp1 -assume buffered_stdout,protect_parens -convert big_endian -threads
 
 LIBNAME    = $(PWD)/libpam_$(FC).a
 SCMLIBNAME = $(PWD)/libscm_$(FC).a
@@ -28,7 +28,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	    gen/sdphys_mod.F90 gen/sdpio_mod.F90 gen/sdtblf_mod.F90 \
 	    cloud/cnparmb_mod.F90 cloud/cnparm_mod.F90 cloud/cnparmt_mod.F90 cloud/scparm_mod.F90 \
 	    coag/coadat_mod.F90 dust/duparm1_mod.F90 emis/sdemi_mod.F90 \
-	    iface/compar_mod.F90 iface/sdi_mod.F90 iface/sdinfo_mod.F90 iface/rdmod_mod.F90
+	    iface/compar_mod.F90 iface/sdi_mod.F90 iface/sdinfo_mod.F90 rad/rdmod_mod.F90
 
 .FFILES = cloud/ccnact.F90 cloud/ccnc.F90 cloud/ccnpar.F90 cloud/cdncem.F90 cloud/cnbnds.F90 cloud/cncdnca.F90 cloud/cncdncb.F90 cloud/cnextr.F90 \
 	  cloud/cnextrp.F90 cloud/cngrw.F90 cloud/cnigge.F90 cloud/cnigwm.F90 cloud/cnintp.F90  \
@@ -48,8 +48,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	  gtpconv/pgrpar.F90 gtpconv/pgrwth0.F90 gtpconv/pgrwthc.F90 gtpconv/pgrwthn.F90 gtpconv/pgrwths.F90 gtpconv/tbnucl.F90 \
 	  iface/geninit.F90 iface/initphys.F90 iface/pamdiag.F90 iface/pamdriv.F90 iface/sdcopye.F90 iface/sdcopyi.F90 \
 	  iface/sdinit.F90 iface/sdinp.F90 iface/trburd.F90 iface/trconc.F90 iface/trnum.F90 \
-	  rad/aeromx3data.F90 rad/aeromx3op.F90 rad/dustaerop.F90 rad/effrv.F90 rad/effrve.F90 rad/mvidx.F90 rad/radpare.F90 \
-	  rad/radpari.F90 rad/rdconf.F90 rad/ssaltaerop.F90 \
+	  rad/effrv.F90 rad/effrve.F90 rad/radpare.F90 rad/radpari.F90 rad/rdconf.F90 \
 	  seas/ssfcc.F90 seas/ssgen.F90
 
 .SCMMODULES = gen/fpdef_mod.f90 gen/iodatif_mod.f90 gen/iodat_mod.f90 gen/psizes_mod.f90 \
@@ -57,6 +56,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 
 .SCMFILES = chem/xtchempam.f90 chem/sunlit_hours_per_day.f90 cloud/cldphys.f90 cloud/statcld.f90 cloud/zcr.f90 depo/drydepg.f90 depo/wetdep4.f90 emis/emidms.f90 \
             gen/initio.f90 gen/trinfo.f90 gen/chkio.f90 gen/wrn.f90 gen/xit.f90 \
+            rad/aeromx3data.f90 rad/aeromx3op.f90 rad/dustaerop.f90 rad/mvidx.f90 rad/ssaltaerop.f90 \
             netcdf/rdncdat.f90 netcdf/rdncdatrs.f90 netcdf/rdncdima.f90 netcdf/setncdim.f90 netcdf/setncdimpre.f90 \
             netcdf/setncdimprepam.f90 netcdf/wncdat.f90 netcdf/wncdatrs.f90 \
             rwflds/r0dfld.f90 rwflds/r1dfld.f90 rwflds/r2dfld.f90 rwflds/r3dfld.f90 rwflds/r4dfld.f90 \

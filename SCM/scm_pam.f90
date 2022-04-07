@@ -519,18 +519,6 @@ program driver_pam
   real, allocatable, dimension(:,:) :: psvvrow !<
   real, allocatable, dimension(:,:,:) :: svmbrow !<
   real, allocatable, dimension(:,:,:) :: svcbrow !<
-  real, allocatable, dimension(:,:,:) :: qnvbrow !<
-  real, allocatable, dimension(:,:,:,:) :: qnmbrow !<
-  real, allocatable, dimension(:,:,:,:) :: qncbrow !<
-  real, allocatable, dimension(:,:,:,:) :: qsvbrow !<
-  real, allocatable, dimension(:,:,:,:,:) :: qsmbrow !<
-  real, allocatable, dimension(:,:,:,:,:) :: qscbrow !<
-  real, allocatable, dimension(:,:) :: qgvbrow !<
-  real, allocatable, dimension(:,:,:) :: qgmbrow !<
-  real, allocatable, dimension(:,:,:) :: qgcbrow !<
-  real, allocatable, dimension(:,:) :: qdvbrow !<
-  real, allocatable, dimension(:,:,:) :: qdmbrow !<
-  real, allocatable, dimension(:,:,:) :: qdcbrow !<
   real, allocatable, dimension(:,:,:) :: devbrow !<
   real, allocatable, dimension(:,:,:) :: pdevrow !<
   real, allocatable, dimension(:,:,:,:) :: dembrow !<
@@ -933,6 +921,10 @@ program driver_pam
     if (ceiling(real(iavgprd)/real(iupdatp)) > nrmfld) then
       call xit('MAIN',-12)
     end if
+    !-----------------------------------------------------------------------
+    !     * read and save parameters for individual aerosol chemical types.
+    !
+    call sdread(nupar)
     !
     !     * initialize basic aerosol properties and set up pla calculations.
     !
@@ -947,7 +939,7 @@ program driver_pam
     end if
     open(nuact,file='ACTDAT1',recl=4000)
     write(6,'(A41)') 'INITIALIZATION OF BASIC PLA PARAMETERS...'
-    call sdconf(nupar,nucoa,mynode)
+    call sdconf(nucoa,mynode)
     call sdpemi
     write(6,'(A39)') 'INITIALIZATION OF CLOUD MICROPHYSICS...'
     call scconf
@@ -1263,18 +1255,6 @@ program driver_pam
     allocate(psvvrow(ilg,ilev))
     allocate(svmbrow(ilg,ilev,nrmfld))
     allocate(svcbrow(ilg,ilev,nrmfld))
-    allocate(qnvbrow(ilg,ilev,isaintt))
-    allocate(qnmbrow(ilg,ilev,isaintt,nrmfld))
-    allocate(qncbrow(ilg,ilev,isaintt,nrmfld))
-    allocate(qsvbrow(ilg,ilev,isaintt,kintt))
-    allocate(qsmbrow(ilg,ilev,isaintt,kintt,nrmfld))
-    allocate(qscbrow(ilg,ilev,isaintt,kintt,nrmfld))
-    allocate(qgvbrow(ilg,ilev))
-    allocate(qgmbrow(ilg,ilev,nrmfld))
-    allocate(qgcbrow(ilg,ilev,nrmfld))
-    allocate(qdvbrow(ilg,ilev))
-    allocate(qdmbrow(ilg,ilev,nrmfld))
-    allocate(qdcbrow(ilg,ilev,nrmfld))
     allocate(devbrow(ilg,ilev,kextt))
     allocate(pdevrow(ilg,ilev,kextt))
     allocate(dembrow(ilg,ilev,kextt,nrmfld))
@@ -1387,8 +1367,6 @@ program driver_pam
     call r1dfldrs('oirc',oircrow(1,1),ilev)
     call r1dfldrs('svvb',svvbrow(1,1),ilev)
     call r1dfldrs('psvv',psvvrow(1,1),ilev)
-    call r1dfldrs('qgvb',qgvbrow(1,1),ilev)
-    call r1dfldrs('qdvb',qdvbrow(1,1),ilev)
     call r1dfldrs('divb',divbrow(1,1),ilev)
     call r1dfldrs('pdiv',pdivrow(1,1),ilev)
     call r1dfldrs('rivb',rivbrow(1,1),ilev)
@@ -1399,26 +1377,16 @@ program driver_pam
     call r2dfldrs('pdev',pdevrow(1,1,1),ilev,kextt)
     call r2dfldrs('revb',revbrow(1,1,1),ilev,kextt)
     call r2dfldrs('prev',prevrow(1,1,1),ilev,kextt)
-    call r2dfldrs('qnvb',qnvbrow(1,1,1),ilev,isaintt)
     call r2dfldrs('svmb',svmbrow(1,1,1),ilev,nrmfld)
     call r2dfldrs('svcb',svcbrow(1,1,1),ilev,nrmfld)
-    call r2dfldrs('qgmb',qgmbrow(1,1,1),ilev,nrmfld)
-    call r2dfldrs('qgcb',qgcbrow(1,1,1),ilev,nrmfld)
-    call r2dfldrs('qdmb',qdmbrow(1,1,1),ilev,nrmfld)
-    call r2dfldrs('qdcb',qdcbrow(1,1,1),ilev,nrmfld)
     call r2dfldrs('dimb',dimbrow(1,1,1),ilev,nrmfld)
     call r2dfldrs('dicb',dicbrow(1,1,1),ilev,nrmfld)
     call r2dfldrs('rimb',rimbrow(1,1,1),ilev,nrmfld)
     call r2dfldrs('ricb',ricbrow(1,1,1),ilev,nrmfld)
-    call r3dfldrs('qsvb',qsvbrow(1,1,1,1),ilev,isaintt,kintt)
-    call r3dfldrs('qnmb',qnmbrow(1,1,1,1),ilev,isaintt,nrmfld)
-    call r3dfldrs('qncb',qncbrow(1,1,1,1),ilev,isaintt,nrmfld)
     call r3dfldrs('demb',dembrow(1,1,1,1),ilev,kextt,nrmfld)
     call r3dfldrs('decb',decbrow(1,1,1,1),ilev,kextt,nrmfld)
     call r3dfldrs('remb',rembrow(1,1,1,1),ilev,kextt,nrmfld)
     call r3dfldrs('recb',recbrow(1,1,1,1),ilev,kextt,nrmfld)
-    call r4dfldrs('qsmb',qsmbrow(1,1,1,1,1),ilev,isaintt,kintt,nrmfld)
-    call r4dfldrs('qscb',qscbrow(1,1,1,1,1),ilev,isaintt,kintt,nrmfld)
     !
     !     * pla extra diagnostic fields.
     !
@@ -1886,10 +1854,7 @@ program driver_pam
       !
       leva=ilev-1
       call pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
-                     psvvrow,svmbrow,svcbrow,qnvbrow, &
-                     qnmbrow,qncbrow,qsvbrow,qsmbrow,qscbrow, &
-                     qgvbrow,qgmbrow,qgcbrow,qdvbrow,qdmbrow, &
-                     qdcbrow, &
+                     psvvrow,svmbrow,svcbrow, &
                      devbrow,pdevrow,dembrow,decbrow,divbrow, &
                      pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
                      rembrow,recbrow,rivbrow,privrow,rimbrow, &
@@ -2747,8 +2712,6 @@ program driver_pam
     call w1dfldrs('oirc',oircrow(1,:),ilev)
     call w1dfldrs('svvb',svvbrow(1,:),ilev)
     call w1dfldrs('psvv',psvvrow(1,:),ilev)
-    call w1dfldrs('qgvb',qgvbrow(1,:),ilev)
-    call w1dfldrs('qdvb',qdvbrow(1,:),ilev)
     call w1dfldrs('divb',divbrow(1,:),ilev)
     call w1dfldrs('pdiv',pdivrow(1,:),ilev)
     call w1dfldrs('rivb',rivbrow(1,:),ilev)
@@ -2759,26 +2722,16 @@ program driver_pam
     call w2dfldrs('pdev',pdevrow(1,:,:),ilev,kextt)
     call w2dfldrs('revb',revbrow(1,:,:),ilev,kextt)
     call w2dfldrs('prev',prevrow(1,:,:),ilev,kextt)
-    call w2dfldrs('qnvb',qnvbrow(1,:,:),ilev,isaintt)
     call w2dfldrs('svmb',svmbrow(1,:,:),ilev,nrmfld)
     call w2dfldrs('svcb',svcbrow(1,:,:),ilev,nrmfld)
-    call w2dfldrs('qgmb',qgmbrow(1,:,:),ilev,nrmfld)
-    call w2dfldrs('qgcb',qgcbrow(1,:,:),ilev,nrmfld)
-    call w2dfldrs('qdmb',qdmbrow(1,:,:),ilev,nrmfld)
-    call w2dfldrs('qdcb',qdcbrow(1,:,:),ilev,nrmfld)
     call w2dfldrs('dimb',dimbrow(1,:,:),ilev,nrmfld)
     call w2dfldrs('dicb',dicbrow(1,:,:),ilev,nrmfld)
     call w2dfldrs('rimb',rimbrow(1,:,:),ilev,nrmfld)
     call w2dfldrs('ricb',ricbrow(1,:,:),ilev,nrmfld)
-    call w3dfldrs('qsvb',qsvbrow(1,:,:,:),ilev,isaintt,kintt)
-    call w3dfldrs('qnmb',qnmbrow(1,:,:,:),ilev,isaintt,nrmfld)
-    call w3dfldrs('qncb',qncbrow(1,:,:,:),ilev,isaintt,nrmfld)
     call w3dfldrs('demb',dembrow(1,:,:,:),ilev,kextt,nrmfld)
     call w3dfldrs('decb',decbrow(1,:,:,:),ilev,kextt,nrmfld)
     call w3dfldrs('remb',rembrow(1,:,:,:),ilev,kextt,nrmfld)
     call w3dfldrs('recb',recbrow(1,:,:,:),ilev,kextt,nrmfld)
-    call w4dfldrs('qsmb',qsmbrow(1,:,:,:,:),ilev,isaintt,kintt,nrmfld)
-    call w4dfldrs('qscb',qscbrow(1,:,:,:,:),ilev,isaintt,kintt,nrmfld)
     !
     !     * pla extra diagnostic fields.
     !
