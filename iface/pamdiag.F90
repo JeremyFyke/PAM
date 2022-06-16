@@ -4,8 +4,12 @@
 !!    @authors K. von Salzen
 !
 !-----------------------------------------------------------------------
+module pamdiag_mod
+
+contains
+
 subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
-                         ilev,dp,throw,rhc,ph,cldt,rmu, &
+                         ilev,leva,ilga,dp,throw,rhc,ph,cldt,rmu, &
                          ssldrow,ressrow,vessrow,dsldrow,redsrow, &
                          vedsrow,bcldrow,rebcrow,vebcrow,ocldrow, &
                          reocrow,veocrow,amldrow,reamrow,veamrow, &
@@ -44,6 +48,8 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
   integer, intent(in) :: ntrac !< Number of tracers
   integer, intent(in) :: irfrc !< Flag for calculation of radiative forcing
   integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   !
   !     * output variables.
   !
@@ -80,129 +86,127 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
   real, intent(out), dimension(ilg,ilev) :: f1ocfrc !< Used for diagnosis of radiative forcings
   real, intent(out), dimension(ilg,ilev) :: f2ocfrc !< Used for diagnosis of radiative forcings
   real, intent(out), dimension(ilg,isdiag) :: sdvlrow !< Aerosol volume size distribution
-  real, intent(out), dimension(ilg,isdnum) :: snssrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,isdnum) :: snmdrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,isdnum) :: sniarow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,isdnum) :: smssrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,isdnum) :: smmdrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,isdnum) :: smocrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,isdnum) :: smbcrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,isdnum) :: smsprow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,isdnum) :: siwhrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,isdnum) :: sewhrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,ilev,isdnum) :: sdnurow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,ilev,isdnum) :: sdmarow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,ilev,isdnum) :: sdacrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,ilev,isdnum) :: sdcorow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,ilev,isdnum) :: sssnrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,ilev,isdnum) :: smdnrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,ilev,isdnum) :: sianrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,ilev,isdnum) :: sssmrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,ilev,isdnum) :: smdmrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,ilev,isdnum) :: sewmrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,ilev,isdnum) :: ssumrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,ilev,isdnum) :: socmrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,ilev,isdnum) :: sbcmrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,ilev,isdnum) :: siwmrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg) :: tnssrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg) :: tnmdrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg) :: tniarow !< Extra diagnostic output
-  real, intent(out), dimension(ilg) :: tmssrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg) :: tmmdrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg) :: tmocrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg) :: tmbcrow !< Extra diagnostic output
-  real, intent(out), dimension(ilg) :: tmsprow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,ilev) :: pm25row !< PM2.5
-  real, intent(out), dimension(ilg,ilev) :: pm10row !< PM10
-  real, intent(out), dimension(ilg,ilev) :: dm25row !< PM2.5 dry
-  real, intent(out), dimension(ilg,ilev) :: dm10row !< PM10 dry
+  real, intent(inout), dimension(ilg,isdnum) :: snssrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,isdnum) :: snmdrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,isdnum) :: sniarow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,isdnum) :: smssrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,isdnum) :: smmdrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,isdnum) :: smocrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,isdnum) :: smbcrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,isdnum) :: smsprow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,isdnum) :: siwhrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,isdnum) :: sewhrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,ilev,isdnum) :: sdnurow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,ilev,isdnum) :: sdmarow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,ilev,isdnum) :: sdacrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,ilev,isdnum) :: sdcorow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,ilev,isdnum) :: sssnrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,ilev,isdnum) :: smdnrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,ilev,isdnum) :: sianrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,ilev,isdnum) :: sssmrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,ilev,isdnum) :: smdmrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,ilev,isdnum) :: sewmrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,ilev,isdnum) :: ssumrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,ilev,isdnum) :: socmrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,ilev,isdnum) :: sbcmrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,ilev,isdnum) :: siwmrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg) :: tnssrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg) :: tnmdrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg) :: tniarow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg) :: tmssrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg) :: tmmdrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg) :: tmocrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg) :: tmbcrow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg) :: tmsprow !< Extra diagnostic output
+  real, intent(inout), dimension(ilg,ilev) :: pm25row !< PM2.5
+  real, intent(inout), dimension(ilg,ilev) :: pm10row !< PM10
+  real, intent(inout), dimension(ilg,ilev) :: dm25row !< PM2.5 dry
+  real, intent(inout), dimension(ilg,ilev) :: dm10row !< PM10 dry
   !
   !     * diagnostic input variables.
   !
-  real, allocatable, dimension(:,:,:) :: trac !< Tracer array
-  real, allocatable, dimension(:,:) :: dpa !< Difference in air pressure between bottom and top of grid cell \f$[Pa]\f$
-  real, allocatable, dimension(:,:) :: ta !< Air temperature \f$[K]\f$
-  real, allocatable, dimension(:,:) :: rha !< Relative humidity \f$[dimensionless]\f$
-  real, allocatable, dimension(:,:) :: pha !< Pressure of grid cell centres \f$[Pa]\f$
-  real, allocatable, dimension(:) :: clda !< Cloud fraction
-  real, allocatable, dimension(:) :: rmua !< Solar zenith angle
+  real, dimension(ilga,leva,ntract) :: trac !< Tracer array
+  real, dimension(ilga,leva) :: dpa !< Difference in air pressure between bottom and top of grid cell \f$[Pa]\f$
+  real, dimension(ilga,leva) :: ta !< Air temperature \f$[K]\f$
+  real, dimension(ilga,leva) :: rha !< Relative humidity \f$[dimensionless]\f$
+  real, dimension(ilga,leva) :: pha !< Pressure of grid cell centres \f$[Pa]\f$
+  real, dimension(ilga) :: clda !< Cloud fraction
+  real, dimension(ilga) :: rmua !< Solar zenith angle
   !
-  !     * diagnostic output variables.
+  !     output variables.
   !
-  real, allocatable, dimension(:,:) :: ssld !<
-  real, allocatable, dimension(:,:) :: ress !<
-  real, allocatable, dimension(:,:) :: vess !<
-  real, allocatable, dimension(:,:) :: mdld !<
-  real, allocatable, dimension(:,:) :: remd !<
-  real, allocatable, dimension(:,:) :: vemd !<
-  real, allocatable, dimension(:,:) :: bcld !<
-  real, allocatable, dimension(:,:) :: rebc !<
-  real, allocatable, dimension(:,:) :: vebc !<
-  real, allocatable, dimension(:,:) :: ocld !<
-  real, allocatable, dimension(:,:) :: reoc !<
-  real, allocatable, dimension(:,:) :: veoc !<
-  real, allocatable, dimension(:,:) :: amld !<
-  real, allocatable, dimension(:,:) :: ream !<
-  real, allocatable, dimension(:,:) :: veam !<
-  real, allocatable, dimension(:,:) :: fr1 !<
-  real, allocatable, dimension(:,:) :: fr2 !<
-  real, allocatable, dimension(:,:) :: so4ldi !<
-  real, allocatable, dimension(:,:) :: reso4i !<
-  real, allocatable, dimension(:,:) :: veso4i !<
-  real, allocatable, dimension(:,:) :: fr1so4i !<
-  real, allocatable, dimension(:,:) :: fr2so4i !<
-  real, allocatable, dimension(:,:) :: bcldi !<
-  real, allocatable, dimension(:,:) :: rebci !<
-  real, allocatable, dimension(:,:) :: vebci !<
-  real, allocatable, dimension(:,:) :: fr1bci !<
-  real, allocatable, dimension(:,:) :: fr2bci !<
-  real, allocatable, dimension(:,:) :: ocldi !<
-  real, allocatable, dimension(:,:) :: reoci !<
-  real, allocatable, dimension(:,:) :: veoci !<
-  real, allocatable, dimension(:,:) :: fr1oci !<
-  real, allocatable, dimension(:,:) :: fr2oci !<
-  real, allocatable, dimension(:,:) :: sdvl !<
-  real, allocatable, dimension(:) :: tnss !<
-  real, allocatable, dimension(:) :: tnmd !<
-  real, allocatable, dimension(:) :: tnia !<
-  real, allocatable, dimension(:) :: tmss !<
-  real, allocatable, dimension(:) :: tmmd !<
-  real, allocatable, dimension(:) :: tmoc !<
-  real, allocatable, dimension(:) :: tmbc !<
-  real, allocatable, dimension(:) :: tmsp !<
-  real, allocatable, dimension(:,:) :: snss !<
-  real, allocatable, dimension(:,:) :: snmd !<
-  real, allocatable, dimension(:,:) :: snia !<
-  real, allocatable, dimension(:,:) :: smss !<
-  real, allocatable, dimension(:,:) :: smmd !<
-  real, allocatable, dimension(:,:) :: smoc !<
-  real, allocatable, dimension(:,:) :: smbc !<
-  real, allocatable, dimension(:,:) :: smsp !<
-  real, allocatable, dimension(:,:) :: siwh !<
-  real, allocatable, dimension(:,:) :: sewh !<
-  real, allocatable, dimension(:,:,:) :: sdnu !<
-  real, allocatable, dimension(:,:,:) :: sdma !<
-  real, allocatable, dimension(:,:,:) :: sdac !<
-  real, allocatable, dimension(:,:,:) :: sdco !<
-  real, allocatable, dimension(:,:,:) :: sssn !<
-  real, allocatable, dimension(:,:,:) :: smdn !<
-  real, allocatable, dimension(:,:,:) :: sian !<
-  real, allocatable, dimension(:,:,:) :: sssm !<
-  real, allocatable, dimension(:,:,:) :: smdm !<
-  real, allocatable, dimension(:,:,:) :: sewm !<
-  real, allocatable, dimension(:,:,:) :: ssum !<
-  real, allocatable, dimension(:,:,:) :: socm !<
-  real, allocatable, dimension(:,:,:) :: sbcm !<
-  real, allocatable, dimension(:,:,:) :: siwm !<
-  real, allocatable, dimension(:,:,:) :: pm2p5 !< wet PM2.5 separated by aerosol type (int and ext mixed)
-  real, allocatable, dimension(:,:,:) :: pm10 !< wet PM10 separated by aerosol type (int and ext mixed)
-  real, allocatable, dimension(:,:,:) :: pm2p5d !< dry PM2.5 separated by aerosol type (int and ext mixed)
-  real, allocatable, dimension(:,:,:) :: pm10d !< dry PM10 separated by aerosol type (int and ext mixed)
+  real, dimension(ilga,leva) :: ssld !<
+  real, dimension(ilga,leva) :: ress !<
+  real, dimension(ilga,leva) :: vess !<
+  real, dimension(ilga,leva) :: mdld !<
+  real, dimension(ilga,leva) :: remd !<
+  real, dimension(ilga,leva) :: vemd !<
+  real, dimension(ilga,leva) :: bcld !<
+  real, dimension(ilga,leva) :: rebc !<
+  real, dimension(ilga,leva) :: vebc !<
+  real, dimension(ilga,leva) :: ocld !<
+  real, dimension(ilga,leva) :: reoc !<
+  real, dimension(ilga,leva) :: veoc !<
+  real, dimension(ilga,leva) :: amld !<
+  real, dimension(ilga,leva) :: ream !<
+  real, dimension(ilga,leva) :: veam !<
+  real, dimension(ilga,leva) :: fr1 !<
+  real, dimension(ilga,leva) :: fr2 !<
+  real, dimension(ilga,leva) :: so4ldi !<
+  real, dimension(ilga,leva) :: reso4i !<
+  real, dimension(ilga,leva) :: veso4i !<
+  real, dimension(ilga,leva) :: fr1so4i !<
+  real, dimension(ilga,leva) :: fr2so4i !<
+  real, dimension(ilga,leva) :: bcldi !<
+  real, dimension(ilga,leva) :: rebci !<
+  real, dimension(ilga,leva) :: vebci !<
+  real, dimension(ilga,leva) :: fr1bci !<
+  real, dimension(ilga,leva) :: fr2bci !<
+  real, dimension(ilga,leva) :: ocldi !<
+  real, dimension(ilga,leva) :: reoci !<
+  real, dimension(ilga,leva) :: veoci !<
+  real, dimension(ilga,leva) :: fr1oci !<
+  real, dimension(ilga,leva) :: fr2oci !<
+  real, dimension(ilga,isdiag) :: sdvl !<
+  real, dimension(ilga) :: tnss !<
+  real, dimension(ilga) :: tnmd !<
+  real, dimension(ilga) :: tnia !<
+  real, dimension(ilga) :: tmss !<
+  real, dimension(ilga) :: tmmd !<
+  real, dimension(ilga) :: tmoc !<
+  real, dimension(ilga) :: tmbc !<
+  real, dimension(ilga) :: tmsp !<
+  real, dimension(ilga,isdnum) :: snss !<
+  real, dimension(ilga,isdnum) :: snmd !<
+  real, dimension(ilga,isdnum) :: snia !<
+  real, dimension(ilga,isdnum) :: smss !<
+  real, dimension(ilga,isdnum) :: smmd !<
+  real, dimension(ilga,isdnum) :: smoc !<
+  real, dimension(ilga,isdnum) :: smbc !<
+  real, dimension(ilga,isdnum) :: smsp !<
+  real, dimension(ilga,isdnum) :: siwh !<
+  real, dimension(ilga,isdnum) :: sewh !<
+  real, dimension(ilga,leva,isdnum) :: sdnu !<
+  real, dimension(ilga,leva,isdnum) :: sdma !<
+  real, dimension(ilga,leva,isdnum) :: sdac !<
+  real, dimension(ilga,leva,isdnum) :: sdco !<
+  real, dimension(ilga,leva,isdnum) :: sssn !<
+  real, dimension(ilga,leva,isdnum) :: smdn !<
+  real, dimension(ilga,leva,isdnum) :: sian !<
+  real, dimension(ilga,leva,isdnum) :: sssm !<
+  real, dimension(ilga,leva,isdnum) :: smdm !<
+  real, dimension(ilga,leva,isdnum) :: sewm !<
+  real, dimension(ilga,leva,isdnum) :: ssum !<
+  real, dimension(ilga,leva,isdnum) :: socm !<
+  real, dimension(ilga,leva,isdnum) :: sbcm !<
+  real, dimension(ilga,leva,isdnum) :: siwm !<
+  real, dimension(ilga,leva,kext+kint) :: pm2p5 !< wet PM2.5 separated by aerosol type (int and ext mixed)
+  real, dimension(ilga,leva,kext+kint) :: pm10 !< wet PM10 separated by aerosol type (int and ext mixed)
+  real, dimension(ilga,leva,kext+kint) :: pm2p5d !< dry PM2.5 separated by aerosol type (int and ext mixed)
+  real, dimension(ilga,leva,kext+kint) :: pm10d !< dry PM10 separated by aerosol type (int and ext mixed)
   !
   !     internal work variables
   !
-  integer :: ilga !< Number of grid points in the horizontal direction
-  integer :: leva !< Number of grid points in the vertical direction
   integer :: msgp1a !<
   integer :: n !<
   integer :: ns !<
@@ -210,88 +214,7 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
   !-----------------------------------------------------------------------
   !     * calculations for full vertical domain.
   !
-  leva=ilev
   if (leva > ilev) call xit('PAMDIAG',-1)
-  ilga=il2-il1+1
-  !
-  !     * allocate memory.
-  !
-  allocate(trac(ilga,leva,ntract))
-  allocate(ta  (ilga,leva))
-  allocate(rha (ilga,leva))
-  allocate(dpa (ilga,leva))
-  allocate(pha (ilga,leva))
-  allocate(ssld(ilga,leva))
-  allocate(ress(ilga,leva))
-  allocate(vess(ilga,leva))
-  allocate(mdld(ilga,leva))
-  allocate(remd(ilga,leva))
-  allocate(vemd(ilga,leva))
-  allocate(bcld(ilga,leva))
-  allocate(rebc(ilga,leva))
-  allocate(vebc(ilga,leva))
-  allocate(ocld(ilga,leva))
-  allocate(reoc(ilga,leva))
-  allocate(veoc(ilga,leva))
-  allocate(amld(ilga,leva))
-  allocate(ream(ilga,leva))
-  allocate(veam(ilga,leva))
-  allocate(fr1 (ilga,leva))
-  allocate(fr2 (ilga,leva))
-  allocate(so4ldi(ilga,leva))
-  allocate(reso4i(ilga,leva))
-  allocate(veso4i(ilga,leva))
-  allocate(fr1so4i(ilga,leva))
-  allocate(fr2so4i(ilga,leva))
-  allocate(bcldi(ilga,leva))
-  allocate(rebci(ilga,leva))
-  allocate(vebci(ilga,leva))
-  allocate(fr1bci(ilga,leva))
-  allocate(fr2bci(ilga,leva))
-  allocate(ocldi(ilga,leva))
-  allocate(reoci(ilga,leva))
-  allocate(veoci(ilga,leva))
-  allocate(fr1oci(ilga,leva))
-  allocate(fr2oci(ilga,leva))
-  allocate(sdvl(ilga,isdiag))
-  allocate(tnss(ilga))
-  allocate(tnmd(ilga))
-  allocate(tnia(ilga))
-  allocate(tmss(ilga))
-  allocate(tmmd(ilga))
-  allocate(tmoc(ilga))
-  allocate(tmbc(ilga))
-  allocate(tmsp(ilga))
-  allocate(pm2p5(ilga,leva,kext+kint))
-  allocate(pm10(ilga,leva,kext+kint))
-  allocate(pm2p5d(ilga,leva,kext+kint))
-  allocate(pm10d(ilga,leva,kext+kint))
-  allocate(snss(ilga,isdnum))
-  allocate(snmd(ilga,isdnum))
-  allocate(snia(ilga,isdnum))
-  allocate(smss(ilga,isdnum))
-  allocate(smmd(ilga,isdnum))
-  allocate(smoc(ilga,isdnum))
-  allocate(smbc(ilga,isdnum))
-  allocate(smsp(ilga,isdnum))
-  allocate(siwh(ilga,isdnum))
-  allocate(sewh(ilga,isdnum))
-  allocate(sdnu(ilga,leva,isdnum))
-  allocate(sdma(ilga,leva,isdnum))
-  allocate(sdac(ilga,leva,isdnum))
-  allocate(sdco(ilga,leva,isdnum))
-  allocate(sssn(ilga,leva,isdnum))
-  allocate(smdn(ilga,leva,isdnum))
-  allocate(sian(ilga,leva,isdnum))
-  allocate(sssm(ilga,leva,isdnum))
-  allocate(smdm(ilga,leva,isdnum))
-  allocate(sewm(ilga,leva,isdnum))
-  allocate(ssum(ilga,leva,isdnum))
-  allocate(socm(ilga,leva,isdnum))
-  allocate(sbcm(ilga,leva,isdnum))
-  allocate(siwm(ilga,leva,isdnum))
-  allocate(clda(ilga))
-  allocate(rmua(ilga))
   !
   !     copy aerosol tracer fields.
   !
@@ -459,104 +382,33 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
     vocifrc(il1:il2,1:msgp1a-1)=0.
     f1ocfrc(il1:il2,1:msgp1a-1)=0.
     f2ocfrc(il1:il2,1:msgp1a-1)=0.
-    sdnurow(il1:il2,1:msgp1a-1,:)=0.
-    sdmarow(il1:il2,1:msgp1a-1,:)=0.
-    sdacrow(il1:il2,1:msgp1a-1,:)=0.
-    sdcorow(il1:il2,1:msgp1a-1,:)=0.
-    sssnrow(il1:il2,1:msgp1a-1,:)=0.
-    smdnrow(il1:il2,1:msgp1a-1,:)=0.
-    sianrow(il1:il2,1:msgp1a-1,:)=0.
-    sssmrow(il1:il2,1:msgp1a-1,:)=0.
-    smdmrow(il1:il2,1:msgp1a-1,:)=0.
-    sewmrow(il1:il2,1:msgp1a-1,:)=0.
-    ssumrow(il1:il2,1:msgp1a-1,:)=0.
-    socmrow(il1:il2,1:msgp1a-1,:)=0.
-    sbcmrow(il1:il2,1:msgp1a-1,:)=0.
-    siwmrow(il1:il2,1:msgp1a-1,:)=0.
-    pm25row(il1:il2,1:msgp1a-1)=0.
-    pm10row(il1:il2,1:msgp1a-1)=0.
-    dm25row(il1:il2,1:msgp1a-1)=0.
-    dm10row(il1:il2,1:msgp1a-1)=0.
+    if (kxtra2) then
+       sdnurow(il1:il2,1:msgp1a-1,:)=0.
+       sdmarow(il1:il2,1:msgp1a-1,:)=0.
+       sdacrow(il1:il2,1:msgp1a-1,:)=0.
+       sdcorow(il1:il2,1:msgp1a-1,:)=0.
+       sssnrow(il1:il2,1:msgp1a-1,:)=0.
+       smdnrow(il1:il2,1:msgp1a-1,:)=0.
+       sianrow(il1:il2,1:msgp1a-1,:)=0.
+       sssmrow(il1:il2,1:msgp1a-1,:)=0.
+       smdmrow(il1:il2,1:msgp1a-1,:)=0.
+       sewmrow(il1:il2,1:msgp1a-1,:)=0.
+       ssumrow(il1:il2,1:msgp1a-1,:)=0.
+       socmrow(il1:il2,1:msgp1a-1,:)=0.
+       sbcmrow(il1:il2,1:msgp1a-1,:)=0.
+       siwmrow(il1:il2,1:msgp1a-1,:)=0.
+    end if
+    if (kxtra1) then
+       pm25row(il1:il2,1:msgp1a-1)=0.
+       pm10row(il1:il2,1:msgp1a-1)=0.
+       dm25row(il1:il2,1:msgp1a-1)=0.
+       dm10row(il1:il2,1:msgp1a-1)=0.
+    end if
   end if
   !
-  !-----------------------------------------------------------------------
-  !     * deallocate memory.
-  !
-  deallocate(trac)
-  deallocate(ta)
-  deallocate(rha)
-  deallocate(dpa)
-  deallocate(pha)
-  deallocate(ssld)
-  deallocate(ress)
-  deallocate(vess)
-  deallocate(mdld)
-  deallocate(remd)
-  deallocate(vemd)
-  deallocate(bcld)
-  deallocate(rebc)
-  deallocate(vebc)
-  deallocate(ocld)
-  deallocate(reoc)
-  deallocate(veoc)
-  deallocate(amld)
-  deallocate(ream)
-  deallocate(veam)
-  deallocate(fr1)
-  deallocate(fr2)
-  deallocate(so4ldi)
-  deallocate(reso4i)
-  deallocate(veso4i)
-  deallocate(fr1so4i)
-  deallocate(fr2so4i)
-  deallocate(bcldi)
-  deallocate(rebci)
-  deallocate(vebci)
-  deallocate(fr1bci)
-  deallocate(fr2bci)
-  deallocate(ocldi)
-  deallocate(reoci)
-  deallocate(veoci)
-  deallocate(fr1oci)
-  deallocate(fr2oci)
-  deallocate(sdvl)
-  deallocate(tnss)
-  deallocate(tnmd)
-  deallocate(tnia)
-  deallocate(tmss)
-  deallocate(tmmd)
-  deallocate(tmoc)
-  deallocate(tmbc)
-  deallocate(tmsp)
-  deallocate(pm2p5)
-  deallocate(pm10)
-  deallocate(pm2p5d)
-  deallocate(pm10d)
-  deallocate(snss)
-  deallocate(snmd)
-  deallocate(snia)
-  deallocate(smss)
-  deallocate(smmd)
-  deallocate(smoc)
-  deallocate(smbc)
-  deallocate(smsp)
-  deallocate(siwh)
-  deallocate(sewh)
-  deallocate(sdnu)
-  deallocate(sdma)
-  deallocate(sdac)
-  deallocate(sdco)
-  deallocate(sssn)
-  deallocate(smdn)
-  deallocate(sian)
-  deallocate(sssm)
-  deallocate(smdm)
-  deallocate(sewm)
-  deallocate(ssum)
-  deallocate(socm)
-  deallocate(sbcm)
-  deallocate(siwm)
-  deallocate(clda)
-  deallocate(rmua)
+
+  return
   !
 end subroutine pamdiag
+
+end module pamdiag_mod

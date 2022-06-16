@@ -4,6 +4,10 @@
 !!    @authors K. von Salzen and M. Lazare
 !
 !-----------------------------------------------------------------------
+module pamdriv_mod
+
+contains
+
 subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                          psvvrow,svmbrow,svcbrow, &
                          devbrow,pdevrow,dembrow,decbrow,divbrow, &
@@ -43,20 +47,12 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                          vccnrow,vcnerow,dmacrow,dmcorow,dnacrow, &
                          dncorow,duwdrow,dustrow,duthrow,fallrow, &
                          fa10row,fa2row ,fa1row ,usmkrow,defarow, &
-                         defcrow,sicn_crt,saverad,isvdust,leva,mynode &
-#if defined(GM_PAM)
-                         ,busper, busvol, busper_size, busvol_size &
-#endif
-                         )
+                         defcrow,sicn_crt,saverad,isvdust,leva,ilga,mynode, &
+                         pevdrm, pevdrn, pivdrm, pivdrn)
   !
-  use sdparm,  only : isaint,jgs6,jgsp,jhpo,jso2,kext,kint,ntracs,ntract,wh2so4,ws
+  use sdparm,  only : isaint,isaext,jgs6,jgsp,jhpo,jso2,kext,kint,ntracs,ntract,wh2so4,ws
   use compar,  only : iavgprd,isaintt,isdiag,isdust,iupdatp,kextt,kintt,kxtra1,kxtra2,nrmfld
   use duparm1, only :cccmabf,w0
-#if defined(GM_PAM)
-      use chm_species_info_mod, only: sm
-      use chm_species_idx_mod
-      use chm_ptopo_grid_mod,   only: chm_ni
-#endif
   !
   implicit none
   !
@@ -67,7 +63,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   integer, intent(in) :: il2 !< index of last horizontal grid cell
   integer, intent(in) :: kount !< time step number
   integer, intent(in) :: isvdust !< switch for turning on/off extra diagnostic calculations for mineral dust processes
-  integer, intent(in) :: ilg !< horizontal (lat/lon) grid cell index
+  integer, intent(in) :: ilg  !< horizontal (lat/lon) grid cell index
+  integer, intent(in) :: ilga !< horizontal (lat/lon) grid cell index
   integer, intent(in) :: ntrac !< number of tracers
   integer, intent(in) :: ntracp !< number of aerosol tracers
   integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
@@ -158,12 +155,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(in), dimension(ilg) :: zfs !< height of surface (bottom of atmosphere) (m)
   real, intent(in), dimension(ilg) :: pfs !< pressure at surface (bottom of atmosphere) (pa)
   integer, intent(in) :: mynode !< processor id
-#if defined(GM_PAM)
-  integer(kind=4), intent(in)    :: busper_size !<
-  integer(kind=4), intent(in)    :: busvol_size !<
-  real(kind=4)   , intent(inout) :: busper(busper_size) !<
-  real(kind=4)   , intent(inout) :: busvol(busvol_size) !<
-#endif
   !
   !     * input/output variables.
   !
@@ -217,23 +208,23 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !
   !     * output variables.
   !
-  real, intent(out), dimension(ilg,ilev) :: zcdnrow !< cloud droplet number concentration, hole-filled and time intepolated (1/m3)
-  real, intent(out), dimension(ilg,ilev) :: bcicrow !< activated black carbon mass mixing ratio in cloudy portion of grid cell (kg/kg)
-  real, intent(inout), dimension(ilg,ilev) :: sncnrow !< pla diagnostic array (nucleation rate for ammonium sulphate number) (/m3/sec)
+  real, intent(out),   dimension(ilg,ilev) :: zcdnrow !< cloud droplet number concentration, hole-filled and time intepolated (1/m3)
+  real, intent(out),   dimension(ilg,ilev) :: bcicrow !< activated black carbon mass mixing ratio in cloudy portion of grid cell (kg/kg)
+  real, intent(out),   dimension(ilg,ilev) :: sncnrow !< pla diagnostic array (nucleation rate for ammonium sulphate number) (/m3/sec)
   real, intent(inout), dimension(ilg,ilev) :: ssunrow !< pla diagnostic array (nucleation rate for ammonium sulphate mass) (kg/m3/sec)
-  real, intent(inout), dimension(ilg,ilev) :: scndrow !< pla diagnostic array (condensation rate for ammonium sulphate mass) (kg/m3/sec)
-  real, intent(inout), dimension(ilg,ilev) :: sgsprow !< pla diagnostic array (gas-phase production rate of sulphuric acid) (kg/m3/sec)
-  real, intent(inout), dimension(ilg,ilev) :: ccnrow !< pla diagnostic array (instantaneous cloud droplet number concentration) (/cm3)
-  real, intent(inout), dimension(ilg,ilev) :: ccnerow !< pla diagnostic array (cloud droplet number concentration, empirical approach) (/cm3)
+  real, intent(out),   dimension(ilg,ilev) :: scndrow !< pla diagnostic array (condensation rate for ammonium sulphate mass) (kg/m3/sec)
+  real, intent(out),   dimension(ilg,ilev) :: sgsprow !< pla diagnostic array (gas-phase production rate of sulphuric acid) (kg/m3/sec)
+  real, intent(out),   dimension(ilg,ilev) :: ccnrow !< pla diagnostic array (instantaneous cloud droplet number concentration) (/cm3)
+  real, intent(out),   dimension(ilg,ilev) :: ccnerow !< pla diagnostic array (cloud droplet number concentration, empirical approach) (/cm3)
   real, intent(inout), dimension(ilg,ilev) :: cc02row !< pla diagnostic array (cloud condensation nuclei concentration at 0.2% supersaturation) (/cm3)
   real, intent(inout), dimension(ilg,ilev) :: cc04row !< pla diagnostic array (cloud condensation nuclei concentration at 0.4% supersaturation) (/cm3)
   real, intent(inout), dimension(ilg,ilev) :: cc08row !< pla diagnostic array (cloud condensation nuclei concentration at 0.8% supersaturation) (/cm3)
   real, intent(inout), dimension(ilg,ilev) :: cc16row !< pla diagnostic array (cloud condensation nuclei concentration at 1.6% supersaturation) (/cm3)
-  real, intent(inout), dimension(ilg,ilev) :: rcrirow !< pla diagnostic array (critical aerosol radius for cloud activation) (m)
-  real, intent(inout), dimension(ilg,ilev) :: supsrow !< pla diagnostic array (maximum water vapour supersaturation in cloud) (%)
-  real, intent(inout), dimension(ilg,ilev) :: henrrow !< pla diagnostic array (henrys law constant for sulphur dioxide)
-  real, intent(inout), dimension(ilg,ilev) :: o3frow !< pla diagnostic array (ammonium sulphate production rate due to in-cloud ozone oxidation) (kg/kg/sec)
-  real, intent(inout), dimension(ilg,ilev) :: wparrow !< pla diagnostic array (vertical velocity in cloud updraft) (m/sec)
+  real, intent(out),   dimension(ilg,ilev) :: rcrirow !< pla diagnostic array (critical aerosol radius for cloud activation) (m)
+  real, intent(out),   dimension(ilg,ilev) :: supsrow !< pla diagnostic array (maximum water vapour supersaturation in cloud) (%)
+  real, intent(out),   dimension(ilg,ilev) :: henrrow !< pla diagnostic array (henrys law constant for sulphur dioxide)
+  real, intent(out),   dimension(ilg,ilev) :: o3frow !< pla diagnostic array (ammonium sulphate production rate due to in-cloud ozone oxidation) (kg/kg/sec)
+  real, intent(out),   dimension(ilg,ilev) :: wparrow !< pla diagnostic array (vertical velocity in cloud updraft) (m/sec)
   real, intent(inout), dimension(ilg,ilev) :: ntrow !< pla diagnostic array (aerosol number concentration) (/cm3)
   real, intent(inout), dimension(ilg,ilev) :: n20row !< pla diagnostic array (aerosol number concentration, diameter > 20nm) (/cm3)
   real, intent(inout), dimension(ilg,ilev) :: n50row !< pla diagnostic array (aerosol number concentration, diameter > 50nm) (/cm3)
@@ -249,7 +240,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(inout), dimension(ilg,ilev) :: acbcrow !< pla diagnostic array (black carbon mass mixing ratio) (kg/kg)
   real, intent(inout), dimension(ilg,ilev) :: acssrow !< pla diagnostic array (sea salt mass mixing ratio) (kg/kg)
   real, intent(inout), dimension(ilg,ilev) :: acmdrow !< pla diagnostic array (mineral dust mass mixing ratio) (kg/kg)
-  real, intent(inout), dimension(ilg,ilev) :: h2o2frow !< pla diagnostic array (ammonium sulphate production rate due to in-cloud hydrogen peroxide oxidation) (kg/kg/sec)
+  real, intent(out),   dimension(ilg,ilev) :: h2o2frow !< pla diagnostic array (ammonium sulphate production rate due to in-cloud hydrogen peroxide oxidation) (kg/kg/sec)
   real, intent(inout), dimension(ilg) :: depbrol !< total (dry + wet) black carbon deposition flux (kg/m2/sec)
   real, intent(inout), dimension(ilg,isdiag) :: defxrow !< pla diagnostic array (emission size distribution for mineral dust mass) (micro-g/m3)
   real, intent(inout), dimension(ilg,isdiag) :: defnrow !< pla diagnostic array (emission size distribution for mineral dust number) (/cm3)
@@ -277,8 +268,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(inout), dimension(ilg) :: vas1row !< pla diagnostic array (vertically integrated in-cloud scavenging flux of ammonium sulphate) (kg/m2/sec)
   real, intent(inout), dimension(ilg) :: vas2row !< pla diagnostic array (vertically integrated below-cloud scavenging flux of ammonium sulphate) (kg/m2/sec)
   real, intent(inout), dimension(ilg) :: vas3row !< pla diagnostic array (vertically integrated re-evaporation of ammonium sulphate in rain) (kg/m2/sec)
-  real, intent(inout), dimension(ilg) :: vccnrow !< pla diagnostic array (vertically integrated instantaneous cloud droplet number concentration) (/m2)
-  real, intent(inout), dimension(ilg) :: vcnerow !< pla diagnostic array (vertically integrated instantaneous cloud droplet number concentration, empirical approach) (/m2)
+  real, intent(out),   dimension(ilg) :: vccnrow !< pla diagnostic array (vertically integrated instantaneous cloud droplet number concentration) (/m2)
+  real, intent(out),   dimension(ilg) :: vcnerow !< pla diagnostic array (vertically integrated instantaneous cloud droplet number concentration, empirical approach) (/m2)
   real, intent(inout), dimension(ilg,isdust) :: dmacrow !< pla diagnostic array (emission mass size distribution flux for mineral dust 1) (kg/m2/sec)
   real, intent(inout), dimension(ilg,isdust) :: dmcorow !< pla diagnostic array (emission mass size distribution flux for mineral dust 2) (kg/m2/sec)
   real, intent(inout), dimension(ilg,isdust) :: dnacrow !< pla diagnostic array (emission number size distribution flux for mineral dust 1) (kg/m2/sec)
@@ -294,233 +285,241 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(inout), dimension(ilg) :: defarow !< pla diagnostic array (emission flux of mineral dust mass for accumulation mode) (kg/m2/sec)
   real, intent(inout), dimension(ilg) :: defcrow !< pla diagnostic array (emission flux of mineral dust mass for coarse mode) (kg/m2/sec)
   !
+  !     * Optional deposition velocity output variables (for GM_PAM).
+  !
+  real, intent(out), dimension(ilg, isaext), optional :: pevdrm !< Externally mixed dry deposition velocity mass  \f$[m/s]\f$
+  real, intent(out), dimension(ilg, isaext), optional :: pevdrn !< Externally mixed dry deposition velocity number  \f$[m/s]\f$
+  real, intent(out), dimension(ilg, isaint), optional :: pivdrm !< Internally mixed dry deposition velocity mass  \f$[m/s]\f$
+  real, intent(out), dimension(ilg, isaint), optional :: pivdrn !< Internally mixed dry deposition velocity number  \f$[m/s]\f$
+  !
   !     * pam in/output variables and parameters
   !
-  integer, allocatable, dimension(:,:,:)     :: svcbio !<
-  integer, allocatable, dimension(:,:,:,:)   :: decbio !<
-  integer, allocatable, dimension(:,:,:)     :: dicbio !<
-  integer, allocatable, dimension(:,:,:,:)   :: recbio !<
-  integer, allocatable, dimension(:,:,:)     :: ricbio !<
+  integer, dimension(ilga,leva,nrmfld)      :: svcbio !<
+  integer, dimension(ilga,leva,kext,nrmfld) :: decbio !<
+  integer, dimension(ilga,leva,nrmfld)      :: dicbio !<
+  integer, dimension(ilga,leva,kext,nrmfld) :: recbio !<
+  integer, dimension(ilga,leva,nrmfld)      :: ricbio !<
   !
-  real, allocatable, dimension(:,:,:)     :: trac !<
-  real, allocatable, dimension(:,:,:)     :: trrat !<
-  real, allocatable, dimension(:,:,:)     :: oednio !<
-  real, allocatable, dimension(:,:,:)     :: oercio !<
-  real, allocatable, dimension(:,:)       :: oidnio !<
-  real, allocatable, dimension(:,:)       :: oircio !<
-  real, allocatable, dimension(:,:)       :: svvbio !<
-  real, allocatable, dimension(:,:)       :: psvvio !<
-  real, allocatable, dimension(:,:,:)     :: svmbio !<
-  real, allocatable, dimension(:,:,:)     :: devbio !<
-  real, allocatable, dimension(:,:,:)     :: pdevio !<
-  real, allocatable, dimension(:,:,:,:)   :: dembio !<
-  real, allocatable, dimension(:,:)       :: divbio !<
-  real, allocatable, dimension(:,:)       :: pdivio !<
-  real, allocatable, dimension(:,:,:)     :: dimbio !<
-  real, allocatable, dimension(:,:,:)     :: revbio !<
-  real, allocatable, dimension(:,:,:)     :: previo !<
-  real, allocatable, dimension(:,:,:,:)   :: rembio !<
-  real, allocatable, dimension(:,:)       :: rivbio !<
-  real, allocatable, dimension(:,:)       :: privio !<
-  real, allocatable, dimension(:,:,:)     :: rimbio !<
+  real, dimension(ilga,leva,ntract)      :: trac !<
+  real, dimension(ilga,leva,ntract)      :: trrat !<
+  real, dimension(ilga,leva,kext)        :: oednio !<
+  real, dimension(ilga,leva,kext)        :: oercio !<
+  real, dimension(ilga,leva)             :: oidnio !<
+  real, dimension(ilga,leva)             :: oircio !<
+  real, dimension(ilga,leva)             :: svvbio !<
+  real, dimension(ilga,leva)             :: psvvio !<
+  real, dimension(ilga,leva,nrmfld)      :: svmbio !<
+  real, dimension(ilga,leva,kext)        :: devbio !<
+  real, dimension(ilga,leva,kext)        :: pdevio !<
+  real, dimension(ilga,leva,kext,nrmfld) :: dembio !<
+  real, dimension(ilga,leva)             :: divbio !<
+  real, dimension(ilga,leva)             :: pdivio !<
+  real, dimension(ilga,leva,nrmfld)      :: dimbio !<
+  real, dimension(ilga,leva,kext)        :: revbio !<
+  real, dimension(ilga,leva,kext)        :: previo !<
+  real, dimension(ilga,leva,kext,nrmfld) :: rembio !<
+  real, dimension(ilga,leva)             :: rivbio !<
+  real, dimension(ilga,leva)             :: privio !<
+  real, dimension(ilga,leva,nrmfld)      :: rimbio !<
   !
   !     * pam input variables and parameters.
   !
   integer :: icana !<
-  integer :: ilga !<
   integer :: knt !<
   real :: dt !<
   real :: co2 !<
-  real, allocatable, dimension(:,:) :: zha !<
-  real, allocatable, dimension(:,:) :: zfa !<
-  real, allocatable, dimension(:,:) :: pha !<
-  real, allocatable, dimension(:,:) :: pfa !<
-  real, allocatable, dimension(:,:) :: dpa !<
-  real, allocatable, dimension(:,:) :: ta !< Air temperature \f$[K]\f$
-  real, allocatable, dimension(:,:) :: rva !<
-  real, allocatable, dimension(:,:) :: qtna !<
-  real, allocatable, dimension(:,:) :: hmna !<
-  real, allocatable, dimension(:,:) :: rha !<
-  real, allocatable, dimension(:,:) :: rhta !<
-  real, allocatable, dimension(:,:) :: wcta !<
-  real, allocatable, dimension(:,:) :: spmrep !<
-  real, allocatable, dimension(:,:) :: szmlwc !< Cloud liquid water mass mixing ratio in cloudy portion of grid cell \f$[kg/kg]\f$
-  real, allocatable, dimension(:,:) :: spfsnow !<
-  real, allocatable, dimension(:,:) :: spfrain !<
-  real, allocatable, dimension(:,:) :: szclf !< Cloud fraction
-  real, allocatable, dimension(:,:) :: sclrfr !<
-  real, allocatable, dimension(:,:) :: sclrfs !<
-  real, allocatable, dimension(:,:) :: spfevap !<
-  real, allocatable, dimension(:,:) :: spfsubl !<
-  real, allocatable, dimension(:,:) :: sgpr !<
-  real, allocatable, dimension(:,:) :: soap !<
-  real, allocatable, dimension(:,:) :: docem1s !<
-  real, allocatable, dimension(:,:) :: docem2s !<
-  real, allocatable, dimension(:,:) :: docem3s !<
-  real, allocatable, dimension(:,:) :: docem4s !<
-  real, allocatable, dimension(:,:) :: dbcem1s !<
-  real, allocatable, dimension(:,:) :: dbcem2s !<
-  real, allocatable, dimension(:,:) :: dbcem3s !<
-  real, allocatable, dimension(:,:) :: dbcem4s !<
-  real, allocatable, dimension(:,:) :: dsuem1s !<
-  real, allocatable, dimension(:,:) :: dsuem2s !<
-  real, allocatable, dimension(:,:) :: dsuem3s !<
-  real, allocatable, dimension(:,:) :: dsuem4s !<
-  real, allocatable, dimension(:,:) :: xo3 !<
-  real, allocatable, dimension(:,:) :: xna !<
-  real, allocatable, dimension(:,:) :: xam !<
-  real, allocatable, dimension(:,:) :: xnh3 !<
-  real, allocatable, dimension(:,:) :: fcana !<
-  real, allocatable, dimension(:)  :: smfrdu !<
-  real, allocatable, dimension(:)  :: fcsa !<
-  real, allocatable, dimension(:)  :: fgsa !<
-  real, allocatable, dimension(:)  :: fca !<
-  real, allocatable, dimension(:)  :: fga !<
-  real, allocatable, dimension(:)  :: ataus !<
-  real, allocatable, dimension(:)  :: zspddd !<
-  real, allocatable, dimension(:)  :: zspdss !<
-  real, allocatable, dimension(:)  :: zspddu !<
-  real, allocatable, dimension(:)  :: cdmla !<
-  real, allocatable, dimension(:)  :: cdmnla !<
-  real, allocatable, dimension(:)  :: ustard !<
-  real, allocatable, dimension(:)  :: flnddu !<
-  real, allocatable, dimension(:)  :: focndu !<
-  real, allocatable, dimension(:)  :: sicndu !<
-  real, allocatable, dimension(:)  :: gtrdu !<
-  real, allocatable, dimension(:)  :: fndu !<
-  real, allocatable, dimension(:)  :: zfsa !<
-  real, allocatable, dimension(:)  :: pfsa !<
-  real, allocatable, dimension(:)   :: suz0 !<
-  real, allocatable, dimension(:)   :: slai !<
-  real, allocatable, dimension(:)   :: spot !<
-  real, allocatable, dimension(:)   :: st02 !<
-  real, allocatable, dimension(:)   :: st03 !<
-  real, allocatable, dimension(:)   :: st04 !<
-  real, allocatable, dimension(:)   :: st06 !<
-  real, allocatable, dimension(:)   :: st13 !<
-  real, allocatable, dimension(:)   :: st14 !<
-  real, allocatable, dimension(:)   :: st15 !<
-  real, allocatable, dimension(:)   :: st16 !<
-  real, allocatable, dimension(:)   :: st17 !<
-  integer, allocatable, dimension(:) :: pblts !<
+  real, dimension(ilga,leva) :: zha !<
+  real, dimension(ilga,leva) :: zfa !<
+  real, dimension(ilga,leva) :: pha !<
+  real, dimension(ilga,leva) :: pfa !<
+  real, dimension(ilga,leva) :: dpa !<
+  real, dimension(ilga,leva) :: ta !< Air temperature \f$[K]\f$
+  real, dimension(ilga,leva) :: rva !<
+  real, dimension(ilga,leva) :: qtna !<
+  real, dimension(ilga,leva) :: hmna !<
+  real, dimension(ilga,leva) :: rha !<
+  real, dimension(ilga,leva) :: rhta !<
+  real, dimension(ilga,leva) :: wcta !<
+  real, dimension(ilga,leva) :: spmrep !<
+  real, dimension(ilga,leva) :: szmlwc !< Cloud liquid water mass mixing ratio in cloudy portion of grid cell \f$[kg/kg]\f$
+  real, dimension(ilga,leva) :: spfsnow !<
+  real, dimension(ilga,leva) :: spfrain !<
+  real, dimension(ilga,leva) :: szclf !< Cloud fraction
+  real, dimension(ilga,leva) :: sclrfr !<
+  real, dimension(ilga,leva) :: sclrfs !<
+  real, dimension(ilga,leva) :: spfevap !<
+  real, dimension(ilga,leva) :: spfsubl !<
+  real, dimension(ilga,leva) :: sgpr !<
+  real, dimension(ilga,leva) :: soap !<
+  real, dimension(ilga,leva) :: docem1s !<
+  real, dimension(ilga,leva) :: docem2s !<
+  real, dimension(ilga,leva) :: docem3s !<
+  real, dimension(ilga,leva) :: docem4s !<
+  real, dimension(ilga,leva) :: dbcem1s !<
+  real, dimension(ilga,leva) :: dbcem2s !<
+  real, dimension(ilga,leva) :: dbcem3s !<
+  real, dimension(ilga,leva) :: dbcem4s !<
+  real, dimension(ilga,leva) :: dsuem1s !<
+  real, dimension(ilga,leva) :: dsuem2s !<
+  real, dimension(ilga,leva) :: dsuem3s !<
+  real, dimension(ilga,leva) :: dsuem4s !<
+  real, dimension(ilga,leva) :: xo3 !<
+  real, dimension(ilga,leva) :: xna !<
+  real, dimension(ilga,leva) :: xam !<
+  real, dimension(ilga,leva) :: xnh3 !<
+  real, dimension(ilga,ican+1) :: fcana !<
+  real, dimension(ilga)  :: smfrdu !<
+  real, dimension(ilga)  :: fcsa !<
+  real, dimension(ilga)  :: fgsa !<
+  real, dimension(ilga)  :: fca !<
+  real, dimension(ilga)  :: fga !<
+  real, dimension(ilga)  :: ataus !<
+  real, dimension(ilga)  :: zspddd !<
+  real, dimension(ilga)  :: zspdss !<
+  real, dimension(ilga)  :: zspddu !<
+  real, dimension(ilga)  :: cdmla !<
+  real, dimension(ilga)  :: cdmnla !<
+  real, dimension(ilga)  :: ustard !<
+  real, dimension(ilga)  :: flnddu !<
+  real, dimension(ilga)  :: focndu !<
+  real, dimension(ilga)  :: sicndu !<
+  real, dimension(ilga)  :: gtrdu !<
+  real, dimension(ilga)  :: fndu !<
+  real, dimension(ilga)  :: zfsa !<
+  real, dimension(ilga)  :: pfsa !<
+  real, dimension(ilga)   :: suz0 !<
+  real, dimension(ilga)   :: slai !<
+  real, dimension(ilga)   :: spot !<
+  real, dimension(ilga)   :: st02 !<
+  real, dimension(ilga)   :: st03 !<
+  real, dimension(ilga)   :: st04 !<
+  real, dimension(ilga)   :: st06 !<
+  real, dimension(ilga)   :: st13 !<
+  real, dimension(ilga)   :: st14 !<
+  real, dimension(ilga)   :: st15 !<
+  real, dimension(ilga)   :: st16 !<
+  real, dimension(ilga)   :: st17 !<
+  integer, dimension(ilga) :: pblts !<
   !
   !     * pam output variables.
   !
-  real, allocatable, dimension(:,:) :: cdnc !<
-  real, allocatable, dimension(:,:) :: bcic !<
-  real, allocatable, dimension(:,:) :: corn !<
-  real, allocatable, dimension(:,:) :: corm !<
-  real, allocatable, dimension(:,:) :: rsn1 !<
-  real, allocatable, dimension(:,:) :: rsm1 !<
-  real, allocatable, dimension(:,:) :: rsn2 !<
-  real, allocatable, dimension(:,:) :: rsm2 !<
-  real, allocatable, dimension(:,:) :: rsn3 !<
-  real, allocatable, dimension(:,:) :: rsm3 !<
-  real, allocatable, dimension(:)   :: vrn1 !<
-  real, allocatable, dimension(:)   :: vrm1 !<
-  real, allocatable, dimension(:)   :: vrn2 !<
-  real, allocatable, dimension(:)   :: vrm2 !<
-  real, allocatable, dimension(:)   :: vrn3 !<
-  real, allocatable, dimension(:)   :: vrm3 !<
-  real, allocatable, dimension(:)   :: vncn !<
-  real, allocatable, dimension(:)   :: vasn !<
-  real, allocatable, dimension(:)   :: vcnd !<
-  real, allocatable, dimension(:)   :: vgsp !<
-  real, allocatable, dimension(:,:) :: sncn !<
-  real, allocatable, dimension(:,:) :: ssun !<
-  real, allocatable, dimension(:,:) :: scnd !<
-  real, allocatable, dimension(:,:) :: sgsp !<
-  real, allocatable, dimension(:,:) :: ccn !< Instantaneous cloud droplet number concentration \f$[/cm^3]\f$
-  real, allocatable, dimension(:,:) :: ccne !< Cloud droplet number concentration, empirical approach \f$[/cm^3]\f$
-  real, allocatable, dimension(:,:) :: cc02 !< Cloud condensation nuclei concentration at 0.2% supersaturation \f$[/cm^3]\f$
-  real, allocatable, dimension(:,:) :: cc04 !< Cloud condensation nuclei concentration at 0.4% supersaturation \f$[/cm^3]\f$
-  real, allocatable, dimension(:,:) :: cc08 !< Cloud condensation nuclei concentration at 0.8% supersaturation \f$[/cm^3]\f$
-  real, allocatable, dimension(:,:) :: cc16 !< Cloud condensation nuclei concentration at 1.6% supersaturation \f$[/cm^3]\f$
-  real, allocatable, dimension(:,:) :: rcri !< Critical aerosol radius for cloud activation \f$[m]\f$
-  real, allocatable, dimension(:,:) :: sups !< Maximum water vapour supersaturation in cloud \f$[%]\f$
-  real, allocatable, dimension(:,:) :: henr !<
-  real, allocatable, dimension(:,:) :: o3frc !<
-  real, allocatable, dimension(:,:) :: h2o2frc !<
-  real, allocatable, dimension(:,:) :: cnt !< Total aerosol number concentration \f$[/cm^3]\f$
-  real, allocatable, dimension(:,:) :: cn20 !< Aerosol number concentration, particle diameter > 20nm \f$[/cm^3]\f$
-  real, allocatable, dimension(:,:) :: cn50 !< Aerosol number concentration, particle diameter > 50nm \f$[/cm^3]\f$
-  real, allocatable, dimension(:,:) :: cn100 !< Aerosol number concentration, particle diameter > 100nm \f$[/cm^3]\f$
-  real, allocatable, dimension(:,:) :: cn200 !< Aerosol number concentration, particle diameter > 200nm \f$[/cm^3]\f$
-  real, allocatable, dimension(:,:) :: cntw !< Wet aerosol number concentration \f$[/cm^3]\f$
-  real, allocatable, dimension(:,:) :: cn20w !< Wet aerosol number concentration, particle diameter > 20nm \f$[/cm^3]\f
-  real, allocatable, dimension(:,:) :: cn50w !< Wet aerosol number concentration, particle diameter > 50nm \f$[/cm^3]\f$
-  real, allocatable, dimension(:,:) :: cn100w !< Wet aerosol number concentration, particle diameter > 100nm \f$[/cm^3]\f$
-  real, allocatable, dimension(:,:) :: cn200w !< Wet aerosol number concentration, particle diameter > 200nm \f$[/cm^3]\f$
-  real, allocatable, dimension(:,:) :: acas !< Ammonium sulphate mass mixing ratio \f$[kg/m^3]\f$
-  real, allocatable, dimension(:,:) :: acoa !< Organic aerosol mass mixing ratio \f$[kg/m^3]\f$
-  real, allocatable, dimension(:,:) :: acbc !< Black carbon mass mixing ratio \f$[kg/m^3]\f$
-  real, allocatable, dimension(:,:) :: acss !< Sea salt mass mixing ratio \f$[kg/m^3]\f$
-  real, allocatable, dimension(:,:) :: acmd !< Mineral dust mass mixing ratio \f$[kg/m^3]\f$
-  real, allocatable, dimension(:,:) :: defx !<
-  real, allocatable, dimension(:,:) :: defn !<
-  real, allocatable, dimension(:) :: voae !<
-  real, allocatable, dimension(:) :: vbce !<
-  real, allocatable, dimension(:) :: vase !<
-  real, allocatable, dimension(:) :: vmde !<
-  real, allocatable, dimension(:) :: vsse !<
-  real, allocatable, dimension(:) :: voaw !<
-  real, allocatable, dimension(:) :: vbcw !<
-  real, allocatable, dimension(:) :: vasw !<
-  real, allocatable, dimension(:) :: vmdw !<
-  real, allocatable, dimension(:) :: vssw !<
-  real, allocatable, dimension(:) :: voad !<
-  real, allocatable, dimension(:) :: vbcd !<
-  real, allocatable, dimension(:) :: vasd !<
-  real, allocatable, dimension(:) :: vmdd !<
-  real, allocatable, dimension(:) :: vssd !<
-  real, allocatable, dimension(:) :: voag !<
-  real, allocatable, dimension(:) :: vbcg !<
-  real, allocatable, dimension(:) :: vasg !<
-  real, allocatable, dimension(:) :: vmdg !<
-  real, allocatable, dimension(:) :: vssg !<
-  real, allocatable, dimension(:) :: vasi !<
-  real, allocatable, dimension(:) :: vas1 !<
-  real, allocatable, dimension(:) :: vas2 !<
-  real, allocatable, dimension(:) :: vas3 !<
-  real, allocatable, dimension(:) :: vccn !<
-  real, allocatable, dimension(:) :: vcne !<
-  real, allocatable, dimension(:,:) :: dmac !<
-  real, allocatable, dimension(:,:) :: dmco !<
-  real, allocatable, dimension(:,:) :: dnac !<
-  real, allocatable, dimension(:,:) :: dnco !<
-  real, allocatable, dimension(:) :: duwd !<
-  real, allocatable, dimension(:) :: dust !<
-  real, allocatable, dimension(:) :: duth !<
-  real, allocatable, dimension(:) :: fall !<
-  real, allocatable, dimension(:) :: fa10 !<
-  real, allocatable, dimension(:) :: fa2 !<
-  real, allocatable, dimension(:) :: fa1 !<
-  real, allocatable, dimension(:) :: usmk !<
-  real, allocatable, dimension(:) :: defa !<
-  real, allocatable, dimension(:) :: defc !<
+  real, dimension(ilga,leva) :: cdnc !<
+  real, dimension(ilga,leva) :: bcic !<
+  real, dimension(ilga,leva) :: corn !<
+  real, dimension(ilga,leva) :: corm !<
+  real, dimension(ilga,leva) :: rsn1 !<
+  real, dimension(ilga,leva) :: rsm1 !<
+  real, dimension(ilga,leva) :: rsn2 !<
+  real, dimension(ilga,leva) :: rsm2 !<
+  real, dimension(ilga,leva) :: rsn3 !<
+  real, dimension(ilga,leva) :: rsm3 !<
+  real, dimension(ilga)      :: vrn1 !<
+  real, dimension(ilga)      :: vrm1 !<
+  real, dimension(ilga)      :: vrn2 !<
+  real, dimension(ilga)      :: vrm2 !<
+  real, dimension(ilga)      :: vrn3 !<
+  real, dimension(ilga)      :: vrm3 !<
+  real, dimension(ilga)      :: vncn !<
+  real, dimension(ilga)      :: vasn !<
+  real, dimension(ilga)      :: vcnd !<
+  real, dimension(ilga)      :: vgsp !<
+  real, dimension(ilga,leva) :: sncn !<
+  real, dimension(ilga,leva) :: ssun !<
+  real, dimension(ilga,leva) :: scnd !<
+  real, dimension(ilga,leva) :: sgsp !<
+  real, dimension(ilga,leva) :: ccn !< Instantaneous cloud droplet number concentration \f$[/cm^3]\f$
+  real, dimension(ilga,leva) :: ccne !< Cloud droplet number concentration, empirical approach \f$[/cm^3]\f$
+  real, dimension(ilga,leva) :: cc02 !< Cloud condensation nuclei concentration at 0.2% supersaturation \f$[/cm^3]\f$
+  real, dimension(ilga,leva) :: cc04 !< Cloud condensation nuclei concentration at 0.4% supersaturation \f$[/cm^3]\f$
+  real, dimension(ilga,leva) :: cc08 !< Cloud condensation nuclei concentration at 0.8% supersaturation \f$[/cm^3]\f$
+  real, dimension(ilga,leva) :: cc16 !< Cloud condensation nuclei concentration at 1.6% supersaturation \f$[/cm^3]\f$
+  real, dimension(ilga,leva) :: rcri !< Critical aerosol radius for cloud activation \f$[m]\f$
+  real, dimension(ilga,leva) :: sups !< Maximum water vapour supersaturation in cloud \f$[%]\f$
+  real, dimension(ilga,leva) :: henr !<
+  real, dimension(ilga,leva) :: o3frc !<
+  real, dimension(ilga,leva) :: h2o2frc !<
+  real, dimension(ilga,leva) :: cnt !< Total aerosol number concentration \f$[/cm^3]\f$
+  real, dimension(ilga,leva) :: cn20 !< Aerosol number concentration, particle diameter > 20nm \f$[/cm^3]\f$
+  real, dimension(ilga,leva) :: cn50 !< Aerosol number concentration, particle diameter > 50nm \f$[/cm^3]\f$
+  real, dimension(ilga,leva) :: cn100 !< Aerosol number concentration, particle diameter > 100nm \f$[/cm^3]\f$
+  real, dimension(ilga,leva) :: cn200 !< Aerosol number concentration, particle diameter > 200nm \f$[/cm^3]\f$
+  real, dimension(ilga,leva) :: cntw !< Wet aerosol number concentration \f$[/cm^3]\f$
+  real, dimension(ilga,leva) :: cn20w !< Wet aerosol number concentration, particle diameter > 20nm \f$[/cm^3]\f
+  real, dimension(ilga,leva) :: cn50w !< Wet aerosol number concentration, particle diameter > 50nm \f$[/cm^3]\f$
+  real, dimension(ilga,leva) :: cn100w !< Wet aerosol number concentration, particle diameter > 100nm \f$[/cm^3]\f$
+  real, dimension(ilga,leva) :: cn200w !< Wet aerosol number concentration, particle diameter > 200nm \f$[/cm^3]\f$
+  real, dimension(ilga,leva) :: acas !< Ammonium sulphate mass mixing ratio \f$[kg/m^3]\f$
+  real, dimension(ilga,leva) :: acoa !< Organic aerosol mass mixing ratio \f$[kg/m^3]\f$
+  real, dimension(ilga,leva) :: acbc !< Black carbon mass mixing ratio \f$[kg/m^3]\f$
+  real, dimension(ilga,leva) :: acss !< Sea salt mass mixing ratio \f$[kg/m^3]\f$
+  real, dimension(ilga,leva) :: acmd !< Mineral dust mass mixing ratio \f$[kg/m^3]\f$
+  real, dimension(ilga,isdiag) :: defx !<
+  real, dimension(ilga,isdiag) :: defn !<
+  real, dimension(ilga) :: voae !<
+  real, dimension(ilga) :: vbce !<
+  real, dimension(ilga) :: vase !<
+  real, dimension(ilga) :: vmde !<
+  real, dimension(ilga) :: vsse !<
+  real, dimension(ilga) :: voaw !<
+  real, dimension(ilga) :: vbcw !<
+  real, dimension(ilga) :: vasw !<
+  real, dimension(ilga) :: vmdw !<
+  real, dimension(ilga) :: vssw !<
+  real, dimension(ilga) :: voad !<
+  real, dimension(ilga) :: vbcd !<
+  real, dimension(ilga) :: vasd !<
+  real, dimension(ilga) :: vmdd !<
+  real, dimension(ilga) :: vssd !<
+  real, dimension(ilga) :: voag !<
+  real, dimension(ilga) :: vbcg !<
+  real, dimension(ilga) :: vasg !<
+  real, dimension(ilga) :: vmdg !<
+  real, dimension(ilga) :: vssg !<
+  real, dimension(ilga) :: vasi !<
+  real, dimension(ilga) :: vas1 !<
+  real, dimension(ilga) :: vas2 !<
+  real, dimension(ilga) :: vas3 !<
+  real, dimension(ilga) :: vccn !<
+  real, dimension(ilga) :: vcne !<
+  real, dimension(ilga,isdust) :: dmac !<
+  real, dimension(ilga,isdust) :: dmco !<
+  real, dimension(ilga,isdust) :: dnac !<
+  real, dimension(ilga,isdust) :: dnco !<
+  real, dimension(ilga) :: duwd !<
+  real, dimension(ilga) :: dust !<
+  real, dimension(ilga) :: duth !<
+  real, dimension(ilga) :: fall !<
+  real, dimension(ilga) :: fa10 !<
+  real, dimension(ilga) :: fa2 !<
+  real, dimension(ilga) :: fa1 !<
+  real, dimension(ilga) :: usmk !<
+  real, dimension(ilga) :: defa !<
+  real, dimension(ilga) :: defc !<
   !
   !     * internal variables.
   !
+  real, dimension(ilga,isaext)   :: pevn !< Externally mixed dry deposition velocity number \f$[m/s]\f$
+  real, dimension(ilga,isaext)   :: pevm !< Externally mixed dry deposition velocity mass  \f$[m/s]\f$
+  real, dimension(ilga,isaint)   :: pivn !< Internally mixed dry deposition velocity number \f$[m/s]\f$
+  real, dimension(ilga,isaint)   :: pivm !< Internally mixed dry deposition velocity mass  \f$[m/s]\f$
+
   integer :: n !<
   integer :: ns !<
   integer :: l !<
   integer :: lo !<
   integer :: msgp1a !<
-  real, allocatable, dimension(:,:) :: dsa !<
+  real :: dsa !<
   !
   !-----------------------------------------------------------------------
   !     size of pla arrays. the size of the vertical domain is
   !     determined by leva (total number of grid points, starting
   !     at the bottom of the domain).
   !
-  !      leva=ilev-1
   if (leva > ilev) call xit('PAMDRIV',-1)
-  ilga=il2-il1+1
   icana=ican
   !
   !     initializations of scalars.
   !
-  allocate(dsa(ilga,leva))
   dsa=1.
   knt=kount
   dt=timst
@@ -540,206 +539,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
     write(6,'(A17,I3,1X,I3)')    '  NTRACS,NTRACP = ',ntracs,ntracp
     call wrn('PAMDRIV',-2)
   end if
-  !
-  !-----------------------------------------------------------------------
-  !     * allocate memory for tracer arrays.
-  !
-  allocate(trac (ilga,leva,ntract))
-  allocate(trrat(ilga,leva,ntract))
-  !
-  !     * allocate memory for other input/output arrays.
-  !
-  allocate(zha    (ilga,leva))
-  allocate(zfa    (ilga,leva))
-  allocate(pha    (ilga,leva))
-  allocate(pfa    (ilga,leva))
-  allocate(dpa    (ilga,leva))
-  allocate(ta     (ilga,leva))
-  allocate(rva    (ilga,leva))
-  allocate(qtna   (ilga,leva))
-  allocate(hmna   (ilga,leva))
-  allocate(rha    (ilga,leva))
-  allocate(rhta   (ilga,leva))
-  allocate(wcta   (ilga,leva))
-  allocate(spmrep (ilga,leva))
-  allocate(szmlwc (ilga,leva))
-  allocate(spfsnow(ilga,leva))
-  allocate(spfrain(ilga,leva))
-  allocate(szclf  (ilga,leva))
-  allocate(sclrfr (ilga,leva))
-  allocate(sclrfs (ilga,leva))
-  allocate(spfevap(ilga,leva))
-  allocate(spfsubl(ilga,leva))
-  allocate(sgpr   (ilga,leva))
-  allocate(soap   (ilga,leva))
-  allocate(docem1s(ilga,leva))
-  allocate(docem2s(ilga,leva))
-  allocate(docem3s(ilga,leva))
-  allocate(docem4s(ilga,leva))
-  allocate(dbcem1s(ilga,leva))
-  allocate(dbcem2s(ilga,leva))
-  allocate(dbcem3s(ilga,leva))
-  allocate(dbcem4s(ilga,leva))
-  allocate(dsuem1s(ilga,leva))
-  allocate(dsuem2s(ilga,leva))
-  allocate(dsuem3s(ilga,leva))
-  allocate(dsuem4s(ilga,leva))
-  allocate(xo3    (ilga,leva))
-  allocate(xna    (ilga,leva))
-  allocate(xam    (ilga,leva))
-  allocate(xnh3   (ilga,leva))
-  allocate(fcana  (ilga,icana+1))
-  allocate(ataus  (ilga))
-  allocate(smfrdu (ilga))
-  allocate(fcsa   (ilga))
-  allocate(fgsa   (ilga))
-  allocate(fca    (ilga))
-  allocate(fga    (ilga))
-  allocate(zspddd (ilga))
-  allocate(zspdss (ilga))
-  allocate(zspddu (ilga))
-  allocate(cdmla  (ilga))
-  allocate(cdmnla (ilga))
-  allocate(ustard (ilga))
-  allocate(pblts  (ilga))
-  allocate(flnddu (ilga))
-  allocate(focndu (ilga))
-  allocate(sicndu (ilga))
-  allocate(gtrdu  (ilga))
-  allocate(fndu   (ilga))
-  allocate(zfsa   (ilga))
-  allocate(pfsa   (ilga))
-  !
-  allocate(spot   (ilga))
-  allocate(st02   (ilga))
-  allocate(st03   (ilga))
-  allocate(st04   (ilga))
-  allocate(st06   (ilga))
-  allocate(st13   (ilga))
-  allocate(st14   (ilga))
-  allocate(st15   (ilga))
-  allocate(st16   (ilga))
-  allocate(st17   (ilga))
-  allocate(suz0   (ilga))
-  allocate(slai   (ilga))
-  !
-  allocate(oednio(ilga,leva,kext))
-  allocate(oercio(ilga,leva,kext))
-  allocate(oidnio(ilga,leva))
-  allocate(oircio(ilga,leva))
-  allocate(svvbio(ilga,leva))
-  allocate(psvvio(ilga,leva))
-  allocate(svmbio(ilga,leva,nrmfld))
-  allocate(svcbio(ilga,leva,nrmfld))
-  allocate(devbio(ilga,leva,kext))
-  allocate(pdevio(ilga,leva,kext))
-  allocate(dembio(ilga,leva,kext,nrmfld))
-  allocate(decbio(ilga,leva,kext,nrmfld))
-  allocate(divbio(ilga,leva))
-  allocate(pdivio(ilga,leva))
-  allocate(dimbio(ilga,leva,nrmfld))
-  allocate(dicbio(ilga,leva,nrmfld))
-  allocate(revbio(ilga,leva,kext))
-  allocate(previo(ilga,leva,kext))
-  allocate(rembio(ilga,leva,kext,nrmfld))
-  allocate(recbio(ilga,leva,kext,nrmfld))
-  allocate(rivbio(ilga,leva))
-  allocate(privio(ilga,leva))
-  allocate(rimbio(ilga,leva,nrmfld))
-  allocate(ricbio(ilga,leva,nrmfld))
-  allocate(cdnc(ilga,leva))
-  allocate(bcic(ilga,leva))
-  !
-  allocate(corn(ilga,leva))
-  allocate(corm(ilga,leva))
-  allocate(rsn1(ilga,leva))
-  allocate(rsm1(ilga,leva))
-  allocate(rsn2(ilga,leva))
-  allocate(rsm2(ilga,leva))
-  allocate(rsn3(ilga,leva))
-  allocate(rsm3(ilga,leva))
-  allocate(sncn(ilga,leva))
-  allocate(ssun(ilga,leva))
-  allocate(scnd(ilga,leva))
-  allocate(sgsp(ilga,leva))
-  allocate(acas(ilga,leva))
-  allocate(acoa(ilga,leva))
-  allocate(acbc(ilga,leva))
-  allocate(acss(ilga,leva))
-  allocate(acmd(ilga,leva))
-  allocate(cnt (ilga,leva))
-  allocate(cn20(ilga,leva))
-  allocate(cn50(ilga,leva))
-  allocate(cn100(ilga,leva))
-  allocate(cn200(ilga,leva))
-  allocate(cntw(ilga,leva))
-  allocate(cn20w(ilga,leva))
-  allocate(cn50w(ilga,leva))
-  allocate(cn100w(ilga,leva))
-  allocate(cn200w(ilga,leva))
-  allocate(ccn (ilga,leva))
-  allocate(ccne(ilga,leva))
-  allocate(cc02(ilga,leva))
-  allocate(cc04(ilga,leva))
-  allocate(cc08(ilga,leva))
-  allocate(cc16(ilga,leva))
-  allocate(rcri(ilga,leva))
-  allocate(sups(ilga,leva))
-  allocate(henr(ilga,leva))
-  allocate(o3frc(ilga,leva))
-  allocate(h2o2frc(ilga,leva))
-  allocate(vrn1(ilga))
-  allocate(vrm1(ilga))
-  allocate(vrn2(ilga))
-  allocate(vrm2(ilga))
-  allocate(vrn3(ilga))
-  allocate(vrm3(ilga))
-  allocate(vncn(ilga))
-  allocate(vasn(ilga))
-  allocate(vcnd(ilga))
-  allocate(vgsp(ilga))
-  allocate(defx(ilga,isdiag))
-  allocate(defn(ilga,isdiag))
-  allocate(voae(ilga))
-  allocate(vbce(ilga))
-  allocate(vase(ilga))
-  allocate(vmde(ilga))
-  allocate(vsse(ilga))
-  allocate(voaw(ilga))
-  allocate(vbcw(ilga))
-  allocate(vasw(ilga))
-  allocate(vmdw(ilga))
-  allocate(vssw(ilga))
-  allocate(voad(ilga))
-  allocate(vbcd(ilga))
-  allocate(vasd(ilga))
-  allocate(vmdd(ilga))
-  allocate(vssd(ilga))
-  allocate(voag(ilga))
-  allocate(vbcg(ilga))
-  allocate(vasg(ilga))
-  allocate(vmdg(ilga))
-  allocate(vssg(ilga))
-  allocate(vasi(ilga))
-  allocate(vas1(ilga))
-  allocate(vas2(ilga))
-  allocate(vas3(ilga))
-  allocate(vccn(ilga))
-  allocate(vcne(ilga))
-  allocate(dmac(ilga,isdust))
-  allocate(dmco(ilga,isdust))
-  allocate(dnac(ilga,isdust))
-  allocate(dnco(ilga,isdust))
-  allocate(duwd(ilga))
-  allocate(dust(ilga))
-  allocate(duth(ilga))
-  allocate(fall(ilga))
-  allocate(fa10(ilga))
-  allocate(fa2 (ilga))
-  allocate(fa1 (ilga))
-  allocate(usmk(ilga))
-  allocate(defa(ilga))
-  allocate(defc(ilga))
   !
   !-----------------------------------------------------------------------
   !     copy aerosol tracer fields.
@@ -776,7 +575,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   rha =rhc  (il1:il2,msgp1a:ilev)
   rhta=rht  (il1:il2,msgp1a:ilev)
   wcta=max(wg(il1:il2,msgp1a:ilev),0.)+wsub (il1:il2,msgp1a:ilev)
-  deallocate(dsa)
   !
   !     copy level information at grid cell interfaces.
   !     this involves shifting the vertical grid.
@@ -952,11 +750,9 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                vbcg,vasg,vmdg,vssg,vasi,vas1,vas2,vas3,henr,o3frc, &
                h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco,duwd,dust, &
                duth,fall,fa10,fa2,fa1,usmk,defa,defc,dt, &
-               sicn_crt,co2,icana,leva,ilga,knt,isvdust &
-#if defined (GM_PAM)
-               ,busvol, busvol_size &
-#endif
-               )
+               sicn_crt,co2,icana,leva,ilga,knt,isvdust, &
+               ! deposition velocity arrays for GM_PAM
+               pevm, pevn, pivm, pivn)
   !
   !-----------------------------------------------------------------------
   !     copy aerosol tracer fields.
@@ -1054,8 +850,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
     fa2row (il1:il2)=fa2row (il1:il2)+fa2 *saverad
     fa1row (il1:il2)=fa1row (il1:il2)+fa1 *saverad
     usmkrow(il1:il2)=usmkrow(il1:il2)+usmk*saverad
-    defarow(il1:il2)=defarow(il1:il2)+defa*saverad
-    defcrow(il1:il2)=defcrow(il1:il2)+defc*saverad
   end if
   !
   if (kxtra1) then
@@ -1187,16 +981,14 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                                      +rsm3*saverad
     vrn3row(il1:il2)=vrn3row(il1:il2)+vrn3*saverad
     vrm3row(il1:il2)=vrm3row(il1:il2)+vrm3*saverad
+    defarow(il1:il2)=defarow(il1:il2)+defa*saverad
+    defcrow(il1:il2)=defcrow(il1:il2)+defc*saverad
     defxrow(il1:il2,:)=defxrow(il1:il2,:)+defx(:,:)*saverad
     defnrow(il1:il2,:)=defnrow(il1:il2,:)+defn(:,:)*saverad
-    dmacrow(il1:il2,:)=dmacrow(il1:il2,:) &
-                                    +dmac(:,:)*saverad
-    dmcorow(il1:il2,:)=dmcorow(il1:il2,:) &
-                                    +dmco(:,:)*saverad
-    dnacrow(il1:il2,:)=dnacrow(il1:il2,:) &
-                                    +dnac(:,:)*saverad
-    dncorow(il1:il2,:)=dncorow(il1:il2,:) &
-                                    +dnco(:,:)*saverad
+    dmacrow(il1:il2,:)=dmacrow(il1:il2,:)+dmac(:,:)*saverad
+    dmcorow(il1:il2,:)=dmcorow(il1:il2,:)+dmco(:,:)*saverad
+    dnacrow(il1:il2,:)=dnacrow(il1:il2,:)+dnac(:,:)*saverad
+    dncorow(il1:il2,:)=dncorow(il1:il2,:)+dnco(:,:)*saverad
     !
     !       the same fields as in the previous section but for the
     !       region that is outside of the pam domain.
@@ -1215,207 +1007,20 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
     end if
   end if
   !
+  ! (Output) deposition velocities for GM_PAM.
+  !
+  if (present(pevdrm)) then
+     pevdrm(il1:il2,:) = pevm(1:ilga,:)
+     pevdrn(il1:il2,:) = pevn(1:ilga,:)
+     pivdrm(il1:il2,:) = pivm(1:ilga,:)
+     pivdrn(il1:il2,:) = pivn(1:ilga,:)
+  end if
   !-----------------------------------------------------------------------
-  !     * deallocate memory for tracer arrays.
   !
-  deallocate(trac)
-  deallocate(trrat)
-  !
-  !     * deallocate memory for other input/output arrays.
-  !
-  deallocate(zha)
-  deallocate(zfa)
-  deallocate(pha)
-  deallocate(pfa)
-  deallocate(dpa)
-  deallocate(ta)
-  deallocate(rva)
-  deallocate(qtna)
-  deallocate(hmna)
-  deallocate(rha)
-  deallocate(rhta)
-  deallocate(wcta)
-  deallocate(spmrep)
-  deallocate(szmlwc)
-  deallocate(spfsnow)
-  deallocate(spfrain)
-  deallocate(szclf)
-  deallocate(sclrfr)
-  deallocate(sclrfs)
-  deallocate(spfevap)
-  deallocate(spfsubl)
-  deallocate(sgpr)
-  deallocate(soap)
-  deallocate(docem1s)
-  deallocate(docem2s)
-  deallocate(docem3s)
-  deallocate(docem4s)
-  deallocate(dbcem1s)
-  deallocate(dbcem2s)
-  deallocate(dbcem3s)
-  deallocate(dbcem4s)
-  deallocate(dsuem1s)
-  deallocate(dsuem2s)
-  deallocate(dsuem3s)
-  deallocate(dsuem4s)
-  deallocate(xo3)
-  deallocate(xna)
-  deallocate(xam)
-  deallocate(xnh3)
-  deallocate(fcana)
-  deallocate(ataus)
-  deallocate(smfrdu)
-  deallocate(fcsa)
-  deallocate(fgsa)
-  deallocate(fca)
-  deallocate(fga)
-  deallocate(zspddd)
-  deallocate(zspdss)
-  deallocate(zspddu)
-  deallocate(cdmla)
-  deallocate(cdmnla)
-  deallocate(ustard)
-  deallocate(pblts)
-  deallocate(flnddu)
-  deallocate(focndu)
-  deallocate(sicndu)
-  deallocate(gtrdu)
-  deallocate(fndu)
-  deallocate(zfsa)
-  deallocate(pfsa)
-  !
-  deallocate(spot)
-  deallocate(st02)
-  deallocate(st03)
-  deallocate(st04)
-  deallocate(st06)
-  deallocate(st13)
-  deallocate(st14)
-  deallocate(st15)
-  deallocate(st16)
-  deallocate(st17)
-  deallocate(suz0)
-  deallocate(slai)
-  !
-  deallocate(oednio)
-  deallocate(oercio)
-  deallocate(oidnio)
-  deallocate(oircio)
-  deallocate(svvbio)
-  deallocate(psvvio)
-  deallocate(svmbio)
-  deallocate(svcbio)
-  deallocate(devbio)
-  deallocate(pdevio)
-  deallocate(dembio)
-  deallocate(decbio)
-  deallocate(divbio)
-  deallocate(pdivio)
-  deallocate(dimbio)
-  deallocate(dicbio)
-  deallocate(revbio)
-  deallocate(previo)
-  deallocate(rembio)
-  deallocate(recbio)
-  deallocate(rivbio)
-  deallocate(privio)
-  deallocate(rimbio)
-  deallocate(ricbio)
-  deallocate(cdnc)
-  deallocate(bcic)
-  !
-  deallocate(corn)
-  deallocate(corm)
-  deallocate(rsn1)
-  deallocate(rsm1)
-  deallocate(rsn2)
-  deallocate(rsm2)
-  deallocate(rsn3)
-  deallocate(rsm3)
-  deallocate(sncn)
-  deallocate(ssun)
-  deallocate(scnd)
-  deallocate(sgsp)
-  deallocate(acas)
-  deallocate(acoa)
-  deallocate(acbc)
-  deallocate(acss)
-  deallocate(acmd)
-  deallocate(cnt)
-  deallocate(cn20)
-  deallocate(cn50)
-  deallocate(cn100)
-  deallocate(cn200)
-  deallocate(cntw)
-  deallocate(cn20w)
-  deallocate(cn50w)
-  deallocate(cn100w)
-  deallocate(cn200w)
-  deallocate(ccn)
-  deallocate(ccne)
-  deallocate(cc02)
-  deallocate(cc04)
-  deallocate(cc08)
-  deallocate(cc16)
-  deallocate(rcri)
-  deallocate(sups)
-  deallocate(henr)
-  deallocate(o3frc)
-  deallocate(h2o2frc)
-  deallocate(vrn1)
-  deallocate(vrm1)
-  deallocate(vrn2)
-  deallocate(vrm2)
-  deallocate(vrn3)
-  deallocate(vrm3)
-  deallocate(vncn)
-  deallocate(vasn)
-  deallocate(vcnd)
-  deallocate(vgsp)
-  deallocate(defx)
-  deallocate(defn)
-  deallocate(voae)
-  deallocate(vbce)
-  deallocate(vase)
-  deallocate(vmde)
-  deallocate(vsse)
-  deallocate(voaw)
-  deallocate(vbcw)
-  deallocate(vasw)
-  deallocate(vmdw)
-  deallocate(vssw)
-  deallocate(voad)
-  deallocate(vbcd)
-  deallocate(vasd)
-  deallocate(vmdd)
-  deallocate(vssd)
-  deallocate(voag)
-  deallocate(vbcg)
-  deallocate(vasg)
-  deallocate(vmdg)
-  deallocate(vssg)
-  deallocate(vasi)
-  deallocate(vas1)
-  deallocate(vas2)
-  deallocate(vas3)
-  deallocate(vccn)
-  deallocate(vcne)
-  deallocate(dmac)
-  deallocate(dmco)
-  deallocate(dnac)
-  deallocate(dnco)
-  deallocate(duwd)
-  deallocate(dust)
-  deallocate(duth)
-  deallocate(fall)
-  deallocate(fa10)
-  deallocate(fa2)
-  deallocate(fa1)
-  deallocate(usmk)
-  deallocate(defa)
-  deallocate(defc)
-  !
+  return
 end subroutine pamdriv
+
+end module pamdriv_mod
 !
 !>    \file
 !!    \subsection ssec_details Details

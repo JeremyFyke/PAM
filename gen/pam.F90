@@ -30,26 +30,19 @@ subroutine pam(trac,trrat, &
                      vbcg,vasg,vmdg,vssg,vasi,vas1,vas2,vas3,henr,o3frc, &
                      h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco,duwd,dust, &
                      duth,fall,fa10,fa2,fa1,usmk,defa,defc,dt, &
-                     sicn_crt,co2,icana,leva,ilga,knt,isvdust &
-#if defined(GM_PAM)
-                     ,busvol, busvol_size &
-#endif
-                     )
+                     sicn_crt,co2,icana,leva,ilga,knt,isvdust, &
+                     ! deposition velocity arrays for GM_PAM
+                     pevdrm, pevdrn, pivdrm, pivdrn)
   !
   use compar, only : kxtra2,iavgprd,icfrq,isdiag,isdust,iupdatp,kxtra1,nrmfld
   use sdparm, only : aextf,aintf,iexmd,iexss,iinmd,iinss,imfex,imsex,infex, &
-                         infin,insex,insin,isaext,isaint,isextmd,isextss,isintmd, &
-                         isintss,iswext,jgs6,jgsp,jhpo,jso2,kext,kextbc,kextmd, &
-                         kextoc,kextso4,kextss,kint,kintbc,kintmd,kintoc,kintso4, &
-                         kintss,ntract,pedphis,pedryrc,pephiss,pidphis,pidryrc,piphiss, &
-                         sextf,sintf,wamsul,wh2so4,yna,ytiny
+                     infin,insex,insin,isaext,isaint,isextmd,isextss,isintmd, &
+                     isintss,iswext,jgs6,jgsp,jhpo,jso2,kext,kextbc,kextmd, &
+                     kextoc,kextso4,kextss,kint,kintbc,kintmd,kintoc,kintso4, &
+                     kintss,ntract,pedphis,pedryrc,pephiss,pidphis,pidryrc,piphiss, &
+                     sextf,sintf,wamsul,wh2so4,yna,ytiny
   use scparm, only : cephi,ciphi,isesc,isext,isextb,isint,isintb
   use sdphys, only : grav,rgas
-#if defined(GM_PAM)
-      use chm_species_info_mod, only: sm
-      use chm_species_idx_mod
-      use chm_ptopo_grid_mod,   only: chm_ni
-#endif
   !
   implicit none
   !
@@ -177,10 +170,6 @@ subroutine pam(trac,trrat, &
   real, intent(in), dimension(ilga) :: zfsa !< Height of surface (bottom of atmosphere) \f$[m]\f$
   real, intent(in), dimension(ilga) :: pfsa !< Pressure at surface (bottom of atmosphere) \f$[Pa]\f$
   integer, intent(in), dimension(ilga) :: pblts !< Vertical index of grid cell immediately below the planetary boundary layer
-#if defined (GM_PAM)
-integer(kind=4), intent(in)    :: busvol_size !<
-real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
-#endif
   !
   !     * pam output variables.
   !
@@ -283,17 +272,24 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   real, intent(out), dimension(ilga,leva) :: acss !< PLA diagnostic array (sea salt mass mixing ratio) \f$[kg/m^3]\f$
   real, intent(out), dimension(ilga,leva) :: acmd !< PLA diagnostic array (mineral dust mass mixing ratio) \f$[kg/m^3]\f$
   !
+  !     * Out deposition velocity fields (for GM_PAM).
+  !
+  real, intent(out), dimension(ilga,isaext)   :: pevdrn !< Externally mixed dry deposition velocity number \f$[m/s]\f$
+  real, intent(out), dimension(ilga,isaext)   :: pevdrm !< Externally mixed dry deposition velocity mass  \f$[m/s]\f$
+  real, intent(out), dimension(ilga,isaint)   :: pivdrn !< Internally mixed dry deposition velocity number \f$[m/s]\f$
+  real, intent(out), dimension(ilga,isaint)   :: pivdrm !< Internally mixed dry deposition velocity mass  \f$[m/s]\f$
+  !
   !     * general pla variables.
   !
   real, dimension(ilga,leva)          :: dgdt !<
   real, dimension(ilga,leva)          :: h2so4 !<
   real, dimension(ilga,leva)          :: resn !<
   real, dimension(ilga,leva)          :: resm !<
-  real, dimension(ilga,leva)          :: rhoa !< Air density \f$[kg/m^3]\f$ 
+  real, dimension(ilga,leva)          :: rhoa !< Air density \f$[kg/m^3]\f$
   real, dimension(ilga,leva)          :: sv !<
   real, dimension(ilga,leva)          :: pihenr !<
   real, dimension(ilga,leva)          :: pehenr !<
-  real, dimension(ilga,leva)          :: vitrm !< Pressure in \f$kg/m^2\f$ 
+  real, dimension(ilga,leva)          :: vitrm !< Pressure in \f$kg/m^2\f$
   real, dimension(ilga,leva)          :: svb !<
   real, dimension(ilga,leva)          :: svf !< Supersaturation
   real, dimension(ilga,leva)          :: so2 !<
@@ -338,87 +334,82 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   real, dimension(ilga,leva)          :: decndx !<
   real, dimension(ilga,isdust*2)      :: diagmas !<
   real, dimension(ilga,isdust*2)      :: diagnum !<
-  real, allocatable, dimension(:,:)   :: desize !<
-  real, allocatable, dimension(:,:)   :: deflux !<
-  real, allocatable, dimension(:,:)   :: defnum !<
-  real, allocatable, dimension(:,:,:) :: pedphi0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$ 
-  real, allocatable, dimension(:,:,:) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for externally mixed aerosol 
-  real, allocatable, dimension(:,:,:) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture 
-  real, allocatable, dimension(:,:,:) :: pewetrc !<
-  real, allocatable, dimension(:,:,:) :: penfrc !<
-  real, allocatable, dimension(:,:,:) :: pemfrc !<
-  real, allocatable, dimension(:,:,:) :: pestick !<
-  real, allocatable, dimension(:,:,:) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$ 
-  real, allocatable, dimension(:,:,:) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for internally mixed aerosol 
-  real, allocatable, dimension(:,:,:) ::  piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture 
-  real, allocatable, dimension(:,:,:) :: piwetrc !<
-  real, allocatable, dimension(:,:,:) :: pinfrc !<
-  real, allocatable, dimension(:,:,:) :: pisum !<
-  real, allocatable, dimension(:,:,:) :: pistick !<
-  real, allocatable, dimension(:,:,:) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
-  real, allocatable, dimension(:,:,:) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture 
-  real, allocatable, dimension(:,:,:) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
-  real, allocatable, dimension(:,:,:) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$ 
-  real, allocatable, dimension(:,:,:) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$ 
-  real, allocatable, dimension(:,:,:) :: pedndt !<
-  real, allocatable, dimension(:,:,:) :: pedmdt !<
-  real, allocatable, dimension(:,:,:) :: pin0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture 
-  real, allocatable, dimension(:,:,:) :: piphi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture 
-  real, allocatable, dimension(:,:,:) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture 
-  real, allocatable, dimension(:,:,:) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$ 
-  real, allocatable, dimension(:,:,:) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$ 
-  real, allocatable, dimension(:,:,:) :: pidndt !<
-  real, allocatable, dimension(:,:,:) :: pidmdt !<
-  real, allocatable, dimension(:,:,:,:) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type 
-  real, allocatable, dimension(:,:,:,:) :: pimfrc !<
-  real, allocatable, dimension(:,:,:,:) :: pidfdt !<
+  real, dimension(ilga,isdiag)        :: desize !<
+  real, dimension(ilga,isdiag)        :: deflux !<
+  real, dimension(ilga,isdiag)        :: defnum !<
+  real, dimension(ilga,leva,isaext) :: pedphi0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$
+  real, dimension(ilga,leva,isaext) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for externally mixed aerosol
+  real, dimension(ilga,leva,isaext) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture
+  real, dimension(ilga,leva,isaext) :: pewetrc !<
+  real, dimension(ilga,leva,isaext) :: penfrc !<
+  real, dimension(ilga,leva,isaext) :: pemfrc !<
+  real, dimension(ilga,leva,isaext) :: pestick !<
+  real, dimension(ilga,leva,isaint) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$
+  real, dimension(ilga,leva,isaint) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for internally mixed aerosol
+  real, dimension(ilga,leva,isaint) ::  piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture
+  real, dimension(ilga,leva,isaint) :: piwetrc !<
+  real, dimension(ilga,leva,isaint) :: pinfrc !<
+  real, dimension(ilga,leva,isaint) :: pistick !<
+  real, dimension(ilga,leva,isaext) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+  real, dimension(ilga,leva,isaext) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
+  real, dimension(ilga,leva,isaext) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+  real, dimension(ilga,leva,isaext) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$
+  real, dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$
+  real, dimension(ilga,leva,isaext) :: pedndt !<
+  real, dimension(ilga,leva,isaext) :: pedmdt !<
+  real, dimension(ilga,leva,isaint) :: pin0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
+  real, dimension(ilga,leva,isaint) :: piphi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
+  real, dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+  real, dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$
+  real, dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$
+  real, dimension(ilga,leva,isaint) :: pidndt !<
+  real, dimension(ilga,leva,isaint) :: pidmdt !<
+  real, dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
+  real, dimension(ilga,leva,isaint,kint) :: pimfrc !<
+  real, dimension(ilga,leva,isaint,kint) :: pidfdt !<
   !
-  !     * dry deposition.
+  !     ion.
   !
-  real, allocatable, dimension(:,:,:) :: peflxn !<
-  real, allocatable, dimension(:,:,:) :: peflxm !<
-  real, allocatable, dimension(:,:)   :: pevdrn !<
-  real, allocatable, dimension(:,:)   :: pevdrm !<
-  real, allocatable, dimension(:,:,:) :: piflxn !<
-  real, allocatable, dimension(:,:,:) :: piflxm !<
-  real, allocatable, dimension(:,:)   :: pivdrn !<
-  real, allocatable, dimension(:,:)   :: pivdrm !<
+  real, dimension(ilga,leva,isaext) :: peflxn !<
+  real, dimension(ilga,leva,isaext) :: peflxm !<
+  real, dimension(ilga,leva,isaint) :: piflxn !<
+  real, dimension(ilga,leva,isaint) :: piflxm !<
   !
   !     * ccn-related fields.
   !
   real, dimension(ilga,leva) :: tmpm !<
-  real, allocatable, dimension(:,:,:) :: pecdnc !< cloud droplet number externally mixed aerosol
-  real, allocatable, dimension(:,:,:) :: perci !< critical droplet radius externally mixed aerosol
-  real, allocatable, dimension(:,:)   :: picdnc !< cloud droplet number internally mixed aerosol
-  real, allocatable, dimension(:,:)   :: pirci !< critical droplet radius internally mixed aerosol
-  real, allocatable, dimension(:,:,:) :: cecdnc !<
-  real, allocatable, dimension(:,:,:) :: cerci !<
-  real, allocatable, dimension(:,:)   :: cicdnc !<
-  real, allocatable, dimension(:,:)   :: circi !<
-  real, allocatable, dimension(:,:,:) :: secdnc !<
-  real, allocatable, dimension(:,:,:) :: serci !<
-  real, allocatable, dimension(:,:)   :: sicdnc !<
-  real, allocatable, dimension(:,:)   :: sirci !<
-  real, allocatable, dimension(:,:,:) :: ceddnsl !< Dry particle densities (externally mixed aerosols) for soluble aerosol \f$[kg/m^3]\f$
-  real, allocatable, dimension(:,:,:) :: ceddnis !< Density of insoluble material for externally mixed aerosol types \f$[kg/m^3]\f$
-  real, allocatable, dimension(:,:,:) :: cewetrb !< Radius for wet externally mixed aerosol particles
-  real, allocatable, dimension(:,:,:) :: cenuio !<
-  real, allocatable, dimension(:,:,:) :: ceepsm !<
-  real, allocatable, dimension(:,:,:) :: cemolw !<
-  real, allocatable, dimension(:,:,:) :: ceddnc !<
-  real, allocatable, dimension(:,:,:) :: cekappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
-  real, allocatable, dimension(:,:,:) :: cephis0 !<
-  real, allocatable, dimension(:,:,:) :: cedphi0 !<
-  real, allocatable, dimension(:,:,:) :: ciddnsl !< Dry particle densities (internally mixed aerosols) for soluble aerosol fractions \f$[kg/m^3]\f$\n
-  real, allocatable, dimension(:,:,:) :: ciddnis !< Dry particle densities (internally mixed aerosols) for insoluble aerosol fractions \f$[kg/m^3]\f$
-  real, allocatable, dimension(:,:,:) :: ciwetrb !< Radius for wet internally mixed aerosol particles
-  real, allocatable, dimension(:,:,:) :: cinuio !< Number of ions in solution for internally mixed aerosol
-  real, allocatable, dimension(:,:,:) :: ciepsm !< Fraction of soluble mass for internally mixed aerosol types
-  real, allocatable, dimension(:,:,:) :: cimolw !< Molecular weight of ions in solution for internally mixed aerosol types \f$[kg/mol]\f$\n
-  real, allocatable, dimension(:,:,:) :: ciddnc !<
-  real, allocatable, dimension(:,:,:) :: cikappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
-  real, allocatable, dimension(:,:,:) :: ciphis0 !<
-  real, allocatable, dimension(:,:,:) :: cidphi0 !<
+  real, dimension(ilga,leva,kext) :: pecdnc !< cloud droplet number externally mixed aerosol
+  real, dimension(ilga,leva,kext) :: perci !< critical droplet radius externally mixed aerosol
+  real, dimension(ilga,leva)   :: picdnc !< cloud droplet number internally mixed aerosol
+  real, dimension(ilga,leva)   :: pirci !< critical droplet radius internally mixed aerosol
+  real, dimension(ilga,leva,kext) :: cecdnc !<
+  real, dimension(ilga,leva,kext) :: cerci !<
+  real, dimension(ilga,leva)   :: cicdnc !<
+  real, dimension(ilga,leva)   :: circi !<
+  real, dimension(ilga,leva,kext) :: secdnc !<
+  real, dimension(ilga,leva,kext) :: serci !<
+  real, dimension(ilga,leva)   :: sicdnc !<
+  real, dimension(ilga,leva)   :: sirci !<
+  real, dimension(ilga,leva,isextb) :: ceddnsl !< Dry particle densities (externally mixed aerosols) for soluble aerosol \f$[kg/m^3]\f$
+  real, dimension(ilga,leva,isextb) :: ceddnis !< Density of insoluble material for externally mixed aerosol types \f$[kg/m^3]\f$
+  real, dimension(ilga,leva,isextb) :: cewetrb !< Radius for wet externally mixed aerosol particles
+  real, dimension(ilga,leva,isextb) :: cenuio !<
+  real, dimension(ilga,leva,isextb) :: ceepsm !<
+  real, dimension(ilga,leva,isextb) :: cemolw !<
+  real, dimension(ilga,leva,isextb) :: ceddnc !<
+  real, dimension(ilga,leva,isextb) :: cekappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
+  real, dimension(ilga,leva,isext) :: cephis0 !<
+  real, dimension(ilga,leva,isext) :: cedphi0 !<
+  real, dimension(ilga,leva,isintb) :: ciddnsl !< Dry particle densities (internally mixed aerosols) for soluble aerosol fractions \f$[kg/m^3]\f$\n
+  real, dimension(ilga,leva,isintb) :: ciddnis !< Dry particle densities (internally mixed aerosols) for insoluble aerosol fractions \f$[kg/m^3]\f$
+  real, dimension(ilga,leva,isintb) :: ciwetrb !< Radius for wet internally mixed aerosol particles
+  real, dimension(ilga,leva,isintb) :: cinuio !< Number of ions in solution for internally mixed aerosol
+  real, dimension(ilga,leva,isintb) :: ciepsm !< Fraction of soluble mass for internally mixed aerosol types
+  real, dimension(ilga,leva,isintb) :: cimolw !< Molecular weight of ions in solution for internally mixed aerosol types \f$[kg/mol]\f$\n
+  real, dimension(ilga,leva,isintb) :: ciddnc !<
+  real, dimension(ilga,leva,isintb) :: cikappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
+  real, dimension(ilga,leva,isint) :: ciphis0 !<
+  real, dimension(ilga,leva,isint) :: cidphi0 !<
   !
   !     * for extra output.
   !
@@ -448,99 +439,6 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   integer :: ierr !<
   real :: xrtmp !<
   real :: adifac !<
-  !-----------------------------------------------------------------------
-  !
-  !     * allocate memory for pla section size parameter arrays.
-  !
-  if (isaext > 0) then
-    allocate(pephis0(ilga,leva,isaext))
-    allocate(pedphi0(ilga,leva,isaext))
-    allocate(peddn  (ilga,leva,isaext))
-    allocate(pestick(ilga,leva,isaext))
-    allocate(pen0   (ilga,leva,isaext))
-    allocate(pephi0 (ilga,leva,isaext))
-    allocate(pepsi  (ilga,leva,isaext))
-    allocate(pewetrc(ilga,leva,isaext))
-    allocate(penum  (ilga,leva,isaext))
-    allocate(pemas  (ilga,leva,isaext))
-    allocate(pedndt (ilga,leva,isaext))
-    allocate(pedmdt (ilga,leva,isaext))
-    allocate(penfrc (ilga,leva,isaext))
-    allocate(pemfrc (ilga,leva,isaext))
-    allocate(peflxn (ilga,leva,isaext))
-    allocate(peflxm (ilga,leva,isaext))
-    allocate(pevdrn (ilga,isaext))
-    allocate(pevdrm (ilga,isaext))
-  end if
-  if (isaint > 0) then
-    allocate(piphis0(ilga,leva,isaint))
-    allocate(pidphi0(ilga,leva,isaint))
-    allocate(piddn  (ilga,leva,isaint))
-    allocate(pistick(ilga,leva,isaint))
-    allocate(pin0   (ilga,leva,isaint))
-    allocate(piphi0 (ilga,leva,isaint))
-    allocate(pipsi  (ilga,leva,isaint))
-    allocate(piwetrc(ilga,leva,isaint))
-    allocate(pinum  (ilga,leva,isaint))
-    allocate(pimas  (ilga,leva,isaint))
-    allocate(pidndt (ilga,leva,isaint))
-    allocate(pidmdt (ilga,leva,isaint))
-    allocate(pinfrc (ilga,leva,isaint))
-    allocate(pifrc  (ilga,leva,isaint,kint))
-    allocate(pidfdt (ilga,leva,isaint,kint))
-    allocate(pimfrc (ilga,leva,isaint,kint))
-    allocate(piflxn (ilga,leva,isaint))
-    allocate(piflxm (ilga,leva,isaint))
-    allocate(pivdrn (ilga,isaint))
-    allocate(pivdrm (ilga,isaint))
-  end if
-  !
-  !     * ccn-related fields.
-  !
-  if (kext > 0) then
-    allocate(pecdnc(ilga,leva,kext))
-    allocate(perci (ilga,leva,kext))
-    allocate(cecdnc(ilga,leva,kext))
-    allocate(cerci (ilga,leva,kext))
-    allocate(secdnc(ilga,leva,kext))
-    allocate(serci (ilga,leva,kext))
-  end if
-  if (kint > 0) then
-    allocate(picdnc(ilga,leva))
-    allocate(pirci (ilga,leva))
-    allocate(cicdnc(ilga,leva))
-    allocate(circi (ilga,leva))
-    allocate(sicdnc(ilga,leva))
-    allocate(sirci (ilga,leva))
-  end if
-  if (isext > 0) then
-    allocate(cephis0(ilga,leva,isext))
-    allocate(cedphi0(ilga,leva,isext))
-  end if
-  if (isextb > 0) then
-    allocate(cewetrb(ilga,leva,isextb))
-    allocate(ceddnc (ilga,leva,isextb))
-    allocate(ceddnsl(ilga,leva,isextb))
-    allocate(ceddnis(ilga,leva,isextb))
-    allocate(cenuio (ilga,leva,isextb))
-    allocate(cekappa(ilga,leva,isextb))
-    allocate(cemolw (ilga,leva,isextb))
-    allocate(ceepsm (ilga,leva,isextb))
-  end if
-  if (isint > 0) then
-    allocate(ciphis0(ilga,leva,isint))
-    allocate(cidphi0(ilga,leva,isint))
-  end if
-  if (isintb > 0) then
-    allocate(ciwetrb(ilga,leva,isintb))
-    allocate(ciddnc (ilga,leva,isintb))
-    allocate(ciddnsl(ilga,leva,isintb))
-    allocate(ciddnis(ilga,leva,isintb))
-    allocate(cinuio (ilga,leva,isintb))
-    allocate(cikappa(ilga,leva,isintb))
-    allocate(cimolw (ilga,leva,isintb))
-    allocate(ciepsm (ilga,leva,isintb))
-  end if
   !
   !-----------------------------------------------------------------------
   !     * aerosol size information.
@@ -1117,14 +1015,6 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                     piphi0,piphis0,pidphi0,pipsi,isaint, &
                     pidndt,pidmdt,piflxn,piflxm,pivdrn,pivdrm)
     pidfdt=0.
-#if defined(GM_PAM)
-        busvol(sm(sp_imx1)%vd_offset:sm(sp_imx1)%vd_offset+chm_ni-1) = pivdrn(:,1)
-        busvol(sm(sp_imx2)%vd_offset:sm(sp_imx2)%vd_offset+chm_ni-1) = pivdrn(:,2)
-        busvol(sm(sp_imx3)%vd_offset:sm(sp_imx3)%vd_offset+chm_ni-1) = pivdrn(:,3)
-        busvol(sm(sp_om1)%vd_offset:sm(sp_om1)%vd_offset+chm_ni-1) = pivdrm(:,1)
-        busvol(sm(sp_om2)%vd_offset:sm(sp_om2)%vd_offset+chm_ni-1) = pivdrm(:,2)
-        busvol(sm(sp_om3)%vd_offset:sm(sp_om3)%vd_offset+chm_ni-1) = pivdrm(:,3)
-#endif
   end if
   if (isaext > 0) then
     call drydep(ilga,leva,zspddd,fcana,cdmla,cdmnla,flnddu,icana, &
@@ -1132,20 +1022,6 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
                     penum,pemas,peddn,pestick,pewetrc,pedryrc, &
                     pephi0,pephis0,pedphi0,pepsi,isaext, &
                     pedndt,pedmdt,peflxn,peflxm,pevdrn,pevdrm)
-#if defined(GM_PAM)
-        busvol(sm(sp_ssn1)%vd_offset:sm(sp_ssn1)%vd_offset+chm_ni-1) = pevdrn(:,1)
-        busvol(sm(sp_ssn2)%vd_offset:sm(sp_ssn2)%vd_offset+chm_ni-1) = pevdrn(:,2)
-        busvol(sm(sp_ssm1)%vd_offset:sm(sp_ssm1)%vd_offset+chm_ni-1) = pevdrm(:,1)
-        busvol(sm(sp_ssm2)%vd_offset:sm(sp_ssm2)%vd_offset+chm_ni-1) = pevdrm(:,2)
-        busvol(sm(sp_mdn1)%vd_offset:sm(sp_mdn1)%vd_offset+chm_ni-1) = pevdrn(:,3)
-        busvol(sm(sp_mdn2)%vd_offset:sm(sp_mdn2)%vd_offset+chm_ni-1) = pevdrn(:,4)
-        busvol(sm(sp_mdm1)%vd_offset:sm(sp_mdm1)%vd_offset+chm_ni-1) = pevdrm(:,3)
-        busvol(sm(sp_mdm2)%vd_offset:sm(sp_mdm2)%vd_offset+chm_ni-1) = pevdrm(:,4)
-        busvol(sm(sp_bcn)%vd_offset:sm(sp_bcn)%vd_offset+chm_ni-1) = pevdrn(:,5)
-        busvol(sm(sp_bcm)%vd_offset:sm(sp_bcm)%vd_offset+chm_ni-1) = pevdrm(:,5)
-        busvol(sm(sp_ocn)%vd_offset:sm(sp_ocn)%vd_offset+chm_ni-1) = pevdrn(:,6)
-        busvol(sm(sp_ocm)%vd_offset:sm(sp_ocm)%vd_offset+chm_ni-1) = pevdrm(:,6)
-#endif
   end if
   !
   !     * diagnose dry deposition of aerosol (together with gravitational settling).
@@ -1261,10 +1137,6 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
   !     * mineral dust emissions.
   !
   if (kextmd>0 .or. kintmd>0) then
-    allocate (desize(ilga,isdiag))
-    allocate (deflux(ilga,isdiag))
-    allocate (defnum(ilga,isdiag))
-    !
     call dustem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas, &
                      pedphi0,pephis0,pidphi0,piphis0, &
                      pifrc,dpa,dt,grav,ilga,leva, &
@@ -1292,9 +1164,6 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
       defx=deflux
       defn=defnum
     end if
-    deallocate (desize)
-    deallocate (deflux)
-    deallocate (defnum)
     !
     !       * diagnose total emissions for dust. for externally mixed aerosol.
     !
@@ -1645,97 +1514,5 @@ real(kind=4)   , intent(inout) , dimension(busvol_size) :: busvol !<
     trrat(:,:,jhpo)=hpfrc
   end if
   !
-  !-----------------------------------------------------------------------
-  !     * deallocation of pla arrays.
-  !
-  if (isaext > 0) then
-    deallocate(pephis0)
-    deallocate(pedphi0)
-    deallocate(peddn)
-    deallocate(pestick)
-    deallocate(pen0)
-    deallocate(pephi0)
-    deallocate(pepsi)
-    deallocate(pewetrc)
-    deallocate(penum)
-    deallocate(pemas)
-    deallocate(pedndt)
-    deallocate(pedmdt)
-    deallocate(penfrc)
-    deallocate(pemfrc)
-    deallocate(peflxn)
-    deallocate(peflxm)
-    deallocate(pevdrn)
-    deallocate(pevdrm)
-  end if
-  if (isaint > 0) then
-    deallocate(piphis0)
-    deallocate(pidphi0)
-    deallocate(piddn)
-    deallocate(pistick)
-    deallocate(pin0)
-    deallocate(piphi0)
-    deallocate(pipsi)
-    deallocate(piwetrc)
-    deallocate(pinum)
-    deallocate(pimas)
-    deallocate(pidndt)
-    deallocate(pidmdt)
-    deallocate(pinfrc)
-    deallocate(pifrc)
-    deallocate(pidfdt)
-    deallocate(pimfrc)
-    deallocate(piflxn)
-    deallocate(piflxm)
-    deallocate(pivdrn)
-    deallocate(pivdrm)
-  end if
-  !
-  !     * ccn-related.
-  !
-  if (kext > 0) then
-    deallocate(pecdnc)
-    deallocate(perci)
-    deallocate(cecdnc)
-    deallocate(cerci)
-    deallocate(secdnc)
-    deallocate(serci)
-  end if
-  if (kint > 0) then
-    deallocate(picdnc)
-    deallocate(pirci)
-    deallocate(cicdnc)
-    deallocate(circi)
-    deallocate(sicdnc)
-    deallocate(sirci)
-  end if
-  if (isext > 0) then
-    deallocate(cephis0)
-    deallocate(cedphi0)
-  end if
-  if (isextb > 0) then
-    deallocate(cewetrb)
-    deallocate(ceddnc)
-    deallocate(ceddnsl)
-    deallocate(ceddnis)
-    deallocate(cenuio)
-    deallocate(cekappa)
-    deallocate(cemolw)
-    deallocate(ceepsm)
-  end if
-  if (isint > 0) then
-    deallocate(ciphis0)
-    deallocate(cidphi0)
-  end if
-  if (isintb > 0) then
-    deallocate(ciwetrb)
-    deallocate(ciddnc)
-    deallocate(ciddnsl)
-    deallocate(ciddnis)
-    deallocate(cinuio)
-    deallocate(cikappa)
-    deallocate(cimolw)
-    deallocate(ciepsm)
-  end if
-  !
+  return
 end subroutine pam
