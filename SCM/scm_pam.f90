@@ -37,6 +37,11 @@ program driver_pam
   use rdmod
   !< <<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
   !
+  !> >>> * INTERFACE * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+  use pamdriv_mod, only : pamdriv
+  use pamdiag_mod, only : pamdiag
+  !< <<< * INTERFACE * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+  !
   implicit none
   !
   real :: aits
@@ -56,6 +61,7 @@ program driver_pam
   integer :: il1
   integer :: il2
   integer :: ilev1
+  integer :: ilga
   integer :: inits
   integer :: irfrc
   integer :: is
@@ -666,6 +672,7 @@ program driver_pam
     il2=1
     msgt=0
     !
+    mynode = 0
     !-----------------------------------------------------------------------
     !     * get scalar input fields supplied in file with boundary conditions.
     !
@@ -1853,6 +1860,7 @@ program driver_pam
       !----------------------------------------------------------------------
       !
       leva=ilev-1
+      ilga = il2 - il1 + 1
       call pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                      psvvrow,svmbrow,svcbrow, &
                      devbrow,pdevrow,dembrow,decbrow,divbrow, &
@@ -1892,13 +1900,14 @@ program driver_pam
                      vccnrow,vcnerow,dmacrow,dmcorow,dnacrow, &
                      dncorow,duwdrow,dustrow,duthrow,fallrow, &
                      fa10row,fa2row ,fa1row ,usmkrow,defarow, &
-                     defcrow,sicn_crt,saverad,isvdust,leva)
+                     defcrow,sicn_crt,saverad,isvdust,leva, ilga, mynode)
       !
       !       * diagnostic calculations for aerosol optical and other
       !       * properties.
       !
+      leva = ilev
       call pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
-                     ilev,dp,throw,rhc,ph,cldt,rmu, &
+                     ilev,leva,ilga,dp,throw,rhc,ph,cldt,rmu, &
                      ssldrow,ressrow,vessrow,dsldrow,redsrow, &
                      vedsrow,bcldrow,rebcrow,vebcrow,ocldrow, &
                      reocrow,veocrow,amldrow,reamrow,veamrow, &
