@@ -12,13 +12,14 @@ subroutine rdconf(nurad)
   integer, intent(in) :: nurad !< File unit number
   integer, dimension(4) :: istatus !<
   integer :: irec !<
+  integer :: ii !<
   !
   if (nurad>0) then
     do irec=1,idim2
-      read(nurad,'(6(1X,E14.7))') sextt2(irec,:)
-      read(nurad,'(5(1X,E14.7))') somgt2(irec,:)
-      read(nurad,'(5(1X,E14.7))')   sgt2(irec,:)
-      read(nurad,'(9(1X,E14.7))') sabst2(irec,:)
+      read(nurad,'(6(1X,E14.7))') (sextt2(irec, ii), ii = 1, 6)
+      read(nurad,'(5(1X,E14.7))') (somgt2(irec, ii), ii = 1, 5)
+      read(nurad,'(5(1X,E14.7))')   (sgt2(irec, ii), ii = 1, 5)
+      read(nurad,'(9(1X,E14.7))') (sabst2(irec, ii), ii = 1, 9)
     end do
   end if
 

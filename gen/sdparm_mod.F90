@@ -65,141 +65,73 @@ module sdparm
   real    :: drydn0 !<
   integer :: isatr !<
   integer :: idrbm !<
-  integer :: kext !<
-  integer :: kint !<
-  integer :: isaert !<
-  integer :: isaext !<
-  integer :: isaextb !<
-  integer :: isaint !<
-  integer :: isaintb !<
-  integer :: iswett !<
-  integer :: iswext !<
-  integer :: iswint !<
-  integer :: kwext !<
-  integer :: kwint !<
-  integer :: ntracs !<
-  integer :: kextso4 !<
-  integer :: kintso4 !<
-  integer :: isextso4 !<
-  integer :: isintso4 !<
-  integer :: isextss !<
-  integer :: isintss !<
-  integer :: isextno3 !<
-  integer :: isintno3 !<
-  integer :: isextcl !<
-  integer :: isintcl !<
-  integer :: isextoc !<
-  integer :: isintoc !<
-  integer :: isextbc !<
-  integer :: isintbc !<
-  integer :: isextmd !<
-  integer :: isintmd !<
-  integer :: kextsac !<
-  integer :: kintsac !<
-  integer :: isextsac !<
-  integer :: isintsac !<
-  integer :: iso4s !<
-  integer :: isss !<
-  integer :: ino3s !<
-  integer :: icls !<
-  integer :: iocs !<
-  integer :: ibcs !<
-  integer :: imds !<
-  integer :: isacs !<
-  integer :: kextss !<
-  integer :: kextno3 !<
-  integer :: kextcl !<
-  integer :: kextoc !<
-  integer :: kextbc !<
-  integer :: kextmd !<
-  integer :: kintss !<
-  integer :: kintno3 !<
-  integer :: kintcl !<
-  integer :: kintoc !<
-  integer :: kintbc !<
-  integer :: kintmd !<
-  integer :: iexkap !<
-  integer :: iinkap !<
-  integer :: insex !<
-  integer :: infex !<
-  integer :: imsex !<
-  integer :: imfex !<
-  integer :: insin !<
-  integer :: infin !<
-  integer :: jgs6 !<
-  integer :: jgsp !<
-  integer :: jso2 !<
-  integer :: jhpo !<
-  integer :: ngas !<
-  integer :: ntract !<
-  data kext     / 0 /
-  data kint     / 0 /
-  data kwext    / 0 /
-  data kwint    / 0 /
-  data ntracs   / 0 /
-  data kextso4  / 0 /
-  data kintso4  / 0 /
-  data isextso4 / 0 /
-  data isintso4 / 0 /
-  data isextss  / 0 /
-  data isintss  / 0 /
-  data isextno3 / 0 /
-  data isintno3 / 0 /
-  data isextcl  / 0 /
-  data isintcl  / 0 /
-  data isextoc  / 0 /
-  data isintoc  / 0 /
-  data isextbc  / 0 /
-  data isintbc  / 0 /
-  data isextmd  / 0 /
-  data isintmd  / 0 /
-  data kextsac  / 0 /
-  data kintsac  / 0 /
-  data isextsac / 0 /
-  data isintsac / 0 /
-  data iso4s    / 0 /
-  data isss     / 0 /
-  data ino3s    / 0 /
-  data icls     / 0 /
-  data iocs     / 0 /
-  data ibcs     / 0 /
-  data imds     / 0 /
-  data isacs    / 0 /
-  data kextss   / 0 /
-  data kextno3  / 0 /
-  data kextcl   / 0 /
-  data kextoc   / 0 /
-  data kextbc   / 0 /
-  data kextmd   / 0 /
-  data kintss   / 0 /
-  data kintno3  / 0 /
-  data kintcl   / 0 /
-  data kintoc   / 0 /
-  data kintbc   / 0 /
-  data kintmd   / 0 /
-  data isaert   / 0 /
-  data isaext   / 0 /
-  data isaextb  / 0 /
-  data isaint   / 0 /
-  data isaintb  / 0 /
-  data iswett   / 0 /
-  data iswext   / 0 /
-  data iswint   / 0 /
-  data drydn0   / 0 /
-  data iexkap   / 0 /
-  data iinkap   / 0 /
-  data insex    / 0 /
-  data infex    / 0 /
-  data imsex    / 0 /
-  data imfex    / 0 /
-  data insin    / 0 /
-  data infin    / 0 /
-  data jgs6     / 0 /
-  data jgsp     / 0 /
-  data jso2     / 0 /
-  data jhpo     / 0 /
-  data ngas     / 0 /
-  data ntract   / 0 /
+  integer :: kext     = 0  !<
+  integer :: kint     = 0  !<
+  integer :: isaert   = 0  !<
+  integer :: isaext   = 0  !<
+  integer :: isaextb  = 0  !<
+  integer :: isaint   = 0  !<
+  integer :: isaintb  = 0  !<
+  integer :: iswett   = 0  !<
+  integer :: iswext   = 0  !<
+  integer :: iswint   = 0  !<
+  integer :: kwext    = 0  !<
+  integer :: kwint    = 0  !<
+  integer :: ntracs   = 0  !<
+  integer :: kextso4  = 0  !<
+  integer :: kintso4  = 0  !<
+  integer :: isextso4 = 0  !<
+  integer :: isintso4 = 0  !<
+  integer :: isextss  = 0  !<
+  integer :: isintss  = 0  !<
+  integer :: isextno3 = 0  !<
+  integer :: isintno3 = 0  !<
+  integer :: isextcl  = 0  !<
+  integer :: isintcl  = 0  !<
+  integer :: isextoc  = 0  !<
+  integer :: isintoc  = 0  !<
+  integer :: isextbc  = 0  !<
+  integer :: isintbc  = 0  !<
+  integer :: isextmd  = 0  !<
+  integer :: isintmd  = 0  !<
+  integer :: kextsac  = 0  !<
+  integer :: kintsac  = 0  !<
+  integer :: isextsac = 0  !<
+  integer :: isintsac = 0  !<
+  integer :: iso4s    = 0  !<
+  integer :: isss     = 0  !<
+  integer :: ino3s    = 0 !<
+  integer :: icls     = 0  !<
+  integer :: iocs     = 0  !<
+  integer :: ibcs     = 0  !<
+  integer :: imds     = 0  !<
+  integer :: isacs    = 0  !<
+  integer :: kextss   = 0  !<
+  integer :: kextno3  = 0  !<
+  integer :: kextcl   = 0  !<
+  integer :: kextoc   = 0  !<
+  integer :: kextbc   = 0  !<
+  integer :: kextmd   = 0  !<
+  integer :: kintss   = 0  !<
+  integer :: kintno3  = 0  !<
+  integer :: kintcl   = 0  !<
+  integer :: kintoc   = 0  !<
+  integer :: kintbc   = 0  !<
+  integer :: kintmd   = 0  !<
+  integer :: iexkap   = 0  !<
+  integer :: iinkap   = 0  !<
+  integer :: insex    = 0  !<
+  integer :: infex    = 0  !<
+  integer :: imsex    = 0  !<
+  integer :: imfex    = 0  !<
+  integer :: insin    = 0  !<
+  integer :: infin    = 0  !<
+  integer :: jgs6     = 0  !<
+  integer :: jgsp     = 0  !<
+  integer :: jso2     = 0  !<
+  integer :: jhpo     = 0  !<
+  integer :: ngas     = 0  !<
+  integer :: ntract   = 0  !<
   !
   !     * derived-type pla parameter arrays.
   !
@@ -220,10 +152,10 @@ module sdparm
   integer, allocatable, dimension(:) :: piismax !<
   type ptrant
     integer :: idrb !<
-    logical, allocatable, dimension(:) :: flg !<
-    type(bnds), allocatable, dimension(:) :: psib,phib,dphib
+    logical, pointer, dimension(:) :: flg !<
+    type(bnds), pointer, dimension(:) :: psib,phib,dphib
   end type ptrant
-  type(ptrant), allocatable, dimension(:) :: pext,pint
+  type(ptrant), pointer, dimension(:) :: pext,pint
   !
   !     * arrays that link tracer arrays to basic aerosol properties arrays.
   !
