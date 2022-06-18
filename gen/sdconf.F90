@@ -112,15 +112,14 @@ subroutine sdconf(nucoa, mynode)
   integer, parameter :: numtpi=6 ! number of test particles
   ! for internally mixed aerosol
   integer, parameter :: idp=100 !<
-  real, dimension(idp) :: rdry !<
   integer, allocatable, dimension(:) :: intp !<
   real, allocatable, dimension(:) :: fgrws !<
   real, allocatable, dimension(:) :: rdrys !<
   real, allocatable, dimension(:) :: rdrym !<
   real, allocatable, dimension(:,:) :: rdryme !<
   real, allocatable, dimension(:,:) :: rdrymo !<
-  data  rdry(1:100) / &
-      0.100000e-08,0.109750e-08,0.120450e-08,0.132194e-08,0.145083e-08, &
+  real, dimension(idp), parameter :: rdry = & !<
+     [0.100000e-08,0.109750e-08,0.120450e-08,0.132194e-08,0.145083e-08, &
       0.159228e-08,0.174753e-08,0.191791e-08,0.210490e-08,0.231013e-08, &
       0.253537e-08,0.278256e-08,0.305386e-08,0.335160e-08,0.367838e-08, &
       0.403702e-08,0.443062e-08,0.486260e-08,0.533670e-08,0.585702e-08, &
@@ -139,11 +138,9 @@ subroutine sdconf(nucoa, mynode)
       0.170735e-05,0.187382e-05,0.205651e-05,0.225702e-05,0.247708e-05, &
       0.271859e-05,0.298365e-05,0.327455e-05,0.359381e-05,0.394421e-05, &
       0.432876e-05,0.475081e-05,0.521401e-05,0.572237e-05,0.628030e-05, &
-      0.689262e-05,0.756464e-05,0.830217e-05,0.911163e-05,0.100000e-04 &
-      /
-  real, dimension(idp) :: fgrw !<
-  data  fgrw(1:100) / &
-      0.979986e-02,0.108759e-01,0.120165e-01,0.132198e-01,0.144798e-01, &
+      0.689262e-05,0.756464e-05,0.830217e-05,0.911163e-05,0.100000e-04]
+  real, dimension(idp), parameter :: fgrw = &!<
+     [0.979986e-02,0.108759e-01,0.120165e-01,0.132198e-01,0.144798e-01, &
       0.157902e-01,0.171394e-01,0.185155e-01,0.199008e-01,0.212778e-01, &
       0.226232e-01,0.239160e-01,0.251301e-01,0.262436e-01,0.272314e-01, &
       0.280761e-01,0.287576e-01,0.292659e-01,0.295900e-01,0.297283e-01, &
@@ -162,8 +159,7 @@ subroutine sdconf(nucoa, mynode)
       0.326293e-03,0.298624e-03,0.271405e-03,0.246997e-03,0.225402e-03, &
       0.205156e-03,0.187835e-03,0.171638e-03,0.154992e-03,0.141607e-03, &
       0.129685e-03,0.117875e-03,0.107302e-03,0.983040e-04,0.884061e-04, &
-      0.821075e-04,0.729969e-04,0.681604e-04,0.610745e-04,0.569128e-04 &
-      /
+      0.821075e-04,0.729969e-04,0.681604e-04,0.610745e-04,0.569128e-04]
   !
   !     * determine whether autopromotion to double precision
   !     * (8 byte real) is used and check for code compliancy.
@@ -1250,16 +1246,16 @@ subroutine sdconf(nucoa, mynode)
   end if
   isatr=max(isaext,isaint)
   if (isaext > 0) then
-    if (allocated(pext)) deallocate(pext)
+    nullify(pext)
     allocate(pext(isatr))
     do is=1,isatr
-      if (allocated(pext(is)%flg)) deallocate(pext(is)%flg)
+      nullify(pext(is)%flg)
       allocate(pext(is)%flg  (idrbm))
-      if (allocated(pext(is)%psib)) deallocate(pext(is)%psib)
+      nullify(pext(is)%psib)
       allocate(pext(is)%psib (idrbm))
-      if (allocated(pext(is)%phib)) deallocate(pext(is)%phib)
+      nullify(pext(is)%phib)
       allocate(pext(is)%phib (idrbm))
-      if (allocated(pext(is)%dphib)) deallocate(pext(is)%dphib)
+      nullify(pext(is)%dphib)
       allocate(pext(is)%dphib(idrbm))
     end do
     do is=1,isatr
@@ -1274,16 +1270,16 @@ subroutine sdconf(nucoa, mynode)
     end do
   end if
   if (isaint > 0) then
-    if (allocated(pint)) deallocate(pint)
+    nullify(pint)
     allocate(pint(isatr))
     do is=1,isatr
-      if (allocated(pint(is)%flg)) deallocate(pint(is)%flg)
+      nullify(pint(is)%flg)
       allocate(pint(is)%flg(idrbm))
-      if (allocated(pint(is)%psib)) deallocate(pint(is)%psib)
+      nullify(pint(is)%psib)
       allocate(pint(is)%psib (idrbm))
-      if (allocated(pint(is)%phib)) deallocate(pint(is)%phib)
+      nullify(pint(is)%phib)
       allocate(pint(is)%phib (idrbm))
-      if (allocated(pint(is)%dphib)) deallocate(pint(is)%dphib)
+      nullify(pint(is)%dphib)
       allocate(pint(is)%dphib(idrbm))
     end do
     do is=1,isatr

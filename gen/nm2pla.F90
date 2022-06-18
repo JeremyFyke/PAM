@@ -34,18 +34,18 @@ subroutine nm2pla (pn0,phi0,psi,resn,resm,bnum,bmass, &
   !
   !     internal work variables
   !
-  real, allocatable, dimension(:,:,:) :: pn0n !<
-  real, allocatable, dimension(:,:,:) :: pn0m !<
-  real, allocatable, dimension(:,:,:) :: sdfn !<
-  real, allocatable, dimension(:,:,:) :: sdfm !<
-  real, allocatable, dimension(:,:,:) :: rat0s !<
-  real, allocatable, dimension(:,:,:) :: arg !<
-  real, allocatable, dimension(:,:,:) :: phihat !<
-  real, allocatable, dimension(:,:,:) :: atmp !<
-  real, allocatable, dimension(:,:,:) :: amass !<
-  real, allocatable, dimension(:,:) :: totn !<
-  real, allocatable, dimension(:,:) :: totm !<
-  type(ptrant), allocatable, dimension(:) :: ptrans
+  real, dimension(ilga,leva,isec) :: pn0n !<
+  real, dimension(ilga,leva,isec) :: pn0m !<
+  real, dimension(ilga,leva,isec) :: sdfn !<
+  real, dimension(ilga,leva,isec) :: sdfm !<
+  real, dimension(ilga,leva,isec) :: rat0s !<
+  real, dimension(ilga,leva,isec) :: arg !<
+  real, dimension(ilga,leva,isec) :: phihat !<
+  real, dimension(ilga,leva,isec) :: atmp !<
+  real, dimension(ilga,leva,isec) :: amass !<
+  real, dimension(ilga,leva) :: totn !<
+  real, dimension(ilga,leva) :: totm !<
+  type(ptrant), pointer, dimension(:) :: ptrans
   !
   real, parameter :: onethird=1./3. !<
   real, parameter :: yscal=1.e+09 !<
@@ -92,26 +92,6 @@ subroutine nm2pla (pn0,phi0,psi,resn,resm,bnum,bmass, &
   real(r8) :: nreps = 1.d-8 !<
   !
   !-----------------------------------------------------------------------
-  !     * allocate work arrays.
-  !
-  allocate(pn0n  (ilga,leva,isec))
-  allocate(pn0m  (ilga,leva,isec))
-  allocate(sdfn  (ilga,leva,isec))
-  allocate(sdfm  (ilga,leva,isec))
-  allocate(rat0s (ilga,leva,isec))
-  allocate(arg   (ilga,leva,isec))
-  allocate(phihat(ilga,leva,isec))
-  allocate(atmp  (ilga,leva,isec))
-  allocate(amass (ilga,leva,isec))
-  allocate(ptrans(isatr))
-  do is=1,isatr
-    allocate(ptrans(is)%flg  (idrbm))
-    allocate(ptrans(is)%psib (idrbm))
-    allocate(ptrans(is)%phib (idrbm))
-    allocate(ptrans(is)%dphib(idrbm))
-  end do
-  !
-  !-----------------------------------------------------------------------
   !     * initializations.
   !
   pn0 =0.
@@ -126,27 +106,9 @@ subroutine nm2pla (pn0,phi0,psi,resn,resm,bnum,bmass, &
   !     * mixed types of aerosol from permanent to temporary memory.
   !
   if (kpt .eqv. kpext) then
-    do is=1,isatr
-      ptrans(is)%idrb       =pext(is)%idrb
-      ptrans(is)%flg  (:)   =pext(is)%flg  (:)
-      ptrans(is)%psib (:)%vl=pext(is)%psib (:)%vl
-      ptrans(is)%psib (:)%vr=pext(is)%psib (:)%vr
-      ptrans(is)%phib (:)%vl=pext(is)%phib (:)%vl
-      ptrans(is)%phib (:)%vr=pext(is)%phib (:)%vr
-      ptrans(is)%dphib(:)%vl=pext(is)%dphib(:)%vl
-      ptrans(is)%dphib(:)%vr=pext(is)%dphib(:)%vr
-    end do
+    ptrans => pext
   else
-    do is=1,isatr
-      ptrans(is)%idrb       =pint(is)%idrb
-      ptrans(is)%flg  (:)   =pint(is)%flg  (:)
-      ptrans(is)%psib (:)%vl=pint(is)%psib (:)%vl
-      ptrans(is)%psib (:)%vr=pint(is)%psib (:)%vr
-      ptrans(is)%phib (:)%vl=pint(is)%phib (:)%vl
-      ptrans(is)%phib (:)%vr=pint(is)%phib (:)%vr
-      ptrans(is)%dphib(:)%vl=pint(is)%dphib(:)%vl
-      ptrans(is)%dphib(:)%vr=pint(is)%dphib(:)%vr
-    end do
+    ptrans => pint
   end if
   !
   !-----------------------------------------------------------------------
@@ -204,13 +166,6 @@ subroutine nm2pla (pn0,phi0,psi,resn,resm,bnum,bmass, &
       end do
     end do
   end do
-  !
-  !-----------------------------------------------------------------------
-  !     * deallocate work arrays.
-  !
-  deallocate(arg)
-  deallocate(phihat)
-  deallocate(ptrans)
   !
   !-----------------------------------------------------------------------
   !     * iterations to increase accuracy.
@@ -283,11 +238,6 @@ subroutine nm2pla (pn0,phi0,psi,resn,resm,bnum,bmass, &
   end if   ! kiter
   !
   !-----------------------------------------------------------------------
-  !     * deallocate work array.
-  !
-  deallocate(rat0s)
-  !
-  !-----------------------------------------------------------------------
   !     * calculate remaining third parameter of gaussian distribution.
   !     * the calculation of the phi-parameter from tabulated results
   !     * will lead to inaccuracies for this parameter.
@@ -324,8 +274,6 @@ subroutine nm2pla (pn0,phi0,psi,resn,resm,bnum,bmass, &
     !       * by using a weighted average of the parameters that would
     !       * result for mass and number only.
     !
-    allocate(totn(ilga,leva))
-    allocate(totm(ilga,leva))
     totm=sum(bmass,dim=3)
     totn=sum(bnum ,dim=3)
     do is=1,isec
@@ -342,20 +290,9 @@ subroutine nm2pla (pn0,phi0,psi,resn,resm,bnum,bmass, &
     end do
     resn=sum(pn0*sdfn-bnum ,dim=3)
     resm=sum(pn0*sdfm-bmass,dim=3)
-    deallocate(totn)
-    deallocate(totm)
   end if
   !
-  !-----------------------------------------------------------------------
-  !     * deallocate work arrays.
-  !
-  deallocate(pn0n)
-  deallocate(pn0m)
-  deallocate(sdfn)
-  deallocate(sdfm)
-  deallocate(atmp)
-  deallocate(amass)
-  !
+  return
 end subroutine nm2pla
 !> \file
 !! \subsection ssec_details Details
