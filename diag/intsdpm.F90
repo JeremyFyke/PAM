@@ -38,10 +38,10 @@ subroutine intsdpm(fmass,fmassd,pnum,pmas,pn0,phi0,psi, &
   !
   real, dimension(ilga,leva,ispc,isn) :: fmom3 !<
   real, dimension(ilga,leva,ispc,isn) :: fmom3d !<
-  real, dimension(:,:,:), allocatable :: tphis0 !<
-  real, dimension(:,:,:), allocatable :: tphi0 !<
-  real, dimension(:,:,:), allocatable :: wetdn !<
-  real, dimension(:,:,:), allocatable :: alfgr !<
+  real, dimension(ilga,leva,isec) :: tphis0 !<
+  real, dimension(ilga,leva,isec) :: tphi0 !<
+  real, dimension(ilga,leva,isec) :: wetdn !<
+  real, dimension(ilga,leva,isec) :: alfgr !<
   real, dimension(isn) :: tphic !<
   integer :: il !<
   integer :: is !<
@@ -68,105 +68,95 @@ subroutine intsdpm(fmass,fmassd,pnum,pmas,pn0,phi0,psi, &
   fmassd=0.
   fmom3=0.
   fmom3d=0.
-  if (isec > 0) then
-    allocate(tphis0(ilga,leva,isec))
-    allocate(tphi0(ilga,leva,isec))
-    allocate(wetdn(ilga,leva,isec))
-    allocate(alfgr(ilga,leva,isec))
-    !
-    !       * section boundaries and density for wet size distribution.
-    !
-    do is=1,isec
-      do l=1,leva
-        do il=1,ilga
-          tphis0(il,l,is)=phis0(il,l,is)
-          tphi0(il,l,is)=phi0(il,l,is)
-          wetdn(il,l,is)=drydn(il,l,is)
-          alfgr(il,l,is)=0.
-          if (pnum(il,l,is) > ytiny .and. pmas(il,l,is) > ytiny &
-              .and. abs(psi(il,l,is)-yna) > ytiny) then
-            fgr=wetrc(il,l,is)/dryrc(is)
-            alfgr(il,l,is)=log(fgr)
-            tphis0(il,l,is)=tphis0(il,l,is)+alfgr(il,l,is)
-            tphi0(il,l,is)=tphi0(il,l,is)+alfgr(il,l,is)
-            fgr3i=1./fgr**3
-            wetdn(il,l,is)=dnh2o*(1.-fgr3i)+drydn(il,l,is)*fgr3i
-          end if
-        end do
+  !
+  !       * section boundaries and density for wet size distribution.
+  !
+  do is=1,isec
+    do l=1,leva
+      do il=1,ilga
+        tphis0(il,l,is)=phis0(il,l,is)
+        tphi0(il,l,is)=phi0(il,l,is)
+        wetdn(il,l,is)=drydn(il,l,is)
+        alfgr(il,l,is)=0.
+        if (pnum(il,l,is) > ytiny .and. pmas(il,l,is) > ytiny &
+            .and. abs(psi(il,l,is)-yna) > ytiny) then
+          fgr=wetrc(il,l,is)/dryrc(is)
+          alfgr(il,l,is)=log(fgr)
+          tphis0(il,l,is)=tphis0(il,l,is)+alfgr(il,l,is)
+          tphi0(il,l,is)=tphi0(il,l,is)+alfgr(il,l,is)
+          fgr3i=1./fgr**3
+          wetdn(il,l,is)=dnh2o*(1.-fgr3i)+drydn(il,l,is)*fgr3i
+        end if
       end do
     end do
-    !
-    !       * integrate dry mass size distribution between smallest
-    !       * available particle radius and dry cutoff size.
-    !
-    do isd=1,isn
-      do kx=1,ispc
-        do is=1,isec
-          do l=1,leva
-            do il=1,ilga
-              fphis=tphis0(il,l,is)
-              fphisd=phis0(il,l,is)
-              !
-              !         * this assumes that the air in the instrument inlet is
-              !         * not preheated and particles are collected at specified
-              !         * relative humdity. filter samples are subject to
-              !         * to gravitmetric analysis at the same relative humdiity
-              !         * (i.e. aerosol water content is included).
-              !
-              if (tphic(isd) >= fphis) then
-                fphie=min(tphis0(il,l,is)+dphi0(il,l,is), &
-                       tphic(isd))
-                fdphi=max(fphie-fphis,0.)
-                if (abs(psi(il,l,is)-yna) > ytiny) then
-                  fmom3(il,l,kx,isd)=fmom3(il,l,kx,isd) &
-                      +ycnst*wetdn(il,l,is)*pn0(il,l,is) &
-                      *sdintb(tphi0(il,l,is),psi(il,l,is), &
-                              rmom3,fphis,fdphi)*pfrc(il,l,is,kx)
-                end if
+  end do
+  !
+  !       * integrate dry mass size distribution between smallest
+  !       * available particle radius and dry cutoff size.
+  !
+  do isd=1,isn
+    do kx=1,ispc
+      do is=1,isec
+        do l=1,leva
+          do il=1,ilga
+            fphis=tphis0(il,l,is)
+            fphisd=phis0(il,l,is)
+            !
+            !         * this assumes that the air in the instrument inlet is
+            !         * not preheated and particles are collected at specified
+            !         * relative humdity. filter samples are subject to
+            !         * to gravitmetric analysis at the same relative humdiity
+            !         * (i.e. aerosol water content is included).
+            !
+            if (tphic(isd) >= fphis) then
+              fphie=min(tphis0(il,l,is)+dphi0(il,l,is), &
+                     tphic(isd))
+              fdphi=max(fphie-fphis,0.)
+              if (abs(psi(il,l,is)-yna) > ytiny) then
+                fmom3(il,l,kx,isd)=fmom3(il,l,kx,isd) &
+                    +ycnst*wetdn(il,l,is)*pn0(il,l,is) &
+                    *sdintb(tphi0(il,l,is),psi(il,l,is), &
+                            rmom3,fphis,fdphi)*pfrc(il,l,is,kx)
               end if
-              !
-              !         * this assumes that the air in the instrument inlet is
-              !         * preheated so that only dry particles are sampled.
-              !
-              if (tphic(isd) >= fphisd) then
-                fphied=min(phis0(il,l,is)+dphi0(il,l,is), &
-                       tphic(isd))
-                fdphid=max(fphied-fphisd,0.)
-                if (abs(psi(il,l,is)-yna) > ytiny) then
-                  fmom3d(il,l,kx,isd)=fmom3d(il,l,kx,isd) &
-                      +ycnst*drydn(il,l,is)*pn0(il,l,is) &
-                      *sdintb(phi0(il,l,is),psi(il,l,is), &
-                              rmom3,fphisd,fdphid)*pfrc(il,l,is,kx)
-                end if
+            end if
+            !
+            !         * this assumes that the air in the instrument inlet is
+            !         * preheated so that only dry particles are sampled.
+            !
+            if (tphic(isd) >= fphisd) then
+              fphied=min(phis0(il,l,is)+dphi0(il,l,is), &
+                     tphic(isd))
+              fdphid=max(fphied-fphisd,0.)
+              if (abs(psi(il,l,is)-yna) > ytiny) then
+                fmom3d(il,l,kx,isd)=fmom3d(il,l,kx,isd) &
+                    +ycnst*drydn(il,l,is)*pn0(il,l,is) &
+                    *sdintb(phi0(il,l,is),psi(il,l,is), &
+                            rmom3,fphisd,fdphid)*pfrc(il,l,is,kx)
               end if
-              !
-              !         * this assumes that the air in the instrument inlet is
-              !         * not preheated and particles are collected at specified
-              !         * relative humdity. filter samples are subject to
-              !         * to gravitmetric analysis in a dry laboratory.
-              !
-              !          if ( tphic(isd) >= fphis) then
-              !            tcutd=tphic(isd)-alfgr(il,l,is)
-              !            fphied=min(phis0(il,l,is)+dphi0(il,l,is), &
-              !                       tcutd)
-              !            fdphid=max(fphied-fphisd,0.)
-              !            if ( abs(psi(il,l,is)-yna) > ytiny) then
-              !              fmom3(il,l,kx,isd)=fmom3(il,l,kx,isd) &
-              !                      +ycnst*drydn(il,l,is)*pn0(il,l,is) &
-              !                      *sdintb(phi0(il,l,is),psi(il,l,is), &
-              !                              rmom3,fphisd,fdphid)*pfrc(il,l,is,kx)
-              !            end if
-              !          end if
-            end do
+            end if
+            !
+            !         * this assumes that the air in the instrument inlet is
+            !         * not preheated and particles are collected at specified
+            !         * relative humdity. filter samples are subject to
+            !         * to gravitmetric analysis in a dry laboratory.
+            !
+            !          if ( tphic(isd) >= fphis) then
+            !            tcutd=tphic(isd)-alfgr(il,l,is)
+            !            fphied=min(phis0(il,l,is)+dphi0(il,l,is), &
+            !                       tcutd)
+            !            fdphid=max(fphied-fphisd,0.)
+            !            if ( abs(psi(il,l,is)-yna) > ytiny) then
+            !              fmom3(il,l,kx,isd)=fmom3(il,l,kx,isd) &
+            !                      +ycnst*drydn(il,l,is)*pn0(il,l,is) &
+            !                      *sdintb(phi0(il,l,is),psi(il,l,is), &
+            !                              rmom3,fphisd,fdphid)*pfrc(il,l,is,kx)
+            !            end if
+            !          end if
           end do
         end do
       end do
     end do
-    deallocate(tphis0)
-    deallocate(tphi0)
-    deallocate(wetdn)
-    deallocate(alfgr)
-  end if
+  end do
   !
   !     * convert from mass mixing ratio to concentration.
   !
@@ -177,4 +167,5 @@ subroutine intsdpm(fmass,fmassd,pnum,pmas,pn0,phi0,psi, &
     end do
   end do
   !
+  return
 end subroutine intsdpm

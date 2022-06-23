@@ -46,24 +46,24 @@ subroutine cndiag (cnt,cn20,cn50,cn100,cn200,peradc,piradc, &
   !
   !     internal work variables
   !
-  integer, allocatable, dimension(:,:) :: ciisi !<
-  integer, allocatable, dimension(:,:,:) :: ceisi !<
-  real, allocatable, dimension(:,:) :: circi !<
-  real, allocatable, dimension(:,:,:) :: tidphis !<
-  real, allocatable, dimension(:,:,:) :: tiphiss !<
-  real, allocatable, dimension(:,:,:) :: tisdf !<
-  real, allocatable, dimension(:,:,:) :: tinum !<
-  real, allocatable, dimension(:,:,:) :: tipn0 !<
-  real, allocatable, dimension(:,:,:) :: tiphi0 !<
-  real, allocatable, dimension(:,:,:) :: tipsi !<
-  real, allocatable, dimension(:,:,:) :: cerci !<
-  real, allocatable, dimension(:,:,:) :: tedphis !<
-  real, allocatable, dimension(:,:,:) :: tephiss !<
-  real, allocatable, dimension(:,:,:) :: tesdf !<
-  real, allocatable, dimension(:,:,:) :: tenum !<
-  real, allocatable, dimension(:,:,:) :: tepn0 !<
-  real, allocatable, dimension(:,:,:) :: tephi0 !<
-  real, allocatable, dimension(:,:,:) :: tepsi !<
+  integer, dimension(ilga,leva) :: ciisi !<
+  integer, dimension(ilga,leva,kext) :: ceisi !<
+  real, dimension(ilga,leva) :: circi !<
+  real, dimension(ilga,leva,isaint) :: tidphis !<
+  real, dimension(ilga,leva,isaint) :: tiphiss !<
+  real, dimension(ilga,leva,isaint) :: tisdf !<
+  real, dimension(ilga,leva,isaint) :: tinum !<
+  real, dimension(ilga,leva,isaint) :: tipn0 !<
+  real, dimension(ilga,leva,isaint) :: tiphi0 !<
+  real, dimension(ilga,leva,isaint) :: tipsi !<
+  real, dimension(ilga,leva,kext) :: cerci !<
+  real, dimension(ilga,leva,isaext) :: tedphis !<
+  real, dimension(ilga,leva,isaext) :: tephiss !<
+  real, dimension(ilga,leva,isaext) :: tesdf !<
+  real, dimension(ilga,leva,isaext) :: tenum !<
+  real, dimension(ilga,leva,isaext) :: tepn0 !<
+  real, dimension(ilga,leva,isaext) :: tephi0 !<
+  real, dimension(ilga,leva,isaext) :: tepsi !<
   integer :: il !<
   integer :: is !<
   integer :: l !<
@@ -74,36 +74,6 @@ subroutine cndiag (cnt,cn20,cn50,cn100,cn200,peradc,piradc, &
   real :: dphist !<
   real :: phisrt !<
   real :: phisst !<
-  !
-  !-----------------------------------------------------------------------
-  !     * allocate work arrays.
-  !
-  if (kext > 0) then
-    allocate(cerci(ilga,leva,kext))
-    allocate(ceisi(ilga,leva,kext))
-  end if
-  if (isaext > 0) then
-    allocate(tepn0  (ilga,leva,isaext))
-    allocate(tephi0 (ilga,leva,isaext))
-    allocate(tepsi  (ilga,leva,isaext))
-    allocate(tedphis(ilga,leva,isaext))
-    allocate(tephiss(ilga,leva,isaext))
-    allocate(tesdf  (ilga,leva,isaext))
-    allocate(tenum  (ilga,leva,isaext))
-  end if
-  if (kint > 0) then
-    allocate(circi (ilga,leva))
-    allocate(ciisi (ilga,leva))
-  end if
-  if (isaint > 0) then
-    allocate(tipn0  (ilga,leva,isaint))
-    allocate(tiphi0 (ilga,leva,isaint))
-    allocate(tipsi  (ilga,leva,isaint))
-    allocate(tidphis(ilga,leva,isaint))
-    allocate(tiphiss(ilga,leva,isaint))
-    allocate(tisdf  (ilga,leva,isaint))
-    allocate(tinum  (ilga,leva,isaint))
-  end if
   !
   !     * initialization of output fields.
   !
@@ -181,17 +151,6 @@ subroutine cndiag (cnt,cn20,cn50,cn100,cn200,peradc,piradc, &
       end do
     end if
     !
-    !-----------------------------------------------------------------------
-    !       * pla parameters for externally mixed aerosol types.
-    !
-    do is=1,isaext
-      tepn0  (:,:,is)=pen0   (:,:,is)
-      tephi0 (:,:,is)=pephi0 (:,:,is)
-      tepsi  (:,:,is)=pepsi  (:,:,is)
-      tedphis(:,:,is)=pedphi0(:,:,is)
-      tephiss(:,:,is)=pephis0(:,:,is)
-    end do
-    !
     !       * pla parameters for internally mixed aerosol types.
     !
     do is=1,isaint
@@ -206,6 +165,16 @@ subroutine cndiag (cnt,cn20,cn50,cn100,cn200,peradc,piradc, &
     !       * arrays for externally mixed aerosol.
     !
     if (isaext > 0) then
+      !
+      !-----------------------------------------------------------------------
+      !       * pla parameters for externally mixed aerosol types.
+      !
+      tepn0  (:,:,:)=pen0   (:,:,:)
+      tephi0 (:,:,:)=pephi0 (:,:,:)
+      tepsi  (:,:,:)=pepsi  (:,:,:)
+      tedphis(:,:,:)=pedphi0(:,:,:)
+      tephiss(:,:,:)=pephis0(:,:,:)
+      !
       do kx=1,kext
         do l=1,leva
           do il=1,ilga
@@ -227,13 +196,22 @@ subroutine cndiag (cnt,cn20,cn50,cn100,cn200,peradc,piradc, &
     !       * arrays for internally mixed aerosol.
     !
     if (isaint > 0) then
+      !
+      !-----------------------------------------------------------------------
+      !       * pla parameters for internally mixed aerosol types.
+      !
+      tipn0  (:,:,:)=pin0   (:,:,:)
+      tiphi0 (:,:,:)=piphi0 (:,:,:)
+      tipsi  (:,:,:)=pipsi  (:,:,:)
+      tidphis(:,:,:)=pidphi0(:,:,:)
+      tiphiss(:,:,:)=piphis0(:,:,:)
+      !
       do l=1,leva
         do il=1,ilga
           is=ciisi(il,l)
           if (is /= ina) then
             phisrt=tiphiss(il,l,is)+tidphis(il,l,is)
-            phisst=min(max(log(circi(il,l)/r0),tiphiss(il,l,is)), &
-                                                                phisrt)
+            phisst=min(max(log(circi(il,l)/r0),tiphiss(il,l,is)), phisrt)
             dphist=phisrt-phisst
             tiphiss(il,l,is)=phisst
             tidphis(il,l,is)=dphist
@@ -323,34 +301,5 @@ subroutine cndiag (cnt,cn20,cn50,cn100,cn200,peradc,piradc, &
     end do
   end do
   !
-  !-----------------------------------------------------------------------
-  !     * deallocate work arrays.
-  !
-  if (kext > 0) then
-    deallocate(cerci)
-    deallocate(ceisi)
-  end if
-  if (isaext > 0) then
-    deallocate(tepn0)
-    deallocate(tephi0)
-    deallocate(tepsi)
-    deallocate(tedphis)
-    deallocate(tephiss)
-    deallocate(tesdf)
-    deallocate(tenum)
-  end if
-  if (kint > 0) then
-    deallocate(circi)
-    deallocate(ciisi)
-  end if
-  if (isaint > 0) then
-    deallocate(tipn0)
-    deallocate(tiphi0)
-    deallocate(tipsi)
-    deallocate(tidphis)
-    deallocate(tiphiss)
-    deallocate(tisdf)
-    deallocate(tinum)
-  end if
-  !
+  return
 end subroutine cndiag

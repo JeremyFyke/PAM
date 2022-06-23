@@ -39,72 +39,38 @@ subroutine effrve(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
   !
   !     internal work variables
   !
-  real, allocatable, dimension(:,:,:) :: senum !<
-  real, allocatable, dimension(:,:,:) :: semas !<
-  real, allocatable, dimension(:,:,:) :: sewetrc !<
-  real, allocatable, dimension(:,:,:) :: seddn !<
-  real, allocatable, dimension(:,:,:) :: sen0 !<
-  real, allocatable, dimension(:,:,:) :: sepsi !<
-  real, allocatable, dimension(:,:,:) :: sephi0 !<
-  real, allocatable, dimension(:,:,:) :: sephis0 !<
-  real, allocatable, dimension(:,:,:) :: sedphi0 !<
-  real, allocatable, dimension(:) :: sedryrc !<
+  real, dimension(ilga,leva,isexttp) :: senum !<
+  real, dimension(ilga,leva,isexttp) :: semas !<
+  real, dimension(ilga,leva,isexttp) :: sewetrc !<
+  real, dimension(ilga,leva,isexttp) :: seddn !<
+  real, dimension(ilga,leva,isexttp) :: sen0 !<
+  real, dimension(ilga,leva,isexttp) :: sepsi !<
+  real, dimension(ilga,leva,isexttp) :: sephi0 !<
+  real, dimension(ilga,leva,isexttp) :: sephis0 !<
+  real, dimension(ilga,leva,isexttp) :: sedphi0 !<
+  real, dimension(isexttp) :: sedryrc !<
   integer :: is !<
-  !
-  !-----------------------------------------------------------------------
-  !     * allocate memory.
-  !
-  if (kexttp > 0) then
-    allocate (senum  (ilga,leva,isexttp))
-    allocate (semas  (ilga,leva,isexttp))
-    allocate (sen0   (ilga,leva,isexttp))
-    allocate (sepsi  (ilga,leva,isexttp))
-    allocate (sephi0 (ilga,leva,isexttp))
-    allocate (sephis0(ilga,leva,isexttp))
-    allocate (sedphi0(ilga,leva,isexttp))
-    allocate (sewetrc(ilga,leva,isexttp))
-    allocate (seddn  (ilga,leva,isexttp))
-    allocate (sedryrc(isexttp))
-  end if
   !
   !     type-specific aerosol size distribution parameters.
   !
-  if (kexttp > 0) then
-    do is=1,isexttp
-      senum  (:,:,is)=penum  (:,:,iextp(is))
-      semas  (:,:,is)=pemas  (:,:,iextp(is))
-      sen0   (:,:,is)=pen0   (:,:,iextp(is))
-      sepsi  (:,:,is)=pepsi  (:,:,iextp(is))
-      sephi0 (:,:,is)=pephi0 (:,:,iextp(is))
-      sephis0(:,:,is)=pephis0(:,:,iextp(is))
-      sedphi0(:,:,is)=pedphi0(:,:,iextp(is))
-      sewetrc(:,:,is)=pewetrc(:,:,iextp(is))
-      seddn  (:,:,is)=peddn  (:,:,iextp(is))
-      sedryrc(is) = pedryrc(iextp(is))
-    end do
-  end if
+  do is=1,isexttp
+    senum  (:,:,is)=penum  (:,:,iextp(is))
+    semas  (:,:,is)=pemas  (:,:,iextp(is))
+    sen0   (:,:,is)=pen0   (:,:,iextp(is))
+    sepsi  (:,:,is)=pepsi  (:,:,iextp(is))
+    sephi0 (:,:,is)=pephi0 (:,:,iextp(is))
+    sephis0(:,:,is)=pephis0(:,:,iextp(is))
+    sedphi0(:,:,is)=pedphi0(:,:,iextp(is))
+    sewetrc(:,:,is)=pewetrc(:,:,iextp(is))
+    seddn  (:,:,is)=peddn  (:,:,iextp(is))
+    sedryrc(is) = pedryrc(iextp(is))
+  end do
   !
   !     effective radius and variance for wet aerosol.
   !
-  if (kexttp > 0) then
-    call effrv(senum,semas,sen0,sephi0,sepsi,sephis0,sedphi0, &
-                   sewetrc,sedryrc,seddn,tload,tre,tve,ilga,leva, &
-                   isexttp)
-  end if
+  call effrv(senum,semas,sen0,sephi0,sepsi,sephis0,sedphi0, &
+                 sewetrc,sedryrc,seddn,tload,tre,tve,ilga,leva, &
+                 isexttp)
   !
-  !     * deallocate memory.
-  !
-  if (kexttp > 0) then
-    deallocate (senum)
-    deallocate (semas)
-    deallocate (sen0)
-    deallocate (sepsi)
-    deallocate (sephi0)
-    deallocate (sephis0)
-    deallocate (sedphi0)
-    deallocate (sewetrc)
-    deallocate (sedryrc)
-    deallocate (seddn)
-  end if
-  !
+  return
 end subroutine effrve

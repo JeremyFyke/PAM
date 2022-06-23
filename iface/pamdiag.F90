@@ -270,21 +270,23 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
   !
   !     results that are used for diagnosis of radiative forcings.
   !
-  sulifrc(il1:il2,msgp1a:ilev)=so4ldi
-  rsuifrc(il1:il2,msgp1a:ilev)=reso4i*1.e+06
-  vsuifrc(il1:il2,msgp1a:ilev)=veso4i
-  f1sufrc(il1:il2,msgp1a:ilev)=fr1so4i
-  f2sufrc(il1:il2,msgp1a:ilev)=fr2so4i
-  bclifrc(il1:il2,msgp1a:ilev)=bcldi
-  rbcifrc(il1:il2,msgp1a:ilev)=rebci*1.e+06
-  vbcifrc(il1:il2,msgp1a:ilev)=vebci
-  f1bcfrc(il1:il2,msgp1a:ilev)=fr1bci
-  f2bcfrc(il1:il2,msgp1a:ilev)=fr2bci
-  oclifrc(il1:il2,msgp1a:ilev)=ocldi
-  rocifrc(il1:il2,msgp1a:ilev)=reoci*1.e+06
-  vocifrc(il1:il2,msgp1a:ilev)=veoci
-  f1ocfrc(il1:il2,msgp1a:ilev)=fr1oci
-  f2ocfrc(il1:il2,msgp1a:ilev)=fr2oci
+  if (irfrc == 1) then
+    sulifrc(il1:il2,msgp1a:ilev)=so4ldi
+    rsuifrc(il1:il2,msgp1a:ilev)=reso4i*1.e+06
+    vsuifrc(il1:il2,msgp1a:ilev)=veso4i
+    f1sufrc(il1:il2,msgp1a:ilev)=fr1so4i
+    f2sufrc(il1:il2,msgp1a:ilev)=fr2so4i
+    bclifrc(il1:il2,msgp1a:ilev)=bcldi
+    rbcifrc(il1:il2,msgp1a:ilev)=rebci*1.e+06
+    vbcifrc(il1:il2,msgp1a:ilev)=vebci
+    f1bcfrc(il1:il2,msgp1a:ilev)=fr1bci
+    f2bcfrc(il1:il2,msgp1a:ilev)=fr2bci
+    oclifrc(il1:il2,msgp1a:ilev)=ocldi
+    rocifrc(il1:il2,msgp1a:ilev)=reoci*1.e+06
+    vocifrc(il1:il2,msgp1a:ilev)=veoci
+    f1ocfrc(il1:il2,msgp1a:ilev)=fr1oci
+    f2ocfrc(il1:il2,msgp1a:ilev)=fr2oci
+  end if
   !
   !     extra diagnostic output.
   !
@@ -367,21 +369,23 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
     veamrow(il1:il2,1:msgp1a-1)=0.
     fr1row (il1:il2,1:msgp1a-1)=0.
     fr2row (il1:il2,1:msgp1a-1)=0.
-    sulifrc(il1:il2,1:msgp1a-1)=0.
-    rsuifrc(il1:il2,1:msgp1a-1)=0.
-    vsuifrc(il1:il2,1:msgp1a-1)=0.
-    f1sufrc(il1:il2,1:msgp1a-1)=0.
-    f2sufrc(il1:il2,1:msgp1a-1)=0.
-    bclifrc(il1:il2,1:msgp1a-1)=0.
-    rbcifrc(il1:il2,1:msgp1a-1)=0.
-    vbcifrc(il1:il2,1:msgp1a-1)=0.
-    f1bcfrc(il1:il2,1:msgp1a-1)=0.
-    f2bcfrc(il1:il2,1:msgp1a-1)=0.
-    oclifrc(il1:il2,1:msgp1a-1)=0.
-    rocifrc(il1:il2,1:msgp1a-1)=0.
-    vocifrc(il1:il2,1:msgp1a-1)=0.
-    f1ocfrc(il1:il2,1:msgp1a-1)=0.
-    f2ocfrc(il1:il2,1:msgp1a-1)=0.
+    if (irfrc == 1) then
+      sulifrc(il1:il2,1:msgp1a-1)=0.
+      rsuifrc(il1:il2,1:msgp1a-1)=0.
+      vsuifrc(il1:il2,1:msgp1a-1)=0.
+      f1sufrc(il1:il2,1:msgp1a-1)=0.
+      f2sufrc(il1:il2,1:msgp1a-1)=0.
+      bclifrc(il1:il2,1:msgp1a-1)=0.
+      rbcifrc(il1:il2,1:msgp1a-1)=0.
+      vbcifrc(il1:il2,1:msgp1a-1)=0.
+      f1bcfrc(il1:il2,1:msgp1a-1)=0.
+      f2bcfrc(il1:il2,1:msgp1a-1)=0.
+      oclifrc(il1:il2,1:msgp1a-1)=0.
+      rocifrc(il1:il2,1:msgp1a-1)=0.
+      vocifrc(il1:il2,1:msgp1a-1)=0.
+      f1ocfrc(il1:il2,1:msgp1a-1)=0.
+      f2ocfrc(il1:il2,1:msgp1a-1)=0.
+    end if
     if (kxtra2) then
        sdnurow(il1:il2,1:msgp1a-1,:)=0.
        sdmarow(il1:il2,1:msgp1a-1,:)=0.

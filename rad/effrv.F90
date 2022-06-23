@@ -30,18 +30,18 @@ subroutine effrv(anum,amas,pn0,phi0,psi,phis0,dphi0, &
   !
   !     internal work variables
   !
-  real, allocatable, dimension(:,:,:) :: phi0w !<
-  real, allocatable, dimension(:,:,:) :: phis0w !<
-  real, allocatable, dimension(:,:,:) :: wetdn !<
-  real, allocatable, dimension(:,:,:) :: am0 !<
-  real, allocatable, dimension(:,:,:) :: am1 !<
-  real, allocatable, dimension(:,:,:) :: am2 !<
-  real, allocatable, dimension(:,:,:) :: am3 !<
-  real, allocatable, dimension(:,:,:) :: am4 !<
-  real, allocatable, dimension(:,:) :: tam0 !<
-  real, allocatable, dimension(:,:) :: tam2 !<
-  real, allocatable, dimension(:,:) :: tam3 !<
-  real, allocatable, dimension(:,:) :: tam4 !<
+  real, dimension(ilga,leva,isec) :: phi0w !<
+  real, dimension(ilga,leva,isec) :: phis0w !<
+  real, dimension(ilga,leva,isec) :: wetdn !<
+  real, dimension(ilga,leva,isec) :: am0 !<
+  real, dimension(ilga,leva,isec) :: am1 !<
+  real, dimension(ilga,leva,isec) :: am2 !<
+  real, dimension(ilga,leva,isec) :: am3 !<
+  real, dimension(ilga,leva,isec) :: am4 !<
+  real, dimension(ilga,leva) :: tam0 !<
+  real, dimension(ilga,leva) :: tam2 !<
+  real, dimension(ilga,leva) :: tam3 !<
+  real, dimension(ilga,leva) :: tam4 !<
   integer :: il !<
   integer :: is !<
   integer :: l !<
@@ -49,22 +49,6 @@ subroutine effrv(anum,amas,pn0,phi0,psi,phis0,dphi0, &
   real :: alfgr !<
   real :: fgr3i !<
   real :: rmom !<
-  !
-  !---------------------------------------------------------------------
-  !     * allocate memory.
-  !
-  allocate(phi0w (ilga,leva,isec))
-  allocate(phis0w(ilga,leva,isec))
-  allocate(wetdn (ilga,leva,isec))
-  allocate(am0  (ilga,leva,isec))
-  allocate(am1  (ilga,leva,isec))
-  allocate(am2  (ilga,leva,isec))
-  allocate(am3  (ilga,leva,isec))
-  allocate(am4  (ilga,leva,isec))
-  allocate(tam0 (ilga,leva))
-  allocate(tam2 (ilga,leva))
-  allocate(tam3 (ilga,leva))
-  allocate(tam4 (ilga,leva))
   !
   !     hygroscopic growth effects on radius and particle density.
   !
@@ -118,9 +102,13 @@ subroutine effrv(anum,amas,pn0,phi0,psi,phis0,dphi0, &
   where (tam0 > 100. )
     where (tam3 > ytiny .and. tam2 > ytiny)
       re=tam3/tam2
+    elsewhere
+      re=0.0
     end where
     where (tam2 > ytiny .and. tam3**2 > ytiny .and. tam4 > ytiny)
       ve=tam2*tam4/tam3**2-1.
+    elsewhere
+      ve=0.0
     end where
   else where
     re=0.
@@ -128,19 +116,5 @@ subroutine effrv(anum,amas,pn0,phi0,psi,phis0,dphi0, &
     ald=0.
   end where
   !
-  !     * deallocate memory.
-  !
-  deallocate(phis0w)
-  deallocate(phi0w)
-  deallocate(wetdn)
-  deallocate(am0)
-  deallocate(am1)
-  deallocate(am2)
-  deallocate(am3)
-  deallocate(am4)
-  deallocate(tam0)
-  deallocate(tam2)
-  deallocate(tam3)
-  deallocate(tam4)
-  !
+  return
 end subroutine effrv

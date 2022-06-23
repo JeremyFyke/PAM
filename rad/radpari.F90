@@ -42,9 +42,6 @@ subroutine radpari(pinum,pimas,pin0,piphi0,pipsi,piphis0,pidphi0, &
   !
   !     internal work variables
   !
-  real,  dimension(ilga,leva) :: tre !<
-  real,  dimension(ilga,leva) :: tve !<
-  real,  dimension(ilga,leva) :: tload !<
   real,  dimension(ilga,leva) :: atmp1 !<
   real,  dimension(ilga,leva) :: atmp2 !<
   real,  dimension(ilga,leva) :: atmp3 !<
@@ -53,52 +50,43 @@ subroutine radpari(pinum,pimas,pin0,piphi0,pipsi,piphis0,pidphi0, &
   !-----------------------------------------------------------------------
   !     * initializations.
   !
-  if (kint > 0) then
-    fr1=1.
-    fr2=0.
-    piload=0.
-    pire=0.
-    pive=0.
-  end if
+  fr1=1.
+  fr2=0.
   !
   !     internally mixed aerosol.
   !
-  if (kint > 0) then
-    call effrv(pinum,pimas,pin0,piphi0,pipsi,piphis0,pidphi0, &
-                   piwetrc,pidryrc,piddn,tload,tre,tve,ilga,leva, &
-                   isaint)
-    piload=tload
-    pire=tre
-    pive=tve
-    !
-    !       mass fractions for ammonium sulphate and black carbon.
-    !
-    atmp1=0.
-    atmp2=0.
-    atmp3=0.
-    do is=1,isaint
-      atmp1=atmp1+pimas(:,:,is)
-    end do
-    if (kintso4 > 0) then
-      do is=1,isaint
-        atmp2=atmp2+pimas(:,:,is)*pifrc(:,:,is,kintso4)
-      end do
-    end if
-    if (kintbc > 0) then
-      do is=1,isaint
-        atmp3=atmp3+pimas(:,:,is)*pifrc(:,:,is,kintbc)
-      end do
-    end if
-    where (atmp1 > ytiny)
-      fr1=max(atmp2/atmp1,0.)
-      fr2=max(atmp3/atmp1,0.)
-    end where
-    atmp1=fr1+fr2
-    where (atmp1 > .9999)
-      atmp2=1./atmp1
-      fr1=fr1*atmp2
-      fr2=fr2*atmp2
-    end where
-  end if
+  call effrv(pinum,pimas,pin0,piphi0,pipsi,piphis0,pidphi0, &
+                 piwetrc,pidryrc,piddn,piload,pire,pive,ilga,leva, &
+                 isaint)
   !
+  !       mass fractions for ammonium sulphate and black carbon.
+  !
+  atmp1=0.
+  atmp2=0.
+  atmp3=0.
+  do is=1,isaint
+    atmp1=atmp1+pimas(:,:,is)
+  end do
+  if (kintso4 > 0) then
+    do is=1,isaint
+      atmp2=atmp2+pimas(:,:,is)*pifrc(:,:,is,kintso4)
+    end do
+  end if
+  if (kintbc > 0) then
+    do is=1,isaint
+      atmp3=atmp3+pimas(:,:,is)*pifrc(:,:,is,kintbc)
+    end do
+  end if
+  where (atmp1 > ytiny)
+    fr1=max(atmp2/atmp1,0.)
+    fr2=max(atmp3/atmp1,0.)
+  end where
+  atmp1=fr1+fr2
+  where (atmp1 > .9999)
+    atmp2=1./atmp1
+    fr1=fr1*atmp2
+    fr2=fr2*atmp2
+  end where
+  !
+  return
 end subroutine radpari

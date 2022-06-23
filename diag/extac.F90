@@ -18,6 +18,9 @@ subroutine extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
   integer, intent(out) :: ierr !< Warning code index
+  integer, intent(in) :: ias !<
+  integer, intent(in) :: isinta !<
+  integer, intent(in) :: kinta !<
   real, intent(out), dimension(ilga,leva) :: dirsmn !< Mass residuum for non-(NH4)2SO4 aerosol species from num.
   !< truncation in growth calculations \f$[kg/kg]\f$, Int. mixture
   real, intent(out), dimension(ilga,leva) :: dirsn !< Number residuum from numerical truncation in growth
@@ -44,73 +47,70 @@ subroutine extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
   !
   !     internal work variables
   !
-  real, allocatable, dimension(:,:,:,:) :: timn !<
-  real, allocatable, dimension(:,:,:,:) :: tifrcn !<
-  real, allocatable, dimension(:,:,:) :: tin0 !<
-  real, allocatable, dimension(:,:,:) :: tiphi0 !<
-  real, allocatable, dimension(:,:,:) :: tipsi !<
-  real, allocatable, dimension(:,:,:) :: tiddn !<
-  real, allocatable, dimension(:,:,:) :: tifrcs !<
-  real, allocatable, dimension(:,:,:) :: ticgr1 !<
-  real, allocatable, dimension(:,:,:) :: ticgr2 !<
-  real, allocatable, dimension(:,:,:) :: titrm1 !<
-  real, allocatable, dimension(:,:,:) :: titrm2 !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp0l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp1l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp2l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp3l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp4l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp5l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp6l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidm1l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidm2l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidm3l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp0r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp1r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp2r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp3r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp4r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp5r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp6r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidm1r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidm2r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidm3r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp0s !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp1s !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp2s !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp3s !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp4s !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp5s !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp6s !<
-  real(r8), allocatable, dimension(:,:,:) :: tidm1s !<
-  real(r8), allocatable, dimension(:,:,:) :: tidm2s !<
-  real(r8), allocatable, dimension(:,:,:) :: tidm3s !<
-  real(r8), allocatable, dimension(:,:,:) :: timst !<
-  real(r8), allocatable, dimension(:,:,:,:) :: timnt !<
-  real, allocatable, dimension(:,:,:) :: tin !<
-  real, allocatable, dimension(:,:,:) :: tint !<
-  real, allocatable, dimension(:,:,:) :: tim !<
-  real, allocatable, dimension(:,:,:) :: timt !<
-  real, allocatable, dimension(:,:,:) :: timr !<
-  real, allocatable, dimension(:,:,:) :: tirsmn !<
-  real, allocatable, dimension(:,:,:) :: titm1 !<
-  real, allocatable, dimension(:,:,:) :: titm2 !<
-  real, allocatable, dimension(:,:,:) :: tidryr !<
-  real, allocatable, dimension(:,:,:) :: tidphis !<
-  real, allocatable, dimension(:,:,:) :: tiphiss !<
-  real, allocatable, dimension(:,:) :: term1 !<
-  real, allocatable, dimension(:,:) :: term2 !<
-  real, allocatable, dimension(:,:) :: term3 !<
-  real, allocatable, dimension(:,:) :: term4 !<
-  integer, allocatable, dimension(:,:,:) :: tii0l !<
-  integer, allocatable, dimension(:,:,:) :: tii0r !<
-  integer :: ias !<
+  real, dimension(ilga,leva,isinta,ias) :: timn !<
+  real, dimension(ilga,leva,isinta,ias) :: tifrcn !<
+  real, dimension(ilga,leva,isinta) :: tin0 !<
+  real, dimension(ilga,leva,isinta) :: tiphi0 !<
+  real, dimension(ilga,leva,isinta) :: tipsi !<
+  real, dimension(ilga,leva,isinta) :: tiddn !<
+  real, dimension(ilga,leva,isinta) :: tifrcs !<
+  real, dimension(ilga,leva,isinta) :: ticgr1 !<
+  real, dimension(ilga,leva,isinta) :: ticgr2 !<
+  real, dimension(ilga,leva,isinta) :: titrm1 !<
+  real, dimension(ilga,leva,isinta) :: titrm2 !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp0l !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp1l !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp2l !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp3l !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp4l !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp5l !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp6l !<
+  real(r8), dimension(ilga,leva,isinta) :: tidm1l !<
+  real(r8), dimension(ilga,leva,isinta) :: tidm2l !<
+  real(r8), dimension(ilga,leva,isinta) :: tidm3l !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp0r !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp1r !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp2r !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp3r !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp4r !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp5r !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp6r !<
+  real(r8), dimension(ilga,leva,isinta) :: tidm1r !<
+  real(r8), dimension(ilga,leva,isinta) :: tidm2r !<
+  real(r8), dimension(ilga,leva,isinta) :: tidm3r !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp0s !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp1s !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp2s !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp3s !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp4s !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp5s !<
+  real(r8), dimension(ilga,leva,isinta) :: tidp6s !<
+  real(r8), dimension(ilga,leva,isinta) :: tidm1s !<
+  real(r8), dimension(ilga,leva,isinta) :: tidm2s !<
+  real(r8), dimension(ilga,leva,isinta) :: tidm3s !<
+  real(r8), dimension(ilga,leva,isinta) :: timst !<
+  real(r8), dimension(ilga,leva,isinta,ias) :: timnt !<
+  real, dimension(ilga,leva,isinta) :: tin !<
+  real, dimension(ilga,leva,isinta) :: tint !<
+  real, dimension(ilga,leva,isinta) :: tim !<
+  real, dimension(ilga,leva,isinta) :: timt !<
+  real, dimension(ilga,leva,isinta) :: timr !<
+  real, dimension(ilga,leva,ias) :: tirsmn !<
+  real, dimension(ilga,leva,ias) :: titm1 !<
+  real, dimension(ilga,leva,ias) :: titm2 !<
+  real, dimension(ilga,leva,isinta+1) :: tidryr !<
+  real, dimension(ilga,leva,isinta) :: tidphis !<
+  real, dimension(ilga,leva,isinta) :: tiphiss !<
+  real, dimension(ilga,leva) :: term1 !<
+  real, dimension(ilga,leva) :: term2 !<
+  real, dimension(ilga,leva) :: term3 !<
+  real, dimension(ilga,leva) :: term4 !<
+  integer, dimension(ilga,leva,isinta) :: tii0l !<
+  integer, dimension(ilga,leva,isinta) :: tii0r !<
   integer :: il !<
   integer :: is !<
   integer :: it !<
-  integer :: isinta !<
   integer :: l !<
-  integer :: kinta !<
   real :: cfn !<
   real :: cfm !<
 
@@ -127,96 +127,28 @@ subroutine extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
   ierr=0
   !
   !-----------------------------------------------------------------------
-  !     * allocate memory for local fields.
-  !
-  if (isinta > 0) then
-    allocate(titrm1 (ilga,leva,isinta))
-    allocate(titrm2 (ilga,leva,isinta))
-    allocate(ticgr1 (ilga,leva,isinta))
-    allocate(ticgr2 (ilga,leva,isinta))
-    allocate(timn   (ilga,leva,isinta,ias))
-    allocate(timnt  (ilga,leva,isinta,ias))
-    allocate(tifrcn (ilga,leva,isinta,ias))
-    allocate(tifrcs (ilga,leva,isinta))
-    allocate(tin0   (ilga,leva,isinta))
-    allocate(tiphi0 (ilga,leva,isinta))
-    allocate(tipsi  (ilga,leva,isinta))
-    allocate(tiddn  (ilga,leva,isinta))
-    allocate(tim    (ilga,leva,isinta))
-    allocate(timr   (ilga,leva,isinta))
-    allocate(timt   (ilga,leva,isinta))
-    allocate(tin    (ilga,leva,isinta))
-    allocate(tint   (ilga,leva,isinta))
-    allocate(timst  (ilga,leva,isinta))
-    allocate(tii0l  (ilga,leva,isinta))
-    allocate(tii0r  (ilga,leva,isinta))
-    allocate(tidp0l (ilga,leva,isinta))
-    allocate(tidp1l (ilga,leva,isinta))
-    allocate(tidp2l (ilga,leva,isinta))
-    allocate(tidp3l (ilga,leva,isinta))
-    allocate(tidp4l (ilga,leva,isinta))
-    allocate(tidp5l (ilga,leva,isinta))
-    allocate(tidp6l (ilga,leva,isinta))
-    allocate(tidm1l (ilga,leva,isinta))
-    allocate(tidm2l (ilga,leva,isinta))
-    allocate(tidm3l (ilga,leva,isinta))
-    allocate(tidp0r (ilga,leva,isinta))
-    allocate(tidp1r (ilga,leva,isinta))
-    allocate(tidp2r (ilga,leva,isinta))
-    allocate(tidp3r (ilga,leva,isinta))
-    allocate(tidp4r (ilga,leva,isinta))
-    allocate(tidp5r (ilga,leva,isinta))
-    allocate(tidp6r (ilga,leva,isinta))
-    allocate(tidm1r (ilga,leva,isinta))
-    allocate(tidm2r (ilga,leva,isinta))
-    allocate(tidm3r (ilga,leva,isinta))
-    allocate(tidp0s (ilga,leva,isinta))
-    allocate(tidp1s (ilga,leva,isinta))
-    allocate(tidp2s (ilga,leva,isinta))
-    allocate(tidp3s (ilga,leva,isinta))
-    allocate(tidp4s (ilga,leva,isinta))
-    allocate(tidp5s (ilga,leva,isinta))
-    allocate(tidp6s (ilga,leva,isinta))
-    allocate(tidm1s (ilga,leva,isinta))
-    allocate(tidm2s (ilga,leva,isinta))
-    allocate(tidm3s (ilga,leva,isinta))
-    allocate(tirsmn (ilga,leva,ias))
-    allocate(titm1  (ilga,leva,ias))
-    allocate(titm2  (ilga,leva,ias))
-    allocate(tidphis(ilga,leva,isinta))
-    allocate(tiphiss(ilga,leva,isinta))
-    allocate(tidryr (ilga,leva,isinta+1))
-  end if
-  allocate(term1(ilga,leva))
-  allocate(term2(ilga,leva))
-  allocate(term3(ilga,leva))
-  allocate(term4(ilga,leva))
-  !
-  !-----------------------------------------------------------------------
   !     * temporary aerosol fields for dry and wet particle sizes
   !     * for internally mixed aerosol type.
   !
-  if (kinta > 0) then
-    do is=1,isinta
-      tin    (:,:,is)=pinum  (:,:,iina(is))
-      tim    (:,:,is)=pimas  (:,:,iina(is))
-      tifrcs (:,:,is)=pifrc  (:,:,iina(is),kinta)
-      do it=1,ias
-        timn(:,:,is,it)=pimas  (:,:,iina(is)) &
-                           *pifrc  (:,:,iina(is),ita(it))
-        tifrcn(:,:,is,it)=pifrc(:,:,iina(is),ita(it))
-      end do
-      tin0   (:,:,is)=pin0   (:,:,iina(is))
-      tiphi0 (:,:,is)=piphi0 (:,:,iina(is))
-      tipsi  (:,:,is)=pipsi  (:,:,iina(is))
-      tiddn  (:,:,is)=piddn  (:,:,iina(is))
-      tidphis(:,:,is)=pidphis(iina(is))
-      tiphiss(:,:,is)=piphiss(iina(is))
-      tidryr (:,:,is)=aintf%dryr(iina(is))%vl
+  do is=1,isinta
+    tin    (:,:,is)=pinum  (:,:,iina(is))
+    tim    (:,:,is)=pimas  (:,:,iina(is))
+    tifrcs (:,:,is)=pifrc  (:,:,iina(is),kinta)
+    do it=1,ias
+      timn(:,:,is,it)=pimas  (:,:,iina(is)) &
+                         *pifrc  (:,:,iina(is),ita(it))
+      tifrcn(:,:,is,it)=pifrc(:,:,iina(is),ita(it))
     end do
-    timr(:,:,:)=sum(timn,dim=4)
-    tidryr(:,:,isinta+1)=aintf%dryr(aintf%tp(kinta)%isce)%vr
-  end if
+    tin0   (:,:,is)=pin0   (:,:,iina(is))
+    tiphi0 (:,:,is)=piphi0 (:,:,iina(is))
+    tipsi  (:,:,is)=pipsi  (:,:,iina(is))
+    tiddn  (:,:,is)=piddn  (:,:,iina(is))
+    tidphis(:,:,is)=pidphis(iina(is))
+    tiphiss(:,:,is)=piphiss(iina(is))
+    tidryr (:,:,is)=aintf%dryr(iina(is))%vl
+  end do
+  timr(:,:,:)=sum(timn,dim=4)
+  tidryr(:,:,isinta+1)=aintf%dryr(aintf%tp(kinta)%isce)%vr
   !
   !-----------------------------------------------------------------------
   !     * growth factor from r(t)=r(t=0)*c, with c=cgr1+cgr2*r(t=0),
@@ -337,102 +269,34 @@ subroutine extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
   !-----------------------------------------------------------------------
   !     * total aerosol mass for internally mixed aerosol species.
   !
-  if (kinta > 0) then
-    timt=timst
-    do it=1,ias
-      timt(:,:,:)=timt(:,:,:)+timnt(:,:,:,it)
-    end do
-  end if
+  timt=timst
+  do it=1,ias
+    timt(:,:,:)=timt(:,:,:)+timnt(:,:,:,it)
+  end do
   !
   !-----------------------------------------------------------------------
   !     * tracer tendencies.
   !
-  if (kinta > 0) then
-    do is=1,isinta
-      pidn(:,:,iina(is))=(tint(:,:,is)-tin(:,:,is))
-      pidm(:,:,iina(is))=(timt(:,:,is)-tim(:,:,is))
-      where (2+abs(exponent(timst(:,:,is)) - exponent(timt(:,:,is))) &
-          < maxexponent(timst(:,:,is)) .and. timt(:,:,is)/=0. )
-        pidf(:,:,iina(is),kinta)= &
-                                      (timst(:,:,is)/timt(:,:,is)-tifrcs(:,:,is))
+  do is=1,isinta
+    pidn(:,:,iina(is))=(tint(:,:,is)-tin(:,:,is))
+    pidm(:,:,iina(is))=(timt(:,:,is)-tim(:,:,is))
+    where (2+abs(exponent(timst(:,:,is)) - exponent(timt(:,:,is))) &
+        < maxexponent(timst(:,:,is)) .and. timt(:,:,is)/=0. )
+      pidf(:,:,iina(is),kinta)= &
+                                    (timst(:,:,is)/timt(:,:,is)-tifrcs(:,:,is))
+    else where
+      pidf(:,:,iina(is),kinta)=-tifrcs(:,:,is)
+    end where
+    do it=1,ias
+      where (2+abs(exponent(timnt(:,:,is,it)) - exponent(timt(:,:,is))) &
+          < maxexponent(timnt(:,:,is,it)) .and. timt(:,:,is)/=0. )
+        pidf(:,:,iina(is),ita(it))= &
+                                        (timnt(:,:,is,it)/timt(:,:,is)-tifrcn(:,:,is,it))
       else where
-        pidf(:,:,iina(is),kinta)=-tifrcs(:,:,is)
+        pidf(:,:,iina(is),ita(it))=-tifrcn(:,:,is,it)
       end where
-      do it=1,ias
-        where (2+abs(exponent(timnt(:,:,is,it)) - exponent(timt(:,:,is))) &
-            < maxexponent(timnt(:,:,is,it)) .and. timt(:,:,is)/=0. )
-          pidf(:,:,iina(is),ita(it))= &
-                                          (timnt(:,:,is,it)/timt(:,:,is)-tifrcn(:,:,is,it))
-        else where
-          pidf(:,:,iina(is),ita(it))=-tifrcn(:,:,is,it)
-        end where
-      end do
     end do
-  end if
+  end do
   !
-  !     * deallocation.
-  !
-  if (isinta > 0) then
-    deallocate(titrm1)
-    deallocate(titrm2)
-    deallocate(ticgr1)
-    deallocate(ticgr2)
-    deallocate(timn)
-    deallocate(timnt)
-    deallocate(tifrcn)
-    deallocate(tifrcs)
-    deallocate(tin0)
-    deallocate(tiphi0)
-    deallocate(tipsi)
-    deallocate(tiddn)
-    deallocate(tim)
-    deallocate(timr)
-    deallocate(timt)
-    deallocate(tin)
-    deallocate(tint)
-    deallocate(timst)
-    deallocate(tii0l)
-    deallocate(tii0r)
-    deallocate(tidp0l)
-    deallocate(tidp1l)
-    deallocate(tidp2l)
-    deallocate(tidp3l)
-    deallocate(tidp4l)
-    deallocate(tidp5l)
-    deallocate(tidp6l)
-    deallocate(tidm1l)
-    deallocate(tidm2l)
-    deallocate(tidm3l)
-    deallocate(tidp0r)
-    deallocate(tidp1r)
-    deallocate(tidp2r)
-    deallocate(tidp3r)
-    deallocate(tidp4r)
-    deallocate(tidp5r)
-    deallocate(tidp6r)
-    deallocate(tidm1r)
-    deallocate(tidm2r)
-    deallocate(tidm3r)
-    deallocate(tidp0s)
-    deallocate(tidp1s)
-    deallocate(tidp2s)
-    deallocate(tidp3s)
-    deallocate(tidp4s)
-    deallocate(tidp5s)
-    deallocate(tidp6s)
-    deallocate(tidm1s)
-    deallocate(tidm2s)
-    deallocate(tidm3s)
-    deallocate(tirsmn)
-    deallocate(titm1)
-    deallocate(titm2)
-    deallocate(tidphis)
-    deallocate(tiphiss)
-    deallocate(tidryr)
-  end if
-  deallocate(term1)
-  deallocate(term2)
-  deallocate(term3)
-  deallocate(term4)
-  !
+  return
 end subroutine extac
