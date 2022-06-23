@@ -19,7 +19,7 @@ subroutine cngrw(sv,qrv,rs,qrc,temp,cewmass,cerc,cesc,cewetrb, &
   use scparm, only : cedryrb,cidryrb,isext,isextb,isint,isintb
   use cnparm, only : ina,yna,ypi,ysmall
   use sdphys, only : alphc,alpht,cpres,knorm,ksatf,ppa,ppb,rgasm,rhoh2o, &
-                         rl,rw1,rw2,rw3,wa,wh2o
+                         rl,rw1,rw2,rw3,wa,wh2o, pam_esw
   use fpdef,  only : kdbl,r8
   !
   implicit none
@@ -33,7 +33,7 @@ subroutine cngrw(sv,qrv,rs,qrc,temp,cewmass,cerc,cesc,cewetrb, &
   integer, intent(in) :: ilga !<
   integer, intent(in) :: leva !<
   logical, intent(in) , dimension(ilga,leva) :: lmsk !<
-  real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$ 
+  real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$
   real, intent(in), dimension(ilga,leva) :: pres !<
   real, intent(in), dimension(ilga,leva) :: hlst !<
   real, intent(in), dimension(ilga,leva) :: dhdt !<
@@ -46,7 +46,7 @@ subroutine cngrw(sv,qrv,rs,qrc,temp,cewmass,cerc,cesc,cewetrb, &
   real, intent(in), dimension(ilga,leva,isextb) :: cenuio !<
   real, intent(in), dimension(ilga,leva,isextb) :: cekappa !<
   real, intent(in), dimension(ilga,leva,isextb) :: cemolw !<
-  real, intent(in), dimension(ilga,leva,isintb) :: ciddnsl !< Dry particle densities (internally mixed aerosols) for soluble aerosol fractions \f$[kg/m^3]\f$ 
+  real, intent(in), dimension(ilga,leva,isintb) :: ciddnsl !< Dry particle densities (internally mixed aerosols) for soluble aerosol fractions \f$[kg/m^3]\f$
   real, intent(in), dimension(ilga,leva,isintb) :: ciddnis !< Dry particle densities (internally mixed aerosols) for insoluble aerosol fractions \f$[kg/m^3]\f$
   real, intent(in), dimension(ilga,leva,isintb) :: cinuio !< Number of ions in solution for internally mixed aerosol
   real, intent(in), dimension(ilga,leva,isintb) :: cikappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
@@ -333,26 +333,7 @@ subroutine cngrw(sv,qrv,rs,qrc,temp,cewmass,cerc,cesc,cewetrb, &
   !
   !     * saturation vapour pressure over water.
   !
-  if (ksatf) then
-    if (kdbl) then
-      tmp3=rw1+rw2/temp
-      tmp1=exp(tmp3)
-      tmp3=rw3
-      tmp2=temp**tmp3
-    else
-      tmp3=rw1+rw2/temp
-      tmp1=exp(tmp3)
-      tmp3=rw3
-      tmp2=temp**tmp3
-    end if
-    esw=1.e+02*tmp1*tmp2
-  else
-    do l=1,leva
-      do il=1,ilga
-        esw(il,l)=1.e+02*exp(ppa-ppb/temp(il,l))
-      end do
-    end do
-  end if
+  call pam_esw(esw, temp,ilga,leva)
   !
   !     * modified diffusivity, thermal conductivity, and growth time
   !     * scale parameter.

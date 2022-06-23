@@ -51,4 +51,30 @@ module sdphys
   !
   logical, parameter :: knorm=.false. !<
   !
+
+  contains
+
+  !
+  !     * saturation vapour pressure over water.
+  !
+  subroutine pam_esw(esw, temperature, pni, pnk)
+    implicit none
+    integer, intent(in)                       :: pni, pnk
+    real,    intent(in),  dimension(pni, pnk) :: temperature
+    real,    intent(out), dimension(pni, pnk) :: esw
+
+    real, dimension(pni, pnk) :: tmp3, tmp2, tmp1
+
+    if (ksatf) then
+       tmp3 = rw1 + rw2 / temperature
+       tmp1 = exp(tmp3)
+       tmp3 = rw3
+       tmp2 = temperature**tmp3
+       esw = 1.e+02 * tmp1 * tmp2
+    else
+       esw = 1.e+02 * exp(ppa - ppb / temperature)
+    end if
+
+  end subroutine pam_esw
+
 end module sdphys
