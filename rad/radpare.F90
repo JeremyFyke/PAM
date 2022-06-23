@@ -11,10 +11,12 @@ subroutine radpare(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
   !
   use sdparm, only : iexbc,iexmd,iexoc,iexss, &
                          isaext,isextbc,isextmd,isextoc,isextss, &
-                         kext,kextbc,kextmd,kextoc,kextss, &
+                         kext, kextbc,kextmd,kextoc,kextss, &
                          pedryrc,r0
   !
   implicit none
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   real, intent(in),  dimension(ilga,leva,isaext) :: penum !< Aerosol number concentration for externally mixed
   !< aerosol \f$[1/kg]\f$
   real, intent(in),  dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed
@@ -36,8 +38,6 @@ subroutine radpare(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
   real, intent(out),  dimension(ilga,leva,kext) :: peve !< Effective variance
   real, intent(out),  dimension(ilga,leva,kext) :: peload !< Load
   real,  dimension(ilga,leva,isaext) :: pewetrt !< Total/wet paricle radius \f$[m]\f$
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   real,  dimension(ilga,leva) :: tre !< Effective radius
   real,  dimension(ilga,leva) :: tve !< Effective variance
   real,  dimension(ilga,leva) :: tload !< Load
@@ -50,11 +50,9 @@ subroutine radpare(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
   !-----------------------------------------------------------------------
   !     * initializations.
   !
-  if (kext > 0) then
-    peload=0.
-    pere=0.
-    peve=0.
-  end if
+  peload=0.
+  pere=0.
+  peve=0.
   !
   !     externally mixed sea salt aerosol.
   !
@@ -113,4 +111,5 @@ subroutine radpare(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
     peve(:,:,kextoc)=tve
   end if
   !
+  return
 end subroutine radpare

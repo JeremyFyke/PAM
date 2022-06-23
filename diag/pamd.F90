@@ -32,6 +32,7 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   !
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: irfrc !< Flag for calculation of radiative forcing
   real, intent(in), dimension(ilga) :: clda !< cloud fraction
   real, intent(in), dimension(ilga) :: rmua !< Solar zenith angle
   real, intent(in), dimension(ilga,leva) :: ta !< Air temperature \f$[K]\f$
@@ -114,55 +115,57 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   !
   !     * work arrays.
   !
-  real, allocatable, dimension(:,:,:) :: pedphi0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$ 
-  real, allocatable, dimension(:,:,:) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for externally mixed aerosol 
-  real, allocatable, dimension(:,:,:) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture 
-  real, allocatable, dimension(:,:,:) :: pewetrc !<
-  real, allocatable, dimension(:,:,:) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$ 
-  real, allocatable, dimension(:,:,:) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for internally mixed aerosol 
-  real, allocatable, dimension(:,:,:) :: piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture 
-  real, allocatable, dimension(:,:,:) :: piwetrc !<
-  real, allocatable, dimension(:,:,:) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
-  real, allocatable, dimension(:,:,:) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture 
-  real, allocatable, dimension(:,:,:) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
-  real, allocatable, dimension(:,:,:) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$ 
-  real, allocatable, dimension(:,:,:) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$ 
-  real, allocatable, dimension(:,:,:) :: pin0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture 
-  real, allocatable, dimension(:,:,:) :: piphi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture 
-  real, allocatable, dimension(:,:,:) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture 
-  real, allocatable, dimension(:,:,:) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$ 
-  real, allocatable, dimension(:,:,:) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$ 
-  real, allocatable, dimension(:,:,:) :: pidm !<
-  real, allocatable, dimension(:,:,:) :: pidn !<
-  real, allocatable, dimension(:,:,:) :: tiddn !<
-  real, allocatable, dimension(:,:,:) :: tin0 !<
-  real, allocatable, dimension(:,:,:) :: tiphi0 !<
-  real, allocatable, dimension(:,:,:) :: tipsi !<
-  real, allocatable, dimension(:,:,:) :: tiwetrc !<
-  real, allocatable, dimension(:,:,:) :: tinum !<
-  real, allocatable, dimension(:,:,:) :: timas !<
-  real, allocatable, dimension(:,:,:,:) :: pefrc !<
-  real, allocatable, dimension(:,:,:,:) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type 
-  real, allocatable, dimension(:,:,:,:) :: pidf !<
-  real, allocatable, dimension(:,:,:,:) :: tifrc !<
-  real, allocatable, dimension(:,:,:) :: pere !<
-  real, allocatable, dimension(:,:,:) :: peve !<
-  real, allocatable, dimension(:,:,:) :: peload !<
-  real, allocatable, dimension(:,:)   :: pire !<
-  real, allocatable, dimension(:,:)   :: pive !<
-  real, allocatable, dimension(:,:)   :: piload !<
-  real, allocatable, dimension(:,:) :: vitrm !< Pressure in \f$kg/m^2\f$ 
-  real, allocatable, dimension(:,:) :: dirsmn !<
-  real, allocatable, dimension(:,:) :: dirsn !<
-  real, allocatable, dimension(:,:) :: dirsms !<
-  real, allocatable, dimension(:,:)     :: rhoa !< Air density \f$[kg/m^3]\f$ 
-  real, allocatable, dimension(:,:)     :: rhat !<
-  real, allocatable, dimension(:,:)     :: vvol !<
-  real, allocatable, dimension(:,:,:,:) :: fnumo !<
-  real, allocatable, dimension(:,:,:,:) :: fmaso !<
-  real, allocatable, dimension(:,:,:,:)   :: fmass !<
-  real, allocatable, dimension(:,:,:,:)   :: fmassd !<
-  real, allocatable, dimension(:)   :: radc !<
+  real, dimension(ilga,leva,isaext) :: pedphi0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$
+  real, dimension(ilga,leva,isaext) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for externally mixed aerosol
+  real, dimension(ilga,leva,isaext) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture
+  real, dimension(ilga,leva,isaext) :: pewetrc !<
+  real, dimension(ilga,leva,isaint) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$
+  real, dimension(ilga,leva,isaint) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for internally mixed aerosol
+  real, dimension(ilga,leva,isaint) :: piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture
+  real, dimension(ilga,leva,isaint) :: piwetrc !<
+  real, dimension(ilga,leva,isaext) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+  real, dimension(ilga,leva,isaext) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
+  real, dimension(ilga,leva,isaext) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+  real, dimension(ilga,leva,isaext) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$
+  real, dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$
+  real, dimension(ilga,leva,isaint) :: pin0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
+  real, dimension(ilga,leva,isaint) :: piphi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
+  real, dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+  real, dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$
+  real, dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$
+  real, dimension(ilga,leva,isaint) :: pidm !<
+  real, dimension(ilga,leva,isaint) :: pidn !<
+  real, dimension(ilga,leva,isaint) :: tiddn !<
+  real, dimension(ilga,leva,isaint) :: tin0 !<
+  real, dimension(ilga,leva,isaint) :: tiphi0 !<
+  real, dimension(ilga,leva,isaint) :: tipsi !<
+  real, dimension(ilga,leva,isaint) :: tiwetrc !<
+  real, dimension(ilga,leva,isaint) :: tinum !<
+  real, dimension(ilga,leva,isaint) :: timas !<
+  real, dimension(ilga,leva,isaext,kext) :: pefrc !<
+  real, dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
+  real, dimension(ilga,leva,isaint,kint) :: pidf !<
+  real, dimension(ilga,leva,isaint,kint) :: tifrc !<
+  real, dimension(ilga,leva,kext) :: pere !<
+  real, dimension(ilga,leva,kext) :: peve !<
+  real, dimension(ilga,leva,kext) :: peload !<
+  real, dimension(ilga,leva)   :: pire !<
+  real, dimension(ilga,leva)   :: pive !<
+  real, dimension(ilga,leva)   :: vitrm !< Pressure in \f$kg/m^2\f$
+  real, dimension(ilga,leva)   :: dirsmn !<
+  real, dimension(ilga,leva)   :: dirsn !<
+  real, dimension(ilga,leva)   :: dirsms !<
+  real, dimension(ilga,leva)   :: rhoa !< Air density \f$[kg/m^3]\f$
+  real, dimension(ilga,leva)   :: rhat !<
+  integer, parameter :: ispm = 2 !<
+  real, dimension(ilga,isdiag) :: vvol !<
+  real, dimension(ilga,leva,isdnum,kext+1) :: fnumo !<
+  real, dimension(ilga,leva,isdnum,kext+kint+2) :: fmaso !<
+  real, dimension(ilga,leva,kint,ispm)   :: fmassi !<
+  real, dimension(ilga,leva,kint,ispm)   :: fmassdi !<
+  real, dimension(ilga,leva,kext,ispm)   :: fmasse !<
+  real, dimension(ilga,leva,kext,ispm)   :: fmassde !<
+  real, dimension(ispm)   :: radc !<
   character(len=70) :: cname !<
   integer :: is !<
   integer :: kx !<
@@ -171,66 +174,13 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   integer :: isd !<
   integer :: l !<
   integer :: il !<
-  integer :: irfrc !<
   integer :: ierr !<
-  integer :: ispm !<
   integer :: ikf !<
   integer :: kxx !<
   real :: xrtmp !<
   real :: rads !<
   real :: rade !<
   real :: drx !<
-  !
-  !-----------------------------------------------------------------------
-  !     * allocate memory for pla section size parameter arrays.
-  !
-  allocate(vitrm(ilga,leva))
-  allocate(dirsmn(ilga,leva))
-  allocate(dirsn(ilga,leva))
-  allocate(dirsms(ilga,leva))
-  allocate(rhoa(ilga,leva))
-  allocate(rhat(ilga,leva))
-  if (isaext > 0) then
-    allocate(pephis0(ilga,leva,isaext))
-    allocate(pedphi0(ilga,leva,isaext))
-    allocate(peddn  (ilga,leva,isaext))
-    allocate(pen0   (ilga,leva,isaext))
-    allocate(pephi0 (ilga,leva,isaext))
-    allocate(pepsi  (ilga,leva,isaext))
-    allocate(pewetrc(ilga,leva,isaext))
-    allocate(penum  (ilga,leva,isaext))
-    allocate(pemas  (ilga,leva,isaext))
-    allocate(pefrc  (ilga,leva,isaext,kext))
-    allocate(pere   (ilga,leva,kext))
-    allocate(peve   (ilga,leva,kext))
-    allocate(peload (ilga,leva,kext))
-  end if
-  if (isaint > 0) then
-    allocate(piphis0(ilga,leva,isaint))
-    allocate(pidphi0(ilga,leva,isaint))
-    allocate(piddn  (ilga,leva,isaint))
-    allocate(pin0   (ilga,leva,isaint))
-    allocate(piphi0 (ilga,leva,isaint))
-    allocate(pipsi  (ilga,leva,isaint))
-    allocate(piwetrc(ilga,leva,isaint))
-    allocate(pinum  (ilga,leva,isaint))
-    allocate(pimas  (ilga,leva,isaint))
-    allocate(pifrc  (ilga,leva,isaint,kint))
-    allocate(pire   (ilga,leva))
-    allocate(pive   (ilga,leva))
-    allocate(piload (ilga,leva))
-    allocate(pidm   (ilga,leva,isaint))
-    allocate(pidn   (ilga,leva,isaint))
-    allocate(pidf   (ilga,leva,isaint,kint))
-    allocate(tiddn  (ilga,leva,isaint))
-    allocate(tin0   (ilga,leva,isaint))
-    allocate(tiphi0 (ilga,leva,isaint))
-    allocate(tipsi  (ilga,leva,isaint))
-    allocate(tiwetrc(ilga,leva,isaint))
-    allocate(tinum  (ilga,leva,isaint))
-    allocate(timas  (ilga,leva,isaint))
-    allocate(tifrc  (ilga,leva,isaint,kint))
-  end if
   !
   !-----------------------------------------------------------------------
   !     * aerosol size information.
@@ -259,29 +209,12 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
     piddn  (:,:,is)=yna
   end do
   !
-  !     * meteorological :: variables for pla calculations.
-  !
-  rhoa=pha/(rgas*ta)
-  !
   !-----------------------------------------------------------------------
   !     extract pla aerosol number and mass concentrations from basic
   !     tracer arrays in the gcm. calculate total mass and mass fractions
   !     for internally mixed types of aerosol.
   !
   call trc2nm (trac,penum,pemas,pinum,pimas,pifrc,ilga,leva)
-  !
-  !
-  !     set aerosol species mass fraction for externally mixed aerosol to 1
-  !
-  if (isaext > 0) then
-    pefrc=0.
-    do is=1,isaext
-      kx=sextf%isaer(is)%ityp
-      pefrc(:,:,is,kx)=1.
-    end do
-  end if
-
-
   !
   !-----------------------------------------------------------------------
   !     update density (internal mixture) and pla parameters.
@@ -293,6 +226,18 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   !-----------------------------------------------------------------------
   !     * aerosol radiative properties for externally mixed aerosol species.
   !
+  ssld=0.
+  ress=0.
+  vess=0.
+  mdld=0.
+  remd=0.
+  vemd=0.
+  bcld=0.
+  rebc=0.
+  vebc=0.
+  ocld=0.
+  reoc=0.
+  veoc=0.
   if (kext > 0) then
     do is=1,isaext
       pewetrc(:,:,is)=pedryrc(is)
@@ -300,96 +245,65 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
     call radpare(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
                      pewetrc,peddn,pere,peve,peload, &
                      ilga,leva)
-  end if
-  ssld=0.
-  ress=0.
-  vess=0.
-  if (kextss > 0) then
-    ssld=peload(:,:,kextss)
-    !! !!
-    ! id  oaerrad
-    !        ssld=0.
-    ress=pere(:,:,kextss)
-    vess=peve(:,:,kextss)
-  end if
-  mdld=0.
-  remd=0.
-  vemd=0.
-  if (kextmd > 0) then
-    mdld=peload(:,:,kextmd)
-    !! !!
-    ! id  oaerrad
-    !        mdld=0.
-    remd=pere(:,:,kextmd)
-    vemd=peve(:,:,kextmd)
-  end if
-  bcld=0.
-  rebc=0.
-  vebc=0.
-  if (kextbc > 0) then
-    bcld=peload(:,:,kextbc)
-    !! !!
-    ! id  oaerrad
-    !        bcld=0.
-    rebc=pere(:,:,kextbc)
-    vebc=peve(:,:,kextbc)
-  end if
-  ocld=0.
-  reoc=0.
-  veoc=0.
-  if (kextoc > 0) then
-    ocld=peload(:,:,kextoc)
-    !! !!
-    ! id  oaerrad
-    !        ocld=0.
-    reoc=pere(:,:,kextoc)
-    veoc=peve(:,:,kextoc)
+    if (kextss > 0) then
+      ssld=peload(:,:,kextss)
+      !! !!
+      ! id  oaerrad
+      !        ssld=0.
+      ress=pere(:,:,kextss)
+      vess=peve(:,:,kextss)
+    end if
+    if (kextmd > 0) then
+      mdld=peload(:,:,kextmd)
+      !! !!
+      ! id  oaerrad
+      !        mdld=0.
+      remd=pere(:,:,kextmd)
+      vemd=peve(:,:,kextmd)
+    end if
+    if (kextbc > 0) then
+      bcld=peload(:,:,kextbc)
+      !! !!
+      ! id  oaerrad
+      !        bcld=0.
+      rebc=pere(:,:,kextbc)
+      vebc=peve(:,:,kextbc)
+    end if
+    if (kextoc > 0) then
+      ocld=peload(:,:,kextoc)
+      !! !!
+      ! id  oaerrad
+      !        ocld=0.
+      reoc=pere(:,:,kextoc)
+      veoc=peve(:,:,kextoc)
+    end if
   end if
   !
   !-----------------------------------------------------------------------
   !     * aerosol radiative properties for internally mixed aerosol species.
   !
-  fr1=1.
-  fr2=0.
   if (kint > 0) then
     do is=1,isaint
       piwetrc(:,:,is)=pidryrc(is)
     end do
-    call radpari(pinum,pimas,pin0,piphi0,pipsi,piphis0,pidphi0, &
-                     piwetrc,piddn,pire,pive,piload, &
-                     pifrc,fr1,fr2,ilga,leva)
-  end if
-  amld=0.
-  ream=0.
-  veam=0.
-  if (kint > 0) then
-    amld=piload
     !! !!
     ! id  oaerrad
     !        amld=0.
-    ream=pire
-    veam=pive
+    call radpari(pinum,pimas,pin0,piphi0,pipsi,piphis0,pidphi0, &
+                     piwetrc,piddn,ream,veam,amld, &
+                     pifrc,fr1,fr2,ilga,leva)
+  else
+    fr1=1.
+    fr2=0.
+    amld=0.
+    ream=0.
+    veam=0.
   end if
   !
   !-----------------------------------------------------------------------
   !     * size distributions for internally mixed aerosol with
   !     * components removed (for calculation of radiative forcings).
   !
-  so4ldi=0.
-  reso4i=0.
-  veso4i=0.
-  fr1so4i=0.
-  fr2so4i=0.
-  ocldi=0.
-  reoci=0.
-  veoci=0.
-  fr1oci=0.
-  fr2oci=0.
-  bcldi=0.
-  rebci=0.
-  vebci=0.
-  fr1bci=0.
-  fr2bci=0.
   if (irfrc == 1) then
     if (kintso4 > 0) then
       call extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
@@ -407,6 +321,12 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
       call radpari(tinum,timas,tin0,tiphi0,tipsi,piphis0,pidphi0, &
                        tiwetrc,tiddn,reso4i,veso4i,so4ldi, &
                        tifrc,fr1so4i,fr2so4i,ilga,leva)
+    else
+      so4ldi=0.
+      reso4i=0.
+      veso4i=0.
+      fr1so4i=0.
+      fr2so4i=0.
     end if
     if (kintoc > 0) then
       call extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
@@ -424,6 +344,12 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
       call radpari(tinum,timas,tin0,tiphi0,tipsi,piphis0,pidphi0, &
                        tiwetrc,tiddn,reoci,veoci,ocldi, &
                        tifrc,fr1oci,fr2oci,ilga,leva)
+    else
+      ocldi=0.
+      reoci=0.
+      veoci=0.
+      fr1oci=0.
+      fr2oci=0.
     end if
     if (kintbc > 0) then
       call extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
@@ -441,8 +367,18 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
       call radpari(tinum,timas,tin0,tiphi0,tipsi,piphis0,pidphi0, &
                        tiwetrc,tiddn,rebci,vebci,bcldi, &
                        tifrc,fr1bci,fr2bci,ilga,leva)
+    else
+      bcldi=0.
+      rebci=0.
+      vebci=0.
+      fr1bci=0.
+      fr2bci=0.
     end if
   end if
+  !
+  !     * meteorological :: variables for pla calculations.
+  !
+  if (kxtra1 .or. kxtra2) rhoa=pha/(rgas*ta)
   !
   !-----------------------------------------------------------------------
   !       * pm2.5 and pm10
@@ -454,8 +390,6 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
                         pin0,piphi0,pipsi,pifrc,piddn,ta,rhat, &
                         ilga,leva)
     end if
-    ispm=2
-    allocate(radc(ispm))
     radc(1)=0.5*2.5e-06
     radc(2)=0.5*10.e-06
     pm2p5=0.
@@ -463,42 +397,40 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
     pm2p5d=0.
     pm10d=0.
     if (isaint > 0) then
-      allocate(fmass(ilga,leva,kint,ispm))
-      allocate(fmassd(ilga,leva,kint,ispm))
-      call intsdpm(fmass,fmassd,pinum,pimas,pin0,piphi0,pipsi, &
+      call intsdpm(fmassi,fmassdi,pinum,pimas,pin0,piphi0,pipsi, &
                        piphis0,pidphi0,pifrc,piddn,piwetrc,pidryrc,radc, &
                        rhoa,ispm,ilga,leva,isaint,kint)
-      pm2p5(:,:,1:kint)=pm2p5(:,:,1:kint)+fmass(:,:,1:kint,1)
-      pm10(:,:,1:kint)=pm10(:,:,1:kint)+fmass(:,:,1:kint,2)
-      pm2p5d(:,:,1:kint)=pm2p5d(:,:,1:kint)+fmassd(:,:,1:kint,1)
-      pm10d(:,:,1:kint)=pm10d(:,:,1:kint)+fmassd(:,:,1:kint,2)
-      deallocate(fmass)
-      deallocate(fmassd)
+      pm2p5(:,:,1:kint)=pm2p5(:,:,1:kint)+fmassi(:,:,1:kint,1)
+      pm10(:,:,1:kint)=pm10(:,:,1:kint)+fmassi(:,:,1:kint,2)
+      pm2p5d(:,:,1:kint)=pm2p5d(:,:,1:kint)+fmassdi(:,:,1:kint,1)
+      pm10d(:,:,1:kint)=pm10d(:,:,1:kint)+fmassdi(:,:,1:kint,2)
     end if
     if (isaext > 0) then
-      allocate(fmass(ilga,leva,kext,ispm))
-      allocate(fmassd(ilga,leva,kext,ispm))
-      call intsdpm(fmass,fmassd,penum,pemas,pen0,pephi0,pepsi, &
+    !
+    !     set aerosol species mass fraction for externally mixed aerosol to 1
+    !
+      pefrc=0.
+      do is=1,isaext
+        kx=sextf%isaer(is)%ityp
+        pefrc(:,:,is,kx)=1.
+      end do
+      call intsdpm(fmasse,fmassde,penum,pemas,pen0,pephi0,pepsi, &
                        pephis0,pedphi0,pefrc,peddn,pewetrc,pedryrc,radc, &
                        rhoa,ispm,ilga,leva,isaext,kext)
       pm2p5(:,:,kint+1:kint+kext)= &
-                                       pm2p5(:,:,kint+1:kint+kext)+fmass(:,:,1:kext,1)
+                                   pm2p5(:,:,kint+1:kint+kext)+fmasse(:,:,1:kext,1)
       pm10(:,:,kint+1:kint+kext)= &
-                                      pm10(:,:,kint+1:kint+kext)+fmass(:,:,1:kext,2)
+                                   pm10(:,:,kint+1:kint+kext)+fmasse(:,:,1:kext,2)
       pm2p5d(:,:,kint+1:kint+kext)= &
-                                        pm2p5d(:,:,kint+1:kint+kext)+fmassd(:,:,1:kext,1)
+                                    pm2p5d(:,:,kint+1:kint+kext)+fmassde(:,:,1:kext,1)
       pm10d(:,:,kint+1:kint+kext)= &
-                                       pm10d(:,:,kint+1:kint+kext)+fmassd(:,:,1:kext,2)
-      deallocate(fmass)
-      deallocate(fmassd)
+                                    pm10d(:,:,kint+1:kint+kext)+fmassde(:,:,1:kext,2)
     end if
-    deallocate(radc)
   end if
   !
   !-----------------------------------------------------------------------
   !       * diagnose and filter size distribution.
   !
-  vitrm=dpa/grav
   if (kxtra2) then
     if (isaint > 0 .or. isaext > 0 .and. isdnum > 1) then
 
@@ -519,9 +451,6 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
       !         * ...
       !         * kext+kint+1 - last internally mixed species
       !         * kext+kint+2 - aerosol water for internally mixed aerosol
-      !
-      allocate (fnumo(ilga,leva,isdnum,kext+1))
-      allocate (fmaso(ilga,leva,isdnum,kext+kint+2))
       !
       call sdfilt(fnumo,fmaso,pen0,pephi0,pepsi,peddn,pedphi0, &
                       pephis0,pewetrc,penum,pemas,pin0,piphi0,pipsi, &
@@ -718,9 +647,6 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
         end do
       end do
       !
-      deallocate (fnumo)
-      deallocate (fmaso)
-      !
       !         * vertically integrated volume size distribution.
       !         * aeronet size bins are used.
       !
@@ -730,7 +656,7 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
       rads=10.**(log10(rads)-drx)
       rade=10.**(log10(rade)+drx)
       !
-      allocate (vvol(ilga,isdiag))
+      vitrm=dpa/grav
       !
       call vintsd (vvol,pen0,pephi0,pepsi,pedphi0,pephis0, &
                        pewetrc,penum,pemas,pin0,piphi0,pipsi, &
@@ -747,60 +673,8 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
         end if
       end do
       !
-      deallocate (vvol)
-      !
     end if
   end if
   !
-  !-----------------------------------------------------------------------
-  !     * deallocation of pla arrays.
-  !
-  deallocate(vitrm)
-  deallocate(dirsmn)
-  deallocate(dirsn)
-  deallocate(dirsms)
-  deallocate(rhoa)
-  deallocate(rhat)
-  if (isaext > 0) then
-    deallocate(pephis0)
-    deallocate(pedphi0)
-    deallocate(peddn)
-    deallocate(pen0)
-    deallocate(pephi0)
-    deallocate(pepsi)
-    deallocate(pewetrc)
-    deallocate(penum)
-    deallocate(pemas)
-    deallocate(pefrc)
-    deallocate(pere)
-    deallocate(peve)
-    deallocate(peload)
-  end if
-  if (isaint > 0) then
-    deallocate(piphis0)
-    deallocate(pidphi0)
-    deallocate(piddn)
-    deallocate(pin0)
-    deallocate(piphi0)
-    deallocate(pipsi)
-    deallocate(piwetrc)
-    deallocate(pinum)
-    deallocate(pimas)
-    deallocate(pifrc)
-    deallocate(pire)
-    deallocate(pive)
-    deallocate(piload)
-    deallocate(pidm)
-    deallocate(pidn)
-    deallocate(pidf)
-    deallocate(tiddn)
-    deallocate(tin0)
-    deallocate(tiphi0)
-    deallocate(tipsi)
-    deallocate(tiwetrc)
-    deallocate(tinum)
-    deallocate(timas)
-    deallocate(tifrc)
-  end if
-  !
+  return
 end subroutine pamd

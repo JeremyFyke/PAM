@@ -40,23 +40,12 @@ subroutine diagflx(voa,vbc,vsu,vmd,vss, &
   !
   !     internal work variables
   !
-  real, allocatable, dimension(:,:,:) :: pemast !<
-  real, allocatable, dimension(:,:,:) :: pimast !<
-  real, allocatable, dimension(:,:,:,:) :: pifrct !<
+  real, dimension(ilga,leva,isaext) :: pemast !<
+  real, dimension(ilga,leva,isaint) :: pimast !<
+  real, dimension(ilga,leva,isaint,kint) :: pifrct !<
   integer :: is !<
   integer :: isx !<
   integer :: l !<
-  !
-  !-----------------------------------------------------------------------
-  !     * allocate work space.
-  !
-  if (isaext > 0) then
-    allocate(pemast(ilga,leva,isaext))
-  end if
-  if (isaint > 0) then
-    allocate(pimast(ilga,leva,isaint))
-    allocate(pifrct(ilga,leva,isaint,kint))
-  end if
   !
   !     * update aerosol number and mass.
   !
@@ -170,14 +159,5 @@ subroutine diagflx(voa,vbc,vsu,vmd,vss, &
     end do
   end if
   !
-  !     * deallocation.
-  !
-  if (isaext > 0) then
-    deallocate(pemast)
-  end if
-  if (isaint > 0) then
-    deallocate(pimast)
-    deallocate(pifrct)
-  end if
-  !
+  return
 end subroutine diagflx

@@ -25,6 +25,8 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
   !
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  real, intent(in) :: zcthr !<
+  real, intent(in) :: svref !<
   real, intent(out), dimension(ilga) :: vccn !< Vertically integrated instantaneous cloud droplet number concentration \f$[/m^2]\f$
   real, intent(out), dimension(ilga) :: vcne !< Vertically integrated instantaneous cloud droplet number concentration, empirical approach \f$[/m^2]\f$
   real, intent(out), dimension(ilga,leva)   :: cnt !< Total aerosol number concentration \f$[/cm^3]\f$
@@ -53,7 +55,7 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
   !
   real, intent(in), dimension(ilga,leva,isextb) :: ceddnis !< Density of insoluble material for externally mixed aerosol types \f$[kg/m^3]\f$
   real, intent(in), dimension(ilga,leva,isextb) :: ceddnsl !< Dry particle densities (externally mixed aerosols) for soluble aerosol \f$[kg/m^3]\f$
-  real, intent(in), dimension(ilga,leva,isextb) :: cenuio !< Number of ions in solution for externally mixed aerosol 
+  real, intent(in), dimension(ilga,leva,isextb) :: cenuio !< Number of ions in solution for externally mixed aerosol
   real, intent(in), dimension(ilga,leva,isextb) :: cemolw !< Molecular weight of ions in solution for externally mixed aerosol types \f$[kg/mol]\f$
   real, intent(in), dimension(ilga,leva,isextb) :: cekappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
   real, intent(in), dimension(ilga,leva,isextb) :: ceepsm !< Fraction of soluble mass for externally mixed aerosol types
@@ -66,52 +68,53 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
   real, intent(in), dimension(ilga,leva,isintb) :: ciepsm !< Fraction of soluble mass for internally mixed aerosol types
   real, intent(in), dimension(ilga,leva,isintb) :: ciwetrb !< Radius for wet internally mixed aerosol particles
   real, intent(in), dimension(ilga,leva) :: ta !< Air temperature \f$[K]\f$
-  real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$ 
-  real, intent(in), dimension(ilga,leva) :: szclf !< Cloud fraction 
-  real, intent(in), dimension(ilga,leva) :: szmlwc !< Cloud liquid water mass mixing ratio in cloudy portion of grid cell \f$[kg/kg]\f$ 
+  real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilga,leva) :: szclf !< Cloud fraction
+  real, intent(in), dimension(ilga,leva) :: szmlwc !< Cloud liquid water mass mixing ratio in cloudy portion of grid cell \f$[kg/kg]\f$
   real, intent(in), dimension(ilga,leva) :: svf !< Supersaturation
-  real, intent(in), dimension(ilga,leva) :: vitrm !< Pressure in \f$kg/m^2\f$ 
+  real, intent(in), dimension(ilga,leva) :: vitrm !< Pressure in \f$kg/m^2\f$
   real, intent(in), dimension(ilga,leva,kext) :: pecdnc !< cloud droplet number externally mixed aerosol
   real, intent(in), dimension(ilga,leva) :: picdnc !< cloud droplet number internally mixed aerosol
   real, intent(in), dimension(ilga,leva) :: pirci !< critical droplet radius internally mixed aerosol
-  real, intent(in), dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$ 
-  real, intent(in), dimension(ilga,leva,isaext) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$ 
+  real, intent(in), dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$
+  real, intent(in), dimension(ilga,leva,isaext) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$
   real, intent(in), dimension(ilga,leva,isaext) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
-  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture 
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
   real, intent(in), dimension(ilga,leva,isaext) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
-  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for externally mixed aerosol 
-  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$ 
-  real, intent(in), dimension(ilga,leva,isaext) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture 
-  real, intent(in), dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$ 
-  real, intent(in), dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$ 
-  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture 
-  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture 
-  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture 
-  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for internally mixed aerosol 
-  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$ 
-  real, intent(in), dimension(ilga,leva,isaint) :: piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture 
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type 
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for externally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for internally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$
+  real, intent(in), dimension(ilga,leva,isaint) :: piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
   !
   logical, dimension(ilga,leva) :: kcldf !<
   real, dimension(ilga,leva) :: rads !<
   real, dimension(ilga,leva) :: awgt !<
   real, dimension(ilga,leva) :: sv !<
   real, dimension(ilga,leva) :: rhta !<
-  integer, allocatable, dimension(:) :: peinds !<
-  integer, allocatable, dimension(:) :: peinde !<
-  real, allocatable, dimension(:,:,:,:) :: peradc !<
-  real, allocatable, dimension(:,:,:) :: piradc !<
-  real, allocatable, dimension(:,:,:) :: cecdnc !<
-  real, allocatable, dimension(:,:,:) :: cercit !<
-  real, allocatable, dimension(:,:)   :: cicdnc !<
-  real, allocatable, dimension(:,:)   :: circit !<
-  real, allocatable, dimension(:,:,:) :: cerc !<
-  real, allocatable, dimension(:,:,:) :: cesc !<
-  real, allocatable, dimension(:,:,:) :: pewetrc !<
-  real, allocatable, dimension(:,:,:) :: circ !<
-  real, allocatable, dimension(:,:,:) :: cisc !<
-  real, allocatable, dimension(:,:,:) :: piwetrc !<
-  real, allocatable, dimension(:,:)   :: emcdnc !<
+  integer, dimension(kext) :: peinds !<
+  integer, dimension(kext) :: peinde !<
+  integer, parameter :: nct=5 ! number of diagnosed cn categories
+  real, dimension(ilga,leva,kext,nct) :: peradc !<
+  real, dimension(ilga,leva,nct) :: piradc !<
+  real, dimension(ilga,leva,kext) :: cecdnc !<
+  real, dimension(ilga,leva,kext) :: cercit !<
+  real, dimension(ilga,leva)   :: cicdnc !<
+  real, dimension(ilga,leva)   :: circit !<
+  real, dimension(ilga,leva,isextb) :: cerc !<
+  real, dimension(ilga,leva,isextb) :: cesc !<
+  real, dimension(ilga,leva,isaext) :: pewetrc !<
+  real, dimension(ilga,leva,isintb) :: circ !<
+  real, dimension(ilga,leva,isintb) :: cisc !<
+  real, dimension(ilga,leva,isaint) :: piwetrc !<
+  real, dimension(ilga,leva)   :: emcdnc !<
   integer :: is !<
   integer :: kx !<
   integer :: kxm !<
@@ -119,43 +122,9 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
   integer :: l !<
   integer :: il !<
   real :: rmax !<
-  real :: zcthr !<
-  real :: svref !<
   !
-  integer, parameter :: nct=5 ! number of diagnosed cn categories
-  real, dimension(nct) :: radc0 ! droplet radius threshold
-  data radc0 / 0., 10.e-09, 25.e-09, 50.e-09, 100.e-09 /
-  !
-  !-----------------------------------------------------------------------
-  !     * allocate memory for pla section size parameter arrays.
-  !
-  allocate(emcdnc(ilga,leva))
-  if (isaext > 0) then
-    allocate(peinds(kext))
-    allocate(peinde(kext))
-    allocate(peradc(ilga,leva,kext,nct))
-    allocate(pewetrc(ilga,leva,isaext))
-  end if
-  if (kext > 0) then
-    allocate(cecdnc(ilga,leva,kext))
-    allocate(cercit(ilga,leva,kext))
-  end if
-  if (isextb > 0) then
-    allocate(cerc(ilga,leva,isextb))
-    allocate(cesc(ilga,leva,isextb))
-  end if
-  if (isaint > 0) then
-    allocate(piradc(ilga,leva,nct))
-    allocate(piwetrc(ilga,leva,isaint))
-  end if
-  if (kint > 0) then
-    allocate(cicdnc(ilga,leva))
-    allocate(circit(ilga,leva))
-  end if
-  if (isintb > 0) then
-    allocate(circ(ilga,leva,isintb))
-    allocate(cisc(ilga,leva,isintb))
-  end if
+  real, dimension(nct), parameter :: radc0 = &  ! droplet radius threshold
+                                        [0., 10.e-09, 25.e-09, 50.e-09, 100.e-09]
   !
   !-----------------------------------------------------------------------
   !     * for externally mixed aerosol, determine the size section
@@ -453,35 +422,5 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
     end do
   end do
   !
-  !-----------------------------------------------------------------------
-  !     * deallocation of arrays.
-  !
-  deallocate(emcdnc)
-  if (isaext > 0) then
-    deallocate(peinds)
-    deallocate(peinde)
-    deallocate(peradc)
-    deallocate(pewetrc)
-  end if
-  if (kext > 0) then
-    deallocate(cecdnc)
-    deallocate(cercit)
-  end if
-  if (isextb > 0) then
-    deallocate(cerc)
-    deallocate(cesc)
-  end if
-  if (isaint > 0) then
-    deallocate(piradc)
-    deallocate(piwetrc)
-  end if
-  if (kint > 0) then
-    deallocate(cicdnc)
-    deallocate(circit)
-  end if
-  if (isintb > 0) then
-    deallocate(circ)
-    deallocate(cisc)
-  end if
-  !
+  return
 end subroutine pamdi
