@@ -16,7 +16,7 @@ subroutine ccnact(svb,sv,cecdnc,cicdnc,qtna,hmna,ta, &
   !
   use sdparm, only : iexkap,iinkap,ina,isaext,isaint,kext,kint,r0,ylarge,yna,ysmall,ytiny
   use scparm, only : isext,isextb,isint,isintb
-  use sdphys, only : rgas
+  use sdphys, only : rgas, grav, eps1, cpres, pam_esw
   use fpdef,  only : r8
   !
   implicit none
@@ -117,10 +117,7 @@ subroutine ccnact(svb,sv,cecdnc,cicdnc,qtna,hmna,ta, &
   real, allocatable, dimension(:,:) :: svtt !<
   real, allocatable, dimension(:,:) :: tatt !<
   real, allocatable, dimension(:,:) :: rsvt !<
-  real, allocatable, dimension(:,:) :: dhdt !<
-  real, allocatable, dimension(:,:) :: drdt !<
   real, allocatable, dimension(:,:) :: qrc !<
-  real, allocatable, dimension(:,:) :: dtc !<
   real, allocatable, dimension(:) :: svtl !<
   real, allocatable, dimension(:) :: svtp !<
   real, allocatable, dimension(:,:,:) :: tecdnc !<
@@ -375,28 +372,21 @@ subroutine ccnact(svb,sv,cecdnc,cicdnc,qtna,hmna,ta, &
   !     * for in the calculation of droplet growth to account for
   !     * hygroscopic growth of the aerosol at cloud base.
   !
-  allocate(dhdt(ilga,leva+1))
-  allocate(drdt(ilga,leva+1))
   allocate(qrc (ilga,leva+1))
-  allocate(dtc (ilga,leva+1))
-  dhdt=0.
-  drdt=0.
-  qrtf=0.
-  dtc=0.
-  qrc=0.
-  allocate(svtt(ilga,leva+1))
-  allocate(qrvt(ilga,leva+1))
   allocate(rst (ilga,leva+1))
   allocate(tatt(ilga,leva+1))
-  call cnsbnd(svtt,qrvt,rst,tatt,qrc,hlstf,dhdt,qrtf, &
-                  drdt,zfat,pfat,dtc,ilga,leva+1)
+  !     * update parcel temperature using the energy calculated above.
+  tatt = (hlstf - grav * zfat) / cpres
+  tatt = max(tatt, 180.0)   ! ar: set lower limit for temperature as 180k
+  call pam_esw(qrc, tatt, ilga, leva+1)
+  where (abs(pfat - qrc) > ysmall)
+    rst = eps1 * qrc / (pfat - qrc)
+  else where
+    rst = ylarge
+  end where
+
   qrtf=rst
-  deallocate(dhdt)
-  deallocate(drdt)
   deallocate(qrc)
-  deallocate(dtc)
-  deallocate(svtt)
-  deallocate(qrvt)
   deallocate(tatt)
   !
   !     * total water at higher levels from lifting of parcel from cloud

@@ -9,7 +9,7 @@ subroutine cnsbnd(svi,qrvn,rsn,tempn,qrc,hlst,dhdt,qr, &
                         drdt,zh,pres,dt,ilga,leva)
   !
   use cnparm, only : ylarge,ysmall
-  use sdphys, only : cpres,eps1,grav,knorm,ksatf,ppa,ppb,rl,rw1,rw2,rw3
+  use sdphys, only : cpres,eps1,grav,knorm,ksatf,ppa,ppb,rl,rw1,rw2,rw3, pam_esw
   use fpdef,  only : kdbl
   !
   implicit none
@@ -64,30 +64,11 @@ subroutine cnsbnd(svi,qrvn,rsn,tempn,qrc,hlst,dhdt,qr, &
   else
     tempn=(hlst+dhdt*dt+rl*qrct-grav*zh)/cpres
   end if
-  tempn = max(tempn, 180.)                                  ! ar: set lower limit for temperature as 180k
+  tempn = max(tempn, 180.)                  ! ar: set lower limit for temperature as 180k
   !
   !     * update saturation mixing ratio.
   !
-  if (ksatf) then
-    if (kdbl) then
-      tmp3=rw1+rw2/tempn
-      tmp1=exp(tmp3)
-      tmp3=rw3
-      tmp2=tempn**tmp3
-    else
-      tmp3=rw1+rw2/tempn
-      tmp1=exp(tmp3)
-      tmp3=rw3
-      tmp2=tempn**tmp3
-    end if
-    esw=1.e+02*tmp1*tmp2
-  else
-    do l=1,leva
-      do il=1,ilga
-        esw(il,l)=1.e+02*exp(ppa-ppb/tempn(il,l))
-      end do
-    end do
-  end if
+  call pam_esw(esw, tempn,ilga,leva)
   where (abs(pres-esw) > ysmall)
     rsn=eps1*esw/(pres-esw)
   else where
@@ -104,4 +85,5 @@ subroutine cnsbnd(svi,qrvn,rsn,tempn,qrc,hlst,dhdt,qr, &
   end where
   svi=relh-1.
   !
+  return
 end subroutine cnsbnd
