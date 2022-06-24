@@ -14,7 +14,7 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
                       tmbc,tmsp,snss,snmd,snia,smss,smmd,smoc,smbc, &
                       smsp,siwh,sewh,sdnu,sdma,sdac,sdco,sssn,smdn, &
                       sian,sssm,smdm,sewm,ssum,socm,sbcm,siwm,sdvl, &
-                      leva,ilga,irfrc)
+                      leva,ilga,rtstep,radfrc)
   !
   use sdparm, only : aextf,aintf,ibcs,iinbc,iinoc,iinso4,iocs, &
                          isaext,isaint, &
@@ -32,7 +32,8 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   !
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
-  integer, intent(in) :: irfrc !< Flag for calculation of radiative forcing
+  logical, intent(in) :: radfrc !< Flag for calculation of radiative forcing
+  logical, intent(in) :: rtstep !< Flag for radiative transfer model step
   real, intent(in), dimension(ilga) :: clda !< cloud fraction
   real, intent(in), dimension(ilga) :: rmua !< Solar zenith angle
   real, intent(in), dimension(ilga,leva) :: ta !< Air temperature \f$[K]\f$
@@ -226,85 +227,87 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   !-----------------------------------------------------------------------
   !     * aerosol radiative properties for externally mixed aerosol species.
   !
-  ssld=0.
-  ress=0.
-  vess=0.
-  mdld=0.
-  remd=0.
-  vemd=0.
-  bcld=0.
-  rebc=0.
-  vebc=0.
-  ocld=0.
-  reoc=0.
-  veoc=0.
-  if (kext > 0) then
-    do is=1,isaext
-      pewetrc(:,:,is)=pedryrc(is)
-    end do
-    call radpare(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
-                     pewetrc,peddn,pere,peve,peload, &
-                     ilga,leva)
-    if (kextss > 0) then
-      ssld=peload(:,:,kextss)
+  if (rtstep) then
+    ssld=0.
+    ress=0.
+    vess=0.
+    mdld=0.
+    remd=0.
+    vemd=0.
+    bcld=0.
+    rebc=0.
+    vebc=0.
+    ocld=0.
+    reoc=0.
+    veoc=0.
+    if (kext > 0) then
+      do is=1,isaext
+        pewetrc(:,:,is)=pedryrc(is)
+      end do
+      call radpare(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
+                       pewetrc,peddn,pere,peve,peload, &
+                       ilga,leva)
+      if (kextss > 0) then
+        ssld=peload(:,:,kextss)
+        !! !!
+        ! id  oaerrad
+        !        ssld=0.
+        ress=pere(:,:,kextss)
+        vess=peve(:,:,kextss)
+      end if
+      if (kextmd > 0) then
+        mdld=peload(:,:,kextmd)
+        !! !!
+        ! id  oaerrad
+        !        mdld=0.
+        remd=pere(:,:,kextmd)
+        vemd=peve(:,:,kextmd)
+      end if
+      if (kextbc > 0) then
+        bcld=peload(:,:,kextbc)
+        !! !!
+        ! id  oaerrad
+        !        bcld=0.
+        rebc=pere(:,:,kextbc)
+        vebc=peve(:,:,kextbc)
+      end if
+      if (kextoc > 0) then
+        ocld=peload(:,:,kextoc)
+        !! !!
+        ! id  oaerrad
+        !        ocld=0.
+        reoc=pere(:,:,kextoc)
+        veoc=peve(:,:,kextoc)
+      end if
+    end if
+    !
+    !-----------------------------------------------------------------------
+    !     * aerosol radiative properties for internally mixed aerosol species.
+    !
+    if (kint > 0) then
+      do is=1,isaint
+        piwetrc(:,:,is)=pidryrc(is)
+      end do
       !! !!
       ! id  oaerrad
-      !        ssld=0.
-      ress=pere(:,:,kextss)
-      vess=peve(:,:,kextss)
+      !        amld=0.
+      call radpari(pinum,pimas,pin0,piphi0,pipsi,piphis0,pidphi0, &
+                       piwetrc,piddn,ream,veam,amld, &
+                       pifrc,fr1,fr2,ilga,leva)
+    else
+      fr1=1.
+      fr2=0.
+      amld=0.
+      ream=0.
+      veam=0.
     end if
-    if (kextmd > 0) then
-      mdld=peload(:,:,kextmd)
-      !! !!
-      ! id  oaerrad
-      !        mdld=0.
-      remd=pere(:,:,kextmd)
-      vemd=peve(:,:,kextmd)
-    end if
-    if (kextbc > 0) then
-      bcld=peload(:,:,kextbc)
-      !! !!
-      ! id  oaerrad
-      !        bcld=0.
-      rebc=pere(:,:,kextbc)
-      vebc=peve(:,:,kextbc)
-    end if
-    if (kextoc > 0) then
-      ocld=peload(:,:,kextoc)
-      !! !!
-      ! id  oaerrad
-      !        ocld=0.
-      reoc=pere(:,:,kextoc)
-      veoc=peve(:,:,kextoc)
-    end if
-  end if
-  !
-  !-----------------------------------------------------------------------
-  !     * aerosol radiative properties for internally mixed aerosol species.
-  !
-  if (kint > 0) then
-    do is=1,isaint
-      piwetrc(:,:,is)=pidryrc(is)
-    end do
-    !! !!
-    ! id  oaerrad
-    !        amld=0.
-    call radpari(pinum,pimas,pin0,piphi0,pipsi,piphis0,pidphi0, &
-                     piwetrc,piddn,ream,veam,amld, &
-                     pifrc,fr1,fr2,ilga,leva)
-  else
-    fr1=1.
-    fr2=0.
-    amld=0.
-    ream=0.
-    veam=0.
   end if
   !
   !-----------------------------------------------------------------------
   !     * size distributions for internally mixed aerosol with
   !     * components removed (for calculation of radiative forcings).
   !
-  if (irfrc == 1) then
+  if (radfrc) then
     if (kintso4 > 0) then
       call extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
                       pimas,pinum,pin0,piphi0,pipsi,piddn,pifrc, &

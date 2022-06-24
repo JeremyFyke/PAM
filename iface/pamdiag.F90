@@ -23,7 +23,8 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
                          tmssrow,tmmdrow,tmocrow,tmbcrow,tmsprow, &
                          snssrow,snmdrow,sniarow,smssrow,smmdrow, &
                          smocrow,smbcrow,smsprow,siwhrow,sewhrow, &
-                         pm25row,pm10row,dm25row,dm10row,saverad,irfrc)
+                         pm25row,pm10row,dm25row,dm10row,         &
+                         rtstep,radfrc)
   !
   use sdparm, only : ntracs,ntract,kint,kext
   use compar, only : isdiag,isdnum,kxtra1,kxtra2
@@ -40,16 +41,16 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
   real, intent(in), dimension(ilg,ilev) :: ph !< Pressure of grid cell centres \f$[Pa]\f$
   real, intent(in), dimension(ilg) :: cldt !< Total cloud fraction
   real, intent(in), dimension(ilg) :: rmu !< Solar zenith angle
-  real, intent(in) :: saverad !< Weighting factor for time integration of PLA diagnostic results over 1/SAVERAD number of model time steps
   integer, intent(in) :: ilg !< Horizontal (lat/lon) grid cell inde
   integer, intent(in) :: il1 !< Start index of first horizontal grid cell
   integer, intent(in) :: il2 !< Index of last horizontal grid cellx
   integer, intent(in) :: ilev !< Number of vertical grid cells
   integer, intent(in) :: ntrac !< Number of tracers
-  integer, intent(in) :: irfrc !< Flag for calculation of radiative forcing
   integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  logical, intent(in) :: radfrc !< Flag for calculation of radiative forcing
+  logical, intent(in) :: rtstep !< Flag for radiative transfer model step
   !
   !     * output variables.
   !
@@ -86,42 +87,42 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
   real, intent(out), dimension(ilg,ilev) :: f1ocfrc !< Used for diagnosis of radiative forcings
   real, intent(out), dimension(ilg,ilev) :: f2ocfrc !< Used for diagnosis of radiative forcings
   real, intent(out), dimension(ilg,isdiag) :: sdvlrow !< Aerosol volume size distribution
-  real, intent(inout), dimension(ilg,isdnum) :: snssrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,isdnum) :: snmdrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,isdnum) :: sniarow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,isdnum) :: smssrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,isdnum) :: smmdrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,isdnum) :: smocrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,isdnum) :: smbcrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,isdnum) :: smsprow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,isdnum) :: siwhrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,isdnum) :: sewhrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,ilev,isdnum) :: sdnurow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,ilev,isdnum) :: sdmarow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,ilev,isdnum) :: sdacrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,ilev,isdnum) :: sdcorow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,ilev,isdnum) :: sssnrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,ilev,isdnum) :: smdnrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,ilev,isdnum) :: sianrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,ilev,isdnum) :: sssmrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,ilev,isdnum) :: smdmrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,ilev,isdnum) :: sewmrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,ilev,isdnum) :: ssumrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,ilev,isdnum) :: socmrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,ilev,isdnum) :: sbcmrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,ilev,isdnum) :: siwmrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg) :: tnssrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg) :: tnmdrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg) :: tniarow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg) :: tmssrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg) :: tmmdrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg) :: tmocrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg) :: tmbcrow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg) :: tmsprow !< Extra diagnostic output
-  real, intent(inout), dimension(ilg,ilev) :: pm25row !< PM2.5
-  real, intent(inout), dimension(ilg,ilev) :: pm10row !< PM10
-  real, intent(inout), dimension(ilg,ilev) :: dm25row !< PM2.5 dry
-  real, intent(inout), dimension(ilg,ilev) :: dm10row !< PM10 dry
+  real, intent(out), dimension(ilg,isdnum) :: snssrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,isdnum) :: snmdrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,isdnum) :: sniarow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,isdnum) :: smssrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,isdnum) :: smmdrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,isdnum) :: smocrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,isdnum) :: smbcrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,isdnum) :: smsprow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,isdnum) :: siwhrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,isdnum) :: sewhrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,ilev,isdnum) :: sdnurow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,ilev,isdnum) :: sdmarow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,ilev,isdnum) :: sdacrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,ilev,isdnum) :: sdcorow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,ilev,isdnum) :: sssnrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,ilev,isdnum) :: smdnrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,ilev,isdnum) :: sianrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,ilev,isdnum) :: sssmrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,ilev,isdnum) :: smdmrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,ilev,isdnum) :: sewmrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,ilev,isdnum) :: ssumrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,ilev,isdnum) :: socmrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,ilev,isdnum) :: sbcmrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,ilev,isdnum) :: siwmrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg) :: tnssrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg) :: tnmdrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg) :: tniarow !< Extra diagnostic output
+  real, intent(out), dimension(ilg) :: tmssrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg) :: tmmdrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg) :: tmocrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg) :: tmbcrow !< Extra diagnostic output
+  real, intent(out), dimension(ilg) :: tmsprow !< Extra diagnostic output
+  real, intent(out), dimension(ilg,ilev) :: pm25row !< PM2.5
+  real, intent(out), dimension(ilg,ilev) :: pm10row !< PM10
+  real, intent(out), dimension(ilg,ilev) :: dm25row !< PM2.5 dry
+  real, intent(out), dimension(ilg,ilev) :: dm10row !< PM10 dry
   !
   !     * diagnostic input variables.
   !
@@ -245,32 +246,34 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
                 tmbc,tmsp,snss,snmd,snia,smss,smmd,smoc,smbc, &
                 smsp,siwh,sewh,sdnu,sdma,sdac,sdco,sssn,smdn, &
                 sian,sssm,smdm,sewm,ssum,socm,sbcm,siwm,sdvl, &
-                leva,ilga,irfrc)
+                leva,ilga,rtstep,radfrc)
   !
   !     results that are used for calculations of radiation
   !     in the driving model.
   !
-  ssldrow(il1:il2,msgp1a:ilev)=ssld
-  ressrow(il1:il2,msgp1a:ilev)=ress*1.e+06
-  vessrow(il1:il2,msgp1a:ilev)=vess
-  dsldrow(il1:il2,msgp1a:ilev)=mdld
-  redsrow(il1:il2,msgp1a:ilev)=remd*1.e+06
-  vedsrow(il1:il2,msgp1a:ilev)=vemd
-  bcldrow(il1:il2,msgp1a:ilev)=bcld
-  rebcrow(il1:il2,msgp1a:ilev)=rebc*1.e+06
-  vebcrow(il1:il2,msgp1a:ilev)=vebc
-  ocldrow(il1:il2,msgp1a:ilev)=ocld
-  reocrow(il1:il2,msgp1a:ilev)=reoc*1.e+06
-  veocrow(il1:il2,msgp1a:ilev)=veoc
-  amldrow(il1:il2,msgp1a:ilev)=amld
-  reamrow(il1:il2,msgp1a:ilev)=ream*1.e+06
-  veamrow(il1:il2,msgp1a:ilev)=veam
-  fr1row (il1:il2,msgp1a:ilev)=fr1
-  fr2row (il1:il2,msgp1a:ilev)=fr2
+  if (rtstep) then
+    ssldrow(il1:il2,msgp1a:ilev)=ssld
+    ressrow(il1:il2,msgp1a:ilev)=ress*1.e+06
+    vessrow(il1:il2,msgp1a:ilev)=vess
+    dsldrow(il1:il2,msgp1a:ilev)=mdld
+    redsrow(il1:il2,msgp1a:ilev)=remd*1.e+06
+    vedsrow(il1:il2,msgp1a:ilev)=vemd
+    bcldrow(il1:il2,msgp1a:ilev)=bcld
+    rebcrow(il1:il2,msgp1a:ilev)=rebc*1.e+06
+    vebcrow(il1:il2,msgp1a:ilev)=vebc
+    ocldrow(il1:il2,msgp1a:ilev)=ocld
+    reocrow(il1:il2,msgp1a:ilev)=reoc*1.e+06
+    veocrow(il1:il2,msgp1a:ilev)=veoc
+    amldrow(il1:il2,msgp1a:ilev)=amld
+    reamrow(il1:il2,msgp1a:ilev)=ream*1.e+06
+    veamrow(il1:il2,msgp1a:ilev)=veam
+    fr1row (il1:il2,msgp1a:ilev)=fr1
+    fr2row (il1:il2,msgp1a:ilev)=fr2
+  end if
   !
   !     results that are used for diagnosis of radiative forcings.
   !
-  if (irfrc == 1) then
+  if (radfrc) then
     sulifrc(il1:il2,msgp1a:ilev)=so4ldi
     rsuifrc(il1:il2,msgp1a:ilev)=reso4i*1.e+06
     vsuifrc(il1:il2,msgp1a:ilev)=veso4i
@@ -291,60 +294,46 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
   !     extra diagnostic output.
   !
   if (kxtra1) then
-    pm25row(il1:il2,msgp1a:ilev)=pm25row(il1:il2,msgp1a:ilev) + sum(pm2p5, dim=3)*saverad
-    pm10row(il1:il2,msgp1a:ilev)=pm10row(il1:il2,msgp1a:ilev) + sum(pm10, dim=3)*saverad
-    dm25row(il1:il2,msgp1a:ilev)=dm25row(il1:il2,msgp1a:ilev) + sum(pm2p5d, dim=3)*saverad
-    dm10row(il1:il2,msgp1a:ilev)=dm10row(il1:il2,msgp1a:ilev) + sum(pm10d, dim=3)*saverad
+    pm25row(il1:il2,msgp1a:ilev)=sum(pm2p5, dim=3)
+    pm10row(il1:il2,msgp1a:ilev)=sum(pm10, dim=3)
+    dm25row(il1:il2,msgp1a:ilev)=sum(pm2p5d, dim=3)
+    dm10row(il1:il2,msgp1a:ilev)=sum(pm10d, dim=3)
   end if
   if (kxtra2) then
     sdvlrow(il1:il2,:)=sdvl(:,:)
     if (isdnum > 1) then
-      snssrow(il1:il2,:)=snssrow(il1:il2,:)+snss*saverad
-      snmdrow(il1:il2,:)=snmdrow(il1:il2,:)+snmd*saverad
-      sniarow(il1:il2,:)=sniarow(il1:il2,:)+snia*saverad
-      smssrow(il1:il2,:)=smssrow(il1:il2,:)+smss*saverad
-      smmdrow(il1:il2,:)=smmdrow(il1:il2,:)+smmd*saverad
-      smocrow(il1:il2,:)=smocrow(il1:il2,:)+smoc*saverad
-      smbcrow(il1:il2,:)=smbcrow(il1:il2,:)+smbc*saverad
-      smsprow(il1:il2,:)=smsprow(il1:il2,:)+smsp*saverad
-      siwhrow(il1:il2,:)=siwhrow(il1:il2,:)+siwh*saverad
-      sewhrow(il1:il2,:)=sewhrow(il1:il2,:)+sewh*saverad
-      sdnurow(il1:il2,msgp1a:ilev,:)=sdnurow(il1:il2,msgp1a:ilev,:) &
-                                        +sdnu*saverad
-      sdmarow(il1:il2,msgp1a:ilev,:)=sdmarow(il1:il2,msgp1a:ilev,:) &
-                                        +sdma*saverad
-      sdacrow(il1:il2,msgp1a:ilev,:)=sdacrow(il1:il2,msgp1a:ilev,:) &
-                                        +sdac*saverad
-      sdcorow(il1:il2,msgp1a:ilev,:)=sdcorow(il1:il2,msgp1a:ilev,:) &
-                                        +sdco*saverad
-      sssnrow(il1:il2,msgp1a:ilev,:)=sssnrow(il1:il2,msgp1a:ilev,:) &
-                                        +sssn*saverad
-      smdnrow(il1:il2,msgp1a:ilev,:)=smdnrow(il1:il2,msgp1a:ilev,:) &
-                                        +smdn*saverad
-      sianrow(il1:il2,msgp1a:ilev,:)=sianrow(il1:il2,msgp1a:ilev,:) &
-                                        +sian*saverad
-      sssmrow(il1:il2,msgp1a:ilev,:)=sssmrow(il1:il2,msgp1a:ilev,:) &
-                                        +sssm*saverad
-      smdmrow(il1:il2,msgp1a:ilev,:)=smdmrow(il1:il2,msgp1a:ilev,:) &
-                                        +smdm*saverad
-      sewmrow(il1:il2,msgp1a:ilev,:)=sewmrow(il1:il2,msgp1a:ilev,:) &
-                                        +sewm*saverad
-      ssumrow(il1:il2,msgp1a:ilev,:)=ssumrow(il1:il2,msgp1a:ilev,:) &
-                                        +ssum*saverad
-      socmrow(il1:il2,msgp1a:ilev,:)=socmrow(il1:il2,msgp1a:ilev,:) &
-                                        +socm*saverad
-      sbcmrow(il1:il2,msgp1a:ilev,:)=sbcmrow(il1:il2,msgp1a:ilev,:) &
-                                        +sbcm*saverad
-      siwmrow(il1:il2,msgp1a:ilev,:)=siwmrow(il1:il2,msgp1a:ilev,:) &
-                                        +siwm*saverad
-      tnssrow(il1:il2)=tnssrow(il1:il2)+tnss*saverad
-      tnmdrow(il1:il2)=tnmdrow(il1:il2)+tnmd*saverad
-      tniarow(il1:il2)=tniarow(il1:il2)+tnia*saverad
-      tmssrow(il1:il2)=tmssrow(il1:il2)+tmss*saverad
-      tmmdrow(il1:il2)=tmmdrow(il1:il2)+tmmd*saverad
-      tmocrow(il1:il2)=tmocrow(il1:il2)+tmoc*saverad
-      tmbcrow(il1:il2)=tmbcrow(il1:il2)+tmbc*saverad
-      tmsprow(il1:il2)=tmsprow(il1:il2)+tmsp*saverad
+      snssrow(il1:il2,:)=snss
+      snmdrow(il1:il2,:)=snmd
+      sniarow(il1:il2,:)=snia
+      smssrow(il1:il2,:)=smss
+      smmdrow(il1:il2,:)=smmd
+      smocrow(il1:il2,:)=smoc
+      smbcrow(il1:il2,:)=smbc
+      smsprow(il1:il2,:)=smsp
+      siwhrow(il1:il2,:)=siwh
+      sewhrow(il1:il2,:)=sewh
+      sdnurow(il1:il2,msgp1a:ilev,:)=sdnu
+      sdmarow(il1:il2,msgp1a:ilev,:)=sdma
+      sdacrow(il1:il2,msgp1a:ilev,:)=sdac
+      sdcorow(il1:il2,msgp1a:ilev,:)=sdco
+      sssnrow(il1:il2,msgp1a:ilev,:)=sssn
+      smdnrow(il1:il2,msgp1a:ilev,:)=smdn
+      sianrow(il1:il2,msgp1a:ilev,:)=sian
+      sssmrow(il1:il2,msgp1a:ilev,:)=sssm
+      smdmrow(il1:il2,msgp1a:ilev,:)=smdm
+      sewmrow(il1:il2,msgp1a:ilev,:)=sewm
+      ssumrow(il1:il2,msgp1a:ilev,:)=ssum
+      socmrow(il1:il2,msgp1a:ilev,:)=socm
+      sbcmrow(il1:il2,msgp1a:ilev,:)=sbcm
+      siwmrow(il1:il2,msgp1a:ilev,:)=siwm
+      tnssrow(il1:il2)=tnss
+      tnmdrow(il1:il2)=tnmd
+      tniarow(il1:il2)=tnia
+      tmssrow(il1:il2)=tmss
+      tmmdrow(il1:il2)=tmmd
+      tmocrow(il1:il2)=tmoc
+      tmbcrow(il1:il2)=tmbc
+      tmsprow(il1:il2)=tmsp
     end if
   end if
   !
@@ -352,24 +341,26 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
   !     region that is outside of the pam domain.
   !
   if (leva < ilev) then
-    ssldrow(il1:il2,1:msgp1a-1)=0.
-    ressrow(il1:il2,1:msgp1a-1)=0.
-    vessrow(il1:il2,1:msgp1a-1)=0.
-    dsldrow(il1:il2,1:msgp1a-1)=0.
-    redsrow(il1:il2,1:msgp1a-1)=0.
-    vedsrow(il1:il2,1:msgp1a-1)=0.
-    bcldrow(il1:il2,1:msgp1a-1)=0.
-    rebcrow(il1:il2,1:msgp1a-1)=0.
-    vebcrow(il1:il2,1:msgp1a-1)=0.
-    ocldrow(il1:il2,1:msgp1a-1)=0.
-    reocrow(il1:il2,1:msgp1a-1)=0.
-    veocrow(il1:il2,1:msgp1a-1)=0.
-    amldrow(il1:il2,1:msgp1a-1)=0.
-    reamrow(il1:il2,1:msgp1a-1)=0.
-    veamrow(il1:il2,1:msgp1a-1)=0.
-    fr1row (il1:il2,1:msgp1a-1)=0.
-    fr2row (il1:il2,1:msgp1a-1)=0.
-    if (irfrc == 1) then
+    if (rtstep) then
+      ssldrow(il1:il2,1:msgp1a-1)=0.
+      ressrow(il1:il2,1:msgp1a-1)=0.
+      vessrow(il1:il2,1:msgp1a-1)=0.
+      dsldrow(il1:il2,1:msgp1a-1)=0.
+      redsrow(il1:il2,1:msgp1a-1)=0.
+      vedsrow(il1:il2,1:msgp1a-1)=0.
+      bcldrow(il1:il2,1:msgp1a-1)=0.
+      rebcrow(il1:il2,1:msgp1a-1)=0.
+      vebcrow(il1:il2,1:msgp1a-1)=0.
+      ocldrow(il1:il2,1:msgp1a-1)=0.
+      reocrow(il1:il2,1:msgp1a-1)=0.
+      veocrow(il1:il2,1:msgp1a-1)=0.
+      amldrow(il1:il2,1:msgp1a-1)=0.
+      reamrow(il1:il2,1:msgp1a-1)=0.
+      veamrow(il1:il2,1:msgp1a-1)=0.
+      fr1row (il1:il2,1:msgp1a-1)=0.
+      fr2row (il1:il2,1:msgp1a-1)=0.
+    end if
+    if (radfrc) then
       sulifrc(il1:il2,1:msgp1a-1)=0.
       rsuifrc(il1:il2,1:msgp1a-1)=0.
       vsuifrc(il1:il2,1:msgp1a-1)=0.
