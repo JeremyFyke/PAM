@@ -63,7 +63,6 @@ program driver_pam
   integer :: ilev1
   integer :: ilga
   integer :: inits
-  integer :: irfrc
   integer :: is
   integer :: isaintti
   integer :: isdiagi
@@ -100,6 +99,8 @@ program driver_pam
   integer :: nucoa
   integer :: nupar
   integer :: nurad
+  logical :: radfrc
+  logical :: rtstep
   real :: saverad
   real :: sicn_crt
   real :: ssloads
@@ -415,6 +416,22 @@ program driver_pam
   real, allocatable, dimension(:,:,:) :: socmrow !<
   real, allocatable, dimension(:,:,:) :: sbcmrow !<
   real, allocatable, dimension(:,:,:) :: siwmrow !<
+  !
+  real, allocatable, dimension(:,:,:) :: sdnurox !<
+  real, allocatable, dimension(:,:,:) :: sdmarox !<
+  real, allocatable, dimension(:,:,:) :: sdacrox !<
+  real, allocatable, dimension(:,:,:) :: sdcorox !<
+  real, allocatable, dimension(:,:,:) :: sssnrox !<
+  real, allocatable, dimension(:,:,:) :: smdnrox !<
+  real, allocatable, dimension(:,:,:) :: sianrox !<
+  real, allocatable, dimension(:,:,:) :: sssmrox !<
+  real, allocatable, dimension(:,:,:) :: smdmrox !<
+  real, allocatable, dimension(:,:,:) :: sewmrox !<
+  real, allocatable, dimension(:,:,:) :: ssumrox !<
+  real, allocatable, dimension(:,:,:) :: socmrox !<
+  real, allocatable, dimension(:,:,:) :: sbcmrox !<
+  real, allocatable, dimension(:,:,:) :: siwmrox !<
+  !
   real, allocatable, dimension(:) :: tnssrow !<
   real, allocatable, dimension(:) :: tnmdrow !<
   real, allocatable, dimension(:) :: tniarow !<
@@ -891,8 +908,9 @@ program driver_pam
     !     * numerical and other constants in aerosol parameterizations.
     !
     isvdust=0                   ! flag for turning on/off extra diagnostic fields for dust
-    irfrc=0                     ! flag for calculation of radiative forcings
+    radfrc=.false.              ! flag for calculation of radiative forcings
     saverad=1./real(modl%pltfq) ! saving interval for accumulated output variables
+    rtstep=.true.               ! Flag for enabling diagnostics needed for radiative transfer
     !
     !     * define critical threshold of sea-ice concentration above which
     !     * grid point is considered to be sea-ice.
@@ -1220,6 +1238,21 @@ program driver_pam
       allocate(pm10row(ilg,ilev))
       allocate(dm25row(ilg,ilev))
       allocate(dm10row(ilg,ilev))
+      !
+      allocate(sdnurox(ilg,ilev,isdnum))
+      allocate(sdmarox(ilg,ilev,isdnum))
+      allocate(sdacrox(ilg,ilev,isdnum))
+      allocate(sdcorox(ilg,ilev,isdnum))
+      allocate(sssnrox(ilg,ilev,isdnum))
+      allocate(smdnrox(ilg,ilev,isdnum))
+      allocate(sianrox(ilg,ilev,isdnum))
+      allocate(sssmrox(ilg,ilev,isdnum))
+      allocate(smdmrox(ilg,ilev,isdnum))
+      allocate(sewmrox(ilg,ilev,isdnum))
+      allocate(ssumrox(ilg,ilev,isdnum))
+      allocate(socmrox(ilg,ilev,isdnum))
+      allocate(sbcmrox(ilg,ilev,isdnum))
+      allocate(siwmrox(ilg,ilev,isdnum))
     end if
     !
     allocate(fcanrow(ilg,ican+1))
@@ -1900,7 +1933,7 @@ program driver_pam
                      vccnrow,vcnerow,dmacrow,dmcorow,dnacrow, &
                      dncorow,duwdrow,dustrow,duthrow,fallrow, &
                      fa10row,fa2row ,fa1row ,usmkrow,defarow, &
-                     defcrow,sicn_crt,saverad,isvdust,leva, ilga, mynode)
+                     defcrow,sicn_crt,isvdust,leva, ilga, mynode)
       !
       !       * diagnostic calculations for aerosol optical and other
       !       * properties.
@@ -1914,14 +1947,15 @@ program driver_pam
                      fr1row,fr2row,sulifrc,rsuifrc,vsuifrc, &
                      f1sufrc,f2sufrc,bclifrc,rbcifrc,vbcifrc, &
                      f1bcfrc,f2bcfrc,oclifrc,rocifrc,vocifrc, &
-                     f1ocfrc,f2ocfrc,sdvlrow,sdnurow,sdmarow, &
-                     sdacrow,sdcorow,sssnrow,smdnrow,sianrow, &
-                     sssmrow,smdmrow,sewmrow,ssumrow,socmrow, &
-                     sbcmrow,siwmrow,tnssrow,tnmdrow,tniarow, &
+                     f1ocfrc,f2ocfrc,sdvlrow,sdnurox,sdmarox, &
+                     sdacrox,sdcorox,sssnrox,smdnrox,sianrox, &
+                     sssmrox,smdmrox,sewmrox,ssumrox,socmrox, &
+                     sbcmrox,siwmrox,tnssrow,tnmdrow,tniarow, &
                      tmssrow,tmmdrow,tmocrow,tmbcrow,tmsprow, &
                      snssrow,snmdrow,sniarow,smssrow,smmdrow, &
                      smocrow,smbcrow,smsprow,siwhrow,sewhrow, &
-                     pm25row,pm10row,dm25row,dm10row,saverad,irfrc)
+                     pm25row,pm10row,dm25row,dm10row, &
+                     rtstep, radfrc)
       !
       !       * use simulated cloud droplet number from pam for cloud microphysics.
       !
@@ -2377,6 +2411,21 @@ program driver_pam
           call w2dfld('cldnci',flvt1,ilev,nstpo,1,ilev,ity,ity)
         end if
         if (kxtra2) then
+          sdnurow = sdnurow + sdnurox * saverad
+          sdmarow = sdmarow + sdmarox * saverad
+          sdacrow = sdacrow + sdacrox * saverad
+          sdcorow = sdcorow + sdcorox * saverad
+          sssnrow = sssnrow + sssnrox * saverad
+          smdnrow = smdnrow + smdnrox * saverad
+          sianrow = sianrow + sianrox * saverad
+          sssmrow = sssmrow + sssmrox * saverad
+          smdmrow = smdmrow + smdmrox * saverad
+          sewmrow = sewmrow + sewmrox * saverad
+          ssumrow = ssumrow + ssumrox * saverad
+          socmrow = socmrow + socmrox * saverad
+          sbcmrow = sbcmrow + sbcmrox * saverad
+          siwmrow = siwmrow + siwmrox * saverad
+
           flvt1s(:,ity,:)=sssnrow(1,:,:)
           call w3dfld('nsdss',flvt1s,ilev,nstpo,isdnum,1,ilev, &
                         ity,ity,1,isdnum)
@@ -2440,55 +2489,54 @@ program driver_pam
         !
         if (kxtra1) then
           !
-          !           * use instantaneous instead of accumulated results
-          !           * at first time step.
+          !           * use accumulated results after the first time step.
           !
-          if (itx == 1) then
-            vbcerow=vbcerow/saverad
-            voaerow=voaerow/saverad
-            vaserow=vaserow/saverad
-            vsserow=vsserow/saverad
-            vmderow=vmderow/saverad
-            vbcwrow=vbcwrow/saverad
-            voawrow=voawrow/saverad
-            vaswrow=vaswrow/saverad
-            vsswrow=vsswrow/saverad
-            vmdwrow=vmdwrow/saverad
-            vbcgrow=vbcgrow/saverad
-            voagrow=voagrow/saverad
-            vasgrow=vasgrow/saverad
-            vssgrow=vssgrow/saverad
-            vmdgrow=vmdgrow/saverad
-            vbcdrow=vbcdrow/saverad
-            voadrow=voadrow/saverad
-            vasdrow=vasdrow/saverad
-            vssdrow=vssdrow/saverad
-            vmddrow=vmddrow/saverad
+          if (itx > 1) then
+            vbcerow=vbcerow*saverad
+            voaerow=voaerow*saverad
+            vaserow=vaserow*saverad
+            vsserow=vsserow*saverad
+            vmderow=vmderow*saverad
+            vbcwrow=vbcwrow*saverad
+            voawrow=voawrow*saverad
+            vaswrow=vaswrow*saverad
+            vsswrow=vsswrow*saverad
+            vmdwrow=vmdwrow*saverad
+            vbcgrow=vbcgrow*saverad
+            voagrow=voagrow*saverad
+            vasgrow=vasgrow*saverad
+            vssgrow=vssgrow*saverad
+            vmdgrow=vmdgrow*saverad
+            vbcdrow=vbcdrow*saverad
+            voadrow=voadrow*saverad
+            vasdrow=vasdrow*saverad
+            vssdrow=vssdrow*saverad
+            vmddrow=vmddrow*saverad
             !
-            acasrow=acasrow/saverad
-            acoarow=acoarow/saverad
-            acbcrow=acbcrow/saverad
-            acssrow=acssrow/saverad
-            acmdrow=acmdrow/saverad
-            ntrow=ntrow/saverad
-            n20row=n20row/saverad
-            n50row=n50row/saverad
-            n100row=n100row/saverad
-            n200row=n200row/saverad
-            wtrow=wtrow/saverad
-            w20row=w20row/saverad
-            w50row=w50row/saverad
-            w100row=w100row/saverad
-            w200row=w200row/saverad
-            cc02row=cc02row/saverad
-            cc04row=cc04row/saverad
-            cc08row=cc08row/saverad
-            cc16row=cc16row/saverad
-            ssunrow=ssunrow/saverad
-            vasirow=vasirow/saverad
-            vas1row=vas1row/saverad
-            vas2row=vas2row/saverad
-            vas3row=vas3row/saverad
+            acasrow=acasrow*saverad
+            acoarow=acoarow*saverad
+            acbcrow=acbcrow*saverad
+            acssrow=acssrow*saverad
+            acmdrow=acmdrow*saverad
+            ntrow=ntrow*saverad
+            n20row=n20row*saverad
+            n50row=n50row*saverad
+            n100row=n100row*saverad
+            n200row=n200row*saverad
+            wtrow=wtrow*saverad
+            w20row=w20row*saverad
+            w50row=w50row*saverad
+            w100row=w100row*saverad
+            w200row=w200row*saverad
+            cc02row=cc02row*saverad
+            cc04row=cc04row*saverad
+            cc08row=cc08row*saverad
+            cc16row=cc16row*saverad
+            ssunrow=ssunrow*saverad
+            vasirow=vasirow*saverad
+            vas1row=vas1row*saverad
+            vas2row=vas2row*saverad
+            vas3row=vas3row*saverad
           end if
           !
           ft1(ity)=vbcerow(1)
@@ -2595,97 +2643,6 @@ program driver_pam
           call w2dfld('fo3',flvt1,ilev,nstpo,1,ilev,ity,ity)
           flvt1(:,ity)=h2o2frrow(1,:)
           call w2dfld('fhp',flvt1,ilev,nstpo,1,ilev,ity,ity)
-        end if
-        !
-        !         * reset accumulated fields.
-        !
-        if (kxtra1) then
-          vbcerow=0.
-          voaerow=0.
-          vaserow=0.
-          vsserow=0.
-          vmderow=0.
-          vbcwrow=0.
-          voawrow=0.
-          vaswrow=0.
-          vsswrow=0.
-          vmdwrow=0.
-          vbcdrow=0.
-          voadrow=0.
-          vasdrow=0.
-          vssdrow=0.
-          vmddrow=0.
-          vbcgrow=0.
-          voagrow=0.
-          vasgrow=0.
-          vssgrow=0.
-          vmdgrow=0.
-          ssunrow=0.
-          vasnrow=0.
-          vncnrow=0.
-          vscdrow=0.
-          vgsprow=0.
-          sncnrow=0.
-          scndrow=0.
-          sgsprow=0.
-          acasrow=0.
-          acoarow=0.
-          acbcrow=0.
-          acssrow=0.
-          acmdrow=0.
-          ntrow=0.
-          n20row=0.
-          n50row=0.
-          n100row=0.
-          n200row=0.
-          wtrow=0.
-          w20row=0.
-          w50row=0.
-          w100row=0.
-          w200row=0.
-          cc02row=0.
-          cc04row=0.
-          cc08row=0.
-          cc16row=0.
-          vasirow=0.
-          vas1row=0.
-          vas2row=0.
-          vas3row=0.
-        end if
-        if (kxtra2) then
-          cornrow=0.
-          cormrow=0.
-          rsn1row=0.
-          rsm1row=0.
-          rsn2row=0.
-          rsm2row=0.
-          rsn3row=0.
-          rsm3row=0.
-          vrn1row=0.
-          vrm1row=0.
-          vrn2row=0.
-          vrm2row=0.
-          vrn3row=0.
-          vrm3row=0.
-          sdvlrow=0.
-          defxrow=0.
-          defnrow=0.
-          dmacrow=0.
-          dmcorow=0.
-          dnacrow=0.
-          dncorow=0.
-          defarow=0.
-          defcrow=0.
-        end if
-        if (isvdust > 0) then
-          duwdrow=0.
-          dustrow=0.
-          duthrow=0.
-          fallrow=0.
-          fa10row=0.
-          fa2row =0.
-          fa1row =0.
-          usmkrow=0.
         end if
         !
         !< <<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
