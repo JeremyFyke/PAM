@@ -1,11 +1,10 @@
 subroutine xtchempam(xrow,th,qv, &
                            sgpp,dshj,shj,cszrow,zdayl,pressg, &
                            sfrc,ohrow,h2o2row,o3row,no3row, &
-                           hno3row,nh3row,nh4row,isvchem, &
+                           hno3row,nh3row,nh4row,lsvchem, &
                            dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
                            zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
-                           kount,ztmst, &
-                           saverad,ntrac,ilg,il1,il2,ilev,lev)
+                           kount,ztmst,ntrac,ilg,il1,il2,ilev,lev)
   !
   !     * feb 04, 2015 - k.vonsalzen. new version for gcm18:
   !     *                             - zzoh scaled by tuning factor "ATUNE".
@@ -20,11 +19,10 @@ subroutine xtchempam(xrow,th,qv, &
   integer, intent(in) :: il2
   integer, intent(in) :: ilev
   integer, intent(in) :: ilg
-  integer, intent(in) :: isvchem
   integer, intent(in) :: kount
   integer, intent(in) :: lev
   integer, intent(in) :: ntrac
-  real, intent(in) :: saverad
+  logical, intent(in) :: lsvchem
   real, intent(in) :: ztmst
   !
   real, intent(inout)   :: xrow(ilg,ilev,ntrac) !<
@@ -50,9 +48,9 @@ subroutine xtchempam(xrow,th,qv, &
   real, intent(in)   :: nh3row (ilg,ilev) !<
   real, intent(in)   :: nh4row (ilg,ilev) !<
   !
-  real, intent(inout)   :: dox4row(ilg) !<
-  real, intent(inout)   :: doxdrow(ilg) !<
-  real, intent(inout)   :: noxdrow(ilg) !<
+  real, intent(out)   :: dox4row(ilg) !<
+  real, intent(out)   :: doxdrow(ilg) !<
+  real, intent(out)   :: noxdrow(ilg) !<
   !
   !     * arrays shared with cond in physics.
   !
@@ -66,7 +64,7 @@ subroutine xtchempam(xrow,th,qv, &
   real, intent(in)   :: clrfs(ilg,ilev) !<
   real, intent(in)   :: zfsubl(ilg,ilev) !<
   !
-  real, intent(inout)  ,  dimension(ilg,ilev)  :: sgpp !<
+  real, intent(out)  ,  dimension(ilg,ilev)  :: sgpp !<
   !
   real :: asrphob
   real :: asrso4
@@ -85,9 +83,7 @@ subroutine xtchempam(xrow,th,qv, &
   real :: zavo
   real :: zdms
   real :: zexp
-  real :: zh
   real :: zhil
-  real :: zk
   real :: zk2
   real :: zk2f
   real :: zk2i
@@ -104,7 +100,6 @@ subroutine xtchempam(xrow,th,qv, &
   real :: ztk3
   real :: ztka
   real :: ztkb
-  real :: ztpq
   real :: zxtp1dms
   real :: zxtp1so2
   !
@@ -197,13 +192,10 @@ subroutine xtchempam(xrow,th,qv, &
   !
   real :: xtoc
   real :: ctox
-  real :: zfarr
   xtoc(x,y)=x*6.022e+20/y
   ctox(x,y)=y/(6.022e+20*x)
   !
   !     * x = density of air, y = mol weight in gramm
-  !
-  zfarr(zk,zh,ztpq)=zk*exp(zh*ztpq)
   !-----------------------------------------------------------------------
   !
   !     * constants.
@@ -265,6 +257,10 @@ subroutine xtchempam(xrow,th,qv, &
   if (kount<2) return
   !-----------------------------------------------------------------
   !     * hydrogen peroxide production and initialization.
+  !
+  dox4row = 0.0
+  doxdrow = 0.0
+  noxdrow = 0.0
   !
   do jk=1,ilev
     do il=il1,il2
@@ -477,11 +473,9 @@ subroutine xtchempam(xrow,th,qv, &
           sgpp(il,jk)=sgpp(il,jk)+0.25*zdms
         end if
         !
-        if (isvchem/=0) then
-          dox4row(il)=dox4row(il)+zso2*dshj(il,jk)*pressg(il) &
-                /grav*saverad
-          doxdrow(il)=doxdrow(il)+zdms*dshj(il,jk)*pressg(il) &
-                /grav*saverad
+        if (lsvchem) then
+          dox4row(il)=dox4row(il)+zso2*dshj(il,jk)*pressg(il)/grav
+          doxdrow(il)=doxdrow(il)+zdms*dshj(il,jk)*pressg(il)/grav
         end if
       end if
     end do ! loop 410
@@ -509,9 +503,8 @@ subroutine xtchempam(xrow,th,qv, &
           zdms=min(zdms,zxtp1dms*pqtmst)
           zxte(il,jk,idms)=zxte(il,jk,idms)-zdms
           zxte(il,jk,jt)=zxte(il,jk,jt)+zdms
-          if (isvchem/=0) then
-            noxdrow(il)=noxdrow(il)+zdms*dshj(il,jk)*pressg(il) &
-                   /grav*saverad
+          if (lsvchem) then
+            noxdrow(il)=noxdrow(il)+zdms*dshj(il,jk)*pressg(il)/grav
           end if
         end if
       end if
