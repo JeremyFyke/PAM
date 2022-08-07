@@ -1,4 +1,4 @@
-subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
+subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac,mynode)
   !-----------------------------------------------------------------------
   !     purpose:
   !     --------
@@ -14,9 +14,12 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
   !
   implicit none
   !
-  integer :: i
+  integer, intent(in) :: mynode !< Processor tile
   integer, intent(in) :: ntrac !< Number of tracers
   integer, intent(inout) :: ntracp !< Number of aerosol tracers
+  integer, intent(inout), dimension(ntrac) :: iainda !< Tracer index array
+  integer, intent(inout) :: iaindt !< First index for PLA/PAM tracers
+  integer, intent(inout), dimension(ntrac) :: itrwet !< Flags to enable wet deposition
   !
   !     * maximum number of aerosol tracers. maxaero should be
   !     * equal to the number of aerosol tracers that are specified
@@ -28,11 +31,9 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
   !
   integer, parameter :: maxothr=5 !<
   !
+  integer :: i
   character(len=4) :: chtmp !<
   character(len=4), dimension(ntrac) :: chmnam !<
-  integer, intent(inout), dimension(ntrac) :: iainda !< Tracer index array
-  integer, intent(inout) :: iaindt !< First index for PLA/PAM tracers
-  integer, intent(inout), dimension(ntrac) :: itrwet !< Flags to enable wet deposition
   !
   !-----------------------------------------------------------------------
   !     * check if sufficient memory is available to accommodate tracers.
@@ -43,12 +44,12 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
   !     * give warning in case the memory required for tracers is less
   !     * than specified. change ntrac accordingly if this warning appears.
   !
-  if (ntrac > maxaero+maxothr) call wrn('TRINFO',-1)
+  if (ntrac > maxaero+maxothr) call wrn('TRINFO',-2)
   !
   !     * ALSO MAKE SURE THAT TRACER NAMES FOR AEROSOL DON'T EXCEED 3
   !     * letters.
   !
-  if (maxaero > 99) call xit('TRINFO',-2)
+  if (maxaero > 99) call xit('TRINFO',-3)
   !
   !     * initialization of tracer names.
   !
@@ -70,7 +71,7 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
   !     * specify tracer names for gases (needs to be consistent with
   !     * parameter maxothr).
   !
-  if (maxothr /= 5) call xit('TRINFO',-3)
+  if (maxothr /= 5) call xit('TRINFO',-4)
   chmnam(maxaero+1)=' SO2'
   chmnam(maxaero+2)=' DMS'
   chmnam(maxaero+3)=' HPO'
@@ -79,12 +80,12 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
   !
   !     * summary of gas tracers.
   !
+  if (mynode == 0) then
   write(6,'(1X)')
   write(6,'(A9)')    '*** Gases'
   write(6,'(1X)')
   write(6,'(2X,A62)') &
-            'Gas Index          Gas Type                             Tra &
-      cer'
+            'Gas Index          Gas Type                             Tracer'
   write(6,'(3X,A4,14X,A14,24X,I2)') 'ISO2','SO2           ', &
                                         maxaero+1
   write(6,'(3X,A4,14X,A14,24X,I2)') 'IDMS','DMS           ', &
@@ -96,6 +97,7 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
   write(6,'(3X,A4,14X,A14,24X,I2)') 'IGSP','SOA PRECURSORS', &
                                         maxaero+5
   write(6,'(1X)')
+  end if
   !
   !-----------------------------------------------------------------------
   !     * specify corresponding tracer indices. make sure that
@@ -121,19 +123,20 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
   !     * with names that start with an "A" and are followed by a number
   !     * ARE CONSIDERED AEROSOL TRACERS (I.E. FORMAT ' A##').
   !
+  if (mynode == 0) then
   write(6,'(1X)')
   write(6,'(A12)')    '*** Aerosols'
   write(6,'(1X)')
   write(6,'(2X,A62)') &
-            'Aer Index          Aer Type                             Tra &
-      cer'
+            'Aer Index          Aer Type                             Tracer'
+  end if
   iainda=-1
   ntracp=0
   do i=1,ntrac
     itrwet(i)=0
     chtmp=chmnam(i)
     if (i <= maxaero) then
-      write(6,'(3X,A2,A2,14X,A4,34X,I2)') 'IA',chtmp(3:4),chtmp,i
+      if (mynode == 0) write(6,'(3X,A2,A2,14X,A4,34X,I2)') 'IA',chtmp(3:4),chtmp,i
     end if
     if (chtmp(2:2) == 'A' &
         .and. (chtmp(3:3) == '0' .or. chtmp(3:3) == '1' &
@@ -148,7 +151,7 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
         .or. chtmp(4:4) == '8' .or. chtmp(4:4) == '9') &
         ) then
       ntracp=ntracp+1
-      if (ntracp > ntrac) call xit('TRINFO',-4)
+      if (ntracp > ntrac) call xit('TRINFO',-5)
       iainda(ntracp)=i
     end if
   end do

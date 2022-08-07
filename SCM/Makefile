@@ -51,11 +51,11 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	  rad/effrv.F90 rad/effrve.F90 rad/radpare.F90 rad/radpari.F90 rad/rdconf.F90 \
 	  seas/ssfcc.F90 seas/ssgen.F90
 
-.SCMMODULES = gen/fpdef_mod.f90 gen/iodatif_mod.f90 gen/iodat_mod.f90 gen/psizes_mod.f90 \
-              gen/runinfo_mod.f90 gen/sdphys_mod.f90 gen/trcind_mod.f90 rwflds/wfld_mod.f90
+.SCMMODULES = gen/iodatif_mod.f90 gen/iodat_mod.f90 gen/psizes_mod.f90 \
+              gen/runinfo_mod.f90 gen/trcind_mod.f90 rwflds/wfld_mod.f90
 
 .SCMFILES = chem/xtchempam.f90 chem/sunlit_hours_per_day.f90 cloud/cldphys.f90 cloud/statcld.f90 cloud/zcr.f90 depo/drydepg.f90 depo/wetdep4.f90 emis/emidms.f90 \
-            gen/initio.f90 gen/trinfo.f90 gen/chkio.f90 gen/wrn.f90 gen/xit.f90 \
+            gen/initio.f90 gen/trinfo.f90 gen/chkio.f90 gen/xit.f90 \
             rad/aeromx3data.f90 rad/aeromx3op.f90 rad/dustaerop.f90 rad/mvidx.f90 rad/ssaltaerop.f90 \
             netcdf/rdncdat.f90 netcdf/rdncdatrs.f90 netcdf/rdncdima.f90 netcdf/setncdim.f90 netcdf/setncdimpre.f90 \
             netcdf/setncdimprepam.f90 netcdf/wncdat.f90 netcdf/wncdatrs.f90 \
@@ -107,8 +107,8 @@ pamfast:
 
 scmfast:
 	@echo "Compile SCM files"
-	cd scmpam; $(MAKE) -f ../Makefile  $(.OMODULESSCM) INCLUDE=-I.
-	cd scmpam; $(MAKE) -f ../Makefile  $(.OFILESSCM) INCLUDE="-I. $(NETCDFINC_$(FC))"
+	cd scmpam; $(MAKE) -f ../Makefile  $(.OMODULESSCM) INCLUDE="-I. -I../../"
+	cd scmpam; $(MAKE) -f ../Makefile  $(.OFILESSCM) INCLUDE="-I. -I../../ $(NETCDFINC_$(FC))"
 
 pamlibrary:
 	@echo "Target library"
@@ -127,7 +127,7 @@ scm:
 	@echo "Compile the PAM/SCM preprocessor to generate tracer boundary conditions"
 	$(FC) $(OPTS_$(FC)) ./preproc_pam.f90 $(LIBNAME) $(SCMLIBNAME) -I../ -I./scmpam/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o preproc_pam
 	@echo "Compile the SCM meteorology preprocessor"
-	$(FC) $(OPTS_$(FC)) ./preproc.f90 $(SCMLIBNAME) -I./scmpam/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o preproc
+	$(FC) $(OPTS_$(FC)) ./preproc.f90 $(SCMLIBNAME) -I../ -I./scmpam/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o preproc
 	@echo "Compile the SCM"
 	$(FC) $(OPTS_$(FC)) ./scm_pam.f90 $(LIBNAME) $(SCMLIBNAME) -I../ -I./scmpam/ $(NETCDFINC_$(FC)) $(NETCDFLIB_$(FC)) -o scm_pam
 

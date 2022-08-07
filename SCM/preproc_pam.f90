@@ -40,10 +40,6 @@ program pam_pre
   real :: ztmp
   real :: ztmpp
   !
-  real(r8), parameter :: tstt2=1. !<
-  real(r4), parameter :: tstt1=1. !<
-  real, parameter :: tstt=1. !<
-  !
   !     * pla parameters - these need to be consistent with the same
   !     * parameters in pam.
   !
@@ -239,7 +235,6 @@ program pam_pre
   real, dimension(nrmfld) :: anrmf !<
   real, dimension(isdust) :: asdus !<
   !
-  integer :: ntracp !<
   integer :: iaindt !< First index for PLA/PAM tracers
   integer, allocatable, dimension(:) :: iainda !<
   integer, allocatable, dimension(:) :: itrwet !<
@@ -250,6 +245,7 @@ program pam_pre
   !
   data nupar /5 /
   !
+  mynode=0
   ntrac = 29
   allocate(atrac(ntrac))
   allocate(iainda(ntrac))
@@ -280,7 +276,7 @@ program pam_pre
   !-----------------------------------------------------------------------
   !     * tracer information for driving model.
   !
-  call trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
+  call trinfo(ntracp,iainda,iaindt,itrwet,ntrac,mynode)
   !
   !     * allocate and initialize array for aerosol tracer indices.
   !
@@ -693,7 +689,8 @@ program pam_pre
   nucoa=77
   open(nucoa,file='COAGDAT')
   write(6,'(A41)') 'INITIALIZATION OF BASIC PLA PARAMETERS...'
-  call sdconf(nupar,nucoa,mynode)
+  call sdread(nupar)
+  call sdconf(nucoa,mynode)
   !
   !     * initial aerosol size distributions.
   !

@@ -19,7 +19,8 @@ module psizes
   integer :: ilev !<
   integer :: levs !<
   !     * tracers
-  integer :: ntrac !<
+  integer :: ntrac   ! number of all tracers
+  integer :: ntracp  ! number of aerosol tracers
   !     * number of distinct canopy types in class
   integer, parameter :: ican = 4 !<
   !
