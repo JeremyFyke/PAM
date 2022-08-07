@@ -13,8 +13,8 @@ contains
     !=======================================================================
     use fpdef
     integer, intent(in) :: nin !<
-    real, intent(inout)(r8), dimension(nin) :: xout !<
-    real, intent(in)(r8), dimension(nin) :: xin !<
+    real(r8), intent(inout), dimension(nin) :: xout !<
+    real(r8), intent(in), dimension(nin) :: xin !<
     !
     if (kdbl) then
       xout(1:nin) = exp(xin(1:nin))
@@ -30,8 +30,8 @@ contains
     !=======================================================================
     use fpdef
     integer, intent(in) :: nin !<
-    real, intent(inout)(r8), dimension(nin) :: xout !<
-    real, intent(in)(r8), dimension(nin) :: xin !<
+    real(r8), intent(inout), dimension(nin) :: xout !<
+    real(r8), intent(in), dimension(nin) :: xin !<
     !
     if (kdbl) then
       xout(1:nin) = log(xin(1:nin))
@@ -47,8 +47,8 @@ contains
     !=======================================================================
     use fpdef
     integer, intent(in) :: nin !<
-    real, intent(inout)(r8), dimension(nin) :: xout !<
-    real, intent(in)(r8), dimension(nin) :: xin !<
+    real(r8), intent(inout), dimension(nin) :: xout !<
+    real(r8), intent(in), dimension(nin) :: xin !<
     !
     if (kdbl) then
       xout(1:nin) = sqrt(xin(1:nin))

@@ -584,7 +584,6 @@ program driver_pam
   logical :: kactd !<
   logical :: krad !<
   logical, parameter :: kcdnc = .true. !<
-  integer :: ntracp !< Number of aerosol tracers
   integer :: iaindt !< First index for PLA/PAM tracers
   integer, allocatable, dimension(:) :: iainda !< Tracer index array
   integer, allocatable, dimension(:) :: iaind !< Aerosol tracer index array
@@ -931,7 +930,7 @@ program driver_pam
     !
     allocate(iainda(ntrac))
     allocate(itrwet(ntrac))
-    call trinfo(ntracp,iainda,iaindt,itrwet,ntrac)
+    call trinfo(ntracp,iainda,iaindt,itrwet,ntrac,mynode)
     !
     !     * allocate and initialize array for aerosol tracer indices.
     !
@@ -1868,14 +1867,13 @@ program driver_pam
       !
       !     * calculate fraction of sunlit hours per day (zdayl).
       !
-      call sunlit_hours_per_day(radj,sin(dec),cos(dec),il1,il2,ilg,zdayl) ! nb zdayl used in xtchempam is the inverse of zdayl from sunlit_hours_per_day
+      call sunlit_hours_per_day(radj,sin(dec),cos(dec),il1,il2,ilg,zdayl)
       !
       !     * gas-phase chemistry
       !
       call xtchempam(xrow,throw,qrow, &
-                       sgpp,dshj,shj,cszrow,1/zdayl,pressg,iaind,ntracp, &
+                       sgpp,dshj,shj,cszrow,zdayl,pressg,iaind,ntracp, &
                        sfrcrol,ohrow,bghpo,o3row,no3row, &
-                       hno3row,nh3row,nh4row, &
                        dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
                        zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
                        itrwet,iso2,idms,ihpo,dt, &

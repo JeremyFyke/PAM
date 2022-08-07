@@ -9,7 +9,7 @@ subroutine sunlit_hours_per_day(latitude, & ! input
                                 il1, &
                                 il2, &
                                 ilg, &
-                                frac_sunlit_hours) ! output
+                                inv_frac_sunlit_hours) ! output
   implicit none
   ! parameters
   real, parameter :: pi=3.1415926 !<
@@ -24,15 +24,18 @@ subroutine sunlit_hours_per_day(latitude, & ! input
   real, intent(in)    :: cos_declination !< Cosine of declination angle for current timestep \f$[unitless]\f$
   real, intent(in), dimension(ilg) :: latitude !< Latitude for atmospheric columns \f$[degrees (radians?)]\f$
   ! output
-  real, intent(out), dimension(ilg) :: frac_sunlit_hours !< Fraction of sunlit hours in a day for current latitude and timestep \f$[unitless]\f$
+  real, intent(out), dimension(ilg) :: inv_frac_sunlit_hours !< Inverse of the fraction of sunlit hours in a day for current latitude and timestep \f$[unitless]\f$
   ! local
   integer :: il !<
   real :: cos_sunrise_hour_angle ! cosine of the solar hour angle at sunrise [unitless]
   real :: sunrise_hour_angle ! solar hour angle at sunrise [degrees]
   real, dimension(ilg) :: sunlit_hours ! number of sunlit hours [hours]
+  real, dimension(ilg) :: frac_sunlit_hours !< Fraction of sunlit hours in a day for current latitude and timestep \f$[unitless]\f$
+
   ! initialize arrays
   sunlit_hours      = 0.0
-  frac_sunlit_hours = 0.0
+!  frac_sunlit_hours = 0.0
+  inv_frac_sunlit_hours = 0.0
   do il=il1,il2
     cos_sunrise_hour_angle = -tan(latitude(il)) * (sin_declination/cos_declination)
     if (cos_sunrise_hour_angle <= -1.0) then ! sun is up all day
@@ -51,7 +54,9 @@ subroutine sunlit_hours_per_day(latitude, & ! input
     end if ! cos_sunrise_hour_angle
   end do ! il
   ! scale the number of sunlit hours by the number of hours per day.
-  frac_sunlit_hours = sunlit_hours / hours_per_day
+  !frac_sunlit_hours = sunlit_hours / hours_per_day
+  where (sunlit_hours > 0.0) inv_frac_sunlit_hours = hours_per_day / sunlit_hours
+
   return
 end subroutine sunlit_hours_per_day
 !> \file

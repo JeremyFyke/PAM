@@ -9,7 +9,7 @@ subroutine wrn(name,n)
   implicit none
   !
   integer :: i !<
-  integer :: n !<
+  integer, intent(in) :: n !<
   character(len=*) :: name !<
   character(len=4) :: dash !<
   character(len=4) :: star !<

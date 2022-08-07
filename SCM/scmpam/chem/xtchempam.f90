@@ -1,7 +1,6 @@
 subroutine xtchempam(xrow,th,qv, &
                            sgpp,dshj,shj,cszrow,zdayl,pressg,iaind,ntracp, &
                            sfrc,ohrow,h2o2row,o3row,no3row, &
-                           hno3row,nh3row,nh4row, &
                            dox4row,doxdrow,noxdrow,zclf,zmratep,zfsnow, &
                            zfrain,zmlwc,zfevap,clrfr,clrfs,zfsubl,atau, &
                            itrwet,iso2,idms,ihpo,ztmst, &
@@ -45,9 +44,6 @@ subroutine xtchempam(xrow,th,qv, &
   real, intent(in)   :: h2o2row(ilg,ilev) !<
   real, intent(in)   :: o3row  (ilg,ilev) !<
   real, intent(in)   :: no3row (ilg,ilev) !<
-  real, intent(in)   :: hno3row(ilg,ilev) !<
-  real, intent(in)   :: nh3row (ilg,ilev) !<
-  real, intent(in)   :: nh4row (ilg,ilev) !<
   !
   real, intent(inout)   :: dox4row(ilg) !<
   real, intent(inout)   :: doxdrow(ilg) !<
