@@ -10,7 +10,7 @@ subroutine dufcc (flnd,gt,smfr,fn,zspd,ustard, &
                         st13,st14,st15,st16,st17, &
                         uth,srel,srelv,su_srelv, &
                         tdflx,tdsize,tdvar,tdmask,ilga,isec, &
-                        isvdust,defa,defc, &
+                        lsvdust,defa,defc, &
                         fall,fa10,fa2,fa1, &
                         duwd,dust,duth,usmk, &
                         diagmas,diagnum,isdust)
@@ -26,7 +26,7 @@ subroutine dufcc (flnd,gt,smfr,fn,zspd,ustard, &
   !
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: isec !< Number of size sections
-  integer, intent(in) :: isvdust !< Switch for turning on/off extra diagnostic calculations for mineral dust processes
+  logical, intent(in) :: lsvdust !< Switch for turning on/off extra diagnostic calculations for mineral dust processes
   integer, intent(in) :: isdust !< Extra output for mineral dust
   real, intent(out), dimension(ilga,isdust*2) :: diagmas !< Diagnostic calculation for model output of mass \f$[kg/m^2/sec]\f$
   real, intent(out), dimension(ilga,isdust*2) :: diagnum !< Diagnostic calculation for model output of number \f$[1/m^2/sec]\f$
@@ -163,18 +163,18 @@ subroutine dufcc (flnd,gt,smfr,fn,zspd,ustard, &
   !    --------------------------------------------------------------
   !     * initialization of diagnostic arrays.
   !
-  if (isvdust>0) then
-    defa=0.
-    defc=0.
-    fall=0.
-    fa10=0.
-    fa2=0.
-    fa1=0.
-    duwd=0.
-    dust=0.
-    duth=0.
-    usmk=0.
-  end if
+  defa=0.
+  defc=0.
+  fall=0.
+  fa10=0.
+  fa2=0.
+  fa1=0.
+  duwd=0.
+  dust=0.
+  duth=0.
+  usmk=0.
+  diagmas = 0.0
+  diagnum = 0.0
 
   !      initial calculation (c_eff)
   !
@@ -343,11 +343,6 @@ subroutine dufcc (flnd,gt,smfr,fn,zspd,ustard, &
     !
     do is=1,isec
       flux_num(il,is)=0.
-    end do
-    !
-    do nn=1,ntrace
-      fluxbin(il,nn)=0.
-      flux_6h(il,nn)=0.
     end do
     !
     do kk=1,nclass
@@ -644,110 +639,19 @@ subroutine dufcc (flnd,gt,smfr,fn,zspd,ustard, &
     end if    ! dust_mask
   end do      ! il
   !
-  !     calculate fluxes in each internal tracer classes (8)
-  !
-  do nn=1,ntrace
-    do il=1,ilga
-      if (dust_mask(il)==1 .and. c_eff(il)>0.) then
-        do kk=(nn-1)*nbin+1,nn*nbin
-          fluxbin(il,nn)=fluxbin(il,nn)+fluxtyp(il,kk)
-        end do
-        ! mask out dust fluxes, where soil moisture threshold is reached
-        if (smfr(il)>w0) fluxbin(il,nn)=0.
-        ! fluxbin: g/cm2/sec; flux_6h: g/m2/sec
-        ! exclude snow covered region and weighted by vegetation cover
-        if (fn(il)>0.1) fluxbin(il,nn)=0.
-        flux_6h(il,nn)=fluxbin(il,nn)*10000.*slai(il)
-      end if ! dust_mask
-    end do  ! il
-  end do   ! nn
-  !
   !     emission flux calculation done
   !
   !   --------------------------------------------------------------
   !
-  !      diagnostic calculation for model output
-  !
   !      ! initialization for output arrays
   !
   do il=1,ilga
-    fluxall(il)=0.
-    fluxa10(il)=0.
-    fluxa2(il)=0.
-    fluxa1(il)=0.
-    flux_ai(il)=0.
-    flux_ci(il)=0.
     tdflx(il,:)=0.
     tdsize(il,:)=0.
     tdvar(il,:)=0.
     tdmask(il)=0.
     !
-    do isf=1,isdust*2
-      diagmas(il,isf)= 0.0
-      diagnum(il,isf)= 0.0
-    end do
-    !
   end do
-  !
-  do il=1,ilga
-    if (dust_mask(il)==1 .and. c_eff(il)>0.) then
-      !
-      !       unit of emission flux: flux_6h [g/m2/sec]
-      !
-      do nn=1,ntrace
-        fluxall(il)=fluxall(il)+flux_6h(il,nn)
-        if (dbmax(nn)<=10.) fluxa10(il)=fluxa10(il)+flux_6h(il,nn)
-        if (dbmax(nn)<=2.) fluxa2(il)=fluxa2(il)+flux_6h(il,nn)
-        if (dbmax(nn)<=1.) fluxa1(il)=fluxa1(il)+flux_6h(il,nn)
-      end do
-      !
-      !       sum over internal tracer classes for ai and ci modes
-      !
-      !       accumulation mode
-      !
-      do nn=minai,maxai
-        flux_ai(il)=flux_ai(il)+flux_6h(il,nn)
-      end do
-      !
-      !       coarse mode
-      !
-      do nn=minci,maxci
-        flux_ci(il)=flux_ci(il)+flux_6h(il,nn)
-      end do
-      !
-      !       emission mass flux: g/m2/sec -> kg/m2/sec
-      !
-      flux_ai(il)=max(flux_ai(il)*1.e-3,0.)
-      flux_ci(il)=max(flux_ci(il)*1.e-3,0.)
-      fluxall(il)=max(fluxall(il)*1.e-3,0.)
-      fluxa10(il)=max(fluxa10(il)*1.e-3,0.)
-      fluxa2(il)=max(fluxa2(il)*1.e-3,0.)
-      fluxa1(il)=max(fluxa1(il)*1.e-3,0.)
-      !
-      !       save dust emission fluxes
-      !
-      if (isvdust>0) then
-        defa(il)=flux_ai(il)
-        defc(il)=flux_ci(il)
-        !
-        fall(il)=fluxall(il)
-        fa10(il)=fluxa10(il)
-        fa2(il) =fluxa2(il)
-        fa1(il) =fluxa1(il)
-      end if
-      !
-    end if ! (dust_mask and c_eff)
-    !
-    !       save dust wind components
-    !
-    if (isvdust>0) then
-      duwd(il)=du_wind(il)
-      dust(il)=ustar_d(il)
-      duth(il)=du_th(il)
-      usmk(il)=ustar_acrit(il)
-    end if
-    !
-  end do ! il
   !
   !   --------------------------------------------------------------
   !
@@ -780,20 +684,6 @@ subroutine dufcc (flnd,gt,smfr,fn,zspd,ustard, &
         dpc(kk)=dpb(kk)+(dpb(kk+1)-dpb(kk))/2.
         fluxnum(il,kk)=1.e12*fluxmas(il,kk)/(rop* &
                           4./3.*pi*dpc(kk)**3)
-        !
-        !       ! fluxmas: g/m2/sec; fluxnum: 1/m2/sec
-        !
-        if (isvdust>0) then
-          diagmas(il,kk)=fluxmas(il,kk)/log(dpb(kk+1)/dpb(kk))
-          diagnum(il,kk)=fluxnum(il,kk)/log(dpb(kk+1)/dpb(kk))
-        end if
-      end do
-      !
-      !        ! diagmas: kg/m2/sec; diagnum: 1/m2/sec
-      !
-      do isf=1,isdust*2
-        diagmas(il,isf)=max(diagmas(il,isf)*1.e-3,0.)
-        diagnum(il,isf)=max(diagnum(il,isf),0.)
       end do
       !
     end if  ! (dust_mask and c_eff)
@@ -857,6 +747,117 @@ subroutine dufcc (flnd,gt,smfr,fn,zspd,ustard, &
     end if
     !
   end do     ! il
+  !
+  !   --------------------------------------------------------------
+  !
+  if (lsvdust) then
+    !      diagnostic calculation for model output
+    !
+    ! initializations
+    !
+    do il=1,ilga
+      fluxall(il)=0.
+      fluxa10(il)=0.
+      fluxa2(il)=0.
+      fluxa1(il)=0.
+      flux_ai(il)=0.
+      flux_ci(il)=0.
+      do nn=1,ntrace
+        fluxbin(il,nn)=0.
+        flux_6h(il,nn)=0.
+      end do
+    end do
+    !
+    !     calculate fluxes in each internal tracer classes (8)
+    !
+    do nn=1,ntrace
+      do il=1,ilga
+        if (dust_mask(il)==1 .and. c_eff(il)>0.) then
+          do kk=(nn-1)*nbin+1,nn*nbin
+            fluxbin(il,nn)=fluxbin(il,nn)+fluxtyp(il,kk)
+          end do
+          ! mask out dust fluxes, where soil moisture threshold is reached
+          if (smfr(il)>w0) fluxbin(il,nn)=0.
+          ! fluxbin: g/cm2/sec; flux_6h: g/m2/sec
+          ! exclude snow covered region and weighted by vegetation cover
+          if (fn(il)>0.1) fluxbin(il,nn)=0.
+          flux_6h(il,nn)=fluxbin(il,nn)*10000.*slai(il)
+        end if ! dust_mask
+      end do  ! il
+    end do   ! nn
+    !
+    do il=1,ilga
+      if (dust_mask(il)==1 .and. c_eff(il)>0.) then
+        !
+        !       unit of emission flux: flux_6h [g/m2/sec]
+        !
+        do nn=1,ntrace
+          fluxall(il)=fluxall(il)+flux_6h(il,nn)
+          if (dbmax(nn)<=10.) fluxa10(il)=fluxa10(il)+flux_6h(il,nn)
+          if (dbmax(nn)<=2.) fluxa2(il)=fluxa2(il)+flux_6h(il,nn)
+          if (dbmax(nn)<=1.) fluxa1(il)=fluxa1(il)+flux_6h(il,nn)
+        end do
+        !
+        !       sum over internal tracer classes for ai and ci modes
+        !
+        !       accumulation mode
+        !
+        do nn=minai,maxai
+          flux_ai(il)=flux_ai(il)+flux_6h(il,nn)
+        end do
+        !
+        !       coarse mode
+        !
+        do nn=minci,maxci
+          flux_ci(il)=flux_ci(il)+flux_6h(il,nn)
+        end do
+        !
+        !       emission mass flux: g/m2/sec -> kg/m2/sec
+        !
+        flux_ai(il)=max(flux_ai(il)*1.e-3,0.)
+        flux_ci(il)=max(flux_ci(il)*1.e-3,0.)
+        fluxall(il)=max(fluxall(il)*1.e-3,0.)
+        fluxa10(il)=max(fluxa10(il)*1.e-3,0.)
+        fluxa2(il)=max(fluxa2(il)*1.e-3,0.)
+        fluxa1(il)=max(fluxa1(il)*1.e-3,0.)
+        !
+        !       save dust emission fluxes
+        !
+        defa(il)=flux_ai(il)
+        defc(il)=flux_ci(il)
+        !
+        fall(il)=fluxall(il)
+        fa10(il)=fluxa10(il)
+        fa2(il) =fluxa2(il)
+        fa1(il) =fluxa1(il)
+        !
+        !      dust emission size distri. (for diagnostics)
+        !
+        do kk=1,nclass
+          !
+          !       ! fluxmas: g/m2/sec; fluxnum: 1/m2/sec
+          !
+          diagmas(il,kk)=fluxmas(il,kk)/log(dpb(kk+1)/dpb(kk))
+          diagnum(il,kk)=fluxnum(il,kk)/log(dpb(kk+1)/dpb(kk))
+        end do
+        !
+        !        ! diagmas: kg/m2/sec; diagnum: 1/m2/sec
+        !
+        do isf=1,isdust*2
+          diagmas(il,isf)=max(diagmas(il,isf)*1.e-3,0.)
+          diagnum(il,isf)=max(diagnum(il,isf),0.)
+        end do
+        !
+      end if ! (dust_mask and c_eff)
+      !
+      !       save dust wind components
+      !
+      duwd(il)=du_wind(il)
+      dust(il)=ustar_d(il)
+      duth(il)=du_th(il)
+      usmk(il)=ustar_acrit(il)
+    end do ! il
+  end if
   !
   !   --------------------------------------------------------------
   !

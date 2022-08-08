@@ -10,7 +10,7 @@ subroutine dustem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas, &
                          flnd,gt,smfr,fn,zspd,ustard, &
                          suz0,slai,spot,st02,st03,st04,st06, &
                          st13,st14,st15,st16,st17, &
-                         isvdust,defa,defc, &
+                         lsvdust,defa,defc, &
                          fall,fa10,fa2,fa1, &
                          duwd,dust,duth,usmk, &
                          diagmas,diagnum,isdust,desize,deflux,defnum, &
@@ -24,7 +24,7 @@ subroutine dustem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas, &
   !
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
-  integer, intent(in) :: isvdust !< Switch for turning on/off extra diagnostic calculations for mineral dust processes
+  logical, intent(in) :: lsvdust !< Switch for turning on/off extra diagnostic calculations for mineral dust processes
   integer, intent(in) :: isdust !< Extra output for mineral dust
   integer, intent(in) :: isdiag !< Number of diagnostic sections
   real, intent(out), dimension(ilga,leva,isaext) :: pedndt !< Number tendency \f$[1/kg/sec]\f$, ext. mixture
@@ -71,43 +71,6 @@ subroutine dustem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas, &
   real, intent(in),  dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed
   !< aerosol \f$[kg/kg]\f$
   !
-  !      * internal work fields.
-  !
-  real, allocatable, dimension(:) :: fedphis !<
-  real, allocatable, dimension(:) :: fephiss !<
-  real, allocatable, dimension(:) :: feddns !<
-  real, allocatable, dimension(:) :: fidphis !<
-  real, allocatable, dimension(:) :: fiphiss !<
-  real, allocatable, dimension(:) :: fiddns !<
-  real, allocatable, dimension(:,:) :: aephi0 !<
-  real, allocatable, dimension(:,:) :: aen0 !<
-  real, allocatable, dimension(:,:) :: aepsi !<
-  real, allocatable, dimension(:,:) :: aiphi0 !<
-  real, allocatable, dimension(:,:) :: ain0 !<
-  real, allocatable, dimension(:,:) :: aipsi !<
-  real, allocatable, dimension(:,:) :: cimast !<
-  real, allocatable, dimension(:,:,:) :: fephi0 !<
-  real, allocatable, dimension(:,:,:) :: fen0 !<
-  real, allocatable, dimension(:,:,:) :: fepsi !<
-  real, allocatable, dimension(:,:,:) :: feddn !<
-  real, allocatable, dimension(:,:,:) :: fedphi0 !<
-  real, allocatable, dimension(:,:,:) :: fephis0 !<
-  real, allocatable, dimension(:,:,:) :: fenum !<
-  real, allocatable, dimension(:,:,:) :: femas !<
-  real, allocatable, dimension(:,:,:) :: cenum !<
-  real, allocatable, dimension(:,:,:) :: cemas !<
-  real, allocatable, dimension(:,:,:) :: fiphi0 !<
-  real, allocatable, dimension(:,:,:) :: fin0 !<
-  real, allocatable, dimension(:,:,:) :: fipsi !<
-  real, allocatable, dimension(:,:,:) :: fiddn !<
-  real, allocatable, dimension(:,:,:) :: fidphi0 !<
-  real, allocatable, dimension(:,:,:) :: fiphis0 !<
-  real, allocatable, dimension(:,:,:) :: finum !<
-  real, allocatable, dimension(:,:,:) :: fimas !<
-  real, allocatable, dimension(:,:,:) :: cinum !<
-  real, allocatable, dimension(:,:,:) :: cimas !<
-  real, allocatable, dimension(:,:,:) :: cimaf !<
-  !
   real, intent(out), dimension(ilga) :: defa !<
   real, intent(out), dimension(ilga) :: defc !<
   real, intent(out), dimension(ilga) :: fall !<
@@ -119,51 +82,46 @@ subroutine dustem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas, &
   real, intent(out), dimension(ilga) :: duth !<
   real, intent(out), dimension(ilga) :: usmk !<
   !
+  !      * internal work fields.
+  !
+  real, dimension(isextmd) :: fedphis !<
+  real, dimension(isextmd) :: fephiss !<
+  real, dimension(isextmd) :: feddns !<
+  real, dimension(isintmd) :: fidphis !<
+  real, dimension(isintmd) :: fiphiss !<
+  real, dimension(isintmd) :: fiddns !<
+  real, dimension(ilga,isextmd) :: aephi0 !<
+  real, dimension(ilga,isextmd) :: aen0 !<
+  real, dimension(ilga,isextmd) :: aepsi !<
+  real, dimension(ilga,isintmd) :: aiphi0 !<
+  real, dimension(ilga,isintmd) :: ain0 !<
+  real, dimension(ilga,isintmd) :: aipsi !<
+  real, dimension(ilga,isintmd) :: cimast !<
+  real, dimension(ilga,1,isextmd) :: fephi0 !<
+  real, dimension(ilga,1,isextmd) :: fen0 !<
+  real, dimension(ilga,1,isextmd) :: fepsi !<
+  real, dimension(ilga,1,isextmd) :: feddn !<
+  real, dimension(ilga,1,isextmd) :: fedphi0 !<
+  real, dimension(ilga,1,isextmd) :: fephis0 !<
+  real, dimension(ilga,1,isextmd) :: fenum !<
+  real, dimension(ilga,1,isextmd) :: femas !<
+  real, dimension(ilga,1,isextmd) :: cenum !<
+  real, dimension(ilga,1,isextmd) :: cemas !<
+  real, dimension(ilga,1,isintmd) :: fiphi0 !<
+  real, dimension(ilga,1,isintmd) :: fin0 !<
+  real, dimension(ilga,1,isintmd) :: fipsi !<
+  real, dimension(ilga,1,isintmd) :: fiddn !<
+  real, dimension(ilga,1,isintmd) :: fidphi0 !<
+  real, dimension(ilga,1,isintmd) :: fiphis0 !<
+  real, dimension(ilga,1,isintmd) :: finum !<
+  real, dimension(ilga,1,isintmd) :: fimas !<
+  real, dimension(ilga,1,isintmd) :: cinum !<
+  real, dimension(ilga,1,isintmd) :: cimas !<
+  real, dimension(ilga,isaint,kint) :: cimaf !<
+  !
   integer :: is !<
   integer :: il !<
   !-----------------------------------------------------------------------
-  !     * allocation of work arrays.
-  !
-  if (isextmd > 0) then
-    allocate (fedphis(isextmd))
-    allocate (fephiss(isextmd))
-    allocate (feddns (isextmd))
-    allocate (aephi0 (ilga,isextmd))
-    allocate (aen0   (ilga,isextmd))
-    allocate (aepsi  (ilga,isextmd))
-    allocate (fephi0 (ilga,1,isextmd))
-    allocate (fen0   (ilga,1,isextmd))
-    allocate (fepsi  (ilga,1,isextmd))
-    allocate (feddn  (ilga,1,isextmd))
-    allocate (fedphi0(ilga,1,isextmd))
-    allocate (fephis0(ilga,1,isextmd))
-    allocate (fenum  (ilga,1,isextmd))
-    allocate (femas  (ilga,1,isextmd))
-    allocate (cenum  (ilga,1,isextmd))
-    allocate (cemas  (ilga,1,isextmd))
-  end if
-  if (isintmd > 0) then
-    allocate (fidphis(isintmd))
-    allocate (fiphiss(isintmd))
-    allocate (fiddns (isintmd))
-    allocate (aiphi0 (ilga,isintmd))
-    allocate (ain0   (ilga,isintmd))
-    allocate (aipsi  (ilga,isintmd))
-    allocate (fiphi0 (ilga,1,isintmd))
-    allocate (fin0   (ilga,1,isintmd))
-    allocate (fipsi  (ilga,1,isintmd))
-    allocate (fiddn  (ilga,1,isintmd))
-    allocate (fidphi0(ilga,1,isintmd))
-    allocate (fiphis0(ilga,1,isintmd))
-    allocate (finum  (ilga,1,isintmd))
-    allocate (fimas  (ilga,1,isintmd))
-    allocate (cinum  (ilga,1,isintmd))
-    allocate (cimas  (ilga,1,isintmd))
-    allocate (cimast (ilga,isintmd))
-  end if
-  if (isaint > 0) then
-    allocate (cimaf  (ilga,isaint,kint))
-  end if
   !
   !     pla section information.
   !
@@ -194,7 +152,7 @@ subroutine dustem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas, &
                   flnd,gt,smfr,fn,zspd,ustard, &
                   suz0,slai,spot,st02,st03,st04,st06, &
                   st13,st14,st15,st16,st17, &
-                  isvdust,defa,defc, &
+                  lsvdust,defa,defc, &
                   fall,fa10,fa2,fa1, &
                   duwd,dust,duth,usmk, &
                   diagmas,diagnum,isdust)
@@ -205,7 +163,7 @@ subroutine dustem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas, &
                   flnd,gt,smfr,fn,zspd,ustard, &
                   suz0,slai,spot,st02,st03,st04,st06, &
                   st13,st14,st15,st16,st17, &
-                  isvdust,defa,defc, &
+                  lsvdust,defa,defc, &
                   fall,fa10,fa2,fa1, &
                   duwd,dust,duth,usmk, &
                   diagmas,diagnum,isdust)
@@ -213,10 +171,12 @@ subroutine dustem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas, &
   !
   !     scale diagnostic output arrays by fraction of land.
   !
-  do il=1,ilga
-    diagmas(il,:)=flnd(il)*diagmas(il,:)
-    diagnum(il,:)=flnd(il)*diagnum(il,:)
-  end do
+  if (lsvdust) then
+     do il=1,ilga
+       diagmas(il,:)=flnd(il)*diagmas(il,:)
+       diagnum(il,:)=flnd(il)*diagnum(il,:)
+     end do
+  end if
   !
   !-----------------------------------------------------------------------
   !     convert results in preparation of conversion from
@@ -230,7 +190,7 @@ subroutine dustem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas, &
       feddn(:,1,is)=aextf%tp(kextmd)%dens
     end do
     !
-    if (isvdust>0) then
+    if (lsvdust) then
       call dplaout(fen0,fephi0,fepsi,feddn, &
                       isdiag,ilga,desize,deflux,defnum)
     end if
@@ -363,47 +323,6 @@ subroutine dustem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas, &
   end do
   !
   !-----------------------------------------------------------------------
-  !     * deallocation.
   !
-  if (isextmd > 0) then
-    deallocate (fedphis)
-    deallocate (fephiss)
-    deallocate (feddns)
-    deallocate (aephi0)
-    deallocate (aen0)
-    deallocate (aepsi)
-    deallocate (fephi0)
-    deallocate (fen0)
-    deallocate (fepsi)
-    deallocate (feddn)
-    deallocate (fedphi0)
-    deallocate (fephis0)
-    deallocate (fenum)
-    deallocate (femas)
-    deallocate (cenum)
-    deallocate (cemas)
-  end if
-  if (isintmd > 0) then
-    deallocate (fidphis)
-    deallocate (fiphiss)
-    deallocate (fiddns)
-    deallocate (aiphi0)
-    deallocate (ain0)
-    deallocate (aipsi)
-    deallocate (fiphi0)
-    deallocate (fin0)
-    deallocate (fipsi)
-    deallocate (fiddn)
-    deallocate (fidphi0)
-    deallocate (fiphis0)
-    deallocate (finum)
-    deallocate (fimas)
-    deallocate (cinum)
-    deallocate (cimas)
-    deallocate (cimast)
-  end if
-  if (isaint > 0) then
-    deallocate (cimaf)
-  end if
-  !
+  return
 end subroutine dustem
