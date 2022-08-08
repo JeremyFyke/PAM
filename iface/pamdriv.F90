@@ -47,7 +47,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                          vccnrow,vcnerow,dmacrow,dmcorow,dnacrow, &
                          dncorow,duwdrow,dustrow,duthrow,fallrow, &
                          fa10row,fa2row ,fa1row ,usmkrow,defarow, &
-                         defcrow,sicn_crt,isvdust,leva,ilga,mynode, &
+                         defcrow,sicn_crt,lsvdust,leva,ilga,mynode, &
                          pevdrm, pevdrn, pivdrm, pivdrn)
   !
   use sdparm,  only : isaint,isaext,jgs6,jgsp,jhpo,jso2,kext,kint,ntracs,ntract,wh2so4,ws
@@ -62,7 +62,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   integer, intent(in) :: il1 !< start index of first horizontal grid cell
   integer, intent(in) :: il2 !< index of last horizontal grid cell
   integer, intent(in) :: kount !< time step number
-  integer, intent(in) :: isvdust !< switch for turning on/off extra diagnostic calculations for mineral dust processes
+  logical, intent(in) :: lsvdust !< switch for turning on/off extra diagnostic calculations for mineral dust processes
   integer, intent(in) :: ilg  !< horizontal (lat/lon) grid cell index
   integer, intent(in) :: ilga !< horizontal (lat/lon) grid cell index
   integer, intent(in) :: ntrac !< number of tracers
@@ -749,7 +749,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                vbcg,vasg,vmdg,vssg,vasi,vas1,vas2,vas3,henr,o3frc, &
                h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco,duwd,dust, &
                duth,fall,fa10,fa2,fa1,usmk,defa,defc,dt, &
-               sicn_crt,co2,icana,leva,ilga,knt,isvdust, &
+               sicn_crt,co2,icana,leva,ilga,knt,lsvdust, &
                ! deposition velocity arrays for GM_PAM
                pevm, pevn, pivm, pivn)
   !
@@ -840,7 +840,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
     end do
   end if
   !
-  if (isvdust > 0) then
+  if (lsvdust) then
     duwdrow(il1:il2)=duwd(1:ilga)
     dustrow(il1:il2)=dust(1:ilga)
     duthrow(il1:il2)=duth(1:ilga)
@@ -849,6 +849,15 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
     fa2row (il1:il2)=fa2 (1:ilga)
     fa1row (il1:il2)=fa1 (1:ilga)
     usmkrow(il1:il2)=usmk(1:ilga)
+    defarow(il1:il2)=defa(1:ilga)
+    defcrow(il1:il2)=defc(1:ilga)
+
+    defxrow(il1:il2,:)=defx(1:ilga,:)
+    defnrow(il1:il2,:)=defn(1:ilga,:)
+    dmacrow(il1:il2,:)=dmac(1:ilga,:)
+    dmcorow(il1:il2,:)=dmco(1:ilga,:)
+    dnacrow(il1:il2,:)=dnac(1:ilga,:)
+    dncorow(il1:il2,:)=dnco(1:ilga,:)
   end if
   !
   if (kxtra1) then
@@ -972,14 +981,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
     rsm3row(il1:il2,msgp1a:ilev)=rsm3
     vrn3row(il1:il2)=vrn3(1:ilga)
     vrm3row(il1:il2)=vrm3(1:ilga)
-    defarow(il1:il2)=defa(1:ilga)
-    defcrow(il1:il2)=defc(1:ilga)
-    defxrow(il1:il2,:)=defx(1:ilga,:)
-    defnrow(il1:il2,:)=defn(1:ilga,:)
-    dmacrow(il1:il2,:)=dmac(1:ilga,:)
-    dmcorow(il1:il2,:)=dmco(1:ilga,:)
-    dnacrow(il1:il2,:)=dnac(1:ilga,:)
-    dncorow(il1:il2,:)=dnco(1:ilga,:)
     !
     !       the same fields as in the previous section but for the
     !       region that is outside of the pam domain.
@@ -1229,5 +1230,5 @@ end module pamdriv_mod
 !!    |DEFAROW  |IO        |PLA DIAGNOSTIC ARRAY (EMISSION FLUX OF MINERAL DUST MASS FOR ACCUMULATION MODE) (KG/M2/SEC)|
 !!    |DEFCROW  |IO        |PLA DIAGNOSTIC ARRAY (EMISSION FLUX OF MINERAL DUST MASS FOR COARSE MODE) (KG/M2/SEC)|
 !!    |SICN_CRT |I         |CRITICAL SEA ICE FRACTION|
-!!    |ISVDUST  |I         |SWITCH FOR TURNING ON/OFF EXTRA DIAGNOSTIC CALCULATIONS FOR MINERAL DUST PROCESSES|
+!!    |LSVDUST  |I         |SWITCH FOR TURNING ON/OFF EXTRA DIAGNOSTIC CALCULATIONS FOR MINERAL DUST PROCESSES|
 !!    |MYNODE   |I         |PROCESSOR ID|

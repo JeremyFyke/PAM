@@ -8,7 +8,7 @@ subroutine dustp (pn0,phi0,psi,ilga,isec, &
                         flnd,gt,smfr,fn,zspd,ustard, &
                         suz0,slai,spot,st02,st03,st04,st06, &
                         st13,st14,st15,st16,st17, &
-                        isvdust,defa,defc, &
+                        lsvdust,defa,defc, &
                         fall,fa10,fa2,fa1, &
                         duwd,dust,duth,usmk, &
                         diagmas,diagnum,isdust)
@@ -20,7 +20,7 @@ subroutine dustp (pn0,phi0,psi,ilga,isec, &
   !
   integer, intent(in) :: ilga !<
   integer, intent(in) :: isec !<
-  integer, intent(in) :: isvdust !<
+  logical, intent(in) :: lsvdust !<
   integer, intent(in) :: isdust !<
   real, intent(in),  dimension(ilga) :: flnd !< Fraction of land
   real, intent(in),  dimension(ilga) :: gt !< Surface temperature, \f$[K]\f$
@@ -78,7 +78,7 @@ subroutine dustp (pn0,phi0,psi,ilga,isec, &
                    st13,st14,st15,st16,st17, &
                    uth,srel,srelv,su_srelv, &
                    tdflx,tdsize,tdvar,tdmask,ilga,isec, &
-                   isvdust,defa,defc, &
+                   lsvdust,defa,defc, &
                    fall,fa10,fa2,fa1, &
                    duwd,dust,duth,usmk, &
                    diagmas,diagnum,isdust)

@@ -30,7 +30,7 @@ subroutine pam(trac,trrat, &
                      vbcg,vasg,vmdg,vssg,vasi,vas1,vas2,vas3,henr,o3frc, &
                      h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco,duwd,dust, &
                      duth,fall,fa10,fa2,fa1,usmk,defa,defc,dt, &
-                     sicn_crt,co2,icana,leva,ilga,knt,isvdust, &
+                     sicn_crt,co2,icana,leva,ilga,knt,lsvdust, &
                      ! deposition velocity arrays for GM_PAM
                      pevdrm, pevdrn, pivdrm, pivdrn)
   !
@@ -93,6 +93,7 @@ subroutine pam(trac,trrat, &
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
   integer, intent(in) :: icana !< Number of distinct canopy types in class
   integer, intent(in) :: knt !< Time step number
+  logical, intent(in) :: lsvdust !< switch for turning on/off extra diagnostic calculations for mineral dust processes
   real, intent(in) :: dt !< Model time step \f$[s]\f$
   real, intent(in) :: sicn_crt !< Critical sea ice fraction
   real, intent(in) :: co2 !< Carbon dioxide mixing ratio
@@ -434,7 +435,6 @@ subroutine pam(trac,trrat, &
   integer :: ind !<
   integer :: ioff !<
   integer :: ierrsd !<
-  integer :: isvdust !<
   integer :: isf !<
   integer :: ierr !<
   real :: xrtmp !<
@@ -1143,7 +1143,7 @@ subroutine pam(trac,trrat, &
                      flnddu,gtrdu,smfrdu,fndu,zspddu,ustard, &
                      suz0,slai,spot,st02,st03,st04,st06, &
                      st13,st14,st15,st16,st17, &
-                     isvdust,defa,defc, &
+                     lsvdust,defa,defc, &
                      fall,fa10,fa2,fa1, &
                      duwd,dust,duth,usmk, &
                      diagmas,diagnum,isdust,desize,deflux,defnum, &
@@ -1151,7 +1151,7 @@ subroutine pam(trac,trrat, &
     !
     !       * write to dust emission size distribution diagnostics
     !
-    if (kxtra2) then
+    if (lsvdust) then
       !
       !         * emission size distribution information.
       !

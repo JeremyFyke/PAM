@@ -68,7 +68,6 @@ program driver_pam
   integer :: isdiagi
   integer :: isdusti
   integer :: isub
-  integer :: isvdust
   integer :: it
   integer :: itx
   integer :: ity
@@ -99,6 +98,7 @@ program driver_pam
   integer :: nucoa
   integer :: nupar
   integer :: nurad
+  logical :: lsvdust
   logical :: radfrc
   logical :: rtstep
   real :: saverad
@@ -906,7 +906,7 @@ program driver_pam
     !
     !     * numerical and other constants in aerosol parameterizations.
     !
-    isvdust=0                   ! flag for turning on/off extra diagnostic fields for dust
+    lsvdust=.false.             ! flag for turning on/off extra diagnostic fields for dust
     radfrc=.false.              ! flag for calculation of radiative forcings
     saverad=1./real(modl%pltfq) ! saving interval for accumulated output variables
     rtstep=.true.               ! Flag for enabling diagnostics needed for radiative transfer
@@ -1507,7 +1507,7 @@ program driver_pam
       call r1dfldrs('diagmdn1',dnacrow(1,1),isdust)
       call r1dfldrs('diagmdn2',dncorow(1,1),isdust)
     end if
-    if (isvdust > 0) then
+    if (lsvdust) then
       call r0dfldrs('umd',duwdrow(1))
       call r0dfldrs('ustarmd',dustrow(1))
       call r0dfldrs('ustarmdthr',duthrow(1))
@@ -1931,7 +1931,7 @@ program driver_pam
                      vccnrow,vcnerow,dmacrow,dmcorow,dnacrow, &
                      dncorow,duwdrow,dustrow,duthrow,fallrow, &
                      fa10row,fa2row ,fa1row ,usmkrow,defarow, &
-                     defcrow,sicn_crt,isvdust,leva, ilga, mynode)
+                     defcrow,sicn_crt,lsvdust,leva, ilga, mynode)
       !
       !       * diagnostic calculations for aerosol optical and other
       !       * properties.
@@ -2777,7 +2777,7 @@ program driver_pam
       call w1dfldrs('diagmdn1',dnacrow(1,:),isdust)
       call w1dfldrs('diagmdn2',dncorow(1,:),isdust)
     end if
-    if (isvdust > 0) then
+    if (lsvdust) then
       call w0dfldrs('umd',duwdrow(1))
       call w0dfldrs('ustarmd',dustrow(1))
       call w0dfldrs('ustarmdthr',duthrow(1))
