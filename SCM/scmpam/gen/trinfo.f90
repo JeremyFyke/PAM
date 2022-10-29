@@ -110,14 +110,6 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac,mynode)
   igs6=maxaero+4
   igsp=maxaero+5
   !
-  !     * flag for wet depostion.
-  !
-  itrwet(iso2)=0
-  itrwet(idms)=0
-  itrwet(ihpo)=0
-  itrwet(igs6)=1
-  itrwet(igsp)=1
-  !
   !-----------------------------------------------------------------------
   !     * extract aerosol tracers for pla calculations. all tracers
   !     * with names that start with an "A" and are followed by a number
@@ -155,6 +147,16 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac,mynode)
       iainda(ntracp)=i
     end if
   end do
+  !
   iaindt = iainda(1)
   !
+  !     * flag for wet depostion.
+  !
+  itrwet(iso2)=0
+  itrwet(idms)=0
+  itrwet(ihpo)=0
+  itrwet(igs6)=1
+  itrwet(igsp)=1
+  !
+  return
 end subroutine trinfo

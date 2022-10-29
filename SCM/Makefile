@@ -52,11 +52,12 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	  seas/ssfcc.F90 seas/ssgen.F90
 
 .SCMMODULES = gen/iodatif_mod.f90 gen/iodat_mod.f90 gen/psizes_mod.f90 \
-              gen/runinfo_mod.f90 gen/trcind_mod.f90 rwflds/wfld_mod.f90
+              gen/runinfo_mod.f90 gen/trcind_mod.f90 rwflds/wfld_mod.f90 \
+              rad/aeromx3data_mod.f90 rad/ssaltdata_mod.f90
 
 .SCMFILES = chem/xtchempam.f90 chem/sunlit_hours_per_day.f90 cloud/cldphys.f90 cloud/statcld.f90 cloud/zcr.f90 depo/drydepg.f90 depo/wetdep4.f90 emis/emidms.f90 \
             gen/initio.f90 gen/trinfo.f90 gen/chkio.f90 gen/xit.f90 \
-            rad/aeromx3data.f90 rad/aeromx3op.f90 rad/dustaerop.f90 rad/mvidx.f90 rad/ssaltaerop.f90 \
+            rad/aeromx3op1.f90 rad/dustaerop1.f90 rad/mvidx.f90 rad/ssaltaerop1.f90 \
             netcdf/rdncdat.f90 netcdf/rdncdatrs.f90 netcdf/rdncdima.f90 netcdf/setncdim.f90 netcdf/setncdimpre.f90 \
             netcdf/setncdimprepam.f90 netcdf/wncdat.f90 netcdf/wncdatrs.f90 \
             rwflds/r0dfld.f90 rwflds/r1dfld.f90 rwflds/r2dfld.f90 rwflds/r3dfld.f90 rwflds/r4dfld.f90 \

@@ -975,7 +975,6 @@ program driver_pam
     end if
     open(nurad,file='SSDAT')
     call rdconf(nurad)
-    call aeromx3data
     !
     !     * check if the number of fields to save results for externally
     !     * mixed types of aerosol are sufficient.
@@ -2008,11 +2007,11 @@ program driver_pam
       !       * sulfate, bc and oc. aerosol is hygroscopic growth dependent,
       !       * continuous size distribution.
       !
-      call aeromx3op (exta, exoma, exomga, fa, absa, taua055, absa055, &
-                        taua086, rhc, so4load, bcoload, bcyload,ocoload, &
-                        ocyload, reamrow, veamrow, reso4, veso4, rebcy, &
-                        vebcy, reocy, veocy, rebcrow, vebcrow, reocrow, &
-                        veocrow, il1, il2, ilg, ilev)
+      call aeromx3op1 (exta, exoma, exomga, fa, absa, taua055, absa055, &
+                       taua086, rhc, so4load, bcoload, bcyload,ocoload, &
+                       ocyload, reamrow, veamrow, reso4, veso4, rebcy,  &
+                       vebcy, reocy, veocy, rebcrow, vebcrow,           &
+                       il1, il2, ilg, ilev)
       do k = 1, ilev
         do i = il1, il2
           fr3          = min(max((1. - fr1row(i,k) - fr2row(i,k)), &
@@ -2045,9 +2044,9 @@ program driver_pam
       !       * aerosol is hygroscopic growth dependent, continuous size
       !       * distribution.
       !
-      call ssaltaerop(exta, exoma, exomga, fa, absa, sext055, sext086, &
-                        sssa055, rhc, ssldrow, ressrow, vessrow, &
-                        il1, il2, ilg, ilev)
+      call ssaltaerop1(exta, exoma, exomga, fa, absa, sext055, sext086, &
+                       sssa055, rhc, ssldrow, ressrow, vessrow,         &
+                       il1, il2, ilg, ilev)
       !
       do k = 1, ilev
         do i = il1, il2
@@ -2066,9 +2065,8 @@ program driver_pam
       !       * calculate the dust (ds) aerosol optical properties, no
       !       * hygroscopic effect, continuous size distribution.
       !
-      call dustaerop(exta, exoma, exomga, fa, absa, dext055, dext086, &
-                       dssa055, dsldrow, redsrow, vedsrow, il1, il2,ilg, &
-                       ilev)
+      call dustaerop1(exta, exoma, exomga, fa, absa, dext055, dext086, dssa055, &
+                      dsldrow, redsrow, vedsrow, il1, il2,ilg, ilev)
       !
       do k = 1, ilev
         do i = il1, il2
