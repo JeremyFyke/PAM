@@ -68,7 +68,6 @@ program driver_pam
   integer :: isdiagi
   integer :: isdusti
   integer :: isub
-  integer :: isvdust
   integer :: it
   integer :: itx
   integer :: ity
@@ -99,6 +98,7 @@ program driver_pam
   integer :: nucoa
   integer :: nupar
   integer :: nurad
+  logical :: lsvdust
   logical :: radfrc
   logical :: rtstep
   real :: saverad
@@ -906,7 +906,7 @@ program driver_pam
     !
     !     * numerical and other constants in aerosol parameterizations.
     !
-    isvdust=0                   ! flag for turning on/off extra diagnostic fields for dust
+    lsvdust=.false.             ! flag for turning on/off extra diagnostic fields for dust
     radfrc=.false.              ! flag for calculation of radiative forcings
     saverad=1./real(modl%pltfq) ! saving interval for accumulated output variables
     rtstep=.true.               ! Flag for enabling diagnostics needed for radiative transfer
@@ -975,7 +975,6 @@ program driver_pam
     end if
     open(nurad,file='SSDAT')
     call rdconf(nurad)
-    call aeromx3data
     !
     !     * check if the number of fields to save results for externally
     !     * mixed types of aerosol are sufficient.
@@ -1507,7 +1506,7 @@ program driver_pam
       call r1dfldrs('diagmdn1',dnacrow(1,1),isdust)
       call r1dfldrs('diagmdn2',dncorow(1,1),isdust)
     end if
-    if (isvdust > 0) then
+    if (lsvdust) then
       call r0dfldrs('umd',duwdrow(1))
       call r0dfldrs('ustarmd',dustrow(1))
       call r0dfldrs('ustarmdthr',duthrow(1))
@@ -1931,7 +1930,7 @@ program driver_pam
                      vccnrow,vcnerow,dmacrow,dmcorow,dnacrow, &
                      dncorow,duwdrow,dustrow,duthrow,fallrow, &
                      fa10row,fa2row ,fa1row ,usmkrow,defarow, &
-                     defcrow,sicn_crt,isvdust,leva, ilga, mynode)
+                     defcrow,sicn_crt,lsvdust,leva, ilga, mynode)
       !
       !       * diagnostic calculations for aerosol optical and other
       !       * properties.
@@ -2008,11 +2007,11 @@ program driver_pam
       !       * sulfate, bc and oc. aerosol is hygroscopic growth dependent,
       !       * continuous size distribution.
       !
-      call aeromx3op (exta, exoma, exomga, fa, absa, taua055, absa055, &
-                        taua086, rhc, so4load, bcoload, bcyload,ocoload, &
-                        ocyload, reamrow, veamrow, reso4, veso4, rebcy, &
-                        vebcy, reocy, veocy, rebcrow, vebcrow, reocrow, &
-                        veocrow, il1, il2, ilg, ilev)
+      call aeromx3op1 (exta, exoma, exomga, fa, absa, taua055, absa055, &
+                       taua086, rhc, so4load, bcoload, bcyload,ocoload, &
+                       ocyload, reamrow, veamrow, reso4, veso4, rebcy,  &
+                       vebcy, reocy, veocy, rebcrow, vebcrow,           &
+                       il1, il2, ilg, ilev)
       do k = 1, ilev
         do i = il1, il2
           fr3          = min(max((1. - fr1row(i,k) - fr2row(i,k)), &
@@ -2045,9 +2044,9 @@ program driver_pam
       !       * aerosol is hygroscopic growth dependent, continuous size
       !       * distribution.
       !
-      call ssaltaerop(exta, exoma, exomga, fa, absa, sext055, sext086, &
-                        sssa055, rhc, ssldrow, ressrow, vessrow, &
-                        il1, il2, ilg, ilev)
+      call ssaltaerop1(exta, exoma, exomga, fa, absa, sext055, sext086, &
+                       sssa055, rhc, ssldrow, ressrow, vessrow,         &
+                       il1, il2, ilg, ilev)
       !
       do k = 1, ilev
         do i = il1, il2
@@ -2066,9 +2065,8 @@ program driver_pam
       !       * calculate the dust (ds) aerosol optical properties, no
       !       * hygroscopic effect, continuous size distribution.
       !
-      call dustaerop(exta, exoma, exomga, fa, absa, dext055, dext086, &
-                       dssa055, dsldrow, redsrow, vedsrow, il1, il2,ilg, &
-                       ilev)
+      call dustaerop1(exta, exoma, exomga, fa, absa, dext055, dext086, dssa055, &
+                      dsldrow, redsrow, vedsrow, il1, il2,ilg, ilev)
       !
       do k = 1, ilev
         do i = il1, il2
@@ -2777,7 +2775,7 @@ program driver_pam
       call w1dfldrs('diagmdn1',dnacrow(1,:),isdust)
       call w1dfldrs('diagmdn2',dncorow(1,:),isdust)
     end if
-    if (isvdust > 0) then
+    if (lsvdust) then
       call w0dfldrs('umd',duwdrow(1))
       call w0dfldrs('ustarmd',dustrow(1))
       call w0dfldrs('ustarmdthr',duthrow(1))

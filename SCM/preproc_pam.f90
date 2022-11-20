@@ -689,7 +689,8 @@ program pam_pre
   nucoa=77
   open(nucoa,file='COAGDAT')
   write(6,'(A41)') 'INITIALIZATION OF BASIC PLA PARAMETERS...'
-  call sdconf(nupar,nucoa,mynode)
+  call sdread(nupar)
+  call sdconf(nucoa,mynode)
   !
   !     * initial aerosol size distributions.
   !
