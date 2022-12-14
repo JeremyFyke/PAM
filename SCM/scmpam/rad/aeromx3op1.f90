@@ -5,9 +5,9 @@
 !! @author jiangnan li and k. von salzen
 !
 subroutine aeromx3op1 (exta, exoma, exomga, fa, absa, taua055, absa055, taua086, &
-                       rhin, so4load, bcoload, bcyload, ocoload, ocyload, ream3, &
-                       veam3, reso4, veso4, rebcy, vebcy, reocy, veocy, rebco,   &
-                       vebco, il1, il2, ilg, lay)
+                      rhin, so4load, bcoload, bcyload, ocoload, ocyload, ream3, &
+                      veam3, reso4, veso4, rebcy, vebcy, reocy, veocy, rebco,   &
+                      vebco, il1, il2, ilg, lay)
   !
   !     nov.  2021, j. li extension to wider size range.
   !     july. 2017, j. li & k.von salzen
@@ -39,9 +39,10 @@ subroutine aeromx3op1 (exta, exoma, exomga, fa, absa, taua055, absa055, taua086,
   !     labs:    first 9 are results for 9 lw bands                      c
   !----------------------------------------------------------------------c
   !
-  use aeromx3data1, only : aeromx3l, aeromx3s
-  use rdmod, only : nbs, nbl
+   use aeromx3data1, only : aeromx3l, aeromx3s
+   use rdmod, only : nbs, nbl
   implicit none
+
   integer, intent(in) :: ilg  !< total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: il1  !< index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2  !< index of last atmospheric column for calculations \f$[unitless]\f$
@@ -97,7 +98,7 @@ subroutine aeromx3op1 (exta, exoma, exomga, fa, absa, taua055, absa055, taua086,
   integer, parameter :: nv = 4
   integer, parameter :: nf1 = 6
   integer, parameter :: nf2 = 6
-
+  !
   integer, external :: mvidx
   integer :: i
   integer :: j
@@ -176,8 +177,8 @@ subroutine aeromx3op1 (exta, exoma, exomga, fa, absa, taua055, absa055, taua086,
   real :: rea1
   !
   real, parameter, dimension(nh)  :: rhnode  = [0.1, 0.6, 0.8, 0.9, 0.94, 0.98]
-  real, parameter, dimension(nr)  :: renode  = [0.01, 0.04, 0.1, 0.3]
-  real, parameter, dimension(nv)  :: venode  = [0.05, 0.16, 0.58, 2.]
+  real, parameter, dimension(nr)  :: renode  = [0.03, 0.06, 0.12, 0.3]
+  real, parameter, dimension(nv)  :: venode  = [0.2, 0.6, 1., 2.]
   real, parameter, dimension(nf1) :: fr1node = [1.0, 0.8, 0.6, 0.4, 0.2, 0.0]
   real, parameter, dimension(nf2) :: fr2node = [0.0, 0.05, 0.1, 0.3, 0.7, 1.0]
   !
@@ -187,7 +188,7 @@ subroutine aeromx3op1 (exta, exoma, exomga, fa, absa, taua055, absa055, taua086,
   !     aload is dry loading in unit g (aerosol) / g(air), timing of the
   !     ratio of wet mass / dry mass becomes, wet loading
   !
-  ytiny = 10. * tiny(rea1)
+  ytiny = 1.E-15
   !
   !     fracso4, fracbcy, fracocy determine how many percent (nh)4so4,
   !     bcy, ocy join the mixing, as so4m, bcym, ocym, and how many are
@@ -220,8 +221,8 @@ subroutine aeromx3op1 (exta, exoma, exomga, fa, absa, taua055, absa055, taua086,
       tot            =  sbo + so4n + bcyn  + ocyn + bco  + oco
       if (tot > 5.e-09) then
         !
-        re           =  max(min (ream3(i,k), 0.3), 0.01)
-        ve           =  max(min (veam3(i,k), 2.0), 0.05)
+        re           =  max(min (ream3(i,k), 0.3), 0.03)
+        ve           =  max(min (veam3(i,k), 2.0), 0.2)
         !
         ih           =  mvidx(rhnode, nh, rh)
         ir           =  mvidx(renode, nr, re)
@@ -287,8 +288,8 @@ subroutine aeromx3op1 (exta, exoma, exomga, fa, absa, taua055, absa055, taua086,
         ! pure solfate, the external mixing part, hydroscopic
         !
         if (so4m > 1.e-10 .or. so4n > 1.e-10) then
-          re          =  max(min (reso4(i,k), 0.3), 0.01)
-          ve          =  max(min (veso4(i,k), 2.0), 0.05)
+          re          =  max(min (reso4(i,k), 0.3), 0.03)
+          ve          =  max(min (veso4(i,k), 2.0), 0.2)
           !
           ir          =  mvidx(renode, nr, re)
           iv          =  mvidx(venode, nv, ve)
@@ -344,8 +345,8 @@ subroutine aeromx3op1 (exta, exoma, exomga, fa, absa, taua055, absa055, taua086,
         ! pure bcy external mixing, hydroscpic
         !
         if (bcym > 1.e-10 .or. bcyn > 1.e-10) then
-          re          =  max(min (rebcy(i,k), 0.3), 0.01)
-          ve          =  max(min (vebcy(i,k), 2.0), 0.05)
+          re          =  max(min (rebcy(i,k), 0.3), 0.03)
+          ve          =  max(min (vebcy(i,k), 2.0), 0.2)
           ir          =  mvidx(renode, nr, re)
           iv          =  mvidx(venode, nv, ve)
           tr(2)       = (re - renode(ir)) / (renode(ir + 1) - renode(ir))
@@ -399,8 +400,8 @@ subroutine aeromx3op1 (exta, exoma, exomga, fa, absa, taua055, absa055, taua086,
         ! pure bco external mixing, non-hydroscpic
         !
         if (bco > 1.e-10) then
-          re          =  max(min (rebco(i,k), 0.3), 0.01)
-          ve          =  max(min (vebco(i,k), 2.0), 0.05)
+          re          =  max(min (rebco(i,k), 0.3), 0.03)
+          ve          =  max(min (vebco(i,k), 2.0), 0.2)
           ir          =  mvidx(renode, nr, re)
           iv          =  mvidx(venode, nv, ve)
           tr(2)       = (re - renode(ir)) / (renode(ir + 1) - renode(ir))
@@ -457,8 +458,8 @@ subroutine aeromx3op1 (exta, exoma, exomga, fa, absa, taua055, absa055, taua086,
         ! pure ocy external mixing, hydroscpic
         !
         if (ocym > 1.e-10 .or. ocyn > 1.e-10) then
-          re          =  max(min (reocy(i,k), 0.3), 0.01)
-          ve          =  max(min (veocy(i,k), 2.0), 0.05)
+          re          =  max(min (reocy(i,k), 0.3), 0.03)
+          ve          =  max(min (veocy(i,k), 2.0), 0.2)
           ih          =  mvidx(rhnode, nh, rh)
           ir          =  mvidx(renode, nr, re)
           iv          =  mvidx(venode, nv, ve)
@@ -516,8 +517,8 @@ subroutine aeromx3op1 (exta, exoma, exomga, fa, absa, taua055, absa055, taua086,
         ! pure oco external mixing, non-hydroscpic
         !
         if (oco > 1.e-10) then
-          re          =  max(min (reocy(i,k), 0.3), 0.01)
-          ve          =  max(min (veocy(i,k), 2.0), 0.05)
+          re          =  max(min (reocy(i,k), 0.3), 0.03)
+          ve          =  max(min (veocy(i,k), 2.0), 0.2)
           ir          =  mvidx(renode, nr, re)
           iv          =  mvidx(venode, nv, ve)
           tr(2)       = (re - renode(ir)) / (renode(ir + 1) - renode(ir))
@@ -610,27 +611,30 @@ subroutine aeromx3op1 (exta, exoma, exomga, fa, absa, taua055, absa055, taua086,
         xs              =  sexta055(2) * so4m
         xb              =  sexta055(3) * bcym
         xo              =  sexta055(5) * ocym
-        taua055(i,k,1)  =  sexta055(2) * so4n + (xm - xb - xo)
-        taua055(i,k,2)  =  sexta055(3) * bcyn + sexta055(4) * bco + (xm - xs - xo)
-        taua055(i,k,3)  =  sexta055(5) * ocyn + sexta055(6) * oco + (xm - xs - xb)
+        tot             =  xm / (xs + xb + xo)
+        taua055(i,k,1)  =  sexta055(2) * so4n + xs * tot
+        taua055(i,k,2)  =  sexta055(3) * bcyn + sexta055(4) * bco + xb * tot
+        taua055(i,k,3)  =  sexta055(5) * ocyn + sexta055(6) * oco + xo * tot
         taua055(i,k,4)  =  taua055(i,k,1) + taua055(i,k,2) + taua055(i,k,3)
         !
         xm              =  sabsa055(1) * sbo
         xs              =  sabsa055(2) * so4m
         xb              =  sabsa055(3) * bcym
         xo              =  sabsa055(5) * ocym
-        absa055(i,k,1)  =  sabsa055(2) * so4n + (xm - xb - xo)
-        absa055(i,k,2)  =  sabsa055(3) * bcyn + sabsa055(4) * bco + (xm - xs - xo)
-        absa055(i,k,3)  =  sabsa055(5) * ocyn + sabsa055(6) * oco + (xm - xs - xb)
+        tot             =  xm / (xs + xb + xo)
+        absa055(i,k,1)  =  sabsa055(2) * so4n + xs * tot
+        absa055(i,k,2)  =  sabsa055(3) * bcyn + sabsa055(4) * bco + xb * tot
+        absa055(i,k,3)  =  sabsa055(5) * ocyn + sabsa055(6) * oco + xo * tot
         absa055(i,k,4)  =  absa055(i,k,1) + absa055(i,k,2) + absa055(i,k,3)
         !
         xm              =  sexta086(1) * sbo
         xs              =  sexta086(2) * so4m
         xb              =  sexta086(3) * bcym
         xo              =  sexta086(5) * ocym
-        taua086(i,k,1)  =  sexta086(2) * so4n + (xm - xb - xo)
-        taua086(i,k,2)  =  sexta086(3) * bcyn + sexta086(4) * bco + (xm - xs - xo)
-        taua086(i,k,3)  =  sexta086(5) * ocyn + sexta086(6) * oco + (xm - xs - xb)
+        tot             =  xm / (xs + xb + xo)
+        taua086(i,k,1)  =  sexta086(2) * so4n + xs * tot
+        taua086(i,k,2)  =  sexta086(3) * bcyn + sexta086(4) * bco + xb * tot
+        taua086(i,k,3)  =  sexta086(5) * ocyn + sexta086(6) * oco + xo * tot
         taua086(i,k,4)  =  taua086(i,k,1) + taua086(i,k,2) + taua086(i,k,3)
         !
         do j  = 1, nbl

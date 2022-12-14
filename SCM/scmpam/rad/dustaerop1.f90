@@ -327,7 +327,7 @@ subroutine dustaerop1(exta, exoma, exomga, fa, absa, exta055, &
   do j = 1, nbs
     do k = 1, lay
       do i = il1, il2
-        if (aload(i,k) < 1.e-12) then
+        if (aload(i,k) >= 1.e-12) then
            l             =  re_num(i,k)
            lp1           =  l + 1
            ext1          =  de1(j,l) + delta(i,k) * (de1(j,lp1) - de1(j,l))
