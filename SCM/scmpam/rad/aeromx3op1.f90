@@ -156,7 +156,7 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
   real :: xm
   real :: xo
   real :: xs
-  real :: ytiny
+  real :: xtot
   real, dimension(nbs,6) :: sexta
   real, dimension(nbs,6) :: somga
   real, dimension(nbs,6) :: sga
@@ -174,7 +174,6 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
   real, dimension(2) :: tv
   real, dimension(2) :: tf1
   real, dimension(2) :: tf2
-  real :: rea1
   !
   real, parameter, dimension(nh)  :: rhnode  = [0.1, 0.6, 0.8, 0.9, 0.94, 0.98]
   real, parameter, dimension(nr)  :: renode  = [0.03, 0.07, 0.15, 0.3]
@@ -188,7 +187,8 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
   !     aload is dry loading in unit g (aerosol) / g(air), timing of the
   !     ratio of wet mass / dry mass becomes, wet loading
   !
-  ytiny = 1.E-15
+  real, parameter :: xtiny = tiny(xtot)
+  real, parameter :: ytiny = 1.E-15
   !
   !     fracso4, fracbcy, fracocy determine how many percent (nh)4so4,
   !     bcy, ocy join the mixing, as so4m, bcym, ocym, and how many are
@@ -611,7 +611,8 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
         xs              =  sexta055(2) * so4m
         xb              =  sexta055(3) * bcym
         xo              =  sexta055(5) * ocym
-        tot             =  xm / (xs + xb + xo)
+        xtot            =  max((xs + xb + xo), xtiny)
+        tot             =  xm / xtot
         taua055(i,k,1)  =  sexta055(2) * so4n + xs * tot
         taua055(i,k,2)  =  sexta055(3) * bcyn + sexta055(4) * bco + xb * tot
         taua055(i,k,3)  =  sexta055(5) * ocyn + sexta055(6) * oco + xo * tot
@@ -621,7 +622,8 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
         xs              =  sabsa055(2) * so4m
         xb              =  sabsa055(3) * bcym
         xo              =  sabsa055(5) * ocym
-        tot             =  xm / (xs + xb + xo)
+        xtot            =  max((xs + xb + xo), xtiny)
+        tot             =  xm / xtot
         absa055(i,k,1)  =  sabsa055(2) * so4n + xs * tot
         absa055(i,k,2)  =  sabsa055(3) * bcyn + sabsa055(4) * bco + xb * tot
         absa055(i,k,3)  =  sabsa055(5) * ocyn + sabsa055(6) * oco + xo * tot
@@ -631,7 +633,8 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
         xs              =  sexta086(2) * so4m
         xb              =  sexta086(3) * bcym
         xo              =  sexta086(5) * ocym
-        tot             =  xm / (xs + xb + xo)
+        xtot            =  max((xs + xb + xo), xtiny)
+        tot             =  xm / xtot
         taua086(i,k,1)  =  sexta086(2) * so4n + xs * tot
         taua086(i,k,2)  =  sexta086(3) * bcyn + sexta086(4) * bco + xb * tot
         taua086(i,k,3)  =  sexta086(5) * ocyn + sexta086(6) * oco + xo * tot
