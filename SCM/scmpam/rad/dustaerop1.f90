@@ -324,6 +324,11 @@ subroutine dustaerop1(exta, exoma, exomga, fa, absa, exta055, &
     end do
   end do
   !
+  ! Initialisation
+  exta055(:, :) = 1.0e-20
+  ssa055(:, :)  = 0.0
+  exta086(:, :) = 0.0
+  !
   do j = 1, nbs
     do k = 1, lay
       do i = il1, il2
@@ -384,10 +389,6 @@ subroutine dustaerop1(exta, exoma, exomga, fa, absa, exta055, &
              !
              exta086(i,k)=  ext1 * fr1(i,k) + ext2 * fr2(i,k) + ext3 * fr3(i,k)
            end if
-        else
-           exta055(i,k) = 1.0e-20
-           ssa055(i,k)  = 0.0
-           exta086(i,k) = 0.0
         end if
       end do
     end do
