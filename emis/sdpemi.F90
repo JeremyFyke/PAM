@@ -125,7 +125,7 @@ subroutine sdpemi
   !     3 - aircraft
   !     4 - shipping
   !
-  oce1%radms=0.050e-06
+  oce1%radms=0.200e-06
   oce1%sigms=1.3
   oce2%radms=0.020e-06
   oce2%sigms=1.8
@@ -136,7 +136,7 @@ subroutine sdpemi
   !
   !     the same as above for black carbon.
   !
-  bce1%radms=0.050e-06
+  bce1%radms=0.200e-06
   bce1%sigms=1.3
   bce2%radms=0.020e-06
   bce2%sigms=1.8
@@ -147,7 +147,7 @@ subroutine sdpemi
   !
   !     the same as above for sulphate.
   !
-  sue1%radms=0.050e-06
+  sue1%radms=0.200e-06
   sue1%sigms=1.3
   sue2%radms=0.020e-06
   sue2%sigms=1.8

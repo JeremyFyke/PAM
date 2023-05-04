@@ -75,7 +75,6 @@ subroutine ssaltaerop1(exta, exoma, exomga, fa, absa, exta055, &
   real, dimension(6) :: sext
   real, dimension(5) :: somg
   real, dimension(5) :: sg
-  real, dimension(9) :: lsab
   real, dimension(nbl) :: lsaba
   real, dimension(ilg,lay) :: ga055
   real, dimension(ilg,lay) :: rh
@@ -163,7 +162,7 @@ subroutine ssaltaerop1(exta, exoma, exomga, fa, absa, exta055, &
               sga055     =  sga055   + sg(5) * wtt
               !
               do j = 1, nbl
-                lsaba(j) =  lsaba(j) + lsab(j) * ss(1) * wtt
+                lsaba(j) =  lsaba(j) + labs(j) * ss(1) * wtt
               end do
               !
             end do

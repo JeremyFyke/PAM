@@ -25,7 +25,7 @@ subroutine ssfcc (pn0,phi0,psi,zspd,fwat,ilga,isec)
   !==================================================================
   !     physical (adjustable) parameters
   !
-  real, parameter :: tuness=8. !< This is the adjustable parameter for computing sea salt
+  real, parameter :: tuness=11. !< This is the adjustable parameter for computing sea salt
   !! concentration in the first model layer
   !! Its minimum/default/maximum is (?/12/?).
   !
@@ -45,8 +45,8 @@ subroutine ssfcc (pn0,phi0,psi,zspd,fwat,ilga,isec)
   do il=1,ilga
     if (fwat(il)>0.) then
       pn0 (il,:)=tuness*30400.*zspd(il)**2
-      !          phi0(il,:)=-0.3085e+01
-      phi0(il,:)=-0.2679e+01
+      phi0(il,:)=-0.29e+01
+      !          phi0(il,:)=-0.2679e+01
       !          phi0(il,:)=-0.2391e+01
       !          phi0(il,:)=-0.1986e+01
       psi (il,:)=0.4716e+00

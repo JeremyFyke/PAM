@@ -4,7 +4,7 @@
 !!
 !! @author jiangnan li and k. von salzen
 !
-subroutine aeromx3op1 (exta, exoma, exomga, fa, absa, taua055, absa055, taua086, &
+subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, &
                       rhin, so4load, bcoload, bcyload, ocoload, ocyload, ream3, &
                       veam3, reso4, veso4, rebcy, vebcy, reocy, veocy, rebco,   &
                       vebco, il1, il2, ilg, lay)
@@ -177,8 +177,8 @@ subroutine aeromx3op1 (exta, exoma, exomga, fa, absa, taua055, absa055, taua086,
   real :: rea1
   !
   real, parameter, dimension(nh)  :: rhnode  = [0.1, 0.6, 0.8, 0.9, 0.94, 0.98]
-  real, parameter, dimension(nr)  :: renode  = [0.03, 0.06, 0.12, 0.3]
-  real, parameter, dimension(nv)  :: venode  = [0.2, 0.6, 1., 2.]
+  real, parameter, dimension(nr)  :: renode  = [0.03, 0.07, 0.15, 0.3]
+  real, parameter, dimension(nv)  :: venode  = [0.2, 0.6, 1.2, 2.]
   real, parameter, dimension(nf1) :: fr1node = [1.0, 0.8, 0.6, 0.4, 0.2, 0.0]
   real, parameter, dimension(nf2) :: fr2node = [0.0, 0.05, 0.1, 0.3, 0.7, 1.0]
   !
