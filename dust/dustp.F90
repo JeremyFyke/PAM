@@ -71,7 +71,7 @@ subroutine dustp (pn0,phi0,psi,ilga,isec, &
   !-----------------------------------------------------------------------
   !      dust emission from the surface
   !
-  call duinit1(uth,srel,srelv,su_srelv)
+  call duinit(uth,srel,srelv,su_srelv)
   !
   call dufcc (flnd,gt,smfr,fn,zspd,ustard, &
                    suz0,slai,spot,st02,st03,st04,st06, &

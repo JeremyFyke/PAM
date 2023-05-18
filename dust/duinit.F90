@@ -4,7 +4,7 @@
 !! @authors Y. Peng and M. Lazare
 !
 !-----------------------------------------------------------------------
-subroutine duinit1(uth,srel,srelv,su_srelv)
+subroutine duinit(uth,srel,srelv,su_srelv)
   !
   use duparm1, only : a_rnolds,b_rnolds,x_rnolds, &
                             dmax,dmin,dstep,d_thrsld, &
@@ -152,4 +152,5 @@ subroutine duinit1(uth,srel,srelv,su_srelv)
   !
   !      ! loop over soil types ns ends
   !
-end subroutine duinit1
+  return
+end subroutine duinit

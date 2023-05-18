@@ -38,7 +38,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	  depo/drydep.F90 depo/grvstl.F90 depo/gspar.F90 depo/vsrad.F90 diag/amdiag.F90 \
 	  diag/cndiag.F90 diag/diagflx.F90 diag/diagsdw.F90 diag/extac.F90 diag/intsd.F90 diag/intsdpm.F90 diag/pamd.F90 \
       diag/pamdi.F90 diag/sdfilt.F90 diag/vintsd.F90 \
-	  dust/dplaout.F90 dust/dufcc.F90 dust/duinit1.F90 dust/dustem.F90 dust/dustp.F90 \
+	  dust/dplaout.F90 dust/dufcc.F90 dust/duinit.F90 dust/dustem.F90 dust/dustp.F90 \
 	  emis/priaem.F90 emis/sdpemi.F90 \
 	  gen/agebc.F90 gen/cnconf.F90 gen/cornme.F90 gen/cornmi.F90 \
 	  gen/nm2par.F90 gen/nm2pari.F90 gen/nm2parx.F90 gen/nm2pla.F90 gen/pam.F90 gen/pla2nm.F90 \
