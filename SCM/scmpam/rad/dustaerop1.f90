@@ -317,7 +317,7 @@ subroutine dustaerop1(exta, exoma, exomga, fa, absa, exta055, &
       fr2(i,k)        = -1.66666663 * r1 * r3
       fr3(i,k)        =  0.35087719 * r1 * r2
       !
-      re_num(i,k)     =  int((10.0 * re(i,k) - 1.0) / 3.25 + 1.0)
+      re_num(i,k)     =  min(int((10.0 * re(i,k) - 1.0) / 3.25 + 1.0), 10)
       l               =  re_num(i,k)
       delta(i,k)      = (re(i,k) - re_tab(l)) / 0.325
       sload(i,k)      =  10000.0 * aload(i,k)

@@ -9,6 +9,11 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
                       veam3, reso4, veso4, rebcy, vebcy, reocy, veocy, rebco,   &
                       vebco, il1, il2, ilg, lay)
   !
+  !     march. 2023, j.li using bc refractive index by D’Almeida etc. (1991),
+  !                       Atmospheric Aerosols: Global Climatology and Radiative
+  !                       Characteristics, A. Deepak, Hampton, Va.
+  !                       The particle size distribution is treated as gamma
+  !                       in optical calcualtion.
   !     nov.  2021, j. li extension to wider size range.
   !     july. 2017, j. li & k.von salzen
   !----------------------------------------------------------------------c
@@ -39,8 +44,8 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
   !     labs:    first 9 are results for 9 lw bands                      c
   !----------------------------------------------------------------------c
   !
-   use aeromx3data1, only : aeromx3l, aeromx3s
-   use rdmod, only : nbs, nbl
+  use aeromx3data1, only : aeromx3l, aeromx3s
+  use rdmod, only : nbs, nbl
   implicit none
 
   integer, intent(in) :: ilg  !< total number of atmospheric columns \f$[unitless]\f$
@@ -156,7 +161,8 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
   real :: xm
   real :: xo
   real :: xs
-  real :: ytiny
+  real :: xtot
+  real, parameter :: ytiny = 1.E-15
   real, dimension(nbs,6) :: sexta
   real, dimension(nbs,6) :: somga
   real, dimension(nbs,6) :: sga
@@ -174,10 +180,9 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
   real, dimension(2) :: tv
   real, dimension(2) :: tf1
   real, dimension(2) :: tf2
-  real :: rea1
   !
   real, parameter, dimension(nh)  :: rhnode  = [0.1, 0.6, 0.8, 0.9, 0.94, 0.98]
-  real, parameter, dimension(nr)  :: renode  = [0.03, 0.07, 0.15, 0.3]
+  real, parameter, dimension(nr)  :: renode  = [0.03, 0.06, 0.14, 0.3]
   real, parameter, dimension(nv)  :: venode  = [0.2, 0.6, 1.2, 2.]
   real, parameter, dimension(nf1) :: fr1node = [1.0, 0.8, 0.6, 0.4, 0.2, 0.0]
   real, parameter, dimension(nf2) :: fr2node = [0.0, 0.05, 0.1, 0.3, 0.7, 1.0]
@@ -187,8 +192,6 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
   !     (air density * layer thickness) is used for both gas and aerosol.
   !     aload is dry loading in unit g (aerosol) / g(air), timing of the
   !     ratio of wet mass / dry mass becomes, wet loading
-  !
-  ytiny = 1.E-15
   !
   !     fracso4, fracbcy, fracocy determine how many percent (nh)4so4,
   !     bcy, ocy join the mixing, as so4m, bcym, ocym, and how many are
@@ -254,11 +257,16 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
             do ivv       =  iv, iv + 1
               do iff1      =  if1, if1 + 1
                 do iff2      =  if2, if2 + 1
+                  wtt          =  th(ihh - ih + 1) * tr(irr - ir + 1) * &
+                                  tv(ivv - iv + 1) * tf1(iff1 - if1 + 1) * &
+                                  tf2(iff2 - if2 + 1)
+
+                  if (wtt > 0) then
                   !
-                  irec         = (ihh - 1) * nr * nv * nf1 * nf2 + &
-                                 (irr - 1) * nv * nf1 * nf2 + &
-                                 (ivv - 1) * nf1 * nf2 + &
-                                 (iff1 - 1) * nf2 + iff2
+                  irec           = (ihh - 1) * nr * nv * nf1 * nf2 + &
+                                   (irr - 1) * nv * nf1 * nf2 + &
+                                   (ivv - 1) * nf1 * nf2 + &
+                                   (iff1 - 1) * nf2 + iff2
                   !
                   ss(1:17)     =  aeromx3s(1:17,irec)
                   sext(1:6)    =  ss(2:7)
@@ -266,9 +274,6 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
                   sg(1:5)      =  ss(13:17)
                   labs(1:9)    =  aeromx3l(1:9,irec)
                   !
-                  wtt          =  th(ihh - ih + 1) * tr(irr - ir + 1) * &
-                                  tv(ivv - iv + 1) * tf1(iff1 - if1 + 1) * &
-                                  tf2(iff2 - if2 + 1)
                   do j  = 1, nbs
                     sexta(j,1) =  sexta(j,1) + sext(j) * ss(1) * wtt
                     somga(j,1) =  somga(j,1) + somg(j) * wtt
@@ -279,6 +284,7 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
                   sabsa055(1)  =  sabsa055(1) + fact * (1.0 - somg(5))
                   sexta086(1)  =  sexta086(1) + sext(6) * ss(1) * wtt
                   labsa(1:9,1) =  labsa(1:9,1) + labs(1:9) * ss(1) * wtt
+                  endif
                 end do
               end do
             end do
@@ -309,8 +315,12 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
             do irr       =  ir, ir + 1
               do ivv       =  iv, iv + 1
                 do iff1      =  if1, if1 + 1
-                  do iff2      =  if2, if2 + 1
-                    !
+                  do iff2      =   if2, if2 + 1
+                    wtt          =  th(ihh - ih + 1) * tr(irr - ir + 1) * &
+                                    tv(ivv - iv + 1) * tf1(iff1 - if1 + 1) * &
+                                    tf2(iff2 - if2 + 1)
+                    if (wtt > 0) then
+                   !
                     irec         = (ihh - 1) * nr * nv * nf1 * nf2 + &
                                    (irr - 1) * nv * nf1 * nf2 + &
                                    (ivv - 1) * nf1 * nf2 + &
@@ -322,9 +332,6 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
                     sg(1:5)      =  ss(13:17)
                     labs(1:9)    =  aeromx3l(1:9,irec)
                     !
-                    wtt          =  th(ihh - ih + 1) * tr(irr - ir + 1) * &
-                                    tv(ivv - iv + 1) * tf1(iff1 - if1 + 1) * &
-                                    tf2(iff2 - if2 + 1)
                     do j  = 1, nbs
                       sexta(j,2) =  sexta(j,2) + sext(j) * ss(1) * wtt
                       somga(j,2) =  somga(j,2) + somg(j) * wtt
@@ -335,6 +342,7 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
                     sabsa055(2)  =  sabsa055(2) + fact * (1.0 - somg(5))
                     sexta086(2)  =  sexta086(2) + sext(6) * ss(1) * wtt
                     labsa(1:9,2) =  labsa(1:9,2) + labs(1:9) * ss(1) * wtt
+                    endif
                   end do
                 end do
               end do
@@ -364,7 +372,11 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
             do irr       =  ir, ir + 1
               do ivv       =  iv, iv + 1
                 do iff1      =  if1, if1 + 1
-                  do iff2      =  if2, if2 + 1
+                  do iff2      =   if2, if2 + 1
+                    wtt          =  th(ihh - ih + 1) * tr(irr - ir + 1) * &
+                                    tv(ivv - iv + 1) * tf1(iff1 - if1 + 1) * &
+                                    tf2(iff2 - if2 + 1)
+                    if (wtt > 0) then
                     !
                     irec         = (ihh - 1) * nr * nv * nf1 * nf2 + &
                                    (irr - 1) * nv * nf1 * nf2 + &
@@ -376,10 +388,6 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
                     somg(1:5)    =  ss(8:12)
                     sg(1:5)      =  ss(13:17)
                     labs(1:9)    =  aeromx3l(1:9,irec)
-                    !
-                    wtt          =  th(ihh - ih + 1) * tr(irr - ir + 1) * &
-                                    tv(ivv - iv + 1) * tf1(iff1 - if1 + 1) * &
-                                    tf2(iff2 - if2 + 1)
                     do j  = 1, nbs
                       sexta(j,3) =  sexta(j,3) + sext(j) * ss(1) * wtt
                       somga(j,3) =  somga(j,3) + somg(j) * wtt
@@ -390,6 +398,7 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
                     sabsa055(3)  =  sabsa055(3) + fact * (1.0 - somg(5))
                     sexta086(3)  =  sexta086(3) + sext(6) * ss(1) * wtt
                     labsa(1:9,3) =  labsa(1:9,3) + labs(1:9) * ss(1) * wtt
+                    endif
                   end do
                 end do
               end do
@@ -408,9 +417,6 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
           tr(1)       =  1.0 - tr(2)
           tv(2)       = (ve - venode(iv)) / (venode(iv + 1) - venode(iv))
           tv(1)       =  1.0 - tv(2)
-          th(1)       =  1.0
-          th(2)       =  0.0
-          ih          =  1
           tf1(1)      =  0.0
           tf1(2)      =  1.0
           tf2(1)      =  0.0
@@ -418,37 +424,35 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
           if1         =  5
           if2         =  5
           !
-          do ihh       =  ih, ih + 1
-            do irr       =  ir, ir + 1
-              do ivv       =  iv, iv + 1
-                do iff1      =  if1, if1 + 1
-                  do iff2      =  if2, if2 + 1
-                    !
-                    irec         = (ihh - 1) * nr * nv * nf1 * nf2 + &
-                                   (irr - 1) * nv * nf1 * nf2 + &
-                                   (ivv - 1) * nf1 * nf2 + &
-                                   (iff1 - 1) * nf2 + iff2
-                    !
-                    ss(1:17)     =  aeromx3s(1:17,irec)
-                    sext(1:6)    =  ss(2:7)
-                    somg(1:5)    =  ss(8:12)
-                    sg(1:5)      =  ss(13:17)
-                    labs(1:9)    =  aeromx3l(1:9,irec)
-                    !
-                    wtt          =  th(ihh - ih + 1) * tr(irr - ir + 1) * &
-                                    tv(ivv - iv + 1) * tf1(iff1 - if1 + 1) * &
-                                    tf2(iff2 - if2 + 1)
-                    do j  = 1, nbs
-                      sexta(j,4) =  sexta(j,4) + sext(j) * ss(1) * wtt
-                      somga(j,4) =  somga(j,4) + somg(j) * wtt
-                      sga(j,4)   =  sga(j,4) + sg(j) * wtt
-                    end do
-                    fact         =  sext(5) * ss(1) * wtt
-                    sexta055(4)  =  sexta055(4) + fact
-                    sabsa055(4)  =  sabsa055(4) + fact * (1.0 - somg(5))
-                    sexta086(4)  =  sexta086(4) + sext(6) * ss(1) * wtt
-                    labsa(1:9,4) =  labsa(1:9,4) + labs(1:9) * ss(1) * wtt
+          do irr       =  ir, ir + 1
+            do ivv       =  iv, iv + 1
+              do iff1      =  if1, if1 + 1
+                do iff2      =  if2, if2 + 1
+                  wtt          =  tr(irr - ir + 1) * tv(ivv - iv + 1) * &
+                                  tf1(iff1 - if1 + 1) * tf2(iff2 - if2 + 1)
+                  if (wtt > 0) then
+                  !
+                  irec         = (ihh - 1) * nr * nv * nf1 * nf2 + &
+                                 (irr - 1) * nv * nf1 * nf2 + &
+                                 (ivv - 1) * nf1 * nf2 + &
+                                 (iff1 - 1) * nf2 + iff2
+                  !
+                  ss(1:17)     =  aeromx3s(1:17,irec)
+                  sext(1:6)    =  ss(2:7)
+                  somg(1:5)    =  ss(8:12)
+                  sg(1:5)      =  ss(13:17)
+                  labs(1:9)    =  aeromx3l(1:9,irec)
+                  do j  = 1, nbs
+                    sexta(j,4) =  sexta(j,4) + sext(j) * ss(1) * wtt
+                    somga(j,4) =  somga(j,4) + somg(j) * wtt
+                    sga(j,4)   =  sga(j,4) + sg(j) * wtt
                   end do
+                  fact         =  sext(5) * ss(1) * wtt
+                  sexta055(4)  =  sexta055(4) + fact
+                  sabsa055(4)  =  sabsa055(4) + fact * (1.0 - somg(5))
+                  sexta086(4)  =  sexta086(4) + sext(6) * ss(1) * wtt
+                  labsa(1:9,4) =  labsa(1:9,4) + labs(1:9) * ss(1) * wtt
+                  endif
                 end do
               end do
             end do
@@ -480,7 +484,11 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
             do irr       =  ir, ir + 1
               do ivv       =  iv, iv + 1
                 do iff1      =  if1, if1 + 1
-                  do iff2      =  if2, if2 + 1
+                  do iff2      =   if2, if2 + 1
+                    wtt          =  th(ihh - ih + 1) * tr(irr - ir + 1) * &
+                                    tv(ivv - iv + 1) * tf1(iff1 - if1 + 1) * &
+                                    tf2(iff2 - if2 + 1)
+                    if (wtt > 0) then
                     !
                     irec         = (ihh - 1) * nr * nv * nf1 * nf2 + &
                                    (irr - 1) * nv * nf1 * nf2 + &
@@ -492,11 +500,6 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
                     somg(1:5)    =  ss(8:12)
                     sg(1:5)      =  ss(13:17)
                     labs(1:9)    =  aeromx3l(1:9,irec)
-                    !
-                    wtt          =  th(ihh - ih + 1) * tr(irr - ir + 1) * &
-                                    tv(ivv - iv + 1) * tf1(iff1 - if1 + 1) * &
-                                    tf2(iff2 - if2 + 1)
-                    !
                     do j  = 1, nbs
                       sexta(j,5) =  sexta(j,5) + sext(j) * ss(1) * wtt
                       somga(j,5) =  somga(j,5) + somg(j) * wtt
@@ -507,6 +510,7 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
                     sabsa055(5)  =  sabsa055(5) + fact * (1.0 - somg(5))
                     sexta086(5)  =  sexta086(5) + sext(6) * ss(1) * wtt
                     labsa(1:9,5) =  labsa(1:9,5) + labs(1:9) * ss(1) * wtt
+                    endif
                   end do
                 end do
               end do
@@ -525,9 +529,6 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
           tr(1)       =  1.0 - tr(2)
           tv(2)       = (ve - venode(iv)) / (venode(iv + 1) - venode(iv))
           tv(1)       =  1.0 - tv(2)
-          th(1)       =  1.0
-          th(2)       =  0.0
-          ih          =  1
           tf1(1)      =  0.0
           tf1(2)      =  1.0
           tf2(1)      =  1.0
@@ -535,38 +536,36 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
           if1         =  5
           if2         =  1
           !
-          do ihh       =  ih, ih + 1
-            do irr       =  ir, ir + 1
-              do ivv       =  iv, iv + 1
-                do iff1      =  if1, if1 + 1
-                  do iff2      =  if2, if2 + 1
-                    !
-                    irec         = (ihh - 1) * nr * nv * nf1 * nf2 + &
-                                   (irr - 1) * nv * nf1 * nf2 + &
-                                   (ivv - 1) * nf1 * nf2 + &
-                                   (iff1 - 1) * nf2 + iff2
-                    !
-                    ss(1:17)     =  aeromx3s(1:17,irec)
-                    sext(1:6)    =  ss(2:7)
-                    somg(1:5)    =  ss(8:12)
-                    sg(1:5)      =  ss(13:17)
-                    labs(1:9)    =  aeromx3l(1:9,irec)
-                    !
-                    wtt          =  th(ihh - ih + 1) * tr(irr - ir + 1) * &
-                                    tv(ivv - iv + 1) * tf1(iff1 - if1 + 1) * &
-                                    tf2(iff2 - if2 + 1)
-                    !
-                    do j  = 1, nbs
-                      sexta(j,6) =  sexta(j,6) + sext(j) * ss(1) * wtt
-                      somga(j,6) =  somga(j,6) + somg(j) * wtt
-                      sga(j,6)   =  sga(j,6) + sg(j) * wtt
-                    end do
-                    fact         =  sext(5) * ss(1) * wtt
-                    sexta055(6)  =  sexta055(6) + fact
-                    sabsa055(6)  =  sabsa055(6) + fact * (1.0 - somg(5))
-                    sexta086(6)  =  sexta086(6) + sext(6) * ss(1) * wtt
-                    labsa(1:9,6) =  labsa(1:9,6) + labs(1:9) * ss(1) * wtt
+          do irr       =  ir, ir + 1
+            do ivv       =  iv, iv + 1
+              do iff1      =  if1, if1 + 1
+                do iff2      =  if2, if2 + 1
+                  wtt          =  tr(irr - ir + 1) * tv(ivv - iv + 1) * &
+                                  tf1(iff1 - if1 + 1) * tf2(iff2 - if2 + 1)
+                  if (wtt > 0) then
+                  !
+                  irec         = (ihh - 1) * nr * nv * nf1 * nf2 + &
+                                 (irr - 1) * nv * nf1 * nf2 + &
+                                 (ivv - 1) * nf1 * nf2 + &
+                                 (iff1 - 1) * nf2 + iff2
+                  !
+                  ss(1:17)     =  aeromx3s(1:17,irec)
+                  sext(1:6)    =  ss(2:7)
+                  somg(1:5)    =  ss(8:12)
+                  sg(1:5)      =  ss(13:17)
+                  labs(1:9)    =  aeromx3l(1:9,irec)
+                  !
+                  do j  = 1, nbs
+                    sexta(j,6) =  sexta(j,6) + sext(j) * ss(1) * wtt
+                    somga(j,6) =  somga(j,6) + somg(j) * wtt
+                    sga(j,6)   =  sga(j,6) + sg(j) * wtt
                   end do
+                  fact         =  sext(5) * ss(1) * wtt
+                  sexta055(6)  =  sexta055(6) + fact
+                  sabsa055(6)  =  sabsa055(6) + fact * (1.0 - somg(5))
+                  sexta086(6)  =  sexta086(6) + sext(6) * ss(1) * wtt
+                  labsa(1:9,6) =  labsa(1:9,6) + labs(1:9) * ss(1) * wtt
+                  endif
                 end do
               end do
             end do
@@ -611,7 +610,8 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
         xs              =  sexta055(2) * so4m
         xb              =  sexta055(3) * bcym
         xo              =  sexta055(5) * ocym
-        tot             =  xm / (xs + xb + xo)
+        xtot            =  max((xs + xb + xo), ytiny)
+        tot             =  xm / xtot
         taua055(i,k,1)  =  sexta055(2) * so4n + xs * tot
         taua055(i,k,2)  =  sexta055(3) * bcyn + sexta055(4) * bco + xb * tot
         taua055(i,k,3)  =  sexta055(5) * ocyn + sexta055(6) * oco + xo * tot
@@ -621,7 +621,8 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
         xs              =  sabsa055(2) * so4m
         xb              =  sabsa055(3) * bcym
         xo              =  sabsa055(5) * ocym
-        tot             =  xm / (xs + xb + xo)
+        xtot            =  max((xs + xb + xo), ytiny)
+        tot             =  xm / xtot
         absa055(i,k,1)  =  sabsa055(2) * so4n + xs * tot
         absa055(i,k,2)  =  sabsa055(3) * bcyn + sabsa055(4) * bco + xb * tot
         absa055(i,k,3)  =  sabsa055(5) * ocyn + sabsa055(6) * oco + xo * tot
@@ -631,7 +632,8 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
         xs              =  sexta086(2) * so4m
         xb              =  sexta086(3) * bcym
         xo              =  sexta086(5) * ocym
-        tot             =  xm / (xs + xb + xo)
+        xtot            =  max((xs + xb + xo), ytiny)
+        tot             =  xm / xtot
         taua086(i,k,1)  =  sexta086(2) * so4n + xs * tot
         taua086(i,k,2)  =  sexta086(3) * bcyn + sexta086(4) * bco + xb * tot
         taua086(i,k,3)  =  sexta086(5) * ocyn + sexta086(6) * oco + xo * tot
@@ -650,6 +652,7 @@ subroutine aeromx3op1(exta, exoma, exomga, fa, absa, taua055, absa055, taua086, 
       end if
     end do
   end do
+
   return
 end subroutine aeromx3op1
 !> \file

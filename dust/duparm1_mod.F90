@@ -27,8 +27,11 @@ module duparm1
   !==================================================================
   ! physical (adjustable) parameters
   !     * tuning parameter for pla dust
+  !     * NOTE: The default value below can be overridden with runtime user-specified
+  !     *       value via the input namelist when PAM is run within the CanAM model
+  !     *       framework.
   !
-  real, parameter :: cuscpla = 1.25 !< scale factor for wind stress threshold
+  real :: cuscpla = 1.25 !< scale factor for wind stress threshold
   !
 !==================================================================
   !       soil particle size parameters (cm) /midified for gcm16 and pla (0.05~54.83um)
