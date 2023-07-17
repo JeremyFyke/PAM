@@ -141,7 +141,7 @@ program driver_pam
   real, allocatable, dimension(:,:)   :: shtj !<
   real, allocatable, dimension(:,:)   :: shj !<
   real, allocatable, dimension(:,:)   :: dshj !<
-  real, allocatable, dimension(:,:)   :: dzth !<
+  real, allocatable, dimension(:,:)   :: dpog !<
   real, allocatable, dimension(:,:)   :: bghpo !<
   real, allocatable, dimension(:,:)   :: taus !<
   real, allocatable, dimension(:,:)   :: tauop !<
@@ -740,7 +740,7 @@ program driver_pam
     allocate(shtj   (ilg,ilev+1))
     allocate(shj    (ilg,ilev))
     allocate(dshj   (ilg,ilev))
-    allocate(dzth   (ilg,ilev))
+    allocate(dpog   (ilg,ilev))
     allocate(taut   (ilg,ilev))
     allocate(tauq   (ilg,ilev))
     allocate(taum   (ilg,ilev))
@@ -1706,7 +1706,7 @@ program driver_pam
       do iz=1,ilev
         shj(:,iz)=ph(:,iz)/pressg(:)
         dshj(:,iz)=dp(:,iz)/pressg(:)
-        dzth(:,iz)=pressg(:) * dshj(:,iz) / grav
+        dpog(:,iz)=pressg(:) * dshj(:,iz) / grav
       end do
       !
       !----------------------------------------------------------------------
@@ -2117,11 +2117,11 @@ program driver_pam
         end do
       end do
       call trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
-                     dzth,ntrac,iaindt,il1,il2,ilg,ilev,msgt)
+                     dpog,ntrac,iaindt,il1,il2,ilg,ilev,msgt)
       call trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
                      ntrac,iaindt,il1,il2,ilg,ilev,msgt)
       call trnum (cssn,cmdn,cinn,vssn,vmdn,vinn,xrow,rhoa, &
-                    dzth,ntrac,iaindt,il1,il2,ilg,ilev,msgt)
+                    dpog,ntrac,iaindt,il1,il2,ilg,ilev,msgt)
       !
       !< <<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
       !
