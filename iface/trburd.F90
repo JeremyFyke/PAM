@@ -5,7 +5,7 @@
 !
 !-----------------------------------------------------------------------
 subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
-                   dzth,ntrac,iaindt,il1,il2,ilg,ilev,msg)
+                   dpog,ntrac,iaindt,il1,il2,ilg,ilev,msg)
   !
   use sdparm, only : iexbc,iexmd,iexoc,iexso4,iexss, &
                          iinbc,iinmd,iinoc,iinso4,iinss, &
@@ -14,7 +14,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
                          kintbc,kintmd,kintoc,kintso4,kintss,sextf,sintf
   !
   implicit none
-  real, intent(in), dimension(ilg,ilev) :: dzth !< Vertical depth of the grid cells \f$[m]\f$
+  real, intent(in), dimension(ilg,ilev) :: dpog !< Mass of air in grid cell area \f$[kg/m2]\f$
   real, intent(in), dimension(ilg,ilev,ntrac) :: xrow !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\f$
   real, intent(out), dimension(ilg) :: voabrd !< Load of organic aerosol mass \f$[kg/m^2]\f$
   real, intent(out), dimension(ilg) :: vbcbrd !< Load of black carbon aerosol mass \f$[kg/m^2]\f$
@@ -56,7 +56,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
       imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
-          voabrd(il)=voabrd(il) +xrow(il,l,imlex)*dzth(il,l)
+          voabrd(il)=voabrd(il) +xrow(il,l,imlex)*dpog(il,l)
         end do
       end do
     end do
@@ -70,7 +70,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
           imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
-              voabrd(il)=voabrd(il) +xrow(il,l,imlin)*dzth(il,l)
+              voabrd(il)=voabrd(il) +xrow(il,l,imlin)*dpog(il,l)
             end do
           end do
         end if
@@ -86,7 +86,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
       imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
-          vbcbrd(il)=vbcbrd(il) +xrow(il,l,imlex)*dzth(il,l)
+          vbcbrd(il)=vbcbrd(il) +xrow(il,l,imlex)*dpog(il,l)
         end do
       end do
     end do
@@ -100,7 +100,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
           imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
-              vbcbrd(il)=vbcbrd(il) +xrow(il,l,imlin)*dzth(il,l)
+              vbcbrd(il)=vbcbrd(il) +xrow(il,l,imlin)*dpog(il,l)
             end do
           end do
         end if
@@ -116,7 +116,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
       imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
-          vasbrd(il)=vasbrd(il) +xrow(il,l,imlex)*dzth(il,l)
+          vasbrd(il)=vasbrd(il) +xrow(il,l,imlex)*dpog(il,l)
         end do
       end do
     end do
@@ -130,7 +130,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
           imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
-              vasbrd(il)=vasbrd(il) +xrow(il,l,imlin)*dzth(il,l)
+              vasbrd(il)=vasbrd(il) +xrow(il,l,imlin)*dpog(il,l)
             end do
           end do
         end if
@@ -146,7 +146,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
       imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
-          vmdbrd(il)=vmdbrd(il) +xrow(il,l,imlex)*dzth(il,l)
+          vmdbrd(il)=vmdbrd(il) +xrow(il,l,imlex)*dpog(il,l)
         end do
       end do
     end do
@@ -160,7 +160,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
           imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
-              vmdbrd(il)=vmdbrd(il) +xrow(il,l,imlin)*dzth(il,l)
+              vmdbrd(il)=vmdbrd(il) +xrow(il,l,imlin)*dpog(il,l)
             end do
           end do
         end if
@@ -176,7 +176,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
       imlex=iaindt + sextf%isaer(is)%ism - 1
       do il=il1,il2
         do l=msg+1,ilev
-          vssbrd(il)=vssbrd(il) +xrow(il,l,imlex)*dzth(il,l)
+          vssbrd(il)=vssbrd(il) +xrow(il,l,imlex)*dpog(il,l)
         end do
       end do
     end do
@@ -190,7 +190,7 @@ subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
           imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
           do il=il1,il2
             do l=msg+1,ilev
-              vssbrd(il)=vssbrd(il) +xrow(il,l,imlin)*dzth(il,l)
+              vssbrd(il)=vssbrd(il) +xrow(il,l,imlin)*dpog(il,l)
             end do
           end do
         end if
