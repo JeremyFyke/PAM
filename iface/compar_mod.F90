@@ -12,9 +12,14 @@ module compar
   integer, parameter :: kintt   =  3 !< Number of internally mixed species
   integer, parameter :: isaintt =  3 !< Internally mixed section index
   integer, parameter :: nrmfld  =  2 !< Maximum number of fields for averaging of results
-  integer, parameter :: iavgprd = 24 !< Number of time steps in averaging time period
-  integer, parameter :: iupdatp = 12 !< Number of time steps between updates of averaged results
-  integer, parameter :: icfrq   = 12 !< Number of time steps between calls of activation code
+  !
+  !     * Timing parameters (
+  ! NOTE: Default values provided below could be changed at driving model initilization,
+  !       based on the "pam_step_factor" provided in the input namelist.
+  !
+  integer :: iavgprd = 24 !< Number of time steps in averaging time period
+  integer :: iupdatp = 12 !< Number of time steps between updates of averaged results
+  integer :: icfrq   = 12 !< Number of time steps between calls of activation code
   !
   !     * extra output.
   !
