@@ -26,15 +26,9 @@ subroutine pla2nm (bnum,bmass,pn0,phi0,psi,phis0,dphi0,drydn, &
   !
   !     internal work variables
   !
-  real, allocatable, dimension(:,:,:) :: sdfn !<
-  real, allocatable, dimension(:,:,:) :: sdfm !<
+  real, dimension(ilga,leva,isec) :: sdfn !<
+  real, dimension(ilga,leva,isec) :: sdfm !<
   real :: rmom !<
-  !
-  !-----------------------------------------------------------------------
-  !     * allocate work array.
-  !
-  allocate(sdfn(ilga,leva,isec))
-  allocate(sdfm(ilga,leva,isec))
   !
   !-----------------------------------------------------------------------
   !     * obtain number and mass concentrations from integration of
@@ -55,12 +49,7 @@ subroutine pla2nm (bnum,bmass,pn0,phi0,psi,phis0,dphi0,drydn, &
     bmass=yna
   end where
   !
-  !-----------------------------------------------------------------------
-  !     * deallocate work array.
-  !
-  deallocate(sdfn)
-  deallocate(sdfm)
-  !
+  return
 end subroutine pla2nm
 !> \file
 !! \subsection ssec_details Details

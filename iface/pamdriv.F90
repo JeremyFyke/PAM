@@ -50,8 +50,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                          defcrow,sicn_crt,lsvdust,leva,ilga,mynode, &
                          pevdrm, pevdrn, pivdrm, pivdrn)
   !
-  use sdparm,  only : isaint,isaext,jgs6,jgsp,jhpo,jso2,kext,kint,ntracs,ntract,wh2so4,ws
-  use compar,  only : iavgprd,isaintt,isdiag,isdust,iupdatp,kextt,kintt,kxtra1,kxtra2,nrmfld
+  use sdparm,  only : isaint,isaext,jgs6,jgsp,jhpo,jso2,kext,kint,ntracs,ntract,wh2so4,ws,ytiny
+  use compar,  only : iavgprd,isaintt,isdiag,isdust,iupdatp,kextt,kintt,kxtra1,kxtra2,nrmfld,pamfq
   use duparm1, only :cccmabf,w0
   !
   implicit none
@@ -325,7 +325,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !
   integer :: icana !<
   integer :: knt !<
-  real :: dt !<
+  real :: dtpam !<
+  real :: dtmod !<
   real :: co2 !<
   real, dimension(ilga,leva) :: zha !<
   real, dimension(ilga,leva) :: zfa !<
@@ -521,7 +522,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !
   dsa=1.
   knt=kount
-  dt=timst
+  dtmod=timst
+  dtpam=timst * real(pamfq)
   co2=co2_ppm
   !
   !     test whether number of tracers is sufficient. exit if
@@ -545,7 +547,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   msgp1a=ilev  -leva+1
   do ns=1,ntracs
     n=iaindt + ns -1
-    trac (1:ilga,1:leva,ns)=xrow   (il1:il2,msgp1a:ilev,n)
+    trac (1:ilga,1:leva,ns)=max(xrow   (il1:il2,msgp1a:ilev,n), ytiny)
     trrat(1:ilga,1:leva,ns)=sfrcrol(il1:il2,msgp1a:ilev,n)
   end do
   !
@@ -748,7 +750,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                vbcw,vasw,vmdw,vssw,voad,vbcd,vasd,vmdd,vssd,voag, &
                vbcg,vasg,vmdg,vssg,vasi,vas1,vas2,vas3,henr,o3frc, &
                h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco,duwd,dust, &
-               duth,fall,fa10,fa2,fa1,usmk,defa,defc,dt, &
+               duth,fall,fa10,fa2,fa1,usmk,defa,defc,dtpam,dtmod, &
                sicn_crt,co2,icana,leva,ilga,knt,lsvdust, &
                ! deposition velocity arrays for GM_PAM
                pevm, pevn, pivm, pivn)

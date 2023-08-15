@@ -20,6 +20,7 @@ module compar
   integer :: iavgprd = 24 !< Number of time steps in averaging time period
   integer :: iupdatp = 12 !< Number of time steps between updates of averaged results
   integer :: icfrq   = 12 !< Number of time steps between calls of activation code
+  integer :: pamfq   = 1  !< PAM time step factor relative to the driving model
   !
   !     * extra output.
   !

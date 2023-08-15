@@ -23,42 +23,32 @@ subroutine sddens(piddn,pifrc,ilga,leva)
   integer :: kxt !<
   integer :: kx !<
   integer :: isi !<
-  real, allocatable, dimension(:,:,:) :: dm0 !<
-  real, allocatable, dimension(:,:,:) :: dv0 !<
+  real :: maxexp_dm0
+  real, dimension(ilga,leva,isaint) :: dm0 !<
+  real, dimension(ilga,leva,isaint) :: dv0 !<
   !
   !-----------------------------------------------------------------------
   !
-  if (isaint > 0) then
-    !
-    !       * allocate and initialize work arrays.
-    !
-    allocate(dm0(ilga,leva,isaint))
-    allocate(dv0(ilga,leva,isaint))
-    dm0=0.
-    dv0=0.
-    !
-    !       * aerosol masses and volumes in each section.
-    !
-    do is=1,isaint
-      do kxt=1,sintf%isaer(is)%itypt
-        kx=sintf%isaer(is)%ityp(kxt)
-        isi=sintf%isaer(is)%isi
-        dm0(:,:,is)=dm0(:,:,is)+pifrc(:,:,isi,kx)
-        dv0(:,:,is)=dv0(:,:,is)+pifrc(:,:,isi,kx)/aintf%tp(kx)%dens
-      end do
-    end do
-    piddn=yna
-    where (2+abs(exponent(dm0) - exponent(dv0)) &
-        < maxexponent(dm0) .and. dv0/=0. )
-      piddn=dm0/dv0
-    end where
-    !
-    !       * deallocate work arrays.
-    !
-    deallocate(dm0)
-    deallocate(dv0)
-  end if
+  dm0=0.
+  dv0=0.
   !
+  !       * aerosol masses and volumes in each section.
+  !
+  do is=1,isaint
+    do kxt=1,sintf%isaer(is)%itypt
+      kx=sintf%isaer(is)%ityp(kxt)
+      isi=sintf%isaer(is)%isi
+      dm0(:,:,is)=dm0(:,:,is)+pifrc(:,:,isi,kx)
+      dv0(:,:,is)=dv0(:,:,is)+pifrc(:,:,isi,kx)/aintf%tp(kx)%dens
+    end do
+  end do
+  piddn=yna
+  maxexp_dm0 = maxexponent(dm0)
+  where ((2+abs(exponent(dm0) - exponent(dv0)) < maxexp_dm0) .and. dv0/=0.)
+    piddn=dm0/dv0
+  end where
+  !
+  return
 end subroutine sddens
 !> \file
 !! \subsection ssec_details Details

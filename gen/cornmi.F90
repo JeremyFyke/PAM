@@ -12,7 +12,7 @@
 subroutine cornmi (resm,resn,corm,corn,bnum,bmass,drydn, &
                          ismin,ismax,phiss,dphis,ilga,leva,isec)
   !
-  use sdparm, only : r0,ycnst,yna,ysec,ytiny
+  use sdparm, only : r0p,ycnst,yna,ysec,ytiny
   !
   implicit none
   !
@@ -33,20 +33,20 @@ subroutine cornmi (resm,resn,corm,corn,bnum,bmass,drydn, &
   !
   !     internal work variables
   !
-  real, allocatable, dimension(:,:,:) :: anum !<
-  real, allocatable, dimension(:,:,:) :: amass !<
-  real, allocatable, dimension(:,:,:) :: phihat !<
-  real, allocatable, dimension(:,:,:) :: arg !<
-  real, allocatable, dimension(:,:,:) :: term !<
+  real, dimension(ilga,leva,isec) :: anum !<
+  real, dimension(ilga,leva,isec) :: amass !<
+  real, dimension(ilga,leva,isec) :: phihat !<
+  real, dimension(ilga,leva,isec) :: arg !<
+  real, dimension(ilga,leva,isec) :: term !<
   real, parameter :: yscal=1.e+09 !<
   real :: onethird !<
-  real :: r0p !<
   real :: acnst !<
   real :: rat0 !<
   real :: amasst !<
   real :: ratr !<
   real :: anumt !<
   real :: termt !<
+  real :: maxexp_amass !<
   integer :: is !<
   integer :: i !<
   integer :: k !<
@@ -55,19 +55,9 @@ subroutine cornmi (resm,resn,corm,corn,bnum,bmass,drydn, &
   integer :: iboff !<
   !
   !-----------------------------------------------------------------------
-  !     * allocate work arrays.
-  !
-  allocate(anum  (ilga,leva,isec))
-  allocate(amass (ilga,leva,isec))
-  allocate(phihat(ilga,leva,isec))
-  allocate(arg   (ilga,leva,isec))
-  allocate(term  (ilga,leva,isec))
-  !
-  !-----------------------------------------------------------------------
   !     * initializations.
   !
   onethird=1./3.
-  r0p=r0**3
   acnst=ycnst*r0p*yscal
   resn=0.
   resm=0.
@@ -87,9 +77,10 @@ subroutine cornmi (resm,resn,corm,corn,bnum,bmass,drydn, &
   arg=yna
   term=acnst*drydn*bnum
   amass=bmass*yscal
+  maxexp_amass = maxexponent(amass)
   where (bnum > ytiny .and. bmass > ytiny &
-      .and. 2+abs(exponent(amass) - exponent(term)) &
-      < maxexponent(amass) .and. term/=0. )
+      .and. 2+abs(exponent(amass) - exponent(term)) < maxexp_amass &
+      .and. term/=0. )
     arg=amass/term
   end where
   anum=0.
@@ -132,8 +123,8 @@ subroutine cornmi (resm,resn,corm,corn,bnum,bmass,drydn, &
                                    *exp(3.*(ratr*dphis(is)+phiss(is))))
             termt=acnst*drydn(il,l,is)*anumt
             if ( .not.(anumt > ytiny &
-                .and. 2+abs(exponent(amasst) - exponent(termt)) &
-                < maxexponent(amasst) .and. termt/=0. ) ) then
+                .and. 2+abs(exponent(amasst) - exponent(termt)) < maxexp_amass &
+                .and. termt/=0. ) ) then
               anumt=0.
               amasst=0.
               resn(il,l)=resn(il,l)+bnum (il,l,is)
@@ -149,13 +140,5 @@ subroutine cornmi (resm,resn,corm,corn,bnum,bmass,drydn, &
     end do
   end do
   !
-  !-----------------------------------------------------------------------
-  !     * deallocate work arrays.
-  !
-  deallocate(anum)
-  deallocate(amass)
-  deallocate(phihat)
-  deallocate(arg)
-  deallocate(term)
-  !
+  return
 end subroutine cornmi

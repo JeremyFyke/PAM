@@ -24,6 +24,7 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
                          pidphis,pidryrc,piphiss, &
                          r0,sextf,sintf,wamsul,ws,ycnst,yna,ysmall,ytiny
   use sdcode, only : sdintb, sdintb0
+  use nm2par, only : nm2par0
   !
   implicit none
   !
@@ -73,22 +74,22 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   real, intent(out), dimension(ilga,leva,isaint) :: pidndt !<
   real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !<
   real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt !<
-  real, intent(in), dimension(ilga,leva,isaext) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$ 
-  real, intent(in), dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$ 
-  real, intent(in), dimension(ilga,leva,isaext) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture 
-  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for externally mixed aerosol 
-  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$ 
+  real, intent(in), dimension(ilga,leva,isaext) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$
+  real, intent(in), dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for externally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$
   real, intent(in), dimension(ilga,leva,isaext) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
   real, intent(in), dimension(ilga,leva,isaext) :: pewetrc !<
-  real, intent(in), dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$ 
-  real, intent(in), dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$ 
-  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for internally mixed aerosol 
-  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$ 
-  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture 
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for internally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
   real, intent(in), dimension(ilga,leva,isaint) :: piwetrc !<
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type 
-  real, intent(in), dimension(ilga,leva) :: ta !< Air temperature \f$[K]\f$ 
-  real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$ 
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
+  real, intent(in), dimension(ilga,leva) :: ta !< Air temperature \f$[K]\f$
+  real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$
   real, intent(in), dimension(ilga,leva) :: dpa !<
   real, intent(in), dimension(ilga,leva) :: pmrep !<
   real, intent(in), dimension(ilga,leva) :: zmlwc !<
@@ -153,103 +154,103 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   real, dimension(ilga,leva,isx) :: pcxmas !<
   real, dimension(ilga,leva,isx) :: pxhenm !<
   real, dimension(ilga,leva,isx) :: pxmcef !<
-  real, allocatable, dimension(:,:,:) :: pcedndt !<
-  real, allocatable, dimension(:,:,:) :: pcedmdt !<
-  real, allocatable, dimension(:,:,:) :: pcidndt !<
-  real, allocatable, dimension(:,:,:) :: pcidmdt !<
-  real, allocatable, dimension(:,:,:,:) :: pcidfdt !<
-  real, allocatable, dimension(:,:,:,:) :: pimscl !<
-  real, allocatable, dimension(:,:,:) :: pcenum !<
-  real, allocatable, dimension(:,:,:) :: pcemas !<
-  real, allocatable, dimension(:,:,:) :: pcen0 !<
-  real, allocatable, dimension(:,:,:) :: pcephi0 !<
-  real, allocatable, dimension(:,:,:) :: pcepsi !<
-  real, allocatable, dimension(:,:,:) :: pceddn !<
-  real, allocatable, dimension(:,:,:) :: paenum !<
-  real, allocatable, dimension(:,:,:) :: paemas !<
-  real, allocatable, dimension(:,:,:) :: paen0 !<
-  real, allocatable, dimension(:,:,:) :: paephi0 !<
-  real, allocatable, dimension(:,:,:) :: paepsi !<
-  real, allocatable, dimension(:,:,:) :: paeddn !<
-  real, allocatable, dimension(:,:,:) :: pehenn !<
-  real, allocatable, dimension(:,:,:) :: pehenm !<
-  real, allocatable, dimension(:,:,:) :: daenum !<
-  real, allocatable, dimension(:,:,:) :: dcenum !<
-  real, allocatable, dimension(:,:,:) :: daemas !<
-  real, allocatable, dimension(:,:,:) :: dcemas !<
-  real, allocatable, dimension(:,:,:) :: pencef !<
-  real, allocatable, dimension(:,:,:) :: pemcef !<
-  real, allocatable, dimension(:,:,:) :: penscl !<
-  real, allocatable, dimension(:,:,:) :: pemscl !<
-  real, allocatable, dimension(:,:,:) :: pcinum !<
-  real, allocatable, dimension(:,:,:) :: pcimas !<
-  real, allocatable, dimension(:,:,:) :: pcin0 !<
-  real, allocatable, dimension(:,:,:) :: pciphi0 !<
-  real, allocatable, dimension(:,:,:) :: pcipsi !<
-  real, allocatable, dimension(:,:,:) :: pciddn !<
-  real, allocatable, dimension(:,:,:) :: painum !<
-  real, allocatable, dimension(:,:,:) :: paimas !<
-  real, allocatable, dimension(:,:,:) :: pain0 !<
-  real, allocatable, dimension(:,:,:) :: paiphi0 !<
-  real, allocatable, dimension(:,:,:) :: paipsi !<
-  real, allocatable, dimension(:,:,:) :: paiddn !<
-  real, allocatable, dimension(:,:,:) :: pihenn !<
-  real, allocatable, dimension(:,:,:) :: pihenm !<
-  real, allocatable, dimension(:,:,:) :: dainum !<
-  real, allocatable, dimension(:,:,:) :: dcinum !<
-  real, allocatable, dimension(:,:,:) :: daimas !<
-  real, allocatable, dimension(:,:,:) :: dcimas !<
-  real, allocatable, dimension(:,:,:) :: pincef !<
-  real, allocatable, dimension(:,:,:) :: pimcef !<
-  real, allocatable, dimension(:,:,:) :: pinscl !<
-  real, allocatable, dimension(:,:,:) :: psimas !<
-  real, allocatable, dimension(:,:,:) :: pshenm !<
-  real, allocatable, dimension(:,:,:) :: pasmas !<
-  real, allocatable, dimension(:,:,:) :: pcsmas !<
-  real, allocatable, dimension(:,:,:) :: psdmdt !<
-  real, allocatable, dimension(:,:,:) :: dasmas !<
-  real, allocatable, dimension(:,:,:) :: dcsmas !<
-  real, allocatable, dimension(:,:,:) :: psmcef !<
-  real, allocatable, dimension(:,:,:,:) :: pcifrc !<
-  real, allocatable, dimension(:,:,:,:) :: paifrc !<
-  real, allocatable, dimension(:,:,:,:) :: psifrc !<
-  real, allocatable, dimension(:,:,:,:) :: paitmp !<
-  real, allocatable, dimension(:,:,:,:) :: pcitmp !<
-  real, allocatable, dimension(:,:,:,:) :: pitmpc !<
-  real, allocatable, dimension(:,:,:,:) :: pimasi !<
-  real, allocatable, dimension(:,:,:) :: pimast !<
-  real, allocatable, dimension(:,:,:) :: tedphis !<
-  real, allocatable, dimension(:,:,:) :: tephiss !<
-  real, allocatable, dimension(:,:,:) :: tidphis !<
-  real, allocatable, dimension(:,:,:) :: tiphiss !<
-  real, allocatable, dimension(:,:,:) :: tetrum !<
-  real, allocatable, dimension(:,:) :: titrum !<
-  real, allocatable, dimension(:,:,:) :: dewr1n !<
-  real, allocatable, dimension(:,:,:) :: dewr2n !<
-  real, allocatable, dimension(:,:,:) :: dewr3n !<
-  real, allocatable, dimension(:,:,:) :: dewr1m !<
-  real, allocatable, dimension(:,:,:) :: dewr2m !<
-  real, allocatable, dimension(:,:,:) :: dewr3m !<
-  real, allocatable, dimension(:,:,:) :: dews1n !<
-  real, allocatable, dimension(:,:,:) :: dews2n !<
-  real, allocatable, dimension(:,:,:) :: dews3n !<
-  real, allocatable, dimension(:,:,:) :: dews1m !<
-  real, allocatable, dimension(:,:,:) :: dews2m !<
-  real, allocatable, dimension(:,:,:) :: dews3m !<
-  real, allocatable, dimension(:,:,:) :: diwr1n !<
-  real, allocatable, dimension(:,:,:) :: diwr2n !<
-  real, allocatable, dimension(:,:,:) :: diwr3n !<
-  real, allocatable, dimension(:,:,:) :: diwr1m !<
-  real, allocatable, dimension(:,:,:) :: diwr2m !<
-  real, allocatable, dimension(:,:,:) :: diwr3m !<
-  real, allocatable, dimension(:,:,:) :: diws1n !<
-  real, allocatable, dimension(:,:,:) :: diws2n !<
-  real, allocatable, dimension(:,:,:) :: diws3n !<
-  real, allocatable, dimension(:,:,:) :: diws1m !<
-  real, allocatable, dimension(:,:,:) :: diws2m !<
-  real, allocatable, dimension(:,:,:) :: diws3m !<
-  integer, allocatable, dimension(:,:,:) :: peicrit !<
-  integer, allocatable, dimension(:,:) :: piicrit !<
+  real, dimension(ilga,leva,isaext) :: pcedndt !<
+  real, dimension(ilga,leva,isaext) :: pcedmdt !<
+  real, dimension(ilga,leva,isaint) :: pcidndt !<
+  real, dimension(ilga,leva,isaint) :: pcidmdt !<
+  real, dimension(ilga,leva,isaint,kint) :: pcidfdt !<
+  real, dimension(ilga,leva,isaint,kint) :: pimscl !<
+  real, dimension(ilga,leva,isaext) :: pcenum !<
+  real, dimension(ilga,leva,isaext) :: pcemas !<
+  real, dimension(ilga,leva,isaext) :: pcen0 !<
+  real, dimension(ilga,leva,isaext) :: pcephi0 !<
+  real, dimension(ilga,leva,isaext) :: pcepsi !<
+  real, dimension(ilga,leva,isaext) :: pceddn !<
+  real, dimension(ilga,leva,isaext) :: paenum !<
+  real, dimension(ilga,leva,isaext) :: paemas !<
+  real, dimension(ilga,leva,isaext) :: paen0 !<
+  real, dimension(ilga,leva,isaext) :: paephi0 !<
+  real, dimension(ilga,leva,isaext) :: paepsi !<
+  real, dimension(ilga,leva,isaext) :: paeddn !<
+  real, dimension(ilga,leva,isaext) :: pehenn !<
+  real, dimension(ilga,leva,isaext) :: pehenm !<
+  real, dimension(ilga,leva,isaext) :: daenum !<
+  real, dimension(ilga,leva,isaext) :: dcenum !<
+  real, dimension(ilga,leva,isaext) :: daemas !<
+  real, dimension(ilga,leva,isaext) :: dcemas !<
+  real, dimension(ilga,leva,isaext) :: pencef !<
+  real, dimension(ilga,leva,isaext) :: pemcef !<
+  real, dimension(ilga,leva,isaext) :: penscl !<
+  real, dimension(ilga,leva,isaext) :: pemscl !<
+  real, dimension(ilga,leva,isaint) :: pcinum !<
+  real, dimension(ilga,leva,isaint) :: pcimas !<
+  real, dimension(ilga,leva,isaint) :: pcin0 !<
+  real, dimension(ilga,leva,isaint) :: pciphi0 !<
+  real, dimension(ilga,leva,isaint) :: pcipsi !<
+  real, dimension(ilga,leva,isaint) :: pciddn !<
+  real, dimension(ilga,leva,isaint) :: painum !<
+  real, dimension(ilga,leva,isaint) :: paimas !<
+  real, dimension(ilga,leva,isaint) :: pain0 !<
+  real, dimension(ilga,leva,isaint) :: paiphi0 !<
+  real, dimension(ilga,leva,isaint) :: paipsi !<
+  real, dimension(ilga,leva,isaint) :: paiddn !<
+  real, dimension(ilga,leva,isaint) :: pihenn !<
+  real, dimension(ilga,leva,isaint) :: pihenm !<
+  real, dimension(ilga,leva,isaint) :: dainum !<
+  real, dimension(ilga,leva,isaint) :: dcinum !<
+  real, dimension(ilga,leva,isaint) :: daimas !<
+  real, dimension(ilga,leva,isaint) :: dcimas !<
+  real, dimension(ilga,leva,isaint) :: pincef !<
+  real, dimension(ilga,leva,isaint) :: pimcef !<
+  real, dimension(ilga,leva,isaint) :: pinscl !<
+  real, dimension(ilga,leva,isaint) :: psimas !<
+  real, dimension(ilga,leva,isx) :: pshenm !<
+  real, dimension(ilga,leva,isx) :: pasmas !<
+  real, dimension(ilga,leva,isx) :: pcsmas !<
+  real, dimension(ilga,leva,isx) :: psdmdt !<
+  real, dimension(ilga,leva,isx) :: dasmas !<
+  real, dimension(ilga,leva,isx) :: dcsmas !<
+  real, dimension(ilga,leva,isx) :: psmcef !<
+  real, dimension(ilga,leva,isaint,kint) :: pcifrc !<
+  real, dimension(ilga,leva,isaint,kint) :: paifrc !<
+  real, dimension(ilga,leva,isaint,kint) :: psifrc !<
+  real, dimension(ilga,leva,isaint,kint) :: paitmp !<
+  real, dimension(ilga,leva,isaint,kint) :: pcitmp !<
+  real, dimension(ilga,leva,isaint,kint) :: pitmpc !<
+  real, dimension(ilga,leva,isaint,kint) :: pimasi !<
+  real, dimension(ilga,leva,isaint) :: pimast !<
+  real, dimension(ilga,leva,isaext) :: tedphis !<
+  real, dimension(ilga,leva,isaext) :: tephiss !<
+  real, dimension(ilga,leva,isaint) :: tidphis !<
+  real, dimension(ilga,leva,isaint) :: tiphiss !<
+  real, dimension(ilga,leva,kext  ) :: tetrum !<
+  real, dimension(ilga,leva) :: titrum !<
+  real, dimension(ilga,leva,isaext) :: dewr1n !<
+  real, dimension(ilga,leva,isaext) :: dewr2n !<
+  real, dimension(ilga,leva,isaext) :: dewr3n !<
+  real, dimension(ilga,leva,isaext) :: dewr1m !<
+  real, dimension(ilga,leva,isaext) :: dewr2m !<
+  real, dimension(ilga,leva,isaext) :: dewr3m !<
+  real, dimension(ilga,leva,isaext) :: dews1n !<
+  real, dimension(ilga,leva,isaext) :: dews2n !<
+  real, dimension(ilga,leva,isaext) :: dews3n !<
+  real, dimension(ilga,leva,isaext) :: dews1m !<
+  real, dimension(ilga,leva,isaext) :: dews2m !<
+  real, dimension(ilga,leva,isaext) :: dews3m !<
+  real, dimension(ilga,leva,isaint) :: diwr1n !<
+  real, dimension(ilga,leva,isaint) :: diwr2n !<
+  real, dimension(ilga,leva,isaint) :: diwr3n !<
+  real, dimension(ilga,leva,isx) :: diwr1m !<
+  real, dimension(ilga,leva,isx) :: diwr2m !<
+  real, dimension(ilga,leva,isx) :: diwr3m !<
+  real, dimension(ilga,leva,isaint) :: diws1n !<
+  real, dimension(ilga,leva,isaint) :: diws2n !<
+  real, dimension(ilga,leva,isaint) :: diws3n !<
+  real, dimension(ilga,leva,isx) :: diws1m !<
+  real, dimension(ilga,leva,isx) :: diws2m !<
+  real, dimension(ilga,leva,isx) :: diws3m !<
+  integer, dimension(ilga,leva,kext) :: peicrit !<
+  integer, dimension(ilga,leva) :: piicrit !<
   real, parameter :: ysmall2 = 1.e-20 !<
   integer :: kx !<
   integer :: is !<
@@ -271,109 +272,6 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   real :: aintsm !<
   real :: frcn !<
   !-----------------------------------------------------------------------
-  !     * allocation.
-  !
-  if (isaext > 0) then
-    allocate(pcenum  (ilga,leva,isaext))
-    allocate(pcemas  (ilga,leva,isaext))
-    allocate(dcenum  (ilga,leva,isaext))
-    allocate(dcemas  (ilga,leva,isaext))
-    allocate(pcen0   (ilga,leva,isaext))
-    allocate(pcephi0 (ilga,leva,isaext))
-    allocate(pcepsi  (ilga,leva,isaext))
-    allocate(pceddn  (ilga,leva,isaext))
-    allocate(pcedndt (ilga,leva,isaext))
-    allocate(pcedmdt (ilga,leva,isaext))
-    allocate(paenum  (ilga,leva,isaext))
-    allocate(paemas  (ilga,leva,isaext))
-    allocate(daenum  (ilga,leva,isaext))
-    allocate(daemas  (ilga,leva,isaext))
-    allocate(paen0   (ilga,leva,isaext))
-    allocate(paephi0 (ilga,leva,isaext))
-    allocate(paepsi  (ilga,leva,isaext))
-    allocate(paeddn  (ilga,leva,isaext))
-    allocate(pehenn  (ilga,leva,isaext))
-    allocate(pehenm  (ilga,leva,isaext))
-    allocate(pencef  (ilga,leva,isaext))
-    allocate(pemcef  (ilga,leva,isaext))
-    allocate(penscl  (ilga,leva,isaext))
-    allocate(pemscl  (ilga,leva,isaext))
-    allocate(peicrit (ilga,leva,kext))
-    allocate(dewr1n  (ilga,leva,isaext))
-    allocate(dewr2n  (ilga,leva,isaext))
-    allocate(dewr3n  (ilga,leva,isaext))
-    allocate(dews1n  (ilga,leva,isaext))
-    allocate(dews2n  (ilga,leva,isaext))
-    allocate(dews3n  (ilga,leva,isaext))
-    allocate(dewr1m  (ilga,leva,isaext))
-    allocate(dewr2m  (ilga,leva,isaext))
-    allocate(dewr3m  (ilga,leva,isaext))
-    allocate(dews1m  (ilga,leva,isaext))
-    allocate(dews2m  (ilga,leva,isaext))
-    allocate(dews3m  (ilga,leva,isaext))
-    allocate(tedphis (ilga,leva,isaext))
-    allocate(tephiss (ilga,leva,isaext))
-    allocate(tetrum  (ilga,leva,kext))
-  end if
-  if (isaint > 0) then
-    allocate(pcinum  (ilga,leva,isaint))
-    allocate(pcimas  (ilga,leva,isaint))
-    allocate(dcinum  (ilga,leva,isaint))
-    allocate(dcimas  (ilga,leva,isaint))
-    allocate(pcin0   (ilga,leva,isaint))
-    allocate(pciphi0 (ilga,leva,isaint))
-    allocate(pcipsi  (ilga,leva,isaint))
-    allocate(pciddn  (ilga,leva,isaint))
-    allocate(pcidndt (ilga,leva,isaint))
-    allocate(pcidmdt (ilga,leva,isaint))
-    allocate(pcifrc  (ilga,leva,isaint,kint))
-    allocate(pcidfdt (ilga,leva,isaint,kint))
-    allocate(paitmp  (ilga,leva,isaint,kint))
-    allocate(pcitmp  (ilga,leva,isaint,kint))
-    allocate(pitmpc  (ilga,leva,isaint,kint))
-    allocate(pimasi  (ilga,leva,isaint,kint))
-    allocate(painum  (ilga,leva,isaint))
-    allocate(paimas  (ilga,leva,isaint))
-    allocate(dainum  (ilga,leva,isaint))
-    allocate(daimas  (ilga,leva,isaint))
-    allocate(pain0   (ilga,leva,isaint))
-    allocate(paiphi0 (ilga,leva,isaint))
-    allocate(paipsi  (ilga,leva,isaint))
-    allocate(paiddn  (ilga,leva,isaint))
-    allocate(paifrc  (ilga,leva,isaint,kint))
-    allocate(pimast  (ilga,leva,isaint))
-    allocate(pihenn  (ilga,leva,isaint))
-    allocate(pihenm  (ilga,leva,isaint))
-    allocate(psimas  (ilga,leva,isaint))
-    allocate(pshenm  (ilga,leva,isx))
-    allocate(pasmas  (ilga,leva,isx))
-    allocate(pcsmas  (ilga,leva,isx))
-    allocate(psdmdt  (ilga,leva,isx))
-    allocate(dasmas  (ilga,leva,isx))
-    allocate(dcsmas  (ilga,leva,isx))
-    allocate(psmcef  (ilga,leva,isx))
-    allocate(psifrc  (ilga,leva,isaint,kint))
-    allocate(pincef  (ilga,leva,isaint))
-    allocate(pimcef  (ilga,leva,isaint))
-    allocate(pinscl  (ilga,leva,isaint))
-    allocate(pimscl  (ilga,leva,isaint,kint))
-    allocate(piicrit (ilga,leva))
-    allocate(diwr1n  (ilga,leva,isaint))
-    allocate(diwr2n  (ilga,leva,isaint))
-    allocate(diwr3n  (ilga,leva,isaint))
-    allocate(diws1n  (ilga,leva,isaint))
-    allocate(diws2n  (ilga,leva,isaint))
-    allocate(diws3n  (ilga,leva,isaint))
-    allocate(diwr1m  (ilga,leva,isx))
-    allocate(diwr2m  (ilga,leva,isx))
-    allocate(diwr3m  (ilga,leva,isx))
-    allocate(diws1m  (ilga,leva,isx))
-    allocate(diws2m  (ilga,leva,isx))
-    allocate(diws3m  (ilga,leva,isx))
-    allocate(tidphis (ilga,leva,isaint))
-    allocate(tiphiss (ilga,leva,isaint))
-    allocate(titrum  (ilga,leva))
-  end if
   !
   !     initializations.
   !
@@ -727,12 +625,12 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   !     * update density (internal mixture) and pla parameters for
   !     * clear-sky and cloudy-sky.
   !
-  call nm2par (paen0,paephi0,paepsi,pephis0,pedphi0,pain0,paiphi0, &
-                   paipsi,piphis0,pidphi0,paiddn,paenum,paemas,paeddn, &
-                   painum,paimas,paifrc,ilga,leva)
-  call nm2par (pcen0,pcephi0,pcepsi,pephis0,pedphi0,pcin0,pciphi0, &
-                   pcipsi,piphis0,pidphi0,pciddn,pcenum,pcemas,pceddn, &
-                   pcinum,pcimas,pcifrc,ilga,leva)
+  call nm2par0 (pain0,paiphi0,paipsi,piphis0, &
+                   pidphi0,paiddn,painum,paimas,paifrc,ilga,leva, &
+                   paen0,paephi0,paepsi,pephis0,pedphi0,paenum,paemas,paeddn)
+  call nm2par0 (pcin0,pciphi0, pcipsi,piphis0,&
+                   pidphi0,pciddn,pcinum,pcimas,pcifrc,ilga,leva, &
+                   pcen0,pcephi0,pcepsi,pephis0,pedphi0,pcenum,pcemas,pceddn)
   if (isaint > 0) then
     psimas=pcimas
     psifrc=pcifrc
@@ -1074,9 +972,9 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
     !       * update density (internal mixture) and pla parameters for
     !       * cloudy-sky.
     !
-    call nm2par (pcen0,pcephi0,pcepsi,pephis0,pedphi0,pcin0,pciphi0, &
-                     pcipsi,piphis0,pidphi0,pciddn,pcenum,pcemas,pceddn, &
-                     pcinum,pcimas,pcifrc,ilga,leva)
+    call nm2par0 (pcin0,pciphi0,pcipsi,piphis0, &
+                     pidphi0,pciddn,pcinum,pcimas,pcifrc,ilga,leva, &
+                     pcen0,pcephi0,pcepsi,pephis0,pedphi0,pcenum,pcemas,pceddn)
   end if
   !
   !     * diagnose in-cloud production rate for sulphate.
@@ -1381,12 +1279,10 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   !     * for each externally mixed species after in-cloud production
   !     * and wet removal. for grid-cell mean results.
   !
-  if (isaext > 0) then
-    do is=1,isaext
-      pedndt(:,:,is)=pedndt(:,:,is)+zclf(:,:)*pcedndt(:,:,is)
-      pedmdt(:,:,is)=pedmdt(:,:,is)+zclf(:,:)*pcedmdt(:,:,is)
-    end do
-  end if
+  do is=1,isaext
+    pedndt(:,:,is)=pedndt(:,:,is)+zclf(:,:)*pcedndt(:,:,is)
+    pedmdt(:,:,is)=pedmdt(:,:,is)+zclf(:,:)*pcedmdt(:,:,is)
+  end do
   if (isaint > 0) then
     !
     !       * total mass for all species.
@@ -1499,109 +1395,5 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
     end where
   end if
   !
-  !-----------------------------------------------------------------------
-  !     * deallocation.
-  !
-  if (isaext > 0) then
-    deallocate(pcenum)
-    deallocate(pcemas)
-    deallocate(dcenum)
-    deallocate(dcemas)
-    deallocate(pcen0)
-    deallocate(pcephi0)
-    deallocate(pcepsi)
-    deallocate(pceddn)
-    deallocate(pcedndt)
-    deallocate(pcedmdt)
-    deallocate(paenum)
-    deallocate(paemas)
-    deallocate(daenum)
-    deallocate(daemas)
-    deallocate(paen0)
-    deallocate(paephi0)
-    deallocate(paepsi)
-    deallocate(paeddn)
-    deallocate(pehenn)
-    deallocate(pehenm)
-    deallocate(pencef)
-    deallocate(pemcef)
-    deallocate(penscl)
-    deallocate(pemscl)
-    deallocate(peicrit)
-    deallocate(dewr1n)
-    deallocate(dewr2n)
-    deallocate(dewr3n)
-    deallocate(dews1n)
-    deallocate(dews2n)
-    deallocate(dews3n)
-    deallocate(dewr1m)
-    deallocate(dewr2m)
-    deallocate(dewr3m)
-    deallocate(dews1m)
-    deallocate(dews2m)
-    deallocate(dews3m)
-    deallocate(tedphis)
-    deallocate(tephiss)
-    deallocate(tetrum)
-  end if
-  if (isaint > 0) then
-    deallocate(pcinum)
-    deallocate(pcimas)
-    deallocate(dcinum)
-    deallocate(dcimas)
-    deallocate(pcin0)
-    deallocate(pciphi0)
-    deallocate(pcipsi)
-    deallocate(pciddn)
-    deallocate(pcidndt)
-    deallocate(pcidmdt)
-    deallocate(pcifrc)
-    deallocate(pcidfdt)
-    deallocate(paitmp)
-    deallocate(pcitmp)
-    deallocate(pitmpc)
-    deallocate(pimasi)
-    deallocate(painum)
-    deallocate(paimas)
-    deallocate(dainum)
-    deallocate(daimas)
-    deallocate(pain0)
-    deallocate(paiphi0)
-    deallocate(paipsi)
-    deallocate(paiddn)
-    deallocate(paifrc)
-    deallocate(pimast)
-    deallocate(pihenn)
-    deallocate(pihenm)
-    deallocate(psimas)
-    deallocate(pshenm)
-    deallocate(pasmas)
-    deallocate(pcsmas)
-    deallocate(psdmdt)
-    deallocate(dasmas)
-    deallocate(dcsmas)
-    deallocate(psmcef)
-    deallocate(psifrc)
-    deallocate(pincef)
-    deallocate(pimcef)
-    deallocate(pinscl)
-    deallocate(pimscl)
-    deallocate(piicrit)
-    deallocate(diwr1n)
-    deallocate(diwr2n)
-    deallocate(diwr3n)
-    deallocate(diws1n)
-    deallocate(diws2n)
-    deallocate(diws3n)
-    deallocate(diwr1m)
-    deallocate(diwr2m)
-    deallocate(diwr3m)
-    deallocate(diws1m)
-    deallocate(diws2m)
-    deallocate(diws3m)
-    deallocate(tidphis)
-    deallocate(tiphiss)
-    deallocate(titrum)
-  end if
-  !
+  return
 end subroutine scldsp

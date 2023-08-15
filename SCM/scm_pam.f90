@@ -603,6 +603,11 @@ program driver_pam
   !
   open(nupar,file='PARAM')
   !
+  ! Set timing parameters (initialized in the compar_mod module)
+!  iavgprd = iavgprd * pamfq
+!  iupdatp = iupdatp * pamfq
+!  icfrq   = icfrq   * pamfq
+  !
   !-----------------------------------------------------------------------
   !     * read in basic information about simulation.
   !

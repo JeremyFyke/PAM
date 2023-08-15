@@ -50,6 +50,7 @@ module sdparm
   real,     parameter :: ytiny=10._r8*tiny(ysec) !<
   real,     parameter :: yna=-99999._r8 !<
   real,     parameter :: r0=1.e-06_r8 !<
+  real,     parameter :: r0p=r0**3 !<
   real,     parameter :: ypi=3.141592653589793_r8 !<
   real,     parameter :: sqrtpi=1.772453850905516_r8 !<
   real,     parameter :: ycnst=4._r8*ypi/3._r8 !<

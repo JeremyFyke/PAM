@@ -65,99 +65,79 @@ subroutine diagflx(voa,vbc,vsu,vmd,vss, &
   !     * diagnose column-integrated sources and sinks for externally
   !     * mixed types of aerosol.
   !
-  if (isextoc > 0) then
-    do is=1,isextoc
-      isx=iexoc(is)
-      do l=1,leva
-        voa(:)=voa(:)+vitrm(:,l)*(pemast(:,l,isx)-pemas(:,l,isx))/dt
-      end do
+  do is=1,isextoc
+    isx=iexoc(is)
+    do l=1,leva
+      voa(:)=voa(:)+vitrm(:,l)*(pemast(:,l,isx)-pemas(:,l,isx))/dt
     end do
-  end if
-  if (isextbc > 0) then
-    do is=1,isextbc
-      isx=iexbc(is)
-      do l=1,leva
-        vbc(:)=vbc(:)+vitrm(:,l)*(pemast(:,l,isx)-pemas(:,l,isx))/dt
-      end do
+  end do
+  do is=1,isextbc
+    isx=iexbc(is)
+    do l=1,leva
+      vbc(:)=vbc(:)+vitrm(:,l)*(pemast(:,l,isx)-pemas(:,l,isx))/dt
     end do
-  end if
-  if (isextso4 > 0) then
-    do is=1,isextso4
-      isx=iexso4(is)
-      do l=1,leva
-        vsu(:)=vsu(:)+vitrm(:,l)*(pemast(:,l,isx)-pemas(:,l,isx))/dt
-      end do
+  end do
+  do is=1,isextso4
+    isx=iexso4(is)
+    do l=1,leva
+      vsu(:)=vsu(:)+vitrm(:,l)*(pemast(:,l,isx)-pemas(:,l,isx))/dt
     end do
-  end if
-  if (isextmd > 0) then
-    do is=1,isextmd
-      isx=iexmd(is)
-      do l=1,leva
-        vmd(:)=vmd(:)+vitrm(:,l)*(pemast(:,l,isx)-pemas(:,l,isx))/dt
-      end do
+  end do
+  do is=1,isextmd
+    isx=iexmd(is)
+    do l=1,leva
+      vmd(:)=vmd(:)+vitrm(:,l)*(pemast(:,l,isx)-pemas(:,l,isx))/dt
     end do
-  end if
-  if (isextss > 0) then
-    do is=1,isextss
-      isx=iexss(is)
-      do l=1,leva
-        vss(:)=vss(:)+vitrm(:,l)*(pemast(:,l,isx)-pemas(:,l,isx))/dt
-      end do
+  end do
+  do is=1,isextss
+    isx=iexss(is)
+    do l=1,leva
+      vss(:)=vss(:)+vitrm(:,l)*(pemast(:,l,isx)-pemas(:,l,isx))/dt
     end do
-  end if
+  end do
   !
   !     * the same as above for internally mixed aerosol.
   !
-  if (isintoc > 0) then
-    do is=1,isintoc
-      isx=iinoc(is)
-      do l=1,leva
-        tmp=(pimast(:,l,isx)*pifrct(:,l,isx,kintoc) &
-                -pimas (:,l,isx)*pifrc (:,l,isx,kintoc))/dt
-        voa(:)=voa(:)+vitrm(:,l)*tmp(:)
-      end do
+  do is=1,isintoc
+    isx=iinoc(is)
+    do l=1,leva
+      tmp=(pimast(:,l,isx)*pifrct(:,l,isx,kintoc) &
+              -pimas (:,l,isx)*pifrc (:,l,isx,kintoc))/dt
+      voa(:)=voa(:)+vitrm(:,l)*tmp(:)
     end do
-  end if
-  if (isintbc > 0) then
-    do is=1,isintbc
-      isx=iinbc(is)
-      do l=1,leva
-        tmp=(pimast(:,l,isx)*pifrct(:,l,isx,kintbc) &
-                -pimas (:,l,isx)*pifrc (:,l,isx,kintbc))/dt
-        vbc(:)=vbc(:)+vitrm(:,l)*tmp(:)
-      end do
+  end do
+  do is=1,isintbc
+    isx=iinbc(is)
+    do l=1,leva
+      tmp=(pimast(:,l,isx)*pifrct(:,l,isx,kintbc) &
+              -pimas (:,l,isx)*pifrc (:,l,isx,kintbc))/dt
+      vbc(:)=vbc(:)+vitrm(:,l)*tmp(:)
     end do
-  end if
-  if (isintso4 > 0) then
-    do is=1,isintso4
-      isx=iinso4(is)
-      do l=1,leva
-        tmp=(pimast(:,l,isx)*pifrct(:,l,isx,kintso4) &
-                -pimas (:,l,isx)*pifrc (:,l,isx,kintso4))/dt
-        vsu(:)=vsu(:)+vitrm(:,l)*tmp(:)
-      end do
+  end do
+  do is=1,isintso4
+    isx=iinso4(is)
+    do l=1,leva
+      tmp=(pimast(:,l,isx)*pifrct(:,l,isx,kintso4) &
+              -pimas (:,l,isx)*pifrc (:,l,isx,kintso4))/dt
+      vsu(:)=vsu(:)+vitrm(:,l)*tmp(:)
     end do
-  end if
-  if (isintmd > 0) then
-    do is=1,isintmd
-      isx=iinmd(is)
-      do l=1,leva
-        tmp=(pimast(:,l,isx)*pifrct(:,l,isx,kintmd) &
-                -pimas (:,l,isx)*pifrc (:,l,isx,kintmd))/dt
-        vmd(:)=vmd(:)+vitrm(:,l)*tmp(:)
-      end do
+  end do
+  do is=1,isintmd
+    isx=iinmd(is)
+    do l=1,leva
+      tmp=(pimast(:,l,isx)*pifrct(:,l,isx,kintmd) &
+              -pimas (:,l,isx)*pifrc (:,l,isx,kintmd))/dt
+      vmd(:)=vmd(:)+vitrm(:,l)*tmp(:)
     end do
-  end if
-  if (isintss > 0) then
-    do is=1,isintss
-      isx=iinss(is)
-      do l=1,leva
-        tmp=(pimast(:,l,isx)*pifrct(:,l,isx,kintss) &
-                -pimas (:,l,isx)*pifrc (:,l,isx,kintss))/dt
-        vss(:)=vss(:)+vitrm(:,l)*tmp(:)
-      end do
+  end do
+  do is=1,isintss
+    isx=iinss(is)
+    do l=1,leva
+      tmp=(pimast(:,l,isx)*pifrct(:,l,isx,kintss) &
+              -pimas (:,l,isx)*pifrc (:,l,isx,kintss))/dt
+      vss(:)=vss(:)+vitrm(:,l)*tmp(:)
     end do
-  end if
+  end do
   !
   return
 end subroutine diagflx

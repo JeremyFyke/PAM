@@ -25,7 +25,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 .SUFFIXES: $(SUFFIXES) .f90 .F90
 
 .FMODULES = gen/sdtmp_mod.F90 gen/cnevdt_mod.F90 gen/fpdef_mod.F90 gen/mbnds_mod.F90 gen/sdparm_mod.F90 gen/sdcode_mod.F90 \
-	    gen/sdphys_mod.F90 gen/sdpio_mod.F90 gen/sdtblf_mod.F90 \
+	    gen/sdphys_mod.F90 gen/sdpio_mod.F90 gen/sdtblf_mod.F90 gen/nm2par.F90 \
 	    cloud/cnparmb_mod.F90 cloud/cnparm_mod.F90 cloud/cnparmt_mod.F90 cloud/scparm_mod.F90 \
 	    coag/coadat_mod.F90 dust/duparm1_mod.F90 emis/sdemi_mod.F90 \
 	    iface/compar_mod.F90 iface/sdi_mod.F90 iface/sdinfo_mod.F90 rad/rdmod_mod.F90
@@ -41,7 +41,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	  dust/dplaout.F90 dust/dufcc.F90 dust/duinit.F90 dust/dustem.F90 dust/dustp.F90 \
 	  emis/priaem.F90 emis/sdpemi.F90 \
 	  gen/agebc.F90 gen/cnconf.F90 gen/cornme.F90 gen/cornmi.F90 \
-	  gen/nm2par.F90 gen/nm2pari.F90 gen/nm2parx.F90 gen/nm2pla.F90 gen/pam.F90 gen/pla2nm.F90 \
+	  gen/nm2pla.F90 gen/pam.F90 gen/pla2nm.F90 \
 	  gen/sdaprop.F90 gen/sdconf.F90 gen/sddens.F90 \
 	  gen/sdread.F90 gen/sdsum.F90 gen/trc2nm.F90 gen/wrn.F90 gtpconv/bhnucl.F90 \
 	  gtpconv/dunnepar.F90 gtpconv/dunucl.F90 gtpconv/grwtrm.F90 gtpconv/gtpcnv.F90 gtpconv/gtsoa.F90 gtpconv/gtss.F90 \

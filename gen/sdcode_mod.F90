@@ -47,10 +47,10 @@ contains
     integer :: is !<
     integer :: il !<
     integer :: l !<
-    real(r8), allocatable, dimension(:,:,:) :: sdarg1 !<
-    real(r8), allocatable, dimension(:,:,:) :: sdarg2 !<
-    real(r8), allocatable, dimension(:,:,:) :: sdarg3 !<
-    real(r8), allocatable, dimension(:,:,:) :: dphi !<
+    real(r8), dimension(ilga,leva,isec) :: sdarg1 !<
+    real(r8), dimension(ilga,leva,isec) :: sdarg2 !<
+    real(r8), dimension(ilga,leva,isec) :: sdarg3 !<
+    real(r8), dimension(ilga,leva,isec) :: dphi !<
     real(r8) :: r0p !<
     real(r8) :: trm1 !<
     real(r8) :: trm2 !<
@@ -61,13 +61,6 @@ contains
     real(r8) :: aerf2 !<
     !
     !-----------------------------------------------------------------------
-    !
-    !     * allocate work arrays.
-    !
-    allocate(sdarg1(ilga,leva,isec))
-    allocate(sdarg2(ilga,leva,isec))
-    allocate(sdarg3(ilga,leva,isec))
-    allocate(dphi  (ilga,leva,isec))
     !
     !     * integrate over log-normal size distribution. assume
     !     * delta-distribution for special case nint(psi)==ylarge.
@@ -124,13 +117,7 @@ contains
       sdint=0._r8
     end where
     !
-    !     * deallocate work arrays.
-    !
-    deallocate(sdarg1)
-    deallocate(sdarg2)
-    deallocate(sdarg3)
-    deallocate(dphi)
-    !
+    return
   end function sdint
   !!    @}
   !!    @{
@@ -171,7 +158,7 @@ contains
     integer :: is !<
     integer :: il !<
     integer :: l !<
-    real(r8), allocatable, dimension(:,:,:) :: dphi !<
+    real(r8), dimension(ilga,leva,isec) :: dphi !<
     real(r8) :: sqrtpsi !<
     real(r8) :: arg1 !<
     real(r8) :: arg2 !<
@@ -179,10 +166,6 @@ contains
     real(r8) :: aerf2 !<
     !
     !-----------------------------------------------------------------------
-    !
-    !     * allocate work array.
-    !
-    allocate(dphi(ilga,leva,isec))
     !
     !     * integrate over log-normal size distribution. assume
     !     * delta-distribution for special case nint(psi)==ylarge.
@@ -221,10 +204,7 @@ contains
       end do
     end do
     !
-    !     * deallocate work array.
-    !
-    deallocate(dphi)
-    !
+    return
   end function sdint0
   !!    @}
   !!    @{
@@ -776,7 +756,7 @@ contains
     real(r8) :: aincr !<
     !
     integer :: itmp !<
-    integer :: index !<
+    integer :: indx !<
     real :: aref !<
     real :: diff !<
     !
@@ -800,21 +780,21 @@ contains
       weig1=1.-rest/aincr
       weig2=rest/aincr
       if (weig1<weig2) then
-        index=itmp+2
+        indx=itmp+2
       else
-        index=itmp+1
+        indx=itmp+1
       end if
     else
-      index=ipnts
+      indx=ipnts
     end if
-    aref=(index-1)*aincr
+    aref=(indx-1)*aincr
     diff=absin-aref
-    if (index==ipnts.and.(diff>=.5*aincr) ) then
+    if (indx==ipnts.and.(diff>=.5*aincr) ) then
       eps=0.
     else
-      er0=erf0(index)
-      ep0=erfi0(index)
-      aexp2=exp20(index)
+      er0=erf0(indx)
+      ep0=erfi0(indx)
+      aexp2=exp20(indx)
       a1=aref
       a2=a1*aref
       a3=a2*aref

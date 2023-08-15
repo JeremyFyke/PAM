@@ -25,6 +25,7 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
                          sextf,yna
   use sdphys, only : grav,rgas
   use compar, only : isdiag,isdnum,kxtra1,kxtra2
+  use nm2par, only : nm2par0
   !
   implicit none
   !
@@ -220,9 +221,9 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   !-----------------------------------------------------------------------
   !     update density (internal mixture) and pla parameters.
   !
-  call nm2par (pen0,pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
-                   pipsi,piphis0,pidphi0,piddn,penum,pemas,peddn, &
-                   pinum,pimas,pifrc,ilga,leva)
+  call nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrc, &
+                   ilga,leva, &
+                   pen0,pephi0,pepsi,pephis0,pedphi0,penum,pemas,peddn)
   !
   !-----------------------------------------------------------------------
   !     * aerosol radiative properties for externally mixed aerosol species.
@@ -316,7 +317,7 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
       tinum=max(pinum+pidn,0.)
       timas=max(pimas+pidm,0.)
       tifrc=max(pifrc+pidf,0.)
-      call nm2pari(tin0,tiphi0,tipsi,piphis0,pidphi0,tiddn, &
+      call nm2par0(tin0,tiphi0,tipsi,piphis0,pidphi0,tiddn, &
                        tinum,timas,tifrc,ilga,leva)
       do is=1,isaint
         tiwetrc(:,:,is)=pidryrc(is)
@@ -339,8 +340,8 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
       tinum=max(pinum+pidn,0.)
       timas=max(pimas+pidm,0.)
       tifrc=max(pifrc+pidf,0.)
-      call nm2pari(tin0,tiphi0,tipsi,piphis0,pidphi0,tiddn, &
-                       tinum,timas,tifrc,ilga,leva)
+      call nm2par0(tin0,tiphi0,tipsi,piphis0,pidphi0,tiddn, &
+                      tinum,timas,tifrc,ilga,leva)
       do is=1,isaint
         tiwetrc(:,:,is)=pidryrc(is)
       end do
@@ -362,8 +363,8 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
       tinum=max(pinum+pidn,0.)
       timas=max(pimas+pidm,0.)
       tifrc=max(pifrc+pidf,0.)
-      call nm2pari(tin0,tiphi0,tipsi,piphis0,pidphi0,tiddn, &
-                       tinum,timas,tifrc,ilga,leva)
+      call nm2par0(tin0,tiphi0,tipsi,piphis0,pidphi0,tiddn, &
+                      tinum,timas,tifrc,ilga,leva)
       do is=1,isaint
         tiwetrc(:,:,is)=pidryrc(is)
       end do
