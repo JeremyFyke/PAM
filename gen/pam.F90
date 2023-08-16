@@ -16,10 +16,9 @@ subroutine pam(trac,trrat, &
                      flnddu,focndu,sicndu,gtrdu,fndu, &
                      spot,st02,st03,st04,st06,st13,st14,st15, &
                      st16,st17,suz0,slai,ataus,zfsa,pfsa, &
-                     oednio,oercio,oidnio,oircio,svvbio,psvvio,svmbio,svcbio, &
-                     devbio,pdevio,dembio,decbio,divbio,pdivio,dimbio, &
-                     dicbio,revbio,previo,rembio,recbio,rivbio,privio, &
-                     rimbio,ricbio, &
+                     oednio,oercio,oidnio,oircio,svvbio,svmbio,svcbio, &
+                     devbio,dembio,decbio,divbio,dimbio,dicbio,revbio, &
+                     rembio,recbio,rivbio,rimbio,ricbio, &
                      cdnc,bcic,acas,acoa,acbc,acss,acmd, &
                      corn,corm,rsn1,rsm1,rsn2,rsm2,rsn3,rsm3,sncn,ssun, &
                      scnd,sgsp,ccn,ccne,cc02,cc04,cc08,cc16,cnt,cn20, &
@@ -34,7 +33,7 @@ subroutine pam(trac,trrat, &
                      ! deposition velocity arrays for GM_PAM
                      pevdrm, pevdrn, pivdrm, pivdrn)
   !
-  use compar, only : kxtra2,iavgprd,icfrq,isdiag,isdust,iupdatp,kxtra1,nrmfld
+  use compar, only : kxtra2,icfrq,nstpavg,isdiag,isdust,kxtra1
   use sdparm, only : aextf,aintf,iexmd,iexss,iinmd,iinss,imfex,imsex,infex, &
                      infin,insex,insin,isaext,isaint,isextmd,isextss,isintmd, &
                      isintss,iswext,jgs6,jgsp,jhpo,jso2,kext,kextbc,kextmd, &
@@ -58,35 +57,30 @@ subroutine pam(trac,trrat, &
   !     * pam in/output variables and parameters
   !
 
-  integer, intent(inout), dimension(ilga,leva,nrmfld)             :: svcbio !<
-  integer, intent(inout), dimension(ilga,leva,kext,nrmfld)        :: decbio !<
-  integer, intent(inout), dimension(ilga,leva,nrmfld)             :: dicbio !<
-  integer, intent(inout), dimension(ilga,leva,kext,nrmfld)        :: recbio !<
-  integer, intent(inout), dimension(ilga,leva,nrmfld)             :: ricbio !<
+  integer, intent(inout), dimension(ilga,leva)             :: svcbio !<
+  integer, intent(inout), dimension(ilga,leva,kext)        :: decbio !<
+  integer, intent(inout), dimension(ilga,leva)             :: dicbio !<
+  integer, intent(inout), dimension(ilga,leva,kext)        :: recbio !<
+  integer, intent(inout), dimension(ilga,leva)             :: ricbio !<
   !
-  real, intent(inout), dimension(ilga,leva,ntract)                :: trac !< Tracer array
-  real, intent(inout), dimension(ilga,leva,ntract)                :: trrat !<
-  real, intent(inout), dimension(ilga,leva,kext)                  :: oednio !<
-  real, intent(inout), dimension(ilga,leva,kext)                  :: oercio !<
-  real, intent(inout), dimension(ilga,leva)                       :: oidnio !<
-  real, intent(inout), dimension(ilga,leva)                       :: oircio !<
-  real, intent(inout), dimension(ilga,leva)                       :: svvbio !<
-  real, intent(inout), dimension(ilga,leva)                       :: psvvio !<
-  real, intent(inout), dimension(ilga,leva,nrmfld)                :: svmbio !<
-  real, intent(inout), dimension(ilga,leva,kext)                  :: devbio !<
-  real, intent(inout), dimension(ilga,leva,kext)                  :: pdevio !<
-  real, intent(inout), dimension(ilga,leva,kext,nrmfld)           :: dembio !<
-  real, intent(inout), dimension(ilga,leva)                       :: divbio !<
-  real, intent(inout), dimension(ilga,leva)                       :: pdivio !<
-  real, intent(inout), dimension(ilga,leva,nrmfld)                :: dimbio !<
-  real, intent(inout), dimension(ilga,leva,kext)                  :: revbio !<
-  real, intent(inout), dimension(ilga,leva,kext)                  :: previo !<
-  real, intent(inout), dimension(ilga,leva,kext,nrmfld)           :: rembio !<
-  real, intent(inout), dimension(ilga,leva)                       :: rivbio !<
-  real, intent(inout), dimension(ilga,leva)                       :: privio !<
-  real, intent(inout), dimension(ilga,leva,nrmfld)                :: rimbio !<
-  real, intent(inout), dimension(ilga,leva)                       :: sgpr !<
-  real, intent(inout), dimension(ilga,leva)                       :: ogpr !<
+  real, intent(inout), dimension(ilga,leva,ntract)         :: trac !< Tracer array
+  real, intent(inout), dimension(ilga,leva,ntract)         :: trrat !<
+  real, intent(inout), dimension(ilga,leva,kext)           :: oednio !<
+  real, intent(inout), dimension(ilga,leva,kext)           :: oercio !<
+  real, intent(inout), dimension(ilga,leva)                :: oidnio !<
+  real, intent(inout), dimension(ilga,leva)                :: oircio !<
+  real, intent(inout), dimension(ilga,leva)                :: svvbio !<
+  real, intent(inout), dimension(ilga,leva)                :: svmbio !<
+  real, intent(inout), dimension(ilga,leva,kext)           :: devbio !<
+  real, intent(inout), dimension(ilga,leva,kext)           :: dembio !<
+  real, intent(inout), dimension(ilga,leva)                :: divbio !<
+  real, intent(inout), dimension(ilga,leva)                :: dimbio !<
+  real, intent(inout), dimension(ilga,leva,kext)           :: revbio !<
+  real, intent(inout), dimension(ilga,leva,kext)           :: rembio !<
+  real, intent(inout), dimension(ilga,leva)                :: rivbio !<
+  real, intent(inout), dimension(ilga,leva)                :: rimbio !<
+  real, intent(inout), dimension(ilga,leva)                :: sgpr !<
+  real, intent(inout), dimension(ilga,leva)                :: ogpr !<
   !
   !     * pam input variables and parameters.
   !
@@ -433,9 +427,6 @@ subroutine pam(trac,trrat, &
   integer :: ist !<
   integer :: kxp !<
   integer :: imlin !<
-  integer :: nrmfldl !<
-  integer :: ind !<
-  integer :: ioff !<
   integer :: ierrsd !<
   integer :: isf !<
   integer :: ierr !<
@@ -685,124 +676,74 @@ subroutine pam(trac,trrat, &
          oidnio=cicdnc
          oircio=circi
        end if
-     end if
-     !
-     !     * loop over all fields involved in calculation of running
-     !     * mean results.
-     !
-     nrmfldl=ceiling(real(iavgprd)/real(iupdatp))
-     do ind=1,nrmfldl
-       !
-       !       * accumulate instantaneous result and advance counter.
-       !
        where (abs(svb(:,:)-yna) > ytiny)
-         svmbio(:,:,ind)=svmbio(:,:,ind)+max(svb(:,:),svmin)
-         svcbio(:,:,ind)=svcbio(:,:,ind)+1
+         svmbio(:,:)=svmbio(:,:)+max(svb(:,:),svmin)
+         svcbio(:,:)=svcbio(:,:)+1
        end where
        where (abs(oednio(:,:,:)-yna) > ytiny)
-         dembio(:,:,:,ind)=dembio(:,:,:,ind)+oednio(:,:,:)
-         decbio(:,:,:,ind)=decbio(:,:,:,ind)+1
+         dembio(:,:,:)=dembio(:,:,:)+oednio(:,:,:)
+         decbio(:,:,:)=decbio(:,:,:)+1
        end where
        where (abs(oidnio(:,:)-yna) > ytiny)
-         dimbio(:,:,ind)=dimbio(:,:,ind)+oidnio(:,:)
-         dicbio(:,:,ind)=dicbio(:,:,ind)+1
+         dimbio(:,:)=dimbio(:,:)+oidnio(:,:)
+         dicbio(:,:)=dicbio(:,:)+1
        end where
        where (abs(oercio(:,:,:)-yna) > ytiny)
-         rembio(:,:,:,ind)=rembio(:,:,:,ind)+oercio(:,:,:)
-         recbio(:,:,:,ind)=recbio(:,:,:,ind)+1
+         rembio(:,:,:)=rembio(:,:,:)+oercio(:,:,:)
+         recbio(:,:,:)=recbio(:,:,:)+1
        end where
        where (abs(oircio(:,:)-yna) > ytiny)
-         rimbio(:,:,ind)=rimbio(:,:,ind)+oircio(:,:)
-         ricbio(:,:,ind)=ricbio(:,:,ind)+1
+         rimbio(:,:)=rimbio(:,:)+oircio(:,:)
+         ricbio(:,:)=ricbio(:,:)+1
        end where
        !
-       ioff=(knt+iavgprd-1)-(ind-1)*iupdatp
-       if (ioff >= 1 .and. mod(ioff,iavgprd)==0) then
-         !
-         !         * running mean supersaturation.
-         !
-         where (svcbio(:,:,ind) > 0)
-           svvbio(:,:)=svmbio(:,:,ind)/real(svcbio(:,:,ind))
-         else where
-           svvbio(:,:)=yna
-         end where
-         !
-         !         * running mean cloud droplet number concentration.
-         !
-         where (decbio(:,:,:,ind) > 0)
-           devbio(:,:,:)=dembio(:,:,:,ind)/real(decbio(:,:,:,ind))
-         else where
-           devbio(:,:,:)=yna
-         end where
-         where (dicbio(:,:,ind) > 0)
-           divbio(:,:)=dimbio(:,:,ind)/real(dicbio(:,:,ind))
-         else where
-           divbio(:,:)=yna
-         end where
-         !
-         !         * running mean critical radius.
-         !
-         where (recbio(:,:,:,ind) > 0)
-           revbio(:,:,:)=rembio(:,:,:,ind)/real(recbio(:,:,:,ind))
-         else where
-           revbio(:,:,:)=yna
-         end where
-         where (ricbio(:,:,ind) > 0)
-           rivbio(:,:)=rimbio(:,:,ind)/real(ricbio(:,:,ind))
-         else where
-           rivbio(:,:)=yna
-         end where
-         !
-         !         * fill holes in mean profiles, if no valid results.
-         !
-         call fillh(svvbio,zha,yna,ilga,leva)
-         do kx=1,kext
-           tmpm=devbio(:,:,kx)
-           call fillh(tmpm,zha,yna,ilga,leva)
-           devbio(:,:,kx)=tmpm
-           tmpm=revbio(:,:,kx)
-           call fillh(tmpm,zha,yna,ilga,leva)
-           revbio(:,:,kx)=tmpm
-         end do
-         call fillh(divbio,zha,yna,ilga,leva)
-         call fillh(rivbio,zha,yna,ilga,leva)
-         !
-         !         * reset accumulated result and counter.
-         !
-         svmbio(:,:,  ind)=0.
-         svcbio(:,:,  ind)=0
-         dembio(:,:,:,ind)=0.
-         decbio(:,:,:,ind)=0
-         dimbio(:,:,  ind)=0.
-         dicbio(:,:,  ind)=0
-         rembio(:,:,:,ind)=0.
-         recbio(:,:,:,ind)=0
-         rimbio(:,:,  ind)=0.
-         ricbio(:,:,  ind)=0
-       end if
-     end do
-     !
-     !     * save averaged supersaturation, cloud droplet number,
-     !     * and critical droplet radius.
-     !
-     where (abs(svvbio-yna) > ytiny)
-       psvvio=svvbio
-     end where
-     if (kext > 0) then
-       where (abs(devbio-yna) > ytiny)
-         pdevio=devbio
+       !         * running mean supersaturation.
+       !
+       where (svcbio(:,:) >= nstpavg)
+         svvbio(:,:)=svmbio(:,:)/real(svcbio(:,:))
+         svmbio(:,:)=0.0
+         svcbio(:,:)=0
        end where
-       where (abs(revbio-yna) > ytiny)
-         previo=revbio
+       !
+       !         * running mean cloud droplet number concentration.
+       !
+       where (decbio(:,:,:) >= nstpavg)
+         devbio(:,:,:)=dembio(:,:,:)/real(decbio(:,:,:))
+         dembio(:,:,:)=0.0
+         decbio(:,:,:)=0
        end where
-     end if
-     if (kint > 0) then
-       where (abs(divbio-yna) > ytiny)
-         pdivio=divbio
+       where (dicbio(:,:) >= nstpavg)
+         divbio(:,:)=dimbio(:,:)/real(dicbio(:,:))
+         dimbio(:,:)=0.
+         dicbio(:,:)=0
        end where
-       where (abs(rivbio-yna) > ytiny)
-         privio=rivbio
+       !
+       !         * running mean critical radius.
+       !
+       where (recbio(:,:,:) >= nstpavg)
+         revbio(:,:,:)=rembio(:,:,:)/real(recbio(:,:,:))
+         rembio(:,:,:)=0.
+         recbio(:,:,:)=0
        end where
+       where (ricbio(:,:) >= nstpavg)
+         rivbio(:,:)=rimbio(:,:)/real(ricbio(:,:))
+         rimbio(:,:)=0.
+         ricbio(:,:)=0
+       end where
+       !
+       !         * fill holes in mean profiles, if no valid results.
+       !
+       !call fillh(svvbio,zha,yna,ilga,leva)
+       !do kx=1,kext
+       !  tmpm=devbio(:,:,kx)
+       !  call fillh(tmpm,zha,yna,ilga,leva)
+       !  devbio(:,:,kx)=tmpm
+       !  tmpm=revbio(:,:,kx)
+       !  call fillh(tmpm,zha,yna,ilga,leva)
+       !  revbio(:,:,kx)=tmpm
+       !end do
+       !call fillh(divbio,zha,yna,ilga,leva)
+       !call fillh(rivbio,zha,yna,ilga,leva)
      end if
      !
      !     * final supersaturation, cloud droplet number and critical droplet
@@ -813,23 +754,17 @@ subroutine pam(trac,trrat, &
      !
      where (abs(svvbio-yna) > ytiny)
        svf=svvbio
-     else where (abs(psvvio-yna) > ytiny)
-       svf=psvvio
      else where
        svf=svref
      end where
      if (kext > 0) then
        where (abs(devbio-yna) > ytiny)
          pecdnc=devbio
-       else where (abs(pdevio-yna) > ytiny)
-         pecdnc=pdevio
        else where
          pecdnc=dnref
        end where
        where (abs(revbio-yna) > ytiny)
          perci=revbio
-       else where (abs(previo-yna) > ytiny)
-         perci=previo
        else where
          perci=rcref
        end where
@@ -837,15 +772,11 @@ subroutine pam(trac,trrat, &
      if (kint > 0) then
        where (abs(divbio-yna) > ytiny)
          picdnc=divbio
-       else where (abs(pdivio-yna) > ytiny)
-         picdnc=pdivio
        else where
          picdnc=dnref
        end where
        where (abs(rivbio-yna) > ytiny)
          pirci=rivbio
-       else where (abs(privio-yna) > ytiny)
-         pirci=privio
        else where
          pirci=rcref
        end where

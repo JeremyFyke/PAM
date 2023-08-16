@@ -46,8 +46,6 @@ program pam_pre
   integer, parameter :: kextt=4 ! number of externally mixed species
   integer, parameter :: kintt=3 ! number of internally mixed species
   integer, parameter :: isaintt=3 !<
-  integer, parameter :: nrmfld=2 ! maximum number of fields for
-  ! averaging of results
   integer, parameter :: isdiag=22 !<
   integer, parameter :: isdust=22 !<
   integer, parameter :: isvdust=0 !<
@@ -124,25 +122,20 @@ program pam_pre
   real, allocatable, dimension(:) :: oidnrow !<
   real, allocatable, dimension(:) :: oircrow !<
   real, allocatable, dimension(:) :: svvbrow !<
-  real, allocatable, dimension(:) :: psvvrow !<
-  real, allocatable, dimension(:,:) :: svmbrow !<
-  real, allocatable, dimension(:,:) :: svcbrow !<
+  real, allocatable, dimension(:) :: svmbrow !<
+  real, allocatable, dimension(:) :: svcbrow !<
   real, allocatable, dimension(:,:) :: devbrow !<
-  real, allocatable, dimension(:,:) :: pdevrow !<
-  real, allocatable, dimension(:,:,:) :: dembrow !<
-  real, allocatable, dimension(:,:,:) :: decbrow !<
+  real, allocatable, dimension(:,:) :: dembrow !<
+  real, allocatable, dimension(:,:) :: decbrow !<
   real, allocatable, dimension(:) :: divbrow !<
-  real, allocatable, dimension(:) :: pdivrow !<
-  real, allocatable, dimension(:,:) :: dimbrow !<
-  real, allocatable, dimension(:,:) :: dicbrow !<
+  real, allocatable, dimension(:) :: dimbrow !<
+  real, allocatable, dimension(:) :: dicbrow !<
   real, allocatable, dimension(:,:) :: revbrow !<
-  real, allocatable, dimension(:,:) :: prevrow !<
-  real, allocatable, dimension(:,:,:) :: rembrow !<
-  real, allocatable, dimension(:,:,:) :: recbrow !<
+  real, allocatable, dimension(:,:) :: rembrow !<
+  real, allocatable, dimension(:,:) :: recbrow !<
   real, allocatable, dimension(:) :: rivbrow !<
-  real, allocatable, dimension(:) :: privrow !<
-  real, allocatable, dimension(:,:) :: rimbrow !<
-  real, allocatable, dimension(:,:) :: ricbrow !<
+  real, allocatable, dimension(:) :: rimbrow !<
+  real, allocatable, dimension(:) :: ricbrow !<
   !
   real :: voaerow !<
   real :: vbcerow !<
@@ -232,7 +225,6 @@ program pam_pre
   real, dimension(kextt) :: aextt !<
   real, dimension(kintt) :: aintt !<
   real, dimension(isaintt) :: asain !<
-  real, dimension(nrmfld) :: anrmf !<
   real, dimension(isdust) :: asdus !<
   !
   integer :: iaindt !< First index for PLA/PAM tracers
@@ -361,25 +353,20 @@ program pam_pre
   allocate(oidnrow(ilev))
   allocate(oircrow(ilev))
   allocate(svvbrow(ilev))
-  allocate(psvvrow(ilev))
-  allocate(svmbrow(ilev,nrmfld))
-  allocate(svcbrow(ilev,nrmfld))
+  allocate(svmbrow(ilev))
+  allocate(svcbrow(ilev))
   allocate(devbrow(ilev,kextt))
-  allocate(pdevrow(ilev,kextt))
-  allocate(dembrow(ilev,kextt,nrmfld))
-  allocate(decbrow(ilev,kextt,nrmfld))
+  allocate(dembrow(ilev,kextt))
+  allocate(decbrow(ilev,kextt))
   allocate(divbrow(ilev))
-  allocate(pdivrow(ilev))
-  allocate(dimbrow(ilev,nrmfld))
-  allocate(dicbrow(ilev,nrmfld))
+  allocate(dimbrow(ilev))
+  allocate(dicbrow(ilev))
   allocate(revbrow(ilev,kextt))
-  allocate(prevrow(ilev,kextt))
-  allocate(rembrow(ilev,kextt,nrmfld))
-  allocate(recbrow(ilev,kextt,nrmfld))
+  allocate(rembrow(ilev,kextt))
+  allocate(recbrow(ilev,kextt))
   allocate(rivbrow(ilev))
-  allocate(privrow(ilev))
-  allocate(rimbrow(ilev,nrmfld))
-  allocate(ricbrow(ilev,nrmfld))
+  allocate(rimbrow(ilev))
+  allocate(ricbrow(ilev))
   !
   allocate(sncnrow(ilev))
   allocate(ssunrow(ilev))
@@ -733,16 +720,13 @@ program pam_pre
   do i=1,isaintt
     asain(i)=real(i)
   end do
-  do i=1,nrmfld
-    anrmf(i)=real(i)
-  end do
   do i=1,isdust
     asdus(i)=real(i)
   end do
   call setncdimprepam(zhi,zfix,modtim,arddr,atrac,aextt,aintt, &
-                          asain,anrmf,asdus, &
+                          asain,asdus, &
                           ilev,ilevp1,its,isdiag,ntrac,kextt,kintt, &
-                          isaintt,nrmfld,isdust)
+                          isaintt,isdust)
   !
   !     * initialize input and output arrays.
   !
@@ -810,24 +794,19 @@ program pam_pre
   oercrow=yna
   oidnrow=yna
   oircrow=yna
-  svvbrow=0.
-  psvvrow=yna
+  svvbrow=yna
   svmbrow=0.
   svcbrow=0.
-  devbrow=0.
-  pdevrow=yna
+  devbrow=yna
   dembrow=0.
   decbrow=0.
-  divbrow=0.
-  pdivrow=yna
+  divbrow=yna
   dimbrow=0.
   dicbrow=0.
   revbrow=yna
-  prevrow=yna
   rembrow=0.
   recbrow=0.
   rivbrow=yna
-  privrow=yna
   rimbrow=0.
   ricbrow=0.
   if (kxtra1) then
@@ -931,27 +910,22 @@ program pam_pre
   call w1dfldrs('oidn',oidnrow,ilev)
   call w1dfldrs('oirc',oircrow,ilev)
   call w1dfldrs('svvb',svvbrow,ilev)
-  call w1dfldrs('psvv',psvvrow,ilev)
   call w1dfldrs('divb',divbrow,ilev)
-  call w1dfldrs('pdiv',pdivrow,ilev)
   call w1dfldrs('rivb',rivbrow,ilev)
-  call w1dfldrs('priv',privrow,ilev)
   call w2dfldrs('oedn',oednrow,ilev,kextt)
   call w2dfldrs('oerc',oercrow,ilev,kextt)
   call w2dfldrs('devb',devbrow,ilev,kextt)
-  call w2dfldrs('pdev',pdevrow,ilev,kextt)
   call w2dfldrs('revb',revbrow,ilev,kextt)
-  call w2dfldrs('prev',prevrow,ilev,kextt)
-  call w2dfldrs('svmb',svmbrow,ilev,nrmfld)
-  call w2dfldrs('svcb',svcbrow,ilev,nrmfld)
-  call w2dfldrs('dimb',dimbrow,ilev,nrmfld)
-  call w2dfldrs('dicb',dicbrow,ilev,nrmfld)
-  call w2dfldrs('rimb',rimbrow,ilev,nrmfld)
-  call w2dfldrs('ricb',ricbrow,ilev,nrmfld)
-  call w3dfldrs('demb',dembrow,ilev,kextt,nrmfld)
-  call w3dfldrs('decb',decbrow,ilev,kextt,nrmfld)
-  call w3dfldrs('remb',rembrow,ilev,kextt,nrmfld)
-  call w3dfldrs('recb',recbrow,ilev,kextt,nrmfld)
+  call w1dfldrs('svmb',svmbrow,ilev)
+  call w1dfldrs('svcb',svcbrow,ilev)
+  call w1dfldrs('dimb',dimbrow,ilev)
+  call w1dfldrs('dicb',dicbrow,ilev)
+  call w1dfldrs('rimb',rimbrow,ilev)
+  call w1dfldrs('ricb',ricbrow,ilev)
+  call w2dfldrs('demb',dembrow,ilev,kextt)
+  call w2dfldrs('decb',decbrow,ilev,kextt)
+  call w2dfldrs('remb',rembrow,ilev,kextt)
+  call w2dfldrs('recb',recbrow,ilev,kextt)
   !
   !     * pla extra diagnostic fields.
   !
