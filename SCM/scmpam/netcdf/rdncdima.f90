@@ -1,5 +1,5 @@
 subroutine rdncdima(file1,file2,ilev,ilev1,itime,irddr,ntrac, &
-                          kextt,kintt,isaintt,nrmfld,isdust,ktime1)
+                          kextt,kintt,isaintt,isdust,ktime1)
   !
   use iodat
   use netcdf
@@ -16,7 +16,6 @@ subroutine rdncdima(file1,file2,ilev,ilev1,itime,irddr,ntrac, &
   integer, intent(out) :: kextt !<
   integer, intent(out) :: kintt !<
   integer, intent(out) :: isaintt !<
-  integer, intent(out) :: nrmfld !<
   integer, intent(out) :: isdust !<
   logical, intent(in) :: ktime1 !<
   integer, parameter :: nfil=2 !<
@@ -37,7 +36,6 @@ subroutine rdncdima(file1,file2,ilev,ilev1,itime,irddr,ntrac, &
   kextt=inax
   kintt=inax
   isaintt=inax
-  nrmfld=inax
   isdust=inax
   !
   !     * open netcdf files with input and restart data.
@@ -47,10 +45,10 @@ subroutine rdncdima(file1,file2,ilev,ilev1,itime,irddr,ntrac, &
   status=nf90_open(trim(file2)//'.nc', nf90_nowrite, ncid(2))
   if (status /= nf90_noerr) call xit('RDNCDIM',-2)
   !
-  !     * define 10 netcdf dimension names. an additional time dimension
+  !     * define 9 netcdf dimension names. an additional time dimension
   !     * may be generated to support output fields, if necessary.
   !
-  ndim=10
+  ndim=9
   if (ktime1) ndim=ndim+1
   !
   !     * initialization.
@@ -72,8 +70,7 @@ subroutine rdncdima(file1,file2,ilev,ilev1,itime,irddr,ntrac, &
   dim(6)%name(1:10)='kextt     '
   dim(7)%name(1:10)='kintt     '
   dim(8)%name(1:10)='isaintt   '
-  dim(9)%name(1:10)='nrmfld    '
-  dim(10)%name(1:10)='isdust    '
+  dim(9)%name(1:10)='isdust    '
   !
   !     * extra time dimension for output.
   !
@@ -127,8 +124,6 @@ subroutine rdncdima(file1,file2,ilev,ilev1,itime,irddr,ntrac, &
           case (8)
             isaintt=dim(nd)%size
           case (9)
-            nrmfld=dim(nd)%size
-          case (10)
             isdust=dim(nd)%size
           end select
         end if

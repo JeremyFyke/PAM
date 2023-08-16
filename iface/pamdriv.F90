@@ -8,12 +8,10 @@ module pamdriv_mod
 
 contains
 
-subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
-                         psvvrow,svmbrow,svcbrow, &
-                         devbrow,pdevrow,dembrow,decbrow,divbrow, &
-                         pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
-                         rembrow,recbrow,rivbrow,privrow,rimbrow, &
-                         ricbrow, &
+subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
+                         svvbrow,svmbrow,svcbrow, &
+                         devbrow,dembrow,decbrow,divbrow,dimbrow,dicbrow, &
+                         revbrow,rembrow,recbrow,rivbrow,rimbrow,ricbrow, &
                          xrow,sfrcrol,iaindt,ilg,ntrac, &
                          il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
                          ilev,ican,zh,zf,ph,pf,dp,throw,qrow, &
@@ -51,8 +49,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                          pevdrm, pevdrn, pivdrm, pivdrn)
   !
   use sdparm,  only : isaint,isaext,jgs6,jgsp,jhpo,jso2,kext,kint,ntracs,ntract,wh2so4,ws
-  use compar,  only : iavgprd,isaintt,isdiag,isdust,iupdatp,kextt,kintt,kxtra1,kxtra2,nrmfld
-  use duparm1, only :cccmabf,w0
+  use compar,  only : isaintt,isdiag,isdust,kextt,kintt,kxtra1,kxtra2,pamfq
+  use duparm1, only : cccmabf,w0
   !
   implicit none
   !
@@ -162,27 +160,22 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, intent(inout), dimension(ilg,ilev) :: oidnrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev) :: oircrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev) :: svvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev) :: psvvrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: svmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: svcbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev) :: svmbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev) :: svcbrow !< pla internal array
   !
   real, intent(inout), dimension(ilg,ilev,kextt) :: devbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,kextt) :: pdevrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,kextt,nrmfld) :: dembrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,kextt,nrmfld) :: decbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,kextt) :: dembrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,kextt) :: decbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev) :: divbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev) :: pdivrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: dimbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: dicbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev) :: dimbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev) :: dicbrow !< pla internal array
   !
   real, intent(inout), dimension(ilg,ilev,kextt) :: revbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,kextt) :: prevrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,kextt,nrmfld) :: rembrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,kextt,nrmfld) :: recbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,kextt) :: rembrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,kextt) :: recbrow !< pla internal array
   real, intent(inout), dimension(ilg,ilev) :: rivbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev) :: privrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: rimbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,nrmfld) :: ricbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev) :: rimbrow !< pla internal array
+  real, intent(inout), dimension(ilg,ilev) :: ricbrow !< pla internal array
   !
   real, intent(out), dimension(ilg,ilev) :: cornrow !< pla numerical diagnostic array (number correction)
   real, intent(out), dimension(ilg,ilev) :: cormrow !< pla numerical diagnostic array (mass correction)
@@ -293,11 +286,11 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   !
   !     * pam in/output variables and parameters
   !
-  integer, dimension(ilga,leva,nrmfld)      :: svcbio !<
-  integer, dimension(ilga,leva,kext,nrmfld) :: decbio !<
-  integer, dimension(ilga,leva,nrmfld)      :: dicbio !<
-  integer, dimension(ilga,leva,kext,nrmfld) :: recbio !<
-  integer, dimension(ilga,leva,nrmfld)      :: ricbio !<
+  integer, dimension(ilga,leva)             :: svcbio !<
+  integer, dimension(ilga,leva,kext)        :: decbio !<
+  integer, dimension(ilga,leva)             :: dicbio !<
+  integer, dimension(ilga,leva,kext)        :: recbio !<
+  integer, dimension(ilga,leva)             :: ricbio !<
   !
   real, dimension(ilga,leva,ntract)      :: trac !<
   real, dimension(ilga,leva,ntract)      :: trrat !<
@@ -306,20 +299,15 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   real, dimension(ilga,leva)             :: oidnio !<
   real, dimension(ilga,leva)             :: oircio !<
   real, dimension(ilga,leva)             :: svvbio !<
-  real, dimension(ilga,leva)             :: psvvio !<
-  real, dimension(ilga,leva,nrmfld)      :: svmbio !<
+  real, dimension(ilga,leva)             :: svmbio !<
   real, dimension(ilga,leva,kext)        :: devbio !<
-  real, dimension(ilga,leva,kext)        :: pdevio !<
-  real, dimension(ilga,leva,kext,nrmfld) :: dembio !<
+  real, dimension(ilga,leva,kext)        :: dembio !<
   real, dimension(ilga,leva)             :: divbio !<
-  real, dimension(ilga,leva)             :: pdivio !<
-  real, dimension(ilga,leva,nrmfld)      :: dimbio !<
+  real, dimension(ilga,leva)             :: dimbio !<
   real, dimension(ilga,leva,kext)        :: revbio !<
-  real, dimension(ilga,leva,kext)        :: previo !<
-  real, dimension(ilga,leva,kext,nrmfld) :: rembio !<
+  real, dimension(ilga,leva,kext)        :: rembio !<
   real, dimension(ilga,leva)             :: rivbio !<
-  real, dimension(ilga,leva)             :: privio !<
-  real, dimension(ilga,leva,nrmfld)      :: rimbio !<
+  real, dimension(ilga,leva)             :: rimbio !<
   !
   !     * pam input variables and parameters.
   !
@@ -676,13 +664,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
     slai=pdsfrow(il1:il2)
   end if
   !
-  !     check if the number of fields for averaging of cloud
-  !     droplet results is sufficient (increase nrmfld, if necessary).
-  !
-  if (ceiling(real(iavgprd)/real(iupdatp)) > nrmfld) then
-    call xit('PAMDRIV',-3)
-  end if
-  !
   !     parameter check for pam internal input/output fields.
   !
   if (kextt /= kext) call xit('PAMDRIV',-4)
@@ -698,27 +679,22 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   oidnio=oidnrow(il1:il2,msgp1a:ilev)
   oircio=oircrow(il1:il2,msgp1a:ilev)
   svvbio=svvbrow(il1:il2,msgp1a:ilev)
-  psvvio=psvvrow(il1:il2,msgp1a:ilev)
-  svmbio=svmbrow(il1:il2,msgp1a:ilev,:)
-  svcbio=nint(svcbrow(il1:il2,msgp1a:ilev,:))
+  svmbio=svmbrow(il1:il2,msgp1a:ilev)
+  svcbio=nint(svcbrow(il1:il2,msgp1a:ilev))
   !
   devbio=devbrow(il1:il2,msgp1a:ilev,:)
-  pdevio=pdevrow(il1:il2,msgp1a:ilev,:)
-  dembio=dembrow(il1:il2,msgp1a:ilev,:,:)
-  decbio=nint(decbrow(il1:il2,msgp1a:ilev,:,:))
+  dembio=dembrow(il1:il2,msgp1a:ilev,:)
+  decbio=nint(decbrow(il1:il2,msgp1a:ilev,:))
   divbio=divbrow(il1:il2,msgp1a:ilev)
-  pdivio=pdivrow(il1:il2,msgp1a:ilev)
-  dimbio=dimbrow(il1:il2,msgp1a:ilev,:)
-  dicbio=nint(dicbrow(il1:il2,msgp1a:ilev,:))
+  dimbio=dimbrow(il1:il2,msgp1a:ilev)
+  dicbio=nint(dicbrow(il1:il2,msgp1a:ilev))
   !
   revbio=revbrow(il1:il2,msgp1a:ilev,:)
-  previo=prevrow(il1:il2,msgp1a:ilev,:)
-  rembio=rembrow(il1:il2,msgp1a:ilev,:,:)
-  recbio=nint(recbrow(il1:il2,msgp1a:ilev,:,:))
+  rembio=rembrow(il1:il2,msgp1a:ilev,:)
+  recbio=nint(recbrow(il1:il2,msgp1a:ilev,:))
   rivbio=rivbrow(il1:il2,msgp1a:ilev)
-  privio=privrow(il1:il2,msgp1a:ilev)
-  rimbio=rimbrow(il1:il2,msgp1a:ilev,:)
-  ricbio=nint(ricbrow(il1:il2,msgp1a:ilev,:))
+  rimbio=rimbrow(il1:il2,msgp1a:ilev)
+  ricbio=nint(ricbrow(il1:il2,msgp1a:ilev))
   !
   !-----------------------------------------------------------------------
   !     aerosol microphysical and chemical calculations.
@@ -735,10 +711,9 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
                flnddu,focndu,sicndu,gtrdu,fndu, &
                spot,st02,st03,st04,st06,st13,st14,st15, &
                st16,st17,suz0,slai,ataus,zfsa,pfsa, &
-               oednio,oercio,oidnio,oircio,svvbio,psvvio,svmbio,svcbio, &
-               devbio,pdevio,dembio,decbio,divbio,pdivio,dimbio, &
-               dicbio,revbio,previo,rembio,recbio,rivbio,privio, &
-               rimbio,ricbio, &
+               oednio,oercio,oidnio,oircio,svvbio,svmbio,svcbio, &
+               devbio,dembio,decbio,divbio,dimbio,dicbio,revbio, &
+               rembio,recbio,rivbio,rimbio,ricbio, &
                cdnc,bcic,acas,acoa,acbc,acss,acmd, &
                corn,corm,rsn1,rsm1,rsn2,rsm2,rsn3,rsm3,sncn,ssun, &
                scnd,sgsp,ccn,ccne,cc02,cc04,cc08,cc16,cnt,cn20, &
@@ -795,27 +770,22 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
   oidnrow(il1:il2,msgp1a:ilev)  =oidnio
   oircrow(il1:il2,msgp1a:ilev)  =oircio
   svvbrow(il1:il2,msgp1a:ilev)  =svvbio
-  psvvrow(il1:il2,msgp1a:ilev)  =psvvio
-  svmbrow(il1:il2,msgp1a:ilev,:)=svmbio
-  svcbrow(il1:il2,msgp1a:ilev,:)=real(svcbio)
+  svmbrow(il1:il2,msgp1a:ilev)  =svmbio
+  svcbrow(il1:il2,msgp1a:ilev)  =real(svcbio)
   !
   devbrow(il1:il2,msgp1a:ilev,:)    =devbio
-  pdevrow(il1:il2,msgp1a:ilev,:)    =pdevio
-  dembrow(il1:il2,msgp1a:ilev,:,:)  =dembio
-  decbrow(il1:il2,msgp1a:ilev,:,:)  =real(decbio)
+  dembrow(il1:il2,msgp1a:ilev,:)    =dembio
+  decbrow(il1:il2,msgp1a:ilev,:)    =real(decbio)
   divbrow(il1:il2,msgp1a:ilev)      =divbio
-  pdivrow(il1:il2,msgp1a:ilev)      =pdivio
-  dimbrow(il1:il2,msgp1a:ilev,:)    =dimbio
-  dicbrow(il1:il2,msgp1a:ilev,:)    =real(dicbio)
+  dimbrow(il1:il2,msgp1a:ilev)      =dimbio
+  dicbrow(il1:il2,msgp1a:ilev)      =real(dicbio)
   !
   revbrow(il1:il2,msgp1a:ilev,:)    =revbio
-  prevrow(il1:il2,msgp1a:ilev,:)    =previo
-  rembrow(il1:il2,msgp1a:ilev,:,:)  =rembio
-  recbrow(il1:il2,msgp1a:ilev,:,:)  =real(recbio)
+  rembrow(il1:il2,msgp1a:ilev,:)    =rembio
+  recbrow(il1:il2,msgp1a:ilev,:)    =real(recbio)
   rivbrow(il1:il2,msgp1a:ilev)      =rivbio
-  privrow(il1:il2,msgp1a:ilev)      =privio
-  rimbrow(il1:il2,msgp1a:ilev,:)    =rimbio
-  ricbrow(il1:il2,msgp1a:ilev,:)    =real(ricbio)
+  rimbrow(il1:il2,msgp1a:ilev)      =rimbio
+  ricbrow(il1:il2,msgp1a:ilev)      =real(ricbio)
   !
   !     results that are used for calculations of cloud
   !     processes in the driving model.
@@ -1024,23 +994,18 @@ end module pamdriv_mod
 !!    |OIDNROW  |IO        |PLA INTERNAL ARRAY|
 !!    |OIRCROW  |IO        |PLA INTERNAL ARRAY|
 !!    |SVVBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |PSVVROW  |IO        |PLA INTERNAL ARRAY|
 !!    |SVMBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |SVCBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |DEVBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |PDEVROW  |IO        |PLA INTERNAL ARRAY|
 !!    |DEMBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |DECBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |DIVBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |PDIVROW  |IO        |PLA INTERNAL ARRAY|
 !!    |DIMBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |DICBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |REVBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |PREVROW  |IO        |PLA INTERNAL ARRAY|
 !!    |REMBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |RECBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |RIVBROW  |IO        |PLA INTERNAL ARRAY|
-!!    |PRIVROW  |IO        |PLA INTERNAL ARRAY|
 !!    |RIMBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |RICBROW  |IO        |PLA INTERNAL ARRAY|
 !!    |XROW     |IO        |GRID-CELL MEAN TRACER MASS MIXING RATIO (KG/KG)|
