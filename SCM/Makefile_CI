@@ -28,6 +28,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	    iface/compar_mod.F90 iface/sdi_mod.F90 iface/sdinfo_mod.F90 iface/rdmod_mod.F90
 
 .FFILES = cloud/ccnact.F90 cloud/ccnc.F90 cloud/ccnpar.F90 cloud/cdncem.F90 cloud/cnbnds.F90 cloud/cncdnca.F90 cloud/cncdncb.F90 cloud/cnextr.F90 \
+      cloud/cloc.F90 cloud/cshpe.F90 \
 	  cloud/cnextrp.F90 cloud/cngrw.F90 cloud/cnigge.F90 cloud/cnigwm.F90 cloud/cnintp.F90  \
 	  cloud/cnrat.F90 cloud/cnrcal.F90 cloud/cnsbnd.F90 cloud/cntscl.F90 cloud/colleff.F90 cloud/equip.F90 cloud/fillh.F90 cloud/scconf.F90 cloud/scldsp.F90 \
 	  cloud/scmicp.F90 cloud/scmom.F90 cloud/scwatm.F90 cloud/sicprd.F90 cloud/suloxi.F90 cloud/swetdep.F90 \

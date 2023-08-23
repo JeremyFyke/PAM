@@ -278,6 +278,7 @@ subroutine pam(trac,trrat, &
   !
   !     * general pla variables.
   !
+  logical, dimension(ilga,leva)       :: klclc !<
   real, dimension(ilga,leva)          :: dgdt !<
   real, dimension(ilga,leva)          :: h2so4 !<
   real, dimension(ilga,leva)          :: resn !<
@@ -407,6 +408,10 @@ subroutine pam(trac,trrat, &
   real, dimension(ilga,leva,isintb) :: cikappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
   real, dimension(ilga,leva,isint) :: ciphis0 !<
   real, dimension(ilga,leva,isint) :: cidphi0 !<
+  integer, allocatable, dimension(:) :: ilgat
+  integer, allocatable, dimension(:) :: lb
+  integer, allocatable, dimension(:) :: lt
+  integer, allocatable, dimension(:) :: l0
   !
   !     * for extra output.
   !
@@ -430,6 +435,7 @@ subroutine pam(trac,trrat, &
   integer :: ierrsd !<
   integer :: isf !<
   integer :: ierr !<
+  integer :: ilgatt !<
   real :: xrtmp !<
   real :: adifac !<
   !
@@ -625,272 +631,303 @@ subroutine pam(trac,trrat, &
                     pin0,piphi0,pipsi,pifrc,piddn,ta,rhta, &
                     ilga,leva)
   !
-  if (dtpam == dtmod) then
-     !-----------------------------------------------------------------------
-     !     * aerosol microphysical parameters for ccn calculations.
-     !
-     call scmicp(ciddnc,ciddnsl,ciddnis,cinuio,cikappa,ciepsm, &
-                     cimolw,ciwetrb,cewetrb,pifrc,pewetrc,piwetrc, &
-                     ilga,leva)
-     !
-     !-----------------------------------------------------------------------
-     !     * diagnose ccn and cdn concentrations.
-     !
-     svb   =yna
-     oednio=yna
-     oercio=yna
-     oidnio=yna
-     oircio=yna
-     if (mod(knt,icfrq) == 0 .and. (knt > 1)) then
-       !
-       !       * droplet growth calculations to obtain supersaturation.
-       !
-       call ccnact(svb,sv,cecdnc,cicdnc,qtna,hmna,ta, &
-                      zha,zfa,pha,pfa,rhoa,wcta,pen0,pephi0,pepsi, &
-                      pephis0,pedphi0,pin0,piphi0,pipsi,piphis0, &
-                      pidphi0,cewetrb,ceddnsl,ceddnis,cenuio,cekappa, &
-                      cemolw,cephis0,cedphi0,ciwetrb,ciddnsl,ciddnis, &
-                      cinuio,cikappa,cimolw,ciepsm,ciphis0,cidphi0, &
-                      zfsa,pfsa,szclf,szmlwc,zcthr,ilga,leva)
-       !
-       !       * cloud condensation nuclei concentrations and critical droplet
-       !       * radius at actual max. supersaturation in the cloud layers.
-       !
-       call ccnc(cecdnc,cerci,cicdnc,circi,cewetrb,ceddnsl, &
-                     ceddnis,cenuio,cemolw,cekappa,ciwetrb,ciddnsl, &
-                     ciddnis,cinuio,cimolw,cikappa,ciepsm,pen0, &
-                     pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
-                     pipsi,piphis0,pidphi0,szclf,szmlwc,svb,ta,zcthr, &
-                     ilga,leva)
-       !
-       !       * save instantaneous results for ccn concentration
-       !       * and critical radius.
-       !
-       if (kext > 0) then
-         do kx=1,kext
-           oednio(:,:,kx)=cecdnc(:,:,kx)
-           oercio(:,:,kx)=cerci (:,:,kx)
-         end do
-       end if
-       if (kint > 0) then
-         oidnio=cicdnc
-         oircio=circi
-       end if
-       where (abs(svb(:,:)-yna) > ytiny)
-         svmbio(:,:)=svmbio(:,:)+max(svb(:,:),svmin)
-         svcbio(:,:)=svcbio(:,:)+1
-       end where
-       where (abs(oednio(:,:,:)-yna) > ytiny)
-         dembio(:,:,:)=dembio(:,:,:)+oednio(:,:,:)
-         decbio(:,:,:)=decbio(:,:,:)+1
-       end where
-       where (abs(oidnio(:,:)-yna) > ytiny)
-         dimbio(:,:)=dimbio(:,:)+oidnio(:,:)
-         dicbio(:,:)=dicbio(:,:)+1
-       end where
-       where (abs(oercio(:,:,:)-yna) > ytiny)
-         rembio(:,:,:)=rembio(:,:,:)+oercio(:,:,:)
-         recbio(:,:,:)=recbio(:,:,:)+1
-       end where
-       where (abs(oircio(:,:)-yna) > ytiny)
-         rimbio(:,:)=rimbio(:,:)+oircio(:,:)
-         ricbio(:,:)=ricbio(:,:)+1
-       end where
-       !
-       !         * running mean supersaturation.
-       !
-       where (svcbio(:,:) >= nstpavg)
-         svvbio(:,:)=svmbio(:,:)/real(svcbio(:,:))
-         svmbio(:,:)=0.0
-         svcbio(:,:)=0
-       end where
-       !
-       !         * running mean cloud droplet number concentration.
-       !
-       where (decbio(:,:,:) >= nstpavg)
-         devbio(:,:,:)=dembio(:,:,:)/real(decbio(:,:,:))
-         dembio(:,:,:)=0.0
-         decbio(:,:,:)=0
-       end where
-       where (dicbio(:,:) >= nstpavg)
-         divbio(:,:)=dimbio(:,:)/real(dicbio(:,:))
-         dimbio(:,:)=0.
-         dicbio(:,:)=0
-       end where
-       !
-       !         * running mean critical radius.
-       !
-       where (recbio(:,:,:) >= nstpavg)
-         revbio(:,:,:)=rembio(:,:,:)/real(recbio(:,:,:))
-         rembio(:,:,:)=0.
-         recbio(:,:,:)=0
-       end where
-       where (ricbio(:,:) >= nstpavg)
-         rivbio(:,:)=rimbio(:,:)/real(ricbio(:,:))
-         rimbio(:,:)=0.
-         ricbio(:,:)=0
-       end where
-       !
-       !         * fill holes in mean profiles, if no valid results.
-       !
-       !call fillh(svvbio,zha,yna,ilga,leva)
-       !do kx=1,kext
-       !  tmpm=devbio(:,:,kx)
-       !  call fillh(tmpm,zha,yna,ilga,leva)
-       !  devbio(:,:,kx)=tmpm
-       !  tmpm=revbio(:,:,kx)
-       !  call fillh(tmpm,zha,yna,ilga,leva)
-       !  revbio(:,:,kx)=tmpm
-       !end do
-       !call fillh(divbio,zha,yna,ilga,leva)
-       !call fillh(rivbio,zha,yna,ilga,leva)
-     end if
-     !
-     !     * final supersaturation, cloud droplet number and critical droplet
-     !     * radius. if no current averaged values are available owing to a
-     !     * lack of cloudy points, use saved values from previous
-     !     * calculations (persistence). if none of these are valid, use
-     !     * constants.
-     !
-     where (abs(svvbio-yna) > ytiny)
-       svf=svvbio
-     else where
-       svf=svref
-     end where
-     if (kext > 0) then
-       where (abs(devbio-yna) > ytiny)
-         pecdnc=devbio
-       else where
-         pecdnc=dnref
-       end where
-       where (abs(revbio-yna) > ytiny)
-         perci=revbio
-       else where
-         perci=rcref
-       end where
-     end if
-     if (kint > 0) then
-       where (abs(divbio-yna) > ytiny)
-         picdnc=divbio
-       else where
-         picdnc=dnref
-       end where
-       where (abs(rivbio-yna) > ytiny)
-         pirci=rivbio
-       else where
-         pirci=rcref
-       end where
-     end if
-     !
-     !     * mean cloud droplet number.
-     !
-     cdnc=0.
-     if (kext > 0) then
-       do kx=1,kext
-         cdnc=cdnc+pecdnc(:,:,kx)*rhoa
-       end do
-     end if
-     if (kint > 0) then
-       cdnc=cdnc+picdnc*rhoa
-     end if
-     !
-     !     * scale cloud droplet number to account for non-adiabatic
-     !     * mixing of cloud core with environment above cloud base.
-     !
-     adifac=1.
-     cdnc=cdnc*adifac
-     !
-     !     * general diagnostic results, including aerosol number, mass,
-     !     * ccn concentrations.
-     !
-     if (kxtra1) then
-       call pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
-                      cn100w,cn200w,cc02,cc04,cc08,cc16,acas,acoa, &
-                      acbc,acss,acmd,sups,ccn,ccne,rcri,vccn,vcne, &
-                      pemas,penum,pen0,pephi0,pepsi,pephis0, &
-                      pedphi0,pecdnc,peddn,pimas,pinum,pin0, &
-                      piphi0,pipsi,piphis0,pidphi0,picdnc,piddn, &
-                      pifrc,pirci,ceddnis,ceddnsl,cenuio,cemolw, &
-                      cekappa,ceepsm,cewetrb,ciddnis,ciddnsl,cinuio, &
-                      cimolw,cikappa,ciepsm,ciwetrb,ta,rhoa,szclf, &
-                      szmlwc,svf,vitrm,zcthr,svref,ilga,leva)
-     end if
-     !
-     !-----------------------------------------------------------------------
-     !     * in-cloud oxidation and wet removal for aerosol.
-     !
-     call scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
-                     dhpdt,dersn,dersm,dirsmn,dirsn,dirsms,dsicp, &
-                     dwr1n,dwr2n,dwr3n,dwr1m,dwr2m,dwr3m,dws1n, &
-                     dws2n,dws3n,dws1m,dws2m,dws3m,pehenr,pihenr, &
-                     pemas,penum,pephis0,pedphi0,pepsi,peddn,penfrc, &
-                     pemfrc,pewetrc,perci,pimas,pinum,pifrc,piphis0, &
-                     pidphi0,pipsi,pinfrc,pimfrc,piwetrc,o3frt, &
-                     h2o2frt,pirci,so2frc,hpfrc,bcic,ta,rhoa,dpa, &
-                     spmrep,szmlwc,spfsnow,spfrain,szclf,sclrfr,sclrfs, &
-                     spfevap,spfsubl,so2,h2o2,xo3,xna,xam,co2,dtpam, &
-                     zcthr,ilga,leva,ierrsd)
-     !
-     !     * diagnose sulphur in-cloud production and wet removal terms.
-     !
-     vasi=0.
-     vas1=0.
-     vas2=0.
-     vas3=0.
-     do l=1,leva
-       vasi=vasi+vitrm(:,l)*dsicp(:,l)
-       vas1=vas1+vitrm(:,l)*(dws1m(:,l)+dwr1m(:,l))
-       vas2=vas2+vitrm(:,l)*(dws2m(:,l)+dwr2m(:,l))
-       vas3=vas3+vitrm(:,l)*(dws3m(:,l)+dwr3m(:,l))
-     end do
-     !
-     !     * diagnose wet deposition from net cloud tendencies.
-     !
-     call diagflx(voaw,vbcw,vasw,vmdw,vssw, &
-                      pedmdt,pidmdt,pidfdt,pemas,pimas,pifrc, &
-                      vitrm,dtpam,ilga,leva)
-     vasw=vasw-vasi
-     if (kxtra1) then
-       !
-       !       * scavenging efficiency for sulphur.
-       !
-       henr=0.
-       if (isaext > 0) then
-         henr=pehenr
-       end if
-       if (isaint > 0) then
-         henr=pihenr
-       end if
-       !
-       !       * o3 and h2so2 oxidation rates
-       !
-       o3frc=o3frt
-       h2o2frc=h2o2frt
-     end if
-     !
-     !     * update aerosol number and mass.
-     !
-     if (isaext > 0) then
-       penum=max(penum+dtpam*pedndt,0.)
-       pemas=max(pemas+dtpam*pedmdt,0.)
-     end if
-     if (isaint > 0) then
-       pinum=max(pinum+dtpam*pidndt,0.)
-       pimas=max(pimas+dtpam*pidmdt,0.)
-       pifrc=max(pifrc+dtpam*pidfdt,0.)
-     end if
-     so2=so2+dtpam*dsivdt
-     h2o2=h2o2+dtpam*dhpdt
-     !
-     !     * update density (internal mixture) and pla parameters.
-     !
-     call nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrc,&
+  !-----------------------------------------------------------------------
+  !     * aerosol microphysical parameters for ccn calculations.
+  !
+  call scmicp(ciddnc,ciddnsl,ciddnis,cinuio,cikappa,ciepsm, &
+                  cimolw,ciwetrb,cewetrb,pifrc,pewetrc,piwetrc, &
+                  ilga,leva)
+  !
+  !-----------------------------------------------------------------------
+  !     * diagnose ccn and cdn concentrations.
+  !
+  svb   =yna
+  oednio=yna
+  oercio=yna
+  oidnio=yna
+  oircio=yna
+  if (mod(knt,icfrq) == 0 .and. (knt > 1)) then
+    !
+    !       * droplet growth calculations to obtain supersaturation.
+    !
+    call ccnact(svb,sv,cecdnc,cicdnc,qtna,hmna,ta, &
+                   zha,zfa,pha,pfa,rhoa,wcta,pen0,pephi0,pepsi, &
+                   pephis0,pedphi0,pin0,piphi0,pipsi,piphis0, &
+                   pidphi0,cewetrb,ceddnsl,ceddnis,cenuio,cekappa, &
+                   cemolw,cephis0,cedphi0,ciwetrb,ciddnsl,ciddnis, &
+                   cinuio,cikappa,cimolw,ciepsm,ciphis0,cidphi0, &
+                   zfsa,pfsa,szclf,szmlwc,zcthr,ilga,leva)
+  end if
+  !
+  !       * cloud condensation nuclei concentrations and critical droplet
+  !       * radius at actual max. supersaturation in the cloud layers.
+  !
+  where (abs(svb-yna) > ytiny)
+    svf=svb
+  else where
+    svf=svvbio
+  end where
+  call cloc(klclc,ilgatt,szclf,szmlwc,zcthr,ilga,leva)
+  if ( ilgatt > 0 ) then
+    allocate(ilgat(ilgatt))
+    allocate(lb(ilgatt))
+    allocate(lt(ilgatt))
+    allocate(l0(ilgatt))
+    call cshpe(lb,lt,l0,ilgat,klclc,ilgatt,svf,yna,ilga,leva)
+  endif
+  svb=svf
+  where (abs(svb-yna) > ytiny)
+    svmbio=svmbio+max(svb,svmin)
+    svcbio=svcbio+1
+  end where
+  !
+  !         * running mean maximum supersaturation.
+  !
+  where (svcbio >= nstpavg)
+    svvbio=svmbio/real(svcbio)
+    svmbio=0.
+    svcbio=0
+  end where
+  !
+  !         * fill holes in mean profiles, if no valid results.
+  !
+  !   call fillh(svvbio,zha,yna,ilga,leva)
+  !
+  !     * final supersaturation. if no current averaged values are available
+  !     * owing to a lack of cloudy points, use saved values from previous
+  !     * calculations (persistence). if none of these are valid, use
+  !     * constants.
+  !
+  where (abs(svvbio-yna) > ytiny)
+    svf=svvbio
+  else where
+!    svf=svref
+    svf=0.0
+  end where
+  
+  if (ilgatt > 0) then
+    call ccnc(cecdnc,cerci,cicdnc,circi,cewetrb,ceddnsl, &
+                  ceddnis,cenuio,cemolw,cekappa,ciwetrb,ciddnsl, &
+                  ciddnis,cinuio,cimolw,cikappa,ciepsm,pen0, &
+                  pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
+                  pipsi,piphis0,pidphi0,svf,ta, &
+                  lb,lt,l0,ilgat,klclc,ilgatt,ilga,leva)
+    deallocate(ilgat)
+    deallocate(lb)
+    deallocate(lt)
+    deallocate(l0)
+  end if
+  !
+  !       * save instantaneous results for ccn concentration
+  !       * and critical radius.
+  !
+  do kx=1,kext
+    oednio(:,:,kx)=cecdnc(:,:,kx)
+    oercio(:,:,kx)=cerci (:,:,kx)
+  end do
+  if (kint > 0) then
+    oidnio=cicdnc
+    oircio=circi
+  end if
+  where (abs(oednio-yna) > ytiny)
+    dembio=dembio+oednio
+    decbio=decbio+1
+  end where
+  where (abs(oidnio-yna) > ytiny)
+    dimbio=dimbio+oidnio
+    dicbio=dicbio+1
+  end where
+  where (abs(oercio-yna) > ytiny)
+    rembio=rembio+oercio
+    recbio=recbio+1
+  end where
+  where (abs(oircio-yna) > ytiny)
+    rimbio=rimbio+oircio
+    ricbio=ricbio+1
+  end where
+  !
+  !         * running mean cloud droplet number concentration.
+  !
+  where (decbio >= nstpavg)
+    devbio=dembio/real(decbio)
+    dembio=0.0
+    decbio=0
+  end where
+  where (dicbio >= nstpavg)
+    divbio=dimbio/real(dicbio)
+    dimbio=0.
+    dicbio=0
+  end where
+  !
+  !         * running mean critical radius.
+  !
+  where (recbio >= nstpavg)
+    revbio=rembio/real(recbio)
+    rembio=0.
+    recbio=0
+  end where
+  where (ricbio >= nstpavg)
+    rivbio=rimbio/real(ricbio)
+    rimbio=0.
+    ricbio=0
+  end where
+  !
+  !         * fill holes in mean profiles, if no valid results.
+  !
+  !call fillh(svvbio,zha,yna,ilga,leva)
+  !do kx=1,kext
+  !  tmpm=devbio(:,:,kx)
+  !  call fillh(tmpm,zha,yna,ilga,leva)
+  !  devbio(:,:,kx)=tmpm
+  !  tmpm=revbio(:,:,kx)
+  !  call fillh(tmpm,zha,yna,ilga,leva)
+  !  revbio(:,:,kx)=tmpm
+  !end do
+  !call fillh(divbio,zha,yna,ilga,leva)
+  !call fillh(rivbio,zha,yna,ilga,leva)
+  !
+  !     * final supersaturation, cloud droplet number and critical droplet
+  !     * radius. if no current averaged values are available owing to a
+  !     * lack of cloudy points, use saved values from previous
+  !     * calculations (persistence). if none of these are valid, use
+  !     * constants.
+  !
+  if (kext > 0) then
+    where (abs(devbio-yna) > ytiny)
+      pecdnc=devbio
+    else where
+!      pecdnc=dnref
+      pecdnc=0.0
+    end where
+    where (abs(revbio-yna) > ytiny)
+      perci=revbio
+    else where
+!      perci=rcref
+      perci=0.0
+    end where
+  end if
+  if (kint > 0) then
+    where (abs(divbio-yna) > ytiny)
+      picdnc=divbio
+    else where
+!      picdnc=dnref
+      picdnc=0.0
+    end where
+    where (abs(rivbio-yna) > ytiny)
+      pirci=rivbio
+    else where
+!      pirci=rcref
+      pirci=0.0
+    end where
+  end if
+  !
+  !     * mean cloud droplet number.
+  !
+  cdnc=0.
+  if (kext > 0) then
+    do kx=1,kext
+      cdnc=cdnc+pecdnc(:,:,kx)*rhoa
+    end do
+  end if
+  if (kint > 0) then
+    cdnc=cdnc+picdnc*rhoa
+  end if
+  !
+  !     * scale cloud droplet number to account for non-adiabatic
+  !     * mixing of cloud core with environment above cloud base.
+  !
+  adifac=1.
+  cdnc=cdnc*adifac
+  !
+  !     * general diagnostic results, including aerosol number, mass,
+  !     * ccn concentrations.
+  !
+  if (kxtra1) then
+    call pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
+                   cn100w,cn200w,cc02,cc04,cc08,cc16,acas,acoa, &
+                   acbc,acss,acmd,sups,ccn,ccne,rcri,vccn,vcne, &
+                   pemas,penum,pen0,pephi0,pepsi,pephis0, &
+                   pedphi0,pecdnc,peddn,pimas,pinum,pin0, &
+                   piphi0,pipsi,piphis0,pidphi0,picdnc,piddn, &
+                   pifrc,pirci,ceddnis,ceddnsl,cenuio,cemolw, &
+                   cekappa,ceepsm,cewetrb,ciddnis,ciddnsl,cinuio, &
+                   cimolw,cikappa,ciepsm,ciwetrb,ta,rhoa,szclf, &
+                   szmlwc,svf,vitrm,zcthr,svref,ilga,leva)
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * in-cloud oxidation and wet removal for aerosol.
+  !
+  call scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
+                  dhpdt,dersn,dersm,dirsmn,dirsn,dirsms,dsicp, &
+                  dwr1n,dwr2n,dwr3n,dwr1m,dwr2m,dwr3m,dws1n, &
+                  dws2n,dws3n,dws1m,dws2m,dws3m,pehenr,pihenr, &
+                  pemas,penum,pephis0,pedphi0,pepsi,peddn,penfrc, &
+                  pemfrc,pewetrc,perci,pimas,pinum,pifrc,piphis0, &
+                  pidphi0,pipsi,pinfrc,pimfrc,piwetrc,o3frt, &
+                  h2o2frt,pirci,so2frc,hpfrc,bcic,ta,rhoa,dpa, &
+                  spmrep,szmlwc,spfsnow,spfrain,szclf,sclrfr,sclrfs, &
+                  spfevap,spfsubl,so2,h2o2,xo3,xna,xam,co2,dt, &
+                  zcthr,ilga,leva,ierrsd)
+  !
+  !     * diagnose sulphur in-cloud production and wet removal terms.
+  !
+  vasi=0.
+  vas1=0.
+  vas2=0.
+  vas3=0.
+  do l=1,leva
+    vasi=vasi+vitrm(:,l)*dsicp(:,l)
+    vas1=vas1+vitrm(:,l)*(dws1m(:,l)+dwr1m(:,l))
+    vas2=vas2+vitrm(:,l)*(dws2m(:,l)+dwr2m(:,l))
+    vas3=vas3+vitrm(:,l)*(dws3m(:,l)+dwr3m(:,l))
+  end do
+  !
+  !     * diagnose wet deposition from net cloud tendencies.
+  !
+  call diagflx(voaw,vbcw,vasw,vmdw,vssw, &
+                   pedmdt,pidmdt,pidfdt,pemas,pimas,pifrc, &
+                   vitrm,dt,ilga,leva)
+  vasw=vasw-vasi
+  if (kxtra1) then
+    !
+    !       * scavenging efficiency for sulphur.
+    !
+    henr=0.
+    if (isaext > 0) then
+      henr=pehenr
+    end if
+    if (isaint > 0) then
+      henr=pihenr
+    end if
+    !
+    !       * o3 and h2so2 oxidation rates
+    !
+    o3frc=o3frt
+    h2o2frc=h2o2frt
+  end if
+  !
+  !     * update aerosol number and mass.
+  !
+  if (isaext > 0) then
+    penum=max(penum+dt*pedndt,0.)
+    pemas=max(pemas+dt*pedmdt,0.)
+  end if
+  if (isaint > 0) then
+    pinum=max(pinum+dt*pidndt,0.)
+    pimas=max(pimas+dt*pidmdt,0.)
+    pifrc=max(pifrc+dt*pidfdt,0.)
+  end if
+  so2=so2+dt*dsivdt
+  h2o2=h2o2+dt*dhpdt
+  !
+  !     * update density (internal mixture) and pla parameters.
+  !
+  call nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrc,&
                       ilga,leva, &
                       pen0,pephi0,pepsi,pephis0,pedphi0,penum,pemas,peddn, &
                       corn,corm,rsn1,rsm1,vrn1,vrm1, &
                       rsn2,rsm2,vrn2,vrm2,vitrm,kxtra2)
-     !
-  end if
   !
   !-----------------------------------------------------------------------
   !     * gravitational settling.
