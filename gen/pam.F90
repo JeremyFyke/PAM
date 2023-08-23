@@ -276,6 +276,7 @@ subroutine pam(trac,trrat, &
   !
   !     * general pla variables.
   !
+  logical, dimension(ilga,leva)       :: klclc !<
   real, dimension(ilga,leva)          :: dgdt !<
   real, dimension(ilga,leva)          :: h2so4 !<
   real, dimension(ilga,leva)          :: resn !<
@@ -405,6 +406,10 @@ subroutine pam(trac,trrat, &
   real, dimension(ilga,leva,isintb) :: cikappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
   real, dimension(ilga,leva,isint) :: ciphis0 !<
   real, dimension(ilga,leva,isint) :: cidphi0 !<
+  integer, allocatable, dimension(:) :: ilgat
+  integer, allocatable, dimension(:) :: lb
+  integer, allocatable, dimension(:) :: lt
+  integer, allocatable, dimension(:) :: l0
   !
   !     * for extra output.
   !
@@ -428,6 +433,7 @@ subroutine pam(trac,trrat, &
   integer :: ierrsd !<
   integer :: isf !<
   integer :: ierr !<
+  integer :: ilgatt !<
   real :: xrtmp !<
   real :: adifac !<
   !
@@ -651,99 +657,134 @@ subroutine pam(trac,trrat, &
                    cemolw,cephis0,cedphi0,ciwetrb,ciddnsl,ciddnis, &
                    cinuio,cikappa,cimolw,ciepsm,ciphis0,cidphi0, &
                    zfsa,pfsa,szclf,szmlwc,zcthr,ilga,leva)
-    !
-    !       * cloud condensation nuclei concentrations and critical droplet
-    !       * radius at actual max. supersaturation in the cloud layers.
-    !
+  end if
+  !
+  !       * cloud condensation nuclei concentrations and critical droplet
+  !       * radius at actual max. supersaturation in the cloud layers.
+  !
+  where (abs(svb-yna) > ytiny)
+    svf=svb
+  else where
+    svf=svvbio
+  end where
+  call cloc(klclc,ilgatt,szclf,szmlwc,zcthr,ilga,leva)
+  if ( ilgatt > 0 ) then
+    allocate(ilgat(ilgatt))
+    allocate(lb(ilgatt))
+    allocate(lt(ilgatt))
+    allocate(l0(ilgatt))
+    call cshpe(lb,lt,l0,ilgat,klclc,ilgatt,svf,yna,ilga,leva)
+  endif
+  svb=svf
+  where (abs(svb-yna) > ytiny)
+    svmbio=svmbio+max(svb,svmin)
+    svcbio=svcbio+1
+  end where
+  !
+  !         * running mean maximum supersaturation.
+  !
+  where (svcbio >= nstpavg)
+    svvbio=svmbio/real(svcbio)
+    svmbio=0.
+    svcbio=0
+  end where
+  !
+  !         * fill holes in mean profiles, if no valid results.
+  !
+  !   call fillh(svvbio,zha,yna,ilga,leva)
+  !
+  !     * final supersaturation. if no current averaged values are available
+  !     * owing to a lack of cloudy points, use saved values from previous
+  !     * calculations (persistence). if none of these are valid, use
+  !     * constants.
+  !
+  where (abs(svvbio-yna) > ytiny)
+    svf=svvbio
+  else where
+!    svf=svref
+    svf=0.0
+  end where
+  
+  if (ilgatt > 0) then
     call ccnc(cecdnc,cerci,cicdnc,circi,cewetrb,ceddnsl, &
                   ceddnis,cenuio,cemolw,cekappa,ciwetrb,ciddnsl, &
                   ciddnis,cinuio,cimolw,cikappa,ciepsm,pen0, &
                   pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
-                  pipsi,piphis0,pidphi0,szclf,szmlwc,svb,ta,zcthr, &
-                  ilga,leva)
-    !
-    !       * save instantaneous results for ccn concentration
-    !       * and critical radius.
-    !
-    if (kext > 0) then
-      do kx=1,kext
-        oednio(:,:,kx)=cecdnc(:,:,kx)
-        oercio(:,:,kx)=cerci (:,:,kx)
-      end do
-    end if
-    if (kint > 0) then
-      oidnio=cicdnc
-      oircio=circi
-    end if
-    where (abs(svb(:,:)-yna) > ytiny)
-      svmbio(:,:)=svmbio(:,:)+max(svb(:,:),svmin)
-      svcbio(:,:)=svcbio(:,:)+1
-    end where
-    where (abs(oednio(:,:,:)-yna) > ytiny)
-      dembio(:,:,:)=dembio(:,:,:)+oednio(:,:,:)
-      decbio(:,:,:)=decbio(:,:,:)+1
-    end where
-    where (abs(oidnio(:,:)-yna) > ytiny)
-      dimbio(:,:)=dimbio(:,:)+oidnio(:,:)
-      dicbio(:,:)=dicbio(:,:)+1
-    end where
-    where (abs(oercio(:,:,:)-yna) > ytiny)
-      rembio(:,:,:)=rembio(:,:,:)+oercio(:,:,:)
-      recbio(:,:,:)=recbio(:,:,:)+1
-    end where
-    where (abs(oircio(:,:)-yna) > ytiny)
-      rimbio(:,:)=rimbio(:,:)+oircio(:,:)
-      ricbio(:,:)=ricbio(:,:)+1
-    end where
-    !
-    !         * running mean supersaturation.
-    !
-    where (svcbio(:,:) >= nstpavg)
-      svvbio(:,:)=svmbio(:,:)/real(svcbio(:,:))
-      svmbio(:,:)=0.0
-      svcbio(:,:)=0
-    end where
-    !
-    !         * running mean cloud droplet number concentration.
-    !
-    where (decbio(:,:,:) >= nstpavg)
-      devbio(:,:,:)=dembio(:,:,:)/real(decbio(:,:,:))
-      dembio(:,:,:)=0.0
-      decbio(:,:,:)=0
-    end where
-    where (dicbio(:,:) >= nstpavg)
-      divbio(:,:)=dimbio(:,:)/real(dicbio(:,:))
-      dimbio(:,:)=0.
-      dicbio(:,:)=0
-    end where
-    !
-    !         * running mean critical radius.
-    !
-    where (recbio(:,:,:) >= nstpavg)
-      revbio(:,:,:)=rembio(:,:,:)/real(recbio(:,:,:))
-      rembio(:,:,:)=0.
-      recbio(:,:,:)=0
-    end where
-    where (ricbio(:,:) >= nstpavg)
-      rivbio(:,:)=rimbio(:,:)/real(ricbio(:,:))
-      rimbio(:,:)=0.
-      ricbio(:,:)=0
-    end where
-    !
-    !         * fill holes in mean profiles, if no valid results.
-    !
-    !call fillh(svvbio,zha,yna,ilga,leva)
-    !do kx=1,kext
-    !  tmpm=devbio(:,:,kx)
-    !  call fillh(tmpm,zha,yna,ilga,leva)
-    !  devbio(:,:,kx)=tmpm
-    !  tmpm=revbio(:,:,kx)
-    !  call fillh(tmpm,zha,yna,ilga,leva)
-    !  revbio(:,:,kx)=tmpm
-    !end do
-    !call fillh(divbio,zha,yna,ilga,leva)
-    !call fillh(rivbio,zha,yna,ilga,leva)
+                  pipsi,piphis0,pidphi0,svf,ta, &
+                  lb,lt,l0,ilgat,klclc,ilgatt,ilga,leva)
+    deallocate(ilgat)
+    deallocate(lb)
+    deallocate(lt)
+    deallocate(l0)
   end if
+  !
+  !       * save instantaneous results for ccn concentration
+  !       * and critical radius.
+  !
+  do kx=1,kext
+    oednio(:,:,kx)=cecdnc(:,:,kx)
+    oercio(:,:,kx)=cerci (:,:,kx)
+  end do
+  if (kint > 0) then
+    oidnio=cicdnc
+    oircio=circi
+  end if
+  where (abs(oednio-yna) > ytiny)
+    dembio=dembio+oednio
+    decbio=decbio+1
+  end where
+  where (abs(oidnio-yna) > ytiny)
+    dimbio=dimbio+oidnio
+    dicbio=dicbio+1
+  end where
+  where (abs(oercio-yna) > ytiny)
+    rembio=rembio+oercio
+    recbio=recbio+1
+  end where
+  where (abs(oircio-yna) > ytiny)
+    rimbio=rimbio+oircio
+    ricbio=ricbio+1
+  end where
+  !
+  !         * running mean cloud droplet number concentration.
+  !
+  where (decbio >= nstpavg)
+    devbio=dembio/real(decbio)
+    dembio=0.0
+    decbio=0
+  end where
+  where (dicbio >= nstpavg)
+    divbio=dimbio/real(dicbio)
+    dimbio=0.
+    dicbio=0
+  end where
+  !
+  !         * running mean critical radius.
+  !
+  where (recbio >= nstpavg)
+    revbio=rembio/real(recbio)
+    rembio=0.
+    recbio=0
+  end where
+  where (ricbio >= nstpavg)
+    rivbio=rimbio/real(ricbio)
+    rimbio=0.
+    ricbio=0
+  end where
+  !
+  !         * fill holes in mean profiles, if no valid results.
+  !
+  !call fillh(svvbio,zha,yna,ilga,leva)
+  !do kx=1,kext
+  !  tmpm=devbio(:,:,kx)
+  !  call fillh(tmpm,zha,yna,ilga,leva)
+  !  devbio(:,:,kx)=tmpm
+  !  tmpm=revbio(:,:,kx)
+  !  call fillh(tmpm,zha,yna,ilga,leva)
+  !  revbio(:,:,kx)=tmpm
+  !end do
+  !call fillh(divbio,zha,yna,ilga,leva)
+  !call fillh(rivbio,zha,yna,ilga,leva)
   !
   !     * final supersaturation, cloud droplet number and critical droplet
   !     * radius. if no current averaged values are available owing to a
@@ -751,33 +792,32 @@ subroutine pam(trac,trrat, &
   !     * calculations (persistence). if none of these are valid, use
   !     * constants.
   !
-  where (abs(svvbio-yna) > ytiny)
-    svf=svvbio
-  else where
-    svf=svref
-  end where
   if (kext > 0) then
     where (abs(devbio-yna) > ytiny)
       pecdnc=devbio
     else where
-      pecdnc=dnref
+!      pecdnc=dnref
+      pecdnc=0.0
     end where
     where (abs(revbio-yna) > ytiny)
       perci=revbio
     else where
-      perci=rcref
+!      perci=rcref
+      perci=0.0
     end where
   end if
   if (kint > 0) then
     where (abs(divbio-yna) > ytiny)
       picdnc=divbio
     else where
-      picdnc=dnref
+!      picdnc=dnref
+      picdnc=0.0
     end where
     where (abs(rivbio-yna) > ytiny)
       pirci=rivbio
     else where
-      pirci=rcref
+!      pirci=rcref
+      pirci=0.0
     end where
   end if
   !

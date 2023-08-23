@@ -25,24 +25,22 @@ subroutine cntscl(tscl,dvp,tkp,wetrb,dvx,tkx,esw,temp,dv,tk, &
   real, intent(out), dimension(ilga,leva,isec) :: tscl !<
   real, intent(out), dimension(ilga,leva,isec) :: dvp !<
   real, intent(out), dimension(ilga,leva,isec) :: tkp !<
-  real, allocatable, dimension(:,:) :: term1 !<
-  real, allocatable, dimension(:,:) :: term2 !<
+  !
+  real, dimension(ilga,leva) :: term1 !<
+  real, dimension(ilga,leva) :: term2 !<
   integer :: is !<
-  !
-  !-----------------------------------------------------------------------
-  !
-  !     * allocate work arrays.
-  !
-  allocate(term1(ilga,leva))
-  allocate(term2(ilga,leva))
   !
   !-----------------------------------------------------------------------
   do is=1,isec
     !
     !       * modified diffusivity and thermal conductivity.
     !
-    dvp(:,:,is)=dv(:,:)/(1.+dvx(:,:)/wetrb(:,:,is))
-    tkp(:,:,is)=tk(:,:)/(1.+tkx(:,:)/wetrb(:,:,is))
+    !dvp(:,:,is)=dv(:,:)/(1.+dvx(:,:)/wetrb(:,:,is))
+    !tkp(:,:,is)=tk(:,:)/(1.+tkx(:,:)/wetrb(:,:,is))
+    dvp(:,:,is)=dv(:,:)/(wetrb(:,:,is)/(wetrb(:,:,is)+1.3*8.0E-08) &
+                        +dvx(:,:)/wetrb(:,:,is))
+    tkp(:,:,is)=tk(:,:)/(wetrb(:,:,is)/(wetrb(:,:,is)+2.16E-07) &
+                        +tkx(:,:)/wetrb(:,:,is))
     !
     !       * growth time scale parameter (sv-sp)/(r*dr/dt).
     !
@@ -52,10 +50,5 @@ subroutine cntscl(tscl,dvp,tkp,wetrb,dvx,tkx,esw,temp,dv,tk, &
     tscl(:,:,is)=term1+term2
   end do
   !
-  !-----------------------------------------------------------------------
-  !     * deallocate work arrays.
-  !
-  deallocate(term1)
-  deallocate(term2)
-  !
+  return
 end subroutine cntscl
