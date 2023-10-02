@@ -22,6 +22,7 @@ subroutine sdconf(nucoa, mynode)
                          pidphis,pidryr,pidryrb,pidryrc,piismax,piismin,pint,piphiss,r0,sextf,sintf, &
                          sqrtpi,ycnst,ylarge,ylarge8,ylarges,yna,ypi,ysecs,ytiny,ytiny8, &
                          tstt, tstt1, tstt2, drydn0, wamsul
+  use sdtblf_calc, only: presd
   use sdtmp,  only : tblt
   use sdtblf, only : sdtbl0, sdtbl1, sdtbl2, sdtbl3
   use coadat, only : cker,cphi,cpre,ctem,ida,idb,idc,idd
@@ -466,6 +467,13 @@ subroutine sdconf(nucoa, mynode)
   !
   ntract=ntracs+ngas
   !
+  pla_table_calc: if (.true.) then
+  !-----------------------------------------------------------------------
+  !     * Compute the tabulated data for pla transformations for "ntab"
+  !     * number of different tables.
+     call presd(ntab)
+  !
+  else
   !-----------------------------------------------------------------------
   !     * access and save tabulated data for pla transformations for
   !     * arbitrary number of different tables. new tables can be added
@@ -473,62 +481,63 @@ subroutine sdconf(nucoa, mynode)
   !     * number of tables (ntab) needs to be consistent with the number
   !     * of subroutine calls in this section. correct ntab, if necessary.
   !
-  if (allocated(tblt) ) deallocate(tblt)
-  allocate(tblt(ntab))
-  ythr1t=yna
-  ythr2t=yna
-  icnt=0
-  call sdtbl0(icnt,ythr1t,ythr2t,ntab)
-  call sdtbl1(icnt,ythr1t,ythr2t,ntab)
-  call sdtbl2(icnt,ythr1t,ythr2t,ntab)
-  call sdtbl3(icnt,ythr1t,ythr2t,ntab)
-  if (icnt /= ntab) call xit ('SDCONF',-4)
-  !
-  !     * determine accuracy to prevent floating point over/underflow
-  !     * in calculations involving erf().
-  !
-  aincr=0.05
-  ax=0.
-  ythr1=yna
-  do ind=1,1000
-    ax=ax+aincr
-    ay= erfc(ax)
-    if (ay <= epsilon(ay) .and. abs(ythr1-yna) <= ytiny) then
-      ythr1=ax-aincr
-    end if
-  end do
-  !
-  !     * determine accuracy to prevent floating point over/underflow
-  !     * in calculations involving erfi().the first check prevents
-  !     * floating point overflow in calculation of exp(arg**2) in erfi(),
-  !     * the second floating point overflow in applications of erfi().
-  !     * note that the first check is specific to the method that is used
-  !     * to numerically determine erfi().
-  !
-  !      ax=0.
-  !      ythr2=yna
-  !      do ind=1,1000
-  !        ax=ax+aincr
-  !        if ( ax**2 >= 88.7228 .and. abs(ythr2-yna) <= ytiny) then
-  !          ythr2=ax-aincr
-  !        end if
-  !        ay=erfi(ax)
-  !        if ( abs(ay)**2 >= huge(ay) .and. abs(ythr2-yna) <= ytiny) then
-  !          ythr2=ax-aincr
-  !        end if
-  !      end do
-  !
-  !      * use the following instead if erfi() is not used...
-  !
-  ythr2=ythr2t
-  !
-  !     * compare to maxinum accuracy in tables and exit if accuracy
-  !     * of calculations in the current code is not sufficient.
-  !
-  if (abs(ythr1-ythr1t) > yprec .or. abs(ythr2-ythr2t) > yprec &
-      ) then
-    call xit('SDCONF',-5)
-  end if
+     if (allocated(tblt) ) deallocate(tblt)
+     allocate(tblt(ntab))
+     ythr1t=yna
+     ythr2t=yna
+     icnt=0
+     call sdtbl0(icnt,ythr1t,ythr2t,ntab)
+     call sdtbl1(icnt,ythr1t,ythr2t,ntab)
+     call sdtbl2(icnt,ythr1t,ythr2t,ntab)
+     call sdtbl3(icnt,ythr1t,ythr2t,ntab)
+     if (icnt /= ntab) call xit ('SDCONF',-4)
+     !
+     !     * determine accuracy to prevent floating point over/underflow
+     !     * in calculations involving erf().
+     !
+     aincr=0.05
+     ax=0.
+     ythr1=yna
+     do ind=1,1000
+       ax=ax+aincr
+       ay= erfc(ax)
+       if (ay <= epsilon(ay) .and. abs(ythr1-yna) <= ytiny) then
+         ythr1=ax-aincr
+       end if
+     end do
+     !
+     !     * determine accuracy to prevent floating point over/underflow
+     !     * in calculations involving erfi().the first check prevents
+     !     * floating point overflow in calculation of exp(arg**2) in erfi(),
+     !     * the second floating point overflow in applications of erfi().
+     !     * note that the first check is specific to the method that is used
+     !     * to numerically determine erfi().
+     !
+     !      ax=0.
+     !      ythr2=yna
+     !      do ind=1,1000
+     !        ax=ax+aincr
+     !        if ( ax**2 >= 88.7228 .and. abs(ythr2-yna) <= ytiny) then
+     !          ythr2=ax-aincr
+     !        end if
+     !        ay=erfi(ax)
+     !        if ( abs(ay)**2 >= huge(ay) .and. abs(ythr2-yna) <= ytiny) then
+     !          ythr2=ax-aincr
+     !        end if
+     !      end do
+     !
+     !      * use the following instead if erfi() is not used...
+     !
+     ythr2=ythr2t
+     !
+     !     * compare to maxinum accuracy in tables and exit if accuracy
+     !     * of calculations in the current code is not sufficient.
+     !
+     if (abs(ythr1-ythr1t) > yprec .or. abs(ythr2-ythr2t) > yprec &
+         ) then
+       call xit('SDCONF',-5)
+     end if
+  end if pla_table_calc
   !
   !-----------------------------------------------------------------------
   !     * find the table result that corresponds to (or matches closely) the
