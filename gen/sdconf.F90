@@ -492,10 +492,8 @@ subroutine sdconf(nucoa, mynode)
   ythr1=yna
   do ind=1,1000
     ax=ax+aincr
-    ay= &! proc-depend
-            aerf(ax)
-    if (abs(ay-1.) <= epsilon(ay) .and. abs(ythr1-yna) <= ytiny &
-        ) then
+    ay= erfc(ax)
+    if (ay <= epsilon(ay) .and. abs(ythr1-yna) <= ytiny) then
       ythr1=ax-aincr
     end if
   end do

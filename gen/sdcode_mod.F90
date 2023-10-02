@@ -5,6 +5,8 @@
 !
 !-----------------------------------------------------------------------
 module sdcode
+    use fpdef,  only : r8
+    use sdparm, only : sqrtpi, ylarges, yna, ytiny
   !-----------------------------------------------------------------------
   !
 contains
@@ -29,8 +31,7 @@ contains
     !
     !-----------------------------------------------------------------------
     !
-    use sdparm, only : r0,sqrtpi,ylarge,ylarges,yna,ypi,ytiny
-    use fpdef,  only : r8
+    use sdparm, only : r0
     !
     implicit none
     !
@@ -141,9 +142,6 @@ contains
     !
     !-----------------------------------------------------------------------
     !
-    use sdparm, only : r0,sqrtpi,ylarge,ylarges,yna,ypi,ytiny
-    use fpdef,  only : r8
-    !
     implicit none
     !
     integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
@@ -228,8 +226,7 @@ contains
     !
     !-----------------------------------------------------------------------
     !
-    use sdparm, only : r0,sqrtpi,ylarge,ylarges,yna,ypi,ytiny
-    use fpdef,  only : r8
+    use sdparm, only : r0
     !
     implicit none
     !
@@ -316,9 +313,6 @@ contains
     !     * dec 11/2005 - k.vonsalzen   new.
     !
     !-----------------------------------------------------------------------
-    !
-    use sdparm, only : r0,sqrtpi,ylarge,ylarges,yna,ypi,ytiny
-    use fpdef,  only : r8
     !
     implicit none
     !
@@ -472,8 +466,6 @@ contains
     !     > lprint(`     7`,erf(0.05*i),`,`,erf(0.05*(i+1)),`,`)
     !     > od
     !====================================================================
-
-    use fpdef, only : r8
 
     implicit none
 
@@ -716,7 +708,6 @@ contains
          1.   ,   1. &
          /
     !
-    real(r8), parameter :: ypi=3.141592653589793 !<
     real(r8) :: erfi !<
     real(r8) :: asqtpi !<
     real(r8) :: ain !<
@@ -762,8 +753,7 @@ contains
     !
     !====================================================================
     aincr=0.05
-    asqtpi= &! proc-depend
-              sqrt(ypi)
+    asqtpi= real(sqrtpi, kind=r8)
     axlim=aincr*real(ipnts-1)
     absin=abs(ain)
     weig1=-9.
@@ -847,7 +837,7 @@ contains
   !!    @author K. von Salzen
   !
   !-----------------------------------------------------------------------
-  function aerf(x)
+  real(r8) function aerf_orig(x) result(aerf)
     !
     ! * ====================================================
     ! * copyright (c) 1993 by sun microsystems, inc. all rights reserved.
@@ -860,7 +850,7 @@ contains
 
     implicit none
 
-    real*8 :: aerf !<
+!    real*8 :: aerf !<
     real*8, intent(in) :: x !<
     real*8 :: f !<
     real*8 :: z !<
@@ -1027,6 +1017,23 @@ contains
     else
       aerf = -f
     end if
+  end function aerf_orig
+
+  real(r8) function aerf(x) result(y)
+    
+    real(r8), intent(in) :: x
+    real(r8) :: abs_x
+    abs_x = abs(x)
+    y = 1.0_r8 - 1.0_r8 / (1.0_r8 + abs_x * (0.278393_r8 + abs_x * &
+                           (0.230389_r8 + abs_x * (0.000972_r8 + 0.078108_r8*abs_x))))**4
+    y = merge(y, -y, x >= 0.0_r8)
   end function aerf
+  
+  real(r8) function aerf_intrinsic(x) result(y)
+    
+    real(r8), intent(in) :: x
+
+    y = erf(x)
+  end function aerf_intrinsic
   !!    @}
 end module sdcode
