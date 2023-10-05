@@ -867,7 +867,7 @@ subroutine pam(trac,trrat, &
                   pidphi0,pipsi,pinfrc,pimfrc,piwetrc,o3frt, &
                   h2o2frt,pirci,so2frc,hpfrc,bcic,ta,rhoa,dpa, &
                   spmrep,szmlwc,spfsnow,spfrain,szclf,sclrfr,sclrfs, &
-                  spfevap,spfsubl,so2,h2o2,xo3,xna,xam,co2,dt, &
+                  spfevap,spfsubl,so2,h2o2,xo3,xna,xam,co2,dtpam, &
                   zcthr,ilga,leva,ierrsd)
   !
   !     * diagnose sulphur in-cloud production and wet removal terms.
@@ -887,7 +887,7 @@ subroutine pam(trac,trrat, &
   !
   call diagflx(voaw,vbcw,vasw,vmdw,vssw, &
                    pedmdt,pidmdt,pidfdt,pemas,pimas,pifrc, &
-                   vitrm,dt,ilga,leva)
+                   vitrm,dtpam,ilga,leva)
   vasw=vasw-vasi
   if (kxtra1) then
     !
@@ -910,16 +910,16 @@ subroutine pam(trac,trrat, &
   !     * update aerosol number and mass.
   !
   if (isaext > 0) then
-    penum=max(penum+dt*pedndt,0.)
-    pemas=max(pemas+dt*pedmdt,0.)
+    penum=max(penum+dtpam*pedndt,0.)
+    pemas=max(pemas+dtpam*pedmdt,0.)
   end if
   if (isaint > 0) then
-    pinum=max(pinum+dt*pidndt,0.)
-    pimas=max(pimas+dt*pidmdt,0.)
-    pifrc=max(pifrc+dt*pidfdt,0.)
+    pinum=max(pinum+dtpam*pidndt,0.)
+    pimas=max(pimas+dtpam*pidmdt,0.)
+    pifrc=max(pifrc+dtpam*pidfdt,0.)
   end if
-  so2=so2+dt*dsivdt
-  h2o2=h2o2+dt*dhpdt
+  so2=so2+dtpam*dsivdt
+  h2o2=h2o2+dtpam*dhpdt
   !
   !     * update density (internal mixture) and pla parameters.
   !
