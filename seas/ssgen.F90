@@ -14,6 +14,10 @@ subroutine ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
   !
   implicit none
   !
+  real, intent(in) :: dt !< Model time step \f$[s]\f$
+  real, intent(in) :: sicn_crt !< Critical sea ice fraction
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   real, intent(in),  dimension(ilga,leva,isaext) :: pedphi0 !< Section size parameter for externally mixed aerosol
   real, intent(in),  dimension(ilga,leva,isaext) :: pephis0 !< Dry particle size (\f$ln(R_p /R_0)\f$) at the boundaries of
   !< the size sections for externally mixed aerosol
@@ -36,16 +40,12 @@ subroutine ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
   real, intent(in),  dimension(ilga) :: zspd !< Surface wind speed \f$[m/s]\f$
   real, intent(in),  dimension(ilga) :: focn !< Fraction of ocean
   real, intent(in),  dimension(ilga) :: sicn !< Fraction of sea ice
-  real, intent(in) :: dt !< Model time step \f$[s]\f$
-  real, intent(in) :: sicn_crt !< Critical sea ice fraction
   real, intent(out), dimension(ilga,leva,isaext) :: pedndt !< Number tendency, external mixture \f$[1/kg/s]\f$
   real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !< Mass tendency, external mixture \f$[kg/kg/s]\f$
   real, intent(out), dimension(ilga,leva,isaint) :: pidndt !< Number tendency, internal mixture \f$[1/kg/s]\f$
   real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !< Mass tendency, internal mixture \f$[kg/kg/s]\f$
   real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt !< Aerosol species mass fraction tendency internal
   !< mixture \f$[1/s]\f$
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   !
   real, dimension(ilga,isextss)   :: aephi0 !<
   real, dimension(ilga,isextss)   :: aen0 !<

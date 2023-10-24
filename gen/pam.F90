@@ -56,6 +56,15 @@ subroutine pam(trac,trrat, &
   !
   !     * pam in/output variables and parameters
   !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: icana !< Number of distinct canopy types in class
+  integer, intent(in) :: knt !< Time step number
+  logical, intent(in) :: lsvdust !< switch for turning on/off extra diagnostic calculations for mineral dust processes
+  real, intent(in) :: dtpam !< PAM internal time step \f$[s]\f$
+  real, intent(in) :: dtmod !< Driving model time step \f$[s]\f$
+  real, intent(in) :: sicn_crt !< Critical sea ice fraction
+  real, intent(in) :: co2 !< Carbon dioxide mixing ratio
 
   integer, intent(inout), dimension(ilga,leva)             :: svcbio !<
   integer, intent(inout), dimension(ilga,leva,kext)        :: decbio !<
@@ -84,15 +93,6 @@ subroutine pam(trac,trrat, &
   !
   !     * pam input variables and parameters.
   !
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
-  integer, intent(in) :: icana !< Number of distinct canopy types in class
-  integer, intent(in) :: knt !< Time step number
-  logical, intent(in) :: lsvdust !< switch for turning on/off extra diagnostic calculations for mineral dust processes
-  real, intent(in) :: dtpam !< PAM internal time step \f$[s]\f$
-  real, intent(in) :: dtmod !< Driving model time step \f$[s]\f$
-  real, intent(in) :: sicn_crt !< Critical sea ice fraction
-  real, intent(in) :: co2 !< Carbon dioxide mixing ratio
   real, intent(in), dimension(ilga,leva) :: zha !< Height of grid cell centres
   real, intent(in), dimension(ilga,leva) :: zfa !< Height of grid cell interfaces \f$[m]\f$
   real, intent(in), dimension(ilga,leva) :: pha !< Pressure of grid cell centres \f$[Pa]\f$

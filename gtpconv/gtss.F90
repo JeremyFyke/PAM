@@ -14,6 +14,9 @@ subroutine gtss (dso4dt,dsoadt,peddn,pen0,penum,pephi0,pepsi, &
   !
   implicit none
   !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  real, intent(in) :: dt !<
   real, intent(out), dimension(ilga,leva) :: dso4dt !< Gas-phase sulphuric acid (H2SO4) tendency \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilga,leva) :: dsoadt !< Gas-phase soa aerosol prrecursor (SOAP) tendency \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilga,leva) :: cndo !< SOA precursor gas condensation rate \f$[kg/kg/sec]\f$
@@ -35,94 +38,48 @@ subroutine gtss (dso4dt,dsoadt,peddn,pen0,penum,pephi0,pepsi, &
   real, intent(in), dimension(ilga,leva,isaext) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$,
   !< mode size) ext. mixture
   real, intent(in), dimension(ilga,leva,isaext) :: pewetrc !< Total/wet paricle radius \f$[m]\f$, ext. mixture
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   !
   !     internal work variables
   !
-  real(r8), allocatable, dimension(:,:,:) :: tecndgp !<
-  real(r8), allocatable, dimension(:,:,:) :: tect1 !<
-  real(r8), allocatable, dimension(:,:,:) :: tect2 !<
-  real, allocatable, dimension(:,:,:) :: tewetrc !<
-  real, allocatable, dimension(:,:,:) :: teddn !<
-  real, allocatable, dimension(:,:,:) :: tecgr1 !<
-  real, allocatable, dimension(:,:,:) :: tecgr2 !<
-  real, allocatable, dimension(:,:,:) :: ten0 !<
-  real, allocatable, dimension(:,:,:) :: tephi0 !<
-  real, allocatable, dimension(:,:,:) :: tepsi !<
-  real, allocatable, dimension(:,:,:) :: tedphit !<
-  real, allocatable, dimension(:,:,:) :: tephist !<
-  real, allocatable, dimension(:,:,:) :: tedccs !<
-  real, allocatable, dimension(:,:,:) :: tedcco !<
-  real, allocatable, dimension(:,:,:) :: ten !<
-  real(r8), allocatable, dimension(:,:) :: dfso4 !<
-  real(r8), allocatable, dimension(:,:) :: dbl1 !<
-  real(r8), allocatable, dimension(:,:) :: dbl2 !<
-  real(r8), allocatable, dimension(:,:) :: acnd !<
-  real, allocatable, dimension(:,:) :: plfn !<
-  real, allocatable, dimension(:,:) :: cndms !<
-  real, allocatable, dimension(:,:) :: cndmsx !<
-  real, allocatable, dimension(:,:) :: termx !<
-  real, allocatable, dimension(:,:) :: term1 !<
-  real, allocatable, dimension(:,:) :: term2 !<
-  real, allocatable, dimension(:,:) :: frp !<
-  real, allocatable, dimension(:,:) :: plam !<
-  real, allocatable, dimension(:,:) :: pertc !<
-  real, allocatable, dimension(:,:) :: expt !<
-  real, allocatable, dimension(:,:) :: sadts !<
-  real, allocatable, dimension(:,:) :: sadto !<
-  real, allocatable, dimension(:,:) :: ctmps !<
-  real, allocatable, dimension(:,:) :: ctmpo !<
-  real, allocatable, dimension(:,:) :: cndmo !<
-  real, allocatable, dimension(:,:) :: cndmox !<
-  real, allocatable, dimension(:) :: tedryr !<
-  real, allocatable, dimension(:) :: tedryrc !<
-  real :: dt !<
+  real(r8), dimension(ilga,leva,isextss) :: tecndgp !<
+  real(r8), dimension(ilga,leva,isextss) :: tect1 !<
+  real(r8), dimension(ilga,leva,isextss) :: tect2 !<
+  real, dimension(ilga,leva,isextss) :: tewetrc !<
+  real, dimension(ilga,leva,isextss) :: teddn !<
+  real, dimension(ilga,leva,isextss) :: tecgr1 !<
+  real, dimension(ilga,leva,isextss) :: tecgr2 !<
+  real, dimension(ilga,leva,isextss) :: ten0 !<
+  real, dimension(ilga,leva,isextss) :: tephi0 !<
+  real, dimension(ilga,leva,isextss) :: tepsi !<
+  real, dimension(ilga,leva,isextss) :: tedphit !<
+  real, dimension(ilga,leva,isextss) :: tephist !<
+  real, dimension(ilga,leva,isextss) :: tedccs !<
+  real, dimension(ilga,leva,isextss) :: tedcco !<
+  real, dimension(ilga,leva,isextss) :: ten !<
+  real(r8), dimension(ilga,leva) :: dfso4 !<
+  real(r8), dimension(ilga,leva) :: dbl1 !<
+  real(r8), dimension(ilga,leva) :: dbl2 !<
+  real(r8), dimension(ilga,leva) :: acnd !<
+  real, dimension(ilga,leva) :: plfn !<
+  real, dimension(ilga,leva) :: cndms !<
+  real, dimension(ilga,leva) :: cndmsx !<
+  real, dimension(ilga,leva) :: termx !<
+  real, dimension(ilga,leva) :: term1 !<
+  real, dimension(ilga,leva) :: term2 !<
+  real, dimension(ilga,leva) :: frp !<
+  real, dimension(ilga,leva) :: plam !<
+  real, dimension(ilga,leva) :: pertc !<
+  real, dimension(ilga,leva) :: expt !<
+  real, dimension(ilga,leva) :: sadts !<
+  real, dimension(ilga,leva) :: sadto !<
+  real, dimension(ilga,leva) :: ctmps !<
+  real, dimension(ilga,leva) :: ctmpo !<
+  real, dimension(ilga,leva) :: cndmo !<
+  real, dimension(ilga,leva) :: cndmox !<
+  real, dimension(isextss+1) :: tedryr !<
+  real, dimension(isextss) :: tedryrc !<
   real :: wrat !<
   integer :: is !<
-  !
-  !-----------------------------------------------------------------------
-  !     * allocate memory for local fields.
-  !
-  if (isextss > 0) then
-    allocate(tewetrc(ilga,leva,isextss))
-    allocate(ten    (ilga,leva,isextss))
-    allocate(teddn  (ilga,leva,isextss))
-    allocate(ten0   (ilga,leva,isextss))
-    allocate(tephi0 (ilga,leva,isextss))
-    allocate(tepsi  (ilga,leva,isextss))
-    allocate(tect1  (ilga,leva,isextss))
-    allocate(tect2  (ilga,leva,isextss))
-    allocate(tecgr1 (ilga,leva,isextss))
-    allocate(tecgr2 (ilga,leva,isextss))
-    allocate(tecndgp(ilga,leva,isextss))
-    allocate(tedcco (ilga,leva,isextss))
-    allocate(tedccs (ilga,leva,isextss))
-    allocate(tedphit(ilga,leva,isextss))
-    allocate(tephist(ilga,leva,isextss))
-    allocate(tedryr (isextss+1))
-    allocate(tedryrc(isextss))
-  end if
-  allocate(ctmpo  (ilga,leva))
-  allocate(ctmps  (ilga,leva))
-  allocate(acnd   (ilga,leva))
-  allocate(plfn   (ilga,leva))
-  allocate(cndms  (ilga,leva))
-  allocate(cndmsx (ilga,leva))
-  allocate(cndmo  (ilga,leva))
-  allocate(cndmox (ilga,leva))
-  allocate(termx  (ilga,leva))
-  allocate(term1  (ilga,leva))
-  allocate(term2  (ilga,leva))
-  allocate(dfso4  (ilga,leva))
-  allocate(frp    (ilga,leva))
-  allocate(plam   (ilga,leva))
-  allocate(pertc  (ilga,leva))
-  allocate(expt   (ilga,leva))
-  allocate(sadto  (ilga,leva))
-  allocate(sadts  (ilga,leva))
-  allocate(dbl1   (ilga,leva))
-  allocate(dbl2   (ilga,leva))
   !
   !     temporary aerosol fields for sea salt aerosol for dry
   !     and wet particle sizes for externally mixed aerosol type.
@@ -203,12 +160,10 @@ subroutine gtss (dso4dt,dsoadt,peddn,pen0,penum,pephi0,pepsi, &
   !-----------------------------------------------------------------------
   !     change in gas concentration from condensation.
   !
-  if (isextss > 0) then
-    do is=1,isextss
-      tedccs(:,:,is)=-tecndgp(:,:,is)*sadts(:,:)/rhoa(:,:)
-      tedcco(:,:,is)=-tecndgp(:,:,is)*sadto(:,:)/rhoa(:,:)
-    end do
-  end if
+  do is=1,isextss
+    tedccs(:,:,is)=-tecndgp(:,:,is)*sadts(:,:)/rhoa(:,:)
+    tedcco(:,:,is)=-tecndgp(:,:,is)*sadto(:,:)/rhoa(:,:)
+  end do
   !
   !     diagnose condensation rates.
   !
@@ -252,48 +207,7 @@ subroutine gtss (dso4dt,dsoadt,peddn,pen0,penum,pephi0,pepsi, &
   dso4dt=(sgpr*dt+cndms)/dt
   dsoadt=(ogpr*dt+cndmo)/dt
   !
-  !     * deallocation.
-  !
-  if (isextss > 0) then
-    deallocate(tewetrc)
-    deallocate(ten)
-    deallocate(teddn)
-    deallocate(ten0)
-    deallocate(tephi0)
-    deallocate(tepsi)
-    deallocate(tect1)
-    deallocate(tect2)
-    deallocate(tecgr1)
-    deallocate(tecgr2)
-    deallocate(tecndgp)
-    deallocate(tedcco)
-    deallocate(tedccs)
-    deallocate(tedphit)
-    deallocate(tephist)
-    deallocate(tedryr)
-    deallocate(tedryrc)
-  end if
-  deallocate(ctmpo)
-  deallocate(ctmps)
-  deallocate(acnd)
-  deallocate(plfn)
-  deallocate(cndms)
-  deallocate(cndmsx)
-  deallocate(cndmo)
-  deallocate(cndmox)
-  deallocate(termx)
-  deallocate(term1)
-  deallocate(term2)
-  deallocate(dfso4)
-  deallocate(frp)
-  deallocate(plam)
-  deallocate(pertc)
-  deallocate(expt)
-  deallocate(sadto)
-  deallocate(sadts)
-  deallocate(dbl1)
-  deallocate(dbl2)
-  !
+  return
 end subroutine gtss
 !
 !> \file

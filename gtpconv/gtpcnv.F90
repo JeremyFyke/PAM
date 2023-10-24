@@ -23,6 +23,10 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   !
   implicit none
   !
+  integer, intent(out) :: ierr !< Warning code index
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  real, intent(in) :: dt !<
   real, intent(out), dimension(ilga,leva) :: dgdt !< Gas-phase sulphuric acid (H2SO4) tendency \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilga,leva,isaext) :: pedndt !< Number tendency \f$[1/kg/sec]\f$, ext. mixture
   real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !< mass tendency \f$[kg/kg/sec]\f$, ext. mixture
@@ -82,9 +86,6 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   real, intent(in), dimension(ilga,leva,isaint) :: piwetrc !< Total/wet paricle radius \f$[m\f$, int. mixture
   real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
   !< for internally mixed aerosol
-  integer, intent(out) :: ierr !< Warning code index
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   !
   !     internal work variables
   !
@@ -302,7 +303,6 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   real :: pmass !<
   real :: pdiam !<
   real :: ysclrf !<
-  real :: dt !<
   real :: atmn !<
   real :: atmx !<
   real :: tecorfm !<

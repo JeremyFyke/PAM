@@ -15,13 +15,6 @@ subroutine trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
   !
   implicit none
   !
-  real, intent(in), dimension(ilg,ilev) :: rhoa !< Air density \f$[kg/m^3]\f$
-  real, intent(in), dimension(ilg,ilev,ntrac) :: xrow !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\f$
-  real, intent(out), dimension(ilg,ilev) :: coacnc !< Mass concentration of organic aerosol in air \f$[kg/m^3]\f$
-  real, intent(out), dimension(ilg,ilev) :: cbccnc !< Mass concentration of black carbon in air \f$[kg/m^3]\f$
-  real, intent(out), dimension(ilg,ilev) :: cascnc !< Mass concentration of ammonium sulphate in air \f$[kg/m^3]\f$
-  real, intent(out), dimension(ilg,ilev) :: cmdcnc !< Mass concentration of mineral dust in air \f$[kg/m^3]\f$
-  real, intent(out), dimension(ilg,ilev) :: csscnc !< Mass concentration of sea salt in air \f$[kg/m^3]\f$
   integer, intent(in) :: il1 !< Start index of first horizontal grid cell
   integer, intent(in) :: il2 !< Index of last horizontal grid cell
   integer, intent(in) :: ilg !< Horizontal (lat/lon) grid cell index
@@ -29,6 +22,13 @@ subroutine trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
   integer, intent(in) :: msg !< Array dimension for PLA aerosol calculations
   integer, intent(in) :: ntrac !< Number of tracers
   integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
+  real, intent(in), dimension(ilg,ilev) :: rhoa !< Air density \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilg,ilev,ntrac) :: xrow !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\f$
+  real, intent(out), dimension(ilg,ilev) :: coacnc !< Mass concentration of organic aerosol in air \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilg,ilev) :: cbccnc !< Mass concentration of black carbon in air \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilg,ilev) :: cascnc !< Mass concentration of ammonium sulphate in air \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilg,ilev) :: cmdcnc !< Mass concentration of mineral dust in air \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilg,ilev) :: csscnc !< Mass concentration of sea salt in air \f$[kg/m^3]\f$
   !
   !     internal work variables
   !
@@ -52,153 +52,137 @@ subroutine trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
   !
   !     organic carbon concentration.
   !
-  if (isextoc > 0) then
-    do isx=1,isextoc
-      is=iexoc(isx)
-      imlex=iaindt + sextf%isaer(is)%ism - 1
-      do il=il1,il2
-        do l=msg+1,ilev
-          coacnc(il,l)=coacnc(il,l)+xrow(il,l,imlex)
-        end do
+  do isx=1,isextoc
+    is=iexoc(isx)
+    imlex=iaindt + sextf%isaer(is)%ism - 1
+    do il=il1,il2
+      do l=msg+1,ilev
+        coacnc(il,l)=coacnc(il,l)+xrow(il,l,imlex)
       end do
     end do
-  end if
-  if (isintoc > 0) then
-    do isx=1,isintoc
-      is=iinoc(isx)
-      do ist=1,sintf%isaer(is)%itypt
-        kx=sintf%isaer(is)%ityp(ist)
-        if (kx == kintoc) then
-          imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
-          do il=il1,il2
-            do l=msg+1,ilev
-              coacnc(il,l)=coacnc(il,l)+xrow(il,l,imlin)
-            end do
+  end do
+  do isx=1,isintoc
+    is=iinoc(isx)
+    do ist=1,sintf%isaer(is)%itypt
+      kx=sintf%isaer(is)%ityp(ist)
+      if (kx == kintoc) then
+        imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
+        do il=il1,il2
+          do l=msg+1,ilev
+            coacnc(il,l)=coacnc(il,l)+xrow(il,l,imlin)
           end do
-        end if
-      end do
+        end do
+      end if
     end do
-  end if
+  end do
   !
   !     black carbon concentration.
   !
-  if (isextbc > 0) then
-    do isx=1,isextbc
-      is=iexbc(isx)
-      imlex=iaindt + sextf%isaer(is)%ism - 1
-      do il=il1,il2
-        do l=msg+1,ilev
-          cbccnc(il,l)=cbccnc(il,l)+xrow(il,l,imlex)
-        end do
+  do isx=1,isextbc
+    is=iexbc(isx)
+    imlex=iaindt + sextf%isaer(is)%ism - 1
+    do il=il1,il2
+      do l=msg+1,ilev
+        cbccnc(il,l)=cbccnc(il,l)+xrow(il,l,imlex)
       end do
     end do
-  end if
-  if (isintbc > 0) then
-    do isx=1,isintbc
-      is=iinbc(isx)
-      do ist=1,sintf%isaer(is)%itypt
-        kx=sintf%isaer(is)%ityp(ist)
-        if (kx == kintbc) then
-          imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
-          do il=il1,il2
-            do l=msg+1,ilev
-              cbccnc(il,l)=cbccnc(il,l)+xrow(il,l,imlin)
-            end do
+  end do
+  
+  do isx=1,isintbc
+    is=iinbc(isx)
+    do ist=1,sintf%isaer(is)%itypt
+      kx=sintf%isaer(is)%ityp(ist)
+      if (kx == kintbc) then
+        imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
+        do il=il1,il2
+          do l=msg+1,ilev
+            cbccnc(il,l)=cbccnc(il,l)+xrow(il,l,imlin)
           end do
-        end if
-      end do
+        end do
+      end if
     end do
-  end if
+  end do
   !
   !     sulphate concentration.
   !
-  if (isextso4 > 0) then
-    do isx=1,isextso4
-      is=iexso4(isx)
-      imlex=iaindt + sextf%isaer(is)%ism - 1
-      do il=il1,il2
-        do l=msg+1,ilev
-          cascnc(il,l)=cascnc(il,l)+xrow(il,l,imlex)
-        end do
+  do isx=1,isextso4
+    is=iexso4(isx)
+    imlex=iaindt + sextf%isaer(is)%ism - 1
+    do il=il1,il2
+      do l=msg+1,ilev
+        cascnc(il,l)=cascnc(il,l)+xrow(il,l,imlex)
       end do
     end do
-  end if
-  if (isintso4 > 0) then
-    do isx=1,isintso4
-      is=iinso4(isx)
-      do ist=1,sintf%isaer(is)%itypt
-        kx=sintf%isaer(is)%ityp(ist)
-        if (kx == kintso4) then
-          imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
-          do il=il1,il2
-            do l=msg+1,ilev
-              cascnc(il,l)=cascnc(il,l)+xrow(il,l,imlin)
-            end do
+  end do
+  
+  do isx=1,isintso4
+    is=iinso4(isx)
+    do ist=1,sintf%isaer(is)%itypt
+      kx=sintf%isaer(is)%ityp(ist)
+      if (kx == kintso4) then
+        imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
+        do il=il1,il2
+          do l=msg+1,ilev
+            cascnc(il,l)=cascnc(il,l)+xrow(il,l,imlin)
           end do
-        end if
-      end do
+        end do
+      end if
     end do
-  end if
+  end do
   !
   !     mineral dust concentration.
   !
-  if (isextmd > 0) then
-    do isx=1,isextmd
-      is=iexmd(isx)
-      imlex=iaindt + sextf%isaer(is)%ism - 1
-      do il=il1,il2
-        do l=msg+1,ilev
-          cmdcnc(il,l)=cmdcnc(il,l)+xrow(il,l,imlex)
-        end do
+  do isx=1,isextmd
+    is=iexmd(isx)
+    imlex=iaindt + sextf%isaer(is)%ism - 1
+    do il=il1,il2
+      do l=msg+1,ilev
+        cmdcnc(il,l)=cmdcnc(il,l)+xrow(il,l,imlex)
       end do
     end do
-  end if
-  if (isintmd > 0) then
-    do isx=1,isintmd
-      is=iinmd(isx)
-      do ist=1,sintf%isaer(is)%itypt
-        kx=sintf%isaer(is)%ityp(ist)
-        if (kx == kintmd) then
-          imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
-          do il=il1,il2
-            do l=msg+1,ilev
-              cmdcnc(il,l)=cmdcnc(il,l)+xrow(il,l,imlin)
-            end do
+  end do
+  
+  do isx=1,isintmd
+    is=iinmd(isx)
+    do ist=1,sintf%isaer(is)%itypt
+      kx=sintf%isaer(is)%ityp(ist)
+      if (kx == kintmd) then
+        imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
+        do il=il1,il2
+          do l=msg+1,ilev
+            cmdcnc(il,l)=cmdcnc(il,l)+xrow(il,l,imlin)
           end do
-        end if
-      end do
+        end do
+      end if
     end do
-  end if
+  end do
   !
   !     sea salt concentration.
   !
-  if (isextss > 0) then
-    do isx=1,isextss
-      is=iexss(isx)
-      imlex=iaindt + sextf%isaer(is)%ism - 1
-      do il=il1,il2
-        do l=msg+1,ilev
-          csscnc(il,l)=csscnc(il,l)+xrow(il,l,imlex)
-        end do
+  do isx=1,isextss
+    is=iexss(isx)
+    imlex=iaindt + sextf%isaer(is)%ism - 1
+    do il=il1,il2
+      do l=msg+1,ilev
+        csscnc(il,l)=csscnc(il,l)+xrow(il,l,imlex)
       end do
     end do
-  end if
-  if (isintss > 0) then
-    do isx=1,isintss
-      is=iinss(isx)
-      do ist=1,sintf%isaer(is)%itypt
-        kx=sintf%isaer(is)%ityp(ist)
-        if (kx == kintss) then
-          imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
-          do il=il1,il2
-            do l=msg+1,ilev
-              csscnc(il,l)=csscnc(il,l)+xrow(il,l,imlin)
-            end do
+  end do
+  
+  do isx=1,isintss
+    is=iinss(isx)
+    do ist=1,sintf%isaer(is)%itypt
+      kx=sintf%isaer(is)%ityp(ist)
+      if (kx == kintss) then
+        imlin=iaindt + sintf%isaer(is)%ism(ist) - 1
+        do il=il1,il2
+          do l=msg+1,ilev
+            csscnc(il,l)=csscnc(il,l)+xrow(il,l,imlin)
           end do
-        end if
-      end do
+        end do
+      end if
     end do
-  end if
+  end do
   !
   !     convert units from mass mixing ratios to concentrations.
   !
@@ -208,4 +192,5 @@ subroutine trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
   cmdcnc=cmdcnc*rhoa
   csscnc=csscnc*rhoa
   !
+  return
 end subroutine trconc

@@ -16,13 +16,14 @@ subroutine vsrad(radw,radd,stick,t,p,rhoa,flnd,fcan, &
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
   integer, intent(in) :: isec !< Number of separate aerosol tracers
+  integer, intent(in) :: ican !<
+  real, intent(in) :: grav !< Gravtiational accelaration \f$[m/s^2]\f$
   real, intent(in), dimension(ilga,leva) :: t !< Air temperature \f$[K]\f$
   real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$
   real, intent(in), dimension(ilga,leva) :: p !< Air pressure \f$[Pa]\f$
   real, intent(in), dimension(ilga,leva,isec) :: stick !< Sticking probability
   real, intent(in), dimension(ilga,leva,isec) :: radw !< Dry radius
   real, intent(in), dimension(ilga,leva,isec) :: radd !< Wet radius
-  real, intent(in) :: grav !< Gravtiational accelaration \f$[m/s^2]\f$
   !
   real, intent(in), dimension(ilga) :: fcs !< Fraction of canopy over snow on ground in a grid cell
   real, intent(in), dimension(ilga) :: fgs !< Fraction of snow on bare ground in a grid cell
@@ -69,7 +70,6 @@ subroutine vsrad(radw,radd,stick,t,p,rhoa,flnd,fcan, &
   real(r8) :: raanl !<
   integer :: is !<
   integer :: il !<
-  integer :: ican !<
   integer :: l !<
   real :: a1 !<
   real :: a2 !<

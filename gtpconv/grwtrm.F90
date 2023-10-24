@@ -15,6 +15,10 @@ subroutine grwtrm(cndgp,cgr1,cgr2,ct1,ct2,pn0,anum,wetrc, &
   !
   implicit none
   !
+  real, intent(in) :: wrat !< ratio of molecular weight of (NH4)2SO4 to molecular weight of sulphuric acid
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: isec !<
   real(r8), intent(out), dimension(ilga,leva,isec) :: cndgp !< Rate coefficient for
   !< condensation of H2SO4 onto
   !< pre-existing aerosol \f$[1/sec]\f$
@@ -44,16 +48,12 @@ subroutine grwtrm(cndgp,cgr1,cgr2,ct1,ct2,pn0,anum,wetrc, &
   real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$
   real, intent(in), dimension(isec) :: dryrc !< Dry particle radius in the centres of the size sections \f$[m]\f$
   real, intent(in), dimension(isec+1) :: dryr !< (Dry) particle radius \f$[m]\f$
-  real, intent(in) :: wrat !< ratio of molecular weight of (NH4)2SO4 to molecular weight of sulphuric acid
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   !
   !     internal work variables
   !
   real(r8), dimension(ilga,leva,isec) :: dbl !<
   integer :: il !<
   integer :: is !<
-  integer :: isec !<
   integer :: l !<
   real :: afl !<
   real :: rmom1 !<

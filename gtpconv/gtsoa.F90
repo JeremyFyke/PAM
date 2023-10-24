@@ -21,6 +21,10 @@ subroutine gtsoa (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   !
   implicit none
   !
+  integer, intent(out) :: ierr !< Warning code index
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  real, intent(in) :: dt !<
   real, intent(out), dimension(ilga,leva) :: dgdt !< Gas-phase sulphuric acid (H2SO4) tendency \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilga,leva,isaext) :: pedndt !< Number tendency \f$[1/kg/sec]\f$, ext. mixture
   real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !< mass tendency \f$[kg/kg/sec]\f$, ext. mixture
@@ -72,157 +76,153 @@ subroutine gtsoa (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   real, intent(in), dimension(ilga,leva,isaint) :: piwetrc !< Total/wet paricle radius \f$[m\f$, int. mixture
   real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
   !< for internally mixed aerosol
-  integer, intent(out) :: ierr !< Warning code index
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   !
   !     internal work variables
   !
-  real, allocatable, dimension(:,:,:,:) :: timn !<
-  real, allocatable, dimension(:,:,:,:) :: tifrcn !<
-  real(r8), allocatable, dimension(:,:,:) :: tecndgp !<
-  real(r8), allocatable, dimension(:,:,:) :: tect1 !<
-  real(r8), allocatable, dimension(:,:,:) :: tect2 !<
-  real, allocatable, dimension(:,:,:) :: tewetrc !<
-  real, allocatable, dimension(:,:,:) :: teddn !<
-  real, allocatable, dimension(:,:,:) :: tecgr1 !<
-  real, allocatable, dimension(:,:,:) :: tecgr2 !<
-  real, allocatable, dimension(:,:,:) :: ten0 !<
-  real, allocatable, dimension(:,:,:) :: tephi0 !<
-  real, allocatable, dimension(:,:,:) :: tepsi !<
-  real, allocatable, dimension(:,:,:) :: tedphit !<
-  real, allocatable, dimension(:,:,:) :: tephist !<
-  real, allocatable, dimension(:,:,:) :: tecorf !<
-  real, allocatable, dimension(:,:,:) :: tedccnd !<
-  real, allocatable, dimension(:,:,:) :: tent !<
-  real, allocatable, dimension(:,:,:) :: tefrc !<
-  real, allocatable, dimension(:,:,:) :: tedryrt !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp0l !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp1l !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp2l !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp3l !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp4l !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp5l !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp6l !<
-  real(r8), allocatable, dimension(:,:,:) :: tedm1l !<
-  real(r8), allocatable, dimension(:,:,:) :: tedm2l !<
-  real(r8), allocatable, dimension(:,:,:) :: tedm3l !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp0r !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp1r !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp2r !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp3r !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp4r !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp5r !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp6r !<
-  real(r8), allocatable, dimension(:,:,:) :: tedm1r !<
-  real(r8), allocatable, dimension(:,:,:) :: tedm2r !<
-  real(r8), allocatable, dimension(:,:,:) :: tedm3r !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp0s !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp1s !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp2s !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp3s !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp4s !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp5s !<
-  real(r8), allocatable, dimension(:,:,:) :: tedp6s !<
-  real(r8), allocatable, dimension(:,:,:) :: tedm1s !<
-  real(r8), allocatable, dimension(:,:,:) :: tedm2s !<
-  real(r8), allocatable, dimension(:,:,:) :: tedm3s !<
-  real(r8), allocatable, dimension(:,:,:) :: ticndgp !<
-  real(r8), allocatable, dimension(:,:,:) :: tict1 !<
-  real(r8), allocatable, dimension(:,:,:) :: tict2 !<
-  real, allocatable, dimension(:,:,:) :: tiwetrc !<
-  real, allocatable, dimension(:,:,:) :: tiddn !<
-  real, allocatable, dimension(:,:,:) :: ticgr1 !<
-  real, allocatable, dimension(:,:,:) :: ticgr2 !<
-  real, allocatable, dimension(:,:,:) :: tin0 !<
-  real, allocatable, dimension(:,:,:) :: tiphi0 !<
-  real, allocatable, dimension(:,:,:) :: tipsi !<
-  real, allocatable, dimension(:,:,:) :: tidphit !<
-  real, allocatable, dimension(:,:,:) :: tiphist !<
-  real, allocatable, dimension(:,:,:) :: ticorf !<
-  real, allocatable, dimension(:,:,:) :: tidccnd !<
-  real, allocatable, dimension(:,:,:) :: tint !<
-  real, allocatable, dimension(:,:,:) :: tifrcs !<
-  real, allocatable, dimension(:,:,:) :: tidryrt !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp0l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp1l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp2l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp3l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp4l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp5l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp6l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidm1l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidm2l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidm3l !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp0r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp1r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp2r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp3r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp4r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp5r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp6r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidm1r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidm2r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidm3r !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp0s !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp1s !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp2s !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp3s !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp4s !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp5s !<
-  real(r8), allocatable, dimension(:,:,:) :: tidp6s !<
-  real(r8), allocatable, dimension(:,:,:) :: tidm1s !<
-  real(r8), allocatable, dimension(:,:,:) :: tidm2s !<
-  real(r8), allocatable, dimension(:,:,:) :: tidm3s !<
-  real(r8), allocatable, dimension(:,:,:) :: temt !<
-  real(r8), allocatable, dimension(:,:,:) :: timst !<
-  real(r8), allocatable, dimension(:,:,:,:) :: timnt !<
-  real, allocatable, dimension(:,:,:) :: ten !<
-  real, allocatable, dimension(:,:,:) :: tem !<
-  real, allocatable, dimension(:,:,:) :: tin !<
-  real, allocatable, dimension(:,:,:) :: tim !<
-  real, allocatable, dimension(:,:,:) :: timt !<
-  real, allocatable, dimension(:,:,:) :: tims !<
-  real, allocatable, dimension(:,:,:) :: tirsmn !<
-  real, allocatable, dimension(:,:,:) :: titm1 !<
-  real, allocatable, dimension(:,:,:) :: titm2 !<
-  real(r8), allocatable, dimension(:,:) :: dfsoap !<
-  real(r8), allocatable, dimension(:,:) :: dbl1 !<
-  real(r8), allocatable, dimension(:,:) :: dbl2 !<
-  real(r8), allocatable, dimension(:,:) :: acnd !<
-  real, allocatable, dimension(:,:) :: plfn !<
-  real, allocatable, dimension(:,:) :: cndm !<
-  real, allocatable, dimension(:,:) :: cndmx !<
-  real, allocatable, dimension(:,:) :: termx !<
-  real, allocatable, dimension(:,:) :: term1 !<
-  real, allocatable, dimension(:,:) :: term2 !<
-  real, allocatable, dimension(:,:) :: term3 !<
-  real, allocatable, dimension(:,:) :: term4 !<
-  real, allocatable, dimension(:,:) :: frp !<
-  real, allocatable, dimension(:,:) :: plam !<
-  real, allocatable, dimension(:,:) :: pertc !<
-  real, allocatable, dimension(:,:) :: corfa !<
-  real, allocatable, dimension(:,:) :: corfar !<
-  real, allocatable, dimension(:,:) :: dtc !<
-  real, allocatable, dimension(:,:) :: expt !<
-  real, allocatable, dimension(:,:) :: sadt !<
-  real, allocatable, dimension(:,:) :: ctmp !<
-  real, allocatable, dimension(:,:) :: tecorfa !<
-  real, allocatable, dimension(:,:) :: ticorfa !<
-  real, allocatable, dimension(:) :: tecorfs !<
-  real, allocatable, dimension(:) :: tedryr !<
-  real, allocatable, dimension(:) :: tedryrc !<
-  real, allocatable, dimension(:) :: ticorfs !<
-  real, allocatable, dimension(:) :: tidryr !<
-  real, allocatable, dimension(:) :: tidryrc !<
-  integer, allocatable, dimension(:,:,:) :: tei0l !<
-  integer, allocatable, dimension(:,:,:) :: tei0r !<
-  integer, allocatable, dimension(:,:,:) :: tii0l !<
-  integer, allocatable, dimension(:,:,:) :: tii0r !<
+  real, dimension(ilga,leva,isintoc,iocs) :: timn !<
+  real, dimension(ilga,leva,isintoc,iocs) :: tifrcn !<
+  real(r8), dimension(ilga,leva,isextoc) :: tecndgp !<
+  real(r8), dimension(ilga,leva,isextoc) :: tect1 !<
+  real(r8), dimension(ilga,leva,isextoc) :: tect2 !<
+  real, dimension(ilga,leva,isextoc) :: tewetrc !<
+  real, dimension(ilga,leva,isextoc) :: teddn !<
+  real, dimension(ilga,leva,isextoc) :: tecgr1 !<
+  real, dimension(ilga,leva,isextoc) :: tecgr2 !<
+  real, dimension(ilga,leva,isextoc) :: ten0 !<
+  real, dimension(ilga,leva,isextoc) :: tephi0 !<
+  real, dimension(ilga,leva,isextoc) :: tepsi !<
+  real, dimension(ilga,leva,isextoc) :: tedphit !<
+  real, dimension(ilga,leva,isextoc) :: tephist !<
+  real, dimension(ilga,leva,isextoc) :: tecorf !<
+  real, dimension(ilga,leva,isextoc) :: tedccnd !<
+  real, dimension(ilga,leva,isextoc) :: tent !<
+  real, dimension(ilga,leva,isextoc) :: tefrc !<
+  real, dimension(ilga,leva,isextoc+1) :: tedryrt !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp0l !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp1l !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp2l !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp3l !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp4l !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp5l !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp6l !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedm1l !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedm2l !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedm3l !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp0r !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp1r !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp2r !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp3r !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp4r !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp5r !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp6r !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedm1r !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedm2r !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedm3r !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp0s !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp1s !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp2s !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp3s !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp4s !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp5s !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedp6s !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedm1s !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedm2s !<
+  real(r8), dimension(ilga,leva,isextoc) :: tedm3s !<
+  real(r8), dimension(ilga,leva,isintoc) :: ticndgp !<
+  real(r8), dimension(ilga,leva,isintoc) :: tict1 !<
+  real(r8), dimension(ilga,leva,isintoc) :: tict2 !<
+  real, dimension(ilga,leva,isintoc) :: tiwetrc !<
+  real, dimension(ilga,leva,isintoc) :: tiddn !<
+  real, dimension(ilga,leva,isintoc) :: ticgr1 !<
+  real, dimension(ilga,leva,isintoc) :: ticgr2 !<
+  real, dimension(ilga,leva,isintoc) :: tin0 !<
+  real, dimension(ilga,leva,isintoc) :: tiphi0 !<
+  real, dimension(ilga,leva,isintoc) :: tipsi !<
+  real, dimension(ilga,leva,isintoc) :: tidphit !<
+  real, dimension(ilga,leva,isintoc) :: tiphist !<
+  real, dimension(ilga,leva,isintoc) :: ticorf !<
+  real, dimension(ilga,leva,isintoc) :: tidccnd !<
+  real, dimension(ilga,leva,isintoc) :: tint !<
+  real, dimension(ilga,leva,isintoc) :: tifrcs !<
+  real, dimension(ilga,leva,isintoc+1) :: tidryrt !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp0l !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp1l !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp2l !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp3l !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp4l !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp5l !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp6l !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidm1l !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidm2l !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidm3l !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp0r !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp1r !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp2r !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp3r !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp4r !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp5r !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp6r !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidm1r !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidm2r !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidm3r !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp0s !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp1s !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp2s !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp3s !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp4s !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp5s !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidp6s !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidm1s !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidm2s !<
+  real(r8), dimension(ilga,leva,isintoc) :: tidm3s !<
+  real(r8), dimension(ilga,leva,isextoc) :: temt !<
+  real(r8), dimension(ilga,leva,isintoc) :: timst !<
+  real(r8), dimension(ilga,leva,isintoc,iocs) :: timnt !<
+  real, dimension(ilga,leva,isextoc) :: ten !<
+  real, dimension(ilga,leva,isextoc) :: tem !<
+  real, dimension(ilga,leva,isintoc) :: tin !<
+  real, dimension(ilga,leva,isintoc) :: tim !<
+  real, dimension(ilga,leva,isintoc) :: timt !<
+  real, dimension(ilga,leva,isintoc) :: tims !<
+  real, dimension(ilga,leva,iocs) :: tirsmn !<
+  real, dimension(ilga,leva,iocs) :: titm1 !<
+  real, dimension(ilga,leva,iocs) :: titm2 !<
+  real(r8), dimension(ilga,leva) :: dfsoap !<
+  real(r8), dimension(ilga,leva) :: dbl1 !<
+  real(r8), dimension(ilga,leva) :: dbl2 !<
+  real(r8), dimension(ilga,leva) :: acnd !<
+  real, dimension(ilga,leva) :: plfn !<
+  real, dimension(ilga,leva) :: cndm !<
+  real, dimension(ilga,leva) :: cndmx !<
+  real, dimension(ilga,leva) :: termx !<
+  real, dimension(ilga,leva) :: term1 !<
+  real, dimension(ilga,leva) :: term2 !<
+  real, dimension(ilga,leva) :: term3 !<
+  real, dimension(ilga,leva) :: term4 !<
+  real, dimension(ilga,leva) :: frp !<
+  real, dimension(ilga,leva) :: plam !<
+  real, dimension(ilga,leva) :: pertc !<
+  real, dimension(ilga,leva) :: corfa !<
+  real, dimension(ilga,leva) :: corfar !<
+  real, dimension(ilga,leva) :: dtc !<
+  real, dimension(ilga,leva) :: expt !<
+  real, dimension(ilga,leva) :: sadt !<
+  real, dimension(ilga,leva) :: ctmp !<
+  real, dimension(ilga,leva) :: tecorfa !<
+  real, dimension(ilga,leva) :: ticorfa !<
+  real, dimension(isextoc) :: tecorfs !<
+  real, dimension(isextoc+1) :: tedryr !<
+  real, dimension(isextoc) :: tedryrc !<
+  real, dimension(isintoc) :: ticorfs !<
+  real, dimension(isintoc+1) :: tidryr !<
+  real, dimension(isintoc) :: tidryrc !<
+  integer, dimension(ilga,leva,isextoc) :: tei0l !<
+  integer, dimension(ilga,leva,isextoc) :: tei0r !<
+  integer, dimension(ilga,leva,isintoc) :: tii0l !<
+  integer, dimension(ilga,leva,isintoc) :: tii0r !<
   real :: cfm !<
   real :: cfn !<
   real :: corfm !<
-  real :: dt !<
   real :: tecorfm !<
   real :: ticorfm !<
   real :: term5 !<
@@ -243,154 +243,6 @@ subroutine gtsoa (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   !-----------------------------------------------------------------------
   !
   ierr=0
-  !
-  !     * allocate memory for local fields.
-  !
-  if (isextoc > 0) then
-    allocate(tewetrc(ilga,leva,isextoc))
-    allocate(ten    (ilga,leva,isextoc))
-    allocate(tent   (ilga,leva,isextoc))
-    allocate(tem    (ilga,leva,isextoc))
-    allocate(temt   (ilga,leva,isextoc))
-    allocate(teddn  (ilga,leva,isextoc))
-    allocate(ten0   (ilga,leva,isextoc))
-    allocate(tephi0 (ilga,leva,isextoc))
-    allocate(tepsi  (ilga,leva,isextoc))
-    allocate(tect1  (ilga,leva,isextoc))
-    allocate(tect2  (ilga,leva,isextoc))
-    allocate(tecgr1 (ilga,leva,isextoc))
-    allocate(tecgr2 (ilga,leva,isextoc))
-    allocate(tecndgp(ilga,leva,isextoc))
-    allocate(tedccnd(ilga,leva,isextoc))
-    allocate(tedphit(ilga,leva,isextoc))
-    allocate(tephist(ilga,leva,isextoc))
-    allocate(tecorf (ilga,leva,isextoc))
-    allocate(tei0l  (ilga,leva,isextoc))
-    allocate(tei0r  (ilga,leva,isextoc))
-    allocate(tedp0l (ilga,leva,isextoc))
-    allocate(tedp1l (ilga,leva,isextoc))
-    allocate(tedp2l (ilga,leva,isextoc))
-    allocate(tedp3l (ilga,leva,isextoc))
-    allocate(tedp4l (ilga,leva,isextoc))
-    allocate(tedp5l (ilga,leva,isextoc))
-    allocate(tedp6l (ilga,leva,isextoc))
-    allocate(tedm1l (ilga,leva,isextoc))
-    allocate(tedm2l (ilga,leva,isextoc))
-    allocate(tedm3l (ilga,leva,isextoc))
-    allocate(tedp0r (ilga,leva,isextoc))
-    allocate(tedp1r (ilga,leva,isextoc))
-    allocate(tedp2r (ilga,leva,isextoc))
-    allocate(tedp3r (ilga,leva,isextoc))
-    allocate(tedp4r (ilga,leva,isextoc))
-    allocate(tedp5r (ilga,leva,isextoc))
-    allocate(tedp6r (ilga,leva,isextoc))
-    allocate(tedm1r (ilga,leva,isextoc))
-    allocate(tedm2r (ilga,leva,isextoc))
-    allocate(tedm3r (ilga,leva,isextoc))
-    allocate(tedp0s (ilga,leva,isextoc))
-    allocate(tedp1s (ilga,leva,isextoc))
-    allocate(tedp2s (ilga,leva,isextoc))
-    allocate(tedp3s (ilga,leva,isextoc))
-    allocate(tedp4s (ilga,leva,isextoc))
-    allocate(tedp5s (ilga,leva,isextoc))
-    allocate(tedp6s (ilga,leva,isextoc))
-    allocate(tedm1s (ilga,leva,isextoc))
-    allocate(tedm2s (ilga,leva,isextoc))
-    allocate(tedm3s (ilga,leva,isextoc))
-    allocate(tefrc  (ilga,leva,isextoc))
-    allocate(tedryrt(ilga,leva,isextoc+1))
-    allocate(tecorfs(isextoc))
-    allocate(tedryr (isextoc+1))
-    allocate(tedryrc(isextoc))
-  end if
-  if (isintoc > 0) then
-    allocate(timn   (ilga,leva,isintoc,iocs))
-    allocate(timnt  (ilga,leva,isintoc,iocs))
-    allocate(tifrcn (ilga,leva,isintoc,iocs))
-    allocate(tims   (ilga,leva,isintoc))
-    allocate(timst  (ilga,leva,isintoc))
-    allocate(tiwetrc(ilga,leva,isintoc))
-    allocate(tin    (ilga,leva,isintoc))
-    allocate(tint   (ilga,leva,isintoc))
-    allocate(tim    (ilga,leva,isintoc))
-    allocate(timt   (ilga,leva,isintoc))
-    allocate(tiddn  (ilga,leva,isintoc))
-    allocate(tin0   (ilga,leva,isintoc))
-    allocate(tiphi0 (ilga,leva,isintoc))
-    allocate(tipsi  (ilga,leva,isintoc))
-    allocate(tict1  (ilga,leva,isintoc))
-    allocate(tict2  (ilga,leva,isintoc))
-    allocate(ticgr1 (ilga,leva,isintoc))
-    allocate(ticgr2 (ilga,leva,isintoc))
-    allocate(ticndgp(ilga,leva,isintoc))
-    allocate(tidccnd(ilga,leva,isintoc))
-    allocate(tidphit(ilga,leva,isintoc))
-    allocate(tiphist(ilga,leva,isintoc))
-    allocate(ticorf (ilga,leva,isintoc))
-    allocate(tii0l  (ilga,leva,isintoc))
-    allocate(tii0r  (ilga,leva,isintoc))
-    allocate(tidp0l (ilga,leva,isintoc))
-    allocate(tidp1l (ilga,leva,isintoc))
-    allocate(tidp2l (ilga,leva,isintoc))
-    allocate(tidp3l (ilga,leva,isintoc))
-    allocate(tidp4l (ilga,leva,isintoc))
-    allocate(tidp5l (ilga,leva,isintoc))
-    allocate(tidp6l (ilga,leva,isintoc))
-    allocate(tidm1l (ilga,leva,isintoc))
-    allocate(tidm2l (ilga,leva,isintoc))
-    allocate(tidm3l (ilga,leva,isintoc))
-    allocate(tidp0r (ilga,leva,isintoc))
-    allocate(tidp1r (ilga,leva,isintoc))
-    allocate(tidp2r (ilga,leva,isintoc))
-    allocate(tidp3r (ilga,leva,isintoc))
-    allocate(tidp4r (ilga,leva,isintoc))
-    allocate(tidp5r (ilga,leva,isintoc))
-    allocate(tidp6r (ilga,leva,isintoc))
-    allocate(tidm1r (ilga,leva,isintoc))
-    allocate(tidm2r (ilga,leva,isintoc))
-    allocate(tidm3r (ilga,leva,isintoc))
-    allocate(tidp0s (ilga,leva,isintoc))
-    allocate(tidp1s (ilga,leva,isintoc))
-    allocate(tidp2s (ilga,leva,isintoc))
-    allocate(tidp3s (ilga,leva,isintoc))
-    allocate(tidp4s (ilga,leva,isintoc))
-    allocate(tidp5s (ilga,leva,isintoc))
-    allocate(tidp6s (ilga,leva,isintoc))
-    allocate(tidm1s (ilga,leva,isintoc))
-    allocate(tidm2s (ilga,leva,isintoc))
-    allocate(tidm3s (ilga,leva,isintoc))
-    allocate(tifrcs (ilga,leva,isintoc))
-    allocate(tidryrt(ilga,leva,isintoc+1))
-    allocate(tirsmn (ilga,leva,iocs))
-    allocate(titm1  (ilga,leva,iocs))
-    allocate(titm2  (ilga,leva,iocs))
-    allocate(ticorfs(isintoc))
-    allocate(tidryr (isintoc+1))
-    allocate(tidryrc(isintoc))
-  end if
-  allocate(tecorfa(ilga,leva))
-  allocate(ticorfa(ilga,leva))
-  allocate(ctmp   (ilga,leva))
-  allocate(acnd   (ilga,leva))
-  allocate(plfn   (ilga,leva))
-  allocate(cndm   (ilga,leva))
-  allocate(cndmx  (ilga,leva))
-  allocate(termx  (ilga,leva))
-  allocate(term1  (ilga,leva))
-  allocate(term2  (ilga,leva))
-  allocate(term3  (ilga,leva))
-  allocate(term4  (ilga,leva))
-  allocate(dfsoap (ilga,leva))
-  allocate(frp    (ilga,leva))
-  allocate(plam   (ilga,leva))
-  allocate(pertc  (ilga,leva))
-  allocate(corfa  (ilga,leva))
-  allocate(corfar (ilga,leva))
-  allocate(dtc    (ilga,leva))
-  allocate(expt   (ilga,leva))
-  allocate(sadt   (ilga,leva))
-  allocate(dbl1   (ilga,leva))
-  allocate(dbl2   (ilga,leva))
   !
   !     initialization.
   !
@@ -562,18 +414,14 @@ subroutine gtsoa (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
     corfa=min(tecorfa,ticorfa)
     corfar=min(corfa,1.)
     sadt=sadt*corfar
-    if (isextoc > 0) then
-      do is=1,isextoc
-        tecgr1(:,:,is)=tecgr1(:,:,is)*corfar(:,:)
-        tecgr2(:,:,is)=tecgr2(:,:,is)*corfar(:,:)
-      end do
-    end if
-    if (isintoc > 0) then
-      do is=1,isintoc
-        ticgr1(:,:,is)=ticgr1(:,:,is)*corfar(:,:)
-        ticgr2(:,:,is)=ticgr2(:,:,is)*corfar(:,:)
-      end do
-    end if
+    do is=1,isextoc
+      tecgr1(:,:,is)=tecgr1(:,:,is)*corfar(:,:)
+      tecgr2(:,:,is)=tecgr2(:,:,is)*corfar(:,:)
+    end do
+    do is=1,isintoc
+      ticgr1(:,:,is)=ticgr1(:,:,is)*corfar(:,:)
+      ticgr2(:,:,is)=ticgr2(:,:,is)*corfar(:,:)
+    end do
     !
     !       iterate to obtain reduced time step.
     !
@@ -614,16 +462,12 @@ subroutine gtsoa (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   !-----------------------------------------------------------------------
   !     change in soa precursor concentration from condensation.
   !
-  if (isextoc > 0) then
-    do is=1,isextoc
-      tedccnd(:,:,is)=-tecndgp(:,:,is)*sadt(:,:)/rhoa(:,:)
-    end do
-  end if
-  if (isintoc > 0) then
-    do is=1,isintoc
-      tidccnd(:,:,is)=-ticndgp(:,:,is)*sadt(:,:)/rhoa(:,:)
-    end do
-  end if
+  do is=1,isextoc
+    tedccnd(:,:,is)=-tecndgp(:,:,is)*sadt(:,:)/rhoa(:,:)
+  end do
+  do is=1,isintoc
+    tidccnd(:,:,is)=-ticndgp(:,:,is)*sadt(:,:)/rhoa(:,:)
+  end do
   !
   !     diagnose condensation rates.
   !
@@ -655,16 +499,12 @@ subroutine gtsoa (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
     decnd=decnd*termx
     dicnd=dicnd*termx
   end where
-  if (isextoc > 0) then
-    do is=1,isextoc
-      tedccnd(:,:,is)=tedccnd(:,:,is)*termx(:,:)
-    end do
-  end if
-  if (isintoc > 0) then
-    do is=1,isintoc
-      tidccnd(:,:,is)=tidccnd(:,:,is)*termx(:,:)
-    end do
-  end if
+  do is=1,isextoc
+    tedccnd(:,:,is)=tedccnd(:,:,is)*termx(:,:)
+  end do
+  do is=1,isintoc
+    tidccnd(:,:,is)=tidccnd(:,:,is)*termx(:,:)
+  end do
   !
   !-----------------------------------------------------------------------
   !     particle growth due to condensation/evaporation. the following
@@ -859,154 +699,7 @@ subroutine gtsoa (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
     end do
   end if
   !
-  !     * deallocation.
-  !
-  if (isextoc > 0) then
-    deallocate(tewetrc)
-    deallocate(ten)
-    deallocate(tent)
-    deallocate(tem)
-    deallocate(temt)
-    deallocate(teddn)
-    deallocate(ten0)
-    deallocate(tephi0)
-    deallocate(tepsi)
-    deallocate(tect1)
-    deallocate(tect2)
-    deallocate(tecgr1)
-    deallocate(tecgr2)
-    deallocate(tecndgp)
-    deallocate(tedccnd)
-    deallocate(tedphit)
-    deallocate(tephist)
-    deallocate(tecorf)
-    deallocate(tei0l)
-    deallocate(tei0r)
-    deallocate(tedp0l)
-    deallocate(tedp1l)
-    deallocate(tedp2l)
-    deallocate(tedp3l)
-    deallocate(tedp4l)
-    deallocate(tedp5l)
-    deallocate(tedp6l)
-    deallocate(tedm1l)
-    deallocate(tedm2l)
-    deallocate(tedm3l)
-    deallocate(tedp0r)
-    deallocate(tedp1r)
-    deallocate(tedp2r)
-    deallocate(tedp3r)
-    deallocate(tedp4r)
-    deallocate(tedp5r)
-    deallocate(tedp6r)
-    deallocate(tedm1r)
-    deallocate(tedm2r)
-    deallocate(tedm3r)
-    deallocate(tedp0s)
-    deallocate(tedp1s)
-    deallocate(tedp2s)
-    deallocate(tedp3s)
-    deallocate(tedp4s)
-    deallocate(tedp5s)
-    deallocate(tedp6s)
-    deallocate(tedm1s)
-    deallocate(tedm2s)
-    deallocate(tedm3s)
-    deallocate(tefrc)
-    deallocate(tedryrt)
-    deallocate(tecorfs)
-    deallocate(tedryr)
-    deallocate(tedryrc)
-  end if
-  if (isintoc > 0) then
-    deallocate(timn)
-    deallocate(timnt)
-    deallocate(tifrcn)
-    deallocate(tims)
-    deallocate(timst)
-    deallocate(tiwetrc)
-    deallocate(tin)
-    deallocate(tint)
-    deallocate(tim)
-    deallocate(timt)
-    deallocate(tiddn)
-    deallocate(tin0)
-    deallocate(tiphi0)
-    deallocate(tipsi)
-    deallocate(tict1)
-    deallocate(tict2)
-    deallocate(ticgr1)
-    deallocate(ticgr2)
-    deallocate(ticndgp)
-    deallocate(tidccnd)
-    deallocate(tidphit)
-    deallocate(tiphist)
-    deallocate(ticorf)
-    deallocate(tii0l)
-    deallocate(tii0r)
-    deallocate(tidp0l)
-    deallocate(tidp1l)
-    deallocate(tidp2l)
-    deallocate(tidp3l)
-    deallocate(tidp4l)
-    deallocate(tidp5l)
-    deallocate(tidp6l)
-    deallocate(tidm1l)
-    deallocate(tidm2l)
-    deallocate(tidm3l)
-    deallocate(tidp0r)
-    deallocate(tidp1r)
-    deallocate(tidp2r)
-    deallocate(tidp3r)
-    deallocate(tidp4r)
-    deallocate(tidp5r)
-    deallocate(tidp6r)
-    deallocate(tidm1r)
-    deallocate(tidm2r)
-    deallocate(tidm3r)
-    deallocate(tidp0s)
-    deallocate(tidp1s)
-    deallocate(tidp2s)
-    deallocate(tidp3s)
-    deallocate(tidp4s)
-    deallocate(tidp5s)
-    deallocate(tidp6s)
-    deallocate(tidm1s)
-    deallocate(tidm2s)
-    deallocate(tidm3s)
-    deallocate(tifrcs)
-    deallocate(tidryrt)
-    deallocate(tirsmn)
-    deallocate(titm1)
-    deallocate(titm2)
-    deallocate(ticorfs)
-    deallocate(tidryr)
-    deallocate(tidryrc)
-  end if
-  deallocate(tecorfa)
-  deallocate(ticorfa)
-  deallocate(ctmp)
-  deallocate(acnd)
-  deallocate(plfn)
-  deallocate(cndm)
-  deallocate(cndmx)
-  deallocate(termx)
-  deallocate(term1)
-  deallocate(term2)
-  deallocate(term3)
-  deallocate(term4)
-  deallocate(dfsoap)
-  deallocate(frp)
-  deallocate(plam)
-  deallocate(pertc)
-  deallocate(corfa)
-  deallocate(corfar)
-  deallocate(dtc)
-  deallocate(expt)
-  deallocate(sadt)
-  deallocate(dbl1)
-  deallocate(dbl2)
-  !
+  return
 end subroutine gtsoa
 !
 !> \file

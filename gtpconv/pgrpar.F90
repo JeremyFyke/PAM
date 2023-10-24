@@ -19,6 +19,10 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
   implicit none
   !
   integer, intent(inout) :: ierr !< Warning code index
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: isec !< Number of separate aerosol tracers
+  integer, intent(in) :: imodc !< Growth model index
   real, intent(in), dimension(ilga,leva,isec) :: cgr1 !< Growth rate
   real, intent(in), dimension(ilga,leva,isec) :: cgr2 !< Growth rate
   real, intent(in), dimension(ilga,leva,isec) :: pn0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$)
@@ -27,10 +31,6 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
   real, intent(in), dimension(ilga,leva,isec) :: phis !< Dry particle size
   real, intent(in), dimension(ilga,leva,isec) :: dphis !< Section size parameter
   real, intent(in), dimension(ilga,leva,isec+1) :: dryr !< Dry particle radius \f$[m]\f$
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
-  integer, intent(in) :: isec !< Number of separate aerosol tracers
-  integer, intent(in) :: imodc !< Growth model index
   real(r8), intent(out), dimension(ilga,leva,isec) :: dp0l !<
   real(r8), intent(out), dimension(ilga,leva,isec) :: dp1l !<
   real(r8), intent(out), dimension(ilga,leva,isec) :: dp2l !<

@@ -12,14 +12,14 @@ subroutine bhnucl(sxp,anucl,t,rh,pmass,yscale,ilga,leva)
   !
   implicit none
   !
-  real(r8), intent(out), dimension(ilga,leva) :: sxp !< Nucleation coefficient
-  real(r8), intent(out), dimension(ilga,leva) :: anucl !< Nucleation coefficient
-  real, intent(in), dimension(ilga,leva) :: t !< Air temperature \f$[K]\f$
-  real, intent(in), dimension(ilga,leva) :: rh !< Relative Humidity \f$[dimensionless]\f$
   real, intent(in) :: pmass !< Nucleation particle mass \f$[]\f$
   real, intent(in) :: yscale !< Factor for conversion mol->fmol (1.e+15)
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  real(r8), intent(out), dimension(ilga,leva) :: sxp !< Nucleation coefficient
+  real(r8), intent(out), dimension(ilga,leva) :: anucl !< Nucleation coefficient
+  real, intent(in), dimension(ilga,leva) :: t !< Air temperature \f$[K]\f$
+  real, intent(in), dimension(ilga,leva) :: rh !< Relative Humidity \f$[dimensionless]\f$
   !
   !     internal work variables
   !

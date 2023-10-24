@@ -19,6 +19,8 @@ subroutine amdiag(acas,acoa,acbc,acss,acmd,pemas,pimas,pifrc, &
   !
   implicit none
   !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   real, intent(out), dimension(ilga,leva) :: acas !< Ammonium sulphate mass concentration \f$[kg/m^3]\f$
   real, intent(out), dimension(ilga,leva) :: acoa !< Organic aerosol mass concentration \f$[kg/m^3]\f$
   real, intent(out), dimension(ilga,leva) :: acbc !< Black carbon mass concentration \f$[kg/m^3]\f$
@@ -31,8 +33,6 @@ subroutine amdiag(acas,acoa,acbc,acss,acmd,pemas,pimas,pifrc, &
   !< aerosol \f$[kg/kg]\f$
   real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
   !< for internally mixed aerosol
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   !
   !     internal work variables
   !

@@ -14,6 +14,14 @@ subroutine dunucl(gnucl,h2so4,sxp,adu,rkbn,rkbch,rktn, &
   !
   implicit none
   !
+  real, intent(in) :: yscale !< Factor for conversion mol->fmol (1.e+15)
+  real, intent(in) :: ym3tocm3 !< Factor for conversion m3->cm3 (1.e+15)
+  real, intent(in) :: ysdunne !< Scaling factor (1.e-06)
+  real, intent(in) :: pdiam !< Nucleation particle diameter
+  real, intent(in) :: pmass !< Nucleation particle mass
+  real, intent(in) :: dt !< Model time step \f$[s]\f$
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   real(r8), intent(out), dimension(ilga,leva) :: gnucl !< Nucleation coefficient
   real(r8), intent(out), dimension(ilga,leva) :: sxp !< Nucleation coefficient
   real(r8), intent(in), dimension(ilga,leva) :: h2so4 !< Sulphuric acid concentration
@@ -32,14 +40,6 @@ subroutine dunucl(gnucl,h2so4,sxp,adu,rkbn,rkbch,rktn, &
   real, dimension(ilga,leva,isintso4) :: ticgr2 !< Growth rate
   real, dimension(isintso4+1) :: tidryr !< Temporary aerosol field for dry particle sizes for internally
   !< mixed aerosol type.
-  real, intent(in) :: yscale !< Factor for conversion mol->fmol (1.e+15)
-  real, intent(in) :: ym3tocm3 !< Factor for conversion m3->cm3 (1.e+15)
-  real, intent(in) :: ysdunne !< Scaling factor (1.e-06)
-  real, intent(in) :: pdiam !< Nucleation particle diameter
-  real, intent(in) :: pmass !< Nucleation particle mass
-  real, intent(in) :: dt !< Model time step \f$[s]\f$
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   !
   !     internal work variables
   !

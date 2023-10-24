@@ -13,6 +13,10 @@ subroutine sdcopyi(pinum,pimas,pin0,piphi0,pipsi,pifrc, &
   !
   implicit none
   !
+  integer, intent(in)  :: ns0 !< First index to be selected
+  integer, intent(in)  :: nsampl !< Number of points in the file
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   real, intent(out), dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed
   !< aerosol \f$[1/kg]\f$
   real, intent(out), dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed
@@ -27,11 +31,7 @@ subroutine sdcopyi(pinum,pimas,pin0,piphi0,pipsi,pifrc, &
   !< for internally mixed aerosol
   integer, intent(in), dimension(ns0:nsampl) :: indh !<
   integer, intent(in), dimension(ns0:nsampl) :: indv !<
-  integer, intent(in)  :: ns0 !< First index to be selected
-  integer, intent(in)  :: nsampl !< Number of points in the file
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
-  real, allocatable, dimension(:) :: frc !< Fraction
+  real, dimension(aintf%isec) :: frc !< Fraction
   !
   !      * internal work fields.
   !
@@ -43,12 +43,7 @@ subroutine sdcopyi(pinum,pimas,pin0,piphi0,pipsi,pifrc, &
   integer :: kx !<
   !
   !-----------------------------------------------------------------------
-  !     initialize work and io arrays and allocate memory.
-  !
-  if (isaint > 0) then
-    allocate(frc(aintf%isec))
-    pifrc=0.
-  end if
+  !     initialize work and io arrays.
   !
   !-----------------------------------------------------------------------
   !     copy results for externally mixed aerosol into corresponding
@@ -177,11 +172,5 @@ subroutine sdcopyi(pinum,pimas,pin0,piphi0,pipsi,pifrc, &
     end if
   end do
   !
-  !-----------------------------------------------------------------------
-  !     * deallocate work array.
-  !
-  if (isaint > 0) then
-    deallocate(frc)
-  end if
-  !
+  return
 end subroutine sdcopyi

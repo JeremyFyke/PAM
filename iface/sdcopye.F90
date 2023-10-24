@@ -13,6 +13,10 @@ subroutine sdcopye(penum,pemas,pen0,pephi0,pepsi, &
   !
   implicit none
   !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: nsampl !< Number of points in the file
+  integer, intent(in) :: ns0 !< First index to be selected
   real, intent(out), dimension(ilga,leva,isaext) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$
   real, intent(out), dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$
   real, intent(out), dimension(ilga,leva,isaext) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
@@ -20,10 +24,6 @@ subroutine sdcopye(penum,pemas,pen0,pephi0,pepsi, &
   real, intent(out), dimension(ilga,leva,isaext) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
   integer, intent(in), dimension(ns0:nsampl) :: indh !<
   integer, intent(in), dimension(ns0:nsampl) :: indv !<
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
-  integer, intent(in) :: nsampl !< Number of points in the file
-  integer, intent(in) :: ns0 !< First index to be selected
   !
   !     internal work variables
   !
@@ -95,4 +95,5 @@ subroutine sdcopye(penum,pemas,pen0,pephi0,pepsi, &
     end if
   end do
   !
+  return
 end subroutine sdcopye

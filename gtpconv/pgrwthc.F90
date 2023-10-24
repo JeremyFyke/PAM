@@ -15,6 +15,9 @@ subroutine pgrwthc (tmas,resm,frc,i0l,i0r, &
   !
   implicit none
   !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: isec !< Number of separate aerosol tracers
   real(r8), intent(out), dimension(ilga,leva,isec) :: tmas !< Mass size distribution
   real, intent(inout), dimension(ilga,leva) :: resm !< Mass residuum from numerical truncation in growth calculations
   real, intent(in), dimension(ilga,leva,isec) :: cgr1 !< Growth rate
@@ -34,9 +37,6 @@ subroutine pgrwthc (tmas,resm,frc,i0l,i0r, &
   real(r8), intent(in), dimension(ilga,leva,isec) :: dp4s !<
   real(r8), intent(in), dimension(ilga,leva,isec) :: dp5s !<
   real(r8), intent(in), dimension(ilga,leva,isec) :: dp6s !<
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
-  integer, intent(in) :: isec !< Number of separate aerosol tracers
   integer, intent(in), dimension(ilga,leva,isec) :: i0l !< Left-hand side part of the modified section
   integer, intent(in), dimension(ilga,leva,isec) :: i0r !< Right-hand side part of the modified section
   !

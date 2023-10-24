@@ -12,6 +12,9 @@ subroutine pgrwth0 (tnum,resn,i0l,i0r,dp0l,dp0r,dp0s, &
   !
   implicit none
   !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: isec !< Number of separate aerosol tracers
   real, intent(out), dimension(ilga,leva,isec) :: tnum !< Number size distribution from N(PHI(T))=N(PHI(T=0))
   real, intent(inout), dimension(ilga,leva) :: resn !< Number residuum from numerical truncation in growth
   !                                                       !< calculations (KG/KG), ext. mixture
@@ -19,9 +22,6 @@ subroutine pgrwth0 (tnum,resn,i0l,i0r,dp0l,dp0r,dp0s, &
   real(r8), intent(in), dimension(ilga,leva,isec) :: dp0l !< Particle diameter
   real(r8), intent(in), dimension(ilga,leva,isec) :: dp0r !< Particle diameter
   real(r8), intent(in), dimension(ilga,leva,isec) :: dp0s !< Particle diameter
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
-  integer, intent(in) :: isec !< Number of separate aerosol tracers
   integer, intent(in), dimension(ilga,leva,isec) :: i0l !< Left-hand side part of the modified section
   integer, intent(in), dimension(ilga,leva,isec) :: i0r !< Right-hand side part of the modified section
   !
