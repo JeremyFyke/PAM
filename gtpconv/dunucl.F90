@@ -66,7 +66,7 @@ subroutine dunucl(gnucl,h2so4,sxp,adu,rkbn,rkbch,rktn, &
   real(r8), allocatable, dimension(:,:) :: akinlim !<
   real(r8), allocatable, dimension(:,:) :: j1p7r !<
   real, parameter :: ydref=1.7 !<
-  real, parameter :: ftune=0.01 !<
+  real, parameter :: ftune=1.0 !< MODIFICATION 1/1 (default = 0.01)
   logical, parameter :: kerku=.true. !<
   real(r8) :: fact !<
   !
