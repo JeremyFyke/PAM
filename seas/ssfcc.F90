@@ -25,7 +25,7 @@ subroutine ssfcc (pn0,phi0,psi,zspd,fwat,ilga,isec)
   !==================================================================
   !     physical (adjustable) parameters
   !
-  real, parameter :: tuness=11. !< This is the adjustable parameter for computing sea salt
+  real, parameter :: tuness=8. !< This is the adjustable parameter for computing sea salt
   !! concentration in the first model layer
   !! Its minimum/default/maximum is (?/12/?).
   !
