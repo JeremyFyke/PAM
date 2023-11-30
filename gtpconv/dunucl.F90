@@ -43,61 +43,33 @@ subroutine dunucl(gnucl,h2so4,sxp,adu,rkbn,rkbch,rktn, &
   !
   !     internal work variables
   !
-  real(r8), allocatable, dimension(:,:) :: h2so4p !<
-  real(r8), allocatable, dimension(:,:) :: conds !<
-  real(r8), allocatable, dimension(:,:) :: grwthr !<
-  real(r8), allocatable, dimension(:,:) :: eta !<
-  real(r8), allocatable, dimension(:,:) :: arg !<
-  real(r8), allocatable, dimension(:,:) :: cgr !<
-  real(r8), allocatable, dimension(:,:) :: cgasc !<
-  real(r8), allocatable, dimension(:,:) :: scalef !<
-  real(r8), allocatable, dimension(:,:) :: aterm !<
-  real(r8), allocatable, dimension(:,:) :: sabn !<
-  real(r8), allocatable, dimension(:,:) :: sabi !<
-  real(r8), allocatable, dimension(:,:) :: satn !<
-  real(r8), allocatable, dimension(:,:) :: sati !<
-  real(r8), allocatable, dimension(:,:) :: sabic !<
-  real(r8), allocatable, dimension(:,:) :: xd !<
-  real(r8), allocatable, dimension(:,:) :: cion !<
-  real(r8), allocatable, dimension(:,:) :: j1p7bnr !<
-  real(r8), allocatable, dimension(:,:) :: j1p7bchr !<
-  real(r8), allocatable, dimension(:,:) :: j1p7tnr !<
-  real(r8), allocatable, dimension(:,:) :: j1p7tchr !<
-  real(r8), allocatable, dimension(:,:) :: akinlim !<
-  real(r8), allocatable, dimension(:,:) :: j1p7r !<
+  real(r8), dimension(ilga,leva) :: h2so4p !<
+  real(r8), dimension(ilga,leva) :: conds !<
+  real(r8), dimension(ilga,leva) :: grwthr !<
+  real(r8), dimension(ilga,leva) :: eta !<
+  real(r8), dimension(ilga,leva) :: arg !<
+  real(r8), dimension(ilga,leva) :: cgr !<
+  real(r8), dimension(ilga,leva) :: cgasc !<
+  real(r8), dimension(ilga,leva) :: scalef !<
+  real(r8), dimension(ilga,leva) :: aterm !<
+  real(r8), dimension(ilga,leva) :: sabn !<
+  real(r8), dimension(ilga,leva) :: sabi !<
+  real(r8), dimension(ilga,leva) :: satn !<
+  real(r8), dimension(ilga,leva) :: sati !<
+  real(r8), dimension(ilga,leva) :: sabic !<
+  real(r8), dimension(ilga,leva) :: xd !<
+  real(r8), dimension(ilga,leva) :: cion !<
+  real(r8), dimension(ilga,leva) :: j1p7bnr !<
+  real(r8), dimension(ilga,leva) :: j1p7bchr !<
+  real(r8), dimension(ilga,leva) :: j1p7tnr !<
+  real(r8), dimension(ilga,leva) :: j1p7tchr !<
+  real(r8), dimension(ilga,leva) :: akinlim !<
+  real(r8), dimension(ilga,leva) :: j1p7r !<
   real, parameter :: ydref=1.7 !<
-  real, parameter :: ftune=0.01 !<
+  real, parameter :: ftune=1.0 !<
   logical, parameter :: kerku=.true. !<
   real(r8) :: fact !<
   !
-  !-----------------------------------------------------------------------
-  !
-  !     * allocate work arrays.
-  !
-  allocate(h2so4p  (ilga,leva))
-  allocate(scalef  (ilga,leva))
-  allocate(aterm   (ilga,leva))
-  allocate(sabn    (ilga,leva))
-  allocate(sabi    (ilga,leva))
-  allocate(satn    (ilga,leva))
-  allocate(sati    (ilga,leva))
-  allocate(sabic   (ilga,leva))
-  allocate(xd      (ilga,leva))
-  allocate(cion    (ilga,leva))
-  allocate(j1p7bnr (ilga,leva))
-  allocate(j1p7bchr(ilga,leva))
-  allocate(j1p7tnr (ilga,leva))
-  allocate(j1p7tchr(ilga,leva))
-  allocate(akinlim (ilga,leva))
-  allocate(j1p7r   (ilga,leva))
-  allocate(arg     (ilga,leva))
-  if (kerku) then
-    allocate(conds (ilga,leva))
-    allocate(grwthr(ilga,leva))
-    allocate(cgasc (ilga,leva))
-    allocate(cgr   (ilga,leva))
-    allocate(eta   (ilga,leva))
-  end if
   !
   !     scale sulphuric acid concentration to convert from fmol/m3
   !     to 10e6*molecules/cm3
@@ -220,33 +192,7 @@ subroutine dunucl(gnucl,h2so4,sxp,adu,rkbn,rkbch,rktn, &
   !
   gnucl=gnucl*yscale*ftune
   !
-  !     * deallocate work arrays.
-  !
-  deallocate(h2so4p)
-  deallocate(scalef)
-  deallocate(aterm)
-  deallocate(sabn)
-  deallocate(sabi)
-  deallocate(satn)
-  deallocate(sati)
-  deallocate(sabic)
-  deallocate(xd)
-  deallocate(cion)
-  deallocate(j1p7bnr)
-  deallocate(j1p7bchr)
-  deallocate(j1p7tnr)
-  deallocate(j1p7tchr)
-  deallocate(akinlim)
-  deallocate(j1p7r)
-  deallocate(arg)
-  if (kerku) then
-    deallocate(conds)
-    deallocate(grwthr)
-    deallocate(cgasc)
-    deallocate(cgr)
-    deallocate(eta)
-  end if
-  !
+  return
 end subroutine dunucl
 !
 !> \file
