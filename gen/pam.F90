@@ -28,7 +28,7 @@ subroutine pam(trac,trrat, &
                      vbcw,vasw,vmdw,vssw,voad,vbcd,vasd,vmdd,vssd,voag, &
                      vbcg,vasg,vmdg,vssg,vasi,vas1,vas2,vas3,henr,o3frc, &
                      h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco,duwd,dust, &
-                     duth,fall,fa10,fa2,fa1,usmk,defa,defc,dtpam,dtmod, &
+                     duth,fall,fa10,fa2,fa1,usmk,defa,defc,dtpam, &
                      sicn_crt,co2,icana,leva,ilga,knt,lsvdust, &
                      ! deposition velocity arrays for GM_PAM
                      pevdrm, pevdrn, pivdrm, pivdrn)
@@ -62,7 +62,6 @@ subroutine pam(trac,trrat, &
   integer, intent(in) :: knt !< Time step number
   logical, intent(in) :: lsvdust !< switch for turning on/off extra diagnostic calculations for mineral dust processes
   real, intent(in) :: dtpam !< PAM internal time step \f$[s]\f$
-  real, intent(in) :: dtmod !< Driving model time step \f$[s]\f$
   real, intent(in) :: sicn_crt !< Critical sea ice fraction
   real, intent(in) :: co2 !< Carbon dioxide mixing ratio
 
@@ -468,67 +467,49 @@ subroutine pam(trac,trrat, &
     pistick(:,:,is)=aintf%stick
   end do
   !
-  if (dtpam == dtmod) then
-    !
-    !-----------------------------------------------------------------------
-    !     * aerosol size information for ccn-related calculations.
-    !
-    do is=1,isext
-      do l=1,leva
-        do il=1,ilga
-          cephis0(il,l,is)=cephi(is)%vl
-          cedphi0(il,l,is)=cephi(is)%vr-cephi(is)%vl
-        end do
+  !-----------------------------------------------------------------------
+  !     * aerosol size information for ccn-related calculations.
+  !
+  do is=1,isext
+    do l=1,leva
+      do il=1,ilga
+        cephis0(il,l,is)=cephi(is)%vl
+        cedphi0(il,l,is)=cephi(is)%vr-cephi(is)%vl
       end do
     end do
-    do is=1,isint
-      do l=1,leva
-        do il=1,ilga
-          ciphis0(il,l,is)=ciphi(is)%vl
-          cidphi0(il,l,is)=ciphi(is)%vr-ciphi(is)%vl
-        end do
+  end do
+  do is=1,isint
+    do l=1,leva
+      do il=1,ilga
+        ciphis0(il,l,is)=ciphi(is)%vl
+        cidphi0(il,l,is)=ciphi(is)%vr-ciphi(is)%vl
       end do
     end do
-    !
-    !     * calculate densities for externally mixed aerosol types at
-    !     * centres of sub-sections.
-    !
-    if (isext > 0) then
-      isc=0
-      do is=1,iswext
-        kx=sextf%iswet(is)%ityp
-        do ist=1,isesc
-          isc=isc+1
-          ceddnc(:,:,isc)=aextf%tp(kx)%dens
-        end do
+  end do
+  !
+  !     * calculate densities for externally mixed aerosol types at
+  !     * centres of sub-sections.
+  !
+  if (isext > 0) then
+    isc=0
+    do is=1,iswext
+      kx=sextf%iswet(is)%ityp
+      do ist=1,isesc
+        isc=isc+1
+        ceddnc(:,:,isc)=aextf%tp(kx)%dens
       end do
-    end if
-    !
-    !     * calculate densities, number of ions in solution and their
-    !     * molecular weight for dry size distribution for externally
-    !     * mixed aerosol types at boundaries of sub-sections.
-    !
-    if (isextb > 0) then
-      isc=0
-      do is=1,iswext-1
-        kx=sextf%iswet(is)%ityp
-        kxp=sextf%iswet(is+1)%ityp
-        do ist=1,isesc
-          isc=isc+1
-          ceddnsl(:,:,isc)=aextf%tp(kx)%dens
-          cenuio (:,:,isc)=aextf%tp(kx)%nuio
-          cekappa(:,:,isc)=aextf%tp(kx)%kappa
-          cemolw (:,:,isc)=aextf%tp(kx)%molw
-        end do
-        if (kxp /= kx) then
-          isc=isc+1
-          ceddnsl(:,:,isc)=aextf%tp(kx)%dens
-          cenuio (:,:,isc)=aextf%tp(kx)%nuio
-          cekappa(:,:,isc)=aextf%tp(kx)%kappa
-          cemolw (:,:,isc)=aextf%tp(kx)%molw
-        end if
-      end do
-      kx=sextf%iswet(iswext)%ityp
+    end do
+  end if
+  !
+  !     * calculate densities, number of ions in solution and their
+  !     * molecular weight for dry size distribution for externally
+  !     * mixed aerosol types at boundaries of sub-sections.
+  !
+  if (isextb > 0) then
+    isc=0
+    do is=1,iswext-1
+      kx=sextf%iswet(is)%ityp
+      kxp=sextf%iswet(is+1)%ityp
       do ist=1,isesc
         isc=isc+1
         ceddnsl(:,:,isc)=aextf%tp(kx)%dens
@@ -536,33 +517,47 @@ subroutine pam(trac,trrat, &
         cekappa(:,:,isc)=aextf%tp(kx)%kappa
         cemolw (:,:,isc)=aextf%tp(kx)%molw
       end do
+      if (kxp /= kx) then
+        isc=isc+1
+        ceddnsl(:,:,isc)=aextf%tp(kx)%dens
+        cenuio (:,:,isc)=aextf%tp(kx)%nuio
+        cekappa(:,:,isc)=aextf%tp(kx)%kappa
+        cemolw (:,:,isc)=aextf%tp(kx)%molw
+      end if
+    end do
+    kx=sextf%iswet(iswext)%ityp
+    do ist=1,isesc
       isc=isc+1
       ceddnsl(:,:,isc)=aextf%tp(kx)%dens
       cenuio (:,:,isc)=aextf%tp(kx)%nuio
       cekappa(:,:,isc)=aextf%tp(kx)%kappa
       cemolw (:,:,isc)=aextf%tp(kx)%molw
-    end if
-    !
-    !     * fraction of soluble mass and density of insoluble material
-    !     * for externally mixed aerosol types at boundaries of
-    !     * sub-sections.
-    !
-    if (isaext > 0) then
-      ceepsm=1.
-      ceddnis=yna
-    end if
-    !
-    !     * extract concentrations for gases.
-    !
-    so2frc=trrat(:,:,jso2)
-    hpfrc=trrat(:,:,jhpo)
-    h2so4=trac(:,:,jgs6)
-    ogas=trac(:,:,jgsp)
-    soap=ogas+ogpr*dtpam
-    so2=trac(:,:,jso2)
-    h2o2=trac(:,:,jhpo)
-    !
+    end do
+    isc=isc+1
+    ceddnsl(:,:,isc)=aextf%tp(kx)%dens
+    cenuio (:,:,isc)=aextf%tp(kx)%nuio
+    cekappa(:,:,isc)=aextf%tp(kx)%kappa
+    cemolw (:,:,isc)=aextf%tp(kx)%molw
   end if
+  !
+  !     * fraction of soluble mass and density of insoluble material
+  !     * for externally mixed aerosol types at boundaries of
+  !     * sub-sections.
+  !
+  if (isaext > 0) then
+    ceepsm=1.
+    ceddnis=yna
+  end if
+  !
+  !     * extract concentrations for gases.
+  !
+  so2frc=trrat(:,:,jso2)
+  hpfrc=trrat(:,:,jhpo)
+  h2so4=trac(:,:,jgs6)
+  ogas=trac(:,:,jgsp)
+  soap=ogas+ogpr*dtpam
+  so2=trac(:,:,jso2)
+  h2o2=trac(:,:,jhpo)
   !
   !-----------------------------------------------------------------------
   !     * pla diagnostic fields.
@@ -936,24 +931,24 @@ subroutine pam(trac,trrat, &
                   pen0,pephi0,pepsi,pephis0,pedphi0,peddn, &
                   pewetrc,pifrc,pinum,pimas,pin0,piphi0, &
                   pipsi,piphis0,pidphi0,piddn,piwetrc, &
-                  ta,pha,dpa,rhoa,grav,dtmod,ilga,leva)
+                  ta,pha,dpa,rhoa,grav,dtpam,ilga,leva)
   !
   !     * diagnose aerosol removal by gravitational settling.
   !
   call diagflx(voad,vbcd,vasd,vmdd,vssd, &
                    pedmdt,pidmdt,pidfdt,pemas,pimas,pifrc, &
-                   vitrm,dtmod,ilga,leva)
+                   vitrm,dtpam,ilga,leva)
   !
   !     * update aerosol number and mass.
   !
   if (isaext > 0) then
-    penum=max(penum+dtmod*pedndt,0.)
-    pemas=max(pemas+dtmod*pedmdt,0.)
+    penum=max(penum+dtpam*pedndt,0.)
+    pemas=max(pemas+dtpam*pedmdt,0.)
   end if
   if (isaint > 0) then
-    pinum=max(pinum+dtmod*pidndt,0.)
-    pimas=max(pimas+dtmod*pidmdt,0.)
-    pifrc=max(pifrc+dtmod*pidfdt,0.)
+    pinum=max(pinum+dtpam*pidndt,0.)
+    pimas=max(pimas+dtpam*pidmdt,0.)
+    pifrc=max(pifrc+dtpam*pidfdt,0.)
   end if
   !
   !     * update density (internal mixture) and pla parameters.
@@ -969,7 +964,7 @@ subroutine pam(trac,trrat, &
   !
   if (isaint > 0) then
     call drydep(ilga,leva,zspddd,fcana,cdmla,cdmnla,flnddu,icana, &
-                    fcsa,fgsa,fca,fga,ta,pha,dpa,dtmod,rhoa,grav, &
+                    fcsa,fgsa,fca,fga,ta,pha,dpa,dtpam,rhoa,grav, &
                     pinum,pimas,piddn,pistick,piwetrc,pidryrc, &
                     piphi0,piphis0,pidphi0,pipsi,isaint, &
                     pidndt,pidmdt,piflxn,piflxm,pivdrn,pivdrm)
@@ -977,7 +972,7 @@ subroutine pam(trac,trrat, &
   end if
   if (isaext > 0) then
     call drydep(ilga,leva,zspddd,fcana,cdmla,cdmnla,flnddu,icana, &
-                    fcsa,fgsa,fca,fga,ta,pha,dpa,dtmod,rhoa,grav, &
+                    fcsa,fgsa,fca,fga,ta,pha,dpa,dtpam,rhoa,grav, &
                     penum,pemas,peddn,pestick,pewetrc,pedryrc, &
                     pephi0,pephis0,pedphi0,pepsi,isaext, &
                     pedndt,pedmdt,peflxn,peflxm,pevdrn,pevdrm)
@@ -987,7 +982,7 @@ subroutine pam(trac,trrat, &
   !
   call diagflx(voat,vbct,vast,vmdt,vsst, &
                    pedmdt,pidmdt,pidfdt,pemas,pimas,pifrc, &
-                   vitrm,dtmod,ilga,leva)
+                   vitrm,dtpam,ilga,leva)
   voad=voad+voat
   vbcd=vbcd+vbct
   vasd=vasd+vast
@@ -997,13 +992,13 @@ subroutine pam(trac,trrat, &
   !     * update aerosol number and mass.
   !
   if (isaext > 0) then
-    penum=max(penum+dtmod*pedndt,0.)
-    pemas=max(pemas+dtmod*pedmdt,0.)
+    penum=max(penum+dtpam*pedndt,0.)
+    pemas=max(pemas+dtpam*pedmdt,0.)
   end if
   if (isaint > 0) then
-    pinum=max(pinum+dtmod*pidndt,0.)
-    pimas=max(pimas+dtmod*pidmdt,0.)
-    pifrc=max(pifrc+dtmod*pidfdt,0.)
+    pinum=max(pinum+dtpam*pidndt,0.)
+    pimas=max(pimas+dtpam*pidmdt,0.)
+    pifrc=max(pifrc+dtpam*pidfdt,0.)
   end if
   !
   !-----------------------------------------------------------------------
@@ -1012,7 +1007,7 @@ subroutine pam(trac,trrat, &
   call ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
                   penum,pimas,pinum,pedphi0,pephis0,pidphi0, &
                   piphis0,pifrc,piddn,zspdss,focndu, &
-                  sicndu,dtmod,sicn_crt,ilga,leva)
+                  sicndu,dtpam,sicn_crt,ilga,leva)
   !
   !     * diagnose total emissions for sea salt. for externally mixed aerosol.
   !
@@ -1032,369 +1027,366 @@ subroutine pam(trac,trrat, &
       vsse(:)=vsse(:)+vitrm(:,l)*(pifrc(:,l,isx,kintss) &
                 *pidmdt(:,l,isx)+pimas(:,l,isx) &
                 *pidfdt(:,l,isx,kintss)+pidmdt(:,l,isx) &
-                *pidfdt(:,l,isx,kintss)*dtmod)
+                *pidfdt(:,l,isx,kintss)*dtpam)
     end do
   end do
   !
   !     * update aerosol number and mass.
   !
   if (isaext > 0) then
-    penum=max(penum+dtmod*pedndt,0.)
-    pemas=max(pemas+dtmod*pedmdt,0.)
+    penum=max(penum+dtpam*pedndt,0.)
+    pemas=max(pemas+dtpam*pedmdt,0.)
   end if
   if (isaint > 0) then
-    pinum=max(pinum+dtmod*pidndt,0.)
-    pimas=max(pimas+dtmod*pidmdt,0.)
-    pifrc=max(pifrc+dtmod*pidfdt,0.)
+    pinum=max(pinum+dtpam*pidndt,0.)
+    pimas=max(pimas+dtpam*pidmdt,0.)
+    pifrc=max(pifrc+dtpam*pidfdt,0.)
   end if
   !
-  if (dtpam == dtmod) then
-     !-----------------------------------------------------------------------
-     !     * primary emissions of aerosol.
-     !
-     call priaem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas,pifrc, &
-                      docem1s,docem2s,docem3s,docem4s, &
-                      dbcem1s,dbcem2s,dbcem3s,dbcem4s, &
-                      dsuem1s,dsuem2s,dsuem3s,dsuem4s, &
-                      dtpam,ilga,leva)
-     !
-     !     * diagnose emissions for primary oc, bc, and sulphate.
-     !
-     call diagflx(voae,vbce,vase,vmde,vsst, &
-                      pedmdt,pidmdt,pidfdt,pemas,pimas,pifrc, &
-                      vitrm,dtpam,ilga,leva)
-     !
-     !     * update aerosol number and mass.
-     !
-     if (isaext > 0) then
-       penum=max(penum+dtpam*pedndt,0.)
-       pemas=max(pemas+dtpam*pedmdt,0.)
-     end if
-     if (isaint > 0) then
-       pinum=max(pinum+dtpam*pidndt,0.)
-       pimas=max(pimas+dtpam*pidmdt,0.)
-       pifrc=max(pifrc+dtpam*pidfdt,0.)
-     end if
-     !
-     !     * update density (internal mixture) and pla parameters.
-     !
-     call nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrc, &
-                      ilga,leva, &
-                      pen0,pephi0,pepsi,pephis0,pedphi0,penum,pemas,peddn, &
-                      corn,corm,rsn1,rsm1,vrn1,vrm1, &
-                      rsn2,rsm2,vrn2,vrm2,vitrm,kxtra2)
-     !
-     !-----------------------------------------------------------------------
-     !     * mineral dust emissions.
-     !
-     if (kextmd>0 .or. kintmd>0) then
-       call dustem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas, &
-                        pedphi0,pephis0,pidphi0,piphis0, &
-                        pifrc,dpa,dtpam,grav,ilga,leva, &
-                        flnddu,gtrdu,smfrdu,fndu,zspddu,ustard, &
-                        suz0,slai,spot,st02,st03,st04,st06, &
-                        st13,st14,st15,st16,st17, &
-                        lsvdust,defa,defc, &
-                        fall,fa10,fa2,fa1, &
-                        duwd,dust,duth,usmk, &
-                        diagmas,diagnum,isdust,desize,deflux,defnum, &
-                        isdiag)
-       !
-       !       * write to dust emission size distribution diagnostics
-       !
-       if (lsvdust) then
-         !
-         !         * emission size distribution information.
-         !
-         do isf=1,isdust
-           dmac(:,isf)=diagmas(:,isf)
-           dmco(:,isf)=diagmas(:,isf+isdust)
-           dnac(:,isf)=diagnum(:,isf)
-           dnco(:,isf)=diagnum(:,isf+isdust)
-         end do
-         defx=deflux
-         defn=defnum
-       end if
-       !
-       !       * diagnose total emissions for dust. for externally mixed aerosol.
-       !
-       if (isextmd > 0) then
-         do is=1,isextmd
-           do l=1,leva
-             vmde(:)=vmde(:)+vitrm(:,l)*pedmdt(:,l,iexmd(is))
-           end do
-         end do
-       end if
-       !
-       !       * the same as above for internally mixed aerosol.
-       !
-       if (isintmd > 0) then
-         do is=1,isintmd
-           isx=iinmd(is)
-           do l=1,leva
-             vmde(:)=vmde(:)+vitrm(:,l)*(pifrc(:,l,isx,kintmd) &
-                       *pidmdt(:,l,isx)+pimas(:,l,isx) &
-                       *pidfdt(:,l,isx,kintmd)+pidmdt(:,l,isx) &
-                       *pidfdt(:,l,isx,kintmd)*dtpam)
-           end do
-         end do
-       end if
-       !
-       !       * update aerosol number and mass.
-       !
-       if (isaext > 0) then
-         penum=max(penum+dtpam*pedndt,0.)
-         pemas=max(pemas+dtpam*pedmdt,0.)
-       end if
-       if (isaint > 0) then
-         pinum=max(pinum+dtpam*pidndt,0.)
-         pimas=max(pimas+dtpam*pidmdt,0.)
-         pifrc=max(pifrc+dtpam*pidfdt,0.)
-       end if
-       !
-       !       * update density (internal mixture) and pla parameters.
-       !
-       call nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrc, &
-                        ilga,leva, &
-                        pen0,pephi0,pepsi,pephis0,pedphi0,penum,pemas,peddn, &
-                        corn,corm,rsn1,rsm1,vrn1,vrm1, &
-                        rsn2,rsm2,vrn2,vrm2,vitrm,kxtra2)
-     end if
-     !
-     !-----------------------------------------------------------------------
-     !     * convert externally mixed black carbon to internally mixed
-     !     * aerosol to mimick aging of hydrophobic black carbon.
-     !
-     if ((kextbc>0 .and. kintbc>0) .or. (kextoc>0 .and. kintoc>0)) then
-       call agebc(pedndt,pedmdt,pidndt,pidmdt,pidfdt,peddn,pen0, &
-                      pephi0,pepsi,pifrc,pimas,ataus,dtpam,ilga,leva)
-       !
-       !       * update aerosol number and mass.
-       !
-       if (isaext > 0) then
-         penum=max(penum+dtpam*pedndt,0.)
-         pemas=max(pemas+dtpam*pedmdt,0.)
-       end if
-       if (isaint > 0) then
-         pinum=max(pinum+dtpam*pidndt,0.)
-         pimas=max(pimas+dtpam*pidmdt,0.)
-         pifrc=max(pifrc+dtpam*pidfdt,0.)
-       end if
-       !
-       !       * update density (internal mixture) and pla parameters.
-       !
-       call nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrc,&
-                        ilga,leva, &
-                        pen0,pephi0,pepsi,pephis0,pedphi0,penum,pemas,peddn, &
-                        corn,corm,rsn1,rsm1,vrn1,vrm1, &
-                        rsn2,rsm2,vrn2,vrm2,vitrm,kxtra2)
-     end if
-     !
-     !-----------------------------------------------------------------------
-     !     * gas-to-particle transfer for sulphate aerosol.
-     !
-     if (kextso4>0 .or. kintso4>0) then
-       !
-       !       * sulphuric acid mixing ratio and production rate.
-       !
-       !       * enhanced clear-sky relative humidity in cloudy grid cells.
-       !
-       where (szclf > 0.2)
-         rham=1.
-       else where
-         rham=rhta
-       end where
-       !
-       !       * nucleation and condensation.
-       !
-       call gtpcnv(dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
-                       peddn,pemas,pen0,penum,pephi0,pepsi,pewetrc, &
-                       pifrc,piddn,pimas,pin0,pinum,piphi0,pipsi, &
-                       piwetrc,ta,rhta,rhoa,h2so4,xnh3,sgpr,pblts, &
-                       dtpam,ilga,leva,dersn,dersm,dirsn,dirsmn,dirsms, &
-                       denncl,decncl,dinncl,dicncl,decnd,dicnd,ierrsd)
-       dncldt=decncl+dicncl
-       !
-       !       * diagnose gas-to-particle transfer for oc, bc, and sulphate.
-       !
-       call diagflx(voag,vbcg,vasg,vmdg,vssg, &
-                        pedmdt,pidmdt,pidfdt,pemas,pimas,pifrc, &
-                        vitrm,dtpam,ilga,leva)
-       if (kxtra1) then
-         ssun=dncldt*rhoa
-         vasn=0.
-         do l=1,leva
-           vasn(:)=vasn(:)+vitrm(:,l)*dncldt(:,l)
-         end do
-       end if
-       !
-       !       * update number and mass residuals.
-
-       resn=dersn+dirsn
-       resm=dersm+dirsms+dirsmn
-       if (kxtra1) then
-         !
-         !         * diagnose aerosol sources and sinks.
-         !
-         sncn=(denncl+dinncl)*rhoa
-         scnd=(decnd+dicnd)*rhoa
-         sgsp=sgpr*rhoa
-         vncn=0.
-         vcnd=0.
-         vgsp=0.
-         do l=1,leva
-           vncn(:)=vncn(:)+vitrm(:,l)*(denncl(:,l)+dinncl(:,l))
-           vcnd(:)=vcnd(:)+vitrm(:,l)*(decnd (:,l)+dicnd (:,l))
-           vgsp(:)=vgsp(:)+vitrm(:,l)*sgpr(:,l)
-         end do
-         if (kxtra2) then
-           !
-           !           * diagnose number and mass correction terms.
-           !
-           rsn3=resn*rhoa
-           rsm3=resm*rhoa
-           vrn3=0.
-           vrm3=0.
-           do l=1,leva
-             vrn3(:)=vrn3(:)+vitrm(:,l)*resn(:,l)
-             vrm3(:)=vrm3(:)+vitrm(:,l)*resm(:,l)
-           end do
-         end if
-       end if
-       !
-       !       * update aerosol number and mass.
-       !
-       if (isaext > 0) then
-         penum=max(penum+dtpam*pedndt,0.)
-         pemas=max(pemas+dtpam*pedmdt,0.)
-       end if
-       if (isaint > 0) then
-         pinum=max(pinum+dtpam*pidndt,0.)
-         pimas=max(pimas+dtpam*pidmdt,0.)
-         pifrc=max(pifrc+dtpam*pidfdt,0.)
-       end if
-       h2so4=h2so4+dtpam*dgdt
-       !
-       !       * update density (internal mixture) and pla parameters.
-       !
-       call nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrc,&
-                        ilga,leva, &
-                        pen0,pephi0,pepsi,pephis0,pedphi0,penum,pemas,peddn, &
-                        corn,corm,rsn1,rsm1,vrn1,vrm1, &
-                        rsn2,rsm2,vrn2,vrm2,vitrm,kxtra2)
-     end if
-     !
-     !-----------------------------------------------------------------------
-     !     * gas-to-particle transfer for secondary organic aerosol (soa).
-     !
-     if (kextoc>0 .or. kintoc>0) then
-       ogprt=0.
-       call gtsoa (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
-                       peddn,pemas,pen0,penum,pephi0,pepsi,pewetrc, &
-                       pifrc,piddn,pimas,pin0,pinum,piphi0,pipsi, &
-                       piwetrc,ta,rhoa,soap,ogprt,dtpam,ilga,leva, &
-                       dersn,dersm,dirsn,dirsmn,dirsms,decnd,dicnd, &
-                       ierr)
-       !
-       !       * diagnose gas-to-particle transfer for oc, bc, and sulphate.
-       !
-       call diagflx(voat,vbct,vast,vmdt,vsst, &
-                        pedmdt,pidmdt,pidfdt,pemas,pimas,pifrc, &
-                        vitrm,dtpam,ilga,leva)
-       voag=voag+voat
-       vbcg=vbcg+vbct
-       vasg=vasg+vast
-       vmdg=vmdg+vmdt
-       vssg=vssg+vsst
-       !
-       !       * update aerosol number and mass.
-       !
-       if (isaext > 0) then
-         penum=max(penum+dtpam*pedndt,0.)
-         pemas=max(pemas+dtpam*pedmdt,0.)
-       end if
-       if (isaint > 0) then
-         pinum=max(pinum+dtpam*pidndt,0.)
-         pimas=max(pimas+dtpam*pidmdt,0.)
-         pifrc=max(pifrc+dtpam*pidfdt,0.)
-       end if
-       soap=soap+dtpam*dgdt
-       !
-       !       * update density (internal mixture) and pla parameters.
-       !
-       call nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrc,&
-                        ilga,leva, &
-                        pen0,pephi0,pepsi,pephis0,pedphi0,penum,pemas,peddn, &
-                        corn,corm,rsn1,rsm1,vrn1,vrm1, &
-                        rsn2,rsm2,vrn2,vrm2,vitrm,kxtra2)
-     end if
-     !
-     !-----------------------------------------------------------------------
-     !     * gas-to-particle transfer for sea salt. sulphuric acid and
-     !     * soa precursor gases are condensed and instantaneously removed
-     !     * from the atmosphere, assuming efficient dry deposition of
-     !     * sea salt aerosol. impacts on chemical composition of sea salt
-     !     * are omitted.
-     !
-     if (kextss>0) then
-       sgpr=0.
-       ogprt=0.
-       call gtss (dgdt,dgdtx,peddn,pen0,penum,pephi0,pepsi, &
-                      pewetrc,ta,rhoa,h2so4,soap,sgpr,ogprt,dtpam, &
-                      ilga,leva,decnd,decndx)
-       !
-       !       * diagnose gas-to-particle transfer and deposition rates.
-       !
-       do l=1,leva
-         vasg(:)=vasg(:)-vitrm(:,l)*dgdt(:,l)*wamsul/wh2so4
-         voag(:)=voag(:)-vitrm(:,l)*dgdtx(:,l)
-         vasd(:)=vasd(:)+vitrm(:,l)*dgdt(:,l)*wamsul/wh2so4
-         voad(:)=voad(:)+vitrm(:,l)*dgdtx(:,l)
-       end do
-       if (kxtra1) then
-         scnd=scnd+decnd*rhoa
-         do l=1,leva
-           vcnd(:)=vcnd(:)+vitrm(:,l)*decnd(:,l)
-         end do
-       end if
-       !
-       !       * update sulphuric acid concentration.
-       !
-       h2so4=h2so4+dtpam*dgdt
-       soap=soap+dtpam*dgdtx
-     end if
-     !
-     !-----------------------------------------------------------------------
-     !     * coagulation. only internally mixed aerosol is considered.
-     !
-     if (isaint > 0) then
-       call coag(pidndt,pidmdt,pidfdt,pinum,pimas,pifrc,pin0, &
-                     piphi0,pipsi,piddn,piwetrc,ta,pha,dtpam,ilga,leva)
-       !
-       !       * update aerosol number and mass.
-       !
-       pinum=max(pinum+dtpam*pidndt,0.)
-       pimas=max(pimas+dtpam*pidmdt,0.)
-       pifrc=max(pifrc+dtpam*pidfdt,0.)
-       !
-       !       * update density (internal mixture) and pla parameters.
-       !
-       call nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrc,&
-                        ilga,leva, &
-                        pen0,pephi0,pepsi,pephis0,pedphi0,penum,pemas,peddn, &
-                        corn,corm,rsn1,rsm1,vrn1,vrm1, &
-                        rsn2,rsm2,vrn2,vrm2,vitrm,kxtra2)
-     end if
-     !
-     !-----------------------------------------------------------------------
-     !     * copy results into gas tracer fields.
-     !
-     trac(:,:,jgs6)=h2so4
-     trac(:,:,jso2)=so2
-     trac(:,:,jhpo)=h2o2
-     trac(:,:,jgsp)=soap
-     !
+  !-----------------------------------------------------------------------
+  !     * primary emissions of aerosol.
+  !
+  call priaem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas,pifrc, &
+                   docem1s,docem2s,docem3s,docem4s, &
+                   dbcem1s,dbcem2s,dbcem3s,dbcem4s, &
+                   dsuem1s,dsuem2s,dsuem3s,dsuem4s, &
+                   dtpam,ilga,leva)
+  !
+  !     * diagnose emissions for primary oc, bc, and sulphate.
+  !
+  call diagflx(voae,vbce,vase,vmde,vsst, &
+                   pedmdt,pidmdt,pidfdt,pemas,pimas,pifrc, &
+                   vitrm,dtpam,ilga,leva)
+  !
+  !     * update aerosol number and mass.
+  !
+  if (isaext > 0) then
+    penum=max(penum+dtpam*pedndt,0.)
+    pemas=max(pemas+dtpam*pedmdt,0.)
   end if
+  if (isaint > 0) then
+    pinum=max(pinum+dtpam*pidndt,0.)
+    pimas=max(pimas+dtpam*pidmdt,0.)
+    pifrc=max(pifrc+dtpam*pidfdt,0.)
+  end if
+  !
+  !     * update density (internal mixture) and pla parameters.
+  !
+  call nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrc, &
+                   ilga,leva, &
+                   pen0,pephi0,pepsi,pephis0,pedphi0,penum,pemas,peddn, &
+                   corn,corm,rsn1,rsm1,vrn1,vrm1, &
+                   rsn2,rsm2,vrn2,vrm2,vitrm,kxtra2)
+  !
+  !-----------------------------------------------------------------------
+  !     * mineral dust emissions.
+  !
+  if (kextmd>0 .or. kintmd>0) then
+    call dustem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas, &
+                     pedphi0,pephis0,pidphi0,piphis0, &
+                     pifrc,dpa,dtpam,grav,ilga,leva, &
+                     flnddu,gtrdu,smfrdu,fndu,zspddu,ustard, &
+                     suz0,slai,spot,st02,st03,st04,st06, &
+                     st13,st14,st15,st16,st17, &
+                     lsvdust,defa,defc, &
+                     fall,fa10,fa2,fa1, &
+                     duwd,dust,duth,usmk, &
+                     diagmas,diagnum,isdust,desize,deflux,defnum, &
+                     isdiag)
+    !
+    !       * write to dust emission size distribution diagnostics
+    !
+    if (lsvdust) then
+      !
+      !         * emission size distribution information.
+      !
+      do isf=1,isdust
+        dmac(:,isf)=diagmas(:,isf)
+        dmco(:,isf)=diagmas(:,isf+isdust)
+        dnac(:,isf)=diagnum(:,isf)
+        dnco(:,isf)=diagnum(:,isf+isdust)
+      end do
+      defx=deflux
+      defn=defnum
+    end if
+    !
+    !       * diagnose total emissions for dust. for externally mixed aerosol.
+    !
+    if (isextmd > 0) then
+      do is=1,isextmd
+        do l=1,leva
+          vmde(:)=vmde(:)+vitrm(:,l)*pedmdt(:,l,iexmd(is))
+        end do
+      end do
+    end if
+    !
+    !       * the same as above for internally mixed aerosol.
+    !
+    if (isintmd > 0) then
+      do is=1,isintmd
+        isx=iinmd(is)
+        do l=1,leva
+          vmde(:)=vmde(:)+vitrm(:,l)*(pifrc(:,l,isx,kintmd) &
+                    *pidmdt(:,l,isx)+pimas(:,l,isx) &
+                    *pidfdt(:,l,isx,kintmd)+pidmdt(:,l,isx) &
+                    *pidfdt(:,l,isx,kintmd)*dtpam)
+        end do
+      end do
+    end if
+    !
+    !       * update aerosol number and mass.
+    !
+    if (isaext > 0) then
+      penum=max(penum+dtpam*pedndt,0.)
+      pemas=max(pemas+dtpam*pedmdt,0.)
+    end if
+    if (isaint > 0) then
+      pinum=max(pinum+dtpam*pidndt,0.)
+      pimas=max(pimas+dtpam*pidmdt,0.)
+      pifrc=max(pifrc+dtpam*pidfdt,0.)
+    end if
+    !
+    !       * update density (internal mixture) and pla parameters.
+    !
+    call nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrc, &
+                     ilga,leva, &
+                     pen0,pephi0,pepsi,pephis0,pedphi0,penum,pemas,peddn, &
+                     corn,corm,rsn1,rsm1,vrn1,vrm1, &
+                     rsn2,rsm2,vrn2,vrm2,vitrm,kxtra2)
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * convert externally mixed black carbon to internally mixed
+  !     * aerosol to mimick aging of hydrophobic black carbon.
+  !
+  if ((kextbc>0 .and. kintbc>0) .or. (kextoc>0 .and. kintoc>0)) then
+    call agebc(pedndt,pedmdt,pidndt,pidmdt,pidfdt,peddn,pen0, &
+                   pephi0,pepsi,pifrc,pimas,ataus,dtpam,ilga,leva)
+    !
+    !       * update aerosol number and mass.
+    !
+    if (isaext > 0) then
+      penum=max(penum+dtpam*pedndt,0.)
+      pemas=max(pemas+dtpam*pedmdt,0.)
+    end if
+    if (isaint > 0) then
+      pinum=max(pinum+dtpam*pidndt,0.)
+      pimas=max(pimas+dtpam*pidmdt,0.)
+      pifrc=max(pifrc+dtpam*pidfdt,0.)
+    end if
+    !
+    !       * update density (internal mixture) and pla parameters.
+    !
+    call nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrc,&
+                     ilga,leva, &
+                     pen0,pephi0,pepsi,pephis0,pedphi0,penum,pemas,peddn, &
+                     corn,corm,rsn1,rsm1,vrn1,vrm1, &
+                     rsn2,rsm2,vrn2,vrm2,vitrm,kxtra2)
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * gas-to-particle transfer for sulphate aerosol.
+  !
+  if (kextso4>0 .or. kintso4>0) then
+    !
+    !       * sulphuric acid mixing ratio and production rate.
+    !
+    !       * enhanced clear-sky relative humidity in cloudy grid cells.
+    !
+    where (szclf > 0.2)
+      rham=1.
+    else where
+      rham=rhta
+    end where
+    !
+    !       * nucleation and condensation.
+    !
+    call gtpcnv(dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
+                    peddn,pemas,pen0,penum,pephi0,pepsi,pewetrc, &
+                    pifrc,piddn,pimas,pin0,pinum,piphi0,pipsi, &
+                    piwetrc,ta,rhta,rhoa,h2so4,xnh3,sgpr,pblts, &
+                    dtpam,ilga,leva,dersn,dersm,dirsn,dirsmn,dirsms, &
+                    denncl,decncl,dinncl,dicncl,decnd,dicnd,ierrsd)
+    dncldt=decncl+dicncl
+    !
+    !       * diagnose gas-to-particle transfer for oc, bc, and sulphate.
+    !
+    call diagflx(voag,vbcg,vasg,vmdg,vssg, &
+                     pedmdt,pidmdt,pidfdt,pemas,pimas,pifrc, &
+                     vitrm,dtpam,ilga,leva)
+    if (kxtra1) then
+      ssun=dncldt*rhoa
+      vasn=0.
+      do l=1,leva
+        vasn(:)=vasn(:)+vitrm(:,l)*dncldt(:,l)
+      end do
+    end if
+    !
+    !       * update number and mass residuals.
+
+    resn=dersn+dirsn
+    resm=dersm+dirsms+dirsmn
+    if (kxtra1) then
+      !
+      !         * diagnose aerosol sources and sinks.
+      !
+      sncn=(denncl+dinncl)*rhoa
+      scnd=(decnd+dicnd)*rhoa
+      sgsp=sgpr*rhoa
+      vncn=0.
+      vcnd=0.
+      vgsp=0.
+      do l=1,leva
+        vncn(:)=vncn(:)+vitrm(:,l)*(denncl(:,l)+dinncl(:,l))
+        vcnd(:)=vcnd(:)+vitrm(:,l)*(decnd (:,l)+dicnd (:,l))
+        vgsp(:)=vgsp(:)+vitrm(:,l)*sgpr(:,l)
+      end do
+      if (kxtra2) then
+        !
+        !           * diagnose number and mass correction terms.
+        !
+        rsn3=resn*rhoa
+        rsm3=resm*rhoa
+        vrn3=0.
+        vrm3=0.
+        do l=1,leva
+          vrn3(:)=vrn3(:)+vitrm(:,l)*resn(:,l)
+          vrm3(:)=vrm3(:)+vitrm(:,l)*resm(:,l)
+        end do
+      end if
+    end if
+    !
+    !       * update aerosol number and mass.
+    !
+    if (isaext > 0) then
+      penum=max(penum+dtpam*pedndt,0.)
+      pemas=max(pemas+dtpam*pedmdt,0.)
+    end if
+    if (isaint > 0) then
+      pinum=max(pinum+dtpam*pidndt,0.)
+      pimas=max(pimas+dtpam*pidmdt,0.)
+      pifrc=max(pifrc+dtpam*pidfdt,0.)
+    end if
+    h2so4=h2so4+dtpam*dgdt
+    !
+    !       * update density (internal mixture) and pla parameters.
+    !
+    call nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrc,&
+                     ilga,leva, &
+                     pen0,pephi0,pepsi,pephis0,pedphi0,penum,pemas,peddn, &
+                     corn,corm,rsn1,rsm1,vrn1,vrm1, &
+                     rsn2,rsm2,vrn2,vrm2,vitrm,kxtra2)
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * gas-to-particle transfer for secondary organic aerosol (soa).
+  !
+  if (kextoc>0 .or. kintoc>0) then
+    ogprt=0.
+    call gtsoa (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
+                    peddn,pemas,pen0,penum,pephi0,pepsi,pewetrc, &
+                    pifrc,piddn,pimas,pin0,pinum,piphi0,pipsi, &
+                    piwetrc,ta,rhoa,soap,ogprt,dtpam,ilga,leva, &
+                    dersn,dersm,dirsn,dirsmn,dirsms,decnd,dicnd, &
+                    ierr)
+    !
+    !       * diagnose gas-to-particle transfer for oc, bc, and sulphate.
+    !
+    call diagflx(voat,vbct,vast,vmdt,vsst, &
+                     pedmdt,pidmdt,pidfdt,pemas,pimas,pifrc, &
+                     vitrm,dtpam,ilga,leva)
+    voag=voag+voat
+    vbcg=vbcg+vbct
+    vasg=vasg+vast
+    vmdg=vmdg+vmdt
+    vssg=vssg+vsst
+    !
+    !       * update aerosol number and mass.
+    !
+    if (isaext > 0) then
+      penum=max(penum+dtpam*pedndt,0.)
+      pemas=max(pemas+dtpam*pedmdt,0.)
+    end if
+    if (isaint > 0) then
+      pinum=max(pinum+dtpam*pidndt,0.)
+      pimas=max(pimas+dtpam*pidmdt,0.)
+      pifrc=max(pifrc+dtpam*pidfdt,0.)
+    end if
+    soap=soap+dtpam*dgdt
+    !
+    !       * update density (internal mixture) and pla parameters.
+    !
+    call nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrc,&
+                     ilga,leva, &
+                     pen0,pephi0,pepsi,pephis0,pedphi0,penum,pemas,peddn, &
+                     corn,corm,rsn1,rsm1,vrn1,vrm1, &
+                     rsn2,rsm2,vrn2,vrm2,vitrm,kxtra2)
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * gas-to-particle transfer for sea salt. sulphuric acid and
+  !     * soa precursor gases are condensed and instantaneously removed
+  !     * from the atmosphere, assuming efficient dry deposition of
+  !     * sea salt aerosol. impacts on chemical composition of sea salt
+  !     * are omitted.
+  !
+  if (kextss>0) then
+    sgpr=0.
+    ogprt=0.
+    call gtss (dgdt,dgdtx,peddn,pen0,penum,pephi0,pepsi, &
+                   pewetrc,ta,rhoa,h2so4,soap,sgpr,ogprt,dtpam, &
+                   ilga,leva,decnd,decndx)
+    !
+    !       * diagnose gas-to-particle transfer and deposition rates.
+    !
+    do l=1,leva
+      vasg(:)=vasg(:)-vitrm(:,l)*dgdt(:,l)*wamsul/wh2so4
+      voag(:)=voag(:)-vitrm(:,l)*dgdtx(:,l)
+      vasd(:)=vasd(:)+vitrm(:,l)*dgdt(:,l)*wamsul/wh2so4
+      voad(:)=voad(:)+vitrm(:,l)*dgdtx(:,l)
+    end do
+    if (kxtra1) then
+      scnd=scnd+decnd*rhoa
+      do l=1,leva
+        vcnd(:)=vcnd(:)+vitrm(:,l)*decnd(:,l)
+      end do
+    end if
+    !
+    !       * update sulphuric acid concentration.
+    !
+    h2so4=h2so4+dtpam*dgdt
+    soap=soap+dtpam*dgdtx
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * coagulation. only internally mixed aerosol is considered.
+  !
+  if (isaint > 0) then
+    call coag(pidndt,pidmdt,pidfdt,pinum,pimas,pifrc,pin0, &
+                  piphi0,pipsi,piddn,piwetrc,ta,pha,dtpam,ilga,leva)
+    !
+    !       * update aerosol number and mass.
+    !
+    pinum=max(pinum+dtpam*pidndt,0.)
+    pimas=max(pimas+dtpam*pidmdt,0.)
+    pifrc=max(pifrc+dtpam*pidfdt,0.)
+    !
+    !       * update density (internal mixture) and pla parameters.
+    !
+    call nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrc,&
+                     ilga,leva, &
+                     pen0,pephi0,pepsi,pephis0,pedphi0,penum,pemas,peddn, &
+                     corn,corm,rsn1,rsm1,vrn1,vrm1, &
+                     rsn2,rsm2,vrn2,vrm2,vitrm,kxtra2)
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * copy results into gas tracer fields.
+  !
+  trac(:,:,jgs6)=h2so4
+  trac(:,:,jso2)=so2
+  trac(:,:,jhpo)=h2o2
+  trac(:,:,jgsp)=soap
   !
   !-----------------------------------------------------------------------
   !     * copy results into aerosol tracer fields.
@@ -1435,11 +1427,9 @@ subroutine pam(trac,trrat, &
       end do
     end do
   end do
-  if (dtpam == dtmod) then
-     if (isaext > 0 .and. isaint > 0) then
-       trrat(:,:,jso2)=so2frc
-       trrat(:,:,jhpo)=hpfrc
-     end if
+  if (isaext > 0 .and. isaint > 0) then
+    trrat(:,:,jso2)=so2frc
+    trrat(:,:,jhpo)=hpfrc
   end if
   !
   return

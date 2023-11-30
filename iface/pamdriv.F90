@@ -314,7 +314,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   integer :: icana !<
   integer :: knt !<
   real :: dtpam !<
-  real :: dtmod !<
   real :: co2 !<
   real, dimension(ilga,leva) :: zha !<
   real, dimension(ilga,leva) :: zfa !<
@@ -510,7 +509,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   !
   dsa=1.
   knt=kount
-  dtmod=timst
   dtpam=timst * real(pamfq)
   co2=co2_ppm
   !
@@ -725,7 +723,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
                vbcw,vasw,vmdw,vssw,voad,vbcd,vasd,vmdd,vssd,voag, &
                vbcg,vasg,vmdg,vssg,vasi,vas1,vas2,vas3,henr,o3frc, &
                h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco,duwd,dust, &
-               duth,fall,fa10,fa2,fa1,usmk,defa,defc,dtpam,dtmod, &
+               duth,fall,fa10,fa2,fa1,usmk,defa,defc,dtpam, &
                sicn_crt,co2,icana,leva,ilga,knt,lsvdust, &
                ! deposition velocity arrays for GM_PAM
                pevm, pevn, pivm, pivn)
