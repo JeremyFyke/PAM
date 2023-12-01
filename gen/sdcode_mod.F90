@@ -837,7 +837,7 @@ contains
   !!    @author K. von Salzen
   !
   !-----------------------------------------------------------------------
-  real(r8) function aerf_orig(x) result(aerf)
+  real(r8) function aerf(x) result(y)
     !
     ! * ====================================================
     ! * copyright (c) 1993 by sun microsystems, inc. all rights reserved.
@@ -850,7 +850,6 @@ contains
 
     implicit none
 
-!    real*8 :: aerf !<
     real*8, intent(in) :: x !<
     real*8 :: f !<
     real*8 :: z !<
@@ -982,15 +981,15 @@ contains
     if (abs(x) < 0.84375d0) then                                            ! [0, 0.84375]
       if (abs(x) < 2.d0**(-28)) then
         if (abs(x) < 2.d0**(-126)) then
-          aerf = 0.125d0*(8.0d0*x+efx8*x)
+          y = 0.125d0*(8.0d0*x+efx8*x)
           return
         else
-          aerf = x + efx*x
+          y = x + efx*x
           return
         end if
       else
         z = x*x
-        aerf = x + x * ((pp0+z*(pp1+z*(pp2+z*(pp3+z*pp4)))) / &
+        y = x + x * ((pp0+z*(pp1+z*(pp2+z*(pp3+z*pp4)))) / &
                      (1.0d0+z*(qq1+z*(qq2+z*(qq3+z*(qq4+z*qq5))))))
         return
       end if
@@ -1012,14 +1011,11 @@ contains
       r = exp(-x*x-0.5625d0) * exp(r)
       f = 1.0d0 - r / abs(x)
     end if
-    if (x >= 0) then
-      aerf =  f
-    else
-      aerf = -f
-    end if
-  end function aerf_orig
+    y = merge(f, -f, x >= 0.0_r8)
+  end function aerf
 
-  real(r8) function aerf(x) result(y)
+  real(r8) function aerf_hastings4(x) result(y)
+      ! Approximation from Hastings. Error: ~1e-4
     
     real(r8), intent(in) :: x
     real(r8) :: abs_x
@@ -1027,7 +1023,26 @@ contains
     y = 1.0_r8 - 1.0_r8 / (1.0_r8 + abs_x * (0.278393_r8 + abs_x * &
                            (0.230389_r8 + abs_x * (0.000972_r8 + 0.078108_r8*abs_x))))**4
     y = merge(y, -y, x >= 0.0_r8)
-  end function aerf
+  end function aerf_hastings4
+  
+  real(r8) function aerf_hastings5(xx) result(y)
+      ! Approximation from Hastings. Error: 1e-7
+       
+      implicit none
+      
+      real(r8), intent(in) :: xx
+      
+      real(r8) :: x, t
+      real(r8), parameter :: p = 0.3275911_r8, a1 = 0.254829592_r8, a2 = -0.284496736_r8, &
+                            a3 = 1.421413741_r8, a4 = -1.453152027_r8, a5 = 1.061405429_r8
+      
+      x = abs(xx)
+      t = 1._r8 / (1.0_r8 + p * x)
+      y = 1.0_r8 - (a1*t + a2*t**2 + a3*t**3  + a4*t**4  + a5*t**5) * exp(-x*x)
+      
+      y = merge(y, -y, xx >= 0.0_r8)
+      
+  end function aerf_hastings5
   
   real(r8) function aerf_intrinsic(x) result(y)
     

@@ -467,7 +467,7 @@ subroutine sdconf(nucoa, mynode)
   !
   ntract=ntracs+ngas
   !
-  pla_table_calc: if (.true.) then
+  pla_table_calc: if (.false.) then
   !-----------------------------------------------------------------------
   !     * Compute the tabulated data for pla transformations for "ntab"
   !     * number of different tables.
