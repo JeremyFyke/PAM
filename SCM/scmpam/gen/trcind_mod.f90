@@ -7,5 +7,7 @@ module trcind
   integer :: igs6 !<
   integer :: igsp !<
   integer :: idms !<
+  integer :: ihno3 !<
+  integer :: inh3 !<
   !
 end module trcind

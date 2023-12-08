@@ -6,17 +6,16 @@
 !-----------------------------------------------------------------------
 subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
                        cn100w,cn200w,cc02,cc04,cc08,cc16,acas,acoa, &
-                       acbc,acss,acmd,sups,ccn,ccne,rcri,vccn,vcne, &
+                       acbc,acno3,acnh4,acss,acmd,acslt, &
+                       sups,ccn,ccne,rcri,vccn,vcne, &
                        pemas,penum,pen0,pephi0,pepsi,pephis0, &
                        pedphi0,pecdnc,peddn,pimas,pinum,pin0, &
                        piphi0,pipsi,piphis0,pidphi0,picdnc,piddn, &
-                       pifrc,pirci,ceddnis,ceddnsl,cenuio,cemolw, &
-                       cekappa,ceepsm,cewetrb,ciddnis,ciddnsl,cinuio, &
-                       cimolw,cikappa,ciepsm,ciwetrb,ta,rhoa,szclf, &
+                       pifrc,pifrcs,pirci,ta,rhoa,szclf, &
                        szmlwc,svf,vitrm,zcthr,svref,ilga,leva)
   !
   use sdparm, only : iexkap,iinkap,isaext,isaint,isaintb, &
-                         kext,kint, &
+                         kext,kint,kints, &
                          pedryrb,pedryrc,pidryr,pidryrb,pidryrc, &
                          sextf,ysmall
   use scparm, only : isextb,isintb
@@ -42,6 +41,8 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
   real, intent(out), dimension(ilga,leva) :: acas !< Ammonium sulphate mass concentration \f$[kg/m^3]\f$
   real, intent(out), dimension(ilga,leva) :: acoa !< Organic aerosol mass concentration \f$[kg/m^3]\f$
   real, intent(out), dimension(ilga,leva) :: acbc !< Black carbon mass concentration \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilga,leva) :: acno3 !< Nitrate mass concentration \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilga,leva) :: acnh4 !< Ammonium mass concentration \f$[kg/m^3]\f$
   real, intent(out), dimension(ilga,leva) :: acss !< Sea salt mass concentration \f$[kg/m^3]\f$
   real, intent(out), dimension(ilga,leva) :: acmd !< Mineral dust mass concentration \f$[kg/m^3]\f$
   real, intent(out), dimension(ilga,leva) :: sups !< Maximum water vapour supersaturation in cloud \f$[%]\f$
@@ -52,21 +53,8 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
   real, intent(out), dimension(ilga,leva) :: cc08 !< Cloud condensation nuclei concentration at 0.8% supersaturation \f$[/cm^3]\f$
   real, intent(out), dimension(ilga,leva) :: cc16 !< Cloud condensation nuclei concentration at 1.6% supersaturation \f$[/cm^3]\f$
   real, intent(out), dimension(ilga,leva) :: ccne !< Cloud droplet number concentration, empirical approach \f$[/cm^3]\f$
+  real, intent(out), dimension(ilga,leva,kints) :: acslt !< Salt mass concentration \f$[kg/m^3]\f$
   !
-  real, intent(in), dimension(ilga,leva,isextb) :: ceddnis !< Density of insoluble material for externally mixed aerosol types \f$[kg/m^3]\f$
-  real, intent(in), dimension(ilga,leva,isextb) :: ceddnsl !< Dry particle densities (externally mixed aerosols) for soluble aerosol \f$[kg/m^3]\f$
-  real, intent(in), dimension(ilga,leva,isextb) :: cenuio !< Number of ions in solution for externally mixed aerosol
-  real, intent(in), dimension(ilga,leva,isextb) :: cemolw !< Molecular weight of ions in solution for externally mixed aerosol types \f$[kg/mol]\f$
-  real, intent(in), dimension(ilga,leva,isextb) :: cekappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
-  real, intent(in), dimension(ilga,leva,isextb) :: ceepsm !< Fraction of soluble mass for externally mixed aerosol types
-  real, intent(in), dimension(ilga,leva,isextb) :: cewetrb !< Radius for wet externally mixed aerosol particles
-  real, intent(in), dimension(ilga,leva,isintb) :: ciddnis !< Dry particle densities (internally mixed aerosols) for insoluble aerosol fractions \f$[kg/m^3]\f$
-  real, intent(in), dimension(ilga,leva,isintb) :: ciddnsl !< Dry particle densities (internally mixed aerosols) for soluble aerosol fractions \f$[kg/m^3]\f$
-  real, intent(in), dimension(ilga,leva,isintb) :: cinuio !< Number of ions in solution for internally mixed aerosol
-  real, intent(in), dimension(ilga,leva,isintb) :: cimolw !< Molecular weight of ions in solution for internally mixed aerosol types \f$[kg/mol]\f$
-  real, intent(in), dimension(ilga,leva,isintb) :: cikappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
-  real, intent(in), dimension(ilga,leva,isintb) :: ciepsm !< Fraction of soluble mass for internally mixed aerosol types
-  real, intent(in), dimension(ilga,leva,isintb) :: ciwetrb !< Radius for wet internally mixed aerosol particles
   real, intent(in), dimension(ilga,leva) :: ta !< Air temperature \f$[K]\f$
   real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$
   real, intent(in), dimension(ilga,leva) :: szclf !< Cloud fraction
@@ -93,6 +81,7 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
   real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$
   real, intent(in), dimension(ilga,leva,isaint) :: piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture
   real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
+  real, intent(in), dimension(ilga,leva,isaint,kints) :: pifrcs !< Aerosol (dry) mass fraction of salts for internally mixed aerosol
   !
   logical, dimension(ilga,leva) :: kcldf !<
   real, dimension(ilga,leva) :: rads !<
@@ -110,11 +99,40 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
   real, dimension(ilga,leva)   :: circit !<
   real, dimension(ilga,leva,isextb) :: cerc !<
   real, dimension(ilga,leva,isextb) :: cesc !<
-  real, dimension(ilga,leva,isaext) :: pewetrc !<
   real, dimension(ilga,leva,isintb) :: circ !<
   real, dimension(ilga,leva,isintb) :: cisc !<
-  real, dimension(ilga,leva,isaint) :: piwetrc !<
+  real, dimension(ilga,leva,isaext) :: peddnis !< Density of insoluble material for externally mixed aerosol types \f$[kg/m^3]\f$
+  real, dimension(ilga,leva,isaext) :: peddnsl !< Dry particle densities (externally mixed aerosols) for soluble aerosol \f$[kg/m^3]\f$
+  real, dimension(ilga,leva,isaext) :: penuio !< Number of ions in solution for externally mixed aerosol
+  real, dimension(ilga,leva,isaext) :: pemolw !< Molecular weight of ions in solution for externally mixed aerosol types \f$[kg/mol]\f$
+  real, dimension(ilga,leva,isaext) :: pekappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
+  real, dimension(ilga,leva,isaext) :: peepsm !< Fraction of soluble mass for externally mixed aerosol types
+  real, dimension(ilga,leva,isaext) :: pewetrc !< Radius for wet externally mixed aerosol particles
+  real, dimension(ilga,leva,isaint) :: piddnis !< Dry particle densities (internally mixed aerosols) for insoluble aerosol fractions \f$[kg/m^3]\f$
+  real, dimension(ilga,leva,isaint) :: piddnsl !< Dry particle densities (internally mixed aerosols) for soluble aerosol fractions \f$[kg/m^3]\f$
+  real, dimension(ilga,leva,isaint) :: pinuio !< Number of ions in solution for internally mixed aerosol
+  real, dimension(ilga,leva,isaint) :: pimolw !< Molecular weight of ions in solution for internally mixed aerosol types \f$[kg/mol]\f$
+  real, dimension(ilga,leva,isaint) :: pikappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
+  real, dimension(ilga,leva,isaint) :: piepsm !< Fraction of soluble mass for internally mixed aerosol types
+  real, dimension(ilga,leva,isaint) :: piwetrc !< Radius for wet internally mixed aerosol particles
+  real, dimension(ilga,leva,isaint) :: amnitmol !<
   real, dimension(ilga,leva)   :: emcdnc !<
+  real, dimension(ilga,leva,isextb) :: ceddnis !< Density of insoluble material for externally mixed aerosol types \f$[kg/m^3]\f$
+  real, dimension(ilga,leva,isextb) :: ceddnsl !< Dry particle densities (externally mixed aerosols) for soluble aerosol \f$[kg/m^3]\f$
+  real, dimension(ilga,leva,isextb) :: cenuio !< Number of ions in solution for externally mixed aerosol
+  real, dimension(ilga,leva,isextb) :: cemolw !< Molecular weight of ions in solution for externally mixed aerosol types \f$[kg/mol]\f$
+  real, dimension(ilga,leva,isextb) :: cekappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
+  real, dimension(ilga,leva,isextb) :: ceepsm !< Fraction of soluble mass for externally mixed aerosol types
+  real, dimension(ilga,leva,isextb) :: cewetrb !< Radius for wet externally mixed aerosol particles
+  real, dimension(ilga,leva,isextb) :: ceddnc !<
+  real, dimension(ilga,leva,isintb) :: ciddnis !< Dry particle densities (internally mixed aerosols) for insoluble aerosol fractions \f$[kg/m^3]\f$
+  real, dimension(ilga,leva,isintb) :: ciddnsl !< Dry particle densities (internally mixed aerosols) for soluble aerosol fractions \f$[kg/m^3]\f$
+  real, dimension(ilga,leva,isintb) :: cinuio !< Number of ions in solution for internally mixed aerosol
+  real, dimension(ilga,leva,isintb) :: cimolw !< Molecular weight of ions in solution for internally mixed aerosol types \f$[kg/mol]\f$
+  real, dimension(ilga,leva,isintb) :: cikappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
+  real, dimension(ilga,leva,isintb) :: ciepsm !< Fraction of soluble mass for internally mixed aerosol types
+  real, dimension(ilga,leva,isintb) :: ciwetrb !< Radius for wet internally mixed aerosol particles
+  real, dimension(ilga,leva,isintb) :: ciddnc !<
   integer :: is !<
   integer :: kx !<
   integer :: kxm !<
@@ -174,9 +192,10 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
   !     * at 60% relative humidity.
   !
   rhta=0.6
-  call sdaprop (pewetrc,piwetrc,pen0,pephi0,pepsi,peddn, &
-                    pin0,piphi0,pipsi,pifrc,piddn,ta,rhta, &
-                    ilga,leva)
+  call sdaprop (pewetrc,pekappa,penuio,pemolw,peddnsl,peddnis,peepsm,piwetrc, &
+                    pikappa,pinuio,pimolw,piddnsl,piddnis,piepsm,amnitmol, &
+                    pen0,pephi0,pepsi,peddn,pin0,piphi0,pipsi,pifrcs, &
+                    ta,rhta,ilga,leva)   
   if (isaext > 0) then
     do nc=1,nct
       do kx=1,kext
@@ -248,8 +267,8 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
   !-----------------------------------------------------------------------
   !     * aerosol mass concentrations.
   !
-  call amdiag(acas,acoa,acbc,acss,acmd,pemas,pimas,pifrc, &
-                  rhoa,ilga,leva)
+  call amdiag(acas,acoa,acbc,acno3,acnh4,acss,acmd,acslt,pemas,pimas, &
+                  pifrc,pifrcs,rhoa,ilga,leva)
   !
   !-----------------------------------------------------------------------
   !     * cloud indicator flag.
@@ -306,6 +325,14 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
 
   !
   !-----------------------------------------------------------------------
+  !     * aerosol microphysical parameters for ccn calculations.
+  !
+  call scmicp (ceddnc,ciddnc,ceddnsl,ciddnsl,ceddnis,ciddnis,cenuio,cinuio, &
+                   cekappa,cikappa,ceepsm,ciepsm,cemolw,cimolw,ciwetrb,cewetrb, &
+                   peddn,piddn,peddnsl,piddnsl,peddnis,piddnis,penuio,pinuio, &
+                   pekappa,pikappa,peepsm,piepsm,pemolw,pimolw,piwetrc,pewetrc,  &
+                   ilga,leva)
+  !
   !     * calculate ccn concentrations for 0.2% supersaturation.
   !
   sv=svref

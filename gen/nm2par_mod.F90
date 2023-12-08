@@ -10,14 +10,14 @@ module nm2par
 
 contains
 
-subroutine nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrc, &
+subroutine nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrcs, &
                        ilga,leva, &
                        pen0,pephi0,pepsi,pephis0,pedphi0,penum,pemas,peddn, &
                        cnr,cmr,rsn1,rsm1,vrn1,vrm1, &
                        rsn2,rsm2,vrn2,vrm2,vitrm,kxtra)
   !
-  use sdparm, only : isaext,isaint,kint,kpext,kpint,pedphis,peismax, &
-                         peismin,pephiss,pext,pidphis,piismax,piismin,piphiss
+  use sdparm, only : isaext,isaint,kint,kints,kpext,kpint,pedphis,peismax, &
+                         peismin,pephiss,pidphis,piismax,piismin,piphiss
   !
   implicit none
   !
@@ -35,11 +35,10 @@ subroutine nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrc, &
   !< mode size) int. mixture
   real, intent(out), dimension(ilga,leva,isaint) :: piddn !< (Dry) density for internally mixed aerosol particles
   !< \f$[kg/m^3]\f$
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
-  !< for internally mixed aerosol
   real, intent(in),  dimension(ilga,leva,isaint) :: pidphi0 !< Section size parameter for internally mixed aerosol
   real, intent(in),  dimension(ilga,leva,isaint) :: piphis0 !< Dry particle size (\f$ln(R_p /R_0)\f$) at the boundaries of
   !< the size sections for internally mixed aerosol
+  real, intent(out), dimension(ilga,leva,isaint,kints) :: pifrcs !< Aerosol (dry) mass fraction of salts
   real, intent(in),    optional, dimension(ilga,leva,isaext) :: peddn !< (Dry) density for externally mixed aerosol particles
   !< \f$[kg/m^3]\f$    optional,
   real, intent(inout), optional, dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed
@@ -84,7 +83,9 @@ subroutine nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrc, &
   !-----------------------------------------------------------------------
   !     * update dry particle density (internally mixed aerosol).
   !
-  if (isaint > 0) call sddens(piddn,pifrc,ilga,leva)
+  if (isaint > 0) then
+    call sddens(piddn,pifrcs,ilga,leva)
+  end if
   !
   !-----------------------------------------------------------------------
   !     * initializations.
@@ -147,5 +148,97 @@ subroutine nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrc, &
   end if
   !
 end subroutine nm2par0
+
+!> \brief Calculation of salt and compound mass fractions for internally mixed aerosol.
+!!
+!! @author K. von Salzen
+!
+subroutine saltcmp(pifrcs,pifrc,ilga,leva,xifrc)
+  !
+  use sdparm, only : isaint,kint,kints,wso4,wnh4,wslt,ysmall,ylarge, &
+                     iinnh4,iinso4,isintnh4,isintso4,kintso4,kintno3,kintnh4, &
+                     pislti,rngsltmax,rngsltstart,rngsltend,pinmol,pispc,aintf
+  !
+  implicit none
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
+  !< for internally mixed aerosol
+  real, intent(out), dimension(ilga,leva,isaint,kints) :: pifrcs !< Aerosol (dry) mass fraction of salts
+  !< for internally mixed aerosol
+  real, intent(out), dimension(ilga,leva,isaint), optional :: xifrc !<
+  !
+  !     internal work variables
+  !
+  real, dimension(ilga,leva,isaint) :: tifrc !<
+  real, dimension(ilga,leva) :: wgt !<
+  real, dimension(ilga,leva) :: rngbnd !<
+  integer :: kx
+  integer :: ky
+  integer :: is
+  !
+  !     * molar ratio of ammonium over sulfur
+  !
+  tifrc=0.
+  if (kintnh4 > 0) then
+    do is=1,isintnh4
+      tifrc(:,:,iinnh4(is))=pifrc(:,:,iinnh4(is),kintnh4)/wnh4
+    end do
+  else 
+    do is=1,isintso4
+      tifrc(:,:,is)=2.*pifrc(:,:,iinso4(is),kintso4)/wso4
+    end do
+  end if
+  if (kintso4 > 0) then
+     do is=1,isintso4
+       where ( pifrc(:,:,is,kintso4) > ysmall )
+         tifrc(:,:,is)=tifrc(:,:,is)/(pifrc(:,:,iinso4(is),kintso4)/wso4)
+       elsewhere
+         tifrc(:,:,is)=ylarge
+       end where
+    end do
+  end if
+  !
+  !     * mass fractions of sulfur compounds
+  !
+  ! tifrc > 2: ammonia rich conditions, 2NH3 + H2SO4 -> (NH4)2SO4 -> 2NH4+ + SO4=
+  ! 1.5 < tifrc <= 2: sulfate rich conditions, 3NH3 + 2H2SO4 -> (NH4)3H(SO4)2 -> 3NH4+ + H+ + 2SO4= 
+  !                                            and 2NH3 + H2SO4 -> (NH4)2SO4 -> 2NH4+ + SO4=
+  ! 1 < tifrc <= 1.5: sulfate very rich conditions, NH3 + H2SO4 -> (NH4)HSO4 -> NH4+ + HSO4- 
+  !                                            and 3NH3 + 2H2SO4 -> (NH4)3H(SO4)2 -> 3NH4+ + H+ + 2SO4=
+  ! 0 < tifrc <= 1: ammonium depleted conditions, H2SO4 -> H2SO4
+  !                                            and NH3 + H2SO4 -> (NH4)HSO4 -> NH4+ + HSO4-
+  ! the molar concentration fraction of the compound is derived from the key aerosol (advected) 
+  ! species molar concentration fraction by weighting these (0 <= wgt <= 1). For species not 
+  ! undergoing any chemical transformation, no weighting is performed (wgt=1).
+  !
+  pifrcs=0.
+  do kx=1,kints
+    ky = pislti(kx)
+    do is=1,isaint
+      where ( tifrc(:,:,is) < rngsltmax(ky) )
+        rngbnd = rngsltstart(ky)
+      elsewhere
+        rngbnd = rngsltend(ky)
+      end where
+      where ( abs(abs(rngbnd)-ylarge) < ysmall )
+        wgt = 1.
+      elsewhere ( (tifrc(:,:,is) < rngsltstart(ky)) .or. (tifrc(:,:,is) > rngsltend(ky)))
+        wgt = 0.
+      elsewhere
+        wgt = max(abs(tifrc(:,:,is)-rngbnd)/abs(rngsltmax(ky)-rngbnd),0.)
+      end where
+      pifrcs(:,:,is,kx) = wgt * pifrc(:,:,is,pispc(kx)) * wslt(ky) &
+                        / (aintf%tp(pispc(kx))%molw * real(pinmol(ky)))
+    end do
+  end do
+  
+  if (present(xifrc)) then
+    xifrc = tifrc
+  end if
+  !
+  return
+end subroutine saltcmp
 
 end module nm2par

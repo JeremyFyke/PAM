@@ -5,10 +5,10 @@
 !
 !-----------------------------------------------------------------------
 subroutine gtss (dso4dt,dsoadt,peddn,pen0,penum,pephi0,pepsi, &
-                        pewetrc,t,rhoa,h2so4i,soapi,sgpr,ogpr,dt, &
+                        pewetrc,t,p,rhoa,h2so4i,soapi,sgpr,ogpr,dt, &
                         ilga,leva,cnds,cndo)
   !
-  use sdparm, only : aextf,iexss,isaext,isextss,kextss, &
+  use sdparm, only : aextf,iexss,isaext,isextss,kextss,ngasgp,mh2so4,wso4,wh2so4, &
                          pedphis,pephiss,r0,wamsul,wh2so4,ylarge,ysec,ysmall,ytiny
   use fpdef,  only : r8
   !
@@ -24,6 +24,7 @@ subroutine gtss (dso4dt,dsoadt,peddn,pen0,penum,pephi0,pepsi, &
   real, intent(in), dimension(ilga,leva) :: sgpr !< Gas-phase production rate of H2SO4 \f$[kg/kg/sec]\fi$
   real, intent(in), dimension(ilga,leva) :: ogpr !< Gas-phase production rate of SOA precursor gases \f$[kg/kg/sec]\f$
   real, intent(in), dimension(ilga,leva) :: t !< Air temperature \f$ [K]\f$
+  real, intent(in), dimension(ilga,leva) :: p !< Air pressure \f$[Pa]\f$
   real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m3]\f$
   real, intent(in), dimension(ilga,leva) :: h2so4i !< Initial H2SO4 mixing ratio \f$[kg/kg]\f$
   real, intent(in), dimension(ilga,leva) :: soapi !< Initial SOA precursor mixing ratio \f$[kg/kg]\f$
@@ -41,9 +42,8 @@ subroutine gtss (dso4dt,dsoadt,peddn,pen0,penum,pephi0,pepsi, &
   !
   !     internal work variables
   !
+  integer, parameter :: ngasgpe = 1
   real(r8), dimension(ilga,leva,isextss) :: tecndgp !<
-  real(r8), dimension(ilga,leva,isextss) :: tect1 !<
-  real(r8), dimension(ilga,leva,isextss) :: tect2 !<
   real, dimension(ilga,leva,isextss) :: tewetrc !<
   real, dimension(ilga,leva,isextss) :: teddn !<
   real, dimension(ilga,leva,isextss) :: tecgr1 !<
@@ -56,7 +56,6 @@ subroutine gtss (dso4dt,dsoadt,peddn,pen0,penum,pephi0,pepsi, &
   real, dimension(ilga,leva,isextss) :: tedccs !<
   real, dimension(ilga,leva,isextss) :: tedcco !<
   real, dimension(ilga,leva,isextss) :: ten !<
-  real(r8), dimension(ilga,leva) :: dfso4 !<
   real(r8), dimension(ilga,leva) :: dbl1 !<
   real(r8), dimension(ilga,leva) :: dbl2 !<
   real(r8), dimension(ilga,leva) :: acnd !<
@@ -64,9 +63,7 @@ subroutine gtss (dso4dt,dsoadt,peddn,pen0,penum,pephi0,pepsi, &
   real, dimension(ilga,leva) :: cndms !<
   real, dimension(ilga,leva) :: cndmsx !<
   real, dimension(ilga,leva) :: termx !<
-  real, dimension(ilga,leva) :: term1 !<
   real, dimension(ilga,leva) :: term2 !<
-  real, dimension(ilga,leva) :: frp !<
   real, dimension(ilga,leva) :: plam !<
   real, dimension(ilga,leva) :: pertc !<
   real, dimension(ilga,leva) :: expt !<
@@ -78,7 +75,12 @@ subroutine gtss (dso4dt,dsoadt,peddn,pen0,penum,pephi0,pepsi, &
   real, dimension(ilga,leva) :: cndmox !<
   real, dimension(isextss+1) :: tedryr !<
   real, dimension(isextss) :: tedryrc !<
-  real :: wrat !<
+  !
+  real(r8), dimension(ilga,leva,ngasgp) :: diffgt
+  real(r8), dimension(ilga,leva,ngasgpe) :: diffg
+  real, dimension(ilga,leva,ngasgp) :: frpt
+  real, dimension(ilga,leva,ngasgpe) :: frp
+  real, dimension(ngasgpe) :: wrat !<
   integer :: is !<
   !
   !     temporary aerosol fields for sea salt aerosol for dry
@@ -101,22 +103,23 @@ subroutine gtss (dso4dt,dsoadt,peddn,pen0,penum,pephi0,pepsi, &
   end if
   !
   !-----------------------------------------------------------------------
-  !     diffusivity of h2so4, mean free path, and rate coefficients
-  !     for condensation of gases onto pre-existing aerosol
-  !     (cndgp, in 1/s).
+  !     gas diffusivity, mean free path, and rate coefficients for
+  !     condensation onto pre-existing aerosol (cndgp, in 1/s).
   !
-  term1=sqrt(t)
-  term1=term1*t
-  dfso4 = 2.150e-09_r8*term1
-  dbl1=1.62864e-25/t
-  dbl2=sqrt(dbl1)
-  frp = 3.372999311e+11_r8*dfso4*dbl2
-  wrat=wamsul/wh2so4
+  call gasdiff(diffgt,frpt,t,p,leva,ilga,ngasgp)
+  !
+  !     condensation rate scaling factors, given as ratio of the molecular
+  !     weight of the aerosol species over the weight of the gas which
+  !     leads to the formation of the aerosol species.
+  !
+  wrat(1)=wso4/wh2so4
+  diffg(:,:,1)=diffgt(:,:,mh2so4)
+  frp(:,:,1)=frpt(:,:,mh2so4)
   acnd=0.
   if (isextss > 0) then
-    call grwtrm(tecndgp,tecgr1,tecgr2,tect1,tect2,ten0,ten,tewetrc, &
+    call grwtrm(tecndgp,tecgr1,tecgr2,ten0,ten,tewetrc, &
                     tedryrc,tedryr,teddn,tephi0,tepsi,tephist,tedphit, &
-                    frp,dfso4,wrat,rhoa,leva,ilga,isextss)
+                    frp,diffg,wrat,rhoa,leva,ilga,ngasgpe,isextss)
     acnd=acnd+sum(tecndgp,dim=3)
   end if
   !

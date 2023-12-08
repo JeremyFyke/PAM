@@ -7,10 +7,11 @@
 subroutine geninit
   !
   use sdinfo, only : cemodr,cenum,cesig,cimfr,cimodr,cinum,cisig
-  use sdparm, only : aextf,aintf,isaext,isaint,kext,kint,kpext,kpint, &
+  use sdparm, only : aextf,aintf,isaext,isaint,kext,kint,kints,kpext,kpint, &
                          pedphis,peismax,peismin,pephiss, &
                          pidphis,piismax,piismin,piphiss, &
                          r0,sextf,ycnst,ylarge,yna,ypi,ysmall
+  use nm2par, only : nm2par0, saltcmp
   !
   implicit none
   !
@@ -51,10 +52,7 @@ subroutine geninit
   real, allocatable, dimension(:,:,:) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$ 
   real, allocatable, dimension(:,:,:) :: piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture 
   real, allocatable, dimension(:,:,:,:) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type 
-  real, allocatable, dimension(:,:) :: cornt !<
-  real, allocatable, dimension(:,:) :: cormt !<
-  real, allocatable, dimension(:,:) :: resnt !<
-  real, allocatable, dimension(:,:) :: resmt !<
+  real, allocatable, dimension(:,:,:,:) :: pifrcs !< Aerosol (dry) mass fraction of salts 
   real, allocatable, dimension(:,:) :: penumr !<
   real, allocatable, dimension(:,:) :: pemasr !<
   real, allocatable, dimension(:,:) :: pinumr !<
@@ -149,6 +147,7 @@ subroutine geninit
     allocate(pinum  (npnt,imodei,isaint))
     allocate(pimas  (npnt,imodei,isaint))
     allocate(pifrc  (npnt,imodei,isaint,kint))
+    allocate(pifrcs (npnt,imodei,isaint,kints))
     allocate(piphis0t(npnt,1,isaint))
     allocate(pidphi0t(npnt,1,isaint))
     allocate(pin0t  (npnt,1,isaint))
@@ -323,7 +322,10 @@ subroutine geninit
   !-----------------------------------------------------------------------
   !     get dry particle density (internally mixed aerosol).
   !
-  if (isaint > 0) call sddens(piddn,pifrc,npnt,imodei)
+  if (isaint > 0) then
+    call saltcmp(pifrcs,pifrc,npnt,imodei)
+    call sddens(piddn,pifrcs,npnt,imodei)
+  end if
   !
   !     convert pla parameters to mass and number.
   !
@@ -373,7 +375,6 @@ subroutine geninit
     end do
   end if
   print*,' '
-  if (isaint > 0) call sddens(piddnt,pifrct,npnt,1)
   !
   !     write mass and number size distributions for all modes.
   !
@@ -461,33 +462,9 @@ subroutine geninit
   !-----------------------------------------------------------------------
   !     make aerosol number and mass adjustments.
   !
-  allocate(resmt(npnt,1))
-  allocate(resnt(npnt,1))
-  allocate(cormt(npnt,1))
-  allocate(cornt(npnt,1))
-  if (isaext > 0) then
-    call cornmi(resmt,resnt,cormt,cornt,penumt,pemast,peddnt, &
-                    peismin,peismax,pephiss,pedphis,npnt,1,isaext)
-  end if
-  if (isaint > 0) then
-    call cornmi(resmt,resnt,cormt,cornt,pinumt,pimast,piddnt, &
-                    piismin,piismax,piphiss,pidphis,npnt,1,isaint)
-  end if
-  !
-  !-----------------------------------------------------------------------
-  !     convert input number and mass mixing ratios to pla
-  !     parameters.
-  !
-  if (isaext > 0) then
-    call nm2pla(pen0t,pephi0t,pepsit,resnt,resmt,penumt,pemast, &
-                    peddnt,pephiss,pedphis,pephis0t,pedphi0t, &
-                    npnt,1,isaext,kpext)
-  end if
-  if (isaint > 0) then
-    call nm2pla(pin0t,piphi0t,pipsit,resnt,resmt,pinumt,pimast, &
-                    piddnt,piphiss,pidphis,piphis0t,pidphi0t, &
-                    npnt,1,isaint,kpint)
-  end if
+  call nm2par0 (pin0t,piphi0t,pipsit,piphis0t,pidphi0t,piddnt,pinumt,pimast,pifrcs, &
+                   npnt,1, &
+                   pen0t,pephi0t,pepsit,pephis0t,pedphi0t,penumt,pemast,peddnt)
   !
   !     write pla parameters for all modes.
   !
@@ -583,7 +560,9 @@ subroutine geninit
   !-----------------------------------------------------------------------
   !     get dry particle density (internally mixed aerosol).
   !
-  if (isaint > 0) call sddens(piddnt,pifrct,npnt,1)
+  if (isaint > 0) then
+    call sddens(piddnt,pifrcs,npnt,1)
+  end if
   !
   !     convert pla parameters to mass and number.
   !
@@ -790,6 +769,7 @@ subroutine geninit
       end do
     end do
   end if
+  deallocate(tmpsdn)
   !
   !     get rms error.
   !
@@ -820,6 +800,54 @@ subroutine geninit
     end do
     rmsei=sqrt(rmsei/real(isdbinm))*1.e+09
     print*,'RMS ERR. FOR INT. MASS   = ',rmsei
+  end if
+  if (isaext > 0) then
+    deallocate(pephis0)
+    deallocate(pedphi0)
+    deallocate(peddn)
+    deallocate(pen0)
+    deallocate(pephi0)
+    deallocate(pepsi)
+    deallocate(penum)
+    deallocate(pemas)
+    deallocate(pephis0t)
+    deallocate(pedphi0t)
+    deallocate(pen0t)
+    deallocate(pephi0t)
+    deallocate(pepsit)
+    deallocate(penumt)
+    deallocate(pemast)
+    deallocate(peddnt)
+    deallocate(penumr)
+    deallocate(pemasr)
+    deallocate(penumd)
+    deallocate(pemasd)
+  end if
+  if (isaint > 0) then
+    deallocate(piphis0)
+    deallocate(pidphi0)
+    deallocate(piddn)
+    deallocate(pin0)
+    deallocate(piphi0)
+    deallocate(pipsi)
+    deallocate(pinum)
+    deallocate(pimas)
+    deallocate(pifrc)
+    deallocate(pifrcs)
+    deallocate(piphis0t)
+    deallocate(pidphi0t)
+    deallocate(pin0t)
+    deallocate(piphi0t)
+    deallocate(pipsit)
+    deallocate(pinumt)
+    deallocate(pimast)
+    deallocate(pimasst)
+    deallocate(pifrct)
+    deallocate(piddnt)
+    deallocate(pinumr)
+    deallocate(pimasr)
+    deallocate(pinumd)
+    deallocate(pimasd)
   end if
   !
 end subroutine geninit

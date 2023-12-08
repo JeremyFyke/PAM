@@ -1,4 +1,4 @@
-subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac,mynode)
+subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac,knitrate,mynode)
   !-----------------------------------------------------------------------
   !     purpose:
   !     --------
@@ -10,12 +10,13 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac,mynode)
   !
   !-----------------------------------------------------------------------
   !
-  use trcind, only : iso2,ihpo,igs6,igsp,idms ! gas-phase tracer indices
+  use trcind, only : iso2,ihpo,igs6,igsp,idms,ihno3,inh3 ! gas-phase tracer indices
   !
   implicit none
   !
   integer, intent(in) :: mynode !< Processor tile
   integer, intent(in) :: ntrac !< Number of tracers
+  logical, intent(in) :: knitrate !< Switch to turn on prognostic nitrate
   integer, intent(inout) :: ntracp !< Number of aerosol tracers
   integer, intent(inout), dimension(ntrac) :: iainda !< Tracer index array
   integer, intent(inout) :: iaindt !< First index for PLA/PAM tracers
@@ -25,17 +26,26 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac,mynode)
   !     * equal to the number of aerosol tracers that are specified
   !     * according to input file "PARAM".
   !
-  integer, parameter :: maxaero=24 !<
+  integer :: maxaero !<
   !
   !     * number of other tracers in the model.
   !
-  integer, parameter :: maxothr=5 !<
+  integer :: maxothr !<
   !
   integer :: i
   character(len=4) :: chtmp !<
   character(len=4), dimension(ntrac) :: chmnam !<
   !
   !-----------------------------------------------------------------------
+  !     * check if prognostic nirate is used.
+  !
+  if ( knitrate ) then
+    maxaero=30
+    maxothr=7
+  else
+    maxaero=24
+    maxothr=5
+  endif
   !     * check if sufficient memory is available to accommodate tracers.
   !     * increase ntrac, if necessary.
   !
@@ -77,6 +87,10 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac,mynode)
   chmnam(maxaero+3)=' HPO'
   chmnam(maxaero+4)=' GS6'
   chmnam(maxaero+5)=' GSP'
+  if ( knitrate ) then
+    chmnam(maxaero+6)=' HNO3'
+    chmnam(maxaero+7)=' NH3'
+  endif
   !
   !     * summary of gas tracers.
   !
@@ -96,6 +110,12 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac,mynode)
                                         maxaero+4
   write(6,'(3X,A4,14X,A14,24X,I2)') 'IGSP','SOA PRECURSORS', &
                                         maxaero+5
+  if ( knitrate ) then
+    write(6,'(3X,A5,14X,A14,24X,I2)') 'IHNO3','HNO3          ', &
+                                        maxaero+6
+    write(6,'(3X,A5,14X,A14,24X,I2)') 'INH3 ','NH3           ', &
+         maxaero+7
+  endif
   write(6,'(1X)')
   end if
   !
@@ -109,6 +129,25 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac,mynode)
   ihpo=maxaero+3
   igs6=maxaero+4
   igsp=maxaero+5
+  if ( knitrate ) then
+    ihno3=maxaero+6
+    inh3=maxaero+7
+  else
+    ihno3=-9
+    inh3=-9
+  endif
+  !
+  !     * flag for wet depostion.
+  !
+  itrwet(iso2)=0
+  itrwet(idms)=0
+  itrwet(ihpo)=0
+  itrwet(igs6)=1
+  itrwet(igsp)=1
+  if ( knitrate ) then
+    itrwet(ihno3)=0
+    itrwet(inh3)=0
+  endif
   !
   !-----------------------------------------------------------------------
   !     * extract aerosol tracers for pla calculations. all tracers
@@ -149,14 +188,6 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac,mynode)
   end do
   !
   iaindt = iainda(1)
-  !
-  !     * flag for wet depostion.
-  !
-  itrwet(iso2)=0
-  itrwet(idms)=0
-  itrwet(ihpo)=0
-  itrwet(igs6)=1
-  itrwet(igsp)=1
   !
   return
 end subroutine trinfo

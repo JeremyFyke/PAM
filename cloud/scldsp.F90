@@ -5,7 +5,7 @@
 !
 !-----------------------------------------------------------------------
 subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
-                        dhpdt,dersn,dersm,dirsmn,dirsn,dirsms,dsicp, &
+                        dhpdt,dirsmn,dirsn,dsicp, &
                         dwr1n,dwr2n,dwr3n,dwr1m,dwr2m,dwr3m,dws1n, &
                         dws2n,dws3n,dws1m,dws2m,dws3m,pehenr,pihenr, &
                         pemas,penum,pephis0,pedphi0,pepsi,peddn,penfrc, &
@@ -19,12 +19,12 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   use sdparm, only : aextf,aintf, &
                          iexso4,iinso4,ina,isaext,isaint,isextso4,isintso4, &
                          kext,kextbc,kextso4,kextss, &
-                         kint,kintbc,kintso4,kintss, &
-                         pedphis,pedryrc,pephiss, &
-                         pidphis,pidryrc,piphiss, &
-                         r0,sextf,sintf,wamsul,ws,ycnst,yna,ysmall,ytiny
+                         kint,kints,kintbc,kintso4,kintnh4,kintss, &
+                         pedphis,pedryrc,pephiss,pidphis,pidryrc,piphiss, &
+                         wslt,pislti,sltname, &
+                         r0,sextf,sintf,ws,ycnst,yna,ysmall,ytiny
   use sdcode, only : sdintb, sdintb0
-  use nm2par, only : nm2par0
+  use nm2par, only : nm2par0, saltcmp
   !
   implicit none
   !
@@ -47,11 +47,8 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   real, intent(out), dimension(ilga,leva) :: xbc !<
   real, intent(out), dimension(ilga,leva) :: dsivdt !<
   real, intent(out), dimension(ilga,leva) :: dhpdt !<
-  real, intent(out), dimension(ilga,leva) :: dersn !<
-  real, intent(out), dimension(ilga,leva) :: dersm !<
   real, intent(out), dimension(ilga,leva) :: dirsmn !<
   real, intent(out), dimension(ilga,leva) :: dirsn !<
-  real, intent(out), dimension(ilga,leva) :: dirsms !<
   real, intent(out), dimension(ilga,leva) :: dsicp !<
   real, intent(out), dimension(ilga,leva) :: dwr1n !<
   real, intent(out), dimension(ilga,leva) :: dwr2n !<
@@ -74,22 +71,22 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   real, intent(out), dimension(ilga,leva,isaint) :: pidndt !<
   real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !<
   real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt !<
-  real, intent(in), dimension(ilga,leva,isaext) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$
-  real, intent(in), dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$
-  real, intent(in), dimension(ilga,leva,isaext) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture
-  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for externally mixed aerosol
-  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$
+  real, intent(in), dimension(ilga,leva,isaext) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$ 
+  real, intent(in), dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$ 
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture 
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for externally mixed aerosol 
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$ 
   real, intent(in), dimension(ilga,leva,isaext) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
   real, intent(in), dimension(ilga,leva,isaext) :: pewetrc !<
-  real, intent(in), dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$
-  real, intent(in), dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$
-  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for internally mixed aerosol
-  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$
-  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$ 
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$ 
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for internally mixed aerosol 
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$ 
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture 
   real, intent(in), dimension(ilga,leva,isaint) :: piwetrc !<
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
-  real, intent(in), dimension(ilga,leva) :: ta !< Air temperature \f$[K]\f$
-  real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type 
+  real, intent(in), dimension(ilga,leva) :: ta !< Air temperature \f$[K]\f$ 
+  real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$ 
   real, intent(in), dimension(ilga,leva) :: dpa !<
   real, intent(in), dimension(ilga,leva) :: pmrep !<
   real, intent(in), dimension(ilga,leva) :: zmlwc !<
@@ -212,7 +209,9 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   real, dimension(ilga,leva,isx) :: dcsmas !<
   real, dimension(ilga,leva,isx) :: psmcef !<
   real, dimension(ilga,leva,isaint,kint) :: pcifrc !<
+  real, dimension(ilga,leva,isaint,kints) :: pcifrcs !<
   real, dimension(ilga,leva,isaint,kint) :: paifrc !<
+  real, dimension(ilga,leva,isaint,kints) :: paifrcs !<
   real, dimension(ilga,leva,isaint,kint) :: psifrc !<
   real, dimension(ilga,leva,isaint,kint) :: paitmp !<
   real, dimension(ilga,leva,isaint,kint) :: pcitmp !<
@@ -271,16 +270,13 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   real :: aintsn !<
   real :: aintsm !<
   real :: frcn !<
-  !-----------------------------------------------------------------------
+  real :: wsucmp
   !
   !     initializations.
   !
   xbc=0.
-  dersn =0.
-  dersm =0.
   dirsmn=0.
   dirsn =0.
-  dirsms=0.
   dwr1n =0.
   dwr2n =0.
   dwr3n =0.
@@ -523,6 +519,7 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
       end where
       paitmp(:,:,:,it)=pitmpc(:,:,:,it)
     end do
+    call saltcmp(paifrcs,paifrc,ilga,leva)
     !
     !       * number, mass, and mass fractions for internally mixed aerosol
     !       * for cloudy-sky.
@@ -559,6 +556,7 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
       end where
       pcitmp(:,:,:,it)=pitmpc(:,:,:,it)
     end do
+    call saltcmp(pcifrcs,pcifrc,ilga,leva)
     !
     !       * tendencies and other fields.
     !
@@ -626,10 +624,10 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   !     * clear-sky and cloudy-sky.
   !
   call nm2par0 (pain0,paiphi0,paipsi,piphis0, &
-                   pidphi0,paiddn,painum,paimas,paifrc,ilga,leva, &
+                   pidphi0,paiddn,painum,paimas,paifrcs,ilga,leva, &
                    paen0,paephi0,paepsi,pephis0,pedphi0,paenum,paemas,paeddn)
   call nm2par0 (pcin0,pciphi0, pcipsi,piphis0,&
-                   pidphi0,pciddn,pcinum,pcimas,pcifrc,ilga,leva, &
+                   pidphi0,pciddn,pcinum,pcimas,pcifrcs,ilga,leva, &
                    pcen0,pcephi0,pcepsi,pephis0,pedphi0,pcenum,pcemas,pceddn)
   if (isaint > 0) then
     psimas=pcimas
@@ -803,7 +801,19 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
       end do
     end do
   end if
-  xsvi=(texsvi+tixsvi)*ws/wamsul
+  !
+  !     * dry particle density.
+  !
+  if ( kintso4 > 0 .and. kintnh4 > 0 ) then
+    do kx=1,kints
+      if ( sltname(pislti(kx)) == 'h2so4        ' ) wsucmp=wslt(pislti(kx))
+    enddo
+  else
+    do kx=1,kints
+      if ( sltname(pislti(kx)) == 'nh4_2_so4    ' ) wsucmp=wslt(pislti(kx))
+    enddo
+  endif
+  xsvi=(texsvi+tixsvi)*ws/wsucmp
   !
   !     * cloudy-sky sea salt aerosol mass concentration
   !     * for activated particles.
@@ -908,9 +918,9 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
     call suloxi (dxsiv,dxsvi,dxhp,zhenry,o3frc,h2o2frc,xsiv, &
                      xsvi,xo3,xchp,xna,xam,xss,zclf,zmlwc,ta,rhoa, &
                      co2_ppm,dt,ilga,leva,neqp)
-    sdsm=dxsvi*wamsul/ws
-    o3frc=-o3frc*wamsul/ws
-    h2o2frc=-h2o2frc*wamsul/ws
+    sdsm=dxsvi*wsucmp/ws
+    o3frc=-o3frc*wsucmp/ws
+    h2o2frc=-h2o2frc*wsucmp/ws
     !
     !       * change in total in-cloud aerosol mass after oxidation.
     !
@@ -924,37 +934,27 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
     end if
     !
     !       * account for changes in size distributions from in-cloud
-    !       * production of sulphate. the additional mass is distributed
-    !       * according to the assumption of volume-controlled growth
-    !       * of droplets from in-cloud oxidation.
+    !       * production of sulphate for internally mixed aerosol. the 
+    !       * additional mass is distributed according to the assumption 
+    !       * of volume-controlled growth of droplets from in-cloud oxidation.
     !
-    call sicprd (pcedndt,pcedmdt,pcidndt,pcidmdt,pcidfdt, &
-                     dersn,dersm,dirsmn,dirsn,dirsms, &
-                     texsvi,texsvip,texsvia,timass,timassp, &
-                     timassa,tiden,peicrit,piicrit,pcesmas, &
-                     pcemas,pcenum,pcen0,pcephi0,pcepsi,pceddn, &
-                     pcismas,pcimas,pcinum,pcin0,pciphi0,pcipsi, &
-                     pciddn,pcifrc,dt,ilga,leva,ierr)
+    call sicprd (pcidndt,pcidmdt,pcidfdt,dirsn,dirsmn,timass,timassp, &
+                        timassa,tiden,piicrit,pcismas,pcimas,pcinum,pcin0,pciphi0,pcipsi, &
+                        pciddn,pcifrc,dt,ilga,leva,ierr)
     !
     !       * update residual terms for diagnostic purposes.
     !
-    dersn =zclf*dersn
-    dersm =zclf*dersm
     dirsmn=zclf*dirsmn
     dirsn =zclf*dirsn
-    dirsms=zclf*dirsms
     !
     !       * update aerosol number and mass for in-cloud species to
     !       * account for in-cloud chemical production.
     !
-    if (isaext > 0) then
-      pcenum=max(pcenum+dt*pcedndt,0.)
-      pcemas=max(pcemas+dt*pcedmdt,0.)
-    end if
     if (isaint > 0) then
       pcinum=max(pcinum+dt*pcidndt,0.)
       pcimas=max(pcimas+dt*pcidmdt,0.)
       pcifrc=max(min(pcifrc+dt*pcidfdt,1.),0.)
+      call saltcmp(pcifrcs,pcifrc,ilga,leva)
       do is=1,isaint
         do ist=1,sintf%isaer(is)%itypt
           kx=sintf%isaer(is)%ityp(ist)
@@ -973,18 +973,13 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
     !       * cloudy-sky.
     !
     call nm2par0 (pcin0,pciphi0,pcipsi,piphis0, &
-                     pidphi0,pciddn,pcinum,pcimas,pcifrc,ilga,leva, &
+                     pidphi0,pciddn,pcinum,pcimas,pcifrcs,ilga,leva, &
                      pcen0,pcephi0,pcepsi,pephis0,pedphi0,pcenum,pcemas,pceddn)
   end if
   !
   !     * diagnose in-cloud production rate for sulphate.
   !
   dsicp=0.
-  if (kextso4 > 0) then
-    do is=1,isextso4
-      dsicp(:,:)=dsicp(:,:)+pcedmdt(:,:,iexso4(is))
-    end do
-  end if
   if (kintso4 > 0) then
     do is=1,isintso4
       dsicp(:,:)=dsicp(:,:)+zclf(:,:) &
@@ -1283,45 +1278,43 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
     pedndt(:,:,is)=pedndt(:,:,is)+zclf(:,:)*pcedndt(:,:,is)
     pedmdt(:,:,is)=pedmdt(:,:,is)+zclf(:,:)*pcedmdt(:,:,is)
   end do
-  if (isaint > 0) then
-    !
-    !       * total mass for all species.
-    !
-    pimast=0.
-    do is=1,isaint
-      do ist=1,sintf%isaer(is)%itypt
-        kx=sintf%isaer(is)%ityp(ist)
-        pimast(:,:,is)=pimast(:,:,is)+pimasi(:,:,is,kx)
-      end do
+  !
+  !       * total mass for all species.
+  !
+  pimast=0.
+  do is=1,isaint
+    do ist=1,sintf%isaer(is)%itypt
+      kx=sintf%isaer(is)%ityp(ist)
+      pimast(:,:,is)=pimast(:,:,is)+pimasi(:,:,is,kx)
     end do
-    !
-    !       * change in mass fraction for each species.
-    !
-    do is=1,isaint
-      do ist=1,sintf%isaer(is)%itypt
-        kx=sintf%isaer(is)%ityp(ist)
-        do l=1,leva
-          do il=1,ilga
-            if (2+abs(exponent(pimasi(il,l,is,kx)) - exponent(pimast(il,l,is))) &
-                < maxexponent(pimasi(il,l,is,kx)) .and. pimast(il,l,is)/=0. &
-                .and. abs(pipsi(il,l,is)-yna) > ytiny) then
-              frcn=max(min(pimasi(il,l,is,kx)/pimast(il,l,is),1.),0.)
-              pidfdt(il,l,is,kx)=(frcn-pifrc(il,l,is,kx))/dt
-            else
-              pidfdt(il,l,is,kx)=0.
-            end if
-          end do
+  end do
+  !
+  !       * change in mass fraction for each species.
+  !
+  do is=1,isaint
+    do ist=1,sintf%isaer(is)%itypt
+      kx=sintf%isaer(is)%ityp(ist)
+      do l=1,leva
+        do il=1,ilga
+          if (2+abs(exponent(pimasi(il,l,is,kx)) - exponent(pimast(il,l,is))) &
+              < maxexponent(pimasi(il,l,is,kx)) .and. pimast(il,l,is)/=0. &
+              .and. abs(pipsi(il,l,is)-yna) > ytiny) then
+            frcn=max(min(pimasi(il,l,is,kx)/pimast(il,l,is),1.),0.)
+            pidfdt(il,l,is,kx)=(frcn-pifrc(il,l,is,kx))/dt
+          else
+            pidfdt(il,l,is,kx)=0.
+          end if
         end do
       end do
     end do
-    !
-    !       * update number and mass tendencies for internally mixed aerosol.
-    !
-    do is=1,isaint
-      pidndt(:,:,is)=pidndt(:,:,is)+zclf(:,:)*pcidndt(:,:,is)
-      pidmdt(:,:,is)=pidmdt(:,:,is)+zclf(:,:)*pcidmdt(:,:,is)
-    end do
-  end if
+  end do
+  !
+  !       * update number and mass tendencies for internally mixed aerosol.
+  !
+  do is=1,isaint
+    pidndt(:,:,is)=pidndt(:,:,is)+zclf(:,:)*pcidndt(:,:,is)
+    pidmdt(:,:,is)=pidmdt(:,:,is)+zclf(:,:)*pcidmdt(:,:,is)
+  end do
   !
   !       * update tendencies for gases.
   !
@@ -1333,20 +1326,18 @@ subroutine scldsp(pedndt,pedmdt,pidndt,pidmdt,pidfdt,dsivdt, &
   !-----------------------------------------------------------------------
   !     * update clear/cloud concentration differences.
   !
-  if (isaext > 0) then
-    penfrc=0.
-    pemfrc=0.
-    do is=1,isaext
-      where (abs(pepsi(:,:,is)-yna) > ytiny)
-        where (zclf(:,:) < zcthr .and. (1.-zclf(:,:)) < zcthr)
-          penfrc(:,:,is)=zclf(:,:)*(1.-zclf(:,:)) &
-                                       *(paenum(:,:,is)-pcenum(:,:,is))
-          pemfrc(:,:,is)=zclf(:,:)*(1.-zclf(:,:)) &
-                                       *(paemas(:,:,is)-pcemas(:,:,is))
-        end where
+  penfrc=0.
+  pemfrc=0.
+  do is=1,isaext
+    where (abs(pepsi(:,:,is)-yna) > ytiny)
+      where (zclf(:,:) < zcthr .and. (1.-zclf(:,:)) < zcthr)
+        penfrc(:,:,is)=zclf(:,:)*(1.-zclf(:,:)) &
+                                     *(paenum(:,:,is)-pcenum(:,:,is))
+        pemfrc(:,:,is)=zclf(:,:)*(1.-zclf(:,:)) &
+                                     *(paemas(:,:,is)-pcemas(:,:,is))
       end where
-    end do
-  end if
+    end where
+  end do
   if (isaint > 0) then
     pinfrc=0.
     do is=1,isaint

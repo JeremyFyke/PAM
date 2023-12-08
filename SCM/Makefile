@@ -25,7 +25,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 .SUFFIXES: $(SUFFIXES) .f90 .F90
 
 .FMODULES = gen/sdtmp_mod.F90 gen/cnevdt_mod.F90 gen/fpdef_mod.F90 gen/mbnds_mod.F90 gen/sdparm_mod.F90 gen/sdcode_mod.F90 \
-	    gen/sdphys_mod.F90 gen/sdpio_mod.F90 gen/sdtblf_mod.F90 gen/nm2par.F90 \
+	    gen/sdphys_mod.F90 gen/sdpio_mod.F90 gen/sdtblf_mod.F90 gen/nm2par_mod.F90 gen/sdtblf_calc.F90 \
 	    cloud/cnparmb_mod.F90 cloud/cnparm_mod.F90 cloud/cnparmt_mod.F90 cloud/scparm_mod.F90 \
 	    coag/coadat_mod.F90 dust/duparm1_mod.F90 emis/sdemi_mod.F90 \
 	    iface/compar_mod.F90 iface/sdi_mod.F90 iface/sdinfo_mod.F90 rad/rdmod_mod.F90
@@ -45,8 +45,9 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	  gen/nm2pla.F90 gen/pam.F90 gen/pla2nm.F90 \
 	  gen/sdaprop.F90 gen/sdconf.F90 gen/sddens.F90 \
 	  gen/sdread.F90 gen/sdsum.F90 gen/trc2nm.F90 gen/wrn.F90 gtpconv/bhnucl.F90 \
-	  gtpconv/dunnepar.F90 gtpconv/dunucl.F90 gtpconv/grwtrm.F90 gtpconv/gtpcnv.F90 gtpconv/gtsoa.F90 gtpconv/gtss.F90 \
-	  gtpconv/pgrpar.F90 gtpconv/pgrwth0.F90 gtpconv/pgrwthc.F90 gtpconv/pgrwthn.F90 gtpconv/pgrwths.F90 gtpconv/tbnucl.F90 \
+	  gtpconv/dunnepar.F90 gtpconv/dunucl.F90 gtpconv/gasdiff.F90 gtpconv/ammnit_activity.F90 gtpconv/grwtrm.F90 \
+	  gtpconv/tdeqsfc.F90 gtpconv/gtpcnv.F90 gtpconv/gtsoa.F90 gtpconv/gtss.F90 \
+	  gtpconv/pgrpar.F90 gtpconv/pgrwth0.F90 gtpconv/pgrwthc.F90 gtpconv/pgrwthn.F90 gtpconv/pgrwths.F90 gtpconv/pgrwthm.F90 gtpconv/tbnucl.F90 \
 	  iface/geninit.F90 iface/initphys.F90 iface/pamdiag.F90 iface/pamdriv.F90 iface/sdcopye.F90 iface/sdcopyi.F90 \
 	  iface/sdinit.F90 iface/sdinp.F90 iface/trburd.F90 iface/trconc.F90 iface/trnum.F90 \
 	  rad/effrv.F90 rad/effrve.F90 rad/radpare.F90 rad/radpari.F90 rad/rdconf.F90 \
@@ -61,7 +62,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
             rad/aeromx3op1.f90 rad/dustaerop1.f90 rad/mvidx.f90 rad/ssaltaerop1.f90 \
             netcdf/rdncdat.f90 netcdf/rdncdatrs.f90 netcdf/rdncdima.f90 netcdf/setncdim.f90 netcdf/setncdimpre.f90 \
             netcdf/setncdimprepam.f90 netcdf/wncdat.f90 netcdf/wncdatrs.f90 \
-            rwflds/r0dfld.f90 rwflds/r1dfld.f90 rwflds/r2dfld.f90 rwflds/r3dfld.f90 rwflds/r4dfld.f90 \
+            rwflds/r0dfld.f90 rwflds/r1dfld.f90 rwflds/r1dflds.f90 rwflds/r2dfld.f90 rwflds/r3dfld.f90 rwflds/r4dfld.f90 \
             rwflds/w0dfld.f90 rwflds/w1dfld.f90 rwflds/w2dfld.f90 rwflds/w3dfld.f90 rwflds/w4dfld.f90 \
             rwflds/r0dfldrs.f90 rwflds/r1dfldrs.f90 rwflds/r2dfldrs.f90 rwflds/r3dfldrs.f90 rwflds/r4dfldrs.f90 \
             rwflds/w0dfldrs.f90 rwflds/w1dfldrs.f90 rwflds/w2dfldrs.f90 rwflds/w3dfldrs.f90 rwflds/w4dfldrs.f90 rwflds/w1ddim.f90 \

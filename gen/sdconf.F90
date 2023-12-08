@@ -1,4 +1,3 @@
-!> \file
 !> \brief Initialization of basic parameters for aerosol calculations.
 !!
 !! @author K. von Salzen
@@ -8,21 +7,23 @@ subroutine sdconf(nucoa, mynode)
   !
   use sdcode, only : aerf, erfi
   use sdparm, only : aextf,aextfg,aintf,aintfg,coagp,fidryr,fidryrb,fidryrc,fidryvb, &
-                         fiphi,fiphib0,ibcs,icls,idrbm,iexbc,iexcl,iexmd,iexno3,iexoc, &
-                         iexsac,iexso4,iexss,iinbc,iincl,iinmd,iinno3,iinoc,iinsac,iinso4, &
-                         iinss,ilarge,imds,imfex,imsex,ina,infex,infin,ino3s,insex,insin,iocs, &
+                         fiphi,fiphib0,ibcs,icls,idrbm,iexbc,iexcl,iexmd,iexno3,iexnh4,iexoc, &
+                         iexsac,iexso4,iexss,iinbc,iincl,iinmd,iinno3,iinnh4,iinoc,iinsac,iinso4, &
+                         iinss,ilarge,imds,imfex,imsex,ina,infex,infin,ino3s,inh4s,insex,insin,iocs, &
                          iro,iro0,isacs,isaert,isaext,isaextb,isaint,isaintb,isatr,isextbc, &
-                         isextcl,isextmd,isextno3,isextoc,isextsac,isextso4,isextss,isfint, &
-                         isfintb,isfintm,isftri,isftrim,isintbc,isintcl,isintmd,isintno3,isintoc, &
+                         isextcl,isextmd,isextno3,isextnh4,isextoc,isextsac,isextso4,isextss,isfint, &
+                         isfintb,isfintm,isftri,isftrim,isintbc,isintcl,isintmd,isintno3,isintnh4,isintoc, &
                          isintsac,isintso4,isintss,iso4s,isss,iswett,iswext,iswint,itbc,itcl,itmd, &
-                         itno3,itoc,itr,itrm,itsac,itso4,itss,jgs6,jgsp,jhpo,jso2,kcoag,kext,kextbc, &
-                         kextcl,kextmd,kextno3,kextoc,kextsac,kextso4,kextss,kint,kintbc,kintcl, &
-                         kintmd,kintno3,kintoc,kintsac,kintso4,kintss,kwext,kwint,ngas,ntracs,ntract, &
+                         itno3,itnh4,itoc,itr,itrm,itsac,itso4,itss,jgs6,jgsp,jhpo,jso2,jhno3,jnh3,mh2so4, &
+                         mhno3,mnh3,msoap,kcoag,kext,kexts,kextbc, &
+                         kextcl,kextmd,kextno3,kextnh4,kextoc,kextsac,kextso4,kextss,kint,kints,kintbc,kintcl, &
+                         kintmd,kintno3,kintnh4,kintoc,kintsac,kintso4,kintss,kwext,kwint,ngas,ngasgp,ntracs,ntract, &
                          pedphis,pedryr,pedryrb,pedryrc,peismax,peismin,peismnk,peismxk,pephiss,pext, &
                          pidphis,pidryr,pidryrb,pidryrc,piismax,piismin,pint,piphiss,r0,sextf,sintf, &
-                         sqrtpi,ycnst,ylarge,ylarge8,ylarges,yna,ypi,ysecs,ytiny,ytiny8, &
-                         tstt, tstt1, tstt2, drydn0, wamsul
-  use sdtblf_calc, only: presd
+                         sqrtpi,ycnst,ylarge,ylarge8,ylarges,yna,ypi,ysecs,ytiny,ytiny8,cna,pislti,pisltx, &
+                         pispc,pigas,peslti,pesltx,tstt,tstt1,tstt2,drydn0,wamsul,wslt,wso4,wno3,wnh4, &
+                         wcl,wh2so4,densslt,pkatpi,npnt
+  use sdtblf_calc, only : presd
   use sdtmp,  only : tblt
   use sdtblf, only : sdtbl0, sdtbl1, sdtbl2, sdtbl3
   use coadat, only : cker,cphi,cpre,ctem,ida,idb,idc,idd
@@ -68,6 +69,7 @@ subroutine sdconf(nucoa, mynode)
   integer :: kxold !<
   integer :: kx !<
   integer :: kxt !<
+  integer :: ntx !<
   integer :: ir !<
   integer :: i1 !<
   integer :: i2 !<
@@ -78,10 +80,10 @@ subroutine sdconf(nucoa, mynode)
   integer :: its !<
   integer :: itt !<
   integer :: itx !<
-  integer :: nt !<
   integer :: issst !<
   integer :: iso4st !<
   integer :: ino3st !<
+  integer :: inh4st !<
   integer :: iclst !<
   integer :: iocst !<
   integer :: ibcst !<
@@ -91,6 +93,7 @@ subroutine sdconf(nucoa, mynode)
   integer :: isce !<
   integer :: itri !<
   integer :: itrim !<
+  integer :: nt !<
   integer, dimension(4) :: istatus !<
   real :: adist !<
   real :: adtmp !<
@@ -107,6 +110,7 @@ subroutine sdconf(nucoa, mynode)
   real :: dpstart !<
   real :: aphie !<
   real :: dphic !<
+  logical :: kchk !<
   !
   integer, parameter :: numtpe=2 ! number of test particles
   ! for externally mixed aerosol
@@ -120,7 +124,7 @@ subroutine sdconf(nucoa, mynode)
   real, allocatable, dimension(:,:) :: rdryme !<
   real, allocatable, dimension(:,:) :: rdrymo !<
   real, dimension(idp), parameter :: rdry = & !<
-     [0.100000e-08,0.109750e-08,0.120450e-08,0.132194e-08,0.145083e-08, &
+    [0.100000e-08,0.109750e-08,0.120450e-08,0.132194e-08,0.145083e-08, &
       0.159228e-08,0.174753e-08,0.191791e-08,0.210490e-08,0.231013e-08, &
       0.253537e-08,0.278256e-08,0.305386e-08,0.335160e-08,0.367838e-08, &
       0.403702e-08,0.443062e-08,0.486260e-08,0.533670e-08,0.585702e-08, &
@@ -182,12 +186,6 @@ subroutine sdconf(nucoa, mynode)
   else
     call xit('SDCONF',-1)
   end if
-  !      cchck=                                                          'd ! proc-depend
-  !     1'
-  !      cchck=                                                          ' ! proc-depend
-  !     1'
-  !      if ( .not.((kdbl.and.cchck==' ').or.(.not.kdbl.and.cchck=='d')) )
-  !     1  call xit('sdconf',-2)
   !
   !-----------------------------------------------------------------------
   !     * determine number of externally mixed aerosol tracers.
@@ -209,10 +207,10 @@ subroutine sdconf(nucoa, mynode)
   do kx=1,kext
     do is=1,aextf%tp(kx)%isec
       isi=isi+1
-      ism=isi
       sextf%isaer(isi)%ityp=kx
+      sextf%isaer(isi)%is=isi
       sextf%isaer(isi)%isi=is
-      sextf%isaer(isi)%ism=ism
+      sextf%isaer(isi)%ism=isi
     end do
   end do
   isaint=0
@@ -244,6 +242,7 @@ subroutine sdconf(nucoa, mynode)
       allocate(sintf%isaer(isaint))
       ism=isaext
       do is=1,aintf%isec
+        sintf%isaer(is)%is=is
         sintf%isaer(is)%isi=is
         sintf%isaer(is)%itypt=iok(is)
         if (allocated(sintf%isaer(is)%ityp)) deallocate(sintf%isaer(is)%ityp)
@@ -267,136 +266,14 @@ subroutine sdconf(nucoa, mynode)
   end if
   !
   !-----------------------------------------------------------------------
-  !     * determine number of wettable, externally mixed aerosol tracers.
-  !
-  iswext=0
-  kwext=0
-  do kx=1,kext
-    if (     (abs(aextf%tp(kx)%nuio-yna) > ytiny &
-        .and. aextf%tp(kx)%nuio > ytiny) &
-        .or. (abs(aextf%tp(kx)%kappa-yna) > ytiny &
-        .and. aextf%tp(kx)%kappa > ytiny) ) then
-      iswext=iswext+aextf%tp(kx)%isec
-      kwext=kwext+1
-    end if
-  end do
-  !
-  !     * aerosol type and section indices for wettable, externally mixed
-  !     * aerosol tracers.
-  !
-  if (kwext > 0) then
-    if (allocated(sextf%iswet)) deallocate(sextf%iswet)
-    allocate(sextf%iswet(iswext))
-  end if
-  isi=0
-  ism=0
-  do kx=1,kext
-    if (     (abs(aextf%tp(kx)%nuio-yna) > ytiny &
-        .and. aextf%tp(kx)%nuio  > ytiny) &
-        .or. (abs(aextf%tp(kx)%kappa-yna) > ytiny &
-        .and. aextf%tp(kx)%kappa > ytiny) ) then
-      do is=1,aextf%tp(kx)%isec
-        isi=isi+1
-        ism=ism+1
-        sextf%iswet(isi)%ityp=kx
-        sextf%iswet(isi)%isi=is
-        sextf%iswet(isi)%ism=ism
-      end do
-    else
-      do is=1,aextf%tp(kx)%isec
-        ism=ism+1
-      end do
-    end if
-  end do
-  iswint=0
-  kwint=0
-  if (kint > 0) then
-    !
-    !       * determine number of wettable, internally mixed aerosol tracers.
-    !
-    allocate(iok(aintf%isec))
-    if (allocated(ioki) ) deallocate (ioki)
-    allocate(ioki(aintf%isec))
-    do ist=1,aintf%isec
-      iok(ist)=0
-      ioki(ist)=0
-      do kx=1,kint
-        if (ist >= aintf%tp(kx)%iscb &
-            .and. ist <= aintf%tp(kx)%isce) then
-          iok(ist)=iok(ist)+1
-          if (     (abs(aintf%tp(kx)%nuio-yna) > ytiny &
-              .and. aintf%tp(kx)%nuio  > ytiny) &
-              .or. (abs(aintf%tp(kx)%kappa-yna) > ytiny &
-              .and. aintf%tp(kx)%kappa > ytiny) ) then
-            ioki(ist)=1
-          end if
-        end if
-      end do
-      if (ioki(ist) /= 0) then
-        iswint=iswint+1
-      end if
-    end do
-    if (iswint > 0) kwint=1
-    !
-    !       * aerosol type and tracer indices for wettable, internally mixed
-    !       * aerosol tracers. an aerosol is considered wettable if at least
-    !       * one chemical species in a section dissolves into a number of ions
-    !       * that is greater than 0.
-    !
-    if (iswint > 0) then
-      if (allocated(sintf%iswet)) deallocate(sintf%iswet)
-      allocate(sintf%iswet(iswint))
-      is=0
-      ism=isaext
-      do ist=1,aintf%isec
-        if (ioki(ist) /= 0) then
-          is=is+1
-          sintf%iswet(is)%isi=ist
-          sintf%iswet(is)%itypt=iok(ist)
-          if (allocated(sintf%iswet(is)%ityp)) deallocate(sintf%iswet(is)%ityp)
-          allocate(sintf%iswet(is)%ityp(iok(ist)))
-          if (allocated(sintf%iswet(is)%ism)) deallocate(sintf%iswet(is)%ism)
-          allocate(sintf%iswet(is)%ism (iok(ist)))
-          kxt=0
-          do kx=1,kint
-            if (ist >= aintf%tp(kx)%iscb &
-                .and. ist <= aintf%tp(kx)%isce) then
-              ism=ism+1
-              kxt=kxt+1
-              sintf%iswet(is)%ityp(kxt)=kx
-              sintf%iswet(is)%ism (kxt)=ism
-            end if
-          end do
-        else
-          do kx=1,kint
-            if (ist >= aintf%tp(kx)%iscb &
-                .and. ist <= aintf%tp(kx)%isce) then
-              ism=ism+1
-            end if
-          end do
-        end if
-      end do
-    end if
-    deallocate(iok)
-  end if
-  !
-  !-----------------------------------------------------------------------
-  !     * calculate number of tracers for aerosol mass.
+  !     * tracer index for aerosol number concentration for all aerosols.
+  !     * aerosol number concentrations are saved after aerosol mass
+  !     * concentrations.
   !
   isaert=isaext
   do is=1,isaint
     isaert=isaert+sintf%isaer(is)%itypt
   end do
-  iswett=iswext
-  do is=1,iswint
-    iswett=iswett+sintf%iswet(is)%itypt
-  end do
-  !
-  !-----------------------------------------------------------------------
-  !     * tracer index for aerosol number concentration for all aerosols.
-  !     * aerosol number concentrations are saved after aerosol mass
-  !     * concentrations.
-  !
   isi=isaert
   do kx=1,kext
     do is=1,aextf%tp(kx)%isec
@@ -409,59 +286,28 @@ subroutine sdconf(nucoa, mynode)
     sintf%isaer(is)%isn=isi
   end do
   !
-  !     * tracer index for aerosol number concentration for wettable
-  !     * aerosols.
-  !
-  isi=isaert
-  do kx=1,kext
-    do is=1,aextf%tp(kx)%isec
-      isi=isi+1
-      if (     (abs(aextf%tp(kx)%nuio-yna) > ytiny &
-          .and. aextf%tp(kx)%nuio  > ytiny) &
-          .or. (abs(aextf%tp(kx)%kappa-yna) > ytiny &
-          .and. aextf%tp(kx)%kappa > ytiny) ) then
-        sextf%iswet(isi-isaert)%isn=isi
-      end if
-    end do
-  end do
-  isx=0
-  do is=1,aintf%isec
-    isi=isi+1
-    if (ioki(is) /= 0) then
-      isx=isx+1
-      sintf%iswet(isx)%isn=isi
-    end if
-  end do
-  if (allocated(ioki) ) then
-    deallocate(ioki)
-  end if
-  !
-  !-----------------------------------------------------------------------
-  !     * index ranges for main aerosol tracer array.
-  !
-  if (isaext > 0) then
-    insex=sextf%isaer(1)%isn
-    infex=sextf%isaer(isaext)%isn
-    imsex=sextf%isaer(1)%ism
-    imfex=sextf%isaer(isaext)%ism
-  end if
-  if (isaint > 0) then
-    insin=sintf%isaer(1)%isn
-    infin=sintf%isaer(isaint)%isn
-  end if
-  !
   !-----------------------------------------------------------------------
   !     * total number of aerosol tracers for pam.
   !
   ntracs=isaert+isaext+isaint
   !
-  !     * tracer indices for gases.
+  !     * tracer indices for condensable gases.
+  !
+  mh2so4=1
+  mhno3=2
+  mnh3=3
+  msoap=4
+  ngasgp=4
+  !
+  ! tracer indices for all gases.
   !
   jgs6=ntracs+1
   jgsp=ntracs+2
   jso2=ntracs+3
   jhpo=ntracs+4
-  ngas=4
+  jhno3=ntracs+5
+  jnh3=ntracs+6
+  ngas=6
   !
   !     * total number of aerosol + gas tracers.
   !
@@ -611,15 +457,15 @@ subroutine sdconf(nucoa, mynode)
     end if
 
 #ifdef ECCCGEM
-      istatus = -1
-      ! broadcast read variables to all processes
-      call rpn_comm_bcast(idb, 1, "MPI_INTEGER", 0, "GRID", istatus(1))
-      call rpn_comm_bcast(idc, 1, "MPI_INTEGER", 0, "GRID", istatus(2))
-      call rpn_comm_bcast(ida, 1, "MPI_INTEGER", 0, "GRID", istatus(3))
-      call rpn_comm_bcast(idd, 1, "MPI_INTEGER", 0, "GRID", istatus(4))
-      if (any(istatus < 0)) then
-         write(*, *) 'sdconf rpn_comm_bcast 1 error', istatus
-      end if
+    istatus = -1
+    ! broadcast read variables to all processes
+    call rpn_comm_bcast(idb, 1, "MPI_INTEGER", 0, "GRID", istatus(1))
+    call rpn_comm_bcast(idc, 1, "MPI_INTEGER", 0, "GRID", istatus(2))
+    call rpn_comm_bcast(ida, 1, "MPI_INTEGER", 0, "GRID", istatus(3))
+    call rpn_comm_bcast(idd, 1, "MPI_INTEGER", 0, "GRID", istatus(4))
+    if (any(istatus < 0)) then
+       write(*, *) 'sdconf rpn_comm_bcast 1 error', istatus
+    end if
 #endif
 
     if (allocated(cker)) deallocate(cker)
@@ -652,15 +498,15 @@ subroutine sdconf(nucoa, mynode)
     end if
 
 #ifdef ECCCGEM
-      istatus = -1
-      ! broadcast read arrays to all processes
-      call rpn_comm_bcast(cker, idb*idc*ida*idd, "MPI_REAL", 0, "GRID", istatus(1))
-      call rpn_comm_bcast(cpre, idd            , "MPI_REAL", 0, "GRID", istatus(2))
-      call rpn_comm_bcast(ctem, ida            , "MPI_REAL", 0, "GRID", istatus(3))
-      call rpn_comm_bcast(cphi, idb            , "MPI_REAL", 0, "GRID", istatus(4))
-      if (any(istatus < 0)) then
-         write(*, *) 'sdconf rpn_comm_bcast 2 error', istatus
-      end if
+    istatus = -1
+    ! broadcast read arrays to all processes
+    call rpn_comm_bcast(cker, idb*idc*ida*idd, "MPI_REAL", 0, "GRID", istatus(1))
+    call rpn_comm_bcast(cpre, idd            , "MPI_REAL", 0, "GRID", istatus(2))
+    call rpn_comm_bcast(ctem, ida            , "MPI_REAL", 0, "GRID", istatus(3))
+    call rpn_comm_bcast(cphi, idb            , "MPI_REAL", 0, "GRID", istatus(4))
+    if (any(istatus < 0)) then
+       write(*, *) 'sdconf rpn_comm_bcast 2 error', istatus
+    end if
 #endif
 
   else
@@ -1533,68 +1379,99 @@ subroutine sdconf(nucoa, mynode)
   !
   !-----------------------------------------------------------------------
   !     * determine index for pre-determined aerosol types. the index for
-  !     * sulphate aerosol will be used to identify the sulphate aerosol
+  !     * sulfate aerosol will be used to identify the sulfate aerosol
   !     * in the gas-to-particle conversion calculations. indices will
   !     * also be used in the aerosol growth calculations.
   !
   do kx=1,kext
     cname=aextf%tp(kx)%name
-    if (cname(1:7) == 'SEASALT'   ) then
+    if (cname(1:7) == 'SEASALT'  ) then
       kextss =kx
+      aextf%tp(kx)%molw=wslt(8)
     end if
-    if (cname(1:9) == '(NH4)2SO4' ) then
+    if (cname(1:8) == 'SULFCOMP' ) then
       kextso4=kx
+      aextf%tp(kx)%molw=wso4
     end if
-    if (cname(1:6) == 'NH4NO3'    ) then
+    if (cname(1:7) == 'NITRATE'  ) then
       kextno3=kx
+      aextf%tp(kx)%molw=wno3
     end if
-    if (cname(1:5) == 'NH4CL'     ) then
+    if (cname(1:8) == 'AMMONIUM' ) then
+      kextnh4=kx
+      aextf%tp(kx)%molw=wnh4
+    end if
+    if (cname(1:8) == 'CHLORIDE' ) then
       kextcl=kx
+      aextf%tp(kx)%molw=wcl
     end if
-    if (cname(1:7) == 'ORGCARB'   ) then
+    if (cname(1:7) == 'ORGCOMP'  ) then
       kextoc =kx
+      aextf%tp(kx)%molw=wslt(7)
     end if
-    if (cname(1:7) == 'BLCCARB'   ) then
+    if (cname(1:7) == 'BLKCARB'  ) then
       kextbc =kx
+      aextf%tp(kx)%molw=wslt(6)
     end if
-    if (cname(1:7) == 'MINDUST'   ) then
+    if (cname(1:7) == 'MINDUST'  ) then
       kextmd =kx
+      aextf%tp(kx)%molw=wslt(8)
     end if
-    if (cname(1:5) == 'H2SO4' ) then
+    if (cname(1:5) == 'H2SO4'    ) then
       kextsac=kx
+      aextf%tp(kx)%molw=wh2so4
     end if
   end do
   do kx=1,kint
     cname=aintf%tp(kx)%name
-    if (cname(1:7) == 'SEASALT'   ) then
+    if (cname(1:7) == 'SEASALT'  ) then
       kintss =kx
+      aintf%tp(kx)%molw=wslt(8)
     end if
-    if (cname(1:9) == '(NH4)2SO4' ) then
+    if (cname(1:8) == 'SULFCOMP' ) then
       kintso4=kx
+      aintf%tp(kx)%molw=wso4
     end if
-    if (cname(1:6) == 'NH4NO3'    ) then
+    if (cname(1:7) == 'NITRATE'  ) then
       kintno3=kx
+      aintf%tp(kx)%molw=wno3
     end if
-    if (cname(1:5) == 'NH4CL'     ) then
+    if (cname(1:8) == 'AMMONIUM' ) then
+      kintnh4=kx
+      aintf%tp(kx)%molw=wnh4
+    end if
+    if (cname(1:8) == 'CHLORIDE' ) then
       kintcl=kx
+      aintf%tp(kx)%molw=wcl
     end if
-    if (cname(1:7) == 'ORGCARB'   ) then
+    if (cname(1:7) == 'ORGCOMP'  ) then
       kintoc =kx
+      aintf%tp(kx)%molw=wslt(7)
     end if
-    if (cname(1:7) == 'BLCCARB'   ) then
+    if (cname(1:7) == 'BLKCARB'  ) then
       kintbc =kx
+      aintf%tp(kx)%molw=wslt(6)
     end if
-    if (cname(1:7) == 'MINDUST'   ) then
+    if (cname(1:7) == 'MINDUST'  ) then
       kintmd =kx
+      aintf%tp(kx)%molw=wslt(8)
     end if
-    if (cname(1:5) == 'H2SO4' ) then
+    if (cname(1:5) == 'H2SO4'    ) then
       kintsac=kx
+      aintf%tp(kx)%molw=wh2so4
     end if
   end do
+  if ( kintso4 > 0 .and. kintnh4 <= 0 ) then
+    kx=kintso4
+    aintf%tp(kx)%molw=wamsul
+  end if
+  if ( kextso4 > 0 .and. kextnh4 <= 0 ) then
+    kx=kextso4
+    aextf%tp(kx)%molw=wamsul
+  end if
   !
   !-----------------------------------------------------------------------
-  !     * number of sections for externally resp. internally mixed
-  !     * sea salt aerosol.
+  !     * number of sections for externally resp. internally mixed sea salt.
   !
   isextss=0
   isintss=0
@@ -1603,7 +1480,7 @@ subroutine sdconf(nucoa, mynode)
       -aintf%tp(kintss)%iscb+1
   !
   !     * number of additional chemical species for interally mixed aerosol
-  !     * within the particle size range of the sea salt aerosol. make sure
+  !     * within the particle size range of the sea salt. make sure
   !     * that the other internal aerosol species fully overlap with the
   !     * sea salt size distribution.
   !
@@ -1643,8 +1520,7 @@ subroutine sdconf(nucoa, mynode)
     end do
   end if
   !
-  !     * index of sea salt aerosol tracers in aerosol mass and number
-  !     * arrays.
+  !     * index of sea salt tracers in aerosol mass and number arrays.
   !
   if (kextss > 0) then
     if (allocated(iexss)) deallocate(iexss)
@@ -1674,8 +1550,7 @@ subroutine sdconf(nucoa, mynode)
   end if
   !
   !-----------------------------------------------------------------------
-  !     * number of sections for externally resp. internally mixed
-  !     * sulphate aerosol.
+  !     * number of sections for externally resp. internally mixed sulfate compounds.
   !
   isextso4=0
   isintso4=0
@@ -1684,9 +1559,9 @@ subroutine sdconf(nucoa, mynode)
       -aintf%tp(kintso4)%iscb+1
   !
   !     * number of additional chemical species for interally mixed aerosol
-  !     * within the particle size range of the sulphate aerosol. make sure
+  !     * within the particle size range of the sulfate compounds. make sure
   !     * that the other internal aerosol species fully overlap with the
-  !     * sulphate size distribution.
+  !     * sulfate compound size distribution.
   !
   iso4s=ina
   if (kintso4 > 0) then
@@ -1724,8 +1599,7 @@ subroutine sdconf(nucoa, mynode)
     end do
   end if
   !
-  !     * index of sulphate aerosol tracers in aerosol mass and number
-  !     * arrays.
+  !     * index of sulfate compound tracers in aerosol mass and number arrays.
   !
   if (kextso4 > 0) then
     if (allocated(iexso4)) deallocate(iexso4)
@@ -1755,8 +1629,7 @@ subroutine sdconf(nucoa, mynode)
   end if
   !
   !-----------------------------------------------------------------------
-  !     * number of sections for externally resp. internally mixed
-  !     * nitrate aerosol.
+  !     * number of sections for externally resp. internally mixed nitrate.
   !
   isextno3=0
   isintno3=0
@@ -1765,7 +1638,7 @@ subroutine sdconf(nucoa, mynode)
       -aintf%tp(kintno3)%iscb+1
   !
   !     * number of additional chemical species for interally mixed aerosol
-  !     * within the particle size range of the nitrate aerosol. make sure
+  !     * within the particle size range of the nitrate. make sure
   !     * that the other internal aerosol species fully overlap with the
   !     * nitrate size distribution.
   !
@@ -1805,8 +1678,7 @@ subroutine sdconf(nucoa, mynode)
     end do
   end if
   !
-  !     * index of nitrate aerosol tracers in aerosol mass and number
-  !     * arrays.
+  !     * index of nitrate tracers in aerosol mass and number arrays.
   !
   if (kextno3 > 0) then
     if (allocated(iexno3)) deallocate(iexno3)
@@ -1836,8 +1708,86 @@ subroutine sdconf(nucoa, mynode)
   end if
   !
   !-----------------------------------------------------------------------
-  !     * number of sections for externally resp. internally mixed
-  !     * chloride aerosol.
+  !     * number of sections for externally resp. internally mixed ammonium.
+  !
+  isextnh4=0
+  isintnh4=0
+  if (kextnh4 > 0) isextnh4=aextf%tp(kextnh4)%isec
+  if (kintnh4 > 0) isintnh4=aintf%tp(kintnh4)%isce &
+      -aintf%tp(kintnh4)%iscb+1
+  !
+  !     * number of additional chemical species for interally mixed aerosol
+  !     * within the particle size range of the ammonium. make sure
+  !     * that the other internal aerosol species fully overlap with the
+  !     * ammonium size distribution.
+  !
+  inh4s=ina
+  if (kintnh4 > 0) then
+    is=aintf%tp(kintnh4)%iscb
+    inh4s=sintf%isaer(is)%itypt
+    do is=aintf%tp(kintnh4)%iscb+1,aintf%tp(kintnh4)%isce
+      inh4st=sintf%isaer(is)%itypt
+      if (inh4st /= inh4s) then
+        call xit('SDCONF',-19)
+      else
+        do it=1,inh4st
+          if (sintf%isaer(is)%ityp(it) &
+              /= sintf%isaer(is-1)%ityp(it) ) then
+            call xit('SDCONF',-20)
+          end if
+        end do
+      end if
+    end do
+    inh4s=inh4s-1
+  end if
+  !
+  !     * aerosol tracer index for additional chemical species.
+  !
+  if (kintnh4 > 0) then
+    if (allocated(itnh4)) deallocate(itnh4)
+    allocate(itnh4(inh4s))
+    is=aintf%tp(kintnh4)%iscb
+    itt=0
+    do it=1,inh4s+1
+      kx=sintf%isaer(is)%ityp(it)
+      if (kx /= kintnh4) then
+        itt=itt+1
+        itnh4(itt)=kx
+      end if
+    end do
+  end if
+  !
+  !     * index of ammonium tracers in aerosol mass and number arrays.
+  !
+  if (kextnh4 > 0) then
+    if (allocated(iexnh4)) deallocate(iexnh4)
+    allocate(iexnh4(isextnh4))
+    isc=0
+    do is=1,isaext
+      kx=sextf%isaer(is)%ityp
+      if (kx == kextnh4) then
+        isc=isc+1
+        iexnh4(isc)=is
+      end if
+    end do
+  end if
+  if (kintnh4 > 0) then
+    if (allocated(iinnh4)) deallocate(iinnh4)
+    allocate(iinnh4(isintnh4))
+    isc=0
+    do is=1,isaint
+      do ist=1,sintf%isaer(is)%itypt
+        kx=sintf%isaer(is)%ityp(ist)
+        if (kx == kintnh4) then
+          isc=isc+1
+          iinnh4(isc)=is
+        end if
+      end do
+    end do
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * number of sections for externally resp. internally mixed chloride.
   !
   isextcl=0
   isintcl=0
@@ -1846,7 +1796,7 @@ subroutine sdconf(nucoa, mynode)
       -aintf%tp(kintcl)%iscb+1
   !
   !     * number of additional chemical species for interally mixed aerosol
-  !     * within the particle size range of the chloride aerosol. make sure
+  !     * within the particle size range of the chloride. make sure
   !     * that the other internal aerosol species fully overlap with the
   !     * chloride size distribution.
   !
@@ -1857,12 +1807,12 @@ subroutine sdconf(nucoa, mynode)
     do is=aintf%tp(kintcl)%iscb+1,aintf%tp(kintcl)%isce
       iclst=sintf%isaer(is)%itypt
       if (iclst /= icls) then
-        call xit('SDCONF',-19)
+        call xit('SDCONF',-21)
       else
         do it=1,iclst
           if (sintf%isaer(is)%ityp(it) &
               /= sintf%isaer(is-1)%ityp(it) ) then
-            call xit('SDCONF',-20)
+            call xit('SDCONF',-22)
           end if
         end do
       end if
@@ -1886,8 +1836,7 @@ subroutine sdconf(nucoa, mynode)
     end do
   end if
   !
-  !     * index of chloride aerosol tracers in aerosol mass and number
-  !     * arrays.
+  !     * index of chloride tracers in aerosol mass and number arrays.
   !
   if (kextcl > 0) then
     if (allocated(iexcl)) deallocate(iexcl)
@@ -1917,8 +1866,7 @@ subroutine sdconf(nucoa, mynode)
   end if
   !
   !-----------------------------------------------------------------------
-  !     * number of sections for externally resp. internally mixed
-  !     * organic carbon aerosol.
+  !     * number of sections for externally resp. internally mixed organic matter.
   !
   isextoc=0
   isintoc=0
@@ -1927,9 +1875,9 @@ subroutine sdconf(nucoa, mynode)
       -aintf%tp(kintoc)%iscb+1
   !
   !     * number of additional chemical species for interally mixed aerosol
-  !     * within the particle size range of the organic carbon aerosol. make sure
+  !     * within the particle size range of the organic matter. make sure
   !     * that the other internal aerosol species fully overlap with the
-  !     * organic carbon size distribution.
+  !     * organic matter size distribution.
   !
   iocs=ina
   if (kintoc > 0) then
@@ -1938,12 +1886,12 @@ subroutine sdconf(nucoa, mynode)
     do is=aintf%tp(kintoc)%iscb+1,aintf%tp(kintoc)%isce
       iocst=sintf%isaer(is)%itypt
       if (iocst /= iocs) then
-        call xit('SDCONF',-21)
+        call xit('SDCONF',-23)
       else
         do it=1,iocst
           if (sintf%isaer(is)%ityp(it) &
               /= sintf%isaer(is-1)%ityp(it) ) then
-            call xit('SDCONF',-22)
+            call xit('SDCONF',-24)
           end if
         end do
       end if
@@ -1967,8 +1915,7 @@ subroutine sdconf(nucoa, mynode)
     end do
   end if
   !
-  !     * index of organic carbon aerosol tracers in aerosol mass and number
-  !     * arrays.
+  !     * index of organic matter tracers in aerosol mass and number arrays.
   !
   if (kextoc > 0) then
     if (allocated(iexoc)) deallocate(iexoc)
@@ -1998,8 +1945,7 @@ subroutine sdconf(nucoa, mynode)
   end if
   !
   !-----------------------------------------------------------------------
-  !     * number of sections for externally resp. internally mixed
-  !     * black carbon aerosol.
+  !     * number of sections for externally resp. internally mixed black carbon.
   !
   isextbc=0
   isintbc=0
@@ -2008,7 +1954,7 @@ subroutine sdconf(nucoa, mynode)
       -aintf%tp(kintbc)%iscb+1
   !
   !     * number of additional chemical species for interally mixed aerosol
-  !     * within the particle size range of the black carbon aerosol. make sure
+  !     * within the particle size range of the black carbon. make sure
   !     * that the other internal aerosol species fully overlap with the
   !     * black carbon size distribution.
   !
@@ -2019,12 +1965,12 @@ subroutine sdconf(nucoa, mynode)
     do is=aintf%tp(kintbc)%iscb+1,aintf%tp(kintbc)%isce
       ibcst=sintf%isaer(is)%itypt
       if (ibcst /= ibcs) then
-        call xit('SDCONF',-23)
+        call xit('SDCONF',-25)
       else
         do it=1,ibcst
           if (sintf%isaer(is)%ityp(it) &
               /= sintf%isaer(is-1)%ityp(it) ) then
-            call xit('SDCONF',-24)
+            call xit('SDCONF',-26)
           end if
         end do
       end if
@@ -2048,8 +1994,7 @@ subroutine sdconf(nucoa, mynode)
     end do
   end if
   !
-  !     * index of black carbon aerosol tracers in aerosol mass and number
-  !     * arrays.
+  !     * index of black carbon tracers in aerosol mass and number arrays.
   !
   if (kextbc > 0) then
     if (allocated(iexbc)) deallocate(iexbc)
@@ -2079,8 +2024,7 @@ subroutine sdconf(nucoa, mynode)
   end if
   !
   !-----------------------------------------------------------------------
-  !     * number of sections for externally resp. internally mixed
-  !     * min. dust aerosol.
+  !     * number of sections for externally resp. internally mixed min. dust.
   !
   isextmd=0
   isintmd=0
@@ -2089,7 +2033,7 @@ subroutine sdconf(nucoa, mynode)
       -aintf%tp(kintmd)%iscb+1
   !
   !     * number of additional chemical species for interally mixed aerosol
-  !     * within the particle size range of the min. dust aerosol. make sure
+  !     * within the particle size range of the min. make sure
   !     * that the other internal aerosol species fully overlap with the
   !     * min. dust size distribution.
   !
@@ -2100,12 +2044,12 @@ subroutine sdconf(nucoa, mynode)
     do is=aintf%tp(kintmd)%iscb+1,aintf%tp(kintmd)%isce
       imdst=sintf%isaer(is)%itypt
       if (imdst /= imds) then
-        call xit('SDCONF',-25)
+        call xit('SDCONF',-27)
       else
         do it=1,imdst
           if (sintf%isaer(is)%ityp(it) &
               /= sintf%isaer(is-1)%ityp(it) ) then
-            call xit('SDCONF',-26)
+            call xit('SDCONF',-28)
           end if
         end do
       end if
@@ -2129,8 +2073,7 @@ subroutine sdconf(nucoa, mynode)
     end do
   end if
   !
-  !     * index of min. dust aerosol tracers in aerosol mass and number
-  !     * arrays.
+  !     * index of min. dust tracers in aerosol mass and number arrays.
   !
   if (kextmd > 0) then
     if (allocated(iexmd)) deallocate(iexmd)
@@ -2160,8 +2103,7 @@ subroutine sdconf(nucoa, mynode)
   end if
   !
   !-----------------------------------------------------------------------
-  !     * number of sections for externally resp. internally mixed
-  !     * sulphuric acid aerosol.
+  !     * number of sections for externally resp. internally mixed sulfuric acid.
   !
   isextsac=0
   isintsac=0
@@ -2170,9 +2112,9 @@ subroutine sdconf(nucoa, mynode)
       -aintf%tp(kintsac)%iscb+1
   !
   !     * number of additional chemical species for interally mixed aerosol
-  !     * within the particle size range of the sulphate aerosol. make sure
+  !     * within the particle size range of the sulfuric acid. make sure
   !     * that the other internal aerosol species fully overlap with the
-  !     * sulphate size distribution.
+  !     * sulfuric acid size distribution.
   !
   isacs=ina
   if (kintsac > 0) then
@@ -2181,12 +2123,12 @@ subroutine sdconf(nucoa, mynode)
     do is=aintf%tp(kintsac)%iscb+1,aintf%tp(kintsac)%isce
       isacst=sintf%isaer(is)%itypt
       if (isacst /= isacs) then
-        call xit('SDCONF',-15)
+        call xit('SDCONF',-29)
       else
         do it=1,isacst
           if (sintf%isaer(is)%ityp(it) &
               /= sintf%isaer(is-1)%ityp(it) ) then
-            call xit('SDCONF',-16)
+            call xit('SDCONF',-30)
           end if
         end do
       end if
@@ -2210,8 +2152,7 @@ subroutine sdconf(nucoa, mynode)
     end do
   end if
   !
-  !     * index of sulphate aerosol tracers in aerosol mass and number
-  !     * arrays.
+  !     * index of sulfuric acid tracers in aerosol mass and number arrays.
   !
   if (kextsac > 0) then
     if (allocated(iexsac)) deallocate(iexsac)
@@ -2240,6 +2181,110 @@ subroutine sdconf(nucoa, mynode)
     end do
   end if
   !
+  !-----------------------------------------------------------------------
+  !     * indices of salts and compounds, and indices of gases corresponding to aerosol species.
+  !
+  !     * externally mixed aerosol
+  !
+  allocate(pesltx(kext))
+  pesltx=ina
+  kexts = 0
+  if ( kextso4 > 0 .and. kextnh4 > 0 ) then
+    kexts = kexts + 4
+    peslti(kexts-3) = 1
+    peslti(kexts-2) = 2
+    peslti(kexts-1) = 3
+    peslti(kexts) = 4
+    pesltx(kextso4) = 1
+  else if ( kextso4 > 0 ) then
+    kexts = kexts + 1
+    peslti(kexts) = 1
+    pesltx(kextso4) = 1
+  end if
+  if ( kextno3 > 0 ) then
+    kexts = kexts + 1
+    peslti(kexts) = 5
+    pesltx(kextno3) = 5
+  end if
+  if ( kextbc > 0 ) then
+    kexts = kexts + 1
+    peslti(kexts) = 6
+    pesltx(kextbc) = 6
+  end if
+  if ( kextoc > 0 ) then
+    kexts = kexts + 1
+    peslti(kexts) = 7
+    pesltx(kextoc) = 7
+  end if
+  if ( kextss > 0 ) then
+    kexts = kexts + 1
+    peslti(kexts) = 8
+    pesltx(kextss) = 8
+  end if
+  if ( kextmd > 0 ) then
+    kexts = kexts + 1
+    peslti(kexts) = 9
+    pesltx(kextmd) = 9
+  end if
+  !
+  !     * internally mixed aerosol
+  !
+  allocate(pisltx(kint))
+  allocate(pigas(kint))
+  pigas=ina
+  pisltx=ina
+  kints = 0
+  if ( kintnh4 > 0 ) pigas(kintnh4) = mnh3
+  if ( kintso4 > 0 .and. kintnh4 > 0 ) then
+    kints = kints + 4
+    pislti(kints-3) = 1
+    pispc(kints-3) = kintso4
+    pislti(kints-2) = 2
+    pispc(kints-2) = kintso4
+    pislti(kints-1) = 3
+    pispc(kints-1) = kintso4
+    pislti(kints) = 4
+    pispc(kints) = kintso4
+    pisltx(kintso4) = 1
+  else if ( kintso4 > 0 ) then
+    kints = kints + 1
+    pislti(kints) = 1
+    pispc(kints) = kintso4
+    pisltx(kintso4) = 1
+  end if
+  pigas(kintso4) = mh2so4
+  if ( kintno3 > 0 ) then
+    kints = kints + 1
+    pislti(kints) = 5
+    pispc(kints) = kintno3
+    pisltx(kintno3) = 5
+    pigas(kintno3) = mhno3
+  end if
+  if ( kintbc > 0 ) then
+    kints = kints + 1
+    pislti(kints) = 6
+    pispc(kints) = kintbc
+    pisltx(kintbc) = 6
+  end if
+  if ( kintoc > 0 ) then
+    kints = kints + 1
+    pislti(kints) = 7
+    pispc(kints) = kintoc
+    pisltx(kintoc) = 7
+    pigas(kintoc) = msoap
+  end if
+  if ( kintss > 0 ) then
+    kints = kints + 1
+    pislti(kints) = 8
+    pispc(kints) = kintss
+    pisltx(kintss) = 8
+  end if
+  if ( kintmd > 0 ) then
+    kints = kints + 1
+    pislti(kints) = 9
+    pispc(kints) = kintmd
+    pisltx(kintmd) = 9
+  end if
   !-----------------------------------------------------------------------
   !     * arrays for coagulation.
   !
@@ -2364,31 +2409,196 @@ subroutine sdconf(nucoa, mynode)
       end do
     end do
   end if
-  !
   !-----------------------------------------------------------------------
-  !     density and molecular weight for nucleation particle. check if
-  !     the specified molecular weight from the model input agrees
-  !     with the internally assumed molecular weight for nucleation
-  !     particles.
+  !     * determine number of wettable, externally mixed aerosol tracers.
+  !     * check whether the hygroscopicity parameter or number of solution ions
+  !     * is greater than nil, if specified. If these are not specified,
+  !     * check the hard-coded species hygroscopicity instead.
   !
-  if (kextso4>0) then
-    drydn0=aextf%tp(kextso4)%dens
-    if (abs(aextf%tp(kextso4)%molw-yna) > ytiny &
-        .and. abs(aextf%tp(kextso4)%molw/wamsul-1.) > ysecs) then
-      call xit('SDCONF',-17)
+  iswext=0
+  kwext=0
+  do kx=1,kext
+    ntx = pesltx(kx)
+    kchk=.false.
+    if (  (abs(aextf%tp(kx)%nuio-yna) > ytiny) &
+         .or. (abs(aextf%tp(kx)%kappa-yna) > ytiny) ) then 
+      if ( (aextf%tp(kx)%nuio > ytiny) .or. (aextf%tp(kx)%kappa > ytiny) ) then
+        kchk=.true.
+      end if
+    else if ( pkatpi(npnt,ntx) > ytiny ) then
+      kchk=.true.
     end if
-  else if (kintso4>0) then
-    drydn0=aintf%tp(kintso4)%dens
-    if (abs(aintf%tp(kintso4)%molw-yna) > ytiny &
-        .and. abs(aintf%tp(kintso4)%molw/wamsul-1.) > ysecs) then
-      call xit('SDCONF',-18)
+    if ( kchk ) then
+      iswext=iswext+aextf%tp(kx)%isec
+      kwext=kwext+1
+    end if
+  end do
+  !
+  !     * aerosol type and section indices for wettable, externally mixed
+  !     * aerosol tracers.
+  !
+  if (kwext > 0) then
+    if (allocated(sextf%iswet)) deallocate(sextf%iswet)
+    allocate(sextf%iswet(iswext))
+  end if
+  isi=0
+  ism=0
+  do kx=1,kext
+    ntx = pesltx(kx)
+    kchk=.false.
+    if (  (abs(aextf%tp(kx)%nuio-yna) > ytiny) &
+         .or. (abs(aextf%tp(kx)%kappa-yna) > ytiny) ) then 
+      if ( (aextf%tp(kx)%nuio > ytiny) .or. (aextf%tp(kx)%kappa > ytiny) ) then
+        kchk=.true.
+      end if
+    else if ( pkatpi(npnt,ntx) > ytiny ) then
+      kchk=.true.
+    end if
+    if ( kchk ) then
+      do is=1,aextf%tp(kx)%isec
+        isi=isi+1
+        ism=ism+1
+        sextf%iswet(isi)%ityp=kx
+        sextf%iswet(isi)%is=ism
+        sextf%iswet(isi)%isi=is
+        sextf%iswet(isi)%ism=ism
+      end do
+    else
+      do is=1,aextf%tp(kx)%isec
+        ism=ism+1
+      end do
+    end if
+  end do
+  iswint=0
+  kwint=0
+  if (kint > 0) then
+    !
+    !       * determine number of wettable, internally mixed aerosol tracers.
+    !
+    if (allocated(ioki) ) deallocate (ioki)
+    allocate(ioki(aintf%isec))
+    do ist=1,aintf%isec
+      ioki(ist)=0
+      do kx=1,kints
+        ntx = pislti(kx)
+        if ( pkatpi(npnt,ntx) > ytiny ) ioki(ist)=1
+      end do
+      if (ioki(ist) /= 0) then
+        iswint=iswint+1
+      end if
+    end do
+    if (iswint > 0) kwint=1
+    !
+    !       * aerosol type and tracer indices for wettable, internally mixed
+    !       * aerosol tracers. an aerosol is considered wettable if at least
+    !       * one chemical species in a section dissolves into a number of ions
+    !       * that is greater than 0.
+    !
+    if (iswint > 0) then
+      if (allocated(sintf%iswet)) deallocate(sintf%iswet)
+      allocate(sintf%iswet(iswint))
+      is=0
+      ism=isaext
+      do ist=1,aintf%isec
+        if (ioki(ist) /= 0) then
+          is=is+1
+          sintf%iswet(is)%is=ist
+          sintf%iswet(is)%isi=ist
+          sintf%iswet(is)%itypt=sintf%isaer(is)%itypt
+          if (allocated(sintf%iswet(is)%ityp)) deallocate(sintf%iswet(is)%ityp)
+          allocate(sintf%iswet(is)%ityp(sintf%isaer(is)%itypt))
+          if (allocated(sintf%iswet(is)%ism)) deallocate(sintf%iswet(is)%ism)
+          allocate(sintf%iswet(is)%ism (sintf%isaer(is)%itypt))
+          kxt=0
+          do kx=1,kint
+            if (ist >= aintf%tp(kx)%iscb &
+                .and. ist <= aintf%tp(kx)%isce) then
+              ism=ism+1
+              kxt=kxt+1
+              sintf%iswet(is)%ityp(kxt)=kx
+              sintf%iswet(is)%ism (kxt)=ism
+            end if
+          end do
+        else
+          do kx=1,kint
+            if (ist >= aintf%tp(kx)%iscb &
+                .and. ist <= aintf%tp(kx)%isce) then
+              ism=ism+1
+            end if
+          end do
+        end if
+      end do
     end if
   end if
+  !
+  !-----------------------------------------------------------------------
+  !     * calculate number of tracers for aerosol mass.
+  !
+  iswett=iswext
+  do is=1,iswint
+    iswett=iswett+sintf%iswet(is)%itypt
+  end do
+  !
+  !     * tracer index for aerosol number concentration for wettable
+  !     * aerosols.
+  !
+  isi=isaert
+  do kx=1,kext
+    ntx = pesltx(kx)
+    do is=1,aextf%tp(kx)%isec
+      isi=isi+1
+      kchk=.false.
+      if (  (abs(aextf%tp(kx)%nuio-yna) > ytiny) &
+       .or. (abs(aextf%tp(kx)%kappa-yna) > ytiny) ) then 
+        if ( (aextf%tp(kx)%nuio > ytiny) .or. (aextf%tp(kx)%kappa > ytiny) ) then
+          kchk=.true.
+        end if
+      else if ( pkatpi(npnt,ntx) > ytiny ) then
+        kchk=.true.
+      end if
+      if ( kchk ) sextf%iswet(isi-isaert)%isn=isi
+    end do
+  end do
+  isx=0
+  do is=1,aintf%isec
+    isi=isi+1
+    if (ioki(is) /= 0) then
+      isx=isx+1
+      sintf%iswet(isx)%isn=isi
+    end if
+  end do
+  if (allocated(ioki) ) then
+    deallocate(ioki)
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * index ranges for main aerosol tracer array.
+  !
+  if (isaext > 0) then
+    insex=sextf%isaer(1)%isn
+    infex=sextf%isaer(isaext)%isn
+    imsex=sextf%isaer(1)%ism
+    imfex=sextf%isaer(isaext)%ism
+  end if
+  if (isaint > 0) then
+    insin=sintf%isaer(1)%isn
+    infin=sintf%isaer(isaint)%isn
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * save densities for externally mixed types of aerosol.
+  !
+  do is=1,isaext
+    kx=sextf%isaer(is)%ityp
+    if ( abs(aextf%tp(kx)%dens - yna) < ytiny ) then
+      nt = pesltx(kx)
+      aextf%tp(kx)%dens=densslt(nt)
+    end if
+  end do
   !
   !-----------------------------------------------------------------------
   !     * summarize aerosol parameters.
   !
   if (mynode==0) call sdsum
-
   return
 end subroutine sdconf

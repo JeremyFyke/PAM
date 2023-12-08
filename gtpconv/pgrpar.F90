@@ -1,5 +1,5 @@
 !> \file
-!> \brief Parameters for particle growth from condensation of sulphuric acid
+!> \brief Parameters for particle growth from condensation of sulfuric acid
 !!
 !! @author K. von Salzen
 !
@@ -12,7 +12,7 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
                          dryr,phis,dphis,phi0,psi,ilga,leva, &
                          isec,ierr,imodc)
   !
-  use sdparm, only : r0,yna,ytiny
+  use sdparm, only : r0,yna,ytiny,kint
   use sdcode, only : sdintb, sdintb0
   use fpdef,  only : r8
   !
@@ -21,10 +21,10 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
   integer, intent(inout) :: ierr !< Warning code index
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
-  integer, intent(in) :: isec !< Number of separate aerosol tracers
+  integer, intent(in) :: isec !< Number of aerosol size sections
   integer, intent(in) :: imodc !< Growth model index
-  real, intent(in), dimension(ilga,leva,isec) :: cgr1 !< Growth rate
-  real, intent(in), dimension(ilga,leva,isec) :: cgr2 !< Growth rate
+  real(r8), intent(in), dimension(ilga,leva,isec,kint) :: cgr1 !< First growth rate parameter
+  real(r8), intent(in), dimension(ilga,leva,isec,kint) :: cgr2 !< Second growth rate parameter
   real, intent(in), dimension(ilga,leva,isec) :: pn0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$)
   real, intent(in), dimension(ilga,leva,isec) :: psi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$)
   real, intent(in), dimension(ilga,leva,isec) :: phi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$)
@@ -66,6 +66,8 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
   !
   !     internal work variables
   !
+  real(r8), dimension(ilga,leva,isec) :: cgr1tot !< First growth rate parameter
+  real(r8), dimension(ilga,leva,isec) :: cgr2tot !< Second growth rate parameter
   real, dimension(ilga,leva,isec) :: dphil !<
   real, dimension(ilga,leva,isec) :: dphir !<
   real, dimension(ilga,leva,isec) :: phisr !<
@@ -121,6 +123,12 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
   dm1s=0.
   dm2s=0.
   dm3s=0.
+  cgr1tot=0.
+  cgr2tot=0.
+  do isi=1,kint
+    cgr1tot(:,:,:)=cgr1tot(:,:,:)+cgr1(:,:,:,isi)
+    cgr2tot(:,:,:)=cgr2tot(:,:,:)+cgr2(:,:,:,isi)
+  end do
   !
   !-----------------------------------------------------------------------
   !     critical growth factor for complete size sections outgrowing
@@ -140,19 +148,19 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
   !     for the dry particle radius (r) as a function of time (t):
   !       imodc=1: r(t)=r(t=0)+c/r(t=0) or
   !       imodc=2: r(t)=c*r(t=0)
-  !     with c=cgr1+cgr2*r(t=0)
+  !     with c=cgr1tot+cgr2tot*r(t=0)
   !
   if (imodc==1) then
     do is=1,isec
-      term1(:,:)=cgr1(:,:,is)+cgr2(:,:,is)*dryr(:,:,is)
-      term1(:,:)=1.+term1(:,:)/dryr(:,:,is)**2
-      term2(:,:)=cgr1(:,:,is)+cgr2(:,:,is)*dryr(:,:,is+1)
-      term2(:,:)=1.+term2(:,:)/dryr(:,:,is+1)**2
+      term1(:,:)=cgr1tot(:,:,is)+cgr2tot(:,:,is)*dryr(:,:,is)
+      term1(:,:)=sqrt(1.+2.*term1(:,:)/dryr(:,:,is)**2)
+      term2(:,:)=cgr1tot(:,:,is)+cgr2tot(:,:,is)*dryr(:,:,is+1)
+      term2(:,:)=sqrt(1.+2.*term2(:,:)/dryr(:,:,is+1)**2)
       term1=min(max(term1,tcr1(:,:,is)),tcr2(:,:,is))
       term2=min(max(term2,tcr1(:,:,is)),tcr2(:,:,is))
       term3=log(term1)
       dphil(:,:,is)=term3(:,:)
-      where (abs(cgr2(:,:,is)) > ytiny .and. term1 > ytiny)
+      where (term1 > ytiny)
         term4=term2/term1
       else where
         term4=1.
@@ -162,13 +170,13 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
     end do
   else if (imodc==2) then
     do is=1,isec
-      term1(:,:)=cgr1(:,:,is)+cgr2(:,:,is)*dryr(:,:,is)
-      term2(:,:)=cgr1(:,:,is)+cgr2(:,:,is)*dryr(:,:,is+1)
+      term1(:,:)=cgr1tot(:,:,is)+cgr2tot(:,:,is)*dryr(:,:,is)
+      term2(:,:)=cgr1tot(:,:,is)+cgr2tot(:,:,is)*dryr(:,:,is+1)
       term1=min(max(term1,tcr1(:,:,is)),tcr2(:,:,is))
       term2=min(max(term2,tcr1(:,:,is)),tcr2(:,:,is))
       term3=log(term1)
       dphil(:,:,is)=term3(:,:)
-      where (abs(cgr2(:,:,is)) > ytiny .and. term1 > ytiny)
+      where (abs(cgr2tot(:,:,is)) > ytiny .and. term1 > ytiny)
         term4=term2/term1
       else where
         term4=1.
@@ -231,15 +239,13 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
   !-----------------------------------------------------------------------
   !     calculate the size of the particle in each section that
   !     corresponds to the boundary of the corresponding section for
-  !     the grown paritcles at time t. rinit is the initial radius of
+  !     the grown particles at time t. rinit is the initial radius of
   !     the particle (r(t=0)) and is calculated from the inverse
   !     of r(t)=f(r(t=0)).
   !
   do is=1,isec
     phisr(:,:,is)=phis(:,:,is)+dphis(:,:,is)
   end do
-  term1=phis(:,:,1)
-  term4=exp(term1)
   if (imodc==1) then
     do isi=1,isec
       term1=yna
@@ -249,33 +255,22 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
             is=i0l(il,l,isi)
             if (is >= 1 .and. is <= isec .and. pn0(il,l,isi) > ytiny &
                 .and. is /= i0r(il,l,isi) ) then
-              term1(il,l)=dryr(il,l,is+1)-cgr2(il,l,isi)
+              term1(il,l)=dryr(il,l,is+1)
             end if
           else
             is=i0r(il,l,isi)
             if (is >= 1 .and. is <= isec .and. pn0(il,l,isi) > ytiny &
                 .and. is /= i0l(il,l,isi) ) then
-              term1(il,l)=dryr(il,l,is)-cgr2(il,l,isi)
+              term1(il,l)=dryr(il,l,is)
             end if
           end if
         end do
       end do
-      where (abs(term1-yna) > ytiny)
-        term2=max(term1**2-4.*cgr1(:,:,isi),0.)
-      else where
-        term2=0.
-      end where
+      term2=max(term1**2+cgr2tot(:,:,isi)**2-2.*cgr1tot(:,:,isi),0.)
       term3=sqrt(term2)
-      where (abs(term1-yna) > ytiny)
-        term3=.5*(term1+term3)/r0
-      else where
-        term3=1.
-      end where
-      term3=max(term3,term4)
-      term2=log(term3)
-      where (abs(term1-yna) > ytiny)
-        phisr(:,:,isi)=term2
-      end where
+      term3=(term3-cgr2tot(:,:,isi))
+      term3=max(term3,dryr(:,:,1))
+      phisr(:,:,isi)=log(term3/r0)
       do l=1,leva
         do il=1,ilga
           phisr(il,l,isi)=max(phis(il,l,isi),min(phisr(il,l,isi), &
@@ -288,14 +283,14 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
       term1=yna
       do l=1,leva
         do il=1,ilga
-          cgrt=min(max(cgr1(il,l,isi),tcr1(il,l,isi)),tcr2(il,l,isi))
+          cgrt=min(max(cgr1tot(il,l,isi),tcr1(il,l,isi)),tcr2(il,l,isi))
           if (i0l(il,l,isi) >= isi) then
             is=i0l(il,l,isi)
             if (is >= 1 .and. is <= isec .and. pn0(il,l,isi) > ytiny &
                 .and. is /= i0r(il,l,isi) ) then
-              if (abs(cgr2(il,l,isi)) > ytiny) then
-                term1(il,l)=cgr1(il,l,isi)**2 &
-                             +4.*cgr2(il,l,isi)*dryr(il,l,is+1)
+              if (abs(cgr2tot(il,l,isi)) > ytiny) then
+                term1(il,l)=cgr1tot(il,l,isi)**2 &
+                             +4.*cgr2tot(il,l,isi)*dryr(il,l,is+1)
               else if (cgrt > ytiny) then
                 term1(il,l)=dryr(il,l,is+1)/cgrt
               end if
@@ -304,9 +299,9 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
             is=i0r(il,l,isi)
             if (is >= 1 .and. is <= isec .and. pn0(il,l,isi) > ytiny &
                 .and. is /= i0l(il,l,isi) ) then
-              if (abs(cgr2(il,l,isi)) > ytiny) then
-                term1(il,l)=cgr1(il,l,isi) &
-                             +4.*cgr2(il,l,isi)*dryr(il,l,is)
+              if (abs(cgr2tot(il,l,isi)) > ytiny) then
+                term1(il,l)=cgr1tot(il,l,isi) &
+                             +4.*cgr2tot(il,l,isi)*dryr(il,l,is)
               else if (cgrt > ytiny) then
                 term1(il,l)=dryr(il,l,is)/cgrt
               end if
@@ -314,15 +309,15 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
           end if
         end do
       end do
-      where (term1-yna > ytiny .and. abs(cgr2(:,:,isi)) > ytiny)
+      where (term1-yna > ytiny .and. abs(cgr2tot(:,:,isi)) > ytiny)
         term2=term1
       else where
         term2=0.
       end where
       term3=sqrt(term2)
       where (abs(term1-yna) > ytiny)
-        where (abs(cgr2(:,:,isi)) > ytiny)
-          term3=.5*(-cgr1(:,:,isi)+term3)/(cgr2(:,:,isi)*r0)
+        where (abs(cgr2tot(:,:,isi)) > ytiny)
+          term3=.5*(-cgr1tot(:,:,isi)+term3)/(cgr2tot(:,:,isi)*r0)
         else where (abs(term1-yna) > ytiny)
           term3=term1/r0
         else where
@@ -632,4 +627,5 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
     end do
   end if
   !
+  return
 end subroutine pgrpar

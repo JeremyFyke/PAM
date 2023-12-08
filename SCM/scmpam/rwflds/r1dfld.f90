@@ -26,6 +26,7 @@ subroutine r1dfld(cname,avar,idim1,j1,j2)
   end if
   !
   ichck=0
+  avar=ynax
   do it=1,itot
     if (allocated(ivarv(it)%fld1d) &
         .and. trim(ivar(it)%name) == trim(cname) ) then
@@ -33,7 +34,11 @@ subroutine r1dfld(cname,avar,idim1,j1,j2)
       !
       ishape=shape(ivarv(it)%fld1d)
       if (ishape(1) == idim1) then
-        avar(j1t:j2t)=ivarv(it)%fld1d(j1t:j2t)
+         if (j1t==j2t) then
+           avar(j1t)=ivarv(it)%fld1d(j1t)
+         else
+           avar(j1t:j2t)=ivarv(it)%fld1d(j1t:j2t)
+         end if
       else
         print*,'INCOMPATIBLE DIMENSIONS VARIABLE ',trim(cname)
         call xit('R1DFLD',-2)

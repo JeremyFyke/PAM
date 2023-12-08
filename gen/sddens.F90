@@ -4,61 +4,64 @@
 !! @author K. von Salzen
 !
 !-----------------------------------------------------------------------
-subroutine sddens(piddn,pifrc,ilga,leva)
+subroutine sddens(piddn,pifrcs,ilga,leva,piddns)
   !
-  use sdparm, only : aintf,isaint,kint,sintf,yna,ytiny
+  use sdparm, only : isaint,kint,kints,sintf,yna,pislti,pispc,densslt
   !
   implicit none
   !
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
+  real, intent(in), dimension(ilga,leva,isaint,kints) :: pifrcs !< Aerosol (dry) mass fraction of salts
   !< for internally mixed aerosol
   real, intent(out), dimension(ilga,leva,isaint) :: piddn !< (Dry) density for internally mixed aerosol particles
+  !< \f$[kg/m^3]\f$
+  real, intent(out), dimension(ilga,leva,isaint,kint), optional :: piddns !< (Dry) density for internally mixed aerosol particle species
   !< \f$[kg/m^3]\f$
   !
   !     internal work variables
   !
   integer :: is !<
-  integer :: kxt !<
   integer :: kx !<
+  integer :: ky !<
   integer :: isi !<
-  real :: maxexp_dm0
   real, dimension(ilga,leva,isaint) :: dm0 !<
   real, dimension(ilga,leva,isaint) :: dv0 !<
+  real, dimension(ilga,leva,isaint,kint) :: dm0s !<
+  real, dimension(ilga,leva,isaint,kint) :: dv0s !<
   !
   !-----------------------------------------------------------------------
   !
   dm0=0.
   dv0=0.
+  dm0s=0.
+  dv0s=0.
   !
   !       * aerosol masses and volumes in each section.
   !
   do is=1,isaint
-    do kxt=1,sintf%isaer(is)%itypt
-      kx=sintf%isaer(is)%ityp(kxt)
+    do kx=1,kints
+      ky=pispc(kx)
       isi=sintf%isaer(is)%isi
-      dm0(:,:,is)=dm0(:,:,is)+pifrc(:,:,isi,kx)
-      dv0(:,:,is)=dv0(:,:,is)+pifrc(:,:,isi,kx)/aintf%tp(kx)%dens
+      dm0(:,:,is)=dm0(:,:,is)+pifrcs(:,:,isi,kx)
+      dv0(:,:,is)=dv0(:,:,is)+pifrcs(:,:,isi,kx)/densslt(pislti(kx))
+      dm0s(:,:,is,ky)=dm0s(:,:,is,ky)+pifrcs(:,:,isi,kx)
+      dv0s(:,:,is,ky)=dv0s(:,:,is,ky)+pifrcs(:,:,isi,kx)/densslt(pislti(kx))
     end do
   end do
   piddn=yna
-  maxexp_dm0 = maxexponent(dm0)
-  where ((2+abs(exponent(dm0) - exponent(dv0)) < maxexp_dm0) .and. dv0/=0.)
+  where (2+abs(exponent(dm0) - exponent(dv0)) &
+      < maxexponent(dm0) .and. dv0/=0. )
     piddn=dm0/dv0
   end where
   !
+  if (present(piddns)) then
+    piddns=yna
+    where (2+abs(exponent(dm0s) - exponent(dv0s)) &
+        < maxexponent(dm0s) .and. dv0s/=0. )
+      piddns=dm0s/dv0s
+    end where
+  end if
+  !
   return
 end subroutine sddens
-!> \file
-!! \subsection ssec_details Details
-!! SECONDARY INPUT/OUTPUT VARIABLES (VIA MODULES AND COMMON BLOCKS):
-!! |In/Out | Name   | Details                                                  |
-!! |:------|:-------|:---------------------------------------------------------|
-!! | I     | AINTF%TP(:)%DENS | DRY PARTICLE DENSITY (KG/M3), INT. MIXTURE|
-!! | I     | ISAINT |  NUMBER OF AEROSOL TRACERS, INT. MIXTURE|
-!! | I     | KINT   |  NUMBER OF INTERNALLY MIXED AEROSOL TYPES, INT. MIXTURE|
-!! | I     | SINTF%ISAER(:)%ISI | AEROSOL TRACER INDEX, INT. MIXTURE|
-!! | I     | SINTF%ISAER(:)%ITYP(:) | AEROSOL TYPE INDEX, INT. MIXTURE|
-!! | I     | SINTF%ISAER(:)%ITYPT | NUMBER OF AEROSOL TYPES, INT. MIXTURE|
-!! | I     | YTINY  |  SMALLEST VALID NUMBER|

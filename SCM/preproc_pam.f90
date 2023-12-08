@@ -9,7 +9,8 @@ program pam_pre
   use iodat           ! contains variables that are written to the
   ! output file
   use iodatif         ! contains i/o subroutine interface defitions
-  use trcind, only : iso2,ihpo,igs6,igsp,idms ! gas-phase tracer indices
+  use compar, only : kextt,kintt,isaintt,isdiag,isdust
+  use trcind, only : iso2,ihpo,igs6,igsp,idms,ihno3,inh3 ! gas-phase tracer indices
   !
   !
   implicit none
@@ -26,6 +27,7 @@ program pam_pre
   integer :: its
   integer :: iz
   integer :: izt
+  integer :: k
   integer :: mynode
   integer :: n
   integer :: nucoa
@@ -43,12 +45,9 @@ program pam_pre
   !     * pla parameters - these need to be consistent with the same
   !     * parameters in pam.
   !
-  integer, parameter :: kextt=4 ! number of externally mixed species
-  integer, parameter :: kintt=3 ! number of internally mixed species
-  integer, parameter :: isaintt=3 !<
-  integer, parameter :: isdiag=22 !<
-  integer, parameter :: isdust=22 !<
   integer, parameter :: isvdust=0 !<
+!  logical, parameter :: knitrate=.true.
+  logical, parameter :: knitrate=.false.
   logical, parameter :: kxtra1=.true. ! switch for pla extra output, type 1
   logical, parameter :: kxtra2=.true. ! switch for pla extra output, type 2
   real, parameter :: wso2    =64.059e-03 ! molecular weight of so2 (kg/mol)
@@ -64,6 +63,8 @@ program pam_pre
   real, allocatable, dimension(:,:,:) :: xrow !<
   real, allocatable, dimension(:,:) :: so2em !<
   real, allocatable, dimension(:,:) :: orgem !<
+  real, allocatable, dimension(:,:) :: nh3em !<
+  real, allocatable, dimension(:,:) :: hno3em !<
   real, allocatable, dimension(:,:) :: docem1 !<
   real, allocatable, dimension(:,:) :: docem2 !<
   real, allocatable, dimension(:,:) :: docem3 !<
@@ -189,8 +190,13 @@ program pam_pre
   real, allocatable, dimension(:) :: acasrow !<
   real, allocatable, dimension(:) :: acoarow !<
   real, allocatable, dimension(:) :: acbcrow !<
+  real, allocatable, dimension(:) :: acno3row !<
+  real, allocatable, dimension(:) :: acnh4row !<
   real, allocatable, dimension(:) :: acssrow !<
   real, allocatable, dimension(:) :: acmdrow !<
+  real, allocatable, dimension(:,:,:) :: acsltrow !<
+  character(len=13), allocatable, dimension(:) :: acnamerow !<
+  real, allocatable, dimension(:,:,:) :: xfrcrow !<
   real :: vrn1row !<
   real :: vrm1row !<
   real :: vrn2row !<
@@ -205,6 +211,8 @@ program pam_pre
   real, allocatable, dimension(:) :: rsm2row !<
   real, allocatable, dimension(:) :: rsn3row !<
   real, allocatable, dimension(:) :: rsm3row !<
+  real, allocatable, dimension(:,:) :: ghno3row !<
+  real, allocatable, dimension(:,:) :: gnh4no3row !<
   real, dimension(isdiag) :: sdvlrow !<
   real, dimension(isdiag) :: defxrow !<
   real, dimension(isdiag) :: defnrow !<
@@ -221,11 +229,11 @@ program pam_pre
   real :: fa1row !<
   real :: usmkrow !<
   !
-  real, dimension(isdiag) :: arddr !<
-  real, dimension(kextt) :: aextt !<
-  real, dimension(kintt) :: aintt !<
-  real, dimension(isaintt) :: asain !<
-  real, dimension(isdust) :: asdus !<
+  real, allocatable, dimension(:) :: arddr !<
+  real, allocatable, dimension(:) :: aextt !<
+  real, allocatable, dimension(:) :: aintt !<
+  real, allocatable, dimension(:) :: asain !<
+  real, allocatable, dimension(:) :: asdus !<
   !
   integer :: iaindt !< First index for PLA/PAM tracers
   integer, allocatable, dimension(:) :: iainda !<
@@ -238,7 +246,11 @@ program pam_pre
   data nupar /5 /
   !
   mynode=0
-  ntrac = 29
+  if ( knitrate ) then
+    ntrac = 37
+  else
+    ntrac = 29
+  endif
   allocate(atrac(ntrac))
   allocate(iainda(ntrac))
   allocate(itrwet(ntrac))
@@ -268,7 +280,12 @@ program pam_pre
   !-----------------------------------------------------------------------
   !     * tracer information for driving model.
   !
-  call trinfo(ntracp,iainda,iaindt,itrwet,ntrac,mynode)
+  if ( knitrate ) then
+    kintt=5
+  else
+    kintt=3
+  endif 
+  call trinfo(ntracp,iainda,iaindt,itrwet,ntrac,knitrate,mynode)
   !
   !     * allocate and initialize array for aerosol tracer indices.
   !
@@ -304,6 +321,8 @@ program pam_pre
   allocate(so2em  (ilev,its))
   allocate(so2ema (ilev,its))
   allocate(orgem  (ilev,its))
+  allocate(nh3em  (ilev,its))
+  allocate(hno3em (ilev,its))
   allocate(docem1 (ilev,its))
   allocate(docem2 (ilev,its))
   allocate(docem3 (ilev,its))
@@ -375,9 +394,12 @@ program pam_pre
   allocate(acasrow(ilev))
   allocate(acoarow(ilev))
   allocate(acbcrow(ilev))
+  allocate(acno3row(ilev))
+  allocate(acnh4row(ilev))
   allocate(acssrow(ilev))
   allocate(acmdrow(ilev))
   allocate(ntrow(ilev))
+  allocate(xfrcrow(ilg,ilev,3))
   allocate(n20row(ilev))
   allocate(n50row(ilev))
   allocate(n100row(ilev))
@@ -399,6 +421,8 @@ program pam_pre
   allocate(rsm2row(ilev))
   allocate(rsn3row(ilev))
   allocate(rsm3row(ilev))
+  allocate(ghno3row(ilev,isaintt))
+  allocate(gnh4no3row(ilev,isaintt))
   !
   !-----------------------------------------------------------------------
   !     * model time.
@@ -577,6 +601,14 @@ program pam_pre
   orgem=0.
   !      orgem(ilev,:)=1.e-13
   !
+  !     * emissions of ammonia (kg/kg/sec).
+  !
+  nh3em=0.
+  !
+  !     * emissions of nitric acid (kg/kg/sec).
+  !
+  hno3em=0.
+  !
   !     * 3d primary aerosol emission rates for total aerosol mass
   !     * for particulate organic matter (kg/kg/sec).
   !     * 1 - open vegetation and biofuel burning
@@ -601,10 +633,17 @@ program pam_pre
   !     * 3d primary aerosol emission rates for total aerosol mass
   !     * for ammoninum sulphate (kg/kg/sec).
   !
-  dsuem1=0.25*so2ema*wamsul/wso2
-  dsuem2=0.25*so2ema*wamsul/wso2
-  dsuem3=0.25*so2ema*wamsul/wso2
-  dsuem4=0.25*so2ema*wamsul/wso2
+  if ( kintso4 > 0 .and. kintnh4 > 0 ) then
+    dsuem1=0.25*so2ema*wso4/wso2
+    dsuem2=0.25*so2ema*wso4/wso2
+    dsuem3=0.25*so2ema*wso4/wso2
+    dsuem4=0.25*so2ema*wso4/wso2
+  else
+    dsuem1=0.25*so2ema*wamsul/wso2
+    dsuem2=0.25*so2ema*wamsul/wso2
+    dsuem3=0.25*so2ema*wamsul/wso2
+    dsuem4=0.25*so2ema*wamsul/wso2
+  end if
   !
   !-----------------------------------------------------------------------
   !     * if an emissions file is present, use emissions values
@@ -618,6 +657,8 @@ program pam_pre
     !
     so2em(ilev,:)=emis%so2em
     orgem(ilev,:)=emis%orgem
+    nh3em(ilev,:)=emis%nh3em
+    hno3em(ilev,:)=emis%hno3em
     !
     ohrow=emis%ohrow
     o3row=emis%o3row
@@ -677,14 +718,16 @@ program pam_pre
   open(nucoa,file='COAGDAT')
   write(6,'(A41)') 'INITIALIZATION OF BASIC PLA PARAMETERS...'
   call sdread(nupar)
+  rewind(nupar)
   call sdconf(nucoa,mynode)
   !
   !     * initial aerosol size distributions.
   !
   call geninit
   imode=3
-  call initphys(xrow,sfrcrol,iaind,ntracp,1,1,1,ilev,ilev,1,1, &
-                    ntrac,imode,its)
+  call initphys(xrow,sfrcrol,iaind,ntracp,1,1,1,ilev, &
+                    igs6,igsp,iso2,ihpo,ihno3,inh3, &
+                    ilev,1,1,ntrac,imode,its,knitrate)
   !
   !     * CONVERT CONCENTRATIONS TO MMR'S AND SAVE IN OUTPUT ARRAYS.
   !
@@ -705,6 +748,11 @@ program pam_pre
   !     * definition of field dimensions.
   !
   zfix(1:ilevp1)=zfi(0:ilev)
+  allocate(arddr(isdiag))
+  allocate(aextt(kextt))
+  allocate(aintt(kintt))
+  allocate(asain(isaintt))
+  allocate(asdus(isdust))
   do i=1,isdiag
     arddr(i)=real(i)
   end do
@@ -766,6 +814,8 @@ program pam_pre
   call w2dfld('rvh2o2',bghpo,ilev,its)
   call w2dfld('emiso2',so2em,ilev,its)
   call w2dfld('emisoap',orgem,ilev,its)
+  call w2dfld('eminh3',nh3em,ilev,its)
+  call w2dfld('emihno3',hno3em,ilev,its)
   call w2dfld('emibc1',dbcem1,ilev,its)
   call w2dfld('emibc2',dbcem2,ilev,its)
   call w2dfld('emibc3',dbcem3,ilev,its)
@@ -790,6 +840,8 @@ program pam_pre
   !-----------------------------------------------------------------------
   !     * initialize pam internal arrays.
   !
+  allocate(acsltrow(ilg,ilev,kints))
+  allocate(acnamerow(kints))
   oednrow=yna
   oercrow=yna
   oidnrow=yna
@@ -841,8 +893,12 @@ program pam_pre
     acasrow=0.
     acoarow=0.
     acbcrow=0.
+    acno3row=0.
+    acnh4row=0.
     acssrow=0.
     acmdrow=0.
+    xfrcrow=0.
+    acsltrow=0.
     ntrow=0.
     n20row=0.
     n50row=0.
@@ -897,6 +953,8 @@ program pam_pre
     fa1row =0.
     usmkrow=0.
   end if
+  ghno3row=1.
+  gnh4no3row=1.
   !
   !-----------------------------------------------------------------------
   !     * write initial prognostic fields to restart file.
@@ -926,6 +984,8 @@ program pam_pre
   call w2dfldrs('decb',decbrow,ilev,kextt)
   call w2dfldrs('remb',rembrow,ilev,kextt)
   call w2dfldrs('recb',recbrow,ilev,kextt)
+  call w2dfldrs('ghno3',ghno3row,ilev,isaintt)
+  call w2dfldrs('gnh4no3',gnh4no3row,ilev,isaintt)
   !
   !     * pla extra diagnostic fields.
   !
@@ -964,11 +1024,21 @@ program pam_pre
     call w1dfldrs('nucln',sncnrow,ilev)
     call w1dfldrs('condas',scndrow,ilev)
     call w1dfldrs('gppsa',sgsprow,ilev)
-    call w1dfldrs('concasd',acasrow,ilev)
-    call w1dfldrs('concoad',acoarow,ilev)
-    call w1dfldrs('concbcd',acbcrow,ilev)
-    call w1dfldrs('concssd',acssrow,ilev)
-    call w1dfldrs('concmdd',acmdrow,ilev)
+    call w1dfldrs('concasulfcomp',acasrow,ilev)
+    call w1dfldrs('concaorgcomp',acoarow,ilev)
+    call w1dfldrs('concablkcarb',acbcrow,ilev)
+    call w1dfldrs('concanitrate',acno3row,ilev)
+    call w1dfldrs('concaammonium',acnh4row,ilev)
+    call w1dfldrs('concaseasalt',acssrow,ilev)
+    call w1dfldrs('concamindust',acmdrow,ilev)
+    do i=1,kints
+      k = pislti(i)
+      acnamerow(i)=sltname(k)
+      call w1dfldrs(trim(acnamerow(i)),acsltrow(:,:,i),ilev)
+    end do
+    call w1dfldrs('ratio_nh4_s_1',xfrcrow(:,:,1),ilev)
+    call w1dfldrs('ratio_nh4_s_2',xfrcrow(:,:,2),ilev)
+    call w1dfldrs('ratio_nh4_s_3',xfrcrow(:,:,3),ilev)
     call w1dfldrs('cn0',ntrow,ilev)
     call w1dfldrs('cn20',n20row,ilev)
     call w1dfldrs('cn50',n50row,ilev)

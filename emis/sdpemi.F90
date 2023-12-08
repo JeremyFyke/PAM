@@ -7,12 +7,14 @@
 subroutine sdpemi
   !
   use sdcode, only : sdintb, sdintb0
-  use sdparm, only : aextf,aintf,iexbc,iexoc,iexso4,iinbc,iinoc,iinso4, &
+  use sdparm, only : iexbc,iexoc,iexso4,iinbc,iinoc,iinso4, &
                          isextbc,isextoc,isextso4, &
                          isintbc,isintoc,isintso4, &
                          kextbc,kextoc,kextso4, &
                          kintbc,kintoc,kintso4, &
-                         pedphis,pephiss,pidphis,piphiss,r0,ycnst,ytiny
+                         pedphis,pephiss,pidphis,piphiss, &
+                         sltname,densslt,pislti, &
+                         kints,r0,ycnst,ytiny
   use sdemi,  only : bce1,bce2,bce3,bce4, &
                          oce1,oce2,oce3,oce4, &
                          pebct1,pebct2,pebct3,pebct4, &
@@ -56,57 +58,58 @@ subroutine sdpemi
   real :: pisum3t !<
   real :: pisum4t !<
   integer :: is !<
+  integer :: kx !<
   !
   !     * work arrays.
   !
-  real, allocatable, dimension(:) :: peocm1 !<
-  real, allocatable, dimension(:) :: peocn1 !<
-  real, allocatable, dimension(:) :: peocm2 !<
-  real, allocatable, dimension(:) :: peocn2 !<
-  real, allocatable, dimension(:) :: peocm3 !<
-  real, allocatable, dimension(:) :: peocn3 !<
-  real, allocatable, dimension(:) :: peocm4 !<
-  real, allocatable, dimension(:) :: peocn4 !<
-  real, allocatable, dimension(:) :: pebcm1 !<
-  real, allocatable, dimension(:) :: pebcn1 !<
-  real, allocatable, dimension(:) :: pebcm2 !<
-  real, allocatable, dimension(:) :: pebcn2 !<
-  real, allocatable, dimension(:) :: pebcm3 !<
-  real, allocatable, dimension(:) :: pebcn3 !<
-  real, allocatable, dimension(:) :: pebcm4 !<
-  real, allocatable, dimension(:) :: pebcn4 !<
-  real, allocatable, dimension(:) :: pesum1 !<
-  real, allocatable, dimension(:) :: pesun1 !<
-  real, allocatable, dimension(:) :: pesum2 !<
-  real, allocatable, dimension(:) :: pesun2 !<
-  real, allocatable, dimension(:) :: pesum3 !<
-  real, allocatable, dimension(:) :: pesun3 !<
-  real, allocatable, dimension(:) :: pesum4 !<
-  real, allocatable, dimension(:) :: pesun4 !<
-  real, allocatable, dimension(:) :: piocm1 !<
-  real, allocatable, dimension(:) :: piocn1 !<
-  real, allocatable, dimension(:) :: piocm2 !<
-  real, allocatable, dimension(:) :: piocn2 !<
-  real, allocatable, dimension(:) :: piocm3 !<
-  real, allocatable, dimension(:) :: piocn3 !<
-  real, allocatable, dimension(:) :: piocm4 !<
-  real, allocatable, dimension(:) :: piocn4 !<
-  real, allocatable, dimension(:) :: pibcm1 !<
-  real, allocatable, dimension(:) :: pibcn1 !<
-  real, allocatable, dimension(:) :: pibcm2 !<
-  real, allocatable, dimension(:) :: pibcn2 !<
-  real, allocatable, dimension(:) :: pibcm3 !<
-  real, allocatable, dimension(:) :: pibcn3 !<
-  real, allocatable, dimension(:) :: pibcm4 !<
-  real, allocatable, dimension(:) :: pibcn4 !<
-  real, allocatable, dimension(:) :: pisum1 !<
-  real, allocatable, dimension(:) :: pisun1 !<
-  real, allocatable, dimension(:) :: pisum2 !<
-  real, allocatable, dimension(:) :: pisun2 !<
-  real, allocatable, dimension(:) :: pisum3 !<
-  real, allocatable, dimension(:) :: pisun3 !<
-  real, allocatable, dimension(:) :: pisum4 !<
-  real, allocatable, dimension(:) :: pisun4 !<
+  real, dimension(isextoc) :: peocm1 !<
+  real, dimension(isextoc) :: peocn1 !<
+  real, dimension(isextoc) :: peocm2 !<
+  real, dimension(isextoc) :: peocn2 !<
+  real, dimension(isextoc) :: peocm3 !<
+  real, dimension(isextoc) :: peocn3 !<
+  real, dimension(isextoc) :: peocm4 !<
+  real, dimension(isextoc) :: peocn4 !<
+  real, dimension(isextbc) :: pebcm1 !<
+  real, dimension(isextbc) :: pebcn1 !<
+  real, dimension(isextbc) :: pebcm2 !<
+  real, dimension(isextbc) :: pebcn2 !<
+  real, dimension(isextbc) :: pebcm3 !<
+  real, dimension(isextbc) :: pebcn3 !<
+  real, dimension(isextbc) :: pebcm4 !<
+  real, dimension(isextbc) :: pebcn4 !<
+  real, dimension(isextso4) :: pesum1 !<
+  real, dimension(isextso4) :: pesun1 !<
+  real, dimension(isextso4) :: pesum2 !<
+  real, dimension(isextso4) :: pesun2 !<
+  real, dimension(isextso4) :: pesum3 !<
+  real, dimension(isextso4) :: pesun3 !<
+  real, dimension(isextso4) :: pesum4 !<
+  real, dimension(isextso4) :: pesun4 !<
+  real, dimension(isintoc) :: piocm1 !<
+  real, dimension(isintoc) :: piocn1 !<
+  real, dimension(isintoc) :: piocm2 !<
+  real, dimension(isintoc) :: piocn2 !<
+  real, dimension(isintoc) :: piocm3 !<
+  real, dimension(isintoc) :: piocn3 !<
+  real, dimension(isintoc) :: piocm4 !<
+  real, dimension(isintoc) :: piocn4 !<
+  real, dimension(isintbc) :: pibcm1 !<
+  real, dimension(isintbc) :: pibcn1 !<
+  real, dimension(isintbc) :: pibcm2 !<
+  real, dimension(isintbc) :: pibcn2 !<
+  real, dimension(isintbc) :: pibcm3 !<
+  real, dimension(isintbc) :: pibcn3 !<
+  real, dimension(isintbc) :: pibcm4 !<
+  real, dimension(isintbc) :: pibcn4 !<
+  real, dimension(isintso4) :: pisum1 !<
+  real, dimension(isintso4) :: pisun1 !<
+  real, dimension(isintso4) :: pisum2 !<
+  real, dimension(isintso4) :: pisun2 !<
+  real, dimension(isintso4) :: pisum3 !<
+  real, dimension(isintso4) :: pisun3 !<
+  real, dimension(isintso4) :: pisum4 !<
+  real, dimension(isintso4) :: pisun4 !<
   !
   !     * intrinsic functions.
   !
@@ -173,68 +176,8 @@ subroutine sdpemi
   sue4%cnveff=0.025
   !
   !-----------------------------------------------------------------------
-  !     * allocate work arrays and initialization of contstants.
+  !     * initialization of contstants.
   !
-  if (isextoc > 0) then
-    allocate(peocm1(isextoc))
-    allocate(peocn1(isextoc))
-    allocate(peocm2(isextoc))
-    allocate(peocn2(isextoc))
-    allocate(peocm3(isextoc))
-    allocate(peocn3(isextoc))
-    allocate(peocm4(isextoc))
-    allocate(peocn4(isextoc))
-  end if
-  if (isextbc > 0) then
-    allocate(pebcm1(isextbc))
-    allocate(pebcn1(isextbc))
-    allocate(pebcm2(isextbc))
-    allocate(pebcn2(isextbc))
-    allocate(pebcm3(isextbc))
-    allocate(pebcn3(isextbc))
-    allocate(pebcm4(isextbc))
-    allocate(pebcn4(isextbc))
-  end if
-  if (isextso4 > 0) then
-    allocate(pesum1(isextso4))
-    allocate(pesun1(isextso4))
-    allocate(pesum2(isextso4))
-    allocate(pesun2(isextso4))
-    allocate(pesum3(isextso4))
-    allocate(pesun3(isextso4))
-    allocate(pesum4(isextso4))
-    allocate(pesun4(isextso4))
-  end if
-  if (isintoc > 0) then
-    allocate(piocm1(isintoc))
-    allocate(piocn1(isintoc))
-    allocate(piocm2(isintoc))
-    allocate(piocn2(isintoc))
-    allocate(piocm3(isintoc))
-    allocate(piocn3(isintoc))
-    allocate(piocm4(isintoc))
-    allocate(piocn4(isintoc))
-  end if
-  if (isintbc > 0) then
-    allocate(pibcm1(isintbc))
-    allocate(pibcn1(isintbc))
-    allocate(pibcm2(isintbc))
-    allocate(pibcn2(isintbc))
-    allocate(pibcm3(isintbc))
-    allocate(pibcn3(isintbc))
-    allocate(pibcm4(isintbc))
-    allocate(pibcn4(isintbc))
-  end if
-  if (isintso4 > 0) then
-    allocate(pisum1(isintso4))
-    allocate(pisun1(isintso4))
-    allocate(pisum2(isintso4))
-    allocate(pisun2(isintso4))
-    allocate(pisum3(isintso4))
-    allocate(pisun3(isintso4))
-    allocate(pisum4(isintso4))
-    allocate(pisun4(isintso4))
-  end if
   rmom=3.
   !
   !-----------------------------------------------------------------------
@@ -307,13 +250,20 @@ subroutine sdpemi
     pisut4%psi =zpsi(sue4%sigms)
   end if
   !
+  !     * dry particle density.
+  !
+  do kx=1,kints
+    if ( sltname(pislti(kx)) == 'black_carbon ' ) bcddn=densslt(pislti(kx))
+    if ( sltname(pislti(kx)) == 'org_matter   ' ) ocddn=densslt(pislti(kx))
+    if ( sltname(pislti(kx)) == 'nh4_2_so4    ' ) suddn=densslt(pislti(kx))
+  enddo
+  !
   !-----------------------------------------------------------------------
   !     integrate over emission size distributions for natural
   !     and anthropogenic emissions of organic and black carbon.
   !     for externally mixed types of aerosol.
   !
   if (kextoc > 0) then
-    ocddn=aextf%tp(kextoc)%dens
     peocm1t=0.
     peocm2t=0.
     peocm3t=0.
@@ -340,7 +290,6 @@ subroutine sdpemi
     end do
   end if
   if (kextbc > 0) then
-    bcddn=aextf%tp(kextbc)%dens
     pebcm1t=0.
     pebcm2t=0.
     pebcm3t=0.
@@ -367,7 +316,6 @@ subroutine sdpemi
     end do
   end if
   if (kextso4 > 0) then
-    suddn=aextf%tp(kextso4)%dens
     pesum1t=0.
     pesum2t=0.
     pesum3t=0.
@@ -397,7 +345,6 @@ subroutine sdpemi
   !      the same as above for internally mixed aerosol.
   !
   if (kintoc > 0) then
-    ocddn=aintf%tp(kintoc)%dens
     piocm1t=0.
     piocm2t=0.
     piocm3t=0.
@@ -424,7 +371,6 @@ subroutine sdpemi
     end do
   end if
   if (kintbc > 0) then
-    bcddn=aintf%tp(kintbc)%dens
     pibcm1t=0.
     pibcm2t=0.
     pibcm3t=0.
@@ -451,7 +397,6 @@ subroutine sdpemi
     end do
   end if
   if (kintso4 > 0) then
-    suddn=aintf%tp(kintso4)%dens
     pisum1t=0.
     pisum2t=0.
     pisum3t=0.
@@ -826,70 +771,6 @@ subroutine sdpemi
       pisut4%efmas=0.
       pisut4%efnum=0.
     end if
-  end if
-  !
-  !-----------------------------------------------------------------------
-  !     * deallocate work arrays.
-  !
-  if (isextoc > 0) then
-    deallocate(peocm1)
-    deallocate(peocn1)
-    deallocate(peocm2)
-    deallocate(peocn2)
-    deallocate(peocm3)
-    deallocate(peocn3)
-    deallocate(peocm4)
-    deallocate(peocn4)
-  end if
-  if (isextbc > 0) then
-    deallocate(pebcm1)
-    deallocate(pebcn1)
-    deallocate(pebcm2)
-    deallocate(pebcn2)
-    deallocate(pebcm3)
-    deallocate(pebcn3)
-    deallocate(pebcm4)
-    deallocate(pebcn4)
-  end if
-  if (isextso4 > 0) then
-    deallocate(pesum1)
-    deallocate(pesun1)
-    deallocate(pesum2)
-    deallocate(pesun2)
-    deallocate(pesum3)
-    deallocate(pesun3)
-    deallocate(pesum4)
-    deallocate(pesun4)
-  end if
-  if (isintoc > 0) then
-    deallocate(piocm1)
-    deallocate(piocn1)
-    deallocate(piocm2)
-    deallocate(piocn2)
-    deallocate(piocm3)
-    deallocate(piocn3)
-    deallocate(piocm4)
-    deallocate(piocn4)
-  end if
-  if (isintbc > 0) then
-    deallocate(pibcm1)
-    deallocate(pibcn1)
-    deallocate(pibcm2)
-    deallocate(pibcn2)
-    deallocate(pibcm3)
-    deallocate(pibcn3)
-    deallocate(pibcm4)
-    deallocate(pibcn4)
-  end if
-  if (isintso4 > 0) then
-    deallocate(pisum1)
-    deallocate(pisun1)
-    deallocate(pisum2)
-    deallocate(pisun2)
-    deallocate(pisum3)
-    deallocate(pisun3)
-    deallocate(pisum4)
-    deallocate(pisun4)
   end if
   !
 contains

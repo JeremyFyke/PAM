@@ -25,6 +25,7 @@ subroutine rdncdima(file1,file2,ilev,ilev1,itime,irddr,ntrac, &
   integer :: nf !<
   integer :: i !<
   integer, dimension(:), allocatable :: lvl_dimid !<
+  integer, dimension(nf90_max_var_dims) :: dimids
   !
   !     * initialization of field dimensions.
   !
@@ -89,18 +90,16 @@ subroutine rdncdima(file1,file2,ilev,ilev1,itime,irddr,ntrac, &
   do nf=1,nfil
     do nd=1,ndim
       if (dim(nd)%flgx==0) then
-        status=nf90_inq_dimid(ncid(nf), trim(dim(nd)%name), &
-                                          lvl_dimid(nd))
+        status=nf90_inq_varid(ncid(nf), trim(dim(nd)%name),lvl_dimid(nd))
         if (status == nf90_noerr) then
           dim(nd)%flgx=1
-          status=nf90_inquire_dimension(ncid(nf), lvl_dimid(nd), &
+          status=nf90_inquire_variable(ncid(nf),lvl_dimid(nd), dimids = dimids)
+          status=nf90_inquire_dimension(ncid(nf), dimids(1), &
                                           len=dim(nd)%size)
           status=nf90_get_att(ncid(nf), lvl_dimid(nd), "units", &
                                           dim(nd)%units)
           status=nf90_get_att(ncid(nf), lvl_dimid(nd), "long_name", &
                                           dim(nd)%lname)
-          status=nf90_inq_varid(ncid(nf), trim(dim(nd)%name), &
-                                            lvl_dimid(nd))
           allocate(dim(nd)%val(dim(nd)%size))
           status=nf90_get_var(ncid(nf), lvl_dimid(nd), dim(nd)%val)
           !

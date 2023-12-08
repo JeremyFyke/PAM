@@ -5,11 +5,11 @@
 !!
 !-----------------------------------------------------------------------
 subroutine dunucl(gnucl,h2so4,sxp,adu,rkbn,rkbch,rktn, &
-                        rktch,dualfa,prion,sclncl,acnd,dfso4,ticgr1,ticgr2, &
-                        tidryr,yscale,ym3tocm3,ysdunne,pdiam,pmass,dt, &
+                        rktch,dualfa,prion,sclncl,acnd,diffg,ticgr1,ticgr2, &
+                        tidryr,yscale,ym3tocm3,ysdunne,pdiam,pmass,sltmw,wrat,dt, &
                         ilga,leva)
   !
-  use sdparm, only : avo,isintso4,wamsul,ypi,ytiny
+  use sdparm, only : avo,isintso4,isaint,wamsul,wh2so4,ypi,ytiny
   use fpdef,  only : r8
   !
   implicit none
@@ -19,14 +19,16 @@ subroutine dunucl(gnucl,h2so4,sxp,adu,rkbn,rkbch,rktn, &
   real, intent(in) :: ysdunne !< Scaling factor (1.e-06)
   real, intent(in) :: pdiam !< Nucleation particle diameter
   real, intent(in) :: pmass !< Nucleation particle mass
+  real, intent(in) :: sltmw !< Nucleation particle molecular weight
   real, intent(in) :: dt !< Model time step \f$[s]\f$
+  real, intent(in) :: wrat !< Condensation rate scaling factor
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
   real(r8), intent(out), dimension(ilga,leva) :: gnucl !< Nucleation coefficient
   real(r8), intent(out), dimension(ilga,leva) :: sxp !< Nucleation coefficient
-  real(r8), intent(in), dimension(ilga,leva) :: h2so4 !< Sulphuric acid concentration
+  real(r8), intent(in), dimension(ilga,leva) :: h2so4 !< Sulfuric acid concentration
   real(r8), intent(in), dimension(ilga,leva) :: acnd !<
-  real(r8), intent(in), dimension(ilga,leva) :: dfso4 !< Diffusivity of H2SO4
+  real(r8), intent(in), dimension(ilga,leva) :: diffg !< Diffusivity of H2SO4
   real(r8), intent(in), dimension(ilga,leva) :: rkbn !< Coefficient in Dunne's parameterization
   real(r8), intent(in), dimension(ilga,leva) :: rkbch !< Coefficient in Dunne's parameterization
   real(r8), intent(in), dimension(ilga,leva) :: rktn !< Coefficient in Dunne's parameterization
@@ -36,8 +38,8 @@ subroutine dunucl(gnucl,h2so4,sxp,adu,rkbn,rkbch,rktn, &
   real(r8), intent(in), dimension(ilga,leva) :: prion !< Ion production rate \f$[ion\:pairs/cm^3/sec]\f$)
   real(r8), intent(in), dimension(ilga,leva) :: sclncl !< Nucleation rate scaling parameter
   real, intent(in), dimension(20) :: adu !< Nucleation parameters
-  real, dimension(ilga,leva,isintso4) :: ticgr1 !< Growth rate
-  real, dimension(ilga,leva,isintso4) :: ticgr2 !< Growth rate
+  real, dimension(ilga,leva,isaint) :: ticgr1 !< Growth rate
+  real, dimension(ilga,leva,isaint) :: ticgr2 !< Growth rate
   real, dimension(isintso4+1) :: tidryr !< Temporary aerosol field for dry particle sizes for internally
   !< mixed aerosol type.
   !
@@ -70,8 +72,9 @@ subroutine dunucl(gnucl,h2so4,sxp,adu,rkbn,rkbch,rktn, &
   logical, parameter :: kerku=.true. !<
   real(r8) :: fact !<
   !
+  !-----------------------------------------------------------------------
   !
-  !     scale sulphuric acid concentration to convert from fmol/m3
+  !     scale sulfuric acid concentration to convert from fmol/m3
   !     to 10e6*molecules/cm3
   !
   fact=(avo/(yscale*ym3tocm3))*ysdunne
@@ -147,7 +150,7 @@ subroutine dunucl(gnucl,h2so4,sxp,adu,rkbn,rkbch,rktn, &
   !
   !     h2so4 depletion rate in mol/m3/sec.
   !
-  gnucl=-pmass*j1p7r*ym3tocm3/wamsul
+  gnucl=-pmass*j1p7r*ym3tocm3/sltmw
   gnucl=sclncl*gnucl
   !
   !-----------------------------------------------------------------------
@@ -160,13 +163,13 @@ subroutine dunucl(gnucl,h2so4,sxp,adu,rkbn,rkbch,rktn, &
     !
     !       condensation sink (1/m2).
     !
-    conds=acnd/(4.*ypi*dfso4)
+    conds=acnd/(4.*ypi*diffg)
     !
     !       nuclei growth rate (nm/hour), from product of particle growth
     !       factor (m5/kg/sec) and condensable gas concentration (h2so4+2*nh3,
     !       kg/m3), divided by particle radius (m), and final unit scaling.
     !
-    cgr=(ticgr1(:,:,1)+ticgr2(:,:,1)*tidryr(1))
+    cgr=(ticgr1(:,:,1)+ticgr2(:,:,1)*tidryr(1))*(sltmw/(wh2so4*wrat))
     cgasc=h2so4*wamsul/yscale
     grwthr=cgr/tidryr(1)*cgasc
     grwthr=grwthr*1.e+09*3600.
@@ -194,14 +197,3 @@ subroutine dunucl(gnucl,h2so4,sxp,adu,rkbn,rkbch,rktn, &
   !
   return
 end subroutine dunucl
-!
-!> \file
-!! \subsection ssec_details Details
-!! It is assumed that sufficient ammonia
-!! is available to form (NH4)2SO4 particles once the particles
-!! are produced by nucleation. Although the particles intially
-!! contain water they are injected as dry particles at the lower
-!! boundary of the size spectrum.
-!! \n
-!! ETA parameter and nucleation rate scaling factor is according to
-!! Kerminen and Kulmala (2002) \cite Kerminen2002

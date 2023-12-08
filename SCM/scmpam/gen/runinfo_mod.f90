@@ -74,6 +74,8 @@ module runinfo
     type emiss
       real :: so2em !<
       real :: orgem !<
+      real :: nh3em !<
+      real :: hno3em !<
       real :: ohrow !<
       real :: o3row !<
       real :: flnd !<
