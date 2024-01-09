@@ -35,8 +35,8 @@ subroutine tbnucl(acoef,bcoef,ch2so4,epsc,t,cnh3i,pmass, &
   !
   integer :: il !<
   integer :: l !<
+  integer :: n !<
   real :: difft !<
-  real :: n !<
   integer, dimension(ilga,leva) :: itemp !<
   integer, dimension(ilga,leva) :: inh3 !<
   real, dimension(ilga,leva) :: adifft !<

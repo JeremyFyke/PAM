@@ -752,7 +752,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
                vbcg,vasg,vmdg,vssg,vasi,vas1,vas2,vas3,henr,o3frc, &
                h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco,duwd,dust, &
                duth,fall,fa10,fa2,fa1,usmk,defa,defc,dtpam, &
-               sicn_crt,co2,icana,leva,ilga,knt,lsvdust, &
+               sicn_crt,co2,icana,leva,ilga,knt,lsvdust,knitrate, &
                pevm,pevn,pivm,pivn,piph)
   !
   !-----------------------------------------------------------------------

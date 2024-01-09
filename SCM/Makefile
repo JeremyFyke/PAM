@@ -9,11 +9,16 @@
 
 SHELL = /bin/bash
 
-FC = ifort
+FC = gfortran
 
 NETCDFINC_ifort = $(shell nf-config --fflags)
 NETCDFLIB_ifort = $(shell nf-config --flibs)
-OPTS_ifort = -O0 -fpp -DSCM_PAM -fpe0 -traceback -check all -fp-model precise -init=zero -init=arrays -assume protect_parens -convert big_endian
+OPTS_ifort = -g -O0 -C -fpp -DSCM_PAM -fpe0 -traceback -check all -fp-model precise -init=snan -init=arrays -assume protect_parens -convert big_endian
+
+NETCDFINC_gfortran = -I/usr/lib64/gfortran/modules -lnetcdff
+NETCDFLIB_gfortran =
+OPTS_gfortran = -O2 -cpp -DSCM_PAM -ffree-form -fbacktrace -fbounds-check -fconvert=big-endian
+
 
 
 #CCCMA flags
@@ -43,7 +48,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	  emis/priaem.F90 emis/sdpemi.F90 \
 	  gen/agebc.F90 gen/cnconf.F90 gen/cornme.F90 gen/cornmi.F90 \
 	  gen/nm2pla.F90 gen/pam.F90 gen/pla2nm.F90 \
-	  gen/sdaprop.F90 gen/sdconf.F90 gen/sddens.F90 \
+	  gen/sdaprop.F90 gen/sdconf.F90 \
 	  gen/sdread.F90 gen/sdsum.F90 gen/trc2nm.F90 gen/wrn.F90 gtpconv/bhnucl.F90 \
 	  gtpconv/dunnepar.F90 gtpconv/dunucl.F90 gtpconv/gasdiff.F90 gtpconv/ammnit_activity.F90 gtpconv/grwtrm.F90 \
 	  gtpconv/tdeqsfc.F90 gtpconv/gtpcnv.F90 gtpconv/gtsoa.F90 gtpconv/gtss.F90 \
@@ -96,7 +101,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 
 all:
 	@echo "Target all stages"
-#	$(MAKE) clean
+	$(MAKE) clean
 	$(MAKE) pamfast
 	$(MAKE) scmfast
 	$(MAKE) pamlibrary

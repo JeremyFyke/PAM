@@ -12,9 +12,9 @@ SHELL = /bin/bash
 
 FC = gfortran
 
-NETCDFINC = $(shell nc-config --fflags)
-NETCDFLIB = $(shell nc-config --flibs)
-OPTS_gfortran = -O2 -cpp -DSCM_PAM -ffree-form -fbacktrace -fdefault-double-8 -fdefault-real-8 -fcheck=all -fbounds-check -finit-real-nan -fprotect-parens -fconvert=big-endian
+NETCDFINC = -I/usr/lib64/gfortran/modules -lnetcdff
+NETCDFLIB =
+OPTS_gfortran = -O2 -cpp -DSCM_PAM -ffree-form -fbacktrace -fdefault-double-8 -fdefault-real-8 -fcheck=all -fbounds-check -fprotect-parens -fconvert=big-endian
 
 LIBNAME    = $(PWD)/libpam_$(FC).a
 SCMLIBNAME = $(PWD)/libscm_$(FC).a
@@ -28,7 +28,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	    iface/compar_mod.F90 iface/sdi_mod.F90 iface/sdinfo_mod.F90 rad/rdmod_mod.F90
 
 .FFILES = cloud/ccnact.F90 cloud/ccnc.F90 cloud/ccnpar.F90 cloud/cdncem.F90 cloud/cnbnds.F90 cloud/cncdnca.F90 cloud/cncdncb.F90 cloud/cnextr.F90 \
-      cloud/cloc.F90 cloud/cshpe.F90 \
+          cloud/cloc.F90 cloud/cshpe.F90 \
 	  cloud/cnextrp.F90 cloud/cngrw.F90 cloud/cnigge.F90 cloud/cnigwm.F90 cloud/cnintp.F90  \
 	  cloud/cnrat.F90 cloud/cnrcal.F90 cloud/cnsbnd.F90 cloud/cntscl.F90 cloud/colleff.F90 cloud/equip.F90 cloud/fillh.F90 cloud/scconf.F90 cloud/scldsp.F90 \
 	  cloud/scmicp.F90 cloud/scmom.F90 cloud/scwatm.F90 cloud/sicprd.F90 cloud/suloxi.F90 cloud/swetdep.F90 \
@@ -40,7 +40,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	  emis/priaem.F90 emis/sdpemi.F90 \
 	  gen/agebc.F90 gen/cnconf.F90 gen/cornme.F90 gen/cornmi.F90 \
 	  gen/nm2pla.F90 gen/pam.F90 gen/pla2nm.F90 \
-	  gen/sdaprop.F90 gen/sdconf.F90 gen/sddens.F90 \
+	  gen/sdaprop.F90 gen/sdconf.F90 \
 	  gen/sdread.F90 gen/sdsum.F90 gen/trc2nm.F90 gen/wrn.F90 gtpconv/bhnucl.F90 \
 	  gtpconv/dunnepar.F90 gtpconv/dunucl.F90 gtpconv/gasdiff.F90 gtpconv/ammnit_activity.F90 gtpconv/grwtrm.F90 \
 	  gtpconv/tdeqsfc.F90 gtpconv/gtpcnv.F90 gtpconv/gtsoa.F90 gtpconv/gtss.F90 \
@@ -103,12 +103,12 @@ all:
 pamfast:
 	@echo "Target fast"
 	cd ../; $(MAKE) -f ./SCM/Makefile_CI  $(.OMODULES) INCLUDE=-I.
-	cd ../; $(MAKE) -f ./SCM/Makefile_CI -j 16 $(.OFILES) INCLUDE="-I. -I$(NETCDFINC) -L$(NETCDFLIB)"
+	cd ../; $(MAKE) -f ./SCM/Makefile_CI -j 16 $(.OFILES) INCLUDE="-I. $(NETCDFINC) $(NETCDFLIB)"
 
 scmfast:
 	@echo "Compile SCM files"
 	cd scmpam; $(MAKE) -f ../Makefile_CI  $(.OMODULESSCM) INCLUDE="-I. -I../../"
-	cd scmpam; $(MAKE) -f ../Makefile_CI  $(.OFILESSCM) INCLUDE="-I. -I../../ -I$(NETCDFINC) -L$(NETCDFLIB)"
+	cd scmpam; $(MAKE) -f ../Makefile_CI  $(.OFILESSCM) INCLUDE="-I. -I../../ $(NETCDFINC) $(NETCDFLIB)"
 
 pamlibrary:
 	@echo "Target library"
@@ -125,11 +125,11 @@ scm:
 	@echo "Compile i/o list manager"
 	$(FC) configlist.f90 -o configlist
 	@echo "Compile the PAM/SCM preprocessor to generate tracer boundary conditions"
-	$(FC) $(OPTS_$(FC)) ./preproc_pam.f90 $(LIBNAME) $(SCMLIBNAME) -I../ -I./scmpam/ $-I(NETCDFINC) -L$(NETCDFLIB) -o preproc_pam
+	$(FC) $(OPTS_$(FC)) ./preproc_pam.f90 $(LIBNAME) $(SCMLIBNAME) -I../ -I./scmpam/ $(NETCDFINC) $(NETCDFLIB) -o preproc_pam
 	@echo "Compile the SCM meteorology preprocessor"
-	$(FC) $(OPTS_$(FC)) ./preproc.f90 $(SCMLIBNAME) -I../ -I./scmpam/ -I$(NETCDFINC) $-L(NETCDFLIB) -o preproc
+	$(FC) $(OPTS_$(FC)) ./preproc.f90 $(SCMLIBNAME) -I../ -I./scmpam/ $(NETCDFINC) $(NETCDFLIB) -o preproc
 	@echo "Compile the SCM"
-	$(FC) $(OPTS_$(FC)) ./scm_pam.f90 $(LIBNAME) $(SCMLIBNAME) -I../ -I./scmpam/ -I$(NETCDFINC) -L$(NETCDFLIB) -o scm_pam
+	$(FC) $(OPTS_$(FC)) ./scm_pam.f90 $(LIBNAME) $(SCMLIBNAME) -I../ -I./scmpam/ $(NETCDFINC) $(NETCDFLIB) -o scm_pam
 
 clean:
 	@echo "Target clean"

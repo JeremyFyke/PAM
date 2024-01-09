@@ -33,6 +33,11 @@ program pam_pre
   integer :: nucoa
   integer :: nuemi
   integer :: nupar
+  integer :: npnt2 !<
+  integer :: kextt2 !<
+  integer :: kintt2 !<
+  integer :: imodee !<
+  integer :: imodei !<
   real :: thip
   real :: wgt
   real :: wst
@@ -723,7 +728,17 @@ program pam_pre
   !
   !     * initial aerosol size distributions.
   !
-  call geninit
+  !     * size distribution data.
+  !
+  call sdinp(npnt2,kextt2,kintt2,imodee,imodei)
+  !
+  !    check input information.
+  !
+  if (kintt2 /= kint .or. kextt2 /= kext) then
+    call xit('MAIN',-6)
+  end if
+  !
+  call geninit(npnt2,imodee,imodei)
   imode=3
   call initphys(xrow,sfrcrol,iaind,ntracp,1,1,1,ilev, &
                     igs6,igsp,iso2,ihpo,ihno3,inh3, &

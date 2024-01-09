@@ -30,7 +30,7 @@ subroutine pam(trac,trrat, &
                      vbcg,vasg,vmdg,vssg,vasi,vas1,vas2,vas3,henr,o3frc, &
                      h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco,duwd,dust, &
                      duth,fall,fa10,fa2,fa1,usmk,defa,defc,dtpam, &
-                     sicn_crt,co2,icana,leva,ilga,knt,lsvdust, &
+                     sicn_crt,co2,icana,leva,ilga,knt,lsvdust,knitrate, &
                      pevdrm,pevdrn,pivdrm,pivdrn,piph)
   !
   use compar, only : kxtra2,icfrq,nstpavg,isdiag,isdust,kxtra1
@@ -61,6 +61,7 @@ subroutine pam(trac,trrat, &
   integer, intent(in) :: icana !< Number of distinct canopy types in class
   integer, intent(in) :: knt !< Time step number
   logical, intent(in) :: lsvdust !< switch for turning on/off extra diagnostic calculations for mineral dust processes
+  logical, intent(in) :: knitrate !< switch for turning on/off prognostic nitrate/ammonium
   real, intent(in) :: dtpam !< PAM internal time step \f$[s]\f$
   real, intent(in) :: sicn_crt !< Critical sea ice fraction
   real, intent(in) :: co2 !< Carbon dioxide mixing ratio
@@ -515,12 +516,17 @@ subroutine pam(trac,trrat, &
   so2frc=trrat(:,:,jso2)
   hpfrc =trrat(:,:,jhpo)
   h2so4 =trac(:,:,jgs6)
-  hno3  =trac(:,:,jhno3)
-  nh3   =trac(:,:,jnh3)
   ogas  =trac(:,:,jgsp)
   soap  =ogas+ogpr*dtpam
   so2   =trac(:,:,jso2)
   h2o2  =trac(:,:,jhpo)
+  if (knitrate) then
+     hno3  = trac(:,:,jhno3)
+     nh3   = trac(:,:,jnh3)
+  else
+     hno3 = 0.0
+     nh3  = 0.0
+  end if
   !
   !-----------------------------------------------------------------------
   !     * pla diagnostic fields.
@@ -1246,8 +1252,10 @@ subroutine pam(trac,trrat, &
     end if
     h2so4=h2so4+dtpam*dh2so4dt
     soap=soap+dtpam*dsoapdt
-    hno3=hno3+dtpam*dhno3dt
-    nh3=nh3+dtpam*dnh3dt
+    if (knitrate) then
+       hno3=hno3+dtpam*dhno3dt
+       nh3=nh3+dtpam*dnh3dt
+    end if
     !
     !       * update density (internal mixture) and pla parameters.
     !
@@ -1323,6 +1331,10 @@ subroutine pam(trac,trrat, &
   trac(:,:,jso2)=so2
   trac(:,:,jhpo)=h2o2
   trac(:,:,jgsp)=soap
+  if (knitrate) then
+     trac(:,:,jhno3) = hno3
+     trac(:,:,jnh3)  = nh3
+  end if
   !
   !-----------------------------------------------------------------------
   !     * copy results into aerosol tracer fields.

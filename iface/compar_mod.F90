@@ -31,7 +31,11 @@ module compar
   !
   !     * extra output for mineral dust.
   !
+#if defined(SCM_PAM)
   integer, parameter :: isdust  = 22 !<
+#else
+  integer, parameter :: isdust  = 96 !<
+#endif
   !
   character(len = 20), parameter :: hetv_activity_method = 'KM' ! or 'Pitzer'
   
