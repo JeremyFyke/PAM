@@ -16,7 +16,7 @@ subroutine pam(trac,trrat, &
                      flnddu,focndu,sicndu,gtrdu,fndu, &
                      spot,st02,st03,st04,st06,st13,st14,st15, &
                      st16,st17,suz0,slai,ataus,zfsa,pfsa, &
-                     g_h_no3,g_nh4_no3, &
+                     g_h_hso4,g_h2_so4,g_h_no3,g_nh4_no3, &
                      oednio,oercio,oidnio,oircio,svvbio,svmbio,svcbio, &
                      devbio,dembio,decbio,divbio,dimbio,dicbio,revbio, &
                      rembio,recbio,rivbio,rimbio,ricbio, &
@@ -39,7 +39,7 @@ subroutine pam(trac,trrat, &
                      isintss,iswext,jgs6,jgsp,jhpo,jso2,jhno3,jnh3,kext,kexts,kextbc, &
                      kextmd,kextoc,kextso4,kextss,kint,kints,kintbc,kintmd,kintoc, &
                      kintso4,kintss,pedphis,pedryrc,pephiss,pidphis,pidryrc,piphiss, &
-                     pesltx,densslt,sextf,sintf,wamsul,wh2so4,ntract,ina,yna,ytiny
+                     peslti,densslt,sextf,sintf,wamsul,wh2so4,ntract,ina,yna,ytiny
   use scparm, only : cephi,ciphi,isesc,isext,isextb,isint,isintb
   use sdphys, only : grav,rgas
   use nm2par, only : nm2par0, saltcmp
@@ -278,6 +278,8 @@ subroutine pam(trac,trrat, &
   real, intent(out), dimension(ilga,isaint)   :: pivdrm !< Internally mixed dry deposition velocity mass  \f$[m/s]\f$
   real, intent(out), dimension(ilga,leva,isaint) :: piph !< Aerosol ph value for internally mixed aerosol particles
   !
+  real, intent(inout), dimension(ilga,leva,isaint) :: g_h_hso4 !<
+  real, intent(inout), dimension(ilga,leva,isaint) :: g_h2_so4 !< 
   real, intent(inout), dimension(ilga,leva,isaint) :: g_h_no3 !<
   real, intent(inout), dimension(ilga,leva,isaint) :: g_nh4_no3 !< 
   !
@@ -315,8 +317,6 @@ subroutine pam(trac,trrat, &
   real, dimension(ilga,leva)          :: hno3 !<
   real, dimension(ilga,leva)          :: ogprt !<
   real, dimension(ilga,leva)          :: h2o2frt !<
-  real, dimension(ilga,leva)          :: dersn !<
-  real, dimension(ilga,leva)          :: dersm !<
   real, dimension(ilga,leva)          :: dirsn !<
   real, dimension(ilga,leva,kint)     :: dirsmn !<
   real, dimension(ilga,leva)          :: dinncl !<
@@ -349,7 +349,7 @@ subroutine pam(trac,trrat, &
   real, dimension(ilga,leva,isaext) :: penfrc !<
   real, dimension(ilga,leva,isaext) :: pemfrc !<
   real, dimension(ilga,leva,isaext) :: pestick !<
-  real, dimension(ilga,leva,isaint) :: amnitmol !<
+  real, dimension(ilga,leva,isaint,kints) :: pimol !<
   real, dimension(ilga,leva,isaint) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$
   real, dimension(ilga,leva,isaint) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for internally mixed aerosol
   real, dimension(ilga,leva,isaint) :: piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture
@@ -387,7 +387,6 @@ subroutine pam(trac,trrat, &
   real, dimension(ilga,leva,isaint,kints) :: pifrcs !< Aerosol (dry) mass fraction of salts for internally mixed aerosol
   real, dimension(ilga,leva,isaint,kint) :: pimfrc !<
   real, dimension(ilga,leva,isaint,kint) :: pidfdt !<
-  real, dimension(ilga,leva,isaint) :: tifrc !<
   real, dimension(ilga,leva,isaext) :: peflxn !<
   real, dimension(ilga,leva,isaext) :: peflxm !<
   real, dimension(ilga,leva,isaint) :: piflxn !<
@@ -477,7 +476,12 @@ subroutine pam(trac,trrat, &
   !
   do is=1,isaext
     kx=sextf%isaer(is)%ityp
-    ntx = pesltx(kx)
+    ntx = ina 
+    do kxt=1,kexts
+      if (kx == kxt) then
+         ntx = peslti(kx)
+      end if
+    end do
     peddn  (:,:,is)=densslt(ntx)
     pestick(:,:,is)=aextf%tp(kx)%stick
   end do
@@ -595,7 +599,7 @@ subroutine pam(trac,trrat, &
   !     * wet aerosol properties.
   !
   call sdaprop (pewetrc,pekappa,penuio,pemolw,peddnsl,peddnis,peepsm,piwetrc, &
-                    pikappa,pinuio,pimolw,piddnsl,piddnis,piepsm,amnitmol, &
+                    pikappa,pinuio,pimolw,piddnsl,piddnis,piepsm,pimol, &
                     pen0,pephi0,pepsi,peddn,pin0,piphi0,pipsi,pifrcs, &
                     ta,rha,ilga,leva)
   !
@@ -1186,7 +1190,7 @@ subroutine pam(trac,trrat, &
     end if
     call gtpcnv(dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
                 pifrc,pifrcs,piddn,pimas,pin0,pinum,piphi0,pipsi, &
-                piwetrc,amnitmol,g_h_no3,g_nh4_no3,ta,pha,rhta, &
+                piwetrc,pimol,g_h_hso4,g_h2_so4,g_h_no3,g_nh4_no3,ta,pha,rhta, &
                 rhoa,h2so4,soap,hno3,nh3,xnh3,sgpr,pblts,piph, &
                 dtpam,ilga,leva,dirsn,dirsmn,dinncl,dicncl,dicnd,ierrsd)
     dncldt=dicncl

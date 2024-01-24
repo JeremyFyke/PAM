@@ -255,6 +255,8 @@ program driver_pam
   real, allocatable, dimension(:,:,:) :: dxcdt !<
   real, allocatable, dimension(:,:,:) :: xrowr !<
   real, allocatable, dimension(:,:,:) :: sfrcr !<
+  real, allocatable, dimension(:,:,:) :: ghhso4row !<
+  real, allocatable, dimension(:,:,:) :: gh2so4row !<
   real, allocatable, dimension(:,:,:) :: ghno3row !<
   real, allocatable, dimension(:,:,:) :: gnh4no3row !<
   real, allocatable, dimension(:) :: dmso !<
@@ -1074,6 +1076,8 @@ program driver_pam
     allocate(dxcdt  (ilg,ilev,ntrac))
     allocate(sfrcrol(ilg,ilev,ntrac))
     allocate(sfrcr  (ilg,ilev,ntrac))
+    allocate(ghhso4row(ilg,ilev,isaintt))
+    allocate(gh2so4row(ilg,ilev,isaintt))
     allocate(ghno3row(ilg,ilev,isaintt))
     allocate(gnh4no3row(ilg,ilev,isaintt))
     allocate(zcdnpam(ilg,ilev))
@@ -1546,6 +1550,8 @@ program driver_pam
     call r2dfldrs('decb',decbrow(1,1,1),ilev,kextt)
     call r2dfldrs('remb',rembrow(1,1,1),ilev,kextt)
     call r2dfldrs('recb',recbrow(1,1,1),ilev,kextt)
+    call r2dfldrs('ghhso4',ghhso4row(1,1,1),ilev,isaintt)
+    call r2dfldrs('gh2so4',gh2so4row(1,1,1),ilev,isaintt)
     call r2dfldrs('ghno3',ghno3row(1,1,1),ilev,isaintt)
     call r2dfldrs('gnh4no3',gnh4no3row(1,1,1),ilev,isaintt)
     !
@@ -2049,7 +2055,7 @@ program driver_pam
                      sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
                      dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
                      dsuem4,o3row,hno3row,nh3row,nh4row,dt, &
-                     ghno3row,gnh4no3row, &
+                     ghhso4row,gh2so4row,ghno3row,gnh4no3row, &
                      co2_ppm,itx,tmin,zcdnpam,bcicrow,depbrol, &
                      cornrow,cormrow,rsn1row,rsm1row, &
                      vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &

@@ -11,7 +11,7 @@ subroutine geninit(npnt,imodee,imodei)
                          pedphis,peismax,peismin,pephiss, &
                          pidphis,piismax,piismin,piphiss, &
                          r0,sextf,ycnst,ylarge,yna,ypi,ysmall
-  use nm2par, only : nm2par0, saltcmp
+  use nm2par, only : nm2par0, saltcmp, sddens
   !
   implicit none
   !

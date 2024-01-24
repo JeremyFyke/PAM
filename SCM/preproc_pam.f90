@@ -216,6 +216,8 @@ program pam_pre
   real, allocatable, dimension(:) :: rsm2row !<
   real, allocatable, dimension(:) :: rsn3row !<
   real, allocatable, dimension(:) :: rsm3row !<
+  real, allocatable, dimension(:,:) :: ghhso4row !<
+  real, allocatable, dimension(:,:) :: gh2so4row !<
   real, allocatable, dimension(:,:) :: ghno3row !<
   real, allocatable, dimension(:,:) :: gnh4no3row !<
   real, dimension(isdiag) :: sdvlrow !<
@@ -404,7 +406,7 @@ program pam_pre
   allocate(acssrow(ilev))
   allocate(acmdrow(ilev))
   allocate(ntrow(ilev))
-  allocate(xfrcrow(ilg,ilev,3))
+  allocate(xfrcrow(1,ilev,3))
   allocate(n20row(ilev))
   allocate(n50row(ilev))
   allocate(n100row(ilev))
@@ -426,6 +428,8 @@ program pam_pre
   allocate(rsm2row(ilev))
   allocate(rsn3row(ilev))
   allocate(rsm3row(ilev))
+  allocate(ghhso4row(ilev,isaintt))
+  allocate(gh2so4row(ilev,isaintt))
   allocate(ghno3row(ilev,isaintt))
   allocate(gnh4no3row(ilev,isaintt))
   !
@@ -855,7 +859,7 @@ program pam_pre
   !-----------------------------------------------------------------------
   !     * initialize pam internal arrays.
   !
-  allocate(acsltrow(ilg,ilev,kints))
+  allocate(acsltrow(1,ilev,kints))
   allocate(acnamerow(kints))
   oednrow=yna
   oercrow=yna
@@ -968,6 +972,8 @@ program pam_pre
     fa1row =0.
     usmkrow=0.
   end if
+  ghhso4row=1.
+  gh2so4row=1.
   ghno3row=1.
   gnh4no3row=1.
   !
@@ -999,6 +1005,8 @@ program pam_pre
   call w2dfldrs('decb',decbrow,ilev,kextt)
   call w2dfldrs('remb',rembrow,ilev,kextt)
   call w2dfldrs('recb',recbrow,ilev,kextt)
+  call w2dfldrs('ghhso4',ghhso4row,ilev,isaintt)
+  call w2dfldrs('gh2so4',gh2so4row,ilev,isaintt)
   call w2dfldrs('ghno3',ghno3row,ilev,isaintt)
   call w2dfldrs('gnh4no3',gnh4no3row,ilev,isaintt)
   !

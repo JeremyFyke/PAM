@@ -1113,6 +1113,18 @@ UNITS='NA'
 DIM(1)='level'
 DIM(2)='kextt'
 
+NAME='ghhso4'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='isaintt'
+
+NAME='gh2so4'
+LNAME='PLA work field'
+UNITS='NA'
+DIM(1)='level'
+DIM(2)='isaintt'
+
 NAME='ghno3'
 LNAME='PLA work field'
 UNITS='NA'

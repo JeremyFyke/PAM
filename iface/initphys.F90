@@ -15,7 +15,7 @@ subroutine initphys(xrow,sfrc,iaind,ntracp,ilg,il1,il2,ilev, &
                          pedphis,pephiss,pidphis,piphiss, &
                          sextf,sintf,yna,ysmall,aintf
   use sdinfo, only : gas
-  use nm2par, only : nm2par0, saltcmp
+  use nm2par, only : nm2par0, saltcmp, sddens
  !
   implicit none
   !
@@ -231,6 +231,13 @@ subroutine initphys(xrow,sfrc,iaind,ntracp,ilg,il1,il2,ilev, &
     peddn(:,:,is)=aextf%tp(kx)%dens
   end do
   !
+  !     density for internally mixed aerosol.
+  !
+  if (isaint > 0) then
+    call saltcmp(pifrcs,pifrc,ilga,leva)
+    call sddens(piddn,pifrcs,ilga,leva)
+  end if
+  !
   !     convert input pla parameters to number and mass concentrations
   !     for externally mixed types of aerosols. this ensures that the
   !     pla variance parameter is consistent with the specified
@@ -246,12 +253,6 @@ subroutine initphys(xrow,sfrc,iaind,ntracp,ilg,il1,il2,ilev, &
         piddn,ilga,leva,isaint)
   end if
   if (krspsi .or. ismod==2) then
-    !
-    !     density for internally mixed aerosol.
-    !
-    if (isaint > 0) then
-      call saltcmp(pifrcs,pifrc,ilga,leva)
-    end if
     !
     !       check aerosol number and mass concentrations and correct,
     !       if necessary.

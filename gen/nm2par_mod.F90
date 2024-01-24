@@ -155,7 +155,7 @@ end subroutine nm2par0
 !
 subroutine saltcmp(pifrcs,pifrc,ilga,leva,xifrc)
   !
-  use sdparm, only : isaint,kint,kints,wso4,wnh4,wslt,ysmall,ylarge, &
+  use sdparm, only : isaint,kint,kints,wso4,wnh4,wslt,ysmall,ylarge,yna, &
                      iinnh4,iinso4,isintnh4,isintso4,kintso4,kintno3,kintnh4, &
                      pislti,rngsltmax,rngsltstart,rngsltend,pinmol,pispc,aintf
   !
@@ -235,7 +235,11 @@ subroutine saltcmp(pifrcs,pifrc,ilga,leva,xifrc)
   end do
   
   if (present(xifrc)) then
-    xifrc = tifrc
+    where ( abs(abs(tifrc)-ylarge) < ysmall )
+      xifrc = yna
+    elsewhere
+      xifrc = tifrc
+    endwhere
   end if
   !
   return

@@ -118,7 +118,7 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   !
   !     * work arrays.
   !
-  real, dimension(ilga,leva,isaint) :: amnitmol !< Ammonium nitrate molality \f$[mol/kg^3]\f$, internal mixture
+  real, dimension(ilga,leva,isaint,kints) :: pimol !< Species molality \f$[mol/kg^3]\f$, internal mixture
   real, dimension(ilga,leva,isaext) :: pedphi0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$
   real, dimension(ilga,leva,isaext) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for externally mixed aerosol
   real, dimension(ilga,leva,isaext) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture
@@ -409,7 +409,7 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
     if (isaint > 0 .or. isaext > 0) then
       rhat=0.5
       call sdaprop (pewetrc,pekappa,penuio,pemolw,peddnsl,peddnis,peepsm,piwetrc, &
-                        pikappa,pinuio,pimolw,piddnsl,piddnis,piepsm,amnitmol, &
+                        pikappa,pinuio,pimolw,piddnsl,piddnis,piepsm,pimol, &
                         pen0,pephi0,pepsi,peddn,pin0,piphi0,pipsi,pifrcs, &
                         ta,rhat,ilga,leva)
     end if
@@ -458,7 +458,7 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
     if (isaint > 0 .or. isaext > 0 .and. isdnum > 1) then
 
       call sdaprop (pewetrc,pekappa,penuio,pemolw,peddnsl,peddnis,peepsm,piwetrc, &
-                        pikappa,pinuio,pimolw,piddnsl,piddnis,piepsm,amnitmol, &
+                        pikappa,pinuio,pimolw,piddnsl,piddnis,piepsm,pimol, &
                         pen0,pephi0,pepsi,peddn,pin0,piphi0,pipsi,pifrcs, &
                         ta,rha,ilga,leva)
       !

@@ -7,7 +7,7 @@
 !
 subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
                    pifrc,pifrcs,piddn,pimas,pin0,pinum,piphi0,pipsi, &
-                   piwetrc,amnitmol,g_h_no3,g_nh4_no3,t,p,rh, &
+                   piwetrc,pimol,g_h_hso4,g_h2_so4,g_h_no3,g_nh4_no3,t,p,rh, &
                    rhoa,h2so4i,soapi,hno3i,nh3i,cnh3v,sgpr,pblts,piph, &
                    dt,ilga,leva,dirsn,dirsm,dinncl,dicncl,dicnd,ierr)
   !
@@ -20,6 +20,28 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
   !
   implicit none
   !
+   interface 
+    subroutine tdeqsfc(chno3,cnh3,csoap, &
+                       chno3inf,cnh3inf,dgce,g_h_hso4,g_h2_so4,g_h_no3,g_nh4_no3, &
+                       t,rho,pimol,piph,dt,ilga,leva)
+      use sdparm, only : isaint, ngasgp, kints   
+      use fpdef,  only : r8
+      integer, intent(in) :: ilga
+      integer, intent(in) :: leva
+      real, intent(in) :: dt
+      real, intent(in), dimension(ilga,leva) :: cnh3inf, chno3inf
+      real, intent(in), dimension(ilga,leva,isaint,kints) :: pimol
+      real(r8), intent(in), dimension(ilga,leva,isaint,ngasgp) :: dgce
+      real, intent(in), dimension(ilga,leva), target :: t
+      real, intent(in), dimension(ilga,leva) :: rho
+      real, intent(out), dimension(ilga,leva,isaint) :: chno3, cnh3, csoap, piph
+      real, intent(inout), dimension(ilga,leva,isaint), target :: g_h_hso4
+      real, intent(inout), dimension(ilga,leva,isaint), target :: g_h2_so4
+      real, intent(inout), dimension(ilga,leva,isaint), target :: g_h_no3
+      real, intent(inout), dimension(ilga,leva,isaint), target :: g_nh4_no3
+    end subroutine tdeqsfc
+   end interface
+   
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
   real, intent(in) :: dt !<
@@ -51,6 +73,8 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
   real, intent(in), dimension(ilga,leva) :: nh3i !< Initial NH3 mass mixing ratio \f$[kg/kg]\f$
   real, intent(in), dimension(ilga,leva) :: soapi !< Initial SOAP mass mixing ratio \f$[kg/kg]\f$
   real, intent(in), dimension(ilga,leva) :: cnh3v !< Gas-phase ammonia (NH3) volume mixing ratio
+  real, intent(inout), dimension(ilga,leva,isaint) :: g_h_hso4
+  real, intent(inout), dimension(ilga,leva,isaint) :: g_h2_so4
   real, intent(inout), dimension(ilga,leva,isaint) :: g_h_no3
   real, intent(inout), dimension(ilga,leva,isaint) :: g_nh4_no3
   real, intent(in), dimension(ilga,leva,isaint) :: piddn !< (Dry) density for internally mixed aerosol particles
@@ -66,7 +90,7 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
   real, intent(in), dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$,
   !< mode size) int. mixture
   real, intent(in), dimension(ilga,leva,isaint) :: piwetrc !< Total/wet paricle radius \f$[m\f$, int. mixture
-  real, intent(in), dimension(ilga,leva,isaint) :: amnitmol !< Ammonium nitrate molality \f$[mol/kg^3]\f$, internal mixture
+  real, intent(in), dimension(ilga,leva,isaint,kints) :: pimol !< Species molality \f$[mol/kg^3]\f$, internal mixture
   real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
   !< for internally mixed aerosol
   real, intent(in), dimension(ilga,leva,isaint,kints) :: pifrcs !< Aerosol (dry) mass fraction of salts for internally mixed aerosol
@@ -191,7 +215,6 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
   real, dimension(ilga,leva,isaint) :: cno3
   real, dimension(ilga,leva,isaint) :: cnh4
   real, dimension(ilga,leva,isaint) :: cnh4s
-  real, dimension(ilga,leva,isaint) :: ch2so4sfc
   real, dimension(ilga,leva,isaint) :: csoapsfc
   real, dimension(ilga,leva) :: tixncl 
   real(r8), dimension(ilga,leva) :: gnucla
@@ -211,6 +234,7 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
   real(r8), dimension(ilga,leva) :: acndso4
   real, dimension(ilga,leva) :: plfn
   real, dimension(ilga,leva,isaint) :: pcor
+  real, dimension(ilga,leva,isaint) :: pcorx
   real, dimension(ilga,leva,kint) :: picndm 
   real, dimension(ilga,leva,isaint,kint) :: pigcnd
   real, dimension(ilga,leva,isaint,kint) :: pisclm
@@ -239,6 +263,7 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
   real, dimension(ilga,leva,ngasgp) :: frp
   real, dimension(ilga,leva) :: plam
   real, dimension(ilga,leva) :: pertcx
+  real, dimension(ilga,leva) :: pertcxmax
   real, dimension(ilga,leva,isaint) :: pertcnh3
   real, dimension(ilga,leva,isaint) :: pertchno3
   real, dimension(ilga,leva) :: pertcnh3t
@@ -770,18 +795,17 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
   !
   !     concentrations of condensable gases at the surface of the particles (mol/kg).
   !
-  ch2so4sfc=0.
-  csoapsfc=0.
-  if ( kintno3 > 0 .and. kintnh4 > 0 ) then
-    chno3 = hno3i/whno3
-    cnh3 = nh3i/wnh3
-    if (isaint > 0) then
-      call tdeqsfc(chno3sfc,cnh3sfc,chno3,cnh3,dgce,g_h_no3,g_nh4_no3, &
-           t,rhoa,amnitmol,piph,dt,ilga,leva)
-    end if
-    !
-    !     convert ammonia and nitric acid gas-phase concentrations to fmol/m3.
-    !
+  chno3 = hno3i/whno3
+  cnh3 = nh3i/wnh3
+  if (isaint > 0) then
+    call tdeqsfc(chno3sfc,cnh3sfc,csoapsfc, &
+           chno3,cnh3,dgce,g_h_hso4,g_h2_so4,g_h_no3,g_nh4_no3, &
+           t,rhoa,pimol,piph,dt,ilga,leva)
+  end if
+  if ( kintso4 > 0 .and. kintnh4 > 0 ) then
+  !
+  !     convert ammonia and nitric acid gas-phase concentrations to fmol/m3.
+  !
     chno3 = chno3*rhoa*yscale
     cnh3  = cnh3*rhoa*yscale
     do is=1,isaint
@@ -796,6 +820,14 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
     do is=1,isaint
       pertcnh3  (:,:,is) = (cnh3-cnh3sfc(:,:,is))*dgce(:,:,is,mnh3)
       pertchno3 (:,:,is) = (chno3-chno3sfc(:,:,is))*dgce(:,:,is,mhno3)
+      where ( pertcnh3(:,:,is) > 0. .and. pertchno3(:,:,is) > 0. )
+        pertcnh3(:,:,is) = min(pertcnh3(:,:,is),pertchno3(:,:,is))
+      elsewhere ( pertcnh3(:,:,is) < 0. .and. pertchno3(:,:,is) < 0. )
+        pertcnh3(:,:,is) = max(pertcnh3(:,:,is),pertchno3(:,:,is))
+      elsewhere
+        pertcnh3(:,:,is) = 0.
+      endwhere
+      pertchno3(:,:,is) = pertcnh3(:,:,is)
       pertcnh3t (:,:) = pertcnh3t(:,:) + pertcnh3(:,:,is)
       pertchno3t(:,:) = pertchno3t(:,:) + pertchno3(:,:,is)
     end do
@@ -879,7 +911,7 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
     !
     termx=pertc*dgce(:,:,is,mh2so4)
     dgcnd(:,:,is,mh2so4)=termx*fmulf
-    if ( kintno3 > 0 .and. kintnh4 > 0 ) then
+    if ( kintso4 > 0 .and. kintnh4 > 0 ) then
       !
       !       ammonia concentration change associated with sulfuric acid condensation.
       !       if possible, condensation fully neutralizes the sulfate concentration changes.
@@ -887,8 +919,10 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
       where( abs(dgce(:,:,is,mh2so4)) > ytiny .and. abs(dgce(:,:,is,mnh3)) > ytiny )
         pertcx=max(cnh3-2.*pertc*dgce(:,:,is,mh2so4)/dgce(:,:,is,mnh3),0.)
         pertcx=(cnh3-pertcx)*dgce(:,:,is,mnh3)
+        pertcxmax=cnh3*dgce(:,:,is,mnh3)
       else where
         pertcx=0.
+        pertcxmax=0.
       end where
       !
       !       correction factor for the ammonia concentration associated with nitrate,
@@ -908,6 +942,12 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
       !       save the final, corrected ammonia concentration change.
       !
       dcnh3=pertcx+pcor(:,:,is)*pertcnh3(:,:,is)
+      where ( dcnh3 < pertcxmax .and. pcor(:,:,is)*pertcnh3(:,:,is) < -ytiny)
+        pcorx(:,:,is)=min(max((dcnh3-pertcxmax)/(pcor(:,:,is)*pertcnh3(:,:,is)),0.),1.)
+      elsewhere
+        pcorx(:,:,is)=1.
+      endwhere
+      dcnh3=pertcx+pcorx(:,:,is)*pcor(:,:,is)*pertcnh3(:,:,is)
       termx=dcnh3*wnh3/yscale
       dgcnd(:,:,is,mnh3)=dgcnd(:,:,is,mnh3)+termx
       where (abs(ticndgp(:,:,is,mnh3)) > ytiny)
@@ -916,7 +956,7 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
       !
       !       save the final, corrected nitric acid concentration change.
       !   
-      dchno3=pcor(:,:,is)*pertchno3(:,:,is)
+      dchno3=pcorx(:,:,is)*pcor(:,:,is)*pertchno3(:,:,is)
       termx=dchno3*whno3/yscale
       dgcnd(:,:,is,mhno3)=dgcnd(:,:,is,mhno3)+termx
       where (abs(ticndgp(:,:,is,mhno3)) > ytiny)
@@ -1054,13 +1094,12 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
   !
   !     change in aerosol number from nucleation. dinncl in 1/kg.
   !
-  dinncl=max(-(dicncl+tixncl)/pmassin,0.)
+  dinncl=-(dicncl+tixncl)/pmassin
   !
   !-----------------------------------------------------------------------
   !     change in aerosol species concentrations from condensation.
   !
   pigcnd=0.
-  picndm=0.
   do k=1,kint
     if ( pigas(k) .ne. ina ) then
       picndm(:,:,k)=-sum(dgcnd(:,:,:,pigas(k)),dim=3)/rhoa(:,:)
@@ -1087,10 +1126,10 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
                                           piphiss(is),pidphis(is)) &
                 +ticar2(il,l,is,k)*sdintb(piphi0(il,l,is),pipsi(il,l,is),2., &
                                           piphiss(is),pidphis(is)))
-            if (2+abs(exponent(pigcnd(il,l,is,k)) - exponent(pisclm(il,l,is,k))) &
-                 < maxexponent(pigcnd(il,l,is,k)) .and. pisclm(il,l,is,k)/=0. ) then
-              pisclm(il,l,is,k)=pigcnd(il,l,is,k)/pisclm(il,l,is,k)
-            endif
+!            if (2+abs(exponent(pigcnd(il,l,is,k)) - exponent(pisclm(il,l,is,k))) &
+!                 < maxexponent(pigcnd(il,l,is,k)) .and. pisclm(il,l,is,k)/=0. ) then
+!              pisclm(il,l,is,k)=pigcnd(il,l,is,k)/pisclm(il,l,is,k)
+!            endif
           end if
         end do 
       end do
@@ -1155,20 +1194,22 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
      end do
   end do
   do k=1,kint
-    do l=1,leva
-      do il=1,ilga
-      !
-      !       correct aerosol species mass concentration.
-      !
-        term6=pimtot(il,l,k)+picndm(il,l,k)
-        if (2+abs(exponent(term6) - exponent(totm(il,l,k))) &
-            < maxexponent(term6) .and. totm(il,l,k)/=0. ) then
-          cfm=term6/totm(il,l,k)
-          timst(il,l,:,k)=timst(il,l,:,k)*cfm
-          dirsm(il,l,k)=dirsm(il,l,k)*cfm
-        end if
+    if ( pigas(k) .ne. ina ) then
+      do l=1,leva
+        do il=1,ilga
+        !
+        !       correct aerosol species mass concentration.
+        !
+          term6=pimtot(il,l,k)+picndm(il,l,k)
+          if (2+abs(exponent(term6) - exponent(totm(il,l,k))) &
+              < maxexponent(term6) .and. totm(il,l,k)/=0. ) then
+            cfm=term6/totm(il,l,k)
+            timst(il,l,:,k)=timst(il,l,:,k)*cfm
+            dirsm(il,l,k)=dirsm(il,l,k)*cfm
+          end if
+         end do
       end do
-    end do
+    end if
   end do
   !
   !-----------------------------------------------------------------------
@@ -1208,15 +1249,9 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
     dinncl=term1*dinncl
   end where
   dh2so4dt=(termx-h2so4i)/dt
-  if ( kintno3 > 0 ) then
+  if ( kintso4 > 0 .and. kintnh4 > 0 ) then
     dhno3dt = -(picndm(:,:,kintno3)/wrat(pigas(kintno3)))/dt
-  else
-    dhno3dt = 0.
-  end if
-  if ( kintnh4 > 0 ) then
-    dnh3dt = -(picndm(:,:,kintnh4)/wrat(pigas(kintnh4)))/dt
-  else
-    dnh3dt = 0.
+    dnh3dt  = -(picndm(:,:,kintnh4)/wrat(pigas(kintnh4)))/dt
   end if
   termx=soapi-picndm(:,:,kintoc)/wrat(pigas(kintoc))
   dsoapdt=(termx-soapi)/dt

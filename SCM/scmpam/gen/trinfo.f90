@@ -81,7 +81,6 @@ subroutine trinfo(ntracp,iainda,iaindt,itrwet,ntrac,knitrate,mynode)
   !     * specify tracer names for gases (needs to be consistent with
   !     * parameter maxothr).
   !
-  if (maxothr /= 5) call xit('TRINFO',-4)
   chmnam(maxaero+1)=' SO2'
   chmnam(maxaero+2)=' DMS'
   chmnam(maxaero+3)=' HPO'

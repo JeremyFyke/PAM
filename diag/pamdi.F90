@@ -115,7 +115,7 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
   real, dimension(ilga,leva,isaint) :: pikappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
   real, dimension(ilga,leva,isaint) :: piepsm !< Fraction of soluble mass for internally mixed aerosol types
   real, dimension(ilga,leva,isaint) :: piwetrc !< Radius for wet internally mixed aerosol particles
-  real, dimension(ilga,leva,isaint) :: amnitmol !<
+  real, dimension(ilga,leva,isaint,kints) :: pimol !<
   real, dimension(ilga,leva)   :: emcdnc !<
   real, dimension(ilga,leva,isextb) :: ceddnis !< Density of insoluble material for externally mixed aerosol types \f$[kg/m^3]\f$
   real, dimension(ilga,leva,isextb) :: ceddnsl !< Dry particle densities (externally mixed aerosols) for soluble aerosol \f$[kg/m^3]\f$
@@ -193,7 +193,7 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
   !
   rhta=0.6
   call sdaprop (pewetrc,pekappa,penuio,pemolw,peddnsl,peddnis,peepsm,piwetrc, &
-                    pikappa,pinuio,pimolw,piddnsl,piddnis,piepsm,amnitmol, &
+                    pikappa,pinuio,pimolw,piddnsl,piddnis,piepsm,pimol, &
                     pen0,pephi0,pepsi,peddn,pin0,piphi0,pipsi,pifrcs, &
                     ta,rhta,ilga,leva)   
   if (isaext > 0) then

@@ -7,13 +7,13 @@
 !
 !-----------------------------------------------------------------------
 subroutine sdaprop (pewetrc,pekappa,penuio,pemolw,peddnsl,peddnis,peepsm,piwetrc, &
-                          pikappa,pinuio,pimolw,piddnsl,piddnis,piepsm,amnitmol, &
+                          pikappa,pinuio,pimolw,piddnsl,piddnis,piepsm,pimol, &
                           pen0,pephi0,pepsi,peddn,pin0,piphi0,pipsi,pifrcs, &
                           ta,rha,ilga,leva)
   !
-  use sdparm, only : aextf,aextfg,aintfg,isaext,isaint, &
+  use sdparm, only : aextfg,aintfg,isaext,isaint, &
                          kext,kexts,kint,kints,kintno3, &
-                         pedryrc,pidryrc,pislti,pisltx,pesltx,dnh2o,wslt, &
+                         pedryrc,pidryrc,pislti,pisltx,peslti,dnh2o,wslt, &
                          r0,sextf,sintf,ylarges,yna,ypi,ytiny,ysmall,nsltcmpd, &
                          densslt,sltnuio,ina, &
                          nsltcmpd,npnt,pkatpi,rhpnt
@@ -26,7 +26,7 @@ subroutine sdaprop (pewetrc,pekappa,penuio,pemolw,peddnsl,peddnis,peepsm,piwetrc
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
   real, intent(out), dimension(ilga,leva,isaext) :: pewetrc !< Total/wet paricle radius \f$[m]\f$, external mixture
   real, intent(out), dimension(ilga,leva,isaint) :: piwetrc !< Total/wet paricle radius \f$[m]\f$, internal mixture
-  real, intent(out), dimension(ilga,leva,isaint) :: amnitmol !< Ammonium nitrate molality \f$[mol/kg^3]\f$, internal mixture
+  real, intent(out), dimension(ilga,leva,isaint,kints) :: pimol !< Species molality \f$[mol/kg^3]\f$, internal mixture
   real, intent(out), dimension(ilga,leva,isaext) :: pekappa !<
   real, intent(out), dimension(ilga,leva,isaint) :: pikappa !<
   real, intent(out), dimension(ilga,leva,isaext) :: penuio !<
@@ -149,21 +149,17 @@ subroutine sdaprop (pewetrc,pekappa,penuio,pemolw,peddnsl,peddnis,peepsm,piwetrc
   if (kext > 0) then
     do is=1,isaext
       kx=sextf%isaer(is)%ityp
-      ntx = pesltx(kx)
-      if ( ntx .ne. ina) then
-        if ( abs(aextf%tp(kx)%kappa-yna) > ytiny ) then
-          pekap(:,:,is)=aextf%tp(kx)%kappa
-          pekappa(:,:,is)=aextf%tp(kx)%kappa
-        else
-          pekap(:,:,is)=wgt*pkatpi1(:,:,ntx)+(1.-wgt)*pkatpi2(:,:,ntx)
-          pekappa(:,:,is)=pkatpi(npnt,ntx)
-        endif
+      ntx = ina 
+      do kxt=1,kexts
+        if (kx == kxt) then
+           ntx = peslti(kx)
+        end if
+      end do
+      if ( ntx /= ina) then
+        pekap(:,:,is)=wgt*pkatpi1(:,:,ntx)+(1.-wgt)*pkatpi2(:,:,ntx)
+        pekappa(:,:,is)=pkatpi(npnt,ntx)
         pekmax(is)=maxval(pekap(:,:,is))
-        if ( abs(aextf%tp(kx)%nuio-yna) > ytiny ) then
-          penuio(:,:,is)=aextf%tp(kx)%nuio-yna
-        else
-          penuio(:,:,is)=sltnuio(ntx)
-        endif
+        penuio(:,:,is)=sltnuio(ntx)
         pemolw(:,:,is)=wslt(ntx)
         if (pkatpi(npnt,ntx) > ytiny) then
           peddnsl=peddn
@@ -190,9 +186,9 @@ subroutine sdaprop (pewetrc,pekappa,penuio,pemolw,peddnsl,peddnis,peepsm,piwetrc
     pifrcslt=0.
     pifrcislt=0.
     do is=1,isaint
+      isi=sintf%isaer(is)%isi
       do kx=1,kints
         ntx=pislti(kx)
-        isi=sintf%isaer(is)%isi
         pivfrc(:,:,is,kx)= pifrcs(:,:,isi,kx)/densslt(pislti(kx))
         pivfrct(:,:,is)=pivfrct(:,:,is)+pivfrc(:,:,is,kx)
         if (pkatpi(npnt,ntx) > ytiny) then
@@ -446,18 +442,20 @@ subroutine sdaprop (pewetrc,pekappa,penuio,pemolw,peddnsl,peddnis,peepsm,piwetrc
       else
         piwetrc(:,:,is)=pidryrc(is)
         akelv=1.
+        fgrwth=1.
       end if
+      !     * equilibrium ammonium nitrate molality (mol/kg-H2O), from volume ratios.
       !
-      !     * equilibrium ammonium nitrate molality (mol/kg-H2O).
-      !
-      amnitmol(:,:,is)=1.
-      if ( kintno3 > 0 ) then
-        ntx=pisltx(kintno3)
+      isi=sintf%isaer(is)%isi
+      do kx=1,kints
+        ntx=pislti(kx)
         where (abs(piepsm(:,:,is)-yna) > ysmall)
-          amnitmol(:,:,is)=(akelv/rhat-1.)/((wgt*pkatpi1(:,:,ntx)+(1.-wgt)*pkatpi2(:,:,ntx)) &
-                        *wslt(ntx)*dnh2o/densslt(ntx))
+          pimol(:,:,is,kx)=(pifrcs(:,:,isi,kx)/(densslt(ntx)*pivfrct(:,:,is)))/fgrwth &
+                          *(densslt(ntx)/(wslt(ntx)*dnh2o))
+        else where
+          pimol(:,:,is,kx)=1.
         end where
-      endif 
+      end do
     end do
   end if
   !

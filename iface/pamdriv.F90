@@ -26,7 +26,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
                          sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
                          dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
                          dsuem4,o3row,hno3row,nh3row,nh4row,timst, &
-                         ghno3row,gnh4no3row, &
+                         ghhso4row,gh2so4row,ghno3row,gnh4no3row, &
                          co2_ppm,kount,tmin,zcdnrow,bcicrow,depbrol, &
                          cornrow,cormrow,rsn1row,rsm1row, &
                          vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
@@ -186,7 +186,9 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   real, intent(inout), dimension(ilg) :: depbrol !< total (dry + wet) black carbon deposition flux (kg/m2/sec)
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< grid-cell mean tracer mass mixing ratio (kg/kg)
   real, intent(inout), dimension(ilg,ilev,ntrac) :: sfrcrol !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,isaintt) :: ghno3row !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,isaintt) :: ghhso4row  !< pla internal array
+  real, intent(inout), dimension(ilg,ilev,isaintt) :: gh2so4row  !< pla internal array 
+  real, intent(inout), dimension(ilg,ilev,isaintt) :: ghno3row   !< pla internal array
   real, intent(inout), dimension(ilg,ilev,isaintt) :: gnh4no3row !< pla internal array 
   !
   real, intent(out), dimension(ilg,ilev) :: cornrow !< pla numerical diagnostic array (number correction)
@@ -320,6 +322,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   real, dimension(ilga,leva,kext)        :: rembio !<
   real, dimension(ilga,leva)             :: rivbio !<
   real, dimension(ilga,leva)             :: rimbio !<
+  real, dimension(ilga,leva,isaint)      :: g_h_hso4
+  real, dimension(ilga,leva,isaint)      :: g_h2_so4
   real, dimension(ilga,leva,isaint)      :: g_h_no3 !<
   real, dimension(ilga,leva,isaint)      :: g_nh4_no3 !<
   !
@@ -720,6 +724,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   rimbio=rimbrow(il1:il2,msgp1a:ilev)
   ricbio=nint(ricbrow(il1:il2,msgp1a:ilev))
   !
+  g_h_hso4=ghhso4row(il1:il2,msgp1a:ilev,:)
+  g_h2_so4=gh2so4row(il1:il2,msgp1a:ilev,:)
   g_h_no3=ghno3row(il1:il2,msgp1a:ilev,:)
   g_nh4_no3=gnh4no3row(il1:il2,msgp1a:ilev,:)
   !
@@ -738,7 +744,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
                flnddu,focndu,sicndu,gtrdu,fndu, &
                spot,st02,st03,st04,st06,st13,st14,st15, &
                st16,st17,suz0,slai,ataus,zfsa,pfsa, &
-               g_h_no3,g_nh4_no3, &
+               g_h_hso4,g_h2_so4,g_h_no3,g_nh4_no3, &
                oednio,oercio,oidnio,oircio,svvbio,svmbio,svcbio, &
                devbio,dembio,decbio,divbio,dimbio,dicbio,revbio, &
                rembio,recbio,rivbio,rimbio,ricbio, &
@@ -824,6 +830,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   rimbrow(il1:il2,msgp1a:ilev)      =rimbio
   ricbrow(il1:il2,msgp1a:ilev)      =real(ricbio)
   !
+  ghhso4row(il1:il2,msgp1a:ilev,:)  =g_h_hso4
+  gh2so4row(il1:il2,msgp1a:ilev,:)  =g_h2_so4
   ghno3row(il1:il2,msgp1a:ilev,:)   =g_h_no3
   gnh4no3row(il1:il2,msgp1a:ilev,:) =g_nh4_no3
   !

@@ -7,7 +7,7 @@
 subroutine sdinp(npnt,kextt,kintt,imodee,imodei)
   !
   use sdinfo, only : cemodr,cenum,cesig,cimfr,cisfr,cimodr,cinum,cisig,sd,sdext,sdint,gas
-  use sdparm, only : yna,ytiny,aintf,wso4,wsoap,wno3,wnh4,wbc,wamsul,kintso4,kintnh4
+  use sdparm, only : yna,ytiny,aintf,wso4,wsoap,wno3,wnh4,wbc
   !
   implicit none
   !
@@ -24,6 +24,12 @@ subroutine sdinp(npnt,kextt,kintt,imodee,imodei)
   namelist /sdinf/ sdint,sdext
   namelist /gasinf/ gas
   !
+  gas%so2=0.
+  gas%gs6=0.
+  gas%gsp=0.
+  gas%hpo=0.
+  gas%hno3=0.
+  gas%nh3=0.
   open(nulst,file='SDPAR')
   read(nulst,nml=sdinfb,end=1001)
   rewind(nulst)
@@ -82,11 +88,7 @@ subroutine sdinp(npnt,kextt,kintt,imodee,imodei)
     do kx=1,kintt
       if (abs(sdint%mode(1)%tp(kx)%sfr-yna) > ytiny) then
         if ( aintf%tp(kx)%name == 'SULFCOMP' ) then
-          if ( kintso4 > 0 .and. kintnh4 > 0 ) then
-            cimfr(:,:,kx)=cisfr(:,:,kx)*wso4
-          else
-            cimfr(:,:,kx)=cisfr(:,:,kx)*wamsul
-          end if
+          cimfr(:,:,kx)=cisfr(:,:,kx)*wso4
           timfr(:,:)=timfr(:,:)+cimfr(:,:,kx) 
         end if
         if ( aintf%tp(kx)%name == 'ORGCOMP' ) then
