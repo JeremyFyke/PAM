@@ -103,8 +103,6 @@ subroutine cornmi (resm,resn,corm,corn,bnum,bmass,drydn, &
   !-----------------------------------------------------------------------
   !     * residuals.
   !
-  anum =0.
-  amass=0.
   do is=1,isec
     do l=1,leva
       do il=1,ilga
@@ -123,7 +121,7 @@ subroutine cornmi (resm,resn,corm,corn,bnum,bmass,drydn, &
                                    *exp(3.*(ratr*dphis(is)+phiss(is))))
             termt=acnst*drydn(il,l,is)*anumt
             if ( .not.(anumt > ytiny &
-                .and. 2+abs(exponent(amasst) - exponent(termt)) < maxexp_amass &
+                .and. 2+abs(exponent(amasst) - exponent(termt)) < maxexponent(amasst) &
                 .and. termt/=0. ) ) then
               anumt=0.
               amasst=0.
