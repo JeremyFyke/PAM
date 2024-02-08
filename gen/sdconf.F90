@@ -21,7 +21,7 @@ subroutine sdconf(nucoa, mynode)
                          pedphis,pedryr,pedryrb,pedryrc,peismax,peismin,peismnk,peismxk,pephiss,pext, &
                          pidphis,pidryr,pidryrb,pidryrc,piismax,piismin,pint,piphiss,r0,sextf,sintf, &
                          sqrtpi,ycnst,ylarge,ylarge8,ylarges,yna,ypi,ysecs,ytiny,ytiny8,cna,pislti,pisltx, &
-                         pispc,pigas,peslti,pesltx,tstt,tstt1,tstt2,drydn0,wamsul,wslt,wso4,wno3,wnh4, &
+                         pispc,pigas,peslti,pesltx,pesltw,tstt,tstt1,tstt2,drydn0,wamsul,wslt,wso4,wno3,wnh4, &
                          wcl,wh2so4,densslt,pkatpi,npnt
   use sdtblf_calc, only : presd
   use sdtmp,  only : tblt
@@ -2417,6 +2417,8 @@ subroutine sdconf(nucoa, mynode)
   !
   iswext=0
   kwext=0
+  allocate(pesltw(kext))
+  pesltw=0
   do kx=1,kext
     ntx = pesltx(kx)
     kchk=.false.
@@ -2431,6 +2433,7 @@ subroutine sdconf(nucoa, mynode)
     if ( kchk ) then
       iswext=iswext+aextf%tp(kx)%isec
       kwext=kwext+1
+      pesltw(kx)=1
     end if
   end do
   !

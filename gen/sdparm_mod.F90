@@ -329,6 +329,7 @@ module sdparm
   integer, allocatable, dimension(:) :: pigas !<
   integer, allocatable, dimension(:) :: pisltx !<
   integer, allocatable, dimension(:) :: pesltx !<
+  integer, allocatable, dimension(:) :: pesltw !<
   real, allocatable, dimension(:) :: pedphis !<
   real, allocatable, dimension(:) :: pephiss !<
   real, allocatable, dimension(:) :: pedryrb !<

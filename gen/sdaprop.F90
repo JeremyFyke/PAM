@@ -13,7 +13,7 @@ subroutine sdaprop (pewetrc,pekappa,penuio,pemolw,peddnsl,peddnis,peepsm,piwetrc
   !
   use sdparm, only : aextfg,aintfg,isaext,isaint, &
                          kext,kexts,kint,kints,kintno3, &
-                         pedryrc,pidryrc,pislti,pisltx,peslti,dnh2o,wslt, &
+                         pedryrc,pidryrc,pislti,pisltx,pesltx,dnh2o,wslt, &
                          r0,sextf,sintf,ylarges,yna,ypi,ytiny,ysmall,nsltcmpd, &
                          densslt,sltnuio,ina, &
                          nsltcmpd,npnt,pkatpi,rhpnt
@@ -149,12 +149,7 @@ subroutine sdaprop (pewetrc,pekappa,penuio,pemolw,peddnsl,peddnis,peepsm,piwetrc
   if (kext > 0) then
     do is=1,isaext
       kx=sextf%isaer(is)%ityp
-      ntx = ina 
-      do kxt=1,kexts
-        if (kx == kxt) then
-           ntx = peslti(kx)
-        end if
-      end do
+      ntx=pesltx(kx)
       if ( ntx /= ina) then
         pekap(:,:,is)=wgt*pkatpi1(:,:,ntx)+(1.-wgt)*pkatpi2(:,:,ntx)
         pekappa(:,:,is)=pkatpi(npnt,ntx)

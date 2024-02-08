@@ -15,8 +15,8 @@ subroutine scmicp(ceddnc,ciddnc,ceddnsl,ciddnsl,ceddnis,ciddnis,cenuio,cinuio, &
                        ilga,leva)
   !
   use scparm, only : cedryrb,cidryrb,isesc,isextb,isint,isintb
-  use sdparm, only : aextf,aintf,isaext,isaint,iswext,iswint,kint, &
-                     pedryrc,pidryrc,sextf,sintf,yna,ytiny,ysmall
+  use sdparm, only : aextf,aintf,isaext,isaint,iswint,kext,kint, &
+                     pedryrc,pidryrc,sextf,sintf,yna,ytiny,ysmall,pesltw
   !
   implicit none
   !
@@ -80,21 +80,24 @@ subroutine scmicp(ceddnc,ciddnc,ceddnsl,ciddnsl,ceddnis,ciddnis,cenuio,cinuio, &
   !
   if (isextb > 0) then
     isc=0
-    do is=1,iswext-1
-      kx=sextf%iswet(is)%ityp
-      kxp=sextf%iswet(is+1)%ityp
-      isi=sextf%iswet(is)%is
-      do ist=1,isesc
-        isc=isc+1
-        ceddnc (:,:,isc)=peddn (:,:,isi)
-        ceddnsl(:,:,isc)=peddnsl(:,:,isi)
-        ceddnis(:,:,isc)=peddnis(:,:,isi)
-        cekappa(:,:,isc)=pekappa(:,:,isi)
-        cenuio (:,:,isc)=penuio (:,:,isi)
-        ceepsm (:,:,isc)=peepsm (:,:,isi)
-        cemolw (:,:,isc)=pemolw (:,:,isi)
+    isi=0
+    do kx=1,kext
+      do is=1,aextf%tp(kx)%isec
+        isi=isi+1
+        if (pesltw(kx)==1) then
+          do ist=1,isesc
+            isc=isc+1
+            ceddnc (:,:,isc)=peddn (:,:,isi)
+            ceddnsl(:,:,isc)=peddnsl(:,:,isi)
+            ceddnis(:,:,isc)=peddnis(:,:,isi)
+            cekappa(:,:,isc)=pekappa(:,:,isi)
+            cenuio (:,:,isc)=penuio (:,:,isi)
+            ceepsm (:,:,isc)=peepsm (:,:,isi)
+            cemolw (:,:,isc)=pemolw (:,:,isi)
+          end do
+        end if
       end do
-      if (kxp /= kx) then
+      if (pesltw(kx)==1) then
         isc=isc+1
         ceddnc (:,:,isc)=peddn (:,:,isi)
         ceddnsl(:,:,isc)=peddnsl(:,:,isi)
@@ -105,25 +108,6 @@ subroutine scmicp(ceddnc,ciddnc,ceddnsl,ciddnsl,ceddnis,ciddnis,cenuio,cinuio, &
         cemolw (:,:,isc)=pemolw (:,:,isi)
       end if
     end do
-    isi=sextf%iswet(iswext)%is
-    do ist=1,isesc
-      isc=isc+1
-      ceddnc (:,:,isc)=peddn (:,:,isi)
-      ceddnsl(:,:,isc)=peddnsl(:,:,isi)
-      ceddnis(:,:,isc)=peddnis(:,:,isi)
-      cekappa(:,:,isc)=pekappa(:,:,isi)
-      cenuio (:,:,isc)=penuio (:,:,isi)
-      ceepsm (:,:,isc)=peepsm (:,:,isi)
-      cemolw (:,:,isc)=pemolw (:,:,isi)
-    end do
-    isc=isc+1
-    ceddnc (:,:,isc)=peddn (:,:,isi)
-    ceddnsl(:,:,isc)=peddnsl(:,:,isi)
-    ceddnis(:,:,isc)=peddnis(:,:,isi)
-    cekappa(:,:,isc)=pekappa(:,:,isi)
-    cenuio (:,:,isc)=penuio (:,:,isi)
-    ceepsm (:,:,isc)=peepsm (:,:,isi)
-    cemolw (:,:,isc)=pemolw (:,:,isi)
   end if
   if (isintb > 0) then
     isc=0
@@ -185,29 +169,24 @@ subroutine scmicp(ceddnc,ciddnc,ceddnsl,ciddnsl,ceddnis,ciddnis,cenuio,cinuio, &
   !
   if (isextb > 0) then
     isc=0
-    do is=1,iswext-1
-      isi=sextf%iswet(is)%is
-      kx =sextf%iswet(is)%ityp
-      kxp=sextf%iswet(is+1)%ityp
-      grwthf=pewetrc(:,:,isi)/pedryrc(isi)
-      do ist=1,isesc
-        isc=isc+1
-        cewetrb(:,:,isc)=grwthf*cedryrb(isc)
+    isi=0
+    do kx=1,kext
+      do is=1,aextf%tp(kx)%isec
+        isi=isi+1
+        if ( pesltw(kx)==1 ) then
+          grwthf=pewetrc(:,:,isi)/pedryrc(isi)
+          do ist=1,isesc
+            isc=isc+1
+            cewetrb(:,:,isc)=grwthf*cedryrb(isc)
+          end do
+        end if
       end do
-      if (kxp /= kx) then
+      if (pesltw(kx)==1) then
+        grwthf=pewetrc(:,:,isi)/pedryrc(isi)
         isc=isc+1
         cewetrb(:,:,isc)=grwthf*cedryrb(isc)
       end if
     end do
-    is=iswext
-    isi=sextf%iswet(is)%is
-    grwthf=pewetrc(:,:,isi)/pedryrc(isi)
-    do ist=1,isesc
-      isc=isc+1
-      cewetrb(:,:,isc)=grwthf*cedryrb(isc)
-    end do
-    isc=isc+1
-    cewetrb(:,:,isc)=grwthf*cedryrb(isc)
   end if
   if (isintb > 0) then
     isc=0
