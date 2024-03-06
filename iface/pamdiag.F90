@@ -24,23 +24,17 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
                          snssrow,snmdrow,sniarow,smssrow,smmdrow, &
                          smocrow,smbcrow,smsprow,siwhrow,sewhrow, &
                          pm25row,pm10row,dm25row,dm10row,xfrcrow, &
-                         rtstep,radfrc)
+                         timst,rtstep,radfrc)
   !
   use sdparm, only : ntracs,ntract,kint,kext,isaint
-  use compar, only : isdiag,isdnum,kxtra1,kxtra2
+  use compar, only : isdiag,isdnum,kxtra1,kxtra2,pamfq
   !
   implicit none
   !
   !-----------------------------------------------------------------------
   !     * input variables.
   !
-  real, intent(in), dimension(ilg,ilev,ntrac) :: xrow !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\$
-  real, intent(in), dimension(ilg,ilev) :: throw !< Grid-cell mean temperature of air \f$[K]\f$
-  real, intent(in), dimension(ilg,ilev) :: dp !< Depth of grid cells \f$[Pa]\f$
-  real, intent(in), dimension(ilg,ilev) :: rhc !< Relative humidity for clear sky portion of grid cell
-  real, intent(in), dimension(ilg,ilev) :: ph !< Pressure of grid cell centres \f$[Pa]\f$
-  real, intent(in), dimension(ilg) :: cldt !< Total cloud fraction
-  real, intent(in), dimension(ilg) :: rmu !< Solar zenith angle
+  real, intent(in) :: timst !< model time step
   integer, intent(in) :: ilg !< Horizontal (lat/lon) grid cell inde
   integer, intent(in) :: il1 !< Start index of first horizontal grid cell
   integer, intent(in) :: il2 !< Index of last horizontal grid cellx
@@ -51,6 +45,13 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
   logical, intent(in) :: radfrc !< Flag for calculation of radiative forcing
   logical, intent(in) :: rtstep !< Flag for radiative transfer model step
+  real, intent(in), dimension(ilg,ilev,ntrac) :: xrow !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\$
+  real, intent(in), dimension(ilg,ilev) :: throw !< Grid-cell mean temperature of air \f$[K]\f$
+  real, intent(in), dimension(ilg,ilev) :: dp !< Depth of grid cells \f$[Pa]\f$
+  real, intent(in), dimension(ilg,ilev) :: rhc !< Relative humidity for clear sky portion of grid cell
+  real, intent(in), dimension(ilg,ilev) :: ph !< Pressure of grid cell centres \f$[Pa]\f$
+  real, intent(in), dimension(ilg) :: cldt !< Total cloud fraction
+  real, intent(in), dimension(ilg) :: rmu !< Solar zenith angle
   !
   !     * output variables.
   !
@@ -210,6 +211,7 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
   !
   !     internal work variables
   !
+  real :: dtpam
   integer :: msgp1a !<
   integer :: n !<
   integer :: ns !<
@@ -239,6 +241,7 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
   !     diagnosis of radiation and other parameters based
   !     on size distributions predicted by pam.
   !
+  dtpam=timst * real(pamfq)
   call pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd,    &
                 bcld,rebc,vebc,ocld,reoc,veoc,amld,ream,veam, &
                 fr1,fr2,so4ldi,reso4i,veso4i,fr1so4i,fr2so4i, &
@@ -248,7 +251,7 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
                 tmbc,tmsp,snss,snmd,snia,smss,smmd,smoc,smbc, &
                 smsp,siwh,sewh,sdnu,sdma,sdac,sdco,sssn,smdn, &
                 sian,sssm,smdm,sewm,ssum,socm,sbcm,siwm,sdvl, &
-                leva,ilga,rtstep,radfrc)
+                dtpam,leva,ilga,rtstep,radfrc)
   !
   !     results that are used for calculations of radiation
   !     in the driving model.

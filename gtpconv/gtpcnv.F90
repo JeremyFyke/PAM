@@ -170,6 +170,8 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
   real, dimension(ilga,leva,isaint,ngasgp) :: ticgr2
   real, dimension(ilga,leva,isaint) :: ticgr1t
   real, dimension(ilga,leva,isaint) :: ticgr2t
+  real, dimension(ilga,leva,isaint) :: ticar1t
+  real, dimension(ilga,leva,isaint) :: ticar2t
   real(r8), dimension(ilga,leva,isaint,kint) :: ticar1
   real(r8), dimension(ilga,leva,isaint,kint) :: ticar2
   real(r8), dimension(ilga,leva,isaint,ngasgp) :: ticndgp 
@@ -182,31 +184,16 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
   real(r8), dimension(ilga,leva,isaint) :: tidp2l
   real(r8), dimension(ilga,leva,isaint) :: tidp3l
   real(r8), dimension(ilga,leva,isaint) :: tidp4l
-  real(r8), dimension(ilga,leva,isaint) :: tidp5l
-  real(r8), dimension(ilga,leva,isaint) :: tidp6l
-  real(r8), dimension(ilga,leva,isaint) :: tidm1l
-  real(r8), dimension(ilga,leva,isaint) :: tidm2l
-  real(r8), dimension(ilga,leva,isaint) :: tidm3l
   real(r8), dimension(ilga,leva,isaint) :: tidp0r
   real(r8), dimension(ilga,leva,isaint) :: tidp1r
   real(r8), dimension(ilga,leva,isaint) :: tidp2r
   real(r8), dimension(ilga,leva,isaint) :: tidp3r
   real(r8), dimension(ilga,leva,isaint) :: tidp4r
-  real(r8), dimension(ilga,leva,isaint) :: tidp5r
-  real(r8), dimension(ilga,leva,isaint) :: tidp6r
-  real(r8), dimension(ilga,leva,isaint) :: tidm1r
-  real(r8), dimension(ilga,leva,isaint) :: tidm2r
-  real(r8), dimension(ilga,leva,isaint) :: tidm3r
   real(r8), dimension(ilga,leva,isaint) :: tidp0s
   real(r8), dimension(ilga,leva,isaint) :: tidp1s
   real(r8), dimension(ilga,leva,isaint) :: tidp2s
   real(r8), dimension(ilga,leva,isaint) :: tidp3s
   real(r8), dimension(ilga,leva,isaint) :: tidp4s
-  real(r8), dimension(ilga,leva,isaint) :: tidp5s
-  real(r8), dimension(ilga,leva,isaint) :: tidp6s
-  real(r8), dimension(ilga,leva,isaint) :: tidm1s
-  real(r8), dimension(ilga,leva,isaint) :: tidm2s
-  real(r8), dimension(ilga,leva,isaint) :: tidm3s
   real, dimension(ilga,leva,isaint+1) :: tidryrt 
   real, dimension(isaint+1) :: tidryr 
   real, dimension(isaint) :: tidryrc
@@ -990,70 +977,11 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
       ticgr2(:,:,is,k)=-ticgr2(:,:,is,k)*sadt(:,:,k)
     end do
   end do
-
   ticgr1t=0.
   ticgr2t=0.
   do k=1,ngasgp
     ticgr1t(:,:,:) = ticgr1t(:,:,:) + ticgr1(:,:,:,k)
     ticgr2t(:,:,:) = ticgr2t(:,:,:) + ticgr2(:,:,:,k)
-  end do
-  !
-  !     limit the growth/shrinkage of particles so that they do not outgrow
-  !     the size sections
-  !
-  do is=1,isaint
-    isl=max(1,is-1)
-    ish=min(isaint,is+1)
-    term1 = ticgr1t(:,:,is)+ticgr2t(:,:,is)*tidryr(is)
-    where (term1 < 0.)
-      term1 = ((tidryr(is)**2)/3.)*(exp(-3.*pidphis(isl))-1.)/term1
-    elsewhere (term1 > 0.)
-      term1 = ((tidryr(is)**2)/3.)*(exp(3.*pidphis(is))-1.)/term1
-    elsewhere
-      term1 = ylarge
-    end where
-    term2 = ticgr1t(:,:,is)+ticgr2t(:,:,is)*tidryr(is+1)
-    where (term2 < 0.)
-      term2 = ((tidryr(is+1)**2)/3.)*(exp(-3.*pidphis(is))-1.)/term2
-    else where (term2 > 0.)
-      term2 = ((tidryr(is+1)**2)/3.)*(exp(3.*pidphis(ish))-1.)/term2
-    elsewhere
-      term2 = ylarge
-    end where
-    term1=min(term1,term2)
-    do k=1,ngasgp
-      where (term1 < 1.)
-        ticgr1(:,:,is,k) = term1 * ticgr1(:,:,is,k)
-        ticgr2(:,:,is,k) = term1 * ticgr2(:,:,is,k)
-      end where
-    end do
-  end do
-  do k=1,ngasgp
-    do is=1,isaint
-      isl=max(1,is-1)
-      ish=min(isaint,is+1)
-      term1 = ticgr1(:,:,is,k)+ticgr2(:,:,is,k)*tidryr(is)
-      where (term1 < 0.)
-        term1 = ((tidryr(is)**2)/3.)*(exp(-3.*pidphis(isl))-1.)/term1
-      elsewhere (term1 > 0.)
-        term1 = ((tidryr(is)**2)/3.)*(exp(3.*pidphis(is))-1.)/term1
-      elsewhere
-        term1 = ylarge
-      end where
-      term2 = ticgr1(:,:,is,k)+ticgr2(:,:,is,k)*tidryr(is+1)
-      where (term2 < 0.)
-        term2 = ((tidryr(is+1)**2)/3.)*(exp(-3.*pidphis(is))-1.)/term2
-      else where (term2 > 0.)
-        term2 = ((tidryr(is+1)**2)/3.)*(exp(3.*pidphis(ish))-1.)/term2
-      elsewhere
-        term2 = ylarge
-      end where
-      term1=min(term1,term2)
-      where (term1 < 1.)
-        ticgr1(:,:,is,k) = term1 * ticgr1(:,:,is,k)
-        ticgr2(:,:,is,k) = term1 * ticgr2(:,:,is,k)
-      end where
-    end do
   end do
   !
   !     link gas condensation rates to aerosol species condensation rates
@@ -1116,6 +1044,7 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
   !     the scaling to ensure consistent condensation calculations.
   !
   pisclm=1.
+  if (.true.) then
   do is=1,isaint
     do l=1,leva
       do il=1,ilga
@@ -1126,14 +1055,23 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
                                           piphiss(is),pidphis(is)) &
                 +ticar2(il,l,is,k)*sdintb(piphi0(il,l,is),pipsi(il,l,is),2., &
                                           piphiss(is),pidphis(is)))
-!            if (2+abs(exponent(pigcnd(il,l,is,k)) - exponent(pisclm(il,l,is,k))) &
-!                 < maxexponent(pigcnd(il,l,is,k)) .and. pisclm(il,l,is,k)/=0. ) then
-!              pisclm(il,l,is,k)=pigcnd(il,l,is,k)/pisclm(il,l,is,k)
-!            endif
+            if (2+abs(exponent(pigcnd(il,l,is,k)) - exponent(pisclm(il,l,is,k))) &
+                 < maxexponent(pigcnd(il,l,is,k)) .and. pisclm(il,l,is,k)/=0. ) then
+              pisclm(il,l,is,k)=pigcnd(il,l,is,k)/pisclm(il,l,is,k)
+            else
+              pisclm(il,l,is,k)=1.  
+            endif
           end if
         end do 
       end do
     end do
+  end do
+  endif
+  ticar1t=0.
+  ticar2t=0.
+  do k=1,kint
+    ticar1t=ticar1t+ticar1(:,:,:,k)
+    ticar2t=ticar2t+ticar2(:,:,:,k)
   end do
   !
   !-----------------------------------------------------------------------
@@ -1144,20 +1082,17 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
   !
   dirsn=0.
   dirsm=0.
-  call pgrpar (tidp0l,tidp1l,tidp2l,tidp3l,tidp4l,tidp5l,tidp6l, &
-               tidm1l,tidm2l,tidm3l,tidp0r,tidp1r,tidp2r,tidp3r, &
-               tidp4r,tidp5r,tidp6r,tidm1r,tidm2r,tidm3r,tidp0s, &
-               tidp1s,tidp2s,tidp3s,tidp4s,tidp5s,tidp6s,tidm1s, &
-               tidm2s,tidm3s,tii0l,tii0r,ticar1,ticar2,pin0, &
-               tidryrt,tiphist,tidphit,piphi0,pipsi,ilga,leva, &
-               isaint,ierr,imodc)
-  call pgrwthn(tint,dirsn,tii0l,tii0r,tidp0l,tidp0r,tidp0s, &
-               pin0,ilga,leva,isaint)
-  call pgrwthm(timst,dirsm,dacnd,pifrc,tii0l,tii0r, &
-               tidp0l,tidp1l,tidp2l,tidp3l,tidm1l,tidm2l,tidm3l, &
-               tidp0r,tidp1r,tidp2r,tidp3r,tidm1r,tidm2r,tidm3r, &
-               tidp0s,tidp1s,tidp2s,tidp3s,tidm1s,tidm2s,tidm3s, &
-               ticar1,ticar2,pisclm,pin0,piddn,ilga,leva,isaint)
+  call pgrpar  (tidp0l,tidp1l,tidp2l,tidp3l,tidp4l, &
+                tidp0r,tidp1r,tidp2r,tidp3r,tidp4r, &
+                tidp0s,tidp1s,tidp2s,tidp3s,tidp4s, &
+                tii0l,tii0r,ticar1t,ticar2t,pin0, &
+                tidryrt,tiphist,tidphit,piphi0,pipsi, &
+                ilga,leva,isaint,ierr,imodc)
+  call pgrwthn (tint,dirsn,tii0l,tii0r,tidp0l,tidp0r,tidp0s, &
+                pin0,ilga,leva,isaint)
+  call pgrwthmi(timst,dirsm,dacnd,pifrc,tii0l,tii0r, &
+                tidp1l,tidp2l,tidp3l,tidp1r,tidp2r,tidp3r,tidp1s,tidp2s,tidp3s, &
+                ticar1,ticar2,pisclm,pin0,piddn,ilga,leva,isaint)
   !
   !-----------------------------------------------------------------------
   !     number and mass fixers. this corrects for any truncation

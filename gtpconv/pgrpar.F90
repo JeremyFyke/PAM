@@ -4,13 +4,12 @@
 !! @author K. von Salzen
 !
 !-----------------------------------------------------------------------
-subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
-                         dm1l,dm2l,dm3l,dp0r,dp1r,dp2r,dp3r, &
-                         dp4r,dp5r,dp6r,dm1r,dm2r,dm3r,dp0s, &
-                         dp1s,dp2s,dp3s,dp4s,dp5s,dp6s,dm1s, &
-                         dm2s,dm3s,i0l,i0r,cgr1,cgr2,pn0, &
-                         dryr,phis,dphis,phi0,psi,ilga,leva, &
-                         isec,ierr,imodc)
+subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l, &
+                   dp0r,dp1r,dp2r,dp3r,dp4r, &
+                   dp0s,dp1s,dp2s,dp3s,dp4s, &
+                   i0l,i0r,cgr1tot,cgr2tot,pn0, &
+                   dryr,phis,dphis,phi0,psi, &
+                   ilga,leva,isec,ierr,imodc)
   !
   use sdparm, only : r0,yna,ytiny,kint
   use sdcode, only : sdintb, sdintb0
@@ -23,8 +22,8 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
   integer, intent(in) :: isec !< Number of aerosol size sections
   integer, intent(in) :: imodc !< Growth model index
-  real(r8), intent(in), dimension(ilga,leva,isec,kint) :: cgr1 !< First growth rate parameter
-  real(r8), intent(in), dimension(ilga,leva,isec,kint) :: cgr2 !< Second growth rate parameter
+  real(r8), intent(in), dimension(ilga,leva,isec) :: cgr1tot !< First growth rate parameter
+  real(r8), intent(in), dimension(ilga,leva,isec) :: cgr2tot !< Second growth rate parameter
   real, intent(in), dimension(ilga,leva,isec) :: pn0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$)
   real, intent(in), dimension(ilga,leva,isec) :: psi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$)
   real, intent(in), dimension(ilga,leva,isec) :: phi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$)
@@ -36,38 +35,21 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
   real(r8), intent(out), dimension(ilga,leva,isec) :: dp2l !<
   real(r8), intent(out), dimension(ilga,leva,isec) :: dp3l !<
   real(r8), intent(out), dimension(ilga,leva,isec) :: dp4l !<
-  real(r8), intent(out), dimension(ilga,leva,isec) :: dp5l !<
-  real(r8), intent(out), dimension(ilga,leva,isec) :: dp6l !<
-  real(r8), intent(out), dimension(ilga,leva,isec) :: dm1l !<
-  real(r8), intent(out), dimension(ilga,leva,isec) :: dm2l !<
-  real(r8), intent(out), dimension(ilga,leva,isec) :: dm3l !<
   real(r8), intent(out), dimension(ilga,leva,isec) :: dp0r !<
   real(r8), intent(out), dimension(ilga,leva,isec) :: dp1r !<
   real(r8), intent(out), dimension(ilga,leva,isec) :: dp2r !<
   real(r8), intent(out), dimension(ilga,leva,isec) :: dp3r !<
   real(r8), intent(out), dimension(ilga,leva,isec) :: dp4r !<
-  real(r8), intent(out), dimension(ilga,leva,isec) :: dp5r !<
-  real(r8), intent(out), dimension(ilga,leva,isec) :: dp6r !<
-  real(r8), intent(out), dimension(ilga,leva,isec) :: dm1r !<
-  real(r8), intent(out), dimension(ilga,leva,isec) :: dm2r !<
-  real(r8), intent(out), dimension(ilga,leva,isec) :: dm3r !<
   real(r8), intent(out), dimension(ilga,leva,isec) :: dp0s !<
   real(r8), intent(out), dimension(ilga,leva,isec) :: dp1s !<
   real(r8), intent(out), dimension(ilga,leva,isec) :: dp2s !<
   real(r8), intent(out), dimension(ilga,leva,isec) :: dp3s !<
   real(r8), intent(out), dimension(ilga,leva,isec) :: dp4s !<
-  real(r8), intent(out), dimension(ilga,leva,isec) :: dp5s !<
-  real(r8), intent(out), dimension(ilga,leva,isec) :: dp6s !<
-  real(r8), intent(out), dimension(ilga,leva,isec) :: dm1s !<
-  real(r8), intent(out), dimension(ilga,leva,isec) :: dm2s !<
-  real(r8), intent(out), dimension(ilga,leva,isec) :: dm3s !<
   integer, intent(out), dimension(ilga,leva,isec) :: i0l !< Left-hand side part of the modified section
   integer, intent(out), dimension(ilga,leva,isec) :: i0r !< Right-hand side part of the modified section
   !
   !     internal work variables
   !
-  real(r8), dimension(ilga,leva,isec) :: cgr1tot !< First growth rate parameter
-  real(r8), dimension(ilga,leva,isec) :: cgr2tot !< Second growth rate parameter
   real, dimension(ilga,leva,isec) :: dphil !<
   real, dimension(ilga,leva,isec) :: dphir !<
   real, dimension(ilga,leva,isec) :: phisr !<
@@ -98,37 +80,16 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
   dp2l=0.
   dp3l=0.
   dp4l=0.
-  dp5l=0.
-  dp6l=0.
-  dm1l=0.
-  dm2l=0.
-  dm3l=0.
   dp0r=0.
   dp1r=0.
   dp2r=0.
   dp3r=0.
   dp4r=0.
-  dp5r=0.
-  dp6r=0.
-  dm1r=0.
-  dm2r=0.
-  dm3r=0.
   dp0s=0.
   dp1s=0.
   dp2s=0.
   dp3s=0.
   dp4s=0.
-  dp5s=0.
-  dp6s=0.
-  dm1s=0.
-  dm2s=0.
-  dm3s=0.
-  cgr1tot=0.
-  cgr2tot=0.
-  do isi=1,kint
-    cgr1tot(:,:,:)=cgr1tot(:,:,:)+cgr1(:,:,:,isi)
-    cgr2tot(:,:,:)=cgr2tot(:,:,:)+cgr2(:,:,:,isi)
-  end do
   !
   !-----------------------------------------------------------------------
   !     critical growth factor for complete size sections outgrowing
@@ -300,7 +261,7 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
             if (is >= 1 .and. is <= isec .and. pn0(il,l,isi) > ytiny &
                 .and. is /= i0l(il,l,isi) ) then
               if (abs(cgr2tot(il,l,isi)) > ytiny) then
-                term1(il,l)=cgr1tot(il,l,isi) &
+                term1(il,l)=cgr1tot(il,l,isi)**2 &
                              +4.*cgr2tot(il,l,isi)*dryr(il,l,is)
               else if (cgrt > ytiny) then
                 term1(il,l)=dryr(il,l,is)/cgrt
@@ -323,10 +284,14 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
         else where
           term3=1.
         end where
-      else where
+      elsewhere
         term3=1.
       end where
-      term3=max(term3,term4)
+      where (term3 >= 1.)
+         term3 = max(term3,term4)
+      elsewhere
+         term3 = min(term3,term4)
+      endwhere
       term2=log(term3)
       where (abs(term1-yna) > ytiny)
         phisr(:,:,isi)=term2
@@ -357,153 +322,113 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
   !-----------------------------------------------------------------------
   !     calculate moments of size distribution.
   !
-  if (imodc==1) then
-    do isi=1,isec
-      do l=1,leva
-        do il=1,ilga
+  do isi=1,isec
+    do l=1,leva
+      do il=1,ilga
+        !
+        !        calculate contribution in each section from the left-hand
+        !        side part of the modified section.
+        !
+        is=i0l(il,l,isi)
+        if (is >= 1 .and. is <= isec .and. pn0(il,l,isi) > ytiny ) then
           !
-          !        calculate contribution in each section from the left-hand
-          !        side part of the modified section.
+          !           boundaries and width of original section at t=0.
           !
-          is=i0l(il,l,isi)
-          if (is >= 1 .and. is <= isec .and. pn0(il,l,isi) > ytiny &
-              ) then
-            !
-            !           boundaries and width of original section at t=0.
-            !
-            anphil=phis (il,l,isi)
-            anphir=phisr(il,l,isi)
-            dphi0=anphir-anphil
-            dp0l(il,l,isi)=sdintb0(phi0(il,l,isi),psi(il,l,isi), &
-                                   anphil,dphi0)
-            rmom=3.
-            dp3l(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=2.
-            dp2l(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=1.
-            dp1l(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=-1.
-            dm1l(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=-2.
-            dm2l(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=-3.
-            dm3l(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-          end if
+          anphil=phis (il,l,isi)
+          anphir=phisr(il,l,isi)
+          dphi0=anphir-anphil
+          dp0l(il,l,isi)=sdintb0(phi0(il,l,isi),psi(il,l,isi), &
+                                 anphil,dphi0)
+          rmom=3.
+          dp3l(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
+                                anphil,dphi0)
+          rmom=2.
+          dp2l(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
+                                anphil,dphi0)
+          rmom=1.
+          dp1l(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
+                                anphil,dphi0)
+        end if
+        !
+        !         calculate contribution in each section from the right-hand
+        !         side part of the modified section.
+        !
+        is=i0r(il,l,isi)
+        if (is >= 1 .and. is <= isec .and. pn0(il,l,isi) > ytiny &
+            .and. i0l(il,l,isi) /= is) then
           !
-          !         calculate contribution in each section from the right-hand
-          !         side part of the modified section.
+          !           boundaries and width of original section at t=0.
           !
-          is=i0r(il,l,isi)
-          if (is >= 1 .and. is <= isec .and. pn0(il,l,isi) > ytiny &
-              .and. i0l(il,l,isi) /= is) then
-            !
-            !           boundaries and width of original section at t=0.
-            !
-            anphil=phisr(il,l,isi)
-            anphir=phis(il,l,isi)+dphis(il,l,isi)
-            dphi0=anphir-anphil
-            dp0r(il,l,isi)=sdintb0(phi0(il,l,isi),psi(il,l,isi), &
-                                   anphil,dphi0)
-            rmom=3.
-            dp3r(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=2.
-            dp2r(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=1.
-            dp1r(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=-1.
-            dm1r(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=-2.
-            dm2r(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=-3.
-            dm3r(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-          end if
-        end do
+          anphil=phisr(il,l,isi)
+          anphir=phis(il,l,isi)+dphis(il,l,isi)
+          dphi0=anphir-anphil
+          dp0r(il,l,isi)=sdintb0(phi0(il,l,isi),psi(il,l,isi), &
+                                 anphil,dphi0)
+          rmom=3.
+          dp3r(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
+                                anphil,dphi0)
+          rmom=2.
+          dp2r(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
+                                anphil,dphi0)
+          rmom=1.
+          dp1r(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
+                                anphil,dphi0)
+        end if
       end do
     end do
-    !
-    !-----------------------------------------------------------------------
-    !       residuum due to particles growing to sizes larger than
-    !       the spectrum cutoff.
-    !
-    do isi=1,isec
-      do l=1,leva
-        do il=1,ilga
-          is=i0r(il,l,isi)
-          if ( (is == (isec+1) .or. is == 0) &
-              .and. pn0(il,l,isi) > ytiny) then
-            !
-            !          boundaries and width of original section.
-            !
-            anphil=phisr(il,l,isi)
-            anphir=phis(il,l,isi)+dphis(il,l,isi)
-            dphi0=anphir-anphil
-            dp0s(il,l,isi)=sdintb0(phi0(il,l,isi),psi(il,l,isi), &
-                                   anphil,dphi0)
-            rmom=3.
-            dp3s(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=2.
-            dp2s(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=1.
-            dp1s(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=-1.
-            dm1s(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=-2.
-            dm2s(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=-3.
-            dm3s(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-          end if
-          is=i0l(il,l,isi)
-          if ( (is == (isec+1) .or. is == 0) &
-              .and. pn0(il,l,isi) > ytiny) then
-            !
-            !           boundaries and width of original section.
-            !
-            anphil=phis (il,l,isi)
-            anphir=phisr(il,l,isi)
-            dphi0=anphir-anphil
-            dp0s(il,l,isi)=sdintb0(phi0(il,l,isi),psi(il,l,isi), &
-                                   anphil,dphi0)
-            rmom=3.
-            dp3s(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=2.
-            dp2s(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=1.
-            dp1s(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=-1.
-            dm1s(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=-2.
-            dm2s(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=-3.
-            dm3s(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-          end if
-        end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !       residual due to particles growing to sizes larger than
+  !       the spectrum cutoff.
+  !
+  do isi=1,isec
+    do l=1,leva
+      do il=1,ilga
+        is=i0r(il,l,isi)
+        if ( (is == (isec+1) .or. is == 0) .and. pn0(il,l,isi) > ytiny) then
+          !
+          !          boundaries and width of original section.
+          !
+          anphil=phisr(il,l,isi)
+          anphir=phis(il,l,isi)+dphis(il,l,isi)
+          dphi0=anphir-anphil
+          dp0s(il,l,isi)=sdintb0(phi0(il,l,isi),psi(il,l,isi), &
+                                 anphil,dphi0)
+          rmom=3.
+          dp3s(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
+                                anphil,dphi0)
+          rmom=2.
+          dp2s(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
+                                anphil,dphi0)
+          rmom=1.
+          dp1s(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
+                                anphil,dphi0)
+        end if
+        is=i0l(il,l,isi)
+        if ( (is == (isec+1) .or. is == 0) .and. pn0(il,l,isi) > ytiny) then
+          !
+          !           boundaries and width of original section.
+          !
+          anphil=phis (il,l,isi)
+          anphir=phisr(il,l,isi)
+          dphi0=anphir-anphil
+          dp0s(il,l,isi)=sdintb0(phi0(il,l,isi),psi(il,l,isi), &
+                                 anphil,dphi0)
+          rmom=3.
+          dp3s(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
+                                anphil,dphi0)
+          rmom=2.
+          dp2s(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
+                                anphil,dphi0)
+          rmom=1.
+          dp1s(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
+                                anphil,dphi0)
+        end if
       end do
     end do
-  else
+  end do
+  if (imodc==2) then
     do isi=1,isec
       do l=1,leva
         do il=1,ilga
@@ -520,19 +445,8 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
             anphil=phis (il,l,isi)
             anphir=phisr(il,l,isi)
             dphi0=anphir-anphil
-            dp0l(il,l,isi)=sdintb0(phi0(il,l,isi),psi(il,l,isi), &
-                                   anphil,dphi0)
-            rmom=3.
-            dp3l(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
             rmom=4.
             dp4l(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=5.
-            dp5l(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=6.
-            dp6l(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
                                    anphil,dphi0)
           end if
           !
@@ -548,19 +462,8 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
             anphil=phisr(il,l,isi)
             anphir=phis(il,l,isi)+dphis(il,l,isi)
             dphi0=anphir-anphil
-            dp0r(il,l,isi)=sdintb0(phi0(il,l,isi),psi(il,l,isi), &
-                                   anphil,dphi0)
-            rmom=3.
-            dp3r(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
             rmom=4.
             dp4r(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=5.
-            dp5r(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
-                                   anphil,dphi0)
-            rmom=6.
-            dp6r(il,l,isi)=sdintb(phi0(il,l,isi),psi(il,l,isi),rmom, &
                                    anphil,dphi0)
           end if
         end do
@@ -568,7 +471,7 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
     end do
     !
     !-----------------------------------------------------------------------
-    !       residuum due to particles growing to sizes outside
+    !       residual due to particles growing to sizes outside
     !       the spectrum cutoff.
     !
     do isi=1,isec
@@ -583,19 +486,8 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
             anphil=phisr(il,l,isi)
             anphir=phis(il,l,isi)+dphis(il,l,isi)
             dphi0=anphir-anphil
-            dp0s(il,l,isi)=dp0s(il,l,isi) &
-                   +sdintb0(phi0(il,l,isi),psi(il,l,isi),anphil,dphi0)
-            rmom=3.
-            dp3s(il,l,isi)=dp3s(il,l,isi) &
-               +sdintb(phi0(il,l,isi),psi(il,l,isi),rmom,anphil,dphi0)
             rmom=4.
             dp4s(il,l,isi)=dp4s(il,l,isi) &
-               +sdintb(phi0(il,l,isi),psi(il,l,isi),rmom,anphil,dphi0)
-            rmom=5.
-            dp5s(il,l,isi)=dp5s(il,l,isi) &
-               +sdintb(phi0(il,l,isi),psi(il,l,isi),rmom,anphil,dphi0)
-            rmom=6.
-            dp6s(il,l,isi)=dp6s(il,l,isi) &
                +sdintb(phi0(il,l,isi),psi(il,l,isi),rmom,anphil,dphi0)
           end if
           is=i0l(il,l,isi)
@@ -607,19 +499,8 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l,dp5l,dp6l, &
             anphil=phis (il,l,isi)
             anphir=phisr(il,l,isi)
             dphi0=anphir-anphil
-            dp0s(il,l,isi)=dp0s(il,l,isi) &
-                   +sdintb0(phi0(il,l,isi),psi(il,l,isi),anphil,dphi0)
-            rmom=3.
-            dp3s(il,l,isi)=dp3s(il,l,isi) &
-               +sdintb(phi0(il,l,isi),psi(il,l,isi),rmom,anphil,dphi0)
             rmom=4.
             dp4s(il,l,isi)=dp4s(il,l,isi) &
-               +sdintb(phi0(il,l,isi),psi(il,l,isi),rmom,anphil,dphi0)
-            rmom=5.
-            dp5s(il,l,isi)=dp5s(il,l,isi) &
-               +sdintb(phi0(il,l,isi),psi(il,l,isi),rmom,anphil,dphi0)
-            rmom=6.
-            dp6s(il,l,isi)=dp6s(il,l,isi) &
                +sdintb(phi0(il,l,isi),psi(il,l,isi),rmom,anphil,dphi0)
           end if
         end do

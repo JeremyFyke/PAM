@@ -8,9 +8,8 @@ subroutine sicprd (pidndt,pidmdt,pidfdt,dirsn,dirsm,timass,timassp, &
                          timassa,tiden,tiicrit,pismas,pimas,pinum,pin0,piphi0,pipsi, &
                          piddn,pifrc,dt,ilga,leva,ierr)
   !
-  use sdparm, only : aintf,ina,isaint,pigas,ngasgp, &
-                     kint,kints,kintso4,kintnh4,pidphis,piphiss, &
-                     densslt,pislti,sltname,ylarge,ytiny
+  use sdparm, only : aintf,ina,isaint,kint,kints,kintso4,kintnh4,pidphis,piphiss, &
+                     ylarge,ytiny
   use fpdef,  only : r8
   !
   implicit none
@@ -41,6 +40,8 @@ subroutine sicprd (pidndt,pidmdt,pidfdt,dirsn,dirsm,timass,timassp, &
   real, intent(in), dimension(ilga,leva) :: tiden !<
   real, intent(in), dimension(ilga,leva) :: timassa !<
   integer, intent(in), dimension(ilga,leva) :: tiicrit !<
+  real, dimension(ilga,leva,isaint) :: timast
+  real, dimension(ilga,leva,isaint) :: timasso4
   real, dimension(ilga,leva,isaint,kint) :: tims
   real(r8), dimension(ilga,leva,isaint,kint) :: timst
   real(r8), dimension(ilga,leva,isaint,kint) :: dacnd
@@ -49,7 +50,9 @@ subroutine sicprd (pidndt,pidmdt,pidfdt,dirsn,dirsm,timass,timassp, &
   real, dimension(ilga,leva,isaint) :: timt
   real(r8), dimension(ilga,leva,isaint,kint) :: ticar1
   real(r8), dimension(ilga,leva,isaint,kint) :: ticar2
-  real(r8), dimension(ilga,leva,isaint,ngasgp) :: ticndgp 
+  real, dimension(ilga,leva,isaint) :: ticar1t
+  real, dimension(ilga,leva,isaint) :: ticar2t
+  real, dimension(ilga,leva,isaint,kint) :: tifrc
   real, dimension(ilga,leva,isaint) :: tidphit
   real, dimension(ilga,leva,isaint) :: tiphist
   integer, dimension(ilga,leva,isaint) :: tii0l 
@@ -59,41 +62,30 @@ subroutine sicprd (pidndt,pidmdt,pidfdt,dirsn,dirsm,timass,timassp, &
   real(r8), dimension(ilga,leva,isaint) :: tidp2l
   real(r8), dimension(ilga,leva,isaint) :: tidp3l
   real(r8), dimension(ilga,leva,isaint) :: tidp4l
-  real(r8), dimension(ilga,leva,isaint) :: tidp5l
-  real(r8), dimension(ilga,leva,isaint) :: tidp6l
-  real(r8), dimension(ilga,leva,isaint) :: tidm1l
-  real(r8), dimension(ilga,leva,isaint) :: tidm2l
-  real(r8), dimension(ilga,leva,isaint) :: tidm3l
   real(r8), dimension(ilga,leva,isaint) :: tidp0r
   real(r8), dimension(ilga,leva,isaint) :: tidp1r
   real(r8), dimension(ilga,leva,isaint) :: tidp2r
   real(r8), dimension(ilga,leva,isaint) :: tidp3r
   real(r8), dimension(ilga,leva,isaint) :: tidp4r
-  real(r8), dimension(ilga,leva,isaint) :: tidp5r
-  real(r8), dimension(ilga,leva,isaint) :: tidp6r
-  real(r8), dimension(ilga,leva,isaint) :: tidm1r
-  real(r8), dimension(ilga,leva,isaint) :: tidm2r
-  real(r8), dimension(ilga,leva,isaint) :: tidm3r
   real(r8), dimension(ilga,leva,isaint) :: tidp0s
   real(r8), dimension(ilga,leva,isaint) :: tidp1s
   real(r8), dimension(ilga,leva,isaint) :: tidp2s
   real(r8), dimension(ilga,leva,isaint) :: tidp3s
   real(r8), dimension(ilga,leva,isaint) :: tidp4s
-  real(r8), dimension(ilga,leva,isaint) :: tidp5s
-  real(r8), dimension(ilga,leva,isaint) :: tidp6s
-  real(r8), dimension(ilga,leva,isaint) :: tidm1s
-  real(r8), dimension(ilga,leva,isaint) :: tidm2s
-  real(r8), dimension(ilga,leva,isaint) :: tidm3s
   real, dimension(ilga,leva,isaint+1) :: tidryr 
   real, dimension(ilga,leva,isaint,kint) :: pisclm
   real(r8), dimension(ilga,leva) :: term1
   real(r8), dimension(ilga,leva) :: term2
+  real(r8), dimension(ilga,leva) :: term1so4
+  real(r8), dimension(ilga,leva) :: term2so4
   real(r8), dimension(ilga,leva,isaint) :: term1s
   real(r8), dimension(ilga,leva,isaint) :: term2s
   real(r8), dimension(ilga,leva) :: term3
   real(r8), dimension(ilga,leva) :: term4
   real(r8) :: term5
   real(r8) :: term6
+  real(r8) :: term5so4
+  real(r8) :: term6so4
   real(r8), dimension(ilga,leva,kint) :: totm
   real(r8), dimension(ilga,leva) :: totn
   integer, parameter :: imodc=2 !<
@@ -104,7 +96,6 @@ subroutine sicprd (pidndt,pidmdt,pidfdt,dirsn,dirsm,timass,timassp, &
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
   integer, intent(out) :: ierr !<
-  real :: suddn
   real :: cfn !<
   real :: cfm !<
   integer :: is
@@ -150,36 +141,19 @@ subroutine sicprd (pidndt,pidmdt,pidfdt,dirsn,dirsm,timass,timassp, &
   !
   term4=1./3.
   if (isaint > 0) then
-    !
-    !     * dry particle density.
-    !
-    if ( kintso4 > 0 .and. kintnh4 > 0 ) then
-      do kx=1,kints
-        if ( sltname(pislti(kx)) == 'h2so4        ' ) suddn=densslt(pislti(kx))
-      enddo
-    else
-      do kx=1,kints
-        if ( sltname(pislti(kx)) == 'nh4_2_so4    ' ) suddn=densslt(pislti(kx))
-      enddo
-    endif
-    !
-    !       * ratio of new aerosol volume concentration over original
-    !       * concentration for activated particles and growth factor
-    !       * for fully activated size sections.
-    !
-    term1=pismas/suddn
-    where (2+abs(exponent(term1*tiden) - exponent(timass)) &
-        < maxexponent(term1*tiden) .and. timass/=0. )
-      term1=1.+(term1*tiden)/timass
+    term1=pismas
+    where (2+abs(exponent(term1) - exponent(timass)) &
+        < maxexponent(term1) .and. timass/=0. )
+      term1=1.+term1/timass
       term1=min(max(term1,1.),ylarge)
     else where
       term1=1.
     end where
-    term2=term1**term4
+    term2=term1
     !
     !       * the same as above for partially activated size section.
-    !       * compute the ratio of volume change per current volume in
-    !       * partly activated section (term6) using the change in volume
+    !       * compute the ratio of mass change per current mass in
+    !       * partly activated section (term6) using the change in mass
     !       * in that section (term5).
     !
     term3=term1
@@ -198,23 +172,38 @@ subroutine sicprd (pidndt,pidmdt,pidfdt,dirsn,dirsm,timass,timassp, &
       end do
     end do
     term1=min(max(term1,1.),term3)
-    term3=term1**term4
-    !
-    !       * save results for growth factor.
-    !
-    ticar1=1.
-    ticar2=0.
+    term3=term1
+    timast=0.
+    timasso4=0.
     do l=1,leva
       do il=1,ilga
         isl=tiicrit(il,l)
         if (isl /= ina) then
-          ticar1(il,l,isl,kintso4)=max(term3(il,l),1.)
+          timast(il,l,isl)=pimas(il,l,isl)*max(term3(il,l),1.)
+          timasso4(il,l,isl)=max(timast(il,l,isl)-pimas(il,l,isl),0.)
           do is=isl+1,isaint
-            ticar1(il,l,is,kintso4)=max(term2(il,l),1.)
+            timast(il,l,is)=pimas(il,l,is)*max(term2(il,l),1.)
+            timasso4(il,l,is)=max(timast(il,l,is)-pimas(il,l,is),0.)
           end do
         end if
       end do
     end do
+    !
+    !       * save results for mass growth factor.
+    !
+    tifrc=pifrc
+    tifrc(:,:,:,kintso4)=tifrc(:,:,:,kintso4)+timasso4/pimas(:,:,:)
+    ticar1=tifrc
+    ticar2=0.
+    !
+    ! radius growth factor (all species).
+    !
+    ticar1t=0.
+    ticar2t=0.
+    do k=1,kint
+      ticar1t(:,:,:) = ticar1t(:,:,:) + tifrc(:,:,:,k)
+    end do
+    ticar1t=ticar1t**(1./3.)
   end if
   !
   !-----------------------------------------------------------------------
@@ -227,19 +216,16 @@ subroutine sicprd (pidndt,pidmdt,pidfdt,dirsn,dirsm,timass,timassp, &
   dirsm=0.
   pisclm=1.
   if (isaint > 0) then
-    call pgrpar (tidp0l,tidp1l,tidp2l,tidp3l,tidp4l,tidp5l,tidp6l, &
-                 tidm1l,tidm2l,tidm3l,tidp0r,tidp1r,tidp2r,tidp3r, &
-                 tidp4r,tidp5r,tidp6r,tidm1r,tidm2r,tidm3r,tidp0s, &
-                 tidp1s,tidp2s,tidp3s,tidp4s,tidp5s,tidp6s,tidm1s, &
-                 tidm2s,tidm3s,tii0l,tii0r,ticar1,ticar2,pin0, &
+    call pgrpar (tidp0l,tidp1l,tidp2l,tidp3l,tidp4l, &
+                 tidp0r,tidp1r,tidp2r,tidp3r,tidp4r, &
+                 tidp0s,tidp1s,tidp2s,tidp3s,tidp4s, &
+                 tii0l,tii0r,ticar1t,ticar2t,pin0, &
                  tidryr,tiphist,tidphit,piphi0,pipsi,ilga,leva, &
                  isaint,ierr,imodc)
     call pgrwthn(tint,dirsn,tii0l,tii0r,tidp0l,tidp0r,tidp0s, &
                  pin0,ilga,leva,isaint)
-    call pgrwthm(timst,dirsm,dacnd,pifrc,tii0l,tii0r, &
-                 tidp0l,tidp1l,tidp2l,tidp3l,tidm1l,tidm2l,tidm3l, &
-                 tidp0r,tidp1r,tidp2r,tidp3r,tidm1r,tidm2r,tidm3r, &
-                 tidp0s,tidp1s,tidp2s,tidp3s,tidm1s,tidm2s,tidm3s, &
+    call pgrwthmv(timst,dirsm,dacnd,pifrc,tii0l,tii0r, &
+                 tidp3l,tidp4l,tidp3r,tidp4r,tidp3s,tidp4s, &
                  ticar1,ticar2,pisclm,pin0,piddn,ilga,leva,isaint)
   end if
   !
@@ -285,21 +271,19 @@ subroutine sicprd (pidndt,pidmdt,pidfdt,dirsn,dirsm,timass,timassp, &
      end do
   end do  
   do k=1,kint
-    if ( pigas(k) .ne. ina ) then
-      do l=1,leva
-        do il=1,ilga
-        !
-        !       correct aerosol species mass concentration.
-        !
-          term6=pimtot(il,l,k)
-          if (2+abs(exponent(term6) - exponent(totm(il,l,k))) &
-              < maxexponent(term6) .and. totm(il,l,k)/=0. ) then
-            cfm=term6/totm(il,l,k)
-            timst(il,l,:,k)=timst(il,l,:,k)*cfm
-          end if
-         end do
+    do l=1,leva
+      do il=1,ilga
+      !
+      !       correct aerosol species mass concentration.
+      !
+        term6=pimtot(il,l,k)
+        if (2+abs(exponent(term6) - exponent(totm(il,l,k))) &
+            < maxexponent(term6) .and. totm(il,l,k)/=0. ) then
+          cfm=term6/totm(il,l,k)
+          timst(il,l,:,k)=timst(il,l,:,k)*cfm
+        end if
       end do
-    end if
+    end do
   end do
   !
   !-----------------------------------------------------------------------

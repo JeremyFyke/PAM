@@ -2098,8 +2098,8 @@ program driver_pam
                      tmssrow,tmmdrow,tmocrow,tmbcrow,tmsprow, &
                      snssrow,snmdrow,sniarow,smssrow,smmdrow, &
                      smocrow,smbcrow,smsprow,siwhrow,sewhrow, &
-                     pm25row,pm10row,dm25row,dm10row, &
-                     xfrcrow, rtstep, radfrc)
+                     pm25row,pm10row,dm25row,dm10row,xfrcrow, &
+                     dt, rtstep, radfrc)
       !
       !       * use simulated cloud droplet number from pam for cloud microphysics.
       !

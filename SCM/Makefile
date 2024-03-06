@@ -42,8 +42,8 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	  cloud/scmicp.F90 cloud/scmom.F90 cloud/scwatm.F90 cloud/sicprd.F90 cloud/suloxi.F90 cloud/swetdep.F90 \
 	  coag/coag.F90 coag/coagm.F90 coag/coagn.F90 coag/sdmap.F90 \
 	  depo/drydep.F90 depo/grvstl.F90 depo/gspar.F90 depo/vsrad.F90 diag/amdiag.F90 \
-	  diag/cndiag.F90 diag/diagflx.F90 diag/diagsdw.F90 diag/extac.F90 diag/intsd.F90 diag/intsdpm.F90 diag/pamd.F90 \
-      diag/pamdi.F90 diag/sdfilt.F90 diag/vintsd.F90 \
+	  diag/cndiag.F90 diag/diagflx.F90 diag/diagsdw.F90 diag/extacmp.F90 diag/intsd.F90 diag/intsdpm.F90 diag/pamd.F90 \
+          diag/pamdi.F90 diag/sdfilt.F90 diag/vintsd.F90 \
 	  dust/dplaout.F90 dust/dufcc.F90 dust/duinit.F90 dust/dustem.F90 dust/dustp.F90 \
 	  emis/priaem.F90 emis/sdpemi.F90 \
 	  gen/agebc.F90 gen/cnconf.F90 gen/cornme.F90 gen/cornmi.F90 \
@@ -52,7 +52,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 	  gen/sdread.F90 gen/sdsum.F90 gen/trc2nm.F90 gen/wrn.F90 gtpconv/bhnucl.F90 \
 	  gtpconv/dunnepar.F90 gtpconv/dunucl.F90 gtpconv/gasdiff.F90 gtpconv/mach_hetv_activity.F90 gtpconv/grwtrm.F90 \
 	  gtpconv/tdeqsfc.F90 gtpconv/gtpcnv.F90 gtpconv/gtsoa.F90 gtpconv/gtss.F90 \
-	  gtpconv/pgrpar.F90 gtpconv/pgrwth0.F90 gtpconv/pgrwthc.F90 gtpconv/pgrwthn.F90 gtpconv/pgrwths.F90 gtpconv/pgrwthm.F90 gtpconv/tbnucl.F90 \
+	  gtpconv/pgrpar.F90 gtpconv/pgrwthmi.F90 gtpconv/pgrwthn.F90 gtpconv/pgrwthmv.F90 gtpconv/tbnucl.F90 \
 	  iface/geninit.F90 iface/initphys.F90 iface/pamdiag.F90 iface/pamdriv.F90 iface/sdcopye.F90 iface/sdcopyi.F90 \
 	  iface/sdinit.F90 iface/sdinp.F90 iface/trburd.F90 iface/trconc.F90 iface/trnum.F90 \
 	  rad/effrv.F90 rad/effrve.F90 rad/radpare.F90 rad/radpari.F90 rad/rdconf.F90 \

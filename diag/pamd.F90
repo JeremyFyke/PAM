@@ -14,7 +14,7 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
                       tmbc,tmsp,snss,snmd,snia,smss,smmd,smoc,smbc, &
                       smsp,siwh,sewh,sdnu,sdma,sdac,sdco,sssn,smdn, &
                       sian,sssm,smdm,sewm,ssum,socm,sbcm,siwm,sdvl, &
-                      leva,ilga,rtstep,radfrc)
+                      dt,leva,ilga,rtstep,radfrc)
   !
   use sdparm, only : aextf,aintf,ibcs,iinbc,iinoc,iinso4,iocs, &
                          isaext,isaint, &
@@ -22,7 +22,7 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
                          kext,kextbc,kextmd,kextoc,kextss, &
                          kint,kints,kintbc,kintoc,kintso4, &
                          ntract,pedphis,pedryrc,pephiss,pidphis,pidryrc,piphiss, &
-                         sextf,yna
+                         sextf,yna,ina
   use sdphys, only : grav,rgas
   use compar, only : isdiag,isdnum,kxtra1,kxtra2
   use nm2par, only : nm2par0, saltcmp
@@ -35,6 +35,7 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
   logical, intent(in) :: radfrc !< Flag for calculation of radiative forcing
   logical, intent(in) :: rtstep !< Flag for radiative transfer model step
+  real,    intent(in) :: dt     !< Time step
   real, intent(in), dimension(ilga) :: clda !< cloud fraction
   real, intent(in), dimension(ilga) :: rmua !< Solar zenith angle
   real, intent(in), dimension(ilga,leva) :: ta !< Air temperature \f$[K]\f$
@@ -149,8 +150,8 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   real, dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
   real, dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$
   real, dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$
-  real, dimension(ilga,leva,isaint) :: pidm !<
-  real, dimension(ilga,leva,isaint) :: pidn !<
+  real, dimension(ilga,leva,isaint) :: pidmdt !<
+  real, dimension(ilga,leva,isaint) :: pidndt !<
   real, dimension(ilga,leva,isaint) :: tiddn !<
   real, dimension(ilga,leva,isaint) :: tin0 !<
   real, dimension(ilga,leva,isaint) :: tiphi0 !<
@@ -161,7 +162,7 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   real, dimension(ilga,leva,isaext,kext) :: pefrc !<
   real, dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
   real, dimension(ilga,leva,isaint,kints) :: pifrcs !< Salt mass fraction
-  real, dimension(ilga,leva,isaint,kint) :: pidf !<
+  real, dimension(ilga,leva,isaint,kint) :: pidfdt !<
   real, dimension(ilga,leva,isaint,kint) :: tifrc !<
   real, dimension(ilga,leva,kext) :: pere !<
   real, dimension(ilga,leva,kext) :: peve !<
@@ -169,9 +170,8 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   real, dimension(ilga,leva)   :: pire !<
   real, dimension(ilga,leva)   :: pive !<
   real, dimension(ilga,leva)   :: vitrm !< Pressure in \f$kg/m^2\f$
-  real, dimension(ilga,leva)   :: dirsmn !<
+  real, dimension(ilga,leva,kint) :: dirsm !<
   real, dimension(ilga,leva)   :: dirsn !<
-  real, dimension(ilga,leva)   :: dirsms !<
   real, dimension(ilga,leva)   :: rhoa !< Air density \f$[kg/m^3]\f$
   real, dimension(ilga,leva)   :: rhat !<
   integer, parameter :: ispm = 2 !<
@@ -183,6 +183,7 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   real, dimension(ilga,leva,kext,ispm)   :: fmasse !<
   real, dimension(ilga,leva,kext,ispm)   :: fmassde !<
   real, dimension(ispm)   :: radc !<
+  integer, dimension(kint) :: kintrmv !< Tracer index of aerosol species to be removed
   character(len=70) :: cname !<
   integer :: is !<
   integer :: kx !<
@@ -327,14 +328,14 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   !     * components removed (for calculation of radiative forcings).
   !
   if (radfrc) then
+    kintrmv=ina
     if (kintso4 > 0) then
-      call extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
-                      pimas,pinum,pin0,piphi0,pipsi,piddn,pifrc, &
-                      iinso4,itso4,kintso4,isintso4,iso4s,ilga,leva, &
-                      ierr)
-      tinum=max(pinum+pidn,0.)
-      timas=max(pimas+pidm,0.)
-      tifrc=max(pifrc+pidf,0.)
+      kintrmv(kintso4)=1  
+      call extacmp (pidndt,pidmdt,pidfdt,pifrc,piddn,pimas,pin0,pinum,piphi0,pipsi, &
+                    kintrmv,dt,ilga,leva,dirsn,dirsm,ierr)
+      tinum=max(pinum+pidndt*dt,0.)
+      timas=max(pimas+pidmdt*dt,0.)
+      tifrc=max(pifrc+pidfdt*dt,0.)
       call nm2par0(tin0,tiphi0,tipsi,piphis0,pidphi0,tiddn, &
                        tinum,timas,tifrc,ilga,leva)
       do is=1,isaint
@@ -350,14 +351,14 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
       fr1so4i=0.
       fr2so4i=0.
     end if
+    kintrmv=ina
     if (kintoc > 0) then
-      call extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
-                      pimas,pinum,pin0,piphi0,pipsi,piddn,pifrc, &
-                      iinoc,itoc,kintoc,isintoc,iocs,ilga,leva, &
-                      ierr)
-      tinum=max(pinum+pidn,0.)
-      timas=max(pimas+pidm,0.)
-      tifrc=max(pifrc+pidf,0.)
+      kintrmv(kintoc)=1  
+      call extacmp (pidndt,pidmdt,pidfdt,pifrc,piddn,pimas,pin0,pinum,piphi0,pipsi, &
+                    kintrmv,dt,ilga,leva,dirsn,dirsm,ierr)
+      tinum=max(pinum+pidndt*dt,0.)
+      timas=max(pimas+pidmdt*dt,0.)
+      tifrc=max(pifrc+pidfdt*dt,0.)
       call nm2par0(tin0,tiphi0,tipsi,piphis0,pidphi0,tiddn, &
                       tinum,timas,tifrc,ilga,leva)
       do is=1,isaint
@@ -373,14 +374,14 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
       fr1oci=0.
       fr2oci=0.
     end if
+    kintrmv=ina
     if (kintbc > 0) then
-      call extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
-                      pimas,pinum,pin0,piphi0,pipsi,piddn,pifrc, &
-                      iinbc,itbc,kintbc,isintbc,ibcs,ilga,leva, &
-                      ierr)
-      tinum=max(pinum+pidn,0.)
-      timas=max(pimas+pidm,0.)
-      tifrc=max(pifrc+pidf,0.)
+      kintrmv(kintbc)=1  
+      call extacmp (pidndt,pidmdt,pidfdt,pifrc,piddn,pimas,pin0,pinum,piphi0,pipsi, &
+                    kintrmv,dt,ilga,leva,dirsn,dirsm,ierr)
+      tinum=max(pinum+pidndt*dt,0.)
+      timas=max(pimas+pidmdt*dt,0.)
+      tifrc=max(pifrc+pidfdt*dt,0.)
       call nm2par0(tin0,tiphi0,tipsi,piphis0,pidphi0,tiddn, &
                       tinum,timas,tifrc,ilga,leva)
       do is=1,isaint

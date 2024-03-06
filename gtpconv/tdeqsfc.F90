@@ -11,20 +11,20 @@ subroutine tdeqsfc(chno3,cnh3,csoap, &
      subroutine mach_hetv_activity(ne, t, m_h, m_hso4, m_nh4, m_no3, m_so4, &
                                    g_h_hso4, g_h2_so4, g_h_no3, g_nh4_no3,  &
                                    g_nh42_so4, g_nh4_hso4, g_nh43_hso42)
-     integer(kind=4),           intent (in) :: ne
-     real(kind=4),              intent (in) :: t           (ne)
-     real(kind=4),              intent (in) :: m_h         (ne)
-     real(kind=4),              intent (in) :: m_hso4      (ne)
-     real(kind=4),              intent (in) :: m_nh4       (ne)
-     real(kind=4),              intent (in) :: m_no3       (ne)
-     real(kind=4),              intent (in) :: m_so4       (ne)
-     real(kind=4),              intent(out) :: g_h_hso4    (ne)
-     real(kind=4),              intent(out) :: g_h2_so4    (ne)
-     real(kind=4),    optional, intent(out) :: g_h_no3     (ne)
-     real(kind=4),    optional, intent(out) :: g_nh4_no3   (ne)
-     real(kind=4),    optional, intent(out) :: g_nh42_so4  (ne)
-     real(kind=4),    optional, intent(out) :: g_nh4_hso4  (ne)
-     real(kind=4),    optional, intent(out) :: g_nh43_hso42(ne)
+     integer,           intent (in) :: ne
+     real,              intent (in) :: t           (ne)
+     real,              intent (in) :: m_h         (ne)
+     real,              intent (in) :: m_hso4      (ne)
+     real,              intent (in) :: m_nh4       (ne)
+     real,              intent (in) :: m_no3       (ne)
+     real,              intent (in) :: m_so4       (ne)
+     real,              intent(out) :: g_h_hso4    (ne)
+     real,              intent(out) :: g_h2_so4    (ne)
+     real,    optional, intent(out) :: g_h_no3     (ne)
+     real,    optional, intent(out) :: g_nh4_no3   (ne)
+     real,    optional, intent(out) :: g_nh42_so4  (ne)
+     real,    optional, intent(out) :: g_nh4_hso4  (ne)
+     real,    optional, intent(out) :: g_nh43_hso42(ne)
     end subroutine mach_hetv_activity
    end interface
    
