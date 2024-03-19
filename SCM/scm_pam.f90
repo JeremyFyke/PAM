@@ -29,7 +29,7 @@ program driver_pam
   use iodat            ! for input/output of model data
   use iodatif          ! contains i/o subroutine interface defitions
   use sdphys           ! physical constants
-  use trcind, only : iso2,ihpo,igs6,igsp,idms ! gas-phase tracer indices
+  use trcind, only : iso2,ihpo,igs6,igsp,idms,ihno3,inh3 ! gas-phase tracer indices
   !
   !> >>> * AEROSOL * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
   use compar
@@ -88,7 +88,6 @@ program driver_pam
   integer :: nlvl
   integer :: nlvl1
   integer :: nmin
-  integer :: nrmfldi
   integer :: nsec
   integer :: nsiz
   integer :: nstp
@@ -141,7 +140,7 @@ program driver_pam
   real, allocatable, dimension(:,:)   :: shtj !<
   real, allocatable, dimension(:,:)   :: shj !<
   real, allocatable, dimension(:,:)   :: dshj !<
-  real, allocatable, dimension(:,:)   :: dzth !<
+  real, allocatable, dimension(:,:)   :: dpog !<
   real, allocatable, dimension(:,:)   :: bghpo !<
   real, allocatable, dimension(:,:)   :: taus !<
   real, allocatable, dimension(:,:)   :: tauop !<
@@ -190,8 +189,10 @@ program driver_pam
   real, allocatable, dimension(:,:)   :: dqphs !<
   real, allocatable, dimension(:,:)   :: dtphs !<
   real, allocatable, dimension(:,:)   :: zcdnpam !<
+  real, allocatable, dimension(:)   :: flv !<
   real, allocatable, dimension(:)   :: ft !<
   real, allocatable, dimension(:)   :: ft1 !<
+  real, allocatable, dimension(:,:) :: flvn !<
   real, allocatable, dimension(:,:) :: flvt !<
   real, allocatable, dimension(:,:) :: flvt1 !<
   real, allocatable, dimension(:,:) :: flvt2 !<
@@ -220,6 +221,7 @@ program driver_pam
   real, allocatable, dimension(:,:,:) :: dxdt !<
   real, allocatable, dimension(:,:,:) :: taux !<
   real, allocatable, dimension(:,:,:) :: tauxr !<
+  real :: fts
   !
   !     * other stuff.
   !
@@ -253,6 +255,10 @@ program driver_pam
   real, allocatable, dimension(:,:,:) :: dxcdt !<
   real, allocatable, dimension(:,:,:) :: xrowr !<
   real, allocatable, dimension(:,:,:) :: sfrcr !<
+  real, allocatable, dimension(:,:,:) :: ghhso4row !<
+  real, allocatable, dimension(:,:,:) :: gh2so4row !<
+  real, allocatable, dimension(:,:,:) :: ghno3row !<
+  real, allocatable, dimension(:,:,:) :: gnh4no3row !<
   real, allocatable, dimension(:) :: dmso !<
   real, allocatable, dimension(:) :: ddmsdt !<
   real, allocatable, dimension(:) :: cszrow !<
@@ -279,6 +285,8 @@ program driver_pam
   real, allocatable, dimension(:,:)   :: dsuem4 !<
   real, allocatable, dimension(:,:)   :: so2em !<
   real, allocatable, dimension(:,:)   :: orgem !<
+  real, allocatable, dimension(:,:)   :: nh3em !<
+  real, allocatable, dimension(:,:)   :: hno3em !<
   real, allocatable, dimension(:,:)   :: o3row !<
   real, allocatable, dimension(:,:)   :: hno3row !<
   real, allocatable, dimension(:,:)   :: nh3row !<
@@ -368,8 +376,12 @@ program driver_pam
   real, allocatable, dimension(:,:) :: acasrow !<
   real, allocatable, dimension(:,:) :: acoarow !<
   real, allocatable, dimension(:,:) :: acbcrow !<
+  real, allocatable, dimension(:,:) :: acno3row !<
+  real, allocatable, dimension(:,:) :: acnh4row !<
   real, allocatable, dimension(:,:) :: acssrow !<
   real, allocatable, dimension(:,:) :: acmdrow !<
+  real, allocatable, dimension(:,:,:) :: acsltrow !<
+  character(len=13), allocatable, dimension(:) :: acnamerow !<
   real, allocatable, dimension(:,:) :: h2o2frrow !<
   real, allocatable, dimension(:,:)   :: fcanrow !<
   real, allocatable, dimension(:) :: smfrac !<
@@ -511,6 +523,7 @@ program driver_pam
   real, allocatable, dimension(:,:) :: vocifrc !<
   real, allocatable, dimension(:,:) :: f1ocfrc !<
   real, allocatable, dimension(:,:) :: f2ocfrc !<
+  real, allocatable, dimension(:,:,:) :: xfrcrow !<
   real, allocatable, dimension(:) :: voabrd !<
   real, allocatable, dimension(:) :: vbcbrd !<
   real, allocatable, dimension(:) :: vasbrd !<
@@ -524,12 +537,71 @@ program driver_pam
   real, allocatable, dimension(:,:) :: coacnc !<
   real, allocatable, dimension(:,:) :: cbccnc !<
   real, allocatable, dimension(:,:) :: cascnc !<
+  real, allocatable, dimension(:,:) :: cno3cnc !<
+  real, allocatable, dimension(:,:) :: cnh4cnc !<
   real, allocatable, dimension(:,:) :: cmdcnc !<
   real, allocatable, dimension(:,:) :: csscnc !<
   real, allocatable, dimension(:,:) :: cmdn !<
   real, allocatable, dimension(:,:) :: cssn !<
   real, allocatable, dimension(:,:) :: cinn !<
+  real, allocatable, dimension(:,:) :: chno3cnc !<
+  real, allocatable, dimension(:,:) :: cnh3cnc !<
+  real, allocatable, dimension(:,:) :: ch2so4cnc !<
+  real, allocatable, dimension(:,:) :: csoapcnc !<
+  real, allocatable, dimension(:,:) :: pevdrm !<
+  real, allocatable, dimension(:,:) :: pevdrn !<
+  real, allocatable, dimension(:,:) :: pivdrm !<
+  real, allocatable, dimension(:,:) :: pivdrn !<
   real, allocatable, dimension(:) :: tmin !<
+  !
+  real, allocatable, dimension(:) :: vbcerox
+  real, allocatable, dimension(:) :: voaerox
+  real, allocatable, dimension(:) :: vaserox
+  real, allocatable, dimension(:) :: vsserox
+  real, allocatable, dimension(:) :: vmderox
+  real, allocatable, dimension(:) :: vbcwrox
+  real, allocatable, dimension(:) :: voawrox
+  real, allocatable, dimension(:) :: vaswrox
+  real, allocatable, dimension(:) :: vsswrox
+  real, allocatable, dimension(:) :: vmdwrox
+  real, allocatable, dimension(:) :: vbcgrox
+  real, allocatable, dimension(:) :: voagrox
+  real, allocatable, dimension(:) :: vasgrox
+  real, allocatable, dimension(:) :: vssgrox
+  real, allocatable, dimension(:) :: vmdgrox
+  real, allocatable, dimension(:) :: vbcdrox
+  real, allocatable, dimension(:) :: voadrox
+  real, allocatable, dimension(:) :: vasdrox
+  real, allocatable, dimension(:) :: vssdrox
+  real, allocatable, dimension(:) :: vmddrox
+  !
+  real, allocatable, dimension(:,:) :: acasrox
+  real, allocatable, dimension(:,:) :: acoarox
+  real, allocatable, dimension(:,:) :: acbcrox
+  real, allocatable, dimension(:,:) :: acno3rox
+  real, allocatable, dimension(:,:) :: acnh4rox
+  real, allocatable, dimension(:,:) :: acssrox 
+  real, allocatable, dimension(:,:) :: acmdrox
+  real, allocatable, dimension(:,:,:) :: acsltrox
+  real, allocatable, dimension(:,:) :: ntrox 
+  real, allocatable, dimension(:,:) :: n20rox
+  real, allocatable, dimension(:,:) :: n50rox
+  real, allocatable, dimension(:,:) :: n100rox
+  real, allocatable, dimension(:,:) :: n200rox
+  real, allocatable, dimension(:,:) :: wtrox
+  real, allocatable, dimension(:,:) :: w20rox
+  real, allocatable, dimension(:,:) :: w50rox
+  real, allocatable, dimension(:,:) :: w100rox
+  real, allocatable, dimension(:,:) :: w200rox
+  real, allocatable, dimension(:,:) :: cc02rox
+  real, allocatable, dimension(:,:) :: cc04rox
+  real, allocatable, dimension(:,:) :: cc08rox
+  real, allocatable, dimension(:,:) :: cc16rox
+  real, allocatable, dimension(:,:) :: ssunrox
+  real, allocatable, dimension(:) :: vasirox
+  real, allocatable, dimension(:) :: vas1rox
+  real, allocatable, dimension(:) :: vas2rox
+  real, allocatable, dimension(:) :: vas3rox
   !
   !     * fields used for i/o for pla.
   !
@@ -539,25 +611,20 @@ program driver_pam
   real, allocatable, dimension(:,:) :: oidnrow !<
   real, allocatable, dimension(:,:) :: oircrow !<
   real, allocatable, dimension(:,:) :: svvbrow !<
-  real, allocatable, dimension(:,:) :: psvvrow !<
-  real, allocatable, dimension(:,:,:) :: svmbrow !<
-  real, allocatable, dimension(:,:,:) :: svcbrow !<
+  real, allocatable, dimension(:,:) :: svmbrow !<
+  real, allocatable, dimension(:,:) :: svcbrow !<
   real, allocatable, dimension(:,:,:) :: devbrow !<
-  real, allocatable, dimension(:,:,:) :: pdevrow !<
-  real, allocatable, dimension(:,:,:,:) :: dembrow !<
-  real, allocatable, dimension(:,:,:,:) :: decbrow !<
+  real, allocatable, dimension(:,:,:) :: dembrow !<
+  real, allocatable, dimension(:,:,:) :: decbrow !<
   real, allocatable, dimension(:,:) :: divbrow !<
-  real, allocatable, dimension(:,:) :: pdivrow !<
-  real, allocatable, dimension(:,:,:) :: dimbrow !<
-  real, allocatable, dimension(:,:,:) :: dicbrow !<
+  real, allocatable, dimension(:,:) :: dimbrow !<
+  real, allocatable, dimension(:,:) :: dicbrow !<
   real, allocatable, dimension(:,:,:) :: revbrow !<
-  real, allocatable, dimension(:,:,:) :: prevrow !<
-  real, allocatable, dimension(:,:,:,:) :: rembrow !<
-  real, allocatable, dimension(:,:,:,:) :: recbrow !<
+  real, allocatable, dimension(:,:,:) :: rembrow !<
+  real, allocatable, dimension(:,:,:) :: recbrow !<
   real, allocatable, dimension(:,:) :: rivbrow !<
-  real, allocatable, dimension(:,:) :: privrow !<
-  real, allocatable, dimension(:,:,:) :: rimbrow !<
-  real, allocatable, dimension(:,:,:) :: ricbrow !<
+  real, allocatable, dimension(:,:) :: rimbrow !<
+  real, allocatable, dimension(:,:) :: ricbrow !<
   !
   !     * radiation-related fields.
   !
@@ -584,6 +651,7 @@ program driver_pam
   logical :: kactd !<
   logical :: krad !<
   logical, parameter :: kcdnc = .true. !<
+  logical, parameter :: knitrate=.false.
   integer :: iaindt !< First index for PLA/PAM tracers
   integer, allocatable, dimension(:) :: iainda !< Tracer index array
   integer, allocatable, dimension(:) :: iaind !< Aerosol tracer index array
@@ -602,6 +670,9 @@ program driver_pam
   !     * air properties.
   !
   open(nupar,file='PARAM')
+  !
+  ! Set timing parameters (initialized in the compar_mod module)
+!  icfrq   = icfrq * pamfq
   !
   !-----------------------------------------------------------------------
   !     * read in basic information about simulation.
@@ -646,8 +717,8 @@ program driver_pam
     !> >>> * AEROSOL * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
     !
     call rdncdima(cfilb,cfilr,nlvl,nlvl1,nstp,isdiagi,ntr, &
-                    kextti,kintti,isaintti,nrmfldi,isdusti, &
-                    ktime1)
+                    kextti,kintti,isaintti,isdusti,ktime1)
+    kintt=kintti
     ntrac=ntr
     !
     !< <<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -740,7 +811,7 @@ program driver_pam
     allocate(shtj   (ilg,ilev+1))
     allocate(shj    (ilg,ilev))
     allocate(dshj   (ilg,ilev))
-    allocate(dzth   (ilg,ilev))
+    allocate(dpog   (ilg,ilev))
     allocate(taut   (ilg,ilev))
     allocate(tauq   (ilg,ilev))
     allocate(taum   (ilg,ilev))
@@ -782,8 +853,10 @@ program driver_pam
     allocate(rhoa(ilg,ilev))
     allocate(qcwa(ilg,ilev))
     !
+    allocate(flv(ilev))
     allocate(ft(nstp))
     allocate(ft1(nstpo))
+    allocate(flvn(ilev,ntrac))
     allocate(flv1t(ilev1,nstp))
     allocate(flv1t1(ilev1,nstpo))
     allocate(flvt(ilev,nstp))
@@ -896,10 +969,8 @@ program driver_pam
     !> >>> * AEROSOL * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
     !     * check dimensions.
     !
-    print *, isdust, isdusti
     if (kextt   /= kextti) call xit('MAIN',-5)
     if (kintt   /= kintti) call xit('MAIN',-6)
-    if (nrmfld  /= nrmfldi) call xit('MAIN',-7)
     if (isaintt /= isaintti) call xit('MAIN',-8)
     if (isdiag  /= isdiagi) call xit('MAIN',-9)
     if (isdust  /= isdusti) call xit('MAIN',-10)
@@ -930,7 +1001,7 @@ program driver_pam
     !
     allocate(iainda(ntrac))
     allocate(itrwet(ntrac))
-    call trinfo(ntracp,iainda,iaindt,itrwet,ntrac,mynode)
+    call trinfo(ntracp,iainda,iaindt,itrwet,ntrac,knitrate,mynode)
     !
     !     * allocate and initialize array for aerosol tracer indices.
     !
@@ -939,12 +1010,6 @@ program driver_pam
       iaind(n)=iainda(n)
     end do
     !
-    !     * check if the number of fields for averaging of cloud
-    !     * droplet results is sufficient (increase nrmfld, if necessary).
-    !
-    if (ceiling(real(iavgprd)/real(iupdatp)) > nrmfld) then
-      call xit('MAIN',-12)
-    end if
     !-----------------------------------------------------------------------
     !     * read and save parameters for individual aerosol chemical types.
     !
@@ -1011,6 +1076,10 @@ program driver_pam
     allocate(dxcdt  (ilg,ilev,ntrac))
     allocate(sfrcrol(ilg,ilev,ntrac))
     allocate(sfrcr  (ilg,ilev,ntrac))
+    allocate(ghhso4row(ilg,ilev,isaintt))
+    allocate(gh2so4row(ilg,ilev,isaintt))
+    allocate(ghno3row(ilg,ilev,isaintt))
+    allocate(gnh4no3row(ilg,ilev,isaintt))
     allocate(zcdnpam(ilg,ilev))
     allocate(tmpscl (ilg,ilev))
     allocate(sgpp   (ilg,ilev))
@@ -1029,6 +1098,8 @@ program driver_pam
     allocate(dsuem4 (ilg,ilev))
     allocate(so2em  (ilg,ilev))
     allocate(orgem  (ilg,ilev))
+    allocate(nh3em  (ilg,ilev))
+    allocate(hno3em (ilg,ilev))
     allocate(o3row  (ilg,ilev))
     allocate(ohrow  (ilg,ilev))
     allocate(no3row (ilg,ilev))
@@ -1068,15 +1139,26 @@ program driver_pam
     allocate(vocifrc(ilg,ilev))
     allocate(f1ocfrc(ilg,ilev))
     allocate(f2ocfrc(ilg,ilev))
+    allocate(xfrcrow(ilg,ilev,3))
     allocate(bcicrow(ilg,ilev))
     allocate(cbccnc (ilg,ilev))
     allocate(coacnc (ilg,ilev))
     allocate(cascnc (ilg,ilev))
+    allocate(cno3cnc(ilg,ilev))
+    allocate(cnh4cnc(ilg,ilev))
     allocate(csscnc (ilg,ilev))
     allocate(cmdcnc (ilg,ilev))
     allocate(cmdn   (ilg,ilev))
     allocate(cssn   (ilg,ilev))
     allocate(cinn   (ilg,ilev))
+    allocate(chno3cnc(ilg,ilev))
+    allocate(cnh3cnc (ilg,ilev))
+    allocate(ch2so4cnc(ilg,ilev))
+    allocate(csoapcnc(ilg,ilev))
+    allocate(pevdrm (ilg,isaext))
+    allocate(pevdrn (ilg,isaext))
+    allocate(pivdrm (ilg,isaint))
+    allocate(pivdrn (ilg,isaint))
     allocate(xburd  (ilg,ntrac))
     allocate(mass   (ilg,6))
     allocate(abss   (ilg,6))
@@ -1113,8 +1195,12 @@ program driver_pam
       allocate(acasrow(ilg,ilev))
       allocate(acoarow(ilg,ilev))
       allocate(acbcrow(ilg,ilev))
+      allocate(acno3row(ilg,ilev))
+      allocate(acnh4row(ilg,ilev))
       allocate(acssrow(ilg,ilev))
       allocate(acmdrow(ilg,ilev))
+      allocate(acsltrow(ilg,ilev,kints))
+      allocate(acnamerow(kints))
       allocate(ntrow  (ilg,ilev))
       allocate(n20row (ilg,ilev))
       allocate(n50row (ilg,ilev))
@@ -1167,6 +1253,55 @@ program driver_pam
       allocate(vas3row(ilg))
       allocate(vccnrow(ilg))
       allocate(vcnerow(ilg))
+    !
+      allocate(vbcerox(ilg))
+      allocate(voaerox(ilg))
+      allocate(vaserox(ilg))
+      allocate(vsserox(ilg))
+      allocate(vmderox(ilg))
+      allocate(vbcwrox(ilg))
+      allocate(voawrox(ilg))
+      allocate(vaswrox(ilg))
+      allocate(vsswrox(ilg))
+      allocate(vmdwrox(ilg))
+      allocate(vbcgrox(ilg))
+      allocate(voagrox(ilg))
+      allocate(vasgrox(ilg))
+      allocate(vssgrox(ilg))
+      allocate(vmdgrox(ilg))
+      allocate(vbcdrox(ilg))
+      allocate(voadrox(ilg))
+      allocate(vasdrox(ilg))
+      allocate(vssdrox(ilg))
+      allocate(vmddrox(ilg))
+      !
+      allocate(acasrox(ilg,ilev))
+      allocate(acoarox(ilg,ilev))
+      allocate(acbcrox(ilg,ilev))
+      allocate(acno3rox(ilg,ilev))
+      allocate(acnh4rox(ilg,ilev))
+      allocate(acssrox(ilg,ilev)) 
+      allocate(acmdrox(ilg,ilev))
+      allocate(acsltrox(ilg,ilev,kints))
+      allocate(ntrox(ilg,ilev)) 
+      allocate(n20rox(ilg,ilev))
+      allocate(n50rox(ilg,ilev))
+      allocate(n100rox(ilg,ilev))
+      allocate(n200rox(ilg,ilev))
+      allocate(wtrox(ilg,ilev))
+      allocate(w20rox(ilg,ilev))
+      allocate(w50rox(ilg,ilev))
+      allocate(w100rox(ilg,ilev))
+      allocate(w200rox(ilg,ilev))
+      allocate(cc02rox(ilg,ilev))
+      allocate(cc04rox(ilg,ilev))
+      allocate(cc08rox(ilg,ilev))
+      allocate(cc16rox(ilg,ilev))
+      allocate(ssunrox(ilg,ilev))
+      allocate(vasirox(ilg))
+      allocate(vas1rox(ilg))
+      allocate(vas2rox(ilg))
+      allocate(vas3rox(ilg))
     end if
     if (kxtra2) then
       allocate(cornrow(ilg,ilev))
@@ -1290,25 +1425,20 @@ program driver_pam
     allocate(oidnrow(ilg,ilev))
     allocate(oircrow(ilg,ilev))
     allocate(svvbrow(ilg,ilev))
-    allocate(psvvrow(ilg,ilev))
-    allocate(svmbrow(ilg,ilev,nrmfld))
-    allocate(svcbrow(ilg,ilev,nrmfld))
+    allocate(svmbrow(ilg,ilev))
+    allocate(svcbrow(ilg,ilev))
     allocate(devbrow(ilg,ilev,kextt))
-    allocate(pdevrow(ilg,ilev,kextt))
-    allocate(dembrow(ilg,ilev,kextt,nrmfld))
-    allocate(decbrow(ilg,ilev,kextt,nrmfld))
+    allocate(dembrow(ilg,ilev,kextt))
+    allocate(decbrow(ilg,ilev,kextt))
     allocate(divbrow(ilg,ilev))
-    allocate(pdivrow(ilg,ilev))
-    allocate(dimbrow(ilg,ilev,nrmfld))
-    allocate(dicbrow(ilg,ilev,nrmfld))
+    allocate(dimbrow(ilg,ilev))
+    allocate(dicbrow(ilg,ilev))
     allocate(revbrow(ilg,ilev,kextt))
-    allocate(prevrow(ilg,ilev,kextt))
-    allocate(rembrow(ilg,ilev,kextt,nrmfld))
-    allocate(recbrow(ilg,ilev,kextt,nrmfld))
+    allocate(rembrow(ilg,ilev,kextt))
+    allocate(recbrow(ilg,ilev,kextt))
     allocate(rivbrow(ilg,ilev))
-    allocate(privrow(ilg,ilev))
-    allocate(rimbrow(ilg,ilev,nrmfld))
-    allocate(ricbrow(ilg,ilev,nrmfld))
+    allocate(rimbrow(ilg,ilev))
+    allocate(ricbrow(ilg,ilev))
     !
     allocate(exta   (ilg,ilev,nbs))
     allocate(exoma  (ilg,ilev,nbs))
@@ -1404,27 +1534,26 @@ program driver_pam
     call r1dfldrs('oidn',oidnrow(1,1),ilev)
     call r1dfldrs('oirc',oircrow(1,1),ilev)
     call r1dfldrs('svvb',svvbrow(1,1),ilev)
-    call r1dfldrs('psvv',psvvrow(1,1),ilev)
     call r1dfldrs('divb',divbrow(1,1),ilev)
-    call r1dfldrs('pdiv',pdivrow(1,1),ilev)
     call r1dfldrs('rivb',rivbrow(1,1),ilev)
-    call r1dfldrs('priv',privrow(1,1),ilev)
     call r2dfldrs('oedn',oednrow(1,1,1),ilev,kextt)
     call r2dfldrs('oerc',oercrow(1,1,1),ilev,kextt)
     call r2dfldrs('devb',devbrow(1,1,1),ilev,kextt)
-    call r2dfldrs('pdev',pdevrow(1,1,1),ilev,kextt)
     call r2dfldrs('revb',revbrow(1,1,1),ilev,kextt)
-    call r2dfldrs('prev',prevrow(1,1,1),ilev,kextt)
-    call r2dfldrs('svmb',svmbrow(1,1,1),ilev,nrmfld)
-    call r2dfldrs('svcb',svcbrow(1,1,1),ilev,nrmfld)
-    call r2dfldrs('dimb',dimbrow(1,1,1),ilev,nrmfld)
-    call r2dfldrs('dicb',dicbrow(1,1,1),ilev,nrmfld)
-    call r2dfldrs('rimb',rimbrow(1,1,1),ilev,nrmfld)
-    call r2dfldrs('ricb',ricbrow(1,1,1),ilev,nrmfld)
-    call r3dfldrs('demb',dembrow(1,1,1,1),ilev,kextt,nrmfld)
-    call r3dfldrs('decb',decbrow(1,1,1,1),ilev,kextt,nrmfld)
-    call r3dfldrs('remb',rembrow(1,1,1,1),ilev,kextt,nrmfld)
-    call r3dfldrs('recb',recbrow(1,1,1,1),ilev,kextt,nrmfld)
+    call r1dfldrs('svmb',svmbrow(1,1),ilev)
+    call r1dfldrs('svcb',svcbrow(1,1),ilev)
+    call r1dfldrs('dimb',dimbrow(1,1),ilev)
+    call r1dfldrs('dicb',dicbrow(1,1),ilev)
+    call r1dfldrs('rimb',rimbrow(1,1),ilev)
+    call r1dfldrs('ricb',ricbrow(1,1),ilev)
+    call r2dfldrs('demb',dembrow(1,1,1),ilev,kextt)
+    call r2dfldrs('decb',decbrow(1,1,1),ilev,kextt)
+    call r2dfldrs('remb',rembrow(1,1,1),ilev,kextt)
+    call r2dfldrs('recb',recbrow(1,1,1),ilev,kextt)
+    call r2dfldrs('ghhso4',ghhso4row(1,1,1),ilev,isaintt)
+    call r2dfldrs('gh2so4',gh2so4row(1,1,1),ilev,isaintt)
+    call r2dfldrs('ghno3',ghno3row(1,1,1),ilev,isaintt)
+    call r2dfldrs('gnh4no3',gnh4no3row(1,1,1),ilev,isaintt)
     !
     !     * pla extra diagnostic fields.
     !
@@ -1463,11 +1592,21 @@ program driver_pam
       call r1dfldrs('nucln',sncnrow(1,1),ilev)
       call r1dfldrs('condas',scndrow(1,1),ilev)
       call r1dfldrs('gppsa',sgsprow(1,1),ilev)
-      call r1dfldrs('concasd',acasrow(1,1),ilev)
-      call r1dfldrs('concoad',acoarow(1,1),ilev)
-      call r1dfldrs('concbcd',acbcrow(1,1),ilev)
-      call r1dfldrs('concssd',acssrow(1,1),ilev)
-      call r1dfldrs('concmdd',acmdrow(1,1),ilev)
+      call r1dfldrs('concasulfcomp',acasrow(1,1),ilev)
+      call r1dfldrs('concaorgcomp',acoarow(1,1),ilev)
+      call r1dfldrs('concablkcarb',acbcrow(1,1),ilev)
+      call r1dfldrs('concanitrate',acno3row(1,1),ilev)
+      call r1dfldrs('concaammonium',acnh4row(1,1),ilev)
+      call r1dfldrs('concaseasalt',acssrow(1,1),ilev)
+      call r1dfldrs('concamindust',acmdrow(1,1),ilev)
+      do i=1,kints
+        k = pislti(i)
+        acnamerow(i)=sltname(k)
+        call r1dfldrs(trim(acnamerow(i)),acsltrow(1,1,i),ilev)
+      end do
+      call r1dfldrs('ratio_nh4_s_1',xfrcrow(1,1,1),ilev)
+      call r1dfldrs('ratio_nh4_s_2',xfrcrow(1,1,2),ilev)
+      call r1dfldrs('ratio_nh4_s_3',xfrcrow(1,1,3),ilev)
       call r1dfldrs('cn0',ntrow(1,1),ilev)
       call r1dfldrs('cn20',n20row(1,1),ilev)
       call r1dfldrs('cn50',n50row(1,1),ilev)
@@ -1583,12 +1722,12 @@ program driver_pam
       perta(1,:)=flvt(:,it)
       call r2dfld('perrv',flvt,ilev,nstp,1,ilev,it,it)    ! Water mixing ratio perturbation (kg/kg/s)
       perrv(1,:)=flvt(:,it)
-      call r1dfld('rliqgnd',ft,nstp,it,it)                ! Soil water content (kg/kg)
-      thliqg(1)=ft(it)
-      call r1dfld('zo',ft,nstp,it,it)                     ! Roughness length (m)
-      zo(1)=ft(it)
-      call r1dfld('tsurf',ft,nstp,it,it)                  ! Surface temperature of ground (K)
-      gtrow(1)=ft(it)
+      call r1dflds('rliqgnd',fts,it)                ! Soil water content (kg/kg)
+      thliqg(1)=fts
+      call r1dflds('zo',fts,it)                     ! Roughness length (m)
+      zo(1)=fts
+      call r1dflds('tsurf',fts,it)                  ! Surface temperature of ground (K)
+      gtrow(1)=fts
       !
       !> >>> * AEROSOL * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
       !
@@ -1618,6 +1757,10 @@ program driver_pam
       so2em(1,:)=flvt(:,it)
       call r2dfld('emisoap',flvt,ilev,nstp,1,ilev,it,it)
       orgem(1,:)=flvt(:,it)
+      call r2dfld('eminh3',flvt,ilev,nstp,1,ilev,it,it)
+      nh3em(1,:)=flvt(:,it)
+      call r2dfld('emihno3',flvt,ilev,nstp,1,ilev,it,it)
+      hno3em(1,:)=flvt(:,it)
       call r2dfld('emibc1',flvt,ilev,nstp,1,ilev,it,it)
       dbcem1(1,:)=flvt(:,it)
       call r2dfld('emibc2',flvt,ilev,nstp,1,ilev,it,it)
@@ -1642,52 +1785,52 @@ program driver_pam
       dsuem3(1,:)=flvt(:,it)
       call r2dfld('emias4',flvt,ilev,nstp,1,ilev,it,it)
       dsuem4(1,:)=flvt(:,it)
-      call r1dfld('dmso',ft,nstp,it,it)
-      dmso(1)=ft(it)
-      call r1dfld('flnd',ft,nstp,it,it)
-      flnd(1)=ft(it)
-      call r1dfld('focn',ft,nstp,it,it)
-      focn(1)=ft(it)
-      call r1dfld('sicn',ft,nstp,it,it)
-      sicn(1)=ft(it)
-      call r1dfld('fsm',ft,nstp,it,it)
-      smfrac(1)=ft(it)
-      call r1dfld('fcan1',ft,nstp,it,it)
-      fcanrow(1,1)=ft(it)
-      call r1dfld('fcan2',ft,nstp,it,it)
-      fcanrow(1,2)=ft(it)
-      call r1dfld('fcan3',ft,nstp,it,it)
-      fcanrow(1,3)=ft(it)
-      call r1dfld('fcan4',ft,nstp,it,it)
-      fcanrow(1,4)=ft(it)
-      call r1dfld('fsnw',ft,nstp,it,it)
-      fnrol(1)=ft(it)
-      call r1dfld('suzo',ft,nstp,it,it)
-      suz0row(1)=ft(it)
-      call r1dfld('spot',ft,nstp,it,it)
-      spotrow(1)=ft(it)
-      call r1dfld('st2',ft,nstp,it,it)
-      st02row(1)=ft(it)
-      call r1dfld('st3',ft,nstp,it,it)
-      st03row(1)=ft(it)
-      call r1dfld('st4',ft,nstp,it,it)
-      st04row(1)=ft(it)
-      call r1dfld('st6',ft,nstp,it,it)
-      st06row(1)=ft(it)
-      call r1dfld('st13',ft,nstp,it,it)
-      st13row(1)=ft(it)
-      call r1dfld('st14',ft,nstp,it,it)
-      st14row(1)=ft(it)
-      call r1dfld('st15',ft,nstp,it,it)
-      st15row(1)=ft(it)
-      call r1dfld('st16',ft,nstp,it,it)
-      st16row(1)=ft(it)
-      call r1dfld('st17',ft,nstp,it,it)
-      st17row(1)=ft(it)
-      call r1dfld('fbgnd',ft,nstp,it,it)
-      bsfrac(1)=ft(it)
-      call r1dfld('fpds',ft,nstp,it,it)
-      pdsfrow(1)=ft(it)
+      call r1dflds('dmso',fts,it)
+      dmso(1)=fts
+      call r1dflds('flnd',fts,it)
+      flnd(1)=fts
+      call r1dflds('focn',fts,it)
+      focn(1)=fts
+      call r1dflds('sicn',fts,it)
+      sicn(1)=fts
+      call r1dflds('fsm',fts,it)
+      smfrac(1)=fts
+      call r1dflds('fcan1',fts,it)
+      fcanrow(1,1)=fts
+      call r1dflds('fcan2',fts,it)
+      fcanrow(1,2)=fts
+      call r1dflds('fcan3',fts,it)
+      fcanrow(1,3)=fts
+      call r1dflds('fcan4',fts,it)
+      fcanrow(1,4)=fts
+      call r1dflds('fsnw',fts,it)
+      fnrol(1)=fts
+      call r1dflds('suzo',fts,it)
+      suz0row(1)=fts
+      call r1dflds('spot',fts,it)
+      spotrow(1)=fts
+      call r1dflds('st2',fts,it)
+      st02row(1)=fts
+      call r1dflds('st3',fts,it)
+      st03row(1)=fts
+      call r1dflds('st4',fts,it)
+      st04row(1)=fts
+      call r1dflds('st6',fts,it)
+      st06row(1)=fts
+      call r1dflds('st13',fts,it)
+      st13row(1)=fts
+      call r1dflds('st14',fts,it)
+      st14row(1)=fts
+      call r1dflds('st15',fts,it)
+      st15row(1)=fts
+      call r1dflds('st16',fts,it)
+      st16row(1)=fts
+      call r1dflds('st17',fts,it)
+      st17row(1)=fts
+      call r1dflds('fbgnd',fts,it)
+      bsfrac(1)=fts
+      call r1dflds('fpds',fts,it)
+      pdsfrow(1)=fts
       !
       !< <<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
       !
@@ -1706,7 +1849,7 @@ program driver_pam
       do iz=1,ilev
         shj(:,iz)=ph(:,iz)/pressg(:)
         dshj(:,iz)=dp(:,iz)/pressg(:)
-        dzth(:,iz)=pressg(:) * dshj(:,iz) / grav
+        dpog(:,iz)=pressg(:) * dshj(:,iz) / grav
       end do
       !
       !----------------------------------------------------------------------
@@ -1728,7 +1871,6 @@ program driver_pam
       !       to advect tracers (xrow), which is currently unused.
       !----------------------------------------------------------------------
       !
-
       call vadv(dxdt,xrow,dtdt,throw,dqdt,qrow,dqldt,qlwc, &
                   dudt,urow,wg,zf,zh,ph,dp,almc,almx, &
                   dt,il1,il2,ilg,ilev,ntrac)
@@ -1839,6 +1981,10 @@ program driver_pam
       wso2=64.059e-03
       dxdt(:,:,iso2)=so2em(:,:)*ws/wso2  ! so2 emissions (kg-s/m2/sec)
       dxdt(:,:,igsp)=orgem(:,:)
+      if ( knitrate ) then
+        dxdt(:,:,inh3)=nh3em(:,:)
+        dxdt(:,:,ihno3)=hno3em(:,:)
+      endif
       xrow=max(xrow+dxdt*dt,0.)
       !
       !       * dms emissions (kg-s/m2/sec).
@@ -1891,14 +2037,12 @@ program driver_pam
       !
       leva=ilev-1
       ilga = il2 - il1 + 1
-      call pamdriv(oednrow,oercrow,oidnrow,oircrow,svvbrow, &
-                     psvvrow,svmbrow,svcbrow, &
-                     devbrow,pdevrow,dembrow,decbrow,divbrow, &
-                     pdivrow,dimbrow,dicbrow,revbrow,prevrow, &
-                     rembrow,recbrow,rivbrow,privrow,rimbrow, &
-                     ricbrow, &
+      call pamdriv(oednrow,oercrow,oidnrow,oircrow, &
+                     svvbrow,svmbrow,svcbrow, &
+                     devbrow,dembrow,decbrow,divbrow,dimbrow,dicbrow, &
+                     revbrow,rembrow,recbrow,rivbrow,rimbrow,ricbrow, &
                      xrow,sfrcrol,iaindt,ilg,ntrac, &
-                     il1,il2,iso2,ihpo,igs6,igsp,ntracp, &
+                     il1,il2,iso2,ihpo,igs6,igsp,ihno3,inh3,ntracp, &
                      ilev,ican,zh,zf,ph,pf,dp,throw,qrow, &
                      qtn,hmn,rhc,rh,wg,wsub,zmratep,zmlwc,zfsnow, &
                      zfrain,zclf,clrfr,clrfs,zfevap,zfsubl, &
@@ -1911,26 +2055,29 @@ program driver_pam
                      sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
                      dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
                      dsuem4,o3row,hno3row,nh3row,nh4row,dt, &
+                     ghhso4row,gh2so4row,ghno3row,gnh4no3row, &
                      co2_ppm,itx,tmin,zcdnpam,bcicrow,depbrol, &
                      cornrow,cormrow,rsn1row,rsm1row, &
                      vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
                      vrm2row,rsn3row,rsm3row,vrn3row,vrm3row, &
                      vncnrow,vasnrow,vscdrow,vgsprow,sncnrow, &
-                     ssunrow,scndrow,sgsprow,defxrow,defnrow, &
-                     acasrow,acoarow,acbcrow,acssrow,acmdrow, &
-                     ntrow,n20row,n50row,n100row,n200row, &
-                     wtrow,w20row,w50row,w100row,w200row,ccnrow, &
-                     ccnerow,cc02row,cc04row,cc08row,cc16row, &
-                     rcrirow,supsrow,voaerow,vbcerow,vaserow, &
-                     vmderow,vsserow,voawrow,vbcwrow,vaswrow, &
-                     vmdwrow,vsswrow,voadrow,vbcdrow,vasdrow, &
-                     vmddrow,vssdrow,voagrow,vbcgrow,vasgrow, &
-                     vmdgrow,vssgrow,vasirow,vas1row,vas2row, &
-                     vas3row,henrrow,o3frrow,h2o2frrow,wparrow, &
+                     ssunrox,scndrow,sgsprow,defxrow,defnrow, &
+                     acasrox,acoarox,acbcrox,acno3rox,acnh4rox, &
+                     acssrox,acmdrox,acsltrox, &
+                     ntrox,n20rox,n50rox,n100rox,n200rox, &
+                     wtrox,w20rox,w50rox,w100rox,w200rox,ccnrow, &
+                     ccnerow,cc02rox,cc04rox,cc08rox,cc16rox, &
+                     rcrirow,supsrow,voaerox,vbcerox,vaserox, &
+                     vmderox,vsserox,voawrox,vbcwrox,vaswrox, &
+                     vmdwrox,vsswrox,voadrox,vbcdrox,vasdrox, &
+                     vmddrox,vssdrox,voagrox,vbcgrox,vasgrox, &
+                     vmdgrox,vssgrox,vasirox,vas1rox,vas2rox, &
+                     vas3rox,henrrow,o3frrow,h2o2frrow,wparrow, &
                      vccnrow,vcnerow,dmacrow,dmcorow,dnacrow, &
                      dncorow,duwdrow,dustrow,duthrow,fallrow, &
                      fa10row,fa2row ,fa1row ,usmkrow,defarow, &
-                     defcrow,sicn_crt,lsvdust,leva, ilga, mynode)
+                     defcrow,sicn_crt,lsvdust,knitrate,leva, ilga, mynode, &
+                     pevdrm, pevdrn, pivdrm, pivdrn)
       !
       !       * diagnostic calculations for aerosol optical and other
       !       * properties.
@@ -1951,8 +2098,8 @@ program driver_pam
                      tmssrow,tmmdrow,tmocrow,tmbcrow,tmsprow, &
                      snssrow,snmdrow,sniarow,smssrow,smmdrow, &
                      smocrow,smbcrow,smsprow,siwhrow,sewhrow, &
-                     pm25row,pm10row,dm25row,dm10row, &
-                     rtstep, radfrc)
+                     pm25row,pm10row,dm25row,dm10row,xfrcrow, &
+                     dt, rtstep, radfrc)
       !
       !       * use simulated cloud droplet number from pam for cloud microphysics.
       !
@@ -2117,11 +2264,20 @@ program driver_pam
         end do
       end do
       call trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow, &
-                     dzth,ntrac,iaindt,il1,il2,ilg,ilev,msgt)
-      call trconc (coacnc,cbccnc,cascnc,cmdcnc,csscnc,xrow,rhoa, &
+                     dpog,ntrac,iaindt,il1,il2,ilg,ilev,msgt)
+      call trconc (coacnc,cbccnc,cascnc,cno3cnc,cnh4cnc,cmdcnc,csscnc,xrow,rhoa, &
                      ntrac,iaindt,il1,il2,ilg,ilev,msgt)
       call trnum (cssn,cmdn,cinn,vssn,vmdn,vinn,xrow,rhoa, &
-                    dzth,ntrac,iaindt,il1,il2,ilg,ilev,msgt)
+                    dpog,ntrac,iaindt,il1,il2,ilg,ilev,msgt)
+      if ( knitrate ) then
+        chno3cnc=xrow(:,:,ihno3)*rhoa
+        cnh3cnc=xrow(:,:,inh3)*rhoa
+      else
+        chno3cnc=yna
+        cnh3cnc=yna
+      endif
+      csoapcnc=xrow(:,:,igsp)*rhoa
+      ch2so4cnc=xrow(:,:,igs6)*rhoa
       !
       !< <<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
       !
@@ -2224,6 +2380,72 @@ program driver_pam
       !       copy pam results to output at specified output time interval.
       !----------------------------------------------------------------------
       !
+      if (kxtra1) then
+        vbcerow = vbcerow + vbcerox*saverad
+        voaerow = voaerow + voaerox*saverad
+        vaserow = vaserow + vaserox*saverad
+        vsserow = vsserow + vsserox*saverad
+        vmderow = vmderow + vmderox*saverad
+        vbcwrow = vbcwrow + vbcwrox*saverad
+        voawrow = voawrow + voawrox*saverad
+        vaswrow = vaswrow + vaswrox*saverad
+        vsswrow = vsswrow + vsswrox*saverad
+        vmdwrow = vmdwrow + vmdwrox*saverad
+        vbcgrow = vbcgrow + vbcgrox*saverad
+        voagrow = voagrow + voagrox*saverad
+        vasgrow = vasgrow + vasgrox*saverad
+        vssgrow = vssgrow + vssgrox*saverad
+        vmdgrow = vmdgrow + vmdgrox*saverad
+        vbcdrow = vbcdrow + vbcdrox*saverad
+        voadrow = voadrow + voadrox*saverad
+        vasdrow = vasdrow + vasdrox*saverad
+        vssdrow = vssdrow + vssdrox*saverad
+        vmddrow = vmddrow + vmddrox*saverad
+        !
+        acasrow = acasrow + acasrox*saverad
+        acoarow = acoarow + acoarox*saverad
+        acbcrow = acbcrow + acbcrox*saverad
+        acno3row = acno3row + acno3rox*saverad
+        acnh4row = acnh4row + acnh4rox*saverad
+        acssrow = acssrow + acssrox*saverad
+        acmdrow = acmdrow + acmdrox*saverad
+        acsltrow = acsltrow + acsltrox*saverad
+        ntrow = ntrow + ntrox*saverad
+        n20row = n20row + n20rox*saverad
+        n50row = n50row + n50rox*saverad
+        n100row = n100row + n100rox*saverad
+        n200row = n200row + n200rox*saverad
+        wtrow = wtrow + wtrox*saverad
+        w20row = w20row + w20rox*saverad
+        w50row = w50row + w50rox*saverad
+        w100row = w100row + w100rox*saverad
+        w200row = w200row + w200rox*saverad
+        cc02row = cc02row + cc02rox*saverad
+        cc04row = cc04row + cc04rox*saverad
+        cc08row = cc08row + cc08rox*saverad
+        cc16row = cc16row + cc16rox*saverad
+        ssunrow = ssunrow + ssunrox*saverad
+        vasirow = vasirow + vasirox*saverad
+        vas1row = vas1row + vas1rox*saverad
+        vas2row = vas2row + vas2rox*saverad
+        vas3row = vas3row + vas3rox*saverad
+      end if
+      if (kxtra2) then
+        sdnurow = sdnurow + sdnurox * saverad
+        sdmarow = sdmarow + sdmarox * saverad
+        sdacrow = sdacrow + sdacrox * saverad
+        sdcorow = sdcorow + sdcorox * saverad
+        sssnrow = sssnrow + sssnrox * saverad
+        smdnrow = smdnrow + smdnrox * saverad
+        sianrow = sianrow + sianrox * saverad
+        sssmrow = sssmrow + sssmrox * saverad
+        smdmrow = smdmrow + smdmrox * saverad
+        sewmrow = sewmrow + sewmrox * saverad
+        ssumrow = ssumrow + ssumrox * saverad
+        socmrow = socmrow + socmrox * saverad
+        sbcmrow = sbcmrow + sbcmrox * saverad
+        siwmrow = siwmrow + siwmrox * saverad
+      end if
       if (mod(it+modl%pltfq-1,modl%pltfq) == 0) then
         ity=ity+1
         if (ktime1) then
@@ -2384,15 +2606,49 @@ program driver_pam
         call w1dfld('nloadmd',ft1,nstpo,ity,ity)
         !
         flvt1(:,ity)=cbccnc(1,:)
-        call w2dfld('concbc',flvt1,ilev,nstpo,1,ilev,ity,ity)
+        call w2dfld('concblkcarb',flvt1,ilev,nstpo,1,ilev,ity,ity)
         flvt1(:,ity)=coacnc(1,:)
-        call w2dfld('concoa',flvt1,ilev,nstpo,1,ilev,ity,ity)
+        call w2dfld('concorgcomp',flvt1,ilev,nstpo,1,ilev,ity,ity)
         flvt1(:,ity)=cascnc(1,:)
-        call w2dfld('concas',flvt1,ilev,nstpo,1,ilev,ity,ity)
+        call w2dfld('concsulfcomp',flvt1,ilev,nstpo,1,ilev,ity,ity)
+        flvt1(:,ity)=cno3cnc(1,:)
+        call w2dfld('concnitrate',flvt1,ilev,nstpo,1,ilev,ity,ity)
+        flvt1(:,ity)=cnh4cnc(1,:)
+        call w2dfld('concammonium',flvt1,ilev,nstpo,1,ilev,ity,ity)
         flvt1(:,ity)=csscnc(1,:)
-        call w2dfld('concss',flvt1,ilev,nstpo,1,ilev,ity,ity)
+        call w2dfld('concseasalt',flvt1,ilev,nstpo,1,ilev,ity,ity)
         flvt1(:,ity)=cmdcnc(1,:)
-        call w2dfld('concmd',flvt1,ilev,nstpo,1,ilev,ity,ity)
+        call w2dfld('concmindust',flvt1,ilev,nstpo,1,ilev,ity,ity)
+        flvt1(:,ity)=chno3cnc(1,:)
+        call w2dfld('conchno3',flvt1,ilev,nstpo,1,ilev,ity,ity)
+        flvt1(:,ity)=cnh3cnc(1,:)
+        call w2dfld('concnh3',flvt1,ilev,nstpo,1,ilev,ity,ity)
+        flvt1(:,ity)=ch2so4cnc(1,:)
+        call w2dfld('conch2so4',flvt1,ilev,nstpo,1,ilev,ity,ity)
+        flvt1(:,ity)=csoapcnc(1,:)
+        call w2dfld('concsoap',flvt1,ilev,nstpo,1,ilev,ity,ity)
+        flvt1(:,ity)=aintf%tp(kintbc)%molw
+        call w2dfld('molwblkcarb',flvt1,ilev,nstpo,1,ilev,ity,ity)
+        flvt1(:,ity)=aintf%tp(kintoc)%molw
+        call w2dfld('molworgcomp',flvt1,ilev,nstpo,1,ilev,ity,ity)
+        flvt1(:,ity)=aintf%tp(kintso4)%molw
+        call w2dfld('molwsulfcomp',flvt1,ilev,nstpo,1,ilev,ity,ity)
+        if ( kintno3 > 0 ) then
+          flvt1(:,ity)=aintf%tp(kintno3)%molw
+        else
+          flvt1(:,ity)=yna
+        endif
+        call w2dfld('molwnitrate',flvt1,ilev,nstpo,1,ilev,ity,ity)
+        if ( kintnh4 > 0 ) then
+          flvt1(:,ity)=aintf%tp(kintnh4)%molw
+        else
+          flvt1(:,ity)=yna
+        endif
+        call w2dfld('molwammonium',flvt1,ilev,nstpo,1,ilev,ity,ity)
+        flvt1(:,ity)=aintf%tp(kextss)%molw
+        call w2dfld('molwseasalt',flvt1,ilev,nstpo,1,ilev,ity,ity)
+        flvt1(:,ity)=aintf%tp(kextmd)%molw
+        call w2dfld('molwmindust',flvt1,ilev,nstpo,1,ilev,ity,ity)
         flvt1(:,ity)=cinn(1,:)
         call w2dfld('nconcint',flvt1,ilev,nstpo,1,ilev,ity,ity)
         flvt1(:,ity)=cssn(1,:)
@@ -2407,21 +2663,6 @@ program driver_pam
           call w2dfld('cldnci',flvt1,ilev,nstpo,1,ilev,ity,ity)
         end if
         if (kxtra2) then
-          sdnurow = sdnurow + sdnurox * saverad
-          sdmarow = sdmarow + sdmarox * saverad
-          sdacrow = sdacrow + sdacrox * saverad
-          sdcorow = sdcorow + sdcorox * saverad
-          sssnrow = sssnrow + sssnrox * saverad
-          smdnrow = smdnrow + smdnrox * saverad
-          sianrow = sianrow + sianrox * saverad
-          sssmrow = sssmrow + sssmrox * saverad
-          smdmrow = smdmrow + smdmrox * saverad
-          sewmrow = sewmrow + sewmrox * saverad
-          ssumrow = ssumrow + ssumrox * saverad
-          socmrow = socmrow + socmrox * saverad
-          sbcmrow = sbcmrow + sbcmrox * saverad
-          siwmrow = siwmrow + siwmrox * saverad
-
           flvt1s(:,ity,:)=sssnrow(1,:,:)
           call w3dfld('nsdss',flvt1s,ilev,nstpo,isdnum,1,ilev, &
                         ity,ity,1,isdnum)
@@ -2480,61 +2721,7 @@ program driver_pam
         call w1dfld('abs550aer',ft1,nstpo,ity,ity)
         ft1(ity)=angstr(1,6)
         call w1dfld('angaer',ft1,nstpo,ity,ity)
-        !
-        !         * output of accumulated fields.
-        !
         if (kxtra1) then
-          !
-          !           * use accumulated results after the first time step.
-          !
-          if (itx > 1) then
-            vbcerow=vbcerow*saverad
-            voaerow=voaerow*saverad
-            vaserow=vaserow*saverad
-            vsserow=vsserow*saverad
-            vmderow=vmderow*saverad
-            vbcwrow=vbcwrow*saverad
-            voawrow=voawrow*saverad
-            vaswrow=vaswrow*saverad
-            vsswrow=vsswrow*saverad
-            vmdwrow=vmdwrow*saverad
-            vbcgrow=vbcgrow*saverad
-            voagrow=voagrow*saverad
-            vasgrow=vasgrow*saverad
-            vssgrow=vssgrow*saverad
-            vmdgrow=vmdgrow*saverad
-            vbcdrow=vbcdrow*saverad
-            voadrow=voadrow*saverad
-            vasdrow=vasdrow*saverad
-            vssdrow=vssdrow*saverad
-            vmddrow=vmddrow*saverad
-            !
-            acasrow=acasrow*saverad
-            acoarow=acoarow*saverad
-            acbcrow=acbcrow*saverad
-            acssrow=acssrow*saverad
-            acmdrow=acmdrow*saverad
-            ntrow=ntrow*saverad
-            n20row=n20row*saverad
-            n50row=n50row*saverad
-            n100row=n100row*saverad
-            n200row=n200row*saverad
-            wtrow=wtrow*saverad
-            w20row=w20row*saverad
-            w50row=w50row*saverad
-            w100row=w100row*saverad
-            w200row=w200row*saverad
-            cc02row=cc02row*saverad
-            cc04row=cc04row*saverad
-            cc08row=cc08row*saverad
-            cc16row=cc16row*saverad
-            ssunrow=ssunrow*saverad
-            vasirow=vasirow*saverad
-            vas1row=vas1row*saverad
-            vas2row=vas2row*saverad
-            vas3row=vas3row*saverad
-          end if
-          !
           ft1(ity)=vbcerow(1)
           call w1dfld('emibc',ft1,nstpo,ity,ity)
           ft1(ity)=voaerow(1)
@@ -2584,15 +2771,31 @@ program driver_pam
           ft1(ity)=vas3row(1)
           call w1dfld('wetasl3',ft1,nstpo,ity,ity)
           flvt1(:,ity)=acasrow(1,:)
-          call w2dfld('concasd',flvt1,ilev,nstpo,1,ilev,ity,ity)
+          call w2dfld('concasulfcomp',flvt1,ilev,nstpo,1,ilev,ity,ity)
           flvt1(:,ity)=acoarow(1,:)
-          call w2dfld('concoad',flvt1,ilev,nstpo,1,ilev,ity,ity)
+          call w2dfld('concaorgcomp',flvt1,ilev,nstpo,1,ilev,ity,ity)
           flvt1(:,ity)=acbcrow(1,:)
-          call w2dfld('concbcd',flvt1,ilev,nstpo,1,ilev,ity,ity)
+          call w2dfld('concablkcarb',flvt1,ilev,nstpo,1,ilev,ity,ity)
+          flvt1(:,ity)=acno3row(1,:)
+          call w2dfld('concanitrate',flvt1,ilev,nstpo,1,ilev,ity,ity)
+          flvt1(:,ity)=acnh4row(1,:)
+          call w2dfld('concaammonium',flvt1,ilev,nstpo,1,ilev,ity,ity)
           flvt1(:,ity)=acssrow(1,:)
-          call w2dfld('concssd',flvt1,ilev,nstpo,1,ilev,ity,ity)
+          call w2dfld('concaseasalt',flvt1,ilev,nstpo,1,ilev,ity,ity)
           flvt1(:,ity)=acmdrow(1,:)
-          call w2dfld('concmdd',flvt1,ilev,nstpo,1,ilev,ity,ity)
+          call w2dfld('concamindust',flvt1,ilev,nstpo,1,ilev,ity,ity)
+          do i=1,kints
+            flvt1(:,ity)=acsltrow(1,:,i)
+            k = pislti(i)
+            acnamerow(i)=sltname(k)
+            call w2dfld(trim(acnamerow(i)),flvt1,ilev,nstpo,1,ilev,ity,ity)
+          end do
+          flvt1(:,ity)=xfrcrow(1,:,1)
+          call w2dfld('ratio_nh4_s_1',flvt1,ilev,nstpo,1,ilev,ity,ity)
+          flvt1(:,ity)=xfrcrow(1,:,2)
+          call w2dfld('ratio_nh4_s_2',flvt1,ilev,nstpo,1,ilev,ity,ity)
+          flvt1(:,ity)=xfrcrow(1,:,3)
+          call w2dfld('ratio_nh4_s_3',flvt1,ilev,nstpo,1,ilev,ity,ity)
           flvt1(:,ity)=ntrow(1,:)
           call w2dfld('cn0',flvt1,ilev,nstpo,1,ilev,ity,ity)
           flvt1(:,ity)=n20row(1,:)
@@ -2640,6 +2843,72 @@ program driver_pam
           flvt1(:,ity)=h2o2frrow(1,:)
           call w2dfld('fhp',flvt1,ilev,nstpo,1,ilev,ity,ity)
         end if
+        if (kxtra1) then
+          vbcerow = 0.
+          voaerow = 0.
+          vaserow = 0.
+          vsserow = 0.
+          vmderow = 0.
+          vbcwrow = 0.
+          voawrow = 0.
+          vaswrow = 0.
+          vsswrow = 0.
+          vmdwrow = 0.
+          vbcgrow = 0.
+          voagrow = 0.
+          vasgrow = 0.
+          vssgrow = 0.
+          vmdgrow = 0.
+          vbcdrow = 0.
+          voadrow = 0.
+          vasdrow = 0.
+          vssdrow = 0.
+          vmddrow = 0.
+          !
+          acasrow = 0.
+          acoarow = 0.
+          acbcrow = 0.
+          acno3row = 0.
+          acnh4row = 0.
+          acssrow = 0.
+          acmdrow = 0.
+          acsltrow = 0.
+          ntrow = 0.
+          n20row = 0.
+          n50row = 0.
+          n100row = 0.
+          n200row = 0.
+          wtrow = 0.
+          w20row = 0.
+          w50row = 0.
+          w100row = 0.
+          w200row = 0.
+          cc02row = 0.
+          cc04row = 0.
+          cc08row = 0.
+          cc16row = 0.
+          ssunrow = 0.
+          vasirow = 0.
+          vas1row = 0.
+          vas2row = 0.
+          vas3row = 0.
+        end if
+        if (kxtra2) then
+          sdnurow = 0.
+          sdmarow = 0.
+          sdacrow = 0.
+          sdcorow = 0.
+          sssnrow = 0.
+          smdnrow = 0.
+          sianrow = 0.
+          sssmrow = 0.
+          smdmrow = 0.
+          sewmrow = 0.
+          ssumrow = 0.
+          socmrow = 0.
+          sbcmrow = 0.
+          siwmrow = 0.
+        end if
         !
         !< <<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
       end if
@@ -2654,46 +2923,50 @@ program driver_pam
     !
     call w0dfldrs('tstep',real(0))
     call w0dfldrs('ustar',ustar(1))
-    call w1dfldrs('ua',urow(1,:),ilev)
-    call w1dfldrs('ta',throw(1,:),ilev)
-    call w1dfldrs('rv',qrow(1,:),ilev)
-    call w1dfldrs('rl',qlwc(1,:),ilev)
-    call w1dfldrs('clf',zclf(1,:),ilev)
-    call w1dfldrs('cldnc',zcdnrow(1,:),ilev)
-    call w1dfldrs('ri',ri(1,:),ilev)
+    flv=urow(1,:)
+    call w1dfldrs('ua',flv,ilev)
+    flv=throw(1,:)
+    call w1dfldrs('ta',flv,ilev)
+    flv=qrow(1,:)
+    call w1dfldrs('rv',flv,ilev)
+    flv=qlwc(1,:)
+    call w1dfldrs('rl',flv,ilev)
+    flv=zclf(1,:)
+    call w1dfldrs('clf',flv,ilev)
+    flv=zcdnrow(1,:)
+    call w1dfldrs('cldnc',flv,ilev)
+    flv=ri(1,:)
+    call w1dfldrs('ri',flv,ilev)
     call w0dfldrs('indpbl',pbltrow(1))
     !
     !> >>> * AEROSOL * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
     !
-    call w2dfldrs('rtrac',xrow(1,:,:),ilev,ntrac)
-    call w2dfldrs('strac',sfrcrol(1,:,:),ilev,ntrac)
+    flvn=xrow(1,:,:)
+    call w2dfldrs('rtrac',flvn,ilev,ntrac)
+    flvn=sfrcrol(1,:,:)
+    call w2dfldrs('strac',flvn,ilev,ntrac)
     !
     !     * pla work fields.
     !
     call w1dfldrs('oidn',oidnrow(1,:),ilev)
     call w1dfldrs('oirc',oircrow(1,:),ilev)
     call w1dfldrs('svvb',svvbrow(1,:),ilev)
-    call w1dfldrs('psvv',psvvrow(1,:),ilev)
     call w1dfldrs('divb',divbrow(1,:),ilev)
-    call w1dfldrs('pdiv',pdivrow(1,:),ilev)
     call w1dfldrs('rivb',rivbrow(1,:),ilev)
-    call w1dfldrs('priv',privrow(1,:),ilev)
     call w2dfldrs('oedn',oednrow(1,:,:),ilev,kextt)
     call w2dfldrs('oerc',oercrow(1,:,:),ilev,kextt)
     call w2dfldrs('devb',devbrow(1,:,:),ilev,kextt)
-    call w2dfldrs('pdev',pdevrow(1,:,:),ilev,kextt)
     call w2dfldrs('revb',revbrow(1,:,:),ilev,kextt)
-    call w2dfldrs('prev',prevrow(1,:,:),ilev,kextt)
-    call w2dfldrs('svmb',svmbrow(1,:,:),ilev,nrmfld)
-    call w2dfldrs('svcb',svcbrow(1,:,:),ilev,nrmfld)
-    call w2dfldrs('dimb',dimbrow(1,:,:),ilev,nrmfld)
-    call w2dfldrs('dicb',dicbrow(1,:,:),ilev,nrmfld)
-    call w2dfldrs('rimb',rimbrow(1,:,:),ilev,nrmfld)
-    call w2dfldrs('ricb',ricbrow(1,:,:),ilev,nrmfld)
-    call w3dfldrs('demb',dembrow(1,:,:,:),ilev,kextt,nrmfld)
-    call w3dfldrs('decb',decbrow(1,:,:,:),ilev,kextt,nrmfld)
-    call w3dfldrs('remb',rembrow(1,:,:,:),ilev,kextt,nrmfld)
-    call w3dfldrs('recb',recbrow(1,:,:,:),ilev,kextt,nrmfld)
+    call w1dfldrs('svmb',svmbrow(1,:),ilev)
+    call w1dfldrs('svcb',svcbrow(1,:),ilev)
+    call w1dfldrs('dimb',dimbrow(1,:),ilev)
+    call w1dfldrs('dicb',dicbrow(1,:),ilev)
+    call w1dfldrs('rimb',rimbrow(1,:),ilev)
+    call w1dfldrs('ricb',ricbrow(1,:),ilev)
+    call w2dfldrs('demb',dembrow(1,:,:),ilev,kextt)
+    call w2dfldrs('decb',decbrow(1,:,:),ilev,kextt)
+    call w2dfldrs('remb',rembrow(1,:,:),ilev,kextt)
+    call w2dfldrs('recb',recbrow(1,:,:),ilev,kextt)
     !
     !     * pla extra diagnostic fields.
     !
@@ -2728,29 +3001,65 @@ program driver_pam
       call w0dfldrs('vgppsa',vgsprow(1))
       call w0dfldrs('emimdacc',defarow(1))
       call w0dfldrs('emimdcoa',defcrow(1))
-      call w1dfldrs('nuclas',ssunrow(1,:),ilev)
-      call w1dfldrs('nucln',sncnrow(1,:),ilev)
-      call w1dfldrs('condas',scndrow(1,:),ilev)
-      call w1dfldrs('gppsa',sgsprow(1,:),ilev)
-      call w1dfldrs('concasd',acasrow(1,:),ilev)
-      call w1dfldrs('concoad',acoarow(1,:),ilev)
-      call w1dfldrs('concbcd',acbcrow(1,:),ilev)
-      call w1dfldrs('concssd',acssrow(1,:),ilev)
-      call w1dfldrs('concmdd',acmdrow(1,:),ilev)
-      call w1dfldrs('cn0',ntrow(1,:),ilev)
-      call w1dfldrs('cn20',n20row(1,:),ilev)
-      call w1dfldrs('cn50',n50row(1,:),ilev)
-      call w1dfldrs('cn100',n100row(1,:),ilev)
-      call w1dfldrs('cn200',n200row(1,:),ilev)
-      call w1dfldrs('wcn0',wtrow(1,:),ilev)
-      call w1dfldrs('wcn20',w20row(1,:),ilev)
-      call w1dfldrs('wcn50',w50row(1,:),ilev)
-      call w1dfldrs('wcn100',w100row(1,:),ilev)
-      call w1dfldrs('wcn200',w200row(1,:),ilev)
-      call w1dfldrs('ccnc02',cc02row(1,:),ilev)
-      call w1dfldrs('ccnc04',cc04row(1,:),ilev)
-      call w1dfldrs('ccnc08',cc08row(1,:),ilev)
-      call w1dfldrs('ccnc16',cc16row(1,:),ilev)
+      flv=ssunrow(1,:)
+      call w1dfldrs('nuclas',flv,ilev)
+      flv=sncnrow(1,:)
+      call w1dfldrs('nucln',flv,ilev)
+      flv=scndrow(1,:)
+      call w1dfldrs('condas',flv,ilev)
+      flv=sgsprow(1,:)
+      call w1dfldrs('gppsa',flv,ilev)
+      flv=acasrow(1,:)
+      call w1dfldrs('concasulfcomp',flv,ilev)
+      flv=acoarow(1,:)
+      call w1dfldrs('concaorgcomp',flv,ilev)
+      flv=acbcrow(1,:)
+      call w1dfldrs('concablkcarb',flv,ilev)
+      flv=acno3row(1,:)
+      call w1dfldrs('concanitrate',flv,ilev)
+      flv=acnh4row(1,:)
+      call w1dfldrs('concaammonium',flv,ilev)
+      flv=acssrow(1,:)
+      call w1dfldrs('concaseasalt',flv,ilev)
+      flv=acmdrow(1,:)
+      call w1dfldrs('concamindust',flv,ilev)
+      do i=1,kints
+        k = pislti(i)
+        acnamerow(i)=sltname(k)
+        flv=acsltrow(1,:,i)
+        call w1dfldrs(trim(acnamerow(i)),flv,ilev)
+      end do
+      call w1dfldrs('ratio_nh4_s_1',xfrcrow(:,:,1),ilev)
+      call w1dfldrs('ratio_nh4_s_2',xfrcrow(:,:,1),ilev)
+      call w1dfldrs('ratio_nh4_s_3',xfrcrow(:,:,1),ilev)
+      flv=ntrow(1,:)
+      call w1dfldrs('cn0',flv,ilev)
+      flv=n20row(1,:)
+      call w1dfldrs('cn20',flv,ilev)
+      flv=n50row(1,:)
+      call w1dfldrs('cn50',flv,ilev)
+      flv=n100row(1,:)
+      call w1dfldrs('cn100',flv,ilev)
+      flv=n200row(1,:)
+      call w1dfldrs('cn200',flv,ilev)
+      flv=wtrow(1,:)
+      call w1dfldrs('wcn0',flv,ilev)
+      flv=w20row(1,:)
+      call w1dfldrs('wcn20',flv,ilev)
+      flv=w50row(1,:)
+      call w1dfldrs('wcn50',flv,ilev)
+      flv=w100row(1,:)
+      call w1dfldrs('wcn100',flv,ilev)
+      flv=w200row(1,:)
+      call w1dfldrs('wcn200',flv,ilev)
+      flv=cc02row(1,:)
+      call w1dfldrs('ccnc02',flv,ilev)
+      flv=cc04row(1,:)
+      call w1dfldrs('ccnc04',flv,ilev)
+      flv=cc08row(1,:)
+      call w1dfldrs('ccnc08',flv,ilev)
+      flv=cc16row(1,:)
+      call w1dfldrs('ccnc16',flv,ilev)
     end if
     if (kxtra2) then
       call w0dfldrs('vresn1',vrn1row(1))
@@ -2759,21 +3068,36 @@ program driver_pam
       call w0dfldrs('vresm1',vrm1row(1))
       call w0dfldrs('vresm2',vrm2row(1))
       call w0dfldrs('vresm3',vrm3row(1))
-      call w1dfldrs('resn',cornrow(1,:),ilev)
-      call w1dfldrs('resm',cormrow(1,:),ilev)
-      call w1dfldrs('resn1',rsn1row(1,:),ilev)
-      call w1dfldrs('resn2',rsn2row(1,:),ilev)
-      call w1dfldrs('resn3',rsn3row(1,:),ilev)
-      call w1dfldrs('resm1',rsm1row(1,:),ilev)
-      call w1dfldrs('resm2',rsm2row(1,:),ilev)
-      call w1dfldrs('resm3',rsm3row(1,:),ilev)
-      call w1dfldrs('vsdvl',sdvlrow(1,:),isdiag)
-      call w1dfldrs('defxmd',defxrow(1,:),isdiag)
-      call w1dfldrs('defnmd',defnrow(1,:),isdiag)
-      call w1dfldrs('diagmd1',dmacrow(1,:),isdust)
-      call w1dfldrs('diagmd2',dmcorow(1,:),isdust)
-      call w1dfldrs('diagmdn1',dnacrow(1,:),isdust)
-      call w1dfldrs('diagmdn2',dncorow(1,:),isdust)
+      flv=cornrow(1,:)
+      call w1dfldrs('resn',flv,ilev)
+      flv=cormrow(1,:)
+      call w1dfldrs('resm',flv,ilev)
+      flv=rsn1row(1,:)
+      call w1dfldrs('resn1',flv,ilev)
+      flv=rsn2row(1,:)
+      call w1dfldrs('resn2',flv,ilev)
+      flv=rsn3row(1,:)
+      call w1dfldrs('resn3',flv,ilev)
+      flv=rsm1row(1,:)
+      call w1dfldrs('resm1',flv,ilev)
+      flv=rsm2row(1,:)
+      call w1dfldrs('resm2',flv,ilev)
+      flv=rsm3row(1,:)
+      call w1dfldrs('resm3',flv,ilev)
+      flv=sdvlrow(1,:)
+      call w1dfldrs('vsdvl',flv,isdiag)
+      flv=defxrow(1,:)
+      call w1dfldrs('defxmd',flv,isdiag)
+      flv=defnrow(1,:)
+      call w1dfldrs('defnmd',flv,isdiag)
+      flv=dmacrow(1,:)
+      call w1dfldrs('diagmd1',flv,isdust)
+      flv=dmcorow(1,:)
+      call w1dfldrs('diagmd2',flv,isdust)
+      flv=dnacrow(1,:)
+      call w1dfldrs('diagmdn1',flv,isdust)
+      flv=dncorow(1,:)
+      call w1dfldrs('diagmdn2',flv,isdust)
     end if
     if (lsvdust) then
       call w0dfldrs('umd',duwdrow(1))

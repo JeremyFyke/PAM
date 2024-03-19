@@ -19,6 +19,10 @@ subroutine tbnucl(acoef,bcoef,ch2so4,epsc,t,cnh3i,pmass, &
   !
   implicit none
   !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: idai !<
+  integer, intent(in) :: idami !<
   real, intent(out), dimension(ilga,leva,idami) :: acoef !< Coefficient for nucleation rate
   real, intent(out), dimension(ilga,leva,idami) :: bcoef !< Coefficient for nucleation rate
   real, intent(out), dimension(idai)  :: ch2so4 !<  H2SO4 concentrations \f$[nmol/m^3]\f$
@@ -26,17 +30,13 @@ subroutine tbnucl(acoef,bcoef,ch2so4,epsc,t,cnh3i,pmass, &
   real, intent(in), dimension(ilga,leva) :: t !< Air temperature \f$[K]\f$
   real, intent(in), dimension(ilga,leva) :: cnh3i !< Gas-phase ammonia (NH3) volume mixing ratio
   real, intent(in) :: pmass !< Particle mass
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
-  integer, intent(in) :: idai !<
-  integer, intent(in) :: idami !<
   !
   !     internal work variables
   !
   integer :: il !<
   integer :: l !<
+  integer :: n !<
   real :: difft !<
-  real :: n !<
   integer, dimension(ilga,leva) :: itemp !<
   integer, dimension(ilga,leva) :: inh3 !<
   real, dimension(ilga,leva) :: adifft !<

@@ -5,16 +5,18 @@
 !
 !-----------------------------------------------------------------------
 subroutine initphys(xrow,sfrc,iaind,ntracp,ilg,il1,il2,ilev, &
-                          ilevp1,msgp1,msgp2,ntrac,imode,its)
+                          igs6,igsp,iso2,ihpo,ihno3,inh3, &
+                          ilevp1,msgp1,msgp2,ntrac,imode,its,knitrate)
   !
-  use sdi,    only : bext,bint,cext,cint,ismax,kmax,nmax,sdimod
+  use sdi,    only : cext,cint,ismax,kmax,nmax
   use sdparm, only : aextf,imfex,imsex,ina,infex,infin,insex,insin, &
-                         isaext,isaint,kext,kint,kpext,kpint, &
-                         ntracs,ntract, &
-                         pedphis,peismax,peismin,pephiss, &
-                         pidphis,piismax,piismin,piphiss, &
-                         sextf,sintf,yna,ysmall
-  !
+                         isaext,isaint,kext,kint,kints,kpext,kpint, &
+                         ntracs,ntract,jgs6,jgsp,jso2,jhpo,jhno3,jnh3, &
+                         pedphis,pephiss,pidphis,piphiss, &
+                         sextf,sintf,yna,ysmall,aintf
+  use sdinfo, only : gas
+  use nm2par, only : nm2par0, saltcmp, sddens
+ !
   implicit none
   !
   !     * input arrays and scalars
@@ -31,6 +33,13 @@ subroutine initphys(xrow,sfrc,iaind,ntracp,ilg,il1,il2,ilev, &
   integer, intent(in) :: msgp2 !< Index of highest vertical grid cell
   integer, intent(in) :: ntrac !< Number of tracers
   integer, intent(in) :: ntracp !< Number of aerosol tracers
+  integer, intent(in) :: igs6
+  integer, intent(in) :: igsp
+  integer, intent(in) :: iso2
+  integer, intent(in) :: ihpo
+  integer, intent(in) :: ihno3
+  integer, intent(in) :: inh3
+  logical, intent(in) :: knitrate
   !
   !     * output arrays.
   !
@@ -41,10 +50,6 @@ subroutine initphys(xrow,sfrc,iaind,ntracp,ilg,il1,il2,ilev, &
   !
   real, allocatable, dimension(:,:,:) :: trac !<
   real, allocatable, dimension(:,:,:) :: trrat !<
-  real, allocatable, dimension(:,:) :: resmt !<
-  real, allocatable, dimension(:,:) :: resnt !<
-  real, allocatable, dimension(:,:) :: cormt !<
-  real, allocatable, dimension(:,:) :: cornt !<
   !
   real, allocatable, dimension(:,:,:) :: pedphi0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$ 
   real, allocatable, dimension(:,:,:) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for externally mixed aerosol 
@@ -63,6 +68,7 @@ subroutine initphys(xrow,sfrc,iaind,ntracp,ilg,il1,il2,ilev, &
   real, allocatable, dimension(:,:,:) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$ 
   real, allocatable, dimension(:,:,:) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$ 
   real, allocatable, dimension(:,:,:,:) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type 
+  real, allocatable, dimension(:,:,:,:) :: pifrcs !< Aerosol (dry) mass fraction of salts
   integer, allocatable, dimension(:) :: indh !<
   integer, allocatable, dimension(:) :: indv !<
   !
@@ -99,10 +105,6 @@ subroutine initphys(xrow,sfrc,iaind,ntracp,ilg,il1,il2,ilev, &
   !
   !     * allocate memory for work arrays.
   !
-  allocate(resmt(ilga,leva))
-  allocate(resnt(ilga,leva))
-  allocate(cormt(ilga,leva))
-  allocate(cornt(ilga,leva))
   allocate(trac (ilga,leva,ntract))
   allocate(trrat(ilga,leva,ntract))
   if (isaext > 0) then
@@ -125,6 +127,7 @@ subroutine initphys(xrow,sfrc,iaind,ntracp,ilg,il1,il2,ilev, &
     allocate(pinum  (ilga,leva,isaint))
     allocate(pimas  (ilga,leva,isaint))
     allocate(pifrc  (ilga,leva,isaint,kint))
+    allocate(pifrcs (ilga,leva,isaint,kints))
   end if
   !
   !-----------------------------------------------------------------------
@@ -230,7 +233,10 @@ subroutine initphys(xrow,sfrc,iaind,ntracp,ilg,il1,il2,ilev, &
   !
   !     density for internally mixed aerosol.
   !
-  if (isaint > 0) call sddens(piddn,pifrc,ilga,leva)
+  if (isaint > 0) then
+    call saltcmp(pifrcs,pifrc,ilga,leva)
+    call sddens(piddn,pifrcs,ilga,leva)
+  end if
   !
   !     convert input pla parameters to number and mass concentrations
   !     for externally mixed types of aerosols. this ensures that the
@@ -251,27 +257,9 @@ subroutine initphys(xrow,sfrc,iaind,ntracp,ilg,il1,il2,ilev, &
     !       check aerosol number and mass concentrations and correct,
     !       if necessary.
     !
-    if (isaext > 0) then
-      call cornmi(resmt,resnt,cormt,cornt,penum,pemas,peddn, &
-                      peismin,peismax,pephiss,pedphis,ilga,leva, &
-                      isaext)
-    end if
-    if (isaint > 0) then
-      call cornmi(resmt,resnt,cormt,cornt,pinum,pimas,piddn, &
-                      piismin,piismax,piphiss,pidphis,ilga,leva, &
-                      isaint)
-    end if
-    !
-    !       retrieve basic pla parameters.
-    !
-    if (isaext > 0) &
-        call nm2pla(pen0,pephi0,pepsi,resnt,resmt,penum,pemas, &
-        peddn,pephiss,pedphis,pephis0,pedphi0, &
-        ilga,leva,isaext,kpext)
-    if (isaint > 0) &
-        call nm2pla(pin0,piphi0,pipsi,resnt,resmt,pinum,pimas, &
-        piddn,piphiss,pidphis,piphis0,pidphi0, &
-        ilga,leva,isaint,kpint)
+    call nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrcs, &
+                     ilga,leva, &
+                     pen0,pephi0,pepsi,pephis0,pedphi0,penum,pemas,peddn)
   end if
   !
   !     set concentrations to zero for undefined values.
@@ -400,13 +388,36 @@ subroutine initphys(xrow,sfrc,iaind,ntracp,ilg,il1,il2,ilev, &
     sfrc(il1:il2,msgp1:ilev,n)  =trrat(1:ilga,1:leva,ns)
   end do
   !
+  !     copy gas tracer fields.
+  !
+  trac(:,:,jso2)  = gas%so2
+  trac(:,:,jgs6)  = gas%gs6
+  trac(:,:,jgsp)  = gas%gsp
+  trac(:,:,jhpo)  = gas%hpo
+  if ( knitrate ) then
+    trac(:,:,jhno3) = gas%hno3
+    trac(:,:,jnh3)  = gas%nh3
+  endif
+  xrow(il1:il2,msgp2:ilevp1,igs6)  = trac(1:ilga,1:leva,jgs6)
+  xrow(il1:il2,msgp2:ilevp1,igsp)  = trac(1:ilga,1:leva,jgsp)
+  xrow(il1:il2,msgp2:ilevp1,iso2)  = trac(1:ilga,1:leva,jso2)
+  xrow(il1:il2,msgp2:ilevp1,ihpo)  = trac(1:ilga,1:leva,jhpo)
+  if ( knitrate ) then
+    xrow(il1:il2,msgp2:ilevp1,ihno3) = trac(1:ilga,1:leva,jhno3)
+    xrow(il1:il2,msgp2:ilevp1,inh3)  = trac(1:ilga,1:leva,jnh3)
+  endif
+  sfrc(il1:il2,msgp1:ilev,igs6)  = 0.
+  sfrc(il1:il2,msgp1:ilev,igsp)  = 0.
+  sfrc(il1:il2,msgp1:ilev,iso2)  = 0.
+  sfrc(il1:il2,msgp1:ilev,ihpo)  = 0.
+  if ( knitrate ) then
+    sfrc(il1:il2,msgp1:ilev,ihno3) = 0.
+    sfrc(il1:il2,msgp1:ilev,inh3)  = 0.
+  endif
+  !
   !-----------------------------------------------------------------------
   !     * memory deallocation.
   !
-  deallocate(resmt)
-  deallocate(resnt)
-  deallocate(cormt)
-  deallocate(cornt)
   deallocate(trac)
   deallocate(trrat)
   if (isaext > 0) then
@@ -429,6 +440,7 @@ subroutine initphys(xrow,sfrc,iaind,ntracp,ilg,il1,il2,ilev, &
     deallocate(pinum)
     deallocate(pimas)
     deallocate(pifrc)
+    deallocate(pifrcs)
   end if
   !
 end subroutine initphys

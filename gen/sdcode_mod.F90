@@ -5,6 +5,8 @@
 !
 !-----------------------------------------------------------------------
 module sdcode
+    use fpdef,  only : r8
+    use sdparm, only : sqrtpi, ylarges, yna, ytiny
   !-----------------------------------------------------------------------
   !
 contains
@@ -29,8 +31,7 @@ contains
     !
     !-----------------------------------------------------------------------
     !
-    use sdparm, only : r0,sqrtpi,ylarge,ylarges,yna,ypi,ytiny
-    use fpdef,  only : r8
+    use sdparm, only : r0
     !
     implicit none
     !
@@ -47,10 +48,10 @@ contains
     integer :: is !<
     integer :: il !<
     integer :: l !<
-    real(r8), allocatable, dimension(:,:,:) :: sdarg1 !<
-    real(r8), allocatable, dimension(:,:,:) :: sdarg2 !<
-    real(r8), allocatable, dimension(:,:,:) :: sdarg3 !<
-    real(r8), allocatable, dimension(:,:,:) :: dphi !<
+    real(r8), dimension(ilga,leva,isec) :: sdarg1 !<
+    real(r8), dimension(ilga,leva,isec) :: sdarg2 !<
+    real(r8), dimension(ilga,leva,isec) :: sdarg3 !<
+    real(r8), dimension(ilga,leva,isec) :: dphi !<
     real(r8) :: r0p !<
     real(r8) :: trm1 !<
     real(r8) :: trm2 !<
@@ -61,13 +62,6 @@ contains
     real(r8) :: aerf2 !<
     !
     !-----------------------------------------------------------------------
-    !
-    !     * allocate work arrays.
-    !
-    allocate(sdarg1(ilga,leva,isec))
-    allocate(sdarg2(ilga,leva,isec))
-    allocate(sdarg3(ilga,leva,isec))
-    allocate(dphi  (ilga,leva,isec))
     !
     !     * integrate over log-normal size distribution. assume
     !     * delta-distribution for special case nint(psi)==ylarge.
@@ -124,13 +118,7 @@ contains
       sdint=0._r8
     end where
     !
-    !     * deallocate work arrays.
-    !
-    deallocate(sdarg1)
-    deallocate(sdarg2)
-    deallocate(sdarg3)
-    deallocate(dphi)
-    !
+    return
   end function sdint
   !!    @}
   !!    @{
@@ -154,9 +142,6 @@ contains
     !
     !-----------------------------------------------------------------------
     !
-    use sdparm, only : r0,sqrtpi,ylarge,ylarges,yna,ypi,ytiny
-    use fpdef,  only : r8
-    !
     implicit none
     !
     integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
@@ -171,7 +156,7 @@ contains
     integer :: is !<
     integer :: il !<
     integer :: l !<
-    real(r8), allocatable, dimension(:,:,:) :: dphi !<
+    real(r8), dimension(ilga,leva,isec) :: dphi !<
     real(r8) :: sqrtpsi !<
     real(r8) :: arg1 !<
     real(r8) :: arg2 !<
@@ -179,10 +164,6 @@ contains
     real(r8) :: aerf2 !<
     !
     !-----------------------------------------------------------------------
-    !
-    !     * allocate work array.
-    !
-    allocate(dphi(ilga,leva,isec))
     !
     !     * integrate over log-normal size distribution. assume
     !     * delta-distribution for special case nint(psi)==ylarge.
@@ -221,10 +202,7 @@ contains
       end do
     end do
     !
-    !     * deallocate work array.
-    !
-    deallocate(dphi)
-    !
+    return
   end function sdint0
   !!    @}
   !!    @{
@@ -248,8 +226,7 @@ contains
     !
     !-----------------------------------------------------------------------
     !
-    use sdparm, only : r0,sqrtpi,ylarge,ylarges,yna,ypi,ytiny
-    use fpdef,  only : r8
+    use sdparm, only : r0
     !
     implicit none
     !
@@ -336,9 +313,6 @@ contains
     !     * dec 11/2005 - k.vonsalzen   new.
     !
     !-----------------------------------------------------------------------
-    !
-    use sdparm, only : r0,sqrtpi,ylarge,ylarges,yna,ypi,ytiny
-    use fpdef,  only : r8
     !
     implicit none
     !
@@ -492,8 +466,6 @@ contains
     !     > lprint(`     7`,erf(0.05*i),`,`,erf(0.05*(i+1)),`,`)
     !     > od
     !====================================================================
-
-    use fpdef, only : r8
 
     implicit none
 
@@ -736,7 +708,6 @@ contains
          1.   ,   1. &
          /
     !
-    real(r8), parameter :: ypi=3.141592653589793 !<
     real(r8) :: erfi !<
     real(r8) :: asqtpi !<
     real(r8) :: ain !<
@@ -776,14 +747,13 @@ contains
     real(r8) :: aincr !<
     !
     integer :: itmp !<
-    integer :: index !<
+    integer :: indx !<
     real :: aref !<
     real :: diff !<
     !
     !====================================================================
     aincr=0.05
-    asqtpi= &! proc-depend
-              sqrt(ypi)
+    asqtpi= real(sqrtpi, kind=r8)
     axlim=aincr*real(ipnts-1)
     absin=abs(ain)
     weig1=-9.
@@ -800,21 +770,21 @@ contains
       weig1=1.-rest/aincr
       weig2=rest/aincr
       if (weig1<weig2) then
-        index=itmp+2
+        indx=itmp+2
       else
-        index=itmp+1
+        indx=itmp+1
       end if
     else
-      index=ipnts
+      indx=ipnts
     end if
-    aref=(index-1)*aincr
+    aref=(indx-1)*aincr
     diff=absin-aref
-    if (index==ipnts.and.(diff>=.5*aincr) ) then
+    if (indx==ipnts.and.(diff>=.5*aincr) ) then
       eps=0.
     else
-      er0=erf0(index)
-      ep0=erfi0(index)
-      aexp2=exp20(index)
+      er0=erf0(indx)
+      ep0=erfi0(indx)
+      aexp2=exp20(indx)
       a1=aref
       a2=a1*aref
       a3=a2*aref
@@ -867,7 +837,7 @@ contains
   !!    @author K. von Salzen
   !
   !-----------------------------------------------------------------------
-  function aerf(x)
+  real(r8) function aerf(x) result(y)
     !
     ! * ====================================================
     ! * copyright (c) 1993 by sun microsystems, inc. all rights reserved.
@@ -880,7 +850,6 @@ contains
 
     implicit none
 
-    real*8 :: aerf !<
     real*8, intent(in) :: x !<
     real*8 :: f !<
     real*8 :: z !<
@@ -1012,15 +981,15 @@ contains
     if (abs(x) < 0.84375d0) then                                            ! [0, 0.84375]
       if (abs(x) < 2.d0**(-28)) then
         if (abs(x) < 2.d0**(-126)) then
-          aerf = 0.125d0*(8.0d0*x+efx8*x)
+          y = 0.125d0*(8.0d0*x+efx8*x)
           return
         else
-          aerf = x + efx*x
+          y = x + efx*x
           return
         end if
       else
         z = x*x
-        aerf = x + x * ((pp0+z*(pp1+z*(pp2+z*(pp3+z*pp4)))) / &
+        y = x + x * ((pp0+z*(pp1+z*(pp2+z*(pp3+z*pp4)))) / &
                      (1.0d0+z*(qq1+z*(qq2+z*(qq3+z*(qq4+z*qq5))))))
         return
       end if
@@ -1042,11 +1011,44 @@ contains
       r = exp(-x*x-0.5625d0) * exp(r)
       f = 1.0d0 - r / abs(x)
     end if
-    if (x >= 0) then
-      aerf =  f
-    else
-      aerf = -f
-    end if
+    y = merge(f, -f, x >= 0.0_r8)
   end function aerf
+
+  real(r8) function aerf_hastings4(x) result(y)
+      ! Approximation from Hastings. Error: ~1e-4
+    
+    real(r8), intent(in) :: x
+    real(r8) :: abs_x
+    abs_x = abs(x)
+    y = 1.0_r8 - 1.0_r8 / (1.0_r8 + abs_x * (0.278393_r8 + abs_x * &
+                           (0.230389_r8 + abs_x * (0.000972_r8 + 0.078108_r8*abs_x))))**4
+    y = merge(y, -y, x >= 0.0_r8)
+  end function aerf_hastings4
+  
+  real(r8) function aerf_hastings5(xx) result(y)
+      ! Approximation from Hastings. Error: 1e-7
+       
+      implicit none
+      
+      real(r8), intent(in) :: xx
+      
+      real(r8) :: x, t
+      real(r8), parameter :: p = 0.3275911_r8, a1 = 0.254829592_r8, a2 = -0.284496736_r8, &
+                            a3 = 1.421413741_r8, a4 = -1.453152027_r8, a5 = 1.061405429_r8
+      
+      x = abs(xx)
+      t = 1._r8 / (1.0_r8 + p * x)
+      y = 1.0_r8 - (a1*t + a2*t**2 + a3*t**3  + a4*t**4  + a5*t**5) * exp(-x*x)
+      
+      y = merge(y, -y, xx >= 0.0_r8)
+      
+  end function aerf_hastings5
+  
+  real(r8) function aerf_intrinsic(x) result(y)
+    
+    real(r8), intent(in) :: x
+
+    y = erf(x)
+  end function aerf_intrinsic
   !!    @}
 end module sdcode

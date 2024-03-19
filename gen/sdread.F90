@@ -7,7 +7,7 @@
 subroutine sdread(nupar)
   !
   use sdpio,  only : aext,aint,ismax,kmax
-  use sdparm, only : aextf,aintf,cna,iexkap,iinkap,ina,kext,kint,yna,ytiny
+  use sdparm, only : aextf,aintf,cna,ina,kext,kint,yna,ytiny
   !
   implicit none
   !
@@ -21,7 +21,6 @@ subroutine sdread(nupar)
   integer :: icnte !<
   integer :: icntp !<
   integer :: icnt !<
-  integer :: icntk !<
   integer :: isect !<
   integer :: ist !<
   integer :: iok !<
@@ -86,37 +85,35 @@ subroutine sdread(nupar)
   !    internal mixtures: dpst,isce,iscb
   !
   ! note: si-units are required.
-
+  !
 #if defined(ECCCGEM)
-    ! internally mixed aerosol
     aint%isec=3
-    aint%radb=0.008e-06
+    aint%radb=0.008E-06
     aint%dpst=1.61734342
-    aint%psim(1:3)=(/2.,2.,2./)
+    aint%psim=2.,2.,2.
     aint%stick=1.
 
     ! first internally mixed aerosol type
-    aint%tp(1)%name='ORGCARB'
+    aint%tp(1)%name='ORGCOMP'
     aint%tp(1)%dens=1400.
     aint%tp(1)%kappa=0.2
 
     ! second internally mixed aerosol type
-    aint%tp(2)%name='BLCCARB'
+    aint%tp(2)%name='BLKCARB'
     aint%tp(2)%dens=1700.
     aint%tp(2)%kappa=0.
 
     ! third internally mixed aerosol type
-    aint%tp(3)%name='(NH4)2SO4'
+    aint%tp(3)%name='SULFCOMP'
     aint%tp(3)%dens=1769.
     aint%tp(3)%kappa=0.61
-    aint%tp(3)%molw=.132133
 
     ! first externally mixed aerosol type
     aext%tp(1)%name='SEASALT'
     aext%tp(1)%isec=2
-    aext%tp(1)%radb=0.017e-06
+    aext%tp(1)%radb=0.017E-06
     aext%tp(1)%dpst=2.80000000
-    aext%tp(1)%psim(1:2)=(/2.,2./)
+    aext%tp(1)%psim=2.,2.
     aext%tp(1)%dens=2165.
     aext%tp(1)%kappa=1.28
     aext%tp(1)%stick=1.
@@ -124,35 +121,35 @@ subroutine sdread(nupar)
     ! second externally mixed aerosol type
     aext%tp(2)%name='MINDUST'
     aext%tp(2)%isec=2
-    aext%tp(2)%radb=0.05e-06
+    aext%tp(2)%radb=0.05E-06
     aext%tp(2)%dpst=2.80000000
-    aext%tp(2)%psim(1:2)=(/2.,2./)
+    aext%tp(2)%psim=2.,2.
     aext%tp(2)%dens=2650.
     aext%tp(2)%kappa=0.05
     aext%tp(2)%stick=1.
 
     ! third externally mixed aerosol type
-    aext%tp(3)%name='BLCCARB'
+    aext%tp(3)%name='BLKCARB'
     aext%tp(3)%isec=1
-    aext%tp(3)%radb=0.008e-06
-    aext%tp(3)%dpst=4.85203026 ! 2.80000000
-    aext%tp(3)%psim(1)=2.
+    aext%tp(3)%radb=0.008E-06
+    aext%tp(3)%dpst=4.85203026 !2.80000000
+    aext%tp(3)%psim=2.
     aext%tp(3)%dens=1700.
     aext%tp(3)%kappa=0.
     aext%tp(3)%stick=0.1
 
     ! fourth externally mixed aerosol type
-    aext%tp(4)%name='ORGCARB'
+    aext%tp(4)%name='ORGCOMP'
     aext%tp(4)%isec=1
-    aext%tp(4)%radb=0.008e-06
+    aext%tp(4)%radb=0.008E-06
     aext%tp(4)%dpst=4.85203026
-    aext%tp(4)%psim(1)=2.
+    aext%tp(4)%psim=2.
     aext%tp(4)%dens=1400.
     aext%tp(4)%kappa=0.
     aext%tp(4)%stick=0.1
-!
+!  
 #else
-     if (nupar>0) read(nupar, nml=sdbpar, end=1001)
+  if (nupar>0) read(nupar, nml=sdbpar, end=1001)
 #endif
   !
   !-----------------------------------------------------------------------
@@ -160,28 +157,12 @@ subroutine sdread(nupar)
   !
   do kx=1,kmax
     icnte=0
-    icntp=0
     if (aext%tp(kx)%isec /= ina)              icnte=icnte+1
     if (abs(aext%tp(kx)%radb-yna) > ytiny)    icnte=icnte+1
     if (abs(aext%tp(kx)%psim(1)-yna) > ytiny) icnte=icnte+1
     if (aext%tp(kx)%name(1:1) /= cna)         icnte=icnte+1
-    if (abs(aext%tp(kx)%dens-yna) > ytiny)    icnte=icnte+1
-    if (abs(aext%tp(kx)%stick-yna) > ytiny)   icnte=icnte+1
-    if (abs(aext%tp(kx)%molw-yna) > ytiny) then
-      icntp=icntp+1
-    end if
-    if (abs(aext%tp(kx)%nuio-yna) > ytiny) then
-      icntp=icntp+1
-    end if
-    if (abs(aext%tp(kx)%kappa-yna) <= ytiny) then
-      if ( .not.((icntp == 2 .and. icnte == 6) .or. icntp == 0) &
-          ) then
-        call xit('SDREAD',-2)
-      end if
-    else
-      if ( .not.(icnte == 6)                                 ) then
-        call xit('SDREAD',-2)
-      end if
+    if ( .not.((icnte == 4) .or. (icnte == 0)) ) then
+      call xit('SDREAD',-2)
     end if
   end do
   icnt=0
@@ -200,37 +181,16 @@ subroutine sdread(nupar)
   icnte=0
   if (aint%isec /= ina)              icnte=icnte+1
   if (abs(aint%radb-yna) > ytiny)    icnte=icnte+1
-  if (abs(aint%stick-yna) > ytiny)   icnte=icnte+1
   if (abs(aint%psim(1)-yna) > ytiny) icnte=icnte+1
+  icntp=0
   do kx=1,kmax
-    icntp=0
-    icntk=0
     if (aint%tp(kx)%name(1:1) /= cna) then
       icntp=icntp+1
-      icntk=icntk+1
-    end if
-    if (abs(aint%tp(kx)%dens-yna) > ytiny) then
-      icntp=icntp+1
-      icntk=icntk+1
-    end if
-    if (abs(aint%tp(kx)%molw-yna) > ytiny) then
-      icntp=icntp+1
-    end if
-    if (abs(aint%tp(kx)%nuio-yna) > ytiny) then
-      icntp=icntp+1
-    end if
-    if (abs(aint%tp(kx)%kappa-yna) <= ytiny) then
-      if ( .not.((icntp == 4 .and. icnte == 4) .or. icntp == 0) &
-          ) then
-        call xit('SDREAD',-4)
-      end if
-    else
-      if ( .not.((icntk == 2 .and. icnte == 4) .or. icntk == 0) &
-          ) then
-        call xit('SDREAD',-4)
-      end if
     end if
   end do
+  if ( icntp == 0 ) then
+     call xit('SDREAD',-4)
+  end if
   icnt=0
   do kx=1,kmax
     do ky=kx+1,kmax
@@ -321,44 +281,6 @@ subroutine sdread(nupar)
         call xit('SDREAD',-8)
       end if
     end do
-  end if
-  !
-  !     * check if detailed chemical information is used or
-  !     * kappa approach for externally mixed aerosol.
-  !
-  if (kext > 0) then
-    icnt=0
-    do kx=1,kext
-      if (abs(aext%tp(kx)%kappa-yna) > ytiny)   icnt=icnt+1
-    end do
-    if (icnt==kext) iexkap=1
-    icnt=0
-    do kx=1,kext
-      if (abs(aext%tp(kx)%nuio-yna) > ytiny)    icnt=icnt+1
-    end do
-    if ( (icnt==kext .and. iexkap==1) &
-        .or. (icnt /= kext .and. iexkap /= 1) ) then
-      call xit('SDREAD',-9)
-    end if
-  end if
-  !
-  !     * check if detailed chemical information is used or
-  !     * kappa approach for internally mixed aerosol.
-  !
-  if (kint > 0) then
-    icnt=0
-    do kx=1,kint
-      if (abs(aint%tp(kx)%kappa-yna) > ytiny)   icnt=icnt+1
-    end do
-    if (icnt==kint) iinkap=1
-    icnt=0
-    do kx=1,kint
-      if (abs(aint%tp(kx)%nuio-yna) > ytiny)    icnt=icnt+1
-    end do
-    if ( (icnt==kint .and. iinkap==1) &
-        .or. (icnt /= kint .and. iinkap /= 1) ) then
-      call xit('SDREAD',-9)
-    end if
   end if
   !
   !-----------------------------------------------------------------------

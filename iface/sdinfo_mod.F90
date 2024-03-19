@@ -14,6 +14,7 @@ module sdinfo
     real :: sig !<
     real :: modr !<
     real :: mfr !<
+    real :: sfr !<
   end type spec
   type smode
     type(spec), dimension(imaxr) :: tp
@@ -31,8 +32,17 @@ module sdinfo
     integer :: imodee !<
     integer :: imodei !<
   end type sdinfbt
+  type gasinft
+    real :: so2
+    real :: gs6
+    real :: gsp
+    real :: hpo
+    real :: hno3
+    real :: nh3
+  end type gasinft
   type (sdinft) :: sdint,sdext
   type (sdinfbt) :: sd
+  type (gasinft) :: gas
   !
   real, allocatable, dimension(:,:) :: cinum !<
   real, allocatable, dimension(:,:) :: cisig !<
@@ -41,5 +51,6 @@ module sdinfo
   real, allocatable, dimension(:,:,:) :: cesig !<
   real, allocatable, dimension(:,:,:) :: cemodr !<
   real, allocatable, dimension(:,:,:) :: cimfr !<
+  real, allocatable, dimension(:,:,:) :: cisfr !<
   !
 end module sdinfo

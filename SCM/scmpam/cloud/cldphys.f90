@@ -319,6 +319,7 @@ subroutine cldphys(zclf,zrfln,clrfr,clrfs,zfrain,zfsnow,zfevap, &
   zrfln=0.
   zclfs=0.
   zsfln=0.
+  zclrr=1.
   do jk=1,ilev
     zsr=0.
     do il=1,ilg

@@ -14,6 +14,11 @@ subroutine dunnepar(sclncl,adu,cnh3n,cnh3ch,rkbn,rkbch,rktn,rktch, &
   !
   implicit none
   !
+  real, intent(in) :: yscale !< Factor for conversion mol->fmol (1.e+15)
+  real, intent(out) :: ym3tocm3 !< Factor for conversion m3->cm3 (1.e+15)
+  real, intent(out) :: ysdunne !< Scaling factor (1.e-06)
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   real, intent(out), dimension(20) :: adu !< Nucleation parameters
   real(r8), intent(out), dimension(ilga,leva) :: cnh3n !< Coefficient in Dunne's parameterization
   real(r8), intent(out), dimension(ilga,leva) :: cnh3ch !< Coefficient in Dunne's parameterization
@@ -30,11 +35,6 @@ subroutine dunnepar(sclncl,adu,cnh3n,cnh3ch,rkbn,rkbch,rktn,rktch, &
   real, intent(in), dimension(ilga,leva) :: rh !< Relative humidity \f$[dimensionless]\f$
   real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$
   real, intent(in), dimension(ilga,leva) :: nh3 !< Ammonia concentration
-  real, intent(in) :: yscale !< Factor for conversion mol->fmol (1.e+15)
-  real, intent(out) :: ym3tocm3 !< Factor for conversion m3->cm3 (1.e+15)
-  real, intent(out) :: ysdunne !< Scaling factor (1.e-06)
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   !
   real(r8), dimension(ilga,leva) :: temp !<
   real(r8), dimension(ilga,leva) :: aird !<

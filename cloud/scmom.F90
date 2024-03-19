@@ -67,7 +67,6 @@ subroutine scmom(cen0,cephi0,cepsi,cin0,ciphi0,cipsi,cemom0, &
   !     internal work variables
   !
   integer :: isc !<
-  integer :: ism !<
   integer :: ist !<
   integer :: l !<
   integer :: il !<
@@ -81,14 +80,14 @@ subroutine scmom(cen0,cephi0,cepsi,cin0,ciphi0,cipsi,cemom0, &
   !
   isc=0
   do is=1,iswext
-    ism=sextf%iswet(is)%ism
+    isi=sextf%iswet(is)%is
     do ist=1,isesc
       isc=isc+1
       do l=1,leva
         do il=1,ilga
-          cen0  (il,l,isc)=pen0  (il,l,ism)
-          cephi0(il,l,isc)=pephi0(il,l,ism)
-          cepsi (il,l,isc)=pepsi (il,l,ism)
+          cen0  (il,l,isc)=pen0  (il,l,isi)
+          cephi0(il,l,isc)=pephi0(il,l,isi)
+          cepsi (il,l,isc)=pepsi (il,l,isi)
         end do
       end do
     end do
@@ -98,7 +97,7 @@ subroutine scmom(cen0,cephi0,cepsi,cin0,ciphi0,cipsi,cemom0, &
   !
   isc=0
   do is=1,iswint
-    isi=sintf%iswet(is)%isi
+    isi=sintf%iswet(is)%is
     do ist=1,isesc
       isc=isc+1
       do l=1,leva

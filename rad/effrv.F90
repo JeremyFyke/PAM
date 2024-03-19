@@ -11,12 +11,12 @@ subroutine effrv(anum,amas,pn0,phi0,psi,phis0,dphi0, &
   use sdcode, only : sdint, sdint0
   implicit none
   !
-  real, intent(out), dimension(ilga,leva) :: ald !< Load
-  real, intent(out), dimension(ilga,leva) :: re !< Effective radius
-  real, intent(out), dimension(ilga,leva) :: ve !< Effective variance
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
   integer, intent(in) :: isec !< Number of separate aerosol tracers
+  real, intent(out), dimension(ilga,leva) :: ald !< Load
+  real, intent(out), dimension(ilga,leva) :: re !< Effective radius
+  real, intent(out), dimension(ilga,leva) :: ve !< Effective variance
   real, intent(in), dimension(ilga,leva,isec) :: anum !< Number
   real, intent(in), dimension(ilga,leva,isec) :: amas !< Mass
   real, intent(in), dimension(ilga,leva,isec) :: pn0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$)

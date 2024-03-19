@@ -9,11 +9,16 @@
 
 SHELL = /bin/bash
 
-FC = ifort
+FC = gfortran
 
 NETCDFINC_ifort = $(shell nf-config --fflags)
 NETCDFLIB_ifort = $(shell nf-config --flibs)
-OPTS_ifort = -O0 -fpp -DSCM_PAM -fpe0 -traceback -check all -fp-model precise -init=zero -init=arrays -assume protect_parens -convert big_endian
+OPTS_ifort = -g -O0 -C -fpp -DSCM_PAM -fpe0 -traceback -check all -fp-model precise -init=snan -init=arrays -assume protect_parens -convert big_endian
+
+NETCDFINC_gfortran = -I/usr/lib64/gfortran/modules -lnetcdff
+NETCDFLIB_gfortran =
+OPTS_gfortran = -O2 -cpp -DSCM_PAM -ffree-form -fbacktrace -fbounds-check -fconvert=big-endian
+
 
 
 #CCCMA flags
@@ -25,27 +30,29 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 .SUFFIXES: $(SUFFIXES) .f90 .F90
 
 .FMODULES = gen/sdtmp_mod.F90 gen/cnevdt_mod.F90 gen/fpdef_mod.F90 gen/mbnds_mod.F90 gen/sdparm_mod.F90 gen/sdcode_mod.F90 \
-	    gen/sdphys_mod.F90 gen/sdpio_mod.F90 gen/sdtblf_mod.F90 \
+	    gen/sdphys_mod.F90 gen/sdpio_mod.F90 gen/sdtblf_mod.F90 gen/nm2par_mod.F90 gen/sdtblf_calc.F90 \
 	    cloud/cnparmb_mod.F90 cloud/cnparm_mod.F90 cloud/cnparmt_mod.F90 cloud/scparm_mod.F90 \
 	    coag/coadat_mod.F90 dust/duparm1_mod.F90 emis/sdemi_mod.F90 \
 	    iface/compar_mod.F90 iface/sdi_mod.F90 iface/sdinfo_mod.F90 rad/rdmod_mod.F90
 
 .FFILES = cloud/ccnact.F90 cloud/ccnc.F90 cloud/ccnpar.F90 cloud/cdncem.F90 cloud/cnbnds.F90 cloud/cncdnca.F90 cloud/cncdncb.F90 cloud/cnextr.F90 \
+          cloud/cloc.F90 cloud/cshpe.F90 \
 	  cloud/cnextrp.F90 cloud/cngrw.F90 cloud/cnigge.F90 cloud/cnigwm.F90 cloud/cnintp.F90  \
 	  cloud/cnrat.F90 cloud/cnrcal.F90 cloud/cnsbnd.F90 cloud/cntscl.F90 cloud/colleff.F90 cloud/equip.F90 cloud/fillh.F90 cloud/scconf.F90 cloud/scldsp.F90 \
 	  cloud/scmicp.F90 cloud/scmom.F90 cloud/scwatm.F90 cloud/sicprd.F90 cloud/suloxi.F90 cloud/swetdep.F90 \
 	  coag/coag.F90 coag/coagm.F90 coag/coagn.F90 coag/sdmap.F90 \
 	  depo/drydep.F90 depo/grvstl.F90 depo/gspar.F90 depo/vsrad.F90 diag/amdiag.F90 \
-	  diag/cndiag.F90 diag/diagflx.F90 diag/diagsdw.F90 diag/extac.F90 diag/intsd.F90 diag/intsdpm.F90 diag/pamd.F90 \
-      diag/pamdi.F90 diag/sdfilt.F90 diag/vintsd.F90 \
+	  diag/cndiag.F90 diag/diagflx.F90 diag/diagsdw.F90 diag/extacmp.F90 diag/intsd.F90 diag/intsdpm.F90 diag/pamd.F90 \
+          diag/pamdi.F90 diag/sdfilt.F90 diag/vintsd.F90 \
 	  dust/dplaout.F90 dust/dufcc.F90 dust/duinit.F90 dust/dustem.F90 dust/dustp.F90 \
 	  emis/priaem.F90 emis/sdpemi.F90 \
 	  gen/agebc.F90 gen/cnconf.F90 gen/cornme.F90 gen/cornmi.F90 \
-	  gen/nm2par.F90 gen/nm2pari.F90 gen/nm2parx.F90 gen/nm2pla.F90 gen/pam.F90 gen/pla2nm.F90 \
-	  gen/sdaprop.F90 gen/sdconf.F90 gen/sddens.F90 \
+	  gen/nm2pla.F90 gen/pam.F90 gen/pla2nm.F90 \
+	  gen/sdaprop.F90 gen/sdconf.F90 \
 	  gen/sdread.F90 gen/sdsum.F90 gen/trc2nm.F90 gen/wrn.F90 gtpconv/bhnucl.F90 \
-	  gtpconv/dunnepar.F90 gtpconv/dunucl.F90 gtpconv/grwtrm.F90 gtpconv/gtpcnv.F90 gtpconv/gtsoa.F90 gtpconv/gtss.F90 \
-	  gtpconv/pgrpar.F90 gtpconv/pgrwth0.F90 gtpconv/pgrwthc.F90 gtpconv/pgrwthn.F90 gtpconv/pgrwths.F90 gtpconv/tbnucl.F90 \
+	  gtpconv/dunnepar.F90 gtpconv/dunucl.F90 gtpconv/gasdiff.F90 gtpconv/mach_hetv_activity.F90 gtpconv/grwtrm.F90 \
+	  gtpconv/tdeqsfc.F90 gtpconv/gtpcnv.F90 gtpconv/gtsoa.F90 gtpconv/gtss.F90 \
+	  gtpconv/pgrpar.F90 gtpconv/pgrwthmi.F90 gtpconv/pgrwthn.F90 gtpconv/pgrwthmv.F90 gtpconv/tbnucl.F90 \
 	  iface/geninit.F90 iface/initphys.F90 iface/pamdiag.F90 iface/pamdriv.F90 iface/sdcopye.F90 iface/sdcopyi.F90 \
 	  iface/sdinit.F90 iface/sdinp.F90 iface/trburd.F90 iface/trconc.F90 iface/trnum.F90 \
 	  rad/effrv.F90 rad/effrve.F90 rad/radpare.F90 rad/radpari.F90 rad/rdconf.F90 \
@@ -60,7 +67,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
             rad/aeromx3op1.f90 rad/dustaerop1.f90 rad/mvidx.f90 rad/ssaltaerop1.f90 \
             netcdf/rdncdat.f90 netcdf/rdncdatrs.f90 netcdf/rdncdima.f90 netcdf/setncdim.f90 netcdf/setncdimpre.f90 \
             netcdf/setncdimprepam.f90 netcdf/wncdat.f90 netcdf/wncdatrs.f90 \
-            rwflds/r0dfld.f90 rwflds/r1dfld.f90 rwflds/r2dfld.f90 rwflds/r3dfld.f90 rwflds/r4dfld.f90 \
+            rwflds/r0dfld.f90 rwflds/r1dfld.f90 rwflds/r1dflds.f90 rwflds/r2dfld.f90 rwflds/r3dfld.f90 rwflds/r4dfld.f90 \
             rwflds/w0dfld.f90 rwflds/w1dfld.f90 rwflds/w2dfld.f90 rwflds/w3dfld.f90 rwflds/w4dfld.f90 \
             rwflds/r0dfldrs.f90 rwflds/r1dfldrs.f90 rwflds/r2dfldrs.f90 rwflds/r3dfldrs.f90 rwflds/r4dfldrs.f90 \
             rwflds/w0dfldrs.f90 rwflds/w1dfldrs.f90 rwflds/w2dfldrs.f90 rwflds/w3dfldrs.f90 rwflds/w4dfldrs.f90 rwflds/w1ddim.f90 \
@@ -94,7 +101,7 @@ SCMLIBNAME = $(PWD)/libscm_$(FC).a
 
 all:
 	@echo "Target all stages"
-#	$(MAKE) clean
+	$(MAKE) clean
 	$(MAKE) pamfast
 	$(MAKE) scmfast
 	$(MAKE) pamlibrary

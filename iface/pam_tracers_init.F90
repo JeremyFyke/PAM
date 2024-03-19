@@ -40,7 +40,7 @@
    !                    |indx| Name  |   Description             |ADV|PHS|SRF|WET|DRY|CCH|IC | MW   |    XREF |XPOW|
    call tracer_add(idx, igs6, ' GS6', 'H2SO4                     ', 1,  1,  0,  1,  1,  1,  0, -1.00, 2.00E-11, 1.00)
    call tracer_add(idx, igsp, ' GSP', 'SOA PRECURSORS            ', 1,  1,  0,  1,  1,  1,  0, -1.00, 2.20E-10, 1.00)
-
+ 
    ! Set over-rides for 'A05', 'A06', 'A20', and 'A21'
    init_agcm_tracers(start_idx+5) % wet = -1 ; init_agcm_tracers(start_idx+5) % cch = -1
    init_agcm_tracers(start_idx+6) % wet = -1 ; init_agcm_tracers(start_idx+6) % cch = -1

@@ -13,7 +13,7 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
                          ssldrow,ressrow,vessrow,dsldrow,redsrow, &
                          vedsrow,bcldrow,rebcrow,vebcrow,ocldrow, &
                          reocrow,veocrow,amldrow,reamrow,veamrow, &
-                         fr1row,fr2row,sulifrc,rsuifrc,vsuifrc, &
+                         fr1row,fr2row,sulifrc,rsuifrc,vsuifrc,   &
                          f1sufrc,f2sufrc,bclifrc,rbcifrc,vbcifrc, &
                          f1bcfrc,f2bcfrc,oclifrc,rocifrc,vocifrc, &
                          f1ocfrc,f2ocfrc,sdvlrow,sdnurow,sdmarow, &
@@ -23,24 +23,18 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
                          tmssrow,tmmdrow,tmocrow,tmbcrow,tmsprow, &
                          snssrow,snmdrow,sniarow,smssrow,smmdrow, &
                          smocrow,smbcrow,smsprow,siwhrow,sewhrow, &
-                         pm25row,pm10row,dm25row,dm10row,         &
-                         rtstep,radfrc)
+                         pm25row,pm10row,dm25row,dm10row,xfrcrow, &
+                         timst,rtstep,radfrc)
   !
-  use sdparm, only : ntracs,ntract,kint,kext
-  use compar, only : isdiag,isdnum,kxtra1,kxtra2
+  use sdparm, only : ntracs,ntract,kint,kext,isaint
+  use compar, only : isdiag,isdnum,kxtra1,kxtra2,pamfq
   !
   implicit none
   !
   !-----------------------------------------------------------------------
   !     * input variables.
   !
-  real, intent(in), dimension(ilg,ilev,ntrac) :: xrow !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\$
-  real, intent(in), dimension(ilg,ilev) :: throw !< Grid-cell mean temperature of air \f$[K]\f$
-  real, intent(in), dimension(ilg,ilev) :: dp !< Depth of grid cells \f$[Pa]\f$
-  real, intent(in), dimension(ilg,ilev) :: rhc !< Relative humidity for clear sky portion of grid cell
-  real, intent(in), dimension(ilg,ilev) :: ph !< Pressure of grid cell centres \f$[Pa]\f$
-  real, intent(in), dimension(ilg) :: cldt !< Total cloud fraction
-  real, intent(in), dimension(ilg) :: rmu !< Solar zenith angle
+  real, intent(in) :: timst !< model time step
   integer, intent(in) :: ilg !< Horizontal (lat/lon) grid cell inde
   integer, intent(in) :: il1 !< Start index of first horizontal grid cell
   integer, intent(in) :: il2 !< Index of last horizontal grid cellx
@@ -51,6 +45,13 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
   logical, intent(in) :: radfrc !< Flag for calculation of radiative forcing
   logical, intent(in) :: rtstep !< Flag for radiative transfer model step
+  real, intent(in), dimension(ilg,ilev,ntrac) :: xrow !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\$
+  real, intent(in), dimension(ilg,ilev) :: throw !< Grid-cell mean temperature of air \f$[K]\f$
+  real, intent(in), dimension(ilg,ilev) :: dp !< Depth of grid cells \f$[Pa]\f$
+  real, intent(in), dimension(ilg,ilev) :: rhc !< Relative humidity for clear sky portion of grid cell
+  real, intent(in), dimension(ilg,ilev) :: ph !< Pressure of grid cell centres \f$[Pa]\f$
+  real, intent(in), dimension(ilg) :: cldt !< Total cloud fraction
+  real, intent(in), dimension(ilg) :: rmu !< Solar zenith angle
   !
   !     * output variables.
   !
@@ -123,6 +124,7 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
   real, intent(out), dimension(ilg,ilev) :: pm10row !< PM10
   real, intent(out), dimension(ilg,ilev) :: dm25row !< PM2.5 dry
   real, intent(out), dimension(ilg,ilev) :: dm10row !< PM10 dry
+  real, intent(out), dimension(ilg,ilev,3) :: xfrcrow !<
   !
   !     * diagnostic input variables.
   !
@@ -205,9 +207,11 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
   real, dimension(ilga,leva,kext+kint) :: pm10 !< wet PM10 separated by aerosol type (int and ext mixed)
   real, dimension(ilga,leva,kext+kint) :: pm2p5d !< dry PM2.5 separated by aerosol type (int and ext mixed)
   real, dimension(ilga,leva,kext+kint) :: pm10d !< dry PM10 separated by aerosol type (int and ext mixed)
+  real, dimension(ilga,leva,isaint) :: xifrc !<
   !
   !     internal work variables
   !
+  real :: dtpam
   integer :: msgp1a !<
   integer :: n !<
   integer :: ns !<
@@ -237,16 +241,17 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
   !     diagnosis of radiation and other parameters based
   !     on size distributions predicted by pam.
   !
-  call pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
+  dtpam=timst * real(pamfq)
+  call pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd,    &
                 bcld,rebc,vebc,ocld,reoc,veoc,amld,ream,veam, &
                 fr1,fr2,so4ldi,reso4i,veso4i,fr1so4i,fr2so4i, &
-                bcldi,rebci,vebci,fr1bci,fr2bci,ocldi, &
-                reoci,veoci,fr1oci,fr2oci,pm2p5,pm10,pm2p5d,pm10d, &
-                dpa,clda,rmua,tnss,tnmd,tnia,tmss,tmmd,tmoc, &
+                bcldi,rebci,vebci,fr1bci,fr2bci,ocldi,reoci,  &
+                veoci,fr1oci,fr2oci,xifrc,pm2p5,pm10,pm2p5d,pm10d,  &
+                dpa,clda,rmua,tnss,tnmd,tnia,tmss,tmmd,tmoc,  &
                 tmbc,tmsp,snss,snmd,snia,smss,smmd,smoc,smbc, &
                 smsp,siwh,sewh,sdnu,sdma,sdac,sdco,sssn,smdn, &
                 sian,sssm,smdm,sewm,ssum,socm,sbcm,siwm,sdvl, &
-                leva,ilga,rtstep,radfrc)
+                dtpam,leva,ilga,rtstep,radfrc)
   !
   !     results that are used for calculations of radiation
   !     in the driving model.
@@ -298,6 +303,10 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
     pm10row(il1:il2,msgp1a:ilev)=sum(pm10, dim=3)
     dm25row(il1:il2,msgp1a:ilev)=sum(pm2p5d, dim=3)
     dm10row(il1:il2,msgp1a:ilev)=sum(pm10d, dim=3)
+    
+    if (isaint >= 3) then
+       xfrcrow(il1:il2,msgp1a:ilev,:)=xifrc(:,:,:)
+    end if
   end if
   if (kxtra2) then
     sdvlrow(il1:il2,:)=sdvl(:,:)
@@ -398,6 +407,10 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
        pm10row(il1:il2,1:msgp1a-1)=0.
        dm25row(il1:il2,1:msgp1a-1)=0.
        dm10row(il1:il2,1:msgp1a-1)=0.
+    
+       if (isaint >= 3) then
+          xfrcrow(il1:il2,1:msgp1a-1,:)=0.0
+       end if
     end if
   end if
   !

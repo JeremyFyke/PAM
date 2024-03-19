@@ -24,12 +24,14 @@ subroutine priaem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas,pifrc, &
   !
   implicit none
   !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  real, intent(in) :: dt !< Model time step \f$[s]\f$
   real, intent(out), dimension(ilga,leva,isaext) :: pedndt !< Number tendency \f$[1/kg/sec]\f$, ext. mixture
   real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !< Mass tendency \f$[kg/kg/sec]\f$, ext. mixture
   real, intent(out), dimension(ilga,leva,isaint) :: pidndt !< Number tendency \f$[1/kg/sec]\f$, int. mixture
   real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !< Mass tendency \f$[kg/kg/sec]\f$, int. mixture
   real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt !< Aerosol species mass fraction tendency \f$[1/sec]\f$, int mmixture
-  real, intent(in) :: dt !< Model time step \f$[s]\f$
   real, intent(in),  dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
   !< for internally mixed aerosol
   real, intent(in),  dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed
@@ -46,8 +48,6 @@ subroutine priaem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas,pifrc, &
   real, intent(in),  dimension(ilga,leva) :: dsuem2 !< Ammoniun sulphate emission rate for fossil fuel  !< burning \f$[kg/kg/sec]\f$
   real, intent(in),  dimension(ilga,leva) :: dsuem3 !< Ammonium sulphate emission rate for aircraft \f$[kg/kg/sec]\f$
   real, intent(in),  dimension(ilga,leva) :: dsuem4 !< Ammonium sulphate emission rate for shipping \f$[kg/kg/sec]\f$
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   !
   !     internal work variables
   !

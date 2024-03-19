@@ -18,7 +18,10 @@ subroutine drydep(ilga,leva,zspd,fcan,cdml,cdmnl,flnd,ican, &
   !
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: ican !<
+  integer, intent(in) :: isec !<
   real, intent(in) :: dt !< Model time step \f$[s]\f$
+  real, intent(in) :: grav !< Gravtiational accelaration \f$[m/s^2]\f$
   real, intent(in), dimension(ilga) :: cdml !< Surface drag coefficient over land (dimensionless)
   real, intent(in), dimension(ilga) :: cdmnl !< Surface drag coefficient over water, ice, and open ocean (dimensionless)
   real, intent(in), dimension(ilga) :: flnd !< Fraction of land in a grid cell
@@ -32,7 +35,6 @@ subroutine drydep(ilga,leva,zspd,fcan,cdml,cdmnl,flnd,ican, &
   real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m^3]\f$
   real, intent(in), dimension(ilga,leva) :: dp !< Depth of grid cells \f$[Pa]\f$
   real, intent(in), dimension(ilga,leva) :: p !< Air pressure \f$[Pa]\f$
-  real, intent(in) :: grav !< Gravtiational accelaration \f$[m/s^2]\f$
   !
   real, intent(in), dimension(isec) :: dryrc !< Dry particle radius in the centres of the size sections \f$[m]\f$
   real, intent(in), dimension(ilga,leva,isec) :: drydn !< Density of dry aerosol particle \f$[kg/m^3]\f$
@@ -81,8 +83,6 @@ subroutine drydep(ilga,leva,zspd,fcan,cdml,cdmnl,flnd,ican, &
   real, dimension(ilga,isec) :: pesfm !<
   integer :: is !<
   integer :: il !<
-  integer :: ican !<
-  integer :: isec !<
   integer :: l !<
   real :: dvdp !<
   real :: dephi !<

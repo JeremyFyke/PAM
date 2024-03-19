@@ -1,7 +1,7 @@
 subroutine setncdimprepam(alev,alev1,atime,arddr,atrac,aextt,aintt, &
-                                asain,anrmf,asdus, &
+                                asain,asdus, &
                                 ilev,ilev1,itime,irddr,itrac,kextt,kintt, &
-                                isaintt,nrmfld,isdust)
+                                isaintt,isdust)
   !
   use iodat
   !
@@ -17,7 +17,6 @@ subroutine setncdimprepam(alev,alev1,atime,arddr,atrac,aextt,aintt, &
   integer, intent(in) :: kextt !<
   integer, intent(in) :: kintt !<
   integer, intent(in) :: isaintt !<
-  integer, intent(in) :: nrmfld !<
   integer, intent(in) :: isdust !<
   real, intent(in), dimension(ilev)    :: alev !<
   real, intent(in), dimension(ilev1)   :: alev1 !<
@@ -27,13 +26,12 @@ subroutine setncdimprepam(alev,alev1,atime,arddr,atrac,aextt,aintt, &
   real, intent(in), dimension(kextt)   :: aextt !<
   real, intent(in), dimension(kintt)   :: aintt !<
   real, intent(in), dimension(isaintt) :: asain !<
-  real, intent(in), dimension(nrmfld)  :: anrmf !<
   real, intent(in), dimension(isdust)  :: asdus !<
   !
   !     * define netcdf dimensions and associate with dimensions
   !     * in the model.
   !
-  ndim=10
+  ndim=9
   allocate(dim(ndim))
   dim(:)%flgi=0
   dim(:)%flgo=0
@@ -102,18 +100,11 @@ subroutine setncdimprepam(alev,alev1,atime,arddr,atrac,aextt,aintt, &
   allocate(dim(8)%val(dim(8)%size))
   dim(8)%val(:)=asain(:)
   !
-  dim(9)%name (1:12)='nrmfld      '
-  dim(9)%lname(1:20)='Time level index    '
+  dim(9)%name (1:12)='isdust       '
+  dim(9)%lname(1:30)='Dust section index           '
   dim(9)%units(1:12)='1           '
-  dim(9)%size=nrmfld
+  dim(9)%size=isdust
   allocate(dim(9)%val(dim(9)%size))
-  dim(9)%val(:)=anrmf(:)
-  !
-  dim(10)%name (1:12)='isdust       '
-  dim(10)%lname(1:30)='Dust section index           '
-  dim(10)%units(1:12)='1           '
-  dim(10)%size=isdust
-  allocate(dim(10)%val(dim(10)%size))
-  dim(10)%val(:)=asdus(:)
+  dim(9)%val(:)=asdus(:)
   !
 end subroutine setncdimprepam

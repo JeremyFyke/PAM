@@ -5,14 +5,21 @@
 !
 !-----------------------------------------------------------------------
 subroutine trnum (cssn,cmdn,cinn,vssn,vmdn,vinn,xrow,rhoa, &
-                        dzth,ntrac,iaindt, &
+                        dpog,ntrac,iaindt, &
                         il1,il2,ilg,ilev,msg)
   !
   use sdparm, only : iexmd,iexss,infin,insin,isaint,isextmd,isextss,sextf, sintf
   !
   implicit none
   !
-  real, intent(in), dimension(ilg,ilev) :: dzth !< Vertical depth of the grid cells  \f$[m]\f$
+  integer, intent(in) :: il1 !< Start index of first horizontal grid cell
+  integer, intent(in) :: il2 !< Index of last horizontal grid cell
+  integer, intent(in) :: ilg !< Horizontal (lat/lon) grid cell index
+  integer, intent(in) :: ilev !< Number of vertical grid cells
+  integer, intent(in) :: msg !< Array dimension for PLA aerosol calculations
+  integer, intent(in) :: ntrac !< Number of tracers
+  integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
+  real, intent(in), dimension(ilg,ilev) :: dpog !< Mass of air in grid cell area \f$[kg/m2]\f$
   real, intent(in), dimension(ilg,ilev) :: rhoa !< Air density \f$[kg/m^3]\f$
   real, intent(in), dimension(ilg,ilev,ntrac) :: xrow !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\f$
   real, intent(out), dimension(ilg,ilev) :: cmdn !< Number concentration of mineral dust aerosol in air \f$[cm^{-3}]\f$
@@ -21,13 +28,6 @@ subroutine trnum (cssn,cmdn,cinn,vssn,vmdn,vinn,xrow,rhoa, &
   real, intent(out), dimension(ilg) :: vmdn !< Number load mineral dust \f$[m^{-2}]\f$
   real, intent(out), dimension(ilg) :: vssn !< Number load sea salt \f$[m^{-2}]\f$
   real, intent(out), dimension(ilg) :: vinn !< Number load internally mixed aerosol \f$[m^{-2}]\f$
-  integer, intent(in) :: il1 !< Start index of first horizontal grid cell
-  integer, intent(in) :: il2 !< Index of last horizontal grid cell
-  integer, intent(in) :: ilg !< Horizontal (lat/lon) grid cell index
-  integer, intent(in) :: ilev !< Number of vertical grid cells
-  integer, intent(in) :: msg !< Array dimension for PLA aerosol calculations
-  integer, intent(in) :: ntrac !< Number of tracers
-  integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
   !
   !     internal work variables
   !
@@ -50,33 +50,29 @@ subroutine trnum (cssn,cmdn,cinn,vssn,vmdn,vinn,xrow,rhoa, &
   !
   !     externally mixed sea salt number concentration and burden.
   !
-  if (isextss > 0) then
-    do isx=1,isextss
-      is=iexss(isx)
-      inlex=iaindt + sextf%isaer(is)%isn - 1
-      do il=il1,il2
-        do l=msg+1,ilev
-          cssn(il,l)=cssn(il,l)+xrow(il,l,inlex)
-          vssn(il)=vssn(il)+xrow(il,l,inlex) * dzth(il,l)
-        end do
+  do isx=1,isextss
+    is=iexss(isx)
+    inlex=iaindt + sextf%isaer(is)%isn - 1
+    do il=il1,il2
+      do l=msg+1,ilev
+        cssn(il,l)=cssn(il,l)+xrow(il,l,inlex)
+        vssn(il)=vssn(il)+xrow(il,l,inlex) * dpog(il,l)
       end do
     end do
-  end if
+  end do
   !
   !     externally mixed mineral dust number concentration and burden.
   !
-  if (isextmd > 0) then
-    do isx=1,isextmd
-      is=iexmd(isx)
-      inlex=iaindt + sextf%isaer(is)%isn - 1
-      do il=il1,il2
-        do l=msg+1,ilev
-          cmdn(il,l)=cmdn(il,l)+xrow(il,l,inlex)
-          vmdn(il)=vmdn(il)+xrow(il,l,inlex) * dzth(il,l)
-        end do
+  do isx=1,isextmd
+    is=iexmd(isx)
+    inlex=iaindt + sextf%isaer(is)%isn - 1
+    do il=il1,il2
+      do l=msg+1,ilev
+        cmdn(il,l)=cmdn(il,l)+xrow(il,l,inlex)
+        vmdn(il)=vmdn(il)+xrow(il,l,inlex) * dpog(il,l)
       end do
     end do
-  end if
+  end do
   !
   !     internally mixed aerosol number concentration and burden.
   !
@@ -87,7 +83,7 @@ subroutine trnum (cssn,cmdn,cinn,vssn,vmdn,vinn,xrow,rhoa, &
       do il=il1,il2
         do l=msg+1,ilev
           cinn(il,l)=cinn(il,l)+xrow(il,l,is)
-          vinn(il)=vinn(il)+xrow(il,l,is) * dzth(il,l)
+          vinn(il)=vinn(il)+xrow(il,l,is) * dpog(il,l)
         end do
       end do
     end do
@@ -99,4 +95,5 @@ subroutine trnum (cssn,cmdn,cinn,vssn,vmdn,vinn,xrow,rhoa, &
   cssn=cssn*rhoa*1.e-06
   cinn=cinn*rhoa*1.e-06
   !
+  return
 end subroutine trnum

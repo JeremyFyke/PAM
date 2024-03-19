@@ -14,6 +14,10 @@ subroutine ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
   !
   implicit none
   !
+  real, intent(in) :: dt !< Model time step \f$[s]\f$
+  real, intent(in) :: sicn_crt !< Critical sea ice fraction
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   real, intent(in),  dimension(ilga,leva,isaext) :: pedphi0 !< Section size parameter for externally mixed aerosol
   real, intent(in),  dimension(ilga,leva,isaext) :: pephis0 !< Dry particle size (\f$ln(R_p /R_0)\f$) at the boundaries of
   !< the size sections for externally mixed aerosol
@@ -36,85 +40,48 @@ subroutine ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
   real, intent(in),  dimension(ilga) :: zspd !< Surface wind speed \f$[m/s]\f$
   real, intent(in),  dimension(ilga) :: focn !< Fraction of ocean
   real, intent(in),  dimension(ilga) :: sicn !< Fraction of sea ice
-  real, intent(in) :: dt !< Model time step \f$[s]\f$
-  real, intent(in) :: sicn_crt !< Critical sea ice fraction
   real, intent(out), dimension(ilga,leva,isaext) :: pedndt !< Number tendency, external mixture \f$[1/kg/s]\f$
   real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !< Mass tendency, external mixture \f$[kg/kg/s]\f$
   real, intent(out), dimension(ilga,leva,isaint) :: pidndt !< Number tendency, internal mixture \f$[1/kg/s]\f$
   real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !< Mass tendency, internal mixture \f$[kg/kg/s]\f$
   real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt !< Aerosol species mass fraction tendency internal
   !< mixture \f$[1/s]\f$
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   !
-  real, allocatable, dimension(:,:) :: aephi0 !<
-  real, allocatable, dimension(:,:) :: aen0 !<
-  real, allocatable, dimension(:,:) :: aepsi !<
-  real, allocatable, dimension(:,:) :: aiphi0 !<
-  real, allocatable, dimension(:,:) :: ain0 !<
-  real, allocatable, dimension(:,:) :: aipsi !<
-  real, allocatable, dimension(:,:,:) :: bephi0 !<
-  real, allocatable, dimension(:,:,:) :: ben0 !<
-  real, allocatable, dimension(:,:,:) :: bepsi !<
-  real, allocatable, dimension(:,:,:) :: beddn !<
-  real, allocatable, dimension(:,:,:) :: bedphi0 !<
-  real, allocatable, dimension(:,:,:) :: bephis0 !<
-  real, allocatable, dimension(:,:,:) :: benum !<
-  real, allocatable, dimension(:,:,:) :: bemas !<
-  real, allocatable, dimension(:,:,:) :: biphi0 !<
-  real, allocatable, dimension(:,:,:) :: bin0 !<
-  real, allocatable, dimension(:,:,:) :: bipsi !<
-  real, allocatable, dimension(:,:,:) :: biddn !<
-  real, allocatable, dimension(:,:,:) :: bidphi0 !<
-  real, allocatable, dimension(:,:,:) :: biphis0 !<
-  real, allocatable, dimension(:,:,:) :: binum !<
-  real, allocatable, dimension(:,:,:) :: bimas !<
-  real, allocatable, dimension(:,:) :: cimast !<
-  real, allocatable, dimension(:,:) :: cinumt !<
-  real, allocatable, dimension(:,:,:) :: cimaf !<
-  real, allocatable, dimension(:) :: fwat !<
+  real, dimension(ilga,isextss)   :: aephi0 !<
+  real, dimension(ilga,isextss)   :: aen0 !<
+  real, dimension(ilga,isextss)   :: aepsi !<
+  real, dimension(ilga,isintss)   :: aiphi0 !<
+  real, dimension(ilga,isintss)   :: ain0 !<
+  real, dimension(ilga,isintss)   :: aipsi !<
+  real, dimension(ilga,1,isextss) :: bephi0 !<
+  real, dimension(ilga,1,isextss) :: ben0 !<
+  real, dimension(ilga,1,isextss) :: bepsi !<
+  real, dimension(ilga,1,isextss) :: beddn !<
+  real, dimension(ilga,1,isextss) :: bedphi0 !<
+  real, dimension(ilga,1,isextss) :: bephis0 !<
+  real, dimension(ilga,1,isextss) :: benum !<
+  real, dimension(ilga,1,isextss) :: bemas !<
+  real, dimension(ilga,1,isintss) :: biphi0 !<
+  real, dimension(ilga,1,isintss) :: bin0 !<
+  real, dimension(ilga,1,isintss) :: bipsi !<
+  real, dimension(ilga,1,isintss) :: biddn !<
+  real, dimension(ilga,1,isintss) :: bidphi0 !<
+  real, dimension(ilga,1,isintss) :: biphis0 !<
+  real, dimension(ilga,1,isintss) :: binum !<
+  real, dimension(ilga,1,isintss) :: bimas !<
+  real, dimension(ilga,isintss)   :: cimast !<
+  real, dimension(ilga,isintss)   :: cinumt !<
+  real, dimension(ilga,isintss,kint) :: cimaf !<
+  real, dimension(ilga) :: fwat !<
   !
   !     internal work variables
   !
   integer :: il !<
   integer :: is !<
+  integer :: iss !<
   !
   !-----------------------------------------------------------------------
   !
-  !     * allocation of arrays and initialization.
-  !
-  allocate (fwat (ilga))
-  if (isextss > 0) then
-    allocate (aephi0 (ilga,isextss))
-    allocate (aen0   (ilga,isextss))
-    allocate (aepsi  (ilga,isextss))
-    allocate (bephi0 (ilga,1,isextss))
-    allocate (ben0   (ilga,1,isextss))
-    allocate (bepsi  (ilga,1,isextss))
-    allocate (beddn  (ilga,1,isextss))
-    allocate (bedphi0(ilga,1,isextss))
-    allocate (bephis0(ilga,1,isextss))
-    allocate (benum  (ilga,1,isextss))
-    allocate (bemas  (ilga,1,isextss))
-  end if
-  if (isintss > 0) then
-    allocate (aiphi0 (ilga,isintss))
-    allocate (ain0   (ilga,isintss))
-    allocate (aipsi  (ilga,isintss))
-    allocate (biphi0 (ilga,1,isintss))
-    allocate (bin0   (ilga,1,isintss))
-    allocate (bipsi  (ilga,1,isintss))
-    allocate (biddn  (ilga,1,isintss))
-    allocate (bidphi0(ilga,1,isintss))
-    allocate (biphis0(ilga,1,isintss))
-    allocate (binum  (ilga,1,isintss))
-    allocate (bimas  (ilga,1,isintss))
-    allocate (cimast (ilga,isintss))
-    allocate (cinumt (ilga,isintss))
-  end if
-  if (isaint > 0) then
-    allocate (cimaf  (ilga,isaint,kint))
-  end if
   if (kext > 0) then
     pedndt=0.
     pedmdt=0.
@@ -147,9 +114,10 @@ subroutine ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
     bephi0 (:,1,:)=aephi0(:,:)
     bepsi  (:,1,:)=aepsi (:,:)
     do is=1,isextss
+      iss = iexss(is)
       beddn  (:,1,is)=aextf%tp(kextss)%dens
-      bedphi0(:,1,is)=pedphi0(:,leva,iexss(is))
-      bephis0(:,1,is)=pephis0(:,leva,iexss(is))
+      bedphi0(:,1,is)=pedphi0(:,leva,iss)
+      bephis0(:,1,is)=pephis0(:,leva,iss)
     end do
   end if
   if (kintss > 0) then
@@ -157,9 +125,10 @@ subroutine ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
     biphi0 (:,1,:)=aiphi0(:,:)
     bipsi  (:,1,:)=aipsi (:,:)
     do is=1,isintss
+      iss = iinss(is)
       biddn  (:,1,is)=aintf%tp(kintss)%dens
-      bidphi0(:,1,is)=pidphi0(:,leva,iinss(is))
-      biphis0(:,1,is)=piphis0(:,leva,iinss(is))
+      bidphi0(:,1,is)=pidphi0(:,leva,iss)
+      biphis0(:,1,is)=piphis0(:,leva,iss)
     end do
   end if
   !
@@ -177,13 +146,12 @@ subroutine ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
   !     mass and number tendencies for externally mixed aerosol.
   !
   do is=1,isextss
+    iss = iexss(is)
     do il=1,ilga
       if (abs(benum(il,1,is)-yna) > ytiny &
           .and. abs(bemas(il,1,is)-yna) > ytiny) then
-        pedndt(il,leva,iexss(is))=fwat(il)*(benum(il,1,is) &
-                                    -penum(il,leva,iexss(is)))/dt
-        pedmdt(il,leva,iexss(is))=fwat(il)*(bemas(il,1,is) &
-                                    -pemas(il,leva,iexss(is)))/dt
+        pedndt(il,leva,iss)=fwat(il)*(benum(il,1,is)-penum(il,leva,iss))/dt
+        pedmdt(il,leva,iss)=fwat(il)*(bemas(il,1,is)-pemas(il,leva,iss))/dt
       end if
     end do
   end do
@@ -197,29 +165,29 @@ subroutine ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
   !
   if (kintss > 0) then
     do is=1,isintss
-      cimast(:,is)=pimas(:,leva,iinss(is))
-      cinumt(:,is)=pinum(:,leva,iinss(is))
+      iss = iinss(is)
+      cimast(:,is)=pimas(:,leva,iss)
+      cinumt(:,is)=pinum(:,leva,iss)
     end do
     do is=1,isintss
+      iss = iinss(is)
       do il=1,ilga
         if (abs(binum(il,1,is)-yna) > ytiny &
             .and. abs(bimas(il,1,is)-yna) > ytiny) then
           cimast(il,is)=cimast(il,is) &
-              -pifrc(il,leva,iinss(is),kintss)*pimas(il,leva,iinss(is))
+              -pifrc(il,leva,iss,kintss)*pimas(il,leva,iss)
           cinumt(il,is)=cinumt(il,is) &
-             -pinum(il,leva,iinss(is))*(pifrc(il,leva,iinss(is),kintss) &
-                       *piddn(il,leva,iinss(is))/aintf%tp(kintss)%dens)
+             -pinum(il,leva,iss)*(pifrc(il,leva,iinss(is),kintss) &
+                       *piddn(il,leva,iss)/aintf%tp(kintss)%dens)
           cimast(il,is)=max(cimast(il,is),0.)
           cinumt(il,is)=max(cinumt(il,is),0.)
         end if
       end do
     end do
-  end if
   !
   !     get total aerosol mass and number after addition of equilibrium
   !     sea salt aerosol concentrations.
   !
-  if (kintss > 0) then
     do is=1,isintss
       do il=1,ilga
         if (abs(binum(il,1,is)-yna) > ytiny &
@@ -229,95 +197,52 @@ subroutine ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
         end if
       end do
     end do
-  end if
   !
   !
   !     adjust total concentrations after emission of sea salt to
   !     account for lack of emissions from non-ocean fraction of grid cell.
   !
-  if (kintss > 0) then
     do is=1,isintss
-      cimast(:,is)=(1.-fwat(:))*pimas(:,leva,iinss(is)) + &
-                       fwat(:)*cimast(:,is)
-      cinumt(:,is)=(1.-fwat(:))*pinum(:,leva,iinss(is)) + &
-                       fwat(:)*cinumt(:,is)
+      iss = iinss(is)
+      cimast(:,is)=(1.-fwat(:))*pimas(:,leva,iss) + fwat(:)*cimast(:,is)
+      cinumt(:,is)=(1.-fwat(:))*pinum(:,leva,iss) + fwat(:)*cinumt(:,is)
     end do
-  end if
   !
   !     get new sea salt mass fraction for internally mixed types of
   !     aerosol.
   !
-  if (kint > 0) then
-    cimaf=pifrc(:,leva,:,:)
-  end if
-  if (kintss > 0) then
     do is=1,isintss
+      iss = iinss(is)
       do il=1,ilga
+        cimaf(il,is,:)=pifrc(il,leva,iss,:)
         if (cimast(il,is) > ytiny &
             .and. abs(binum(il,1,is)-yna) > ytiny &
             .and. abs(bimas(il,1,is)-yna) > ytiny) then
-          cimaf(il,iinss(is),:)=cimaf(il,iinss(is),:) &
-                                *pimas(il,leva,iinss(is))/cimast(il,is)
-          cimaf(il,iinss(is),kintss)= &
-                                        (1.-fwat(il))*cimaf(il,iinss(is),kintss) &
-                                        +fwat(il)*bimas(il,1,is)/cimast(il,is)
-        else
-          cimaf(il,iinss(is),:)=pifrc(il,leva,iinss(is),:)
+          cimaf(il,is,:)=cimaf(il,is,:)*pimas(il,leva,iss)/cimast(il,is)
+          cimaf(il,is,kintss)= (1.-fwat(il))*cimaf(il,is,kintss) + &
+                                       fwat(il)*bimas(il,1,is)/cimast(il,is)
         end if
       end do
     end do
-  end if
-  !
-  !     get mass, number, and mass fraction tendencies for internally
-  !     mixed types of aerosol.
-  !
-  if (kint > 0) then
-    pidfdt(:,leva,:,:)=(cimaf-pifrc(:,leva,:,:))/dt
-  end if
-  if (kintss > 0) then
+    !
+    !     get mass, number, and mass fraction tendencies for internally
+    !     mixed types of aerosol.
+    !
     do is=1,isintss
-      pidndt(:,leva,iinss(is))=(cinumt(:,is) &
-                                   -pinum(:,leva,iinss(is)))/dt
-      pidmdt(:,leva,iinss(is))=(cimast(:,is) &
-                                   -pimas(:,leva,iinss(is)))/dt
+      iss = iinss(is)
+      do il=1,ilga
+         pidfdt(il,leva,iss,:) = (cimaf(il,is,:) - pifrc(il,leva,iss,:)) / dt
+      end do
+    end do
+
+    do is=1,isintss
+      iss = iinss(is)
+      pidndt(:,leva,iss)=(cinumt(:,is)-pinum(:,leva,iss))/dt
+      pidmdt(:,leva,iss)=(cimast(:,is)-pimas(:,leva,iss))/dt
     end do
   end if
   !
-  !     * deallocation of work arrays.
-  !
-  deallocate (fwat)
-  if (isextss > 0) then
-    deallocate (aephi0)
-    deallocate (aen0)
-    deallocate (aepsi)
-    deallocate (bephi0)
-    deallocate (ben0)
-    deallocate (bepsi)
-    deallocate (beddn)
-    deallocate (bedphi0)
-    deallocate (bephis0)
-    deallocate (benum)
-    deallocate (bemas)
-  end if
-  if (isintss > 0) then
-    deallocate (aiphi0)
-    deallocate (ain0)
-    deallocate (aipsi)
-    deallocate (biphi0)
-    deallocate (bin0)
-    deallocate (bipsi)
-    deallocate (biddn)
-    deallocate (bidphi0)
-    deallocate (biphis0)
-    deallocate (binum)
-    deallocate (bimas)
-    deallocate (cimast)
-    deallocate (cinumt)
-  end if
-  if (isaint > 0) then
-    deallocate (cimaf)
-  end if
-  !
+  return
 end subroutine ssgen
 !> \file
 !! \subsection ssec_details Details

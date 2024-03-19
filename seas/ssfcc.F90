@@ -10,13 +10,13 @@ subroutine ssfcc (pn0,phi0,psi,zspd,fwat,ilga,isec)
   !
   implicit none
   !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: isec !< Number of size sections
   real, intent(in),  dimension(ilga) :: zspd !< Surface wind speed \f$[m/sec]\f$
   real, intent(in),  dimension(ilga) :: fwat !< Fraction water
   real, intent(out), dimension(ilga,isec) :: pn0 !< First PLA size distribution parameter (\f$n_{0,i}\f$, amplitude)
   real, intent(out), dimension(ilga,isec) :: phi0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
   real, intent(out), dimension(ilga,isec) :: psi !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: isec !< Number of size sections
   !
   !     internal work variables
   !
@@ -25,7 +25,7 @@ subroutine ssfcc (pn0,phi0,psi,zspd,fwat,ilga,isec)
   !==================================================================
   !     physical (adjustable) parameters
   !
-  real, parameter :: tuness=11. !< This is the adjustable parameter for computing sea salt
+  real, parameter :: tuness=8. !< This is the adjustable parameter for computing sea salt
   !! concentration in the first model layer
   !! Its minimum/default/maximum is (?/12/?).
   !

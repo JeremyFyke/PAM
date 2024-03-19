@@ -8,23 +8,24 @@
 subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
                       bcld,rebc,vebc,ocld,reoc,veoc,amld,ream,veam, &
                       fr1,fr2,so4ldi,reso4i,veso4i,fr1so4i,fr2so4i, &
-                      bcldi,rebci,vebci,fr1bci,fr2bci,ocldi, &
-                      reoci,veoci,fr1oci,fr2oci,pm2p5,pm10,pm2p5d,pm10d, &
+                      bcldi,rebci,vebci,fr1bci,fr2bci,ocldi,reoci, &
+                      veoci,fr1oci,fr2oci,xifrc,pm2p5,pm10,pm2p5d,pm10d, &
                       dpa,clda,rmua,tnss,tnmd,tnia,tmss,tmmd,tmoc, &
                       tmbc,tmsp,snss,snmd,snia,smss,smmd,smoc,smbc, &
                       smsp,siwh,sewh,sdnu,sdma,sdac,sdco,sssn,smdn, &
                       sian,sssm,smdm,sewm,ssum,socm,sbcm,siwm,sdvl, &
-                      leva,ilga,rtstep,radfrc)
+                      dt,leva,ilga,rtstep,radfrc)
   !
   use sdparm, only : aextf,aintf,ibcs,iinbc,iinoc,iinso4,iocs, &
                          isaext,isaint, &
                          isintbc,isintoc,isintso4,iso4s,itbc,itoc,itso4, &
                          kext,kextbc,kextmd,kextoc,kextss, &
-                         kint,kintbc,kintoc,kintso4, &
+                         kint,kints,kintbc,kintoc,kintso4, &
                          ntract,pedphis,pedryrc,pephiss,pidphis,pidryrc,piphiss, &
-                         sextf,yna
+                         sextf,yna,ina
   use sdphys, only : grav,rgas
   use compar, only : isdiag,isdnum,kxtra1,kxtra2
+  use nm2par, only : nm2par0, saltcmp
   !
   implicit none
   !
@@ -34,6 +35,7 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
   logical, intent(in) :: radfrc !< Flag for calculation of radiative forcing
   logical, intent(in) :: rtstep !< Flag for radiative transfer model step
+  real,    intent(in) :: dt     !< Time step
   real, intent(in), dimension(ilga) :: clda !< cloud fraction
   real, intent(in), dimension(ilga) :: rmua !< Solar zenith angle
   real, intent(in), dimension(ilga,leva) :: ta !< Air temperature \f$[K]\f$
@@ -76,6 +78,7 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   real, intent(out), dimension(ilga,leva) :: veoci !< Effective variance of organic carbon in internally mixed aerosol
   real, intent(out), dimension(ilga,leva) :: fr1oci !< Mass fraction 1 for internally mixed organic carbon
   real, intent(out), dimension(ilga,leva) :: fr2oci !< Mass fraction 2 for internally mixed organic carbon
+  real, intent(out), dimension(ilga,leva,isaint) :: xifrc !<
   real, intent(out), dimension(ilga,leva,kext+kint) :: pm2p5 !< PM2.5
   real, intent(out), dimension(ilga,leva,kext+kint) :: pm10 !< PM10
   real, intent(out), dimension(ilga,leva,kext+kint) :: pm2p5d !< PM2.5 dry
@@ -116,13 +119,26 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   !
   !     * work arrays.
   !
+  real, dimension(ilga,leva,isaint,kints) :: pimol !< Species molality \f$[mol/kg^3]\f$, internal mixture
   real, dimension(ilga,leva,isaext) :: pedphi0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$
   real, dimension(ilga,leva,isaext) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for externally mixed aerosol
   real, dimension(ilga,leva,isaext) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture
-  real, dimension(ilga,leva,isaext) :: pewetrc !<
   real, dimension(ilga,leva,isaint) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$
   real, dimension(ilga,leva,isaint) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for internally mixed aerosol
   real, dimension(ilga,leva,isaint) :: piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture
+  real, dimension(ilga,leva,isaext) :: peddnis !< Density of insoluble material for externally mixed aerosol types \f$[kg/m^3]\f$
+  real, dimension(ilga,leva,isaext) :: peddnsl !< Dry particle densities (externally mixed aerosols) for soluble aerosol \f$[kg/m^3]\f$
+  real, dimension(ilga,leva,isaext) :: penuio !< Number of ions in solution for externally mixed aerosol
+  real, dimension(ilga,leva,isaext) :: pemolw !< Molecular weight of ions in solution for externally mixed aerosol types \f$[kg/mol]\f$
+  real, dimension(ilga,leva,isaext) :: pekappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
+  real, dimension(ilga,leva,isaext) :: peepsm !< Fraction of soluble mass for externally mixed aerosol types
+  real, dimension(ilga,leva,isaext) :: pewetrc !< Radius for wet externally mixed aerosol particles
+  real, dimension(ilga,leva,isaint) :: piddnis !< Dry particle densities (internally mixed aerosols) for insoluble aerosol fractions \f$[kg/m^3]\f$
+  real, dimension(ilga,leva,isaint) :: piddnsl !< Dry particle densities (internally mixed aerosols) for soluble aerosol fractions \f$[kg/m^3]\f$
+  real, dimension(ilga,leva,isaint) :: pinuio !< Number of ions in solution for internally mixed aerosol
+  real, dimension(ilga,leva,isaint) :: pimolw !< Molecular weight of ions in solution for internally mixed aerosol types \f$[kg/mol]\f$
+  real, dimension(ilga,leva,isaint) :: pikappa !< Kappa parameter (aerosol hygroscopicity) for externally mixed aerosol
+  real, dimension(ilga,leva,isaint) :: piepsm !< Fraction of soluble mass for internally mixed aerosol types
   real, dimension(ilga,leva,isaint) :: piwetrc !<
   real, dimension(ilga,leva,isaext) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
   real, dimension(ilga,leva,isaext) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture
@@ -134,8 +150,8 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   real, dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
   real, dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$
   real, dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$
-  real, dimension(ilga,leva,isaint) :: pidm !<
-  real, dimension(ilga,leva,isaint) :: pidn !<
+  real, dimension(ilga,leva,isaint) :: pidmdt !<
+  real, dimension(ilga,leva,isaint) :: pidndt !<
   real, dimension(ilga,leva,isaint) :: tiddn !<
   real, dimension(ilga,leva,isaint) :: tin0 !<
   real, dimension(ilga,leva,isaint) :: tiphi0 !<
@@ -145,7 +161,8 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   real, dimension(ilga,leva,isaint) :: timas !<
   real, dimension(ilga,leva,isaext,kext) :: pefrc !<
   real, dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
-  real, dimension(ilga,leva,isaint,kint) :: pidf !<
+  real, dimension(ilga,leva,isaint,kints) :: pifrcs !< Salt mass fraction
+  real, dimension(ilga,leva,isaint,kint) :: pidfdt !<
   real, dimension(ilga,leva,isaint,kint) :: tifrc !<
   real, dimension(ilga,leva,kext) :: pere !<
   real, dimension(ilga,leva,kext) :: peve !<
@@ -153,9 +170,8 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   real, dimension(ilga,leva)   :: pire !<
   real, dimension(ilga,leva)   :: pive !<
   real, dimension(ilga,leva)   :: vitrm !< Pressure in \f$kg/m^2\f$
-  real, dimension(ilga,leva)   :: dirsmn !<
+  real, dimension(ilga,leva,kint) :: dirsm !<
   real, dimension(ilga,leva)   :: dirsn !<
-  real, dimension(ilga,leva)   :: dirsms !<
   real, dimension(ilga,leva)   :: rhoa !< Air density \f$[kg/m^3]\f$
   real, dimension(ilga,leva)   :: rhat !<
   integer, parameter :: ispm = 2 !<
@@ -167,6 +183,7 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   real, dimension(ilga,leva,kext,ispm)   :: fmasse !<
   real, dimension(ilga,leva,kext,ispm)   :: fmassde !<
   real, dimension(ispm)   :: radc !<
+  integer, dimension(kint) :: kintrmv !< Tracer index of aerosol species to be removed
   character(len=70) :: cname !<
   integer :: is !<
   integer :: kx !<
@@ -216,13 +233,16 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   !     for internally mixed types of aerosol.
   !
   call trc2nm (trac,penum,pemas,pinum,pimas,pifrc,ilga,leva)
+  if (isaint > 0) then
+    call saltcmp(pifrcs,pifrc,ilga,leva,xifrc)
+  end if
   !
   !-----------------------------------------------------------------------
   !     update density (internal mixture) and pla parameters.
   !
-  call nm2par (pen0,pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
-                   pipsi,piphis0,pidphi0,piddn,penum,pemas,peddn, &
-                   pinum,pimas,pifrc,ilga,leva)
+  call nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrcs, &
+                   ilga,leva, &
+                   pen0,pephi0,pepsi,pephis0,pedphi0,penum,pemas,peddn)
   !
   !-----------------------------------------------------------------------
   !     * aerosol radiative properties for externally mixed aerosol species.
@@ -308,15 +328,15 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   !     * components removed (for calculation of radiative forcings).
   !
   if (radfrc) then
+    kintrmv=ina
     if (kintso4 > 0) then
-      call extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
-                      pimas,pinum,pin0,piphi0,pipsi,piddn,pifrc, &
-                      iinso4,itso4,kintso4,isintso4,iso4s,ilga,leva, &
-                      ierr)
-      tinum=max(pinum+pidn,0.)
-      timas=max(pimas+pidm,0.)
-      tifrc=max(pifrc+pidf,0.)
-      call nm2pari(tin0,tiphi0,tipsi,piphis0,pidphi0,tiddn, &
+      kintrmv(kintso4)=1  
+      call extacmp (pidndt,pidmdt,pidfdt,pifrc,piddn,pimas,pin0,pinum,piphi0,pipsi, &
+                    kintrmv,dt,ilga,leva,dirsn,dirsm,ierr)
+      tinum=max(pinum+pidndt*dt,0.)
+      timas=max(pimas+pidmdt*dt,0.)
+      tifrc=max(pifrc+pidfdt*dt,0.)
+      call nm2par0(tin0,tiphi0,tipsi,piphis0,pidphi0,tiddn, &
                        tinum,timas,tifrc,ilga,leva)
       do is=1,isaint
         tiwetrc(:,:,is)=pidryrc(is)
@@ -331,16 +351,16 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
       fr1so4i=0.
       fr2so4i=0.
     end if
+    kintrmv=ina
     if (kintoc > 0) then
-      call extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
-                      pimas,pinum,pin0,piphi0,pipsi,piddn,pifrc, &
-                      iinoc,itoc,kintoc,isintoc,iocs,ilga,leva, &
-                      ierr)
-      tinum=max(pinum+pidn,0.)
-      timas=max(pimas+pidm,0.)
-      tifrc=max(pifrc+pidf,0.)
-      call nm2pari(tin0,tiphi0,tipsi,piphis0,pidphi0,tiddn, &
-                       tinum,timas,tifrc,ilga,leva)
+      kintrmv(kintoc)=1  
+      call extacmp (pidndt,pidmdt,pidfdt,pifrc,piddn,pimas,pin0,pinum,piphi0,pipsi, &
+                    kintrmv,dt,ilga,leva,dirsn,dirsm,ierr)
+      tinum=max(pinum+pidndt*dt,0.)
+      timas=max(pimas+pidmdt*dt,0.)
+      tifrc=max(pifrc+pidfdt*dt,0.)
+      call nm2par0(tin0,tiphi0,tipsi,piphis0,pidphi0,tiddn, &
+                      tinum,timas,tifrc,ilga,leva)
       do is=1,isaint
         tiwetrc(:,:,is)=pidryrc(is)
       end do
@@ -354,16 +374,16 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
       fr1oci=0.
       fr2oci=0.
     end if
+    kintrmv=ina
     if (kintbc > 0) then
-      call extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
-                      pimas,pinum,pin0,piphi0,pipsi,piddn,pifrc, &
-                      iinbc,itbc,kintbc,isintbc,ibcs,ilga,leva, &
-                      ierr)
-      tinum=max(pinum+pidn,0.)
-      timas=max(pimas+pidm,0.)
-      tifrc=max(pifrc+pidf,0.)
-      call nm2pari(tin0,tiphi0,tipsi,piphis0,pidphi0,tiddn, &
-                       tinum,timas,tifrc,ilga,leva)
+      kintrmv(kintbc)=1  
+      call extacmp (pidndt,pidmdt,pidfdt,pifrc,piddn,pimas,pin0,pinum,piphi0,pipsi, &
+                    kintrmv,dt,ilga,leva,dirsn,dirsm,ierr)
+      tinum=max(pinum+pidndt*dt,0.)
+      timas=max(pimas+pidmdt*dt,0.)
+      tifrc=max(pifrc+pidfdt*dt,0.)
+      call nm2par0(tin0,tiphi0,tipsi,piphis0,pidphi0,tiddn, &
+                      tinum,timas,tifrc,ilga,leva)
       do is=1,isaint
         tiwetrc(:,:,is)=pidryrc(is)
       end do
@@ -389,9 +409,10 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   if (kxtra1) then
     if (isaint > 0 .or. isaext > 0) then
       rhat=0.5
-      call sdaprop (pewetrc,piwetrc,pen0,pephi0,pepsi,peddn, &
-                        pin0,piphi0,pipsi,pifrc,piddn,ta,rhat, &
-                        ilga,leva)
+      call sdaprop (pewetrc,pekappa,penuio,pemolw,peddnsl,peddnis,peepsm,piwetrc, &
+                        pikappa,pinuio,pimolw,piddnsl,piddnis,piepsm,pimol, &
+                        pen0,pephi0,pepsi,peddn,pin0,piphi0,pipsi,pifrcs, &
+                        ta,rhat,ilga,leva)
     end if
     radc(1)=0.5*2.5e-06
     radc(2)=0.5*10.e-06
@@ -437,9 +458,10 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   if (kxtra2) then
     if (isaint > 0 .or. isaext > 0 .and. isdnum > 1) then
 
-      call sdaprop (pewetrc,piwetrc,pen0,pephi0,pepsi,peddn, &
-                        pin0,piphi0,pipsi,pifrc,piddn,ta,rha, &
-                        ilga,leva)
+      call sdaprop (pewetrc,pekappa,penuio,pemolw,peddnsl,peddnis,peepsm,piwetrc, &
+                        pikappa,pinuio,pimolw,piddnsl,piddnis,piepsm,pimol, &
+                        pen0,pephi0,pepsi,peddn,pin0,piphi0,pipsi,pifrcs, &
+                        ta,rha,ilga,leva)
       !
       !         * arrays for total aerosol number size distribution and
       !         * aerosol mass for each separate aerosol species. aerosol
@@ -543,21 +565,21 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
               tmmd(:)=tmmd(:)+fmaso(:,leva,isd,kx)
             end do
           end if
-          if (cname(1:7) == '(NH4)2SO4' ) then
+          if (cname(1:8) == 'SULFCOMP' ) then
             do isd=1,isdnum
               ssum(:,:,isd)=fmaso(:,:,isd,kx)
               smsp(:,isd)=fmaso(:,leva,isd,kx)
               tmsp(:)=tmsp(:)+fmaso(:,leva,isd,kx)
             end do
           end if
-          if (cname(1:7) == 'ORGCARB'   ) then
+          if (cname(1:7) == 'ORGCOMP'   ) then
             do isd=1,isdnum
               socm(:,:,isd)=fmaso(:,:,isd,kx)
               smoc(:,isd)=fmaso(:,leva,isd,kx)
               tmoc(:)=tmoc(:)+fmaso(:,leva,isd,kx)
             end do
           end if
-          if (cname(1:7) == 'BLCCARB'   ) then
+          if (cname(1:7) == 'BLKCARB'   ) then
             do isd=1,isdnum
               sbcm(:,:,isd)=fmaso(:,:,isd,kx)
               smbc(:,isd)=fmaso(:,leva,isd,kx)
@@ -573,35 +595,35 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
         do kx=1,kint
           ikf=kext+kx+1
           cname=aintf%tp(kx)%name
-          if (cname(1:9) == 'SEASALT'   ) then
+          if (cname(1:7) == 'SEASALT'   ) then
             do isd=1,isdnum
               sssm(:,:,isd)=sssm(:,:,isd)+fmaso(:,:,isd,ikf)
               smss(:,isd)=smss(:,isd)+fmaso(:,leva,isd,ikf)
               tmss(:)=tmss(:)+fmaso(:,leva,isd,ikf)
             end do
           end if
-          if (cname(1:9) == 'MINDUST'   ) then
+          if (cname(1:7) == 'MINDUST'   ) then
             do isd=1,isdnum
               smdm(:,:,isd)=smdm(:,:,isd)+fmaso(:,:,isd,ikf)
               smmd(:,isd)=smmd(:,isd)+fmaso(:,leva,isd,ikf)
               tmmd(:)=tmmd(:)+fmaso(:,leva,isd,ikf)
             end do
           end if
-          if (cname(1:9) == '(NH4)2SO4'   ) then
+          if (cname(1:8) == 'SULFCOMP'   ) then
             do isd=1,isdnum
               ssum(:,:,isd)=ssum(:,:,isd)+fmaso(:,:,isd,ikf)
               smsp(:,isd)=smsp(:,isd)+fmaso(:,leva,isd,ikf)
               tmsp(:)=tmsp(:)+fmaso(:,leva,isd,ikf)
             end do
           end if
-          if (cname(1:7) == 'ORGCARB'   ) then
+          if (cname(1:7) == 'ORGCOMP'   ) then
             do isd=1,isdnum
               socm(:,:,isd)=socm(:,:,isd)+fmaso(:,:,isd,ikf)
               smoc(:,isd)=smoc(:,isd)+fmaso(:,leva,isd,ikf)
               tmoc(:)=tmoc(:)+fmaso(:,leva,isd,ikf)
             end do
           end if
-          if (cname(1:7) == 'BLCCARB'   ) then
+          if (cname(1:7) == 'BLKCARB'   ) then
             do isd=1,isdnum
               sbcm(:,:,isd)=sbcm(:,:,isd)+fmaso(:,:,isd,ikf)
               smbc(:,isd)=smbc(:,isd)+fmaso(:,leva,isd,ikf)

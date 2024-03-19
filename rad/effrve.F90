@@ -11,6 +11,10 @@ subroutine effrve(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
   use sdparm, only : isaext,pedryrc,r0
   !
   implicit none
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: kexttp !< Number of externally mixed aerosol types
+  integer, intent(in) :: isexttp !< Number of size sections for externally mixed aerosol
   real, intent(in),  dimension(ilga,leva,isaext) :: penum !< Aerosol number concentration for externally mixed
   !< aerosol \f$[1/kg]\f$
   real, intent(in),  dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed
@@ -32,10 +36,6 @@ subroutine effrve(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
   real, intent(out),  dimension(ilga,leva) :: tre !< Effective radius
   real, intent(out),  dimension(ilga,leva) :: tve !< Effective variance
   real, intent(out),  dimension(ilga,leva) :: tload !< Load
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
-  integer, intent(in) :: kexttp !< Number of externally mixed aerosol types
-  integer, intent(in) :: isexttp !< Number of size sections for externally mixed aerosol
   !
   !     internal work variables
   !

@@ -4,83 +4,81 @@
 !>           information as input
 !
 !-----------------------------------------------------------------------
-subroutine geninit
+subroutine geninit(npnt,imodee,imodei)
   !
   use sdinfo, only : cemodr,cenum,cesig,cimfr,cimodr,cinum,cisig
-  use sdparm, only : aextf,aintf,isaext,isaint,kext,kint,kpext,kpint, &
+  use sdparm, only : aextf,aintf,isaext,isaint,kext,kint,kints,kpext,kpint, &
                          pedphis,peismax,peismin,pephiss, &
                          pidphis,piismax,piismin,piphiss, &
                          r0,sextf,ycnst,ylarge,yna,ypi,ysmall
+  use nm2par, only : nm2par0, saltcmp, sddens
   !
   implicit none
   !
+  integer, intent(in) :: npnt !<
+  integer, intent(in) :: imodee !<
+  integer, intent(in) :: imodei !<
+  !
   !     * pla parameters
   !
-  real, allocatable, dimension(:,:,:) :: peddnt !<
-  real, allocatable, dimension(:,:,:) :: piddnt !<
-  real, allocatable, dimension(:,:,:) :: pen0t !<
-  real, allocatable, dimension(:,:,:) :: pephi0t !<
-  real, allocatable, dimension(:,:,:) :: pepsit !<
-  real, allocatable, dimension(:,:,:) :: penumt !<
-  real, allocatable, dimension(:,:,:) :: pemast !<
-  real, allocatable, dimension(:,:,:) :: pin0t !<
-  real, allocatable, dimension(:,:,:) :: piphi0t !<
-  real, allocatable, dimension(:,:,:) :: pipsit !<
-  real, allocatable, dimension(:,:,:) :: pinumt !<
-  real, allocatable, dimension(:,:,:) :: pimast !<
-  real, allocatable, dimension(:,:,:,:) :: pimasst !<
-  real, allocatable, dimension(:,:,:,:) :: pifrct !<
-  real, allocatable, dimension(:,:,:) :: pedphi0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$ 
-  real, allocatable, dimension(:,:,:) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for externally mixed aerosol 
-  real, allocatable, dimension(:,:,:) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$ 
-  real, allocatable, dimension(:,:,:) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for internally mixed aerosol 
-  real, allocatable, dimension(:,:,:) :: pedphi0t !<
-  real, allocatable, dimension(:,:,:) :: pephis0t !<
-  real, allocatable, dimension(:,:,:) :: pidphi0t !<
-  real, allocatable, dimension(:,:,:) :: piphis0t !<
-  real, allocatable, dimension(:,:,:) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
-  real, allocatable, dimension(:,:,:) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture 
-  real, allocatable, dimension(:,:,:) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
-  real, allocatable, dimension(:,:,:) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$ 
-  real, allocatable, dimension(:,:,:) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$ 
-  real, allocatable, dimension(:,:,:) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture 
-  real, allocatable, dimension(:,:,:) :: pin0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture 
-  real, allocatable, dimension(:,:,:) :: piphi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture 
-  real, allocatable, dimension(:,:,:) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture 
-  real, allocatable, dimension(:,:,:) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$ 
-  real, allocatable, dimension(:,:,:) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$ 
-  real, allocatable, dimension(:,:,:) :: piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture 
-  real, allocatable, dimension(:,:,:,:) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type 
-  real, allocatable, dimension(:,:) :: cornt !<
-  real, allocatable, dimension(:,:) :: cormt !<
-  real, allocatable, dimension(:,:) :: resnt !<
-  real, allocatable, dimension(:,:) :: resmt !<
-  real, allocatable, dimension(:,:) :: penumr !<
-  real, allocatable, dimension(:,:) :: pemasr !<
-  real, allocatable, dimension(:,:) :: pinumr !<
-  real, allocatable, dimension(:,:) :: pimasr !<
-  real, allocatable, dimension(:,:) :: penumd !<
-  real, allocatable, dimension(:,:) :: pemasd !<
-  real, allocatable, dimension(:,:) :: pinumd !<
-  real, allocatable, dimension(:,:) :: pimasd !<
-  real, allocatable, dimension(:) :: tmpsdn !<
+  integer, parameter :: isdbin=300 !<
+  integer, parameter :: isdbinm=isdbin-1 ! number of diagnostic bins
+  real, dimension(npnt,1,isaext) :: peddnt !<
+  real, dimension(npnt,1,isaint) :: piddnt !<
+  real, dimension(npnt,1,isaext) :: pen0t !<
+  real, dimension(npnt,1,isaext) :: pephi0t !<
+  real, dimension(npnt,1,isaext) :: pepsit !<
+  real, dimension(npnt,1,isaext) :: penumt !<
+  real, dimension(npnt,1,isaext) :: pemast !<
+  real, dimension(npnt,1,isaint) :: pin0t !<
+  real, dimension(npnt,1,isaint) :: piphi0t !<
+  real, dimension(npnt,1,isaint) :: pipsit !<
+  real, dimension(npnt,1,isaint) :: pinumt !<
+  real, dimension(npnt,1,isaint) :: pimast !<
+  real, dimension(npnt,1,isaint,kint) :: pimasst !<
+  real, dimension(npnt,1,isaint,kint) :: pifrct !<
+  real, dimension(npnt,imodee,isaext) :: pedphi0 !< Dry particle radius in the centres of the size sections for externally mixed aerosol \f$[m]\f$ 
+  real, dimension(npnt,imodee,isaext) :: pephis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for externally mixed aerosol 
+  real, dimension(npnt,imodei,isaint) :: pidphi0 !< Dry particle radius in the centres of the size sections for internally mixed aerosol \f$[m]\f$ 
+  real, dimension(npnt,imodei,isaint) :: piphis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections for internally mixed aerosol 
+  real, dimension(npnt,1,isaext) :: pedphi0t !<
+  real, dimension(npnt,1,isaext) :: pephis0t !<
+  real, dimension(npnt,1,isaint) :: pidphi0t !<
+  real, dimension(npnt,1,isaint) :: piphis0t !<
+  real, dimension(npnt,imodee,isaext) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,amplitude) ext. mixture
+  real, dimension(npnt,imodee,isaext) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,width), ext. mixture 
+  real, dimension(npnt,imodee,isaext) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
+  real, dimension(npnt,imodee,isaext) :: penum !< Aerosol number concentration for externally mixed aerosol \f$[1/kg]\f$ 
+  real, dimension(npnt,imodee,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$ 
+  real, dimension(npnt,imodee,isaext) :: peddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, external mixture 
+  real, dimension(npnt,imodei,isaint) :: pin0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$, amplitude) int. mixture 
+  real, dimension(npnt,imodei,isaint) :: piphi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$, width), int. mixture 
+  real, dimension(npnt,imodei,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture 
+  real, dimension(npnt,imodei,isaint) :: pinum !< Aerosol number concentration for internally mixed aerosol \f$[1/kg]\f$ 
+  real, dimension(npnt,imodei,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$ 
+  real, dimension(npnt,imodei,isaint) :: piddn !< Density of dry aerosol particle \f$[kg/m^3]\f$, internal mixture 
+  real, dimension(npnt,imodei,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type 
+  real, dimension(npnt,imodei,isaint,kints) :: pifrcs !< Aerosol (dry) mass fraction of salts 
+  real, dimension(npnt,isdbinm) :: penumr !<
+  real, dimension(npnt,isdbinm) :: pemasr !<
+  real, dimension(npnt,isdbinm) :: pinumr !<
+  real, dimension(npnt,isdbinm) :: pimasr !<
+  real, dimension(npnt,isdbinm) :: penumd !<
+  real, dimension(npnt,isdbinm) :: pemasd !<
+  real, dimension(npnt,isdbinm) :: pinumd !<
+  real, dimension(npnt,isdbinm) :: pimasd !<
+  real, dimension(npnt) :: tmpsdn !<
   character(len=2) :: cfnx !<
   character(len=2) :: cfkx !<
   character(len=2) :: cfis !<
   !
-  integer, parameter :: isdbin=300 !<
-  integer, parameter :: isdbinm=isdbin-1 ! number of diagnostic bins
   real, dimension(isdbin) :: fphis0 !<
   real, dimension(isdbin) :: fdphi0 !<
+  integer :: nuout !<
   integer :: nuout1 !<
   integer :: nuout2 !<
   integer :: nuout3 !<
   integer :: nuout4 !<
-  integer :: npnt !<
-  integer :: kextt !<
-  integer :: kintt !<
-  integer :: imodee !<
-  integer :: imodei !<
   integer :: im !<
   integer :: is !<
   integer :: isd !<
@@ -96,75 +94,6 @@ subroutine geninit
   real :: fphit !<
   real :: fphis !<
   real :: fdphi0s !<
-  !
-  !     * input/output file unit numbers.
-  !
-  data nuout1 /10/
-  data nuout2 /11/
-  data nuout3 /12/
-  data nuout4 /13/
-  !
-  !-----------------------------------------------------------------------
-  !     * size distribution data.
-  !
-  call sdinp(npnt,kextt,kintt,imodee,imodei)
-  !
-  !    check input information.
-  !
-  if (kintt /= kint .or. kextt /= kext) then
-    call xit('MAIN',-1)
-  end if
-  !
-  !     * allocate memory.
-  !
-  if (isaext > 0) then
-    allocate(pephis0(npnt,imodee,isaext))
-    allocate(pedphi0(npnt,imodee,isaext))
-    allocate(peddn  (npnt,imodee,isaext))
-    allocate(pen0   (npnt,imodee,isaext))
-    allocate(pephi0 (npnt,imodee,isaext))
-    allocate(pepsi  (npnt,imodee,isaext))
-    allocate(penum  (npnt,imodee,isaext))
-    allocate(pemas  (npnt,imodee,isaext))
-    allocate(pephis0t(npnt,1,isaext))
-    allocate(pedphi0t(npnt,1,isaext))
-    allocate(pen0t  (npnt,1,isaext))
-    allocate(pephi0t(npnt,1,isaext))
-    allocate(pepsit (npnt,1,isaext))
-    allocate(penumt (npnt,1,isaext))
-    allocate(pemast (npnt,1,isaext))
-    allocate(peddnt (npnt,1,isaext))
-    allocate(penumr (npnt,isdbinm))
-    allocate(pemasr (npnt,isdbinm))
-    allocate(penumd (npnt,isdbinm))
-    allocate(pemasd (npnt,isdbinm))
-  end if
-  if (isaint > 0) then
-    allocate(piphis0(npnt,imodei,isaint))
-    allocate(pidphi0(npnt,imodei,isaint))
-    allocate(piddn  (npnt,imodei,isaint))
-    allocate(pin0   (npnt,imodei,isaint))
-    allocate(piphi0 (npnt,imodei,isaint))
-    allocate(pipsi  (npnt,imodei,isaint))
-    allocate(pinum  (npnt,imodei,isaint))
-    allocate(pimas  (npnt,imodei,isaint))
-    allocate(pifrc  (npnt,imodei,isaint,kint))
-    allocate(piphis0t(npnt,1,isaint))
-    allocate(pidphi0t(npnt,1,isaint))
-    allocate(pin0t  (npnt,1,isaint))
-    allocate(piphi0t(npnt,1,isaint))
-    allocate(pipsit (npnt,1,isaint))
-    allocate(pinumt (npnt,1,isaint))
-    allocate(pimast (npnt,1,isaint))
-    allocate(pimasst(npnt,1,isaint,kint))
-    allocate(pifrct (npnt,1,isaint,kint))
-    allocate(piddnt (npnt,1,isaint))
-    allocate(pinumr (npnt,isdbinm))
-    allocate(pimasr (npnt,isdbinm))
-    allocate(pinumd (npnt,isdbinm))
-    allocate(pimasd (npnt,isdbinm))
-  end if
-  allocate(tmpsdn(npnt))
   !
   !-----------------------------------------------------------------------
   !     aerosol size information.
@@ -220,9 +149,12 @@ subroutine geninit
       end do
     end do
   end if
+  
+  nuout = 41
   !
   !     write pla parameters for each mode.
   !
+  nuout1 = nuout
   open(nuout1,file='OUT1')
   write(nuout1,'(A5)') '&INIT'
   write(nuout1,'(1X)')
@@ -323,7 +255,10 @@ subroutine geninit
   !-----------------------------------------------------------------------
   !     get dry particle density (internally mixed aerosol).
   !
-  if (isaint > 0) call sddens(piddn,pifrc,npnt,imodei)
+  if (isaint > 0) then
+    call saltcmp(pifrcs,pifrc,npnt,imodei)
+    call sddens(piddn,pifrcs,npnt,imodei)
+  end if
   !
   !     convert pla parameters to mass and number.
   !
@@ -373,10 +308,10 @@ subroutine geninit
     end do
   end if
   print*,' '
-  if (isaint > 0) call sddens(piddnt,pifrct,npnt,1)
   !
   !     write mass and number size distributions for all modes.
   !
+  nuout2 = nuout
   open(nuout2,file='OUT2')
   write(nuout2,'(A5)') '&INIT'
   write(nuout2,'(1X)')
@@ -461,36 +396,13 @@ subroutine geninit
   !-----------------------------------------------------------------------
   !     make aerosol number and mass adjustments.
   !
-  allocate(resmt(npnt,1))
-  allocate(resnt(npnt,1))
-  allocate(cormt(npnt,1))
-  allocate(cornt(npnt,1))
-  if (isaext > 0) then
-    call cornmi(resmt,resnt,cormt,cornt,penumt,pemast,peddnt, &
-                    peismin,peismax,pephiss,pedphis,npnt,1,isaext)
-  end if
-  if (isaint > 0) then
-    call cornmi(resmt,resnt,cormt,cornt,pinumt,pimast,piddnt, &
-                    piismin,piismax,piphiss,pidphis,npnt,1,isaint)
-  end if
-  !
-  !-----------------------------------------------------------------------
-  !     convert input number and mass mixing ratios to pla
-  !     parameters.
-  !
-  if (isaext > 0) then
-    call nm2pla(pen0t,pephi0t,pepsit,resnt,resmt,penumt,pemast, &
-                    peddnt,pephiss,pedphis,pephis0t,pedphi0t, &
-                    npnt,1,isaext,kpext)
-  end if
-  if (isaint > 0) then
-    call nm2pla(pin0t,piphi0t,pipsit,resnt,resmt,pinumt,pimast, &
-                    piddnt,piphiss,pidphis,piphis0t,pidphi0t, &
-                    npnt,1,isaint,kpint)
-  end if
+  call nm2par0 (pin0t,piphi0t,pipsit,piphis0t,pidphi0t,piddnt,pinumt,pimast,pifrcs, &
+                   npnt,1, &
+                   pen0t,pephi0t,pepsit,pephis0t,pedphi0t,penumt,pemast,peddnt)
   !
   !     write pla parameters for all modes.
   !
+  nuout3 = nuout
   open(nuout3,file='OUT3')
   write(nuout3,'(A5)') '&INIT'
   write(nuout3,'(1X)')
@@ -583,7 +495,9 @@ subroutine geninit
   !-----------------------------------------------------------------------
   !     get dry particle density (internally mixed aerosol).
   !
-  if (isaint > 0) call sddens(piddnt,pifrct,npnt,1)
+  if (isaint > 0) then
+    call sddens(piddnt,pifrcs,npnt,1)
+  end if
   !
   !     convert pla parameters to mass and number.
   !
@@ -596,6 +510,7 @@ subroutine geninit
   !
   !     write mass and number size distributions for all modes.
   !
+  nuout4 = nuout
   open(nuout4,file='OUT4')
   write(nuout4,'(A5)') '&INIT'
   write(nuout4,'(1X)')
@@ -822,4 +737,5 @@ subroutine geninit
     print*,'RMS ERR. FOR INT. MASS   = ',rmsei
   end if
   !
+  return
 end subroutine geninit

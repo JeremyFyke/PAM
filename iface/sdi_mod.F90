@@ -11,7 +11,7 @@ module sdi
   implicit none
   !
   integer, parameter :: ismax=20 !< Maximum number of sections
-  integer, parameter :: kmax=4 !< Maximum number of aerosol types
+  integer, parameter :: kmax=5 !< Maximum number of aerosol types
   integer, parameter :: nmax=100000 !< Maximum number of separate input size distributions
   real, parameter :: ynai=-9999. !<
   !

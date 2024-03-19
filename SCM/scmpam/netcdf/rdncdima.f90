@@ -1,5 +1,5 @@
 subroutine rdncdima(file1,file2,ilev,ilev1,itime,irddr,ntrac, &
-                          kextt,kintt,isaintt,nrmfld,isdust,ktime1)
+                          kextt,kintt,isaintt,isdust,ktime1)
   !
   use iodat
   use netcdf
@@ -16,7 +16,6 @@ subroutine rdncdima(file1,file2,ilev,ilev1,itime,irddr,ntrac, &
   integer, intent(out) :: kextt !<
   integer, intent(out) :: kintt !<
   integer, intent(out) :: isaintt !<
-  integer, intent(out) :: nrmfld !<
   integer, intent(out) :: isdust !<
   logical, intent(in) :: ktime1 !<
   integer, parameter :: nfil=2 !<
@@ -26,6 +25,7 @@ subroutine rdncdima(file1,file2,ilev,ilev1,itime,irddr,ntrac, &
   integer :: nf !<
   integer :: i !<
   integer, dimension(:), allocatable :: lvl_dimid !<
+  integer, dimension(nf90_max_var_dims) :: dimids
   !
   !     * initialization of field dimensions.
   !
@@ -37,7 +37,6 @@ subroutine rdncdima(file1,file2,ilev,ilev1,itime,irddr,ntrac, &
   kextt=inax
   kintt=inax
   isaintt=inax
-  nrmfld=inax
   isdust=inax
   !
   !     * open netcdf files with input and restart data.
@@ -47,10 +46,10 @@ subroutine rdncdima(file1,file2,ilev,ilev1,itime,irddr,ntrac, &
   status=nf90_open(trim(file2)//'.nc', nf90_nowrite, ncid(2))
   if (status /= nf90_noerr) call xit('RDNCDIM',-2)
   !
-  !     * define 10 netcdf dimension names. an additional time dimension
+  !     * define 9 netcdf dimension names. an additional time dimension
   !     * may be generated to support output fields, if necessary.
   !
-  ndim=10
+  ndim=9
   if (ktime1) ndim=ndim+1
   !
   !     * initialization.
@@ -72,8 +71,7 @@ subroutine rdncdima(file1,file2,ilev,ilev1,itime,irddr,ntrac, &
   dim(6)%name(1:10)='kextt     '
   dim(7)%name(1:10)='kintt     '
   dim(8)%name(1:10)='isaintt   '
-  dim(9)%name(1:10)='nrmfld    '
-  dim(10)%name(1:10)='isdust    '
+  dim(9)%name(1:10)='isdust    '
   !
   !     * extra time dimension for output.
   !
@@ -92,18 +90,16 @@ subroutine rdncdima(file1,file2,ilev,ilev1,itime,irddr,ntrac, &
   do nf=1,nfil
     do nd=1,ndim
       if (dim(nd)%flgx==0) then
-        status=nf90_inq_dimid(ncid(nf), trim(dim(nd)%name), &
-                                          lvl_dimid(nd))
+        status=nf90_inq_varid(ncid(nf), trim(dim(nd)%name),lvl_dimid(nd))
         if (status == nf90_noerr) then
           dim(nd)%flgx=1
-          status=nf90_inquire_dimension(ncid(nf), lvl_dimid(nd), &
+          status=nf90_inquire_variable(ncid(nf),lvl_dimid(nd), dimids = dimids)
+          status=nf90_inquire_dimension(ncid(nf), dimids(1), &
                                           len=dim(nd)%size)
           status=nf90_get_att(ncid(nf), lvl_dimid(nd), "units", &
                                           dim(nd)%units)
           status=nf90_get_att(ncid(nf), lvl_dimid(nd), "long_name", &
                                           dim(nd)%lname)
-          status=nf90_inq_varid(ncid(nf), trim(dim(nd)%name), &
-                                            lvl_dimid(nd))
           allocate(dim(nd)%val(dim(nd)%size))
           status=nf90_get_var(ncid(nf), lvl_dimid(nd), dim(nd)%val)
           !
@@ -127,8 +123,6 @@ subroutine rdncdima(file1,file2,ilev,ilev1,itime,irddr,ntrac, &
           case (8)
             isaintt=dim(nd)%size
           case (9)
-            nrmfld=dim(nd)%size
-          case (10)
             isdust=dim(nd)%size
           end select
         end if

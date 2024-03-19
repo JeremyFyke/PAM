@@ -13,6 +13,8 @@ subroutine radpari(pinum,pimas,pin0,piphi0,pipsi,piphis0,pidphi0, &
   !
   implicit none
   !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   real, intent(in),  dimension(ilga,leva,isaint) :: pinum !< Aerosol number concentration for internally mixed
   !< aerosol \f$[1/kg]\f$
   real, intent(in),  dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed
@@ -37,8 +39,6 @@ subroutine radpari(pinum,pimas,pin0,piphi0,pipsi,piphis0,pidphi0, &
   real, intent(out),  dimension(ilga,leva) :: piload !< Load
   real, intent(out),  dimension(ilga,leva) :: fr1 !< Mass fraction 1
   real, intent(out),  dimension(ilga,leva) :: fr2 !< Mass fraction 2
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   !
   !     internal work variables
   !

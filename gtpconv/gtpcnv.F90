@@ -5,68 +5,78 @@
 !
 !-----------------------------------------------------------------------
 !
-subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
-                         peddn,pemas,pen0,penum,pephi0,pepsi,pewetrc, &
-                         pifrc,piddn,pimas,pin0,pinum,piphi0,pipsi, &
-                         piwetrc,t,rh,rhoa,h2so4i,cnh3,sgpr,pblts, &
-                         dt,ilga,leva,dersn,dersm,dirsn,dirsmn,dirsms, &
-                         denncl,decncl,dinncl,dicncl,decnd,dicnd,ierr)
+subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
+                   pifrc,pifrcs,piddn,pimas,pin0,pinum,piphi0,pipsi, &
+                   piwetrc,pimol,g_h_hso4,g_h2_so4,g_h_no3,g_nh4_no3,t,p,rh, &
+                   rhoa,h2so4i,soapi,hno3i,nh3i,cnh3v,sgpr,pblts,piph, &
+                   dt,ilga,leva,dirsn,dirsm,dinncl,dicncl,dicnd,ierr)
   !
-  use sdparm, only : aextf,aintf,drydn0, &
-                         iexso4,iinso4,isaext,isaint,isextso4,isintso4,iso4s,itso4, &
-                         kextso4,kint,kintso4, &
-                         pedphis,pephiss, &
-                         pidphis,piphiss, &
-                         r0,wamsul,wh2so4,wnh3, &
-                         ylarge,ylarge8,yna,ypi,ysec,ysecs,ysmall,ytiny,ytiny8
+  use sdparm, only : aintf,isaint,kint,kints,kintso4,kintno3,kintnh4,kintoc, &
+                     pidphis,piphiss,pigas,wamsul,wh2so4,wnh3,wnh4,whno3, &
+                     wno3,wso4,wsoap,mh2so4,mnh3,mhno3,msoap,ngasgp,densslt,wslt, &
+                     sltname,pislti,sintf,ylarge,ylarge8,yna,ypi,ysec,ysecs,ysmall,ytiny,ytiny8,ina
+  use sdcode, only : sdintb
   use fpdef,  only : r8
   !
   implicit none
   !
-  real, intent(out), dimension(ilga,leva) :: dgdt !< Gas-phase sulphuric acid (H2SO4) tendency \f$[kg/kg/sec]\f$
-  real, intent(out), dimension(ilga,leva,isaext) :: pedndt !< Number tendency \f$[1/kg/sec]\f$, ext. mixture
-  real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !< mass tendency \f$[kg/kg/sec]\f$, ext. mixture
+   interface 
+    subroutine tdeqsfc(chno3,cnh3,csoap, &
+                       chno3inf,cnh3inf,dgce,g_h_hso4,g_h2_so4,g_h_no3,g_nh4_no3, &
+                       t,rho,pimol,piph,dt,ilga,leva)
+      use sdparm, only : isaint, ngasgp, kints   
+      use fpdef,  only : r8
+      integer, intent(in) :: ilga
+      integer, intent(in) :: leva
+      real, intent(in) :: dt
+      real, intent(in), dimension(ilga,leva) :: cnh3inf, chno3inf
+      real, intent(in), dimension(ilga,leva,isaint,kints) :: pimol
+      real(r8), intent(in), dimension(ilga,leva,isaint,ngasgp) :: dgce
+      real, intent(in), dimension(ilga,leva), target :: t
+      real, intent(in), dimension(ilga,leva) :: rho
+      real, intent(out), dimension(ilga,leva,isaint) :: chno3, cnh3, csoap, piph
+      real, intent(inout), dimension(ilga,leva,isaint), target :: g_h_hso4
+      real, intent(inout), dimension(ilga,leva,isaint), target :: g_h2_so4
+      real, intent(inout), dimension(ilga,leva,isaint), target :: g_h_no3
+      real, intent(inout), dimension(ilga,leva,isaint), target :: g_nh4_no3
+    end subroutine tdeqsfc
+   end interface
+   
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  real, intent(in) :: dt !<
+  real, intent(out), dimension(ilga,leva) :: dh2so4dt !< Gas-phase sulfuric acid (H2SO4) tendency \f$[kg/kg/sec]\f$
+  real, intent(out), dimension(ilga,leva) :: dhno3dt !< Gas-phase nitric acid (HNO3) tendency \f$[kg/kg/sec]\f$
+  real, intent(out), dimension(ilga,leva) :: dnh3dt !< Gas-phase ammonia (NH3) tendency \f$[kg/kg/sec]\f$
+  real, intent(out), dimension(ilga,leva) :: dsoapdt !< Secondary organic aerosol precursor gas (SOAP) tendency \f$[kg/kg/sec]\f$
   real, intent(out), dimension(ilga,leva,isaint) :: pidndt !< Number tendency \f$[1/kg/sec]\f$, int. mixture
   real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !< Mass tendency \f$[kg/kg/sec]\f$, int. mixture
   real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt !< Aerosol species mass fraction tendency
   !< \f$[1/sec]\f$, int. mixture
-  real, intent(out), dimension(ilga,leva) :: denncl !< (NH4)2SO4 number nucleation rate \f$[1/kg/sec]\f$ ext. mixture
-  real, intent(out), dimension(ilga,leva) :: decncl !< (NH4)2SO4 mass nucleation rate \f$[kg/kg/sec]\f$ ext. mixture
-  real, intent(out), dimension(ilga,leva) :: dersn !< Number residuum from numerical truncation in growth
-  !< calculations \f$[kg/kg]\f$, ext. mixture
-  real, intent(out), dimension(ilga,leva) :: dersm !< Mass residuum from numerical truncation in growth
-  !< calculations \f$[kg/kg]\f$ ext. mixture
-  real, intent(out), dimension(ilga,leva) :: decnd !< (NH4)2SO4 condensation rate \f$[kg/kg/sec]\f$ ext. mixture
   real, intent(out), dimension(ilga,leva) :: dinncl !< (NH4)2SO4 number nucleation rate \f$[1/kg/sec]\f$ int. mixture
   real, intent(out), dimension(ilga,leva) :: dicncl !< (NH4)2SO4 mass nucleation rate \f$[kg/kg/sec]\f$ int. mixture
-  real, intent(out), dimension(ilga,leva) :: dirsmn !< Mass residuum for non-(NH4)2SO4 aerosol species from num.
-  !< truncation in growth calculations \f$[kg/kg]\f$ int. mixture
   real, intent(out), dimension(ilga,leva) :: dirsn !< Number residuum from numerical truncation in growth
   !< calculations \f$[kg/kg]\f$ int. mixture
-  real, intent(out), dimension(ilga,leva) :: dirsms !< Mass residuum for (NH4)2SO4 aerosol from num. truncationin
+  real, intent(out), dimension(ilga,leva,kint) :: dirsm !< Mass residuum for (NH4)2SO4 aerosol from num. truncation in
   !< growth calculations \f$[kg/kg]\f$ int. mixture
-  real, intent(out), dimension(ilga,leva) :: dicnd !< (NH4)2SO4 condensation rate \f$[kg/kg/sec]\f$ int. mixture
+  real, intent(out), dimension(ilga,leva,kint) :: dicnd !< Mass condensation rate \f$[kg/kg/sec]\f$ int. mixture
+  real, intent(out), dimension(ilga,leva,isaint) :: piph !< Aerosol ph value, int. mixture
   integer, intent(in), dimension(ilga) :: pblts !< Offset index for vertical axis, indicating topmost point
   !< in boundary layer
   real, intent(in), dimension(ilga,leva) :: sgpr !< Gas-phase production rate of H2SO4 \f$[kg/kg/sec]\f$
   real, intent(in), dimension(ilga,leva) :: t !< Air temperature \f$ [K]\f$
+  real, intent(in), dimension(ilga,leva) :: p !< Air pressure \f$[Pa]\f$
   real, intent(in), dimension(ilga,leva) :: rh !< Relative Humidity \f$[dimensionless]\f$
   real, intent(in), dimension(ilga,leva) :: rhoa !< Air density \f$[kg/m3]\f$
-  real, intent(in), dimension(ilga,leva) :: h2so4i !< Initial H2SO4 mixing ratio \f$[kg/kg]\f$
-  real, intent(in), dimension(ilga,leva) :: cnh3 !< Gas-phase ammonia (NH3) volume mixing ratio
-  real, intent(in), dimension(ilga,leva,isaext) :: peddn !< (Dry) density for externally mixed aerosol particles
-  !< \f$[kg/m^3]\f$
-  real, intent(in), dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed
-  !< aerosol \f$[kg/kg]\f$
-  real, intent(in), dimension(ilga,leva,isaext) :: pen0 !< 1st PLA size distribution parameter (\f$n_{0,i}\f$,
-  !< amplitude) ext. mixture
-  real, intent(in), dimension(ilga,leva,isaext) :: penum !< Aerosol number concentration for externally mixed
-  !< aerosol \f$[1/kg]\f$
-  real, intent(in), dimension(ilga,leva,isaext) :: pephi0 !< 3rd pla size distribution parameter (\f$\phi_{0,i}\f$,
-  !< width), ext. mixture
-  real, intent(in), dimension(ilga,leva,isaext) :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$,
-  !< mode size) ext. mixture
-  real, intent(in), dimension(ilga,leva,isaext) :: pewetrc !< Total/wet paricle radius \f$[m]\f$, ext. mixture
+  real, intent(in), dimension(ilga,leva) :: h2so4i !< Initial H2SO4 mass mixing ratio \f$[kg/kg]\f$
+  real, intent(in), dimension(ilga,leva) :: hno3i !< Initial HNO3 mass mixing ratio \f$[kg/kg]\f$
+  real, intent(in), dimension(ilga,leva) :: nh3i !< Initial NH3 mass mixing ratio \f$[kg/kg]\f$
+  real, intent(in), dimension(ilga,leva) :: soapi !< Initial SOAP mass mixing ratio \f$[kg/kg]\f$
+  real, intent(in), dimension(ilga,leva) :: cnh3v !< Gas-phase ammonia (NH3) volume mixing ratio
+  real, intent(inout), dimension(ilga,leva,isaint) :: g_h_hso4
+  real, intent(inout), dimension(ilga,leva,isaint) :: g_h2_so4
+  real, intent(inout), dimension(ilga,leva,isaint) :: g_h_no3
+  real, intent(inout), dimension(ilga,leva,isaint) :: g_nh4_no3
   real, intent(in), dimension(ilga,leva,isaint) :: piddn !< (Dry) density for internally mixed aerosol particles
   !< \f$[kg/m^3]\f$
   real, intent(in), dimension(ilga,leva,isaint) :: pimas !< Aerosol (dry) mass concentration for internally mixed
@@ -80,11 +90,11 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   real, intent(in), dimension(ilga,leva,isaint) :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$,
   !< mode size) int. mixture
   real, intent(in), dimension(ilga,leva,isaint) :: piwetrc !< Total/wet paricle radius \f$[m\f$, int. mixture
+  real, intent(in), dimension(ilga,leva,isaint,kints) :: pimol !< Species molality \f$[mol/kg^3]\f$, internal mixture
   real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
   !< for internally mixed aerosol
+  real, intent(in), dimension(ilga,leva,isaint,kints) :: pifrcs !< Aerosol (dry) mass fraction of salts for internally mixed aerosol
   integer, intent(out) :: ierr !< Warning code index
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   !
   !     internal work variables
   !
@@ -94,191 +104,12 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   real, dimension(ilga,leva,idam) :: bcoef !<
   real, dimension(ida) :: ch2so4 !<
   real, dimension(ida) :: epsc !<
-  real, dimension(ilga,leva,ida) :: ch2so4f !<
-  real, dimension(ilga,leva,ida) :: epscf !<
-  real, dimension(ilga,leva,isintso4,iso4s) :: timn !<
-  real, dimension(ilga,leva,isintso4,iso4s) :: tifrcn !<
-  real(r8), dimension(ilga,leva,isextso4) :: tecndgp !<
-  real(r8), dimension(ilga,leva,isextso4) :: tect1 !<
-  real(r8), dimension(ilga,leva,isextso4) :: tect2 !<
-  real, dimension(ilga,leva,isextso4) :: tewetrc !<
-  real, dimension(ilga,leva,isextso4) :: teddn !<
-  real, dimension(ilga,leva,isextso4) :: tecgr1 !<
-  real, dimension(ilga,leva,isextso4) :: tecgr2 !<
-  real, dimension(ilga,leva,isextso4) :: ten0 !<
-  real, dimension(ilga,leva,isextso4) :: tephi0 !<
-  real, dimension(ilga,leva,isextso4) :: tepsi !<
-  real, dimension(ilga,leva,isextso4) :: tedphit !<
-  real, dimension(ilga,leva,isextso4) :: tephist !<
-  real, dimension(ilga,leva,isextso4) :: tecorf !<
-  real, dimension(ilga,leva,isextso4) :: tedccnd !<
-  real, dimension(ilga,leva,isextso4) :: tedxcnd !<
-  real, dimension(ilga,leva,isextso4) :: tent !<
-  real, dimension(ilga,leva,isextso4) :: tefrc !<
-  real, dimension(ilga,leva,isextso4+1) :: tedryrt !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp0l !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp1l !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp2l !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp3l !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp4l !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp5l !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp6l !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedm1l !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedm2l !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedm3l !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp0r !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp1r !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp2r !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp3r !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp4r !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp5r !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp6r !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedm1r !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedm2r !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedm3r !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp0s !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp1s !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp2s !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp3s !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp4s !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp5s !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedp6s !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedm1s !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedm2s !<
-  real(r8), dimension(ilga,leva,isextso4) :: tedm3s !<
-  real(r8), dimension(ilga,leva,isintso4) :: ticndgp !<
-  real(r8), dimension(ilga,leva,isintso4) :: tict1 !<
-  real(r8), dimension(ilga,leva,isintso4) :: tict2 !<
-  real, dimension(ilga,leva,isintso4) :: tiwetrc !<
-  real, dimension(ilga,leva,isintso4) :: tiddn !<
-  real, dimension(ilga,leva,isintso4) :: ticgr1 !<
-  real, dimension(ilga,leva,isintso4) :: ticgr2 !<
-  real, dimension(ilga,leva,isintso4) :: tin0 !<
-  real, dimension(ilga,leva,isintso4) :: tiphi0 !<
-  real, dimension(ilga,leva,isintso4) :: tipsi !<
-  real, dimension(ilga,leva,isintso4) :: tidphit !<
-  real, dimension(ilga,leva,isintso4) :: tiphist !<
-  real, dimension(ilga,leva,isintso4) :: ticorf !<
-  real, dimension(ilga,leva,isintso4) :: tidccnd !<
-  real, dimension(ilga,leva,isintso4) :: tidxcnd !<
-  real, dimension(ilga,leva,isintso4) :: tint !<
-  real, dimension(ilga,leva,isintso4) :: tifrcs !<
-  real, dimension(ilga,leva,isintso4+1) :: tidryrt !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp0l !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp1l !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp2l !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp3l !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp4l !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp5l !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp6l !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidm1l !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidm2l !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidm3l !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp0r !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp1r !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp2r !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp3r !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp4r !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp5r !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp6r !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidm1r !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidm2r !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidm3r !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp0s !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp1s !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp2s !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp3s !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp4s !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp5s !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidp6s !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidm1s !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidm2s !<
-  real(r8), dimension(ilga,leva,isintso4) :: tidm3s !<
-  real(r8), dimension(ilga,leva,isintso4) :: temt !<
-  real(r8), dimension(ilga,leva,isintso4) :: timst !<
-  real(r8), dimension(ilga,leva,isintso4,iso4s) :: timnt !<
-  real, dimension(ilga,leva,isextso4) :: ten !<
-  real, dimension(ilga,leva,isextso4) :: tem !<
-  real, dimension(ilga,leva,isintso4) :: tin !<
-  real, dimension(ilga,leva,isintso4) :: tim !<
-  real, dimension(ilga,leva,isintso4) :: timt !<
-  real, dimension(ilga,leva,isintso4) :: tims !<
-  real, dimension(ilga,leva,iso4s) :: tirsmn !<
-  real, dimension(ilga,leva,iso4s) :: titm1 !<
-  real, dimension(ilga,leva,iso4s) :: titm2 !<
-  real(r8), dimension(ilga,leva) :: anucl !<
-  real(r8), dimension(ilga,leva) :: sxp !<
-  real(r8), dimension(ilga,leva) :: dfso4 !<
-  real(r8), dimension(ilga,leva) :: dbl1 !<
-  real(r8), dimension(ilga,leva) :: dbl2 !<
-  real(r8), dimension(ilga,leva) :: dbl3 !<
-  real(r8), dimension(ilga,leva) :: gnucla !<
-  real(r8), dimension(ilga,leva) :: gnuclb !<
-  real(r8), dimension(ilga,leva) :: gnuclc !<
-  real(r8), dimension(ilga,leva) :: gnucll !<
-  real(r8), dimension(ilga,leva) :: gnuclh !<
-  real(r8), dimension(ilga,leva) :: sxpt !<
-  real(r8), dimension(ilga,leva) :: afuna !<
-  real(r8), dimension(ilga,leva) :: afunb !<
-  real(r8), dimension(ilga,leva) :: afunc !<
-  real, dimension(ilga,leva) :: bnucl !<
-  real, dimension(ilga,leva) :: plfn !<
-  real, dimension(ilga,leva) :: cndm !<
-  real, dimension(ilga,leva) :: terms !<
-  real, dimension(ilga,leva) :: cndmx !<
-  real, dimension(ilga,leva) :: effc !<
-  real, dimension(ilga,leva) :: frp !<
-  real, dimension(ilga,leva) :: plam !<
-  real, dimension(ilga,leva) :: pertc !<
-  real, dimension(ilga,leva) :: corfa !<
-  real, dimension(ilga,leva) :: corfar !<
-  real, dimension(ilga,leva) :: dtc !<
-  real(r8), dimension(ilga,leva) :: acnd !<
-  real(r8), dimension(ilga,leva) :: termx !<
-  real(r8), dimension(ilga,leva) :: termy !<
-  real(r8), dimension(ilga,leva) :: term1 !<
-  real(r8), dimension(ilga,leva) :: term2 ! ,yscalf
-  real(r8), dimension(ilga,leva) :: term3 !<
-  real(r8), dimension(ilga,leva) :: term4 !<
-  real(r8), dimension(ilga,leva) :: term5 !<
-  real(r8), dimension(ilga,leva) :: sgprt !<
-  real(r8), dimension(ilga,leva) :: h2so4t !<
-  real(r8), dimension(ilga,leva) :: expt !<
-  real(r8), dimension(ilga,leva) :: sadt !<
-  real(r8), dimension(ilga,leva) :: ctmpx !<
-  real(r8), dimension(ilga,leva) :: ctmpy !<
-  real(r8), dimension(ilga,leva) :: ctmpmx !<
-  real(r8), dimension(ilga,leva) :: ctmp !<
-  real(r8), dimension(ilga,leva) :: fmulf !<
-  real(r8), dimension(ilga,leva) :: h2so4a !<
-  real(r8), dimension(ilga,leva) :: h2so4b !<
-  real(r8), dimension(ilga,leva) :: h2so4c !<
-  real(r8), dimension(ilga,leva) :: h2so4l !<
-  real(r8), dimension(ilga,leva) :: h2so4h !<
-  real(r8), dimension(ilga,leva) :: h2so4eq !<
-  real(r8), dimension(ilga,leva) :: cnh3n !<
-  real(r8), dimension(ilga,leva) :: cnh3ch !<
-  real(r8), dimension(ilga,leva) :: rkbn !<
-  real(r8), dimension(ilga,leva) :: rkbch !<
-  real(r8), dimension(ilga,leva) :: rktn !<
-  real(r8), dimension(ilga,leva) :: rktch !<
-  real(r8), dimension(ilga,leva) :: dualfa !<
-  real(r8), dimension(ilga,leva) :: prion !<
-  real(r8), dimension(ilga,leva) :: sclncl !<
-  real, dimension(ilga,leva) :: tecorfa !<
-  real, dimension(ilga,leva) :: texncl !<
-  real, dimension(ilga,leva) :: ticorfa !<
-  real, dimension(ilga,leva) :: tixncl !<
-  real, dimension(isextso4) :: tecorfs !<
-  real, dimension(isextso4+1) :: tedryr !<
-  real, dimension(isextso4) :: tedryrc !<
-  real, dimension(isintso4) :: ticorfs !<
-  real, dimension(isintso4+1) :: tidryr !<
-  real, dimension(isintso4) :: tidryrc !<
-  integer, dimension(ilga,leva,isextso4) :: tei0l !<
-  integer, dimension(ilga,leva,isextso4) :: tei0r !<
-  integer, dimension(ilga,leva,isintso4) :: tii0l !<
-  integer, dimension(ilga,leva,isintso4) :: tii0r !<
+  real, dimension(ngasgp) :: wrat !<
+  real, dimension(ilga,leva) :: chno3 !<
+  real, dimension(ilga,leva) :: cnh3 !<
+  real, dimension(ilga,leva) :: dchno3 !<
+  real, dimension(ilga,leva) :: dcnh3 !<
+  real, dimension(ilga,leva) :: dcsoap !<
   real(r8) :: ccoef !<
   real(r8) :: ccoefb !<
   real(r8) :: ctmpxa !<
@@ -288,31 +119,30 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   real, dimension(20) :: adu !<
   integer :: iter !<
   integer :: is !<
-  integer :: it !<
+  integer :: isl !<
+  integer :: ish !<
+  integer :: isi !<
   integer :: inds !<
   integer :: il !<
   integer :: l !<
   integer :: i !<
   integer :: k !<
-  real :: weight !<
-  real :: wrat !<
-  real :: fmul !<
-  real :: pmassex !<
+  integer :: kx !<
+  integer :: islt !<
+  real :: fmuls !<
+  real :: fmulorg !<
   real :: pmassin !<
   real :: pmass !<
   real :: pdiam !<
   real :: ysclrf !<
-  real :: dt !<
   real :: atmn !<
   real :: atmx !<
-  real :: tecorfm !<
-  real :: pdiamex !<
   real :: pdiamin !<
-  real :: ticorfm !<
-  real :: corfm !<
   real :: cfn !<
   real :: cfm !<
   real :: term6 !<
+  real :: sltmw !<
+  real :: sltscl !<
   !
   !     declare numerical constants.
   !
@@ -320,13 +150,144 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   real, parameter :: yeps=0.1 ! threshold for convergence test
   real, parameter :: yred=0. ! step size for nucleation calls
   real, parameter :: yscale=1.e+15 ! factor for conversion mol->fmol
-  integer, parameter :: itern=5 ! number of iterations for
-  ! h2so4 budget balance
+  integer, parameter :: itern=5 ! number of iterations for h2so4 budget balance
   integer, parameter :: imodc=1 !<
   integer, parameter :: imeth=3 !<
-  logical, parameter :: kblncl=.false. !<
+  logical, parameter :: kblncl=.false. !< switch for turning on boundary nucleation
+  logical, parameter :: krcycl=.true. !< switch fo re-inserting residual aerosol mass and number
+                                      !< into the largest size section to ensure that the particles
+                                      !< cannot outgrow the simulated size distribution range
+  !
+  !     * local fields.
+  !
+  real, dimension(ilga,leva,isaint,kint) :: tims
+  real(r8), dimension(ilga,leva,isaint,kint) :: timst
+  real(r8), dimension(ilga,leva,isaint,kint) :: dacnd
+  real, dimension(ilga,leva,kint) :: pimtot 
+  real, dimension(ilga,leva,isaint) :: tint
+  real, dimension(ilga,leva,isaint) :: timt
+  real, dimension(ilga,leva,isaint,ngasgp) :: ticgr1
+  real, dimension(ilga,leva,isaint,ngasgp) :: ticgr2
+  real, dimension(ilga,leva,isaint) :: ticgr1t
+  real, dimension(ilga,leva,isaint) :: ticgr2t
+  real, dimension(ilga,leva,isaint) :: ticar1t
+  real, dimension(ilga,leva,isaint) :: ticar2t
+  real(r8), dimension(ilga,leva,isaint,kint) :: ticar1
+  real(r8), dimension(ilga,leva,isaint,kint) :: ticar2
+  real(r8), dimension(ilga,leva,isaint,ngasgp) :: ticndgp 
+  real, dimension(ilga,leva,isaint) :: tidphit
+  real, dimension(ilga,leva,isaint) :: tiphist
+  integer, dimension(ilga,leva,isaint) :: tii0l 
+  integer, dimension(ilga,leva,isaint) :: tii0r
+  real(r8), dimension(ilga,leva,isaint) :: tidp0l
+  real(r8), dimension(ilga,leva,isaint) :: tidp1l
+  real(r8), dimension(ilga,leva,isaint) :: tidp2l
+  real(r8), dimension(ilga,leva,isaint) :: tidp3l
+  real(r8), dimension(ilga,leva,isaint) :: tidp4l
+  real(r8), dimension(ilga,leva,isaint) :: tidp0r
+  real(r8), dimension(ilga,leva,isaint) :: tidp1r
+  real(r8), dimension(ilga,leva,isaint) :: tidp2r
+  real(r8), dimension(ilga,leva,isaint) :: tidp3r
+  real(r8), dimension(ilga,leva,isaint) :: tidp4r
+  real(r8), dimension(ilga,leva,isaint) :: tidp0s
+  real(r8), dimension(ilga,leva,isaint) :: tidp1s
+  real(r8), dimension(ilga,leva,isaint) :: tidp2s
+  real(r8), dimension(ilga,leva,isaint) :: tidp3s
+  real(r8), dimension(ilga,leva,isaint) :: tidp4s
+  real, dimension(ilga,leva,isaint+1) :: tidryrt 
+  real, dimension(isaint+1) :: tidryr 
+  real, dimension(isaint) :: tidryrc
+  real, dimension(ilga,leva,isaint) :: chno3sfc
+  real, dimension(ilga,leva,isaint) :: cnh3sfc
+  real, dimension(ilga,leva,isaint) :: cno3
+  real, dimension(ilga,leva,isaint) :: cnh4
+  real, dimension(ilga,leva,isaint) :: cnh4s
+  real, dimension(ilga,leva,isaint) :: csoapsfc
+  real, dimension(ilga,leva) :: tixncl 
+  real(r8), dimension(ilga,leva) :: gnucla
+  real(r8), dimension(ilga,leva) :: gnuclb
+  real(r8), dimension(ilga,leva) :: gnuclc
+  real(r8), dimension(ilga,leva) :: gnucll
+  real(r8), dimension(ilga,leva) :: gnuclh
+  real(r8), dimension(ilga,leva) :: afuna
+  real(r8), dimension(ilga,leva) :: afunb
+  real(r8), dimension(ilga,leva) :: afunc
+  real(r8), dimension(ilga,leva) :: anucl
+  real, dimension(ilga,leva) :: bnucl
+  real(r8), dimension(ilga,leva) :: sxp
+  real(r8), dimension(ilga,leva) :: sxpt
+  real(r8), dimension(ilga,leva) :: ctmp
+  real(r8), dimension(ilga,leva,ngasgp) :: acnd
+  real(r8), dimension(ilga,leva) :: acndso4
+  real, dimension(ilga,leva) :: plfn
+  real, dimension(ilga,leva,isaint) :: pcor
+  real, dimension(ilga,leva,isaint) :: pcorx
+  real, dimension(ilga,leva,kint) :: picndm 
+  real, dimension(ilga,leva,isaint,kint) :: pigcnd
+  real, dimension(ilga,leva,isaint,kint) :: pisclm
+  real, dimension(ilga,leva) :: effc
+  real(r8), dimension(ilga,leva) :: termx
+  real(r8), dimension(ilga,leva) :: termy
+  real(r8), dimension(ilga,leva) :: term1
+  real(r8), dimension(ilga,leva) :: term2
+  real(r8), dimension(ilga,leva,isaint) :: term1s
+  real(r8), dimension(ilga,leva,isaint) :: term2s
+  real(r8), dimension(ilga,leva) :: term3
+  real(r8), dimension(ilga,leva) :: term4
+  real(r8), dimension(ilga,leva) :: term5
+  real(r8), dimension(ilga,leva,kint) :: totm
+  real(r8), dimension(ilga,leva) :: totn
+  real(r8), dimension(ilga,leva) :: sgprt
+  real(r8), dimension(ilga,leva) :: h2so4t
+  real(r8), dimension(ilga,leva) :: h2so4a
+  real(r8), dimension(ilga,leva) :: h2so4b
+  real(r8), dimension(ilga,leva) :: h2so4c
+  real(r8), dimension(ilga,leva) :: h2so4l
+  real(r8), dimension(ilga,leva) :: h2so4h
+  real(r8), dimension(ilga,leva) :: h2so4eq
+  real(r8), dimension(ilga,leva) :: soapt
+  real(r8), dimension(ilga,leva,ngasgp) :: diffg
+  real, dimension(ilga,leva,ngasgp) :: frp
+  real, dimension(ilga,leva) :: plam
+  real, dimension(ilga,leva) :: pertcx
+  real, dimension(ilga,leva) :: pertcxmax
+  real, dimension(ilga,leva,isaint) :: pertcnh3
+  real, dimension(ilga,leva,isaint) :: pertchno3
+  real, dimension(ilga,leva) :: pertcnh3t
+  real, dimension(ilga,leva) :: pertchno3t
+  real, dimension(ilga,leva) :: pertc
+  real(r8), dimension(ilga,leva) :: expt
+  real(r8), dimension(ilga,leva) :: exptnh4
+  real(r8), dimension(ilga,leva) :: exptno3
+  real(r8), dimension(ilga,leva) :: exptso4
+  real(r8), dimension(ilga,leva) :: exptsoap
+  real(r8), dimension(ilga,leva) :: sadtso4
+  real(r8), dimension(ilga,leva,ngasgp) :: sadt
+  real(r8), dimension(ilga,leva,ngasgp) :: dgcet
+  real(r8), dimension(ilga,leva,isaint,ngasgp) :: dgce
+  real(r8), dimension(ilga,leva,isaint,ngasgp) :: dgcnd
+  real(r8), dimension(ilga,leva) :: ctmpx
+  real(r8), dimension(ilga,leva) :: ctmpy
+  real(r8), dimension(ilga,leva) :: ctmpmx
+  real(r8), dimension(ilga,leva) :: fmulf
+  real, dimension(ilga,leva,ida) :: ch2so4f
+  real, dimension(ilga,leva,ida) :: epscf
+  real(r8), dimension(ilga,leva) :: dbl1
+  real(r8), dimension(ilga,leva) :: dbl2
+  real(r8), dimension(ilga,leva) :: dbl3
+  real(r8), dimension(ilga,leva) :: cnh3n
+  real(r8), dimension(ilga,leva) :: cnh3ch
+  real(r8), dimension(ilga,leva) :: rkbn 
+  real(r8), dimension(ilga,leva) :: rkbch
+  real(r8), dimension(ilga,leva) :: rktn
+  real(r8), dimension(ilga,leva) :: rktch
+  real(r8), dimension(ilga,leva) :: dualfa
+  real(r8), dimension(ilga,leva) :: prion
+  real(r8), dimension(ilga,leva) :: sclncl
+  real :: amol
   !
   !-----------------------------------------------------------------------
+  !     * initialization.
   !
   ierr=0
   if (imeth == 3) then
@@ -334,134 +295,117 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   else
     iter=5
   end if
+  pidndt=0.
+  pidmdt=0.
+  pidfdt=0.
   !
-  !     define weighting for nucleation of externally vs. internally mixed
-  !     aerosol type.
-  !
-  if (kextso4 > 0 .and. kintso4 > 0) then
-    weight=.5
-  else if (kextso4 > 0) then
-    weight=1.
-  else
-    weight=0.
-  end if
-  !
-  !     * initialization.
-  !
-  if (isaext > 0) then
-    pedndt=0.
-    pedmdt=0.
-  end if
-  if (isaint > 0) then
-    pidndt=0.
-    pidmdt=0.
-    pidfdt=0.
-  end if
-  !
-  !     temporary aerosol fields for sulphate aerosol for dry
-  !     and wet particle sizes for externally mixed aerosol type.
-  !
-  if (kextso4 > 0) then
-    do is=1,isextso4
-      tewetrc(:,:,is)=pewetrc(:,:,iexso4(is))
-      ten    (:,:,is)=penum  (:,:,iexso4(is))
-      tem    (:,:,is)=pemas  (:,:,iexso4(is))
-      teddn  (:,:,is)=peddn  (:,:,iexso4(is))
-      ten0   (:,:,is)=pen0   (:,:,iexso4(is))
-      tephi0 (:,:,is)=pephi0 (:,:,iexso4(is))
-      tepsi  (:,:,is)=pepsi  (:,:,iexso4(is))
-      tedphit(:,:,is)=pedphis(iexso4(is))
-      tephist(:,:,is)=pephiss(iexso4(is))
-      tedryrc(is)=aextf%tp(kextso4)%dryrc(is)
-      tedryr(is)=aextf%tp(kextso4)%dryr(is)%vl
-      tedryrt(:,:,is)=tedryr(is)
-    end do
-    tedryr(isextso4+1)=aextf%tp(kextso4)%dryr(isextso4)%vr
-    tedryrt(:,:,isextso4+1)=tedryr(isextso4+1)
-  end if
-  !
-  !     temporary aerosol fields for sulphate aerosol for dry
+  !     temporary aerosol fields for sulfate aerosol for dry
   !     and wet particle sizes for internally mixed aerosol type.
   !
-  if (kintso4 > 0) then
-    do is=1,isintso4
-      tiwetrc(:,:,is)=piwetrc(:,:,iinso4(is))
-      tin    (:,:,is)=pinum  (:,:,iinso4(is))
-      tim    (:,:,is)=pimas  (:,:,iinso4(is))
-      tims   (:,:,is)=pimas  (:,:,iinso4(is)) &
-                         *pifrc  (:,:,iinso4(is),kintso4)
-      tifrcs (:,:,is)=pifrc  (:,:,iinso4(is),kintso4)
-      do it=1,iso4s
-        timn(:,:,is,it)=pimas  (:,:,iinso4(is)) &
-                           *pifrc  (:,:,iinso4(is),itso4(it))
-        tifrcn(:,:,is,it)=pifrc(:,:,iinso4(is),itso4(it))
-      end do
-      tiddn  (:,:,is)=piddn  (:,:,iinso4(is))
-      tin0   (:,:,is)=pin0   (:,:,iinso4(is))
-      tiphi0 (:,:,is)=piphi0 (:,:,iinso4(is))
-      tipsi  (:,:,is)=pipsi  (:,:,iinso4(is))
-      tidphit(:,:,is)=pidphis(iinso4(is))
-      tiphist(:,:,is)=piphiss(iinso4(is))
-      tidryrc(is)=aintf%dryrc(iinso4(is))
-      tidryr(is)=aintf%dryr(iinso4(is))%vl
-      tidryrt(:,:,is)=tidryr(is)
+  do is=1,isaint
+    do k=1,kint
+      tims(:,:,is,k)=pimas(:,:,is) * pifrc(:,:,is,k)
     end do
-    tidryr(isintso4+1)=aintf%dryr(aintf%tp(kintso4)%isce)%vr
-    tidryrt(:,:,isintso4+1)=tidryr(isintso4+1)
-  end if
+    tidphit(:,:,is)=pidphis(is)
+    tiphist(:,:,is)=piphiss(is)
+    tidryrc(is)=aintf%dryrc(is)
+    tidryr(is)=aintf%dryr(is)%vl
+    tidryrt(:,:,is)=tidryr(is)
+  end do
+  tidryr(isaint+1)=aintf%dryr(aintf%tp(kintso4)%isce)%vr
+  tidryrt(:,:,isaint+1)=tidryr(isaint+1)
+  !
+  !    ammonium concentrations: total and in sulfur-compounds (fmol/m3)
+  !
+  if (kintnh4 > 0) then
+    cnh4s=0.
+    do is=1,isaint
+      cnh4(:,:,is)=pimas(:,:,is)*pifrc(:,:,is,kintnh4)*rhoa*yscale/wnh4
+      isi=sintf%isaer(is)%isi
+      do kx=1,kints
+        if      (sltname(pislti(kx))=='nh4_2_so4    ') then
+          amol=2.
+        else if (sltname(pislti(kx))=='nh4_3_h_so4_2') then
+          amol=3.
+        else if (sltname(pislti(kx))=='nh4_hso4     ') then
+          amol=1.
+        else
+          amol=0.
+        end if
+        cnh4s(:,:,is)=cnh4s(:,:,is)+amol*pimas(:,:,is)*pifrcs(:,:,isi,kx)*rhoa*yscale/wslt(pislti(kx))
+      end do
+    end do
+  end if 
+  !
+  !    nitrate concentration (fmol/m3)
+  !
+  if (kintno3 > 0) then
+    do is=1,isaint
+      cno3(:,:,is)=pimas(:,:,is)*pifrc(:,:,is,kintno3)*rhoa*yscale/wno3
+    end do
+  end if 
   !
   !-----------------------------------------------------------------------
-  !     diffusivity of h2so4, mean free path, and rate coefficients for
-  !     condensation of h2so4 onto pre-existing aerosol (cndgp, in 1/s).
+  !     gas diffusivity, mean free path, and rate coefficients for
+  !     condensation onto pre-existing aerosol (cndgp, in 1/s).
   !
-  terms=sqrt(t)
-  terms=terms*t
-  dfso4 = 2.150e-09_r8*terms
-  term2=1.62864e-25_r8/t
-  term1=sqrt(term2)
-  frp = 3.372999311e+11_r8*dfso4*term1
-  wrat=wamsul/wh2so4
+  call gasdiff(diffg,frp,t,p,leva,ilga,ngasgp)
+  !
+  !     condensation rate scaling factors, given as ratio of the molecular
+  !     weight of the aerosol species over the weight of the gas which
+  !     leads to the formation of the aerosol species.
+  !
+  if ( kintso4 > 0 .and. kintnh4 > 0 ) then
+    wrat(mh2so4)=wso4/wh2so4
+    wrat(mnh3)=wnh4/wnh3
+    wrat(mhno3)=wno3/whno3
+    wrat(msoap)=1.
+  else if ( kintso4 > 0 ) then
+    wrat=1.
+    wrat(mh2so4)=wamsul/wh2so4
+  endif
+  !
+  !     condensation rates
+  !
   acnd=0.
-  if (isextso4 > 0) then
-    call grwtrm(tecndgp,tecgr1,tecgr2,tect1,tect2,ten0,ten,tewetrc, &
-                    tedryrc,tedryr,teddn,tephi0,tepsi,tephist,tedphit, &
-                    frp,dfso4,wrat,rhoa,leva,ilga,isextso4)
-    acnd=acnd+sum(tecndgp,dim=3)
-    !        tecgr2=0.
-  end if
-  if (isintso4 > 0) then
-    call grwtrm(ticndgp,ticgr1,ticgr2,tict1,tict2,tin0,tin,tiwetrc, &
-                    tidryrc,tidryr,tiddn,tiphi0,tipsi,tiphist,tidphit, &
-                    frp,dfso4,wrat,rhoa,leva,ilga,isintso4)
-    acnd=acnd+sum(ticndgp,dim=3)
-    !        ticgr2=0.
-  end if
+  call grwtrm(ticndgp,ticgr1,ticgr2,pin0,pinum,piwetrc, &
+              tidryrc,tidryr,piddn,piphi0,pipsi,tiphist,tidphit, &
+              frp,diffg,wrat,rhoa,leva,ilga,ngasgp,isaint)
+  acnd=acnd+sum(ticndgp,dim=3)
+  acndso4 = acnd(:,:,mh2so4)
   !
   !-----------------------------------------------------------------------
-  !     scale initial sulphuric acid production rate and concentration
+  !     scale initial sulfuric acid production rate and concentration
   !     in order to obtain units fmol/m3/sec resp. fmol/m3.
   !
-  fmul=wh2so4/yscale
-  sgprt=sgpr*rhoa/fmul
-  h2so4t = max(h2so4i*rhoa/fmul,0.)
+  fmuls=wh2so4/yscale
+  sgprt=sgpr*rhoa/fmuls
+  h2so4t = max(h2so4i*rhoa/fmuls,0.)
+  fmulorg=wsoap/yscale
+  soapt = max(soapi*rhoa/fmulorg,0.)
   !
   !-----------------------------------------------------------------------
-  !     mass and diameter of nucleation particles.
+  !     mass and diameter of nucleation particles. if ammonium is not explicitly 
+  !     simulated then chemical composition of the nucleation particles is
+  !     that of ammonium sulfate. Otherwise, sulfate is generated, with
+  !     subsequent neutralization assuming a thermodyanmic equilibrium.
   !
-  pmassex=0.
   pmassin=0.
-  pdiamex=0.
   pdiamin=0.
-  if (kextso4 > 0) then
-    pmassex=(4.*ypi/3.)*drydn0*tedryr(1)**3
-    pdiamex=tedryr(1)**3
+  if ( kintso4 > 0 .and. kintnh4 > 0 ) then
+    islt=4
+    sltscl=0.
+  else if (kintso4 > 0) then
+    islt=1
+    sltscl=2.*wnh3/wh2so4
+  else
+    call xit('GTPCNV',-1)
   end if
-  if (kintso4 > 0) then
-    pmassin=(4.*ypi/3.)*drydn0*tidryr(1)**3
-    pdiamin=tidryr(1)**3
-  end if
-  pmass=weight*pmassex+(1.-weight)*pmassin
-  pdiam=2.*1.e+09*(weight*pdiamex+(1.-weight)*pdiamin)**(1./3.)
+  sltmw=wslt(islt)
+  pmassin=(4.*ypi/3.)*densslt(islt)*tidryr(1)**3
+  pdiamin=tidryr(1)**3
+  pmass=pmassin
+  pdiam=2.*1.e+09*(pdiamin)**(1./3.)
   if (imeth==1) then
     !
     !       Kulmala's parameterization of nulceation.
@@ -471,8 +415,8 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
     !
     !       Tabulated results for merikanto's parameterization of nulceation.
     !
-    call tbnucl(acoef,bcoef,ch2so4,epsc,t,cnh3,pmass, &
-                    ilga,leva,ida,idam)
+    call tbnucl(acoef,bcoef,ch2so4,epsc,t,cnh3v,pmass, &
+                ilga,leva,ida,idam)
     ysclrf=1.e+09
     acoef=acoef*yscale/ysclrf
     ch2so4=ch2so4*yscale/ysclrf
@@ -483,24 +427,15 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
     !
     h2so4a=max(h2so4t,ytiny)
     call dunnepar(sclncl,adu,cnh3n,cnh3ch,rkbn,rkbch,rktn,rktch, &
-                      dualfa,prion,t,rh,rhoa,h2so4a,cnh3,yscale, &
-                      ym3tocm3,ysdunne,ilga,leva)
-    ! do il=1,ilga
-    !   do l=1,leva
-    !     if (h2so4a(il,l)>1.0e10) print '("Large H2SO4A.1:",2i4,es9.2)', il,l,h2so4a(il,l)
-    !   end do
-    ! end do
+                  dualfa,prion,t,rh,rhoa,h2so4a,cnh3v,yscale, &
+                  ym3tocm3,ysdunne,ilga,leva)
     call dunucl(gnucla,h2so4a,sxpt,adu,rkbn,rkbch,rktn, &
-                    rktch,dualfa,prion,sclncl,acnd,dfso4,ticgr1,ticgr2, &
-                    tidryr,yscale,ym3tocm3,ysdunne,pdiam,pmass,dt, &
-                    ilga,leva)
-    ! do il=1,ilga
-    !   do l=1,leva
-    !     if (h2so4a(il,l)>1.0e10) print '("Large H2SO4A.2:",2i4,es9.2)', il,l,h2so4a(il,l)
-    !   end do
-    ! end do
+                rktch,dualfa,prion,sclncl,acndso4,diffg(:,:,mh2so4), &
+                ticgr1(:,:,:,mh2so4),ticgr2(:,:,:,mh2so4), &
+                tidryr,yscale,ym3tocm3,ysdunne,pdiam,pmass,sltmw,wrat(mh2so4),dt, &
+                ilga,leva)
     anucl=-gnucla/h2so4a**sxpt
-    afuna=sgprt-acnd*h2so4a+gnucla
+    afuna=sgprt-acndso4*h2so4a+gnucla
     !
     !       upper/lower bound on equilibrated h2so4 concentration based
     !       on h2so4 mass budget with linearized nucleation term.
@@ -508,14 +443,14 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
     where (h2so4a > ytiny)
       where (afuna <= 0. )
         ctmpy=sgprt
-        ctmpx=acnd-gnucla/h2so4a
+        ctmpx=acndso4-gnucla/h2so4a
       else where
         ctmpy=sgprt-(sxpt-1.)*gnucla
-        ctmpx=acnd-sxpt*gnucla/h2so4a
+        ctmpx=acndso4-sxpt*gnucla/h2so4a
       end where
     else where
       ctmpy=sgprt
-      ctmpx=acnd
+      ctmpx=acndso4
     end where
     h2so4eq = h2so4a+(10.*dt)*sgprt
     where (2 + exponent(ctmpy) - exponent(ctmpx) < maxexponent(ctmpy) .and. ctmpx/=0. )
@@ -540,10 +475,11 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
     !       Dunne's parameterization of nucleation at upper/lower H2SO4 conc.
     !
     call dunucl(gnuclb,h2so4b,sxpt,adu,rkbn,rkbch,rktn, &
-                    rktch,dualfa,prion,sclncl,acnd,dfso4,ticgr1,ticgr2, &
-                    tidryr,yscale,ym3tocm3,ysdunne,pdiam,pmass,dt, &
-                    ilga,leva)
-    afunb=sgprt-acnd*h2so4b+gnuclb
+                rktch,dualfa,prion,sclncl,acndso4,diffg(:,:,mh2so4), &
+                ticgr1(:,:,:,mh2so4),ticgr2(:,:,:,mh2so4), &
+                tidryr,yscale,ym3tocm3,ysdunne,pdiam,pmass,sltmw,wrat(mh2so4),dt, &
+                ilga,leva)
+    afunb=sgprt-acndso4*h2so4b+gnuclb
     !
     where (afuna*afunb <= 0. )
       h2so4c=.5*(h2so4a+h2so4b)
@@ -560,10 +496,11 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
       !         Dunne's parameterization of nucleation at iteration points.
       !
       call dunucl(gnuclc,h2so4c,sxpt,adu,rkbn,rkbch,rktn, &
-                      rktch,dualfa,prion,sclncl,acnd,dfso4,ticgr1,ticgr2, &
-                      tidryr,yscale,ym3tocm3,ysdunne,pdiam,pmass,dt, &
-                      ilga,leva)
-      afunc=sgprt-acnd*h2so4c+gnuclc
+                  rktch,dualfa,prion,sclncl,acndso4,diffg(:,:,mh2so4), &
+                  ticgr1(:,:,:,mh2so4),ticgr2(:,:,:,mh2so4), &
+                  tidryr,yscale,ym3tocm3,ysdunne,pdiam,pmass,sltmw,wrat(mh2so4),dt, &
+                  ilga,leva)
+      afunc=sgprt-acndso4*h2so4c+gnuclc
       where (afuna*afunc <= 0. )
         h2so4b=h2so4c
         afunb=afunc
@@ -611,37 +548,18 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
       end do
     end do
     !
-    !        where ( 2+abs(exponent(gnuclh) - exponent(gnucll)) &
-    !              < maxexponent(gnuclh) .and. gnucll/=0. &
-    !              .and. 2+abs(exponent(h2so4h) - exponent(h2so4l)) &
-    !              < maxexponent(h2so4h) .and. h2so4l/=0. &
-    !              .and. 2+abs(exponent(gnuclh) - exponent(anucl)) &
-    !              < maxexponent(gnuclh) .and. h2so4h>ytiny)
-    !          where ( gnuclh/gnucll > atmn .and. gnuclh/gnucll < atmx &
-    !                  .and. h2so4h/h2so4l > atmn .and. h2so4h/h2so4l < atmx)
-    !            sxp=log(gnuclh/gnucll)/log(h2so4h/h2so4l)
-    !            anucl=-gnuclh/h2so4h**sxp
-    !          else where
-    !            sxp=1.
-    !            anucl=0.
-    !          end where
-    !        else where
-    !          sxp=1.
-    !          anucl=0.
-    !        end where
-    !
     !        initial guess of h2so4 concentration.
     !
     ctmp=h2so4c
   end if
   !
   !-----------------------------------------------------------------------
-  !     solve nucleation/condensation equation for sulphuric acid.
+  !     solve nucleation/condensation equation for sulfuric acid.
   !     calculate steady-state solution of the gas-to-particle
   !     conversion equation using the newton-rhapson-method (h2so4 is
   !     in fmol/m3 in the iteration). the equation accounts for production
-  !     of gaseous sulphuric acid (+sgpr) and losses due to condensation
-  !     onto pre-existing aerosol (-acnd*h2so4) and nucleation of new
+  !     of gaseous sulfuric acid (+sgpr) and losses due to condensation
+  !     onto pre-existing aerosol (-acndso4*h2so4) and nucleation of new
   !     particles (-ANUCL*H2SO4**SXP for Kulmala's parameterization
   !     and -(ANUCL+BNUCL*(H2SO4-H2SO4_REF)) for Merikanto's
   !     parameterization).
@@ -653,9 +571,9 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   !     taking into account nucleation.
   !
   if (imeth==1) then
-    where (2+abs(exponent(sgprt) - exponent(acnd)) &
-        < maxexponent(sgprt) .and. acnd/=0. )
-      ctmp=sgprt/acnd
+    where (2+abs(exponent(sgprt) - exponent(acndso4)) &
+        < maxexponent(sgprt) .and. acndso4/=0. )
+      ctmp=sgprt/acndso4
     else where
       ctmp=h2so4t
     end where
@@ -681,14 +599,10 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
     end if
   end if
   !
-  !     option to rescale sulphuric acid concentrations to unity in order
-  !     to obtain numerically more robust approach.
+  !  work variables, for subsequent calculations
   !
-  !      yscalf=yscale/min(max(1.e+03,ctmp),1.e+15)
-  !      term1=yscalf/yscale
   term1=1.
-  !
-  fmulf=fmul/term1
+  fmulf=fmuls/term1
   sgprt=sgprt*term1
   h2so4t=h2so4t*term1
   ctmp=ctmp*term1
@@ -723,7 +637,7 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
       else where
         term1=0.
       end where
-      term3=acnd*ctmp
+      term3=acndso4*ctmp
       term4=anucl*ctmp*term1
       term2=sgprt-term3-term4
       termx=term3+sxp*term4
@@ -739,10 +653,10 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
       end where
     end do
   else
-    where (acnd < ytiny)
+    where (acndso4 < ytiny)
       ctmp=h2so4t
     else where
-      ctmp=sgprt/acnd
+      ctmp=sgprt/acndso4
     end where
     anucl=0.
     bnucl=0.
@@ -750,7 +664,7 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
     term3=0.
     term4=0.
     do inds=1,idam
-      term1=acnd+bcoef(:,:,inds)
+      term1=acndso4+bcoef(:,:,inds)
       ctmpx=sgprt-acoef(:,:,inds)+bcoef(:,:,inds)*ch2so4f(:,:,inds)
       where (2+abs(exponent(ctmpx) - exponent(term1)) &
           < maxexponent(ctmpx) .and. term1/=0. )
@@ -768,14 +682,13 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
         ctmp=ctmpx
         anucl=acoef(:,:,inds)-bcoef(:,:,inds)*ch2so4f(:,:,inds)
         bnucl=bcoef(:,:,inds)
-        term3=acnd*ctmp
+        term3=acndso4*ctmp
         term2=sgprt-term3-term5
         term4=term5
       end where
     end do
-    term1=acnd
-    ctmpx=sgprt-acoef(:,:,idam) &
-                   -bcoef(:,:,idam)*(ch2so4f(:,:,ida)-ch2so4f(:,:,idam))
+    term1=acndso4
+    ctmpx=sgprt-acoef(:,:,idam) -bcoef(:,:,idam)*(ch2so4f(:,:,ida)-ch2so4f(:,:,idam))
     where (2+abs(exponent(ctmpx) - exponent(term1)) &
         < maxexponent(ctmpx) .and. term1/=0. )
       ctmpx=ctmpx/term1
@@ -791,7 +704,7 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
       ctmp=ctmpx
       anucl=term5
       bnucl=0.
-      term3=acnd*ctmp
+      term3=acndso4*ctmp
       term2=sgprt-term3-term5
       term4=term5
     end where
@@ -799,9 +712,9 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   !
   !     boundary layer nucleation according to merikanto et al. (2009)
   !     \cite merikanto2009. the nucleation rates calculated above are replaced by the
-  !     boundary layer nucleation rate (proportional to sulphuric
+  !     boundary layer nucleation rate (proportional to sulfuric
   !     acid concentration) if the boundary layer nucleation
-  !     rate exceeds the rate calculated above (i.e. if sulphuric acid
+  !     rate exceeds the rate calculated above (i.e. if sulfuric acid
   !     concentration is lower).
   !
   if (kblncl) then
@@ -814,7 +727,7 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
           ccoef=0.
         end if
         ctmpxa=sgprt(il,l)
-        ctmpxb=acnd(il,l)+ccoef
+        ctmpxb=acndso4(il,l)+ccoef
         if (2+abs(exponent(ctmpxa) - exponent(ctmpxb)) &
             < maxexponent(ctmpxa) .and.ctmpxb/=0. ) then
           ctmpxa=ctmpxa/ctmpxb
@@ -831,7 +744,7 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
             anucl(il,l)=0.
             bnucl(il,l)=ccoef
           end if
-          term3(il,l)=acnd(il,l)*ctmpxa
+          term3(il,l)=acndso4(il,l)*ctmpxa
           term2(il,l)=sgprt(il,l)-term3(il,l)-ccoef*ctmpxa
           term4(il,l)=ccoef*ctmpxa
         end if
@@ -845,7 +758,7 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   !
   ctmp=min(ctmp,h2so4t+(10.*dt)*sgprt)
   !
-  !     relative budget error for iterative solution.
+  !     relative budget error of iterative solution.
   !
   termx=0.
   term2=abs(term2)*dt
@@ -856,7 +769,72 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   if (maxval(termx) > yeps) ierr=-1
   !
   !-----------------------------------------------------------------------
-  !     parameters for time-evolution of sulphuric acid and aerosol
+  !     condensation efficiencies of condensable gases (total and sectional, dimensionless).
+  !
+  do k=1,ngasgp
+    dbl1=-acnd(:,:,k)*dt
+    dbl2=exp(dbl1)
+    dgcet(:,:,k)=dbl2-1.
+  end do
+  do is=1,isaint
+    dgce(:,:,is,:)=(ticndgp(:,:,is,:)/acnd(:,:,:))*dgcet(:,:,:)
+  end do
+  !
+  !     concentrations of condensable gases at the surface of the particles (mol/kg).
+  !
+  chno3 = hno3i/whno3
+  cnh3 = nh3i/wnh3
+  if (isaint > 0) then
+    call tdeqsfc(chno3sfc,cnh3sfc,csoapsfc, &
+           chno3,cnh3,dgce,g_h_hso4,g_h2_so4,g_h_no3,g_nh4_no3, &
+           t,rhoa,pimol,piph,dt,ilga,leva)
+  end if
+  if ( kintso4 > 0 .and. kintnh4 > 0 ) then
+  !
+  !     convert ammonia and nitric acid gas-phase concentrations to fmol/m3.
+  !
+    chno3 = chno3*rhoa*yscale
+    cnh3  = cnh3*rhoa*yscale
+    do is=1,isaint
+      chno3sfc (:,:,is) = chno3sfc (:,:,is)*rhoa*yscale
+      cnh3sfc  (:,:,is) = cnh3sfc  (:,:,is)*rhoa*yscale
+    end do
+    !
+    !     gas concentration changes from condensation (fmol/m3)
+    !
+    pertcnh3t=0.
+    pertchno3t=0.
+    do is=1,isaint
+      pertcnh3  (:,:,is) = (cnh3-cnh3sfc(:,:,is))*dgce(:,:,is,mnh3)
+      pertchno3 (:,:,is) = (chno3-chno3sfc(:,:,is))*dgce(:,:,is,mhno3)
+      where ( pertcnh3(:,:,is) > 0. .and. pertchno3(:,:,is) > 0. )
+        pertcnh3(:,:,is) = min(pertcnh3(:,:,is),pertchno3(:,:,is))
+      elsewhere ( pertcnh3(:,:,is) < 0. .and. pertchno3(:,:,is) < 0. )
+        pertcnh3(:,:,is) = max(pertcnh3(:,:,is),pertchno3(:,:,is))
+      elsewhere
+        pertcnh3(:,:,is) = 0.
+      endwhere
+      pertchno3(:,:,is) = pertcnh3(:,:,is)
+      pertcnh3t (:,:) = pertcnh3t(:,:) + pertcnh3(:,:,is)
+      pertchno3t(:,:) = pertchno3t(:,:) + pertchno3(:,:,is)
+    end do
+    !
+    !     scaling factors for gas concentration changes to limit condensation
+    !     to avoid negative gas concentrations, if necessary (dimensionless)
+    !
+    pcor=1.
+    do is=1,isaint
+      where (pertcnh3t(:,:) < 0.)
+        pcor(:,:,is)=min(pcor(:,:,is),max(min(-cnh3(:,:)/pertcnh3t(:,:),1.),0.))
+      end where
+      where (pertchno3t(:,:) < 0.)
+        pcor(:,:,is)=min(pcor(:,:,is),max(min(-chno3(:,:)/pertchno3t(:,:),1.),0.))
+      end where
+    end do
+  end if 
+  !
+  !-----------------------------------------------------------------------
+  !     parameters for time-evolution of sulfuric acid and aerosol
   !     concentrations from relaxation of concentrations to equilibrium
   !     solution. calculations are based on linearization of
   !     gas-to-particle equation around equilibrium solution.
@@ -864,8 +842,8 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   term1=ctmp
   term2=h2so4t
   effc=.5*(term1+term2)
-  pertc=h2so4t-ctmp
-  plam=acnd
+  pertc(:,:)=h2so4t-ctmp
+  plam=acndso4
   if (imeth==1 .or. imeth==3) then
     where (effc > ytiny)
       dbl1=effc
@@ -879,133 +857,151 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   else
     plam=plam+bnucl
   end if
-  dbl1=-plam*dt
-  dbl2=exp(dbl1)
-  expt=dbl2
+  expt=exp(-plam*dt)
   !
-  !     time-integrated sulphuric acid concentration for condensation
-  !     and nucleation calculations (sadt, kg/m3*sec).
+  !     time-integrated sulfuric acid concentration for condensation
+  !     and nucleation calculations (sadtso4, kg/m3*sec).
   !
-  term3=pertc*(expt-1.)
-  where (2+abs(exponent(term3) - exponent(plam)) &
-      < maxexponent(term3) .and. plam/=0. )
-    plfn=term3/plam
-    sadt=(ctmp*dt-plfn)*fmulf
+  term1=pertc(:,:)*(expt-1.)
+  where (2+abs(exponent(term1) - exponent(plam)) &
+      < maxexponent(term1) .and. plam/=0. )
+    plfn=term1/plam
+    sadtso4=(ctmp*dt-plfn)*fmulf
   else where
-    plfn=-pertc*dt
-    sadt=(h2so4t*dt+.5*sgprt*dt**2)*fmulf
+    sadtso4=(h2so4t*dt+.5*sgprt*dt**2)*fmulf
   end where
-  sadt=max(sadt,0.)
+  !
+  !-----------------------------------------------------------------------
+  !     gas concentration changes from condensation. separate calculations are performed
+  !     for sulfuric acid, ammonia, nitric acid, and organic precursor gases. it is assumed
+  !     that sulfuric acid dissolves completely in the aerosol, consuming all the ammonia
+  !     that is available to fully neutralize the sulfur species, if possible. any remaining
+  !     ammonia in the gas phase is avaialble for condensation and production of ammonium
+  !     nitrate, assuming that the ammonium nitrate chemistry can be treated separately
+  !     from the sulfur compounds, i.e. without ion interactions between these species. the
+  !     calculation for ammonium and nitrate are conducted assuming complete neutralization
+  !     and making sure that the condensation changes do not exceed the concentrations
+  !     of the initial gas concentrations.
+  !
+  dgcnd=0.
+  sadtso4=max(sadtso4,0.)
+  sadt(:,:,mh2so4)=-sadtso4
+  sadt(:,:,mnh3)=0.
+  sadt(:,:,mhno3)=0.
+  sadt(:,:,msoap)=0.
+  dcnh3=0.
+  dchno3=0.
+  dcsoap=0.
+  do is=1,isaint
+    !
+    !       total sulfuric acid concentration change
+    !
+    termx=pertc*dgce(:,:,is,mh2so4)
+    dgcnd(:,:,is,mh2so4)=termx*fmulf
+    if ( kintso4 > 0 .and. kintnh4 > 0 ) then
+      !
+      !       ammonia concentration change associated with sulfuric acid condensation.
+      !       if possible, condensation fully neutralizes the sulfate concentration changes.
+      !
+      where( abs(dgce(:,:,is,mh2so4)) > ytiny .and. abs(dgce(:,:,is,mnh3)) > ytiny )
+        pertcx=max(cnh3-2.*pertc*dgce(:,:,is,mh2so4)/dgce(:,:,is,mnh3),0.)
+        pertcx=(cnh3-pertcx)*dgce(:,:,is,mnh3)
+        pertcxmax=cnh3*dgce(:,:,is,mnh3)
+      else where
+        pertcx=0.
+        pertcxmax=0.
+      end where
+      !
+      !       correction factor for the ammonia concentration associated with nitrate,
+      !       to ensure that evaporation of ammonia does not lead to negative ammonium concentrations.
+      !
+      where (pertcnh3(:,:,is) > 0.)
+        pcor(:,:,is)=min(pcor(:,:,is),max(min((cnh4(:,:,is)-cnh4s(:,:,is))/pertcnh3(:,:,is),1.),0.))
+      end where
+      !
+      !       correction factor for the nitrate concentration, to ensure that evaporation of nitrate
+      !       does not lead to negative nitrate concentrations.
+      !   
+      where (pertchno3(:,:,is) > 0.)
+        pcor(:,:,is)=min(pcor(:,:,is),max(min(cno3(:,:,is)/pertchno3(:,:,is),1.),0.))
+      end where
+      !
+      !       save the final, corrected ammonia concentration change.
+      !
+      dcnh3=pertcx+pcor(:,:,is)*pertcnh3(:,:,is)
+      where ( dcnh3 < pertcxmax .and. pcor(:,:,is)*pertcnh3(:,:,is) < -ytiny)
+        pcorx(:,:,is)=min(max((dcnh3-pertcxmax)/(pcor(:,:,is)*pertcnh3(:,:,is)),0.),1.)
+      elsewhere
+        pcorx(:,:,is)=1.
+      endwhere
+      dcnh3=pertcx+pcorx(:,:,is)*pcor(:,:,is)*pertcnh3(:,:,is)
+      termx=dcnh3*wnh3/yscale
+      dgcnd(:,:,is,mnh3)=dgcnd(:,:,is,mnh3)+termx
+      where (abs(ticndgp(:,:,is,mnh3)) > ytiny)
+        sadt(:,:,mnh3)=sadt(:,:,mnh3)+termx/ticndgp(:,:,is,mnh3)
+      end where
+      !
+      !       save the final, corrected nitric acid concentration change.
+      !   
+      dchno3=pcorx(:,:,is)*pcor(:,:,is)*pertchno3(:,:,is)
+      termx=dchno3*whno3/yscale
+      dgcnd(:,:,is,mhno3)=dgcnd(:,:,is,mhno3)+termx
+      where (abs(ticndgp(:,:,is,mhno3)) > ytiny)
+        sadt(:,:,mhno3)=sadt(:,:,mhno3)+termx/ticndgp(:,:,is,mhno3)
+      end where
+    end if
+    !
+    !       save the final, corrected organic precusor gas change.
+    !
+    dcsoap=(soapt-csoapsfc(:,:,is))*dgce(:,:,is,msoap)
+    termx=dcsoap*wsoap/yscale
+    dgcnd(:,:,is,msoap)=dgcnd(:,:,is,msoap)+termx
+    where (abs(ticndgp(:,:,is,msoap)) > ytiny)
+      sadt(:,:,msoap)=sadt(:,:,msoap)+termx/ticndgp(:,:,is,msoap)
+    end where
+  end do
+  do k=1,kint
+    if ( pigas(k) .ne. ina ) then
+       dgcnd(:,:,:,pigas(k))=dgcnd(:,:,:,pigas(k))*wrat(pigas(k))
+    endif
+  end do  
   !
   !     growth factor from time-integration of r*dr/dt. units: m**2.
   !     ysec is the threshold for the adjustment to time step.
   !
-  tecorfm=1./ysec
-  tecorfa=1./ysec
-  if (isextso4 > 0) then
-    do is=1,isextso4
-      tecgr1(:,:,is)=tecgr1(:,:,is)*sadt(:,:)
-      tecgr2(:,:,is)=tecgr2(:,:,is)*sadt(:,:)
-      term1=max(tecgr1(:,:,is)+tecgr2(:,:,is)*tedryr(is),ysmall)
-      term2=max(tecgr1(:,:,is)+tecgr2(:,:,is)*tedryr(is+1),ysmall)
-      tecorf(:,:,is)=ysec*min(tedryr(is)**2/term1(:,:), &
-                                  tedryr(is+1)**2/term2(:,:))
+  term1s=0.
+  term2s=0.
+  do k=1,ngasgp
+    do is=1,isaint
+      ticgr1(:,:,is,k)=-ticgr1(:,:,is,k)*sadt(:,:,k)
+      ticgr2(:,:,is,k)=-ticgr2(:,:,is,k)*sadt(:,:,k)
     end do
-    tecorf=min(1./ysec,tecorf)
-    tecorfm=minval(tecorf)
-    do l=1,leva
-      do il=1,ilga
-        tecorfs(:)=tecorf(il,l,:)
-        tecorfa(il,l)=minval(tecorfs)
-      end do
-    end do
-  end if
-  ticorfm=1./ysec
-  ticorfa=1./ysec
-  if (isintso4 > 0) then
-    do is=1,isintso4
-      ticgr1(:,:,is)=ticgr1(:,:,is)*sadt(:,:)
-      ticgr2(:,:,is)=ticgr2(:,:,is)*sadt(:,:)
-      term1=max(ticgr1(:,:,is)+ticgr2(:,:,is)*tidryr(is),ysmall)
-      term2=max(ticgr1(:,:,is)+ticgr2(:,:,is)*tidryr(is+1),ysmall)
-      ticorf(:,:,is)=ysec*min(tidryr(is)**2/term1(:,:), &
-                                  tidryr(is+1)**2/term2(:,:))
-    end do
-    ticorf=min(1./ysec,ticorf)
-    ticorfm=minval(ticorf)
-    do l=1,leva
-      do il=1,ilga
-        ticorfs(:)=ticorf(il,l,:)
-        ticorfa(il,l)=minval(ticorfs)
-      end do
-    end do
-  end if
+  end do
+  ticgr1t=0.
+  ticgr2t=0.
+  do k=1,ngasgp
+    ticgr1t(:,:,:) = ticgr1t(:,:,:) + ticgr1(:,:,:,k)
+    ticgr2t(:,:,:) = ticgr2t(:,:,:) + ticgr2(:,:,:,k)
+  end do
+  !
+  !     link gas condensation rates to aerosol species condensation rates
+  !
+  do k=1,kint
+    if ( pigas(k) .ne. ina ) then
+      do is=1,isaint
+        ticar1(:,:,is,k)=ticgr1(:,:,is,pigas(k))
+        ticar2(:,:,is,k)=ticgr2(:,:,is,pigas(k))
+      enddo
+    else 
+      ticar1(:,:,:,k)=0.
+      ticar2(:,:,:,k)=0.
+    endif 
+  enddo
   !
   !-----------------------------------------------------------------------
-  !     if necessary, adjust time step to limit aerosol growth
-  !     if growth rate exceeds critical threshold for treatment
-  !     of condensation in subroutine pgrwth.
-  !
-  dtc=dt
-  corfm=min(tecorfm,ticorfm)
-  corfar=1.
-  if (corfm < 1. ) then
-    corfa=min(tecorfa,ticorfa)
-    corfar=min(corfa,1.)
-    sadt=sadt*corfar
-    if (isextso4 > 0) then
-      do is=1,isextso4
-        tecgr1(:,:,is)=tecgr1(:,:,is)*corfar(:,:)
-        tecgr2(:,:,is)=tecgr2(:,:,is)*corfar(:,:)
-      end do
-    end if
-    if (isintso4 > 0) then
-      do is=1,isintso4
-        ticgr1(:,:,is)=ticgr1(:,:,is)*corfar(:,:)
-        ticgr2(:,:,is)=ticgr2(:,:,is)*corfar(:,:)
-      end do
-    end if
-    !
-    !       * iterate to obtain reduced time step.
-    !
-    termx=(ctmp+pertc*expt)*fmulf
-    where (termx < ytiny .and. corfa < 1. ) dtc=0.
-    term2=0.
-    do inds = 1,iter
-      term3=pertc*(expt-1.)
-      where (corfa < 1. .and. &
-          2+abs(exponent(term3) - exponent(plam)) < maxexponent(term3) .and. plam /=0. .and. &
-          2+abs(exponent(term2) - exponent(termx)) < maxexponent(term2) .and. termx/=0. )
-        plfn=term3/plam
-        term2=(ctmp*dtc-plfn)*fmulf-sadt
-        dtc=min(max(dtc-term2/termx,0.),dt)
-      end where
-      dbl1=-plam*dtc
-      dbl2=exp(dbl1)
-      expt=dbl2
-      termx=(ctmp+pertc*expt)*fmulf
-    end do
-    term3=abs(term2)
-    where (2+abs(exponent(term3) - exponent(sadt)) < maxexponent(term3) .and. sadt/=0. )
-      termx=term3/sadt
-    else where
-      termx=0.
-    end where
-    if (maxval(termx) > yeps) ierr=-2
-    term3=pertc*(expt-1.)
-    where (2+abs(exponent(term3) - exponent(plam)) < maxexponent(term3) .and. plam/=0. )
-      plfn=term3/plam
-    else where
-      plfn=-pertc*dtc
-    end where
-  end if
-  if (minval(dtc) < dt) ierr=-3
-  !
-  !-----------------------------------------------------------------------
-  !     change in sulphuric acid and aerosol mass from nucleation.
-  !     it is assumed that the nucleation aerosol consists of ammonium
-  !     sulphate (make sure that this is consistent with nucleation particle
-  !     density). dicncl is in kg/kg.
+  !     change in aerosol mass from nucleation (dicncl). it is assumed
+  !     that the nucleation aerosol consists of ammonium sulfate.
+  !     dicncl is in kg/kg below and converted to kg/kg/sec in the final output.
   !
   if (imeth==1 .or. imeth==3) then
     where (ctmp > ytiny)
@@ -1016,133 +1012,87 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
     else where
       term2=0.
     end where
-    term1=min(-fmulf*anucl*(term2*dtc-sxp*termy*plfn)/rhoa,0.)
+    term1=min(-fmulf*anucl*(term2*dt-sxp*termy*plfn)/rhoa,0.)
   else
-    term1=min(-(fmulf*anucl*dtc+bnucl*sadt)/rhoa,0.)
+    term1=min(-(fmulf*anucl*dt+bnucl*sadtso4)/rhoa,0.)
   end if
-  where (sadt <= ytiny) term1=0.
-  decncl=weight*term1
-  dicncl=(1.-weight)*term1
-  texncl=decncl*2.*wnh3/wh2so4
-  tixncl=dicncl*2.*wnh3/wh2so4
+  where (sadtso4 <= ytiny) term1=0.
+  dicncl=term1
+  tixncl=sltscl*dicncl
   !
-  !     change in aerosol number from nucleation. nncl in 1/kg.
+  !     change in aerosol number from nucleation. dinncl in 1/kg.
   !
-  denncl=0.
-  dinncl=0.
-  if (isextso4 > 0) denncl=-(decncl+texncl)/pmassex
-  if (isintso4 > 0) dinncl=-(dicncl+tixncl)/pmassin
+  dinncl=-(dicncl+tixncl)/pmassin
   !
   !-----------------------------------------------------------------------
-  !     change in sulphuric acid concentration from condensation.
+  !     change in aerosol species concentrations from condensation.
   !
-  if (isextso4 > 0) then
-    do is=1,isextso4
-      tedccnd(:,:,is)=-tecndgp(:,:,is)*sadt(:,:)/rhoa(:,:)
+  pigcnd=0.
+  do k=1,kint
+    if ( pigas(k) .ne. ina ) then
+      picndm(:,:,k)=-sum(dgcnd(:,:,:,pigas(k)),dim=3)/rhoa(:,:)
+      do is=1,isaint
+        pigcnd(:,:,is,k)=-dgcnd(:,:,is,pigas(k))/rhoa(:,:)
+      end do
+    end if 
+  end do
+  !
+  !     scaling factor for condensation rates. the scaled condensation rates
+  !     in the aerosol mass budgets match the condensation rates that were
+  !     used to determine the gas mass budgets. different approximations
+  !     are used for gas and aerosol condensation calculations, requiring
+  !     the scaling to ensure consistent condensation calculations.
+  !
+  pisclm=1.
+  if (.true.) then
+  do is=1,isaint
+    do l=1,leva
+      do il=1,ilga
+        do k=1,kint
+          if ( pigas(k) .ne. ina .and. abs(pigcnd(il,l,is,k)) > ytiny ) then
+            pisclm(il,l,is,k)=4.*ypi*piddn(il,l,is)*pin0(il,l,is) &
+               *(ticar1(il,l,is,k)*sdintb(piphi0(il,l,is),pipsi(il,l,is),1., &
+                                          piphiss(is),pidphis(is)) &
+                +ticar2(il,l,is,k)*sdintb(piphi0(il,l,is),pipsi(il,l,is),2., &
+                                          piphiss(is),pidphis(is)))
+            if (2+abs(exponent(pigcnd(il,l,is,k)) - exponent(pisclm(il,l,is,k))) &
+                 < maxexponent(pigcnd(il,l,is,k)) .and. pisclm(il,l,is,k)/=0. ) then
+              pisclm(il,l,is,k)=pigcnd(il,l,is,k)/pisclm(il,l,is,k)
+            else
+              pisclm(il,l,is,k)=1.  
+            endif
+          end if
+        end do 
+      end do
     end do
-    tedxcnd=tedccnd*2.*wnh3/wh2so4
-  end if
-  if (isintso4 > 0) then
-    do is=1,isintso4
-      tidccnd(:,:,is)=-ticndgp(:,:,is)*sadt(:,:)/rhoa(:,:)
-    end do
-    tidxcnd=tidccnd*2.*wnh3/wh2so4
-  end if
-  !
-  !     diagnose condensation rates.
-  !
-  decnd=0.
-  dicnd=0.
-  cndm=0.
-  if (isextso4 > 0) then
-    termx=sum(tedccnd,dim=3)
-    cndm=cndm+termx
-    decnd=decnd-termx/dt
-  end if
-  if (isintso4 > 0) then
-    termx=sum(tidccnd,dim=3)
-    cndm=cndm+termx
-    dicnd=dicnd-termx/dt
-  end if
-  !
-  !     adjust condensation rates to make sure that truncation errors
-  !     in calculations of condensation rates do not lead to any
-  !     negative h2so4 concentrations.
-  !
-  cndmx=-h2so4i-sgpr*dt
-  termx=1.
-  where (cndm < cndmx .and. 2+abs(exponent(cndmx) - exponent(cndm)) &
-      < maxexponent(cndmx) .and. cndm/=0. )
-    termx=cndmx/cndm
-    cndm=cndmx
-    decnd=decnd*termx
-    decnd=-decnd*wamsul/wh2so4
-    dicnd=dicnd*termx
-    dicnd=-dicnd*wamsul/wh2so4
-  end where
-  if (isextso4 > 0) then
-    do is=1,isextso4
-      tedccnd(:,:,is)=tedccnd(:,:,is)*termx(:,:)
-      tedxcnd(:,:,is)=tedxcnd(:,:,is)*termx(:,:)
-    end do
-  end if
-  if (isintso4 > 0) then
-    do is=1,isintso4
-      tidccnd(:,:,is)=tidccnd(:,:,is)*termx(:,:)
-      tidxcnd(:,:,is)=tidxcnd(:,:,is)*termx(:,:)
-    end do
-  end if
+  end do
+  endif
+  ticar1t=0.
+  ticar2t=0.
+  do k=1,kint
+    ticar1t=ticar1t+ticar1(:,:,:,k)
+    ticar2t=ticar2t+ticar2(:,:,:,k)
+  end do
   !
   !-----------------------------------------------------------------------
   !     particle growth due to condensation/evaporation. the following
   !     calculations provide the updated size distributions for
-  !     particle number, sulphur aerosol mass, and mass of other
+  !     particle number, sulfur aerosol mass, and mass of other
   !     aerosol species after the condensation step.
   !
-  dersn=0.
-  dersm=0.
-  if (isextso4 > 0) then
-    call pgrpar (tedp0l,tedp1l,tedp2l,tedp3l,tedp4l,tedp5l,tedp6l, &
-                     tedm1l,tedm2l,tedm3l,tedp0r,tedp1r,tedp2r,tedp3r, &
-                     tedp4r,tedp5r,tedp6r,tedm1r,tedm2r,tedm3r,tedp0s, &
-                     tedp1s,tedp2s,tedp3s,tedp4s,tedp5s,tedp6s,tedm1s, &
-                     tedm2s,tedm3s,tei0l,tei0r,tecgr1,tecgr2,ten0, &
-                     tedryrt,tephist,tedphit,tephi0,tepsi,ilga,leva, &
-                     isextso4,ierr,imodc)
-    call pgrwth0(tent,dersn,tei0l,tei0r,tedp0l,tedp0r,tedp0s, &
-                     ten0,ilga,leva,isextso4)
-    tefrc(:,:,:)=1.
-    call pgrwths(temt,dersm,tefrc,tei0l,tei0r, &
-                     tedp0l,tedp1l,tedp2l,tedp3l,tedm1l,tedm2l,tedm3l, &
-                     tedp0r,tedp1r,tedp2r,tedp3r,tedm1r,tedm2r,tedm3r, &
-                     tedp0s,tedp1s,tedp2s,tedp3s,tedm1s,tedm2s,tedm3s, &
-                     tecgr1,tecgr2,ten0,teddn,ilga,leva,isextso4)
-  end if
   dirsn=0.
-  dirsms=0.
-  dirsmn=0.
-  if (isintso4 > 0) then
-    call pgrpar (tidp0l,tidp1l,tidp2l,tidp3l,tidp4l,tidp5l,tidp6l, &
-                     tidm1l,tidm2l,tidm3l,tidp0r,tidp1r,tidp2r,tidp3r, &
-                     tidp4r,tidp5r,tidp6r,tidm1r,tidm2r,tidm3r,tidp0s, &
-                     tidp1s,tidp2s,tidp3s,tidp4s,tidp5s,tidp6s,tidm1s, &
-                     tidm2s,tidm3s,tii0l,tii0r,ticgr1,ticgr2,tin0, &
-                     tidryrt,tiphist,tidphit,tiphi0,tipsi,ilga,leva, &
-                     isintso4,ierr,imodc)
-    call pgrwth0(tint,dirsn,tii0l,tii0r,tidp0l,tidp0r,tidp0s, &
-                     tin0,ilga,leva,isintso4)
-    call pgrwths(timst,dirsms,tifrcs,tii0l,tii0r, &
-                     tidp0l,tidp1l,tidp2l,tidp3l,tidm1l,tidm2l,tidm3l, &
-                     tidp0r,tidp1r,tidp2r,tidp3r,tidm1r,tidm2r,tidm3r, &
-                     tidp0s,tidp1s,tidp2s,tidp3s,tidm1s,tidm2s,tidm3s, &
-                     ticgr1,ticgr2,tin0,tiddn,ilga,leva,isintso4)
-    if (iso4s > 0) then
-      tirsmn=0.
-      call pgrwthn(timnt,tirsmn,tifrcn,tii0l,tii0r,tidp3l,tidp3r, &
-                       tidp3s,tin0,tiddn,ilga,leva,iso4s,isintso4)
-      dirsmn=sum(tirsmn,dim=3)
-    end if
-  end if
+  dirsm=0.
+  call pgrpar  (tidp0l,tidp1l,tidp2l,tidp3l,tidp4l, &
+                tidp0r,tidp1r,tidp2r,tidp3r,tidp4r, &
+                tidp0s,tidp1s,tidp2s,tidp3s,tidp4s, &
+                tii0l,tii0r,ticar1t,ticar2t,pin0, &
+                tidryrt,tiphist,tidphit,piphi0,pipsi, &
+                ilga,leva,isaint,ierr,imodc)
+  call pgrwthn (tint,dirsn,tii0l,tii0r,tidp0l,tidp0r,tidp0s, &
+                pin0,ilga,leva,isaint)
+  call pgrwthmi(timst,dirsm,dacnd,pifrc,tii0l,tii0r, &
+                tidp1l,tidp2l,tidp3l,tidp1r,tidp2r,tidp3r,tidp1s,tidp2s,tidp3s, &
+                ticar1,ticar2,pisclm,pin0,piddn,ilga,leva,isaint)
   !
   !-----------------------------------------------------------------------
   !     number and mass fixers. this corrects for any truncation
@@ -1153,238 +1103,121 @@ subroutine gtpcnv (dgdt,pedndt,pedmdt,pidndt,pidmdt,pidfdt, &
   !
   term1=0.
   term2=0.
-  term3=0.
   term4=0.
-  if (isextso4 > 0) then
-    tent=max(tent,0.)
-    temt=max(temt,0._r8)
-    term1=term1+sum(temt,dim=3)+dersm
-    term2=term2+sum(tent,dim=3)+dersn
-    term3=term3+sum(tem ,dim=3)
-    term4=term4+sum(ten ,dim=3)
-  end if
-  if (isintso4 > 0) then
-    tint=max(tint,0.)
-    timst=max(timst,0._r8)
-    term1=term1+sum(timst,dim=3)+dirsms
-    term2=term2+sum(tint ,dim=3)+dirsn
-    term3=term3+sum(tims ,dim=3)
-    term4=term4+sum(tin  ,dim=3)
-    if (iso4s > 0) then
-      titm1=sum(timnt,dim=3)+tirsmn
-      titm2=sum(timn ,dim=3)
-    end if
-  end if
-  !
+  pimtot=0.
+  if ( krcycl ) then
+    timst(:,:,isaint,:)=timst(:,:,isaint,:)+dirsm(:,:,:)
+    tint(:,:,isaint)=tint(:,:,isaint)+dirsn(:,:)
+    dirsm=0.
+    dirsn=0.
+  endif
+  totm=sum(timst,dim=3)+dirsm
+  totn=sum(tint ,dim=3)+dirsn
+  pimtot=sum(tims ,dim=3)
+  term4=term4+sum(pinum,dim=3)
   do l=1,leva
     do il=1,ilga
-      !
-      !       correct aerosol number concentration.
-      !
-      if (2+abs(exponent(term4(il,l)) - exponent(term2(il,l))) &
-          < maxexponent(term4(il,l)) .and.term2(il,l)/=0. ) then
-        cfn=term4(il,l)/term2(il,l)
-        if (isextso4 > 0) tent(il,l,:)=tent(il,l,:)*cfn
-        if (isintso4 > 0) tint(il,l,:)=tint(il,l,:)*cfn
-      end if
-      !
-      !       correct sulphur aerosol mass concentration.
-      !
-      term6=term3(il,l)-cndm(il,l)*wamsul/wh2so4
-      if (2+abs(exponent(term6) - exponent(term1(il,l))) &
-          < maxexponent(term6) .and. term1(il,l)/=0. ) then
-        cfm=term6/term1(il,l)
-        if (isextso4 > 0) temt (il,l,:)=temt (il,l,:)*cfm
-        if (isintso4 > 0) timst(il,l,:)=timst(il,l,:)*cfm
-      end if
-    end do
+    !
+    !       correct aerosol number concentration.
+    !
+       if (2+abs(exponent(term4(il,l)) - exponent(totn(il,l))) &
+          < maxexponent(term4(il,l)) .and.totn(il,l)/=0. ) then
+         cfn=term4(il,l)/totn(il,l)
+         tint(il,l,:)=tint(il,l,:)*cfn
+         dirsn(il,l)=dirsn(il,l)*cfn
+       end if
+     end do
   end do
-  !
-  !     correct non-sulphate aerosol mass concentration.
-  !
-  if (isintso4 > 0) then
-    do it=1,iso4s
+  do k=1,kint
+    if ( pigas(k) .ne. ina ) then
       do l=1,leva
         do il=1,ilga
-          if (2+abs(exponent(titm2(il,l,it)) - exponent(titm1(il,l,it))) &
-              < maxexponent(titm2(il,l,it)) .and. titm1(il,l,it)/=0. ) then
-            cfm=titm2(il,l,it)/titm1(il,l,it)
-            timnt(il,l,:,it)=timnt(il,l,:,it)*cfm
+        !
+        !       correct aerosol species mass concentration.
+        !
+          term6=pimtot(il,l,k)+picndm(il,l,k)
+          if (2+abs(exponent(term6) - exponent(totm(il,l,k))) &
+              < maxexponent(term6) .and. totm(il,l,k)/=0. ) then
+            cfm=term6/totm(il,l,k)
+            timst(il,l,:,k)=timst(il,l,:,k)*cfm
+            dirsm(il,l,k)=dirsm(il,l,k)*cfm
           end if
-        end do
+         end do
       end do
-    end do
-  end if
+    end if
+  end do
   !
   !-----------------------------------------------------------------------
   !     total aerosol mass for internally mixed aerosol species.
   !
-  if (kintso4 > 0) then
-    timt=timst
-    do it=1,iso4s
-      timt(:,:,:)=timt(:,:,:)+timnt(:,:,:,it)
-    end do
-  end if
+  timt=0.
+  do k=1,kint
+    timt(:,:,:)=timt(:,:,:)+timst(:,:,:,k)
+  end do
   !
+  !     diagnose aerosol species condensation rates.
+  !
+  dicnd=0.
+  do k=1,kint
+    if ( pigas(k) .ne. ina ) then
+      dicnd(:,:,k)=picndm(:,:,k)/dt
+    end if
+  end do
   !-----------------------------------------------------------------------
-  !     sulphuric acid tendency.
+  !     gas concentration tendency.
   !
-  term2=decncl+dicncl
-  termx=h2so4i+sgpr*dt+cndm+term2
+  term2=dicncl
+  termx=h2so4i+sgpr*dt-picndm(:,:,kintso4)/wrat(pigas(kintso4))+term2
   !
   !     in case the new h2so4 concentration is negative, try to
   !     adjust the nucleation rate so that the result is nil.
   !
   term1=1.
-  term3=-h2so4i-sgpr*dt-cndm
+  term3=-h2so4i-sgpr*dt+picndm(:,:,kintso4)/wrat(pigas(kintso4))
   where (termx < -ytiny .and. &
       2+abs(exponent(term3) - exponent(term2)) < maxexponent(term3) &
       .and.term2/=0. )
     termx=0.
     term1=term3/term2
-    decncl=term1*decncl
-    texncl=term1*texncl
-    denncl=term1*denncl
     dicncl=term1*dicncl
     tixncl=term1*tixncl
     dinncl=term1*dinncl
   end where
-  dgdt=(termx-h2so4i)/dt
+  dh2so4dt=(termx-h2so4i)/dt
+  if ( kintso4 > 0 .and. kintnh4 > 0 ) then
+    dhno3dt = -(picndm(:,:,kintno3)/wrat(pigas(kintno3)))/dt
+    dnh3dt  = -(picndm(:,:,kintnh4)/wrat(pigas(kintnh4)))/dt
+  end if
+  termx=soapi-picndm(:,:,kintoc)/wrat(pigas(kintoc))
+  dsoapdt=(termx-soapi)/dt
   !
   !-----------------------------------------------------------------------
   !     change for smallest particles due to nucleation.
   !
   is=1
-  if (isextso4 > 0) then
-    tent (:,:,is)=tent (:,:,is)+denncl
-    decncl=decncl+texncl
-    temt (:,:,is)=temt (:,:,is)-decncl
-    denncl= denncl/dt
-    decncl=-decncl/dt
-  end if
-  if (isintso4 > 0) then
-    tint (:,:,is)=tint (:,:,is)+dinncl
-    dicncl=dicncl+tixncl
-    timst(:,:,is)=timst(:,:,is)-dicncl
-    timt (:,:,is)=timt (:,:,is)-dicncl
-    dinncl= dinncl/dt
-    dicncl=-dicncl/dt
-  end if
+  tint (:,:,is)=tint (:,:,is)+dinncl
+  dicncl=dicncl+tixncl
+  timst(:,:,is,kintso4)=timst(:,:,is,kintso4)-dicncl
+  timt (:,:,is)=timt (:,:,is)-dicncl
+  dinncl= dinncl/dt
+  dicncl=-dicncl/dt
   !
   !-----------------------------------------------------------------------
   !     tracer tendencies.
   !
-  if (kextso4 > 0) then
-    do is=1,isextso4
-      pedndt(:,:,iexso4(is))=(tent(:,:,is)-ten(:,:,is))/dt
-      pedmdt(:,:,iexso4(is))=(temt(:,:,is)-tem(:,:,is))/dt
-    end do
-  end if
-  if (kintso4 > 0) then
-    do is=1,isintso4
-      pidndt(:,:,iinso4(is))=(tint(:,:,is)-tin(:,:,is))/dt
-      pidmdt(:,:,iinso4(is))=(timt(:,:,is)-tim(:,:,is))/dt
+  do is=1,isaint
+    pidndt(:,:,is)=(tint(:,:,is)-pinum(:,:,is))/dt
+    pidmdt(:,:,is)=(timt(:,:,is)-pimas(:,:,is))/dt
+  end do 
+  do k=1,kint
+    do is=1,isaint
       where (timt(:,:,is) > ytiny)
-        pidfdt(:,:,iinso4(is),kintso4)= &
-                                            (timst(:,:,is)/timt(:,:,is)-tifrcs(:,:,is))/dt
+        pidfdt(:,:,is,k)=(timst(:,:,is,k)/timt(:,:,is)-pifrc(:,:,is,k))/dt
       else where
-        pidfdt(:,:,iinso4(is),kintso4)=0.
+        pidfdt(:,:,is,k)=0.
       end where
-      do it=1,iso4s
-        where (timt(:,:,is) > ytiny)
-          pidfdt(:,:,iinso4(is),itso4(it))= &
-                                                (timnt(:,:,is,it)/timt(:,:,is)-tifrcn(:,:,is,it))/dt
-        else where
-          pidfdt(:,:,iinso4(is),itso4(it))=0.
-        end where
-      end do
-    end do
-  end if
+    end do 
+  end do
   !
   return
 end subroutine gtpcnv
-!
-!> \file
-!! \subsection ssec_details Details
-!! \n
-!! It is critical that the dry particle densities (PEDDN,
-!! PIDDN) and mass fractions for internally mixed aerosol (PIFRC)
-!! are consistent with the aerosol mass (PEMAS, PIMAS) and number
-!! (PENUM, PINUM) concentrations. Make sure these are calculated
-!! before this subroutine.
-!!
-!! PRIMARY INPUT/OUTPUT VARIABLES (ARGUMENT LIST):
-!! |In/Out | Name   | Details                                                  |
-!! |:------|:-------|:---------------------------------------------------------|
-!! | I     | CNH3   |  GAS-PHASE AMMONIA (NH3) VOLUME MIXING RATIO|
-!! | O     | DGDT   |  GAS-PHASE SULPHURIC ACID (H2SO4) TENDENCY (KG/KG/SEC)|
-!! | O     | DECNCL |  (NH4)2SO4 MASS NUCLEATION RATE (KG/KG/SEC), EXT. MIXTURE|
-!! | O     | DECND  |  (NH4)2SO4 CONDENSATION RATE (KG/KG/SEC), EXT. MIXTURE|
-!! | O     | DENNCL |  (NH4)2SO4 NUMBER NUCLEATION RATE (1/KG/SEC), EXT. MIXTURE|
-!! | O     | DERSM  |  MASS RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH CALCULATIONS (KG/KG), EXT. MIXTURE|
-!! | O     | DERSN  |  NUMBER RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH CALCULATIONS (KG/KG), EXT. MIXTURE|
-!! | O     | DICNCL |  (NH4)2SO4 MASS NUCLEATION RATE (KG/KG/SEC), INT. MIXTURE|
-!! | O     | DICND  |  (NH4)2SO4 CONDENSATION RATE (KG/KG/SEC), INT. MIXTURE|
-!! | O     | DINNCL |  (NH4)2SO4 NUMBER NUCLEATION RATE (1/KG/SEC), INT. MIXTURE|
-!! | O     | DIRSMN |  MASS RESIDUUM FOR NON-(NH4)2SO4 AEROSOL SPECIES FROM NUM. TRUNCATION IN GROWTH CALCULATIONS (KG/KG), INT. MIXTURE|
-!! | O     | DIRSMS |  MASS RESIDUUM FOR (NH4)2SO4 AEROSOL FROM NUM. TRUNCATION IN GROWTH CALCULATIONS (KG/KG), INT. MIXTURE|
-!! | O     | DIRSN  |  NUMBER RESIDUUM FROM NUMERICAL TRUNCATION IN GROWTH CALCULATIONS (KG/KG), INT. MIXTURE|
-!! | I     | DT     |  TIME STEP (SEC)|
-!! | I     | H2SO4I |  INITIAL H2SO4 MIXING RATIO (KG/KG)|
-!! | O     | IERR   |  WARNING CODE INDEX|
-!! | I     | ILGA   |  NUMBER OF GRID POINTS IN HORIZONTAL DIRECTION|
-!! | I     | LEVA   |  NUMBER OF GRID POINTA IN VERTICAL DIRECTION|
-!! | I     | PBLTS  |  OFFSET INDEX FOR VERTICAL AXIS, INDICATING TOPMOST POINT IN BOUNDARY LAYER|
-!! | I     | PEDDN  |  DENSITY OF DRY AEROSOL PARTICLE (KG/M3), EXT. MIXTURE|
-!! | O     | PEDMDT |  MASS TENDENCY (KG/KG/SEC), EXT. MIXTURE|
-!! | O     | PEDNDT |  NUMBER TENDENCY (1/KG/SEC), EXT. MIXTURE|
-!! | I     | PEMAS  |  AEROSOL MASS CONCENTRATION (KG/KG), EXT. MIXTURE|
-!! | I     | PEN0   |  1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), EXT. MIXTURE|
-!! | I     | PENUM  |  AEROSOL NUMBER CONCENTRATION (1/KG), EXT. MIXTURE|
-!! | I     | PEPHI0 |  3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), EXT. MIXTURE|
-!! | I     | PEPSI  |  2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), EXT. MIXTURE|
-!! | I     | PEWETRC|  TOTAL/WET PARICLE RADIUS (M), EXT. MIXTURE|
-!! | I     | PIDDN  |  DENSITY OF DRY AEROSOL PARTICLE (KG/M3), INT. MIXTURE|
-!! | O     | PIDFDT |  AEROSOL SPECIES MASS FRACTION TENDENCY (1/SEC), INT. MIXTURE|
-!! | O     | PIDMDT |  MASS TENDENCY (KG/KG/SEC), INT. MIXTURE|
-!! | O     | PIDNDT |  NUMBER TENDENCY (1/KG/SEC), INT. MIXTURE|
-!! | I     | PIFRC  |  AEROSOL SPECIES MASS FRACTION|
-!! | I     | PIMAS  |  AEROSOL MASS CONCENTRATION (KG/KG), INT. MIXTURE|
-!! | I     | PIN0   |  1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), INT. MIXTURE|
-!! | I     | PINUM  |  AEROSOL NUMBER CONCENTRATION (1/KG), INT. MIXTURE|
-!! | I     | PIPHI0 |  3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), INT. MIXTURE|
-!! | I     | PIPSI  |  2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), INT. MIXTURE|
-!! | I     | PIWETRC|  TOTAL/WET PARICLE RADIUS (M), INT. MIXTURE|
-!! | I     | RH     |  RELATIVE HUMIDITY (DIMENSIONLESS)|
-!! | I     | RHOA   |  AIR DENSITY (KG/M3)|
-!! | I     | SGPR   |  GAS-PHASE PRODUCTION RATE OF H2SO4 (KG/KG/SEC)|
-!! | I     | T      |  AIR TEMPERATURE (K)|
-!! SECONDARY INPUT/OUTPUT VARIABLES (VIA MODULES AND COMMON BLOCKS):
-!! |In/Out | Name                  | Details                                                  |
-!! |:------|:----------------------|:---------------------------------------------------------|
-!! | I     | AEXTF%TP(:)%DRYRC(:)  | DRY PARTICLE RADIUS IN SECTION CENTRE (M), EXT. MIXTURE|
-!! | I     | AEXTF%TP(:)%DRYR(:)%VL| LOWER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT. MIXTURE|
-!! | I     | AEXTF%TP(:)%DRYR(:)%VR| UPPER DRY PARTICLE RADIUS FOR EACH SECTION (M), EXT. MIXTURE|
-!! | I     | AINTF%DRYRC(:)        | DRY PARTICLE RADIUS IN SECTION CENTRE (M), INT. MIXTURE|
-!! | I     | AINTF%DRYR(:)%VL      | LOWER DRY PARTICLE RADIUS FOR EACH SECTION (M), INT. MIXTURE|
-!! | I     | AINTF%DRYR(:)%VR      | UPPER DRY PARTICLE RADIUS FOR EACH SECTION (M), INT. MIXTURE|
-!! | I     | IEXSO4                | AEROSOL TRACER INDEX FOR SULPHATE, EXT. MIXTURE|
-!! | I     | IINSO4                | AEROSOL TRACER INDEX FOR SULPHATE, INT. MIXTURE|
-!! | I     | ISAEXT                | NUMBER OF AEROSOL TRACERS, EXT. MIXTURE|
-!! | I     | ISAINT                | NUMBER OF AEROSOL TRACERS, INT. MIXTURE|
-!! | I     | ISEXTSO4              | NUMBER OF SECTIONS FOR (NH4)2SO4 AEROSOL, EXT. MIXTURE|
-!! | I     | ISINTSO4              | NUMBER OF SECTIONS FOR (NH4)2SO4 AEROSOL, INT. MIXTURE|
-!! | I     | ISO4S                 | NUMBER OF NON-(NH4)2SO4 AEROSOL SPECIES, INT. MIXTURE|
-!! | I     | KEXTSO4               | SPECIES INDEX FOR (NH4)2SO4 AEROSOL, EXT. MIXTURE|
-!! | I     | KINT                  | NUMBER OF INTERNALLY MIXED AEROSOL TYPES, INT. MIXTURE|
-!! | I     | KINTSO4               | SPECIES INDEX FOR (NH4)2SO4 AEROSOL, INT. MIXTURE|
-!! | I     | PEDPHIS               | SECTION WIDTH, EXT. MIXTURE|
-!! | I     | PEPHISS               | LOWER DRY PARTICLE SIZE (=LOG(R/R0)), EXT. MIXTURE|
-!! | I     | PIDPHIS               | SECTION WIDTH, INT. MIXTURE|
-!! | I     | PIPHISS               | LOWER DRY PARTICLE SIZE (=LOG(R/R0)), INT. MIXTURE|
-!! | I     | WH2SO4                | MOLECULAR WEIGHT OF H2SO4 (KG/MOL)|
-!! | I     | WNH3                  | MOLECULAR WEIGHT OF NH4 (KG/MOL)|
-!! | I     | YLARGE                | LARGE NUMBER|
-!! | I     | YSEC                  | SECURITY PARAMETER FOR ADJUSTMENT OF TIMESTEP|
-!! | I     | YSMALL                | SMALL NUMBER|
-!! | I     | YTINY                 | SMALLEST VALID NUMBER|
