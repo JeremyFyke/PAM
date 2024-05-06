@@ -133,7 +133,7 @@ subroutine sdread(nupar)
     aext%tp(3)%isec=1
     aext%tp(3)%radb=0.008E-06
     aext%tp(3)%dpst=4.85203026 !2.80000000
-    aext%tp(3)%psim=2.
+    aext%tp(3)%psim(1)=2.
     aext%tp(3)%dens=1700.
     aext%tp(3)%kappa=0.
     aext%tp(3)%stick=0.1
@@ -143,7 +143,7 @@ subroutine sdread(nupar)
     aext%tp(4)%isec=1
     aext%tp(4)%radb=0.008E-06
     aext%tp(4)%dpst=4.85203026
-    aext%tp(4)%psim=2.
+    aext%tp(4)%psim(1)=2.
     aext%tp(4)%dens=1400.
     aext%tp(4)%kappa=0.
     aext%tp(4)%stick=0.1
