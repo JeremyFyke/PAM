@@ -170,8 +170,8 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
   real, dimension(ilga,leva,isaint,ngasgp) :: ticgr2
   real, dimension(ilga,leva,isaint) :: ticgr1t
   real, dimension(ilga,leva,isaint) :: ticgr2t
-  real, dimension(ilga,leva,isaint) :: ticar1t
-  real, dimension(ilga,leva,isaint) :: ticar2t
+  real(r8), dimension(ilga,leva,isaint) :: ticar1t
+  real(r8), dimension(ilga,leva,isaint) :: ticar2t
   real(r8), dimension(ilga,leva,isaint,kint) :: ticar1
   real(r8), dimension(ilga,leva,isaint,kint) :: ticar2
   real(r8), dimension(ilga,leva,isaint,ngasgp) :: ticndgp 
@@ -993,8 +993,8 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
         ticar2(:,:,is,k)=ticgr2(:,:,is,pigas(k))
       enddo
     else 
-      ticar1(:,:,:,k)=0.
-      ticar2(:,:,:,k)=0.
+      ticar1(:,:,:,k)=0.0_r8
+      ticar2(:,:,:,k)=0.0_r8
     endif 
   enddo
   !
@@ -1067,8 +1067,8 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
     end do
   end do
   endif
-  ticar1t=0.
-  ticar2t=0.
+  ticar1t=0.0_r8
+  ticar2t=0.0_r8
   do k=1,kint
     ticar1t=ticar1t+ticar1(:,:,:,k)
     ticar2t=ticar2t+ticar2(:,:,:,k)

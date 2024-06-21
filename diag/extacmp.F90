@@ -71,8 +71,8 @@ subroutine extacmp (pidndt,pidmdt,pidfdt,pifrc,piddn,pimas,pin0,pinum,piphi0,pip
   real, dimension(ilga,leva,isaint,kint) :: tifrc
   real, dimension(ilga,leva,isaint,kint) :: ticarl
   real, dimension(ilga,leva,isaint,kint) :: ticarr
-  real, dimension(ilga,leva,isaint) :: ticar1t
-  real, dimension(ilga,leva,isaint) :: ticar2t
+  real(r8), dimension(ilga,leva,isaint) :: ticar1t
+  real(r8), dimension(ilga,leva,isaint) :: ticar2t
   real(r8), dimension(ilga,leva,isaint,kint) :: ticar1
   real(r8), dimension(ilga,leva,isaint,kint) :: ticar2
   real, dimension(ilga,leva,isaint) :: tidphit
@@ -154,9 +154,9 @@ subroutine extacmp (pidndt,pidmdt,pidfdt,pifrc,piddn,pimas,pin0,pinum,piphi0,pip
   !
   ! radius growth factor (all species).
   !
-  ticar2 = 0.
-  ticar1t=0.
-  ticar2t=0.
+  ticar2 = 0.0_r8
+  ticar1t=0.0_r8
+  ticar2t=0.0_r8
   do k=1,kint
     ticar1t(:,:,:) = ticar1t(:,:,:) + tifrc(:,:,:,k)
   end do

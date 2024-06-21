@@ -304,7 +304,7 @@ subroutine sdaprop (pewetrc,pekappa,penuio,pemolw,peddnsl,peddnis,peepsm,piwetrc
           !
           aphi=log(.5*ddry/r0)
           term=0.
-          where (abs(pepsi(:,:,is)-yna) > ytiny)
+          where (abs(pepsi(:,:,is)-yna) > ytiny .and. pepsi(:,:,is) < ylarges)
             term=-pepsi(:,:,is)*(aphi-pephi0(:,:,is))**2
           end where
           term1=exp(term)

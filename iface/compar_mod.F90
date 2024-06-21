@@ -16,8 +16,7 @@ module compar
   ! NOTE: Default values provided below could be changed at driving model initilization,
   !       based on the "pam_step_factor" provided in the input namelist.
   !
-  ! integer :: icfrq   = 12 !< Number of time steps between calls of activation code
-  integer :: icfrq   = 1  !< Number of time steps between calls of activation code
+  integer :: icfrq   = 12 !< Number of time steps between calls of activation code
   integer :: nstpavg = 1  !< Number of time steps in averaging time period
   integer :: pamfq   = 1  !< PAM time step factor relative to the driving model
   !
