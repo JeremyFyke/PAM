@@ -837,7 +837,7 @@ contains
   !!    @author K. von Salzen
   !
   !-----------------------------------------------------------------------
-  real(r8) function aerf(x) result(y)
+  real(r8) function aerf_rational(x) result(y)
     !
     ! * ====================================================
     ! * copyright (c) 1993 by sun microsystems, inc. all rights reserved.
@@ -1012,7 +1012,7 @@ contains
       f = 1.0d0 - r / abs(x)
     end if
     y = merge(f, -f, x >= 0.0_r8)
-  end function aerf
+  end function aerf_rational
 
   real(r8) function aerf_hastings4(x) result(y)
       ! Approximation from Hastings. Error: ~1e-4
@@ -1050,5 +1050,59 @@ contains
 
     y = erf(x)
   end function aerf_intrinsic
+  
+  real(r8) function aerf(a) result(r)
+    ! from https://math.stackexchange.com/questions/42920/efficient-and-accurate-approximation-of-error-function
+    implicit none
+    real(r8), intent(in) :: a
+    real(r8) :: s, t, u
+    
+    t = abs(a)
+    s = a * a
+    
+    if (t >= 1.0) then
+
+      r = -5.6271698391213282d-18 * t + 4.8565951797366214d-16
+      u = -1.9912968283386570d-14 * t + 5.1614612434698227d-13
+      r = r * s + u
+      u = -9.4934693745934645d-12 * t + 1.3183034417605052d-10
+      r = r * s + u
+      u = -1.4354030030292210d-09 * t + 1.2558925114413972d-08
+      r = r * s + u
+      u = -8.9719702096303798d-08 * t + 5.2832013824348913d-07
+      r = r * s + u
+      u = -2.5730580226082933d-06 * t + 1.0322052949676148d-05
+      r = r * s + u
+      u = -3.3555264836700767d-05 * t + 8.4667486930266041d-05
+      r = r * s + u
+      u = -1.4570926486271945d-04 * t + 7.1877160107954648d-05
+      r = r * s + u
+      u = 4.9486959714661590d-04 * t - 1.6221099717135270d-03
+      r = r * s + u
+      u = 1.6425707149019379d-04 * t + 1.9148914196620660d-02
+      r = r * s + u
+      r = r * t - 1.0277918343487560d-01
+      r = r * t - 6.3661844223699315d-01
+      r = r * t - 1.2837929411398119d-01
+      r = r * t - t
+      r = 1.0 - exp(r)
+      r = sign(r, a)
+    else
+      r = -7.7794684889591997d-10
+      r = r * s + 1.3710980398024347d-08
+      r = r * s - 1.6206313758492398d-07
+      r = r * s + 1.6447131571278227d-06
+      r = r * s - 1.4924712302009488d-05
+      r = r * s + 1.2055293576900605d-04
+      r = r * s - 8.5483259293144627d-04
+      r = r * s + 5.2239776061185055d-03
+      r = r * s - 2.6866170643111514d-02
+      r = r * s + 1.1283791670944182d-01
+      r = r * s - 3.7612638903183515d-01
+      r = r * s + 1.2837916709551256d-01
+      r = r * a + a
+    end if
+  end function aerf
+  
   !!    @}
 end module sdcode
