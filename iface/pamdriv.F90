@@ -20,7 +20,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
                          pbltrow,smfrac,fcs,fgs,fc,fg, &
                          zspd,zspdso,zspdsbs,cdml,cdmnl,ustarbs, &
                          flnd,focn,sicn,gtrow,fnrol, &
-                         fcanrow,spotrow,st02row,st03row,st04row, &
+                         fcanrow,spotrow,st01row,st02row,st03row,st04row, &
                          st06row,st13row,st14row,st15row,st16row, &
                          st17row,suz0row,bsfrac,pdsfrow,atau,zfs,pfs, &
                          sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
@@ -45,15 +45,14 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
                          vmdgrow,vssgrow,vasirow,vas1row,vas2row, &
                          vas3row,henrrow,o3frow,h2o2frow,wparrow, &
                          vccnrow,vcnerow,dmacrow,dmcorow,dnacrow, &
-                         dncorow,duwdrow,dustrow,duthrow,fallrow, &
-                         fa10row,fa2row ,fa1row ,usmkrow,defarow, &
-                         defcrow,sicn_crt,lsvdust,knitrate,leva,ilga,mynode, &
+                         dncorow,dmskrow,defarow,defcrow,defzrow, &
+                         sicn_crt,lsvdust,knitrate,leva,ilga,mynode, &
                          pevdrm, pevdrn, pivdrm, pivdrn)
   !
   use sdparm,  only : isaint,isaext,jgs6,jgsp,jhpo,jso2,jhno3,jnh3, &
                       kext,kint,ntracs,ntract,wh2so4,ws,ytiny,kints
   use compar,  only : isaintt,isdiag,isdust,kextt,kintt,kxtra1,kxtra2,pamfq
-  use duparm1, only : cccmabf,w0
+  use duparm, only : cccmabf
   !
   implicit none
   !
@@ -143,6 +142,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   real, intent(in), dimension(ilg) :: fnrol !< fraction of snow on ground
   real, intent(in), dimension(ilg) :: suz0row !< aerodynamic roughness length for bare ground
   real, intent(in), dimension(ilg) :: spotrow !< fraction of paleo lake beds
+  real, intent(in), dimension(ilg) :: st01row !< fraction of bare ground with coarse grain size
   real, intent(in), dimension(ilg) :: st02row !< fraction of bare ground with medium grain size
   real, intent(in), dimension(ilg) :: st03row !< fraction of bare ground with fine grain size
   real, intent(in), dimension(ilg) :: st04row !< fraction of bare ground with coarse to medium grain size
@@ -280,16 +280,10 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   real, intent(out), dimension(ilg,isdust) :: dmcorow !< pla diagnostic array (emission mass size distribution flux for mineral dust 2) (kg/m2/sec)
   real, intent(out), dimension(ilg,isdust) :: dnacrow !< pla diagnostic array (emission number size distribution flux for mineral dust 1) (kg/m2/sec)
   real, intent(out), dimension(ilg,isdust) :: dncorow !< pla diagnostic array (emission number size distribution flux for mineral dust 2) (kg/m2/sec)
-  real, intent(out), dimension(ilg) :: duwdrow !< pla diagnostic array (wind speed in mineral dust calculation) (m/sec)
-  real, intent(out), dimension(ilg) :: dustrow !< pla diagnostic array (friction velocity in mineral dust calculation (m/sec)
-  real, intent(out), dimension(ilg) :: duthrow !< pla diagnostic array (friction velocity threshold in mineral dust calculation) (m/sec)
-  real, intent(out), dimension(ilg) :: fallrow !< pla diagnostic array (fluxall array in mineral dust calculation)
-  real, intent(out), dimension(ilg) :: fa10row !< pla diagnostic array (fa10 array in mineral dust calculation)
-  real, intent(out), dimension(ilg) :: fa2row !< pla diagnostic array (fa2 array in mineral dust calculation)
-  real, intent(out), dimension(ilg) :: fa1row !< pla diagnostic array (fa1 array in mineral dust calculation)
-  real, intent(out), dimension(ilg) :: usmkrow !< pla diagnostic array (time fraction of threshold exceedence in mineral dust calculation)
+  real, intent(out), dimension(ilg) :: dmskrow !< pla diagnostic array (is this gridcell a potential dust source?) (dimensionless)
   real, intent(out), dimension(ilg) :: defarow !< pla diagnostic array (emission flux of mineral dust mass for accumulation mode) (kg/m2/sec)
   real, intent(out), dimension(ilg) :: defcrow !< pla diagnostic array (emission flux of mineral dust mass for coarse mode) (kg/m2/sec)
+  real, intent(out), dimension(ilg) :: defzrow !< pla diagnostic array (emission flux of mineral dust mass for ultracoarse mode) (kg/m2/sec)
   !
   !     * Optional deposition velocity output variables (for GM_PAM).
   !
@@ -393,8 +387,9 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   real, dimension(ilga)  :: zfsa !<
   real, dimension(ilga)  :: pfsa !<
   real, dimension(ilga)   :: suz0 !<
-  real, dimension(ilga)   :: slai !<
+  real, dimension(ilga)   :: barefrac !<
   real, dimension(ilga)   :: spot !<
+  real, dimension(ilga)   :: st01 !<
   real, dimension(ilga)   :: st02 !<
   real, dimension(ilga)   :: st03 !<
   real, dimension(ilga)   :: st04 !<
@@ -493,16 +488,10 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   real, dimension(ilga,isdust) :: dmco !<
   real, dimension(ilga,isdust) :: dnac !<
   real, dimension(ilga,isdust) :: dnco !<
-  real, dimension(ilga) :: duwd !<
-  real, dimension(ilga) :: dust !<
-  real, dimension(ilga) :: duth !<
-  real, dimension(ilga) :: fall !<
-  real, dimension(ilga) :: fa10 !<
-  real, dimension(ilga) :: fa2 !<
-  real, dimension(ilga) :: fa1 !<
-  real, dimension(ilga) :: usmk !<
+  real, dimension(ilga) :: dmsk !<
   real, dimension(ilga) :: defa !<
   real, dimension(ilga) :: defc !<
+  real, dimension(ilga) :: defz !<
   !
   !     * internal variables.
   !
@@ -668,6 +657,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   !     dust parameters.
   !
   spot=spotrow(il1:il2)
+  st01=st01row(il1:il2)
   st02=st02row(il1:il2)
   st03=st03row(il1:il2)
   st04=st04row(il1:il2)
@@ -687,9 +677,9 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   !      pdsfrow is only applied for the purpose of dust parameterization development.
   !
   if (cccmabf) then
-    slai=bsfrac(il1:il2)
+    barefrac = bsfrac(il1:il2)
   else
-    slai=pdsfrow(il1:il2)
+    barefrac = pdsfrow(il1:il2)
   end if
   !
   !     parameter check for pam internal input/output fields.
@@ -742,8 +732,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
                xo3,xna,xam,xnh3,fcana,pblts,smfrdu,fcsa,fgsa,fca, &
                fga,zspddd,zspdss,zspddu,cdmla,cdmnla,ustard, &
                flnddu,focndu,sicndu,gtrdu,fndu, &
-               spot,st02,st03,st04,st06,st13,st14,st15, &
-               st16,st17,suz0,slai,ataus,zfsa,pfsa, &
+               spot,st01,st02,st03,st04,st06,st13,st14,st15, &
+               st16,st17,suz0,barefrac,ataus,zfsa,pfsa, &
                g_h_hso4,g_h2_so4,g_h_no3,g_nh4_no3, &
                oednio,oercio,oidnio,oircio,svvbio,svmbio,svcbio, &
                devbio,dembio,decbio,divbio,dimbio,dicbio,revbio, &
@@ -756,8 +746,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
                vcnd,vgsp,defx,defn,voae,vbce,vase,vmde,vsse,voaw, &
                vbcw,vasw,vmdw,vssw,voad,vbcd,vasd,vmdd,vssd,voag, &
                vbcg,vasg,vmdg,vssg,vasi,vas1,vas2,vas3,henr,o3frc, &
-               h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco,duwd,dust, &
-               duth,fall,fa10,fa2,fa1,usmk,defa,defc,dtpam, &
+               h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco, &
+               dmsk,defa,defc,defz,dtpam, &
                sicn_crt,co2,icana,leva,ilga,knt,lsvdust,knitrate, &
                pevm,pevn,pivm,pivn,piph)
   !
@@ -859,17 +849,10 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   end if
   !
   if (lsvdust) then
-    duwdrow(il1:il2)=duwd(1:ilga)
-    dustrow(il1:il2)=dust(1:ilga)
-    duthrow(il1:il2)=duth(1:ilga)
-    fallrow(il1:il2)=fall(1:ilga)
-    fa10row(il1:il2)=fa10(1:ilga)
-    fa2row (il1:il2)=fa2 (1:ilga)
-    fa1row (il1:il2)=fa1 (1:ilga)
-    usmkrow(il1:il2)=usmk(1:ilga)
+    dmskrow(il1:il2)=dmsk(1:ilga)
     defarow(il1:il2)=defa(1:ilga)
     defcrow(il1:il2)=defc(1:ilga)
-
+    defzrow(il1:il2)=defz(1:ilga)
     defxrow(il1:il2,:)=defx(1:ilga,:)
     defnrow(il1:il2,:)=defn(1:ilga,:)
     dmacrow(il1:il2,:)=dmac(1:ilga,:)
@@ -1117,6 +1100,7 @@ end module pamdriv_mod
 !!    |FNROL    |I         |FRACTION OF SNOW ON GROUND|
 !!    |FCANROW  |I         |FRACTION OF CANOPY TYPE (1: TALL CONIFEROUS,  2: TALL BROADLEAF, 3: ARABLE AND CROPS, 4: GRASS, SWAMP AND TUNDRA)|
 !!    |SPOTROW  |I         |FRACTION OF PALEO LAKE BEDS|
+!!    |ST01ROW  |I         |FRACTION OF BARE GROUND WITH COARSE GRAIN SIZE|
 !!    |ST02ROW  |I         |FRACTION OF BARE GROUND WITH MEDIUM GRAIN SIZE|
 !!    |ST03ROW  |I         |FRACTION OF BARE GROUND WITH FINE GRAIN SIZE|
 !!    |ST04ROW  |I         |FRACTION OF BARE GROUND WITH COARSE TO MEDIUM GRAIN SIZE|
@@ -1238,16 +1222,9 @@ end module pamdriv_mod
 !!    |DMCOROW  |IO        |PLA DIAGNOSTIC ARRAY (EMISSION MASS SIZE DISTRIBUTION FLUX FOR MINERAL DUST 2) (KG/M2/SEC)|
 !!    |DNACROW  |IO        |PLA DIAGNOSTIC ARRAY (EMISSION NUMBER SIZE DISTRIBUTION FLUX FOR MINERAL DUST 1) (KG/M2/SEC)|
 !!    |DNCOROW  |IO        |PLA DIAGNOSTIC ARRAY (EMISSION NUMBER SIZE DISTRIBUTION FLUX FOR MINERAL DUST 2) (KG/M2/SEC)|
-!!    |DUWDROW  |IO        |PLA DIAGNOSTIC ARRAY (WIND SPEED IN MINERAL DUST CALCULATION) (M/SEC)|
-!!    |DUSTROW  |IO        |PLA DIAGNOSTIC ARRAY (FRICTION VELOCITY IN MINERAL DUST CALCULATION (M/SEC)|
-!!    |DUTHROW  |IO        |PLA DIAGNOSTIC ARRAY (FRICTION VELOCITY THRESHOLD IN MINERAL DUST CALCULATION) (M/SEC)|
-!!    |FALLROW  |IO        |PLA DIAGNOSTIC ARRAY (FLUXALL ARRAY IN MINERAL DUST CALCULATION)|
-!!    |FA10ROW  |IO        |PLA DIAGNOSTIC ARRAY (FA10 ARRAY IN MINERAL DUST CALCULATION)|
-!!    |FA2ROW   |IO        |PLA DIAGNOSTIC ARRAY (FA2 ARRAY IN MINERAL DUST CALCULATION)|
-!!    |FA1ROW   |IO        |PLA DIAGNOSTIC ARRAY (FA1 ARRAY IN MINERAL DUST CALCULATION)|
-!!    |USMKROW  |IO        |PLA DIAGNOSTIC ARRAY (TIME FRACTION OF THRESHOLD EXCEEDENCE IN MINERAL DUST CALCULATION)|
 !!    |DEFAROW  |IO        |PLA DIAGNOSTIC ARRAY (EMISSION FLUX OF MINERAL DUST MASS FOR ACCUMULATION MODE) (KG/M2/SEC)|
 !!    |DEFCROW  |IO        |PLA DIAGNOSTIC ARRAY (EMISSION FLUX OF MINERAL DUST MASS FOR COARSE MODE) (KG/M2/SEC)|
+!!    |DEFZROW  |IO        |PLA DIAGNOSTIC ARRAY (EMISSION FLUX OF MINERAL DUST MASS FOR ULTRACOARSE MODE) (KG/M2/SEC)|
 !!    |SICN_CRT |I         |CRITICAL SEA ICE FRACTION|
 !!    |LSVDUST  |I         |SWITCH FOR TURNING ON/OFF EXTRA DIAGNOSTIC CALCULATIONS FOR MINERAL DUST PROCESSES|
 !!    |MYNODE   |I         |PROCESSOR ID|
