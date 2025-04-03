@@ -110,7 +110,7 @@ subroutine dustflux(fluxdist, uth, mrel, mcum, srel, dust_mask,     &
   !  soil moisture adjustment cap for sandy soils (thresh_moist=0)
   !   0: like original scheme: if thresh_moist=0, uth_scale_moist=1
   !   1: if thresh_moist=0, uth_scale_moist is capped at 2
-  integer, parameter :: wschm_sand = 1
+  integer, parameter :: wschm_sand = 0
   !
   !  soil fraction adjustment: 
   !   0: like original bulk scheme (bug): scale soil types 1-6 by stNN
