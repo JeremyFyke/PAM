@@ -14,8 +14,8 @@ subroutine pam(trac,trrat, &
                      xo3,xna,xam,xnh3,fcana,pblts,smfrdu,fcsa,fgsa,fca, &
                      fga,zspddd,zspdss,zspddu,cdmla,cdmnla,ustard, &
                      flnddu,focndu,sicndu,gtrdu,fndu, &
-                     spot,st02,st03,st04,st06,st13,st14,st15, &
-                     st16,st17,suz0,slai,ataus,zfsa,pfsa, &
+                     spot,st01,st02,st03,st04,st06,st13,st14,st15, &
+                     st16,st17,suz0,barefrac,ataus,zfsa,pfsa, &
                      g_h_hso4,g_h2_so4,g_h_no3,g_nh4_no3, &
                      oednio,oercio,oidnio,oircio,svvbio,svmbio,svcbio, &
                      devbio,dembio,decbio,divbio,dimbio,dicbio,revbio, &
@@ -28,8 +28,8 @@ subroutine pam(trac,trrat, &
                      vcnd,vgsp,defx,defn,voae,vbce,vase,vmde,vsse,voaw, &
                      vbcw,vasw,vmdw,vssw,voad,vbcd,vasd,vmdd,vssd,voag, &
                      vbcg,vasg,vmdg,vssg,vasi,vas1,vas2,vas3,henr,o3frc, &
-                     h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco,duwd,dust, &
-                     duth,fall,fa10,fa2,fa1,usmk,defa,defc,dtpam, &
+                     h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco, &
+                     dmsk,defa,defc,defz,dtpam, &
                      sicn_crt,co2,icana,leva,ilga,knt,lsvdust,knitrate, &
                      pevdrm,pevdrn,pivdrm,pivdrn,piph)
   !
@@ -152,8 +152,9 @@ subroutine pam(trac,trrat, &
   real, intent(in), dimension(ilga) :: gtrdu !< Temperature in bare ground \f$[K]\f$
   real, intent(in), dimension(ilga) :: fndu !< Fraction of snow on ground
   real, intent(in), dimension(ilga) :: suz0 !< Aerodynamic roughness length for bare ground
-  real, intent(in), dimension(ilga) :: slai !< Bare soil fraction
+  real, intent(in), dimension(ilga) :: barefrac !< Bare soil fraction
   real, intent(in), dimension(ilga) :: spot !< Fraction of paleo lake beds
+  real, intent(in), dimension(ilga) :: st01 !< Fraction of bare ground with medium grain size
   real, intent(in), dimension(ilga) :: st02 !< Fraction of bare ground with medium grain size
   real, intent(in), dimension(ilga) :: st03 !< Fraction of bare ground with fine grain size
   real, intent(in), dimension(ilga) :: st04 !< Fraction of bare ground with coarse to medium grain size
@@ -253,16 +254,10 @@ subroutine pam(trac,trrat, &
   real, intent(out), dimension(ilga,isdust) :: dmco !< PLA diagnostic array (emission mass size distribution flux for mineral dust 2) \f$[kg/m^2/sec]\f$
   real, intent(out), dimension(ilga,isdust) :: dnac !< PLA diagnostic array (emission number size distribution flux for mineral dust 1) \f$[/m^2/sec]\f$
   real, intent(out), dimension(ilga,isdust) :: dnco !< PLA diagnostic array (emission number size distribution flux for mineral dust 2) \f$[/m^2/sec]\f$
-  real, intent(out), dimension(ilga) :: duwd !< PLA diagnostic array (wind speed in mineral dust calculation) \f$[m/sec]\f$
-  real, intent(out), dimension(ilga) :: dust !< PLA diagnostic array (friction velocity in mineral dust calculation \f$[m/sec]\f$
-  real, intent(out), dimension(ilga) :: duth !< PLA diagnostic array (friction velocity threshold in mineral dust calculation) \f$[m/sec]\f$
-  real, intent(out), dimension(ilga) :: fall !< PLA diagnostic array (fluxall array in mineral dust calculation)
-  real, intent(out), dimension(ilga) :: fa10 !< PLA diagnostic array (FA10 array in mineral dust calculation)
-  real, intent(out), dimension(ilga) :: fa2 !< PLA diagnostic array (FA2 array in mineral dust calculation)
-  real, intent(out), dimension(ilga) :: fa1 !< PLA diagnostic array (FA1 array in mineral dust calculation)
-  real, intent(out), dimension(ilga) :: usmk !< PLA diagnostic array (time fraction of threshold exceedence in mineral dust calculation)
+  real, intent(out), dimension(ilga) :: dmsk !< PLA diagnostic array (mask: is this gridcell a potential dust source?) \f$[dimensionless]\f$
   real, intent(out), dimension(ilga) :: defa !< PLA diagnostic array (emission flux of mineral dust mass for accumulation mode) \f$[kg/m^2/sec]\f$
   real, intent(out), dimension(ilga) :: defc !< PLA diagnostic array (emission flux of mineral dust mass for coarse mode) \f$[kg/m^2/sec]\f$
+  real, intent(out), dimension(ilga) :: defz !< PLA diagnostic array (emission flux of mineral dust mass for ultracoarse mode) \f$[kg/m^2/sec]\f$
   real, intent(out), dimension(ilga,leva) :: acas !< PLA diagnostic array (sulphate mass mixing ratio) \f$[kg/m^3]\f$
   real, intent(out), dimension(ilga,leva) :: acoa !< PLA diagnostic array (organic aerosol mass mixing ratio) \f$[kg/m^3]\f$
   real, intent(out), dimension(ilga,leva) :: acbc !< PLA diagnostic array (black carbon mass mixing ratio) \f$[kg/m^3]\f$
@@ -1063,32 +1058,38 @@ subroutine pam(trac,trrat, &
   !     * mineral dust emissions.
   !
   if (kextmd>0 .or. kintmd>0) then
-    call dustem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas, &
-                     pedphi0,pephis0,pidphi0,piphis0, &
-                     pifrc,dpa,dtpam,grav,ilga,leva, &
-                     flnddu,gtrdu,smfrdu,fndu,zspddu,ustard, &
-                     suz0,slai,spot,st02,st03,st04,st06, &
-                     st13,st14,st15,st16,st17, &
-                     lsvdust,defa,defc, &
-                     fall,fa10,fa2,fa1, &
-                     duwd,dust,duth,usmk, &
-                     diagmas,diagnum,isdust,desize,deflux,defnum, &
-                     isdiag)
+    call dustemipam(pedndt, pedmdt, pidfdt, pidndt, pidmdt, pimas,              &
+                      pedphi0, pephis0, pidphi0, piphis0, pifrc,                &
+                      dmsk, defa, defc, defz,                                   &
+                      ustard, zspddu, flnddu, barefrac, gtrdu, smfrdu, fndu,  &
+                      suz0, spot, st01, st02, st03, st04,     &
+                      st06, st13, st14, st15, st16, st17,     &
+                      dpa, dtpam, ilga, leva)
     !
     !       * write to dust emission size distribution diagnostics
     !
+    ! if (lsvdust) then
+    !   !
+    !   !         * emission size distribution information.
+    !   !
+    !   do isf=1,isdust
+    !     dmac(:,isf)=diagmas(:,isf)
+    !     dmco(:,isf)=diagmas(:,isf+isdust)
+    !     dnac(:,isf)=diagnum(:,isf)
+    !     dnco(:,isf)=diagnum(:,isf+isdust)
+    !   end do
+    !   defx=deflux
+    !   defn=defnum
+    ! end if
+
+    ! replace those diagnostics with zeros for now
     if (lsvdust) then
-      !
-      !         * emission size distribution information.
-      !
-      do isf=1,isdust
-        dmac(:,isf)=diagmas(:,isf)
-        dmco(:,isf)=diagmas(:,isf+isdust)
-        dnac(:,isf)=diagnum(:,isf)
-        dnco(:,isf)=diagnum(:,isf+isdust)
-      end do
-      defx=deflux
-      defn=defnum
+      dmac(:,:) = 0.
+      dmco(:,:) = 0.
+      dnac(:,:) = 0.
+      dnco(:,:) = 0.
+      defx(:,:) = 0.
+      defn(:,:) = 0.
     end if
     !
     !       * diagnose total emissions for dust. for externally mixed aerosol.

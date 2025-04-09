@@ -1,156 +1,164 @@
 !> \file
 !> \brief Initialize soil fields for dust emission
 !!
-!! @authors Y. Peng and M. Lazare
+!! @authors R. Digby, Y. Peng, and M. Lazare
 !
 !-----------------------------------------------------------------------
-subroutine duinit(uth,srel,srelv,su_srelv)
+subroutine duinit(uth,mrel,mcum,srel)
   !
-  use duparm1, only : a_rnolds,b_rnolds,x_rnolds, &
-                            dmax,dmin,dstep,d_thrsld, &
-                            gravi,nats,nclass,nmode,pi,roa,rop,solspe,cuscpla
+  use duparm, only : nbins, nsoils, nmodes, solspe,  &
+                     dmin, dstep, d_thrsld, cuscpla, &
+                     a_rnolds, b_rnolds, x_rnolds,   &
+                     rhoa, rhop, pi
   use sdparm,  only : ytiny
+  use sdphys, only : grav
 
   implicit none
+  
+  !
+  !      * i/o fields
+  !
+  real, intent(out), dimension(nbins) :: uth   !< threshold friction vel for a dry surface
+  real, intent(out), dimension(nsoils,nbins) :: mrel   !< relative mass distribution
+  real, intent(out), dimension(nsoils,nbins) :: mcum   !< cumulative mass distribution
+  real, intent(out), dimension(nsoils,nbins) :: srel   !< relative surface distribution
   !
   !      * internal work fields.
   !
-  real, intent(inout), dimension(nclass) :: uth !< Threshold friction velocity
-  real, intent(inout), dimension(nats,nclass) :: srel !< Related surface
-  real, intent(inout), dimension(nats,nclass) :: srelv !< Related surface
-  real, intent(inout), dimension(nats,nclass) :: su_srelv !< Related surface
+  real :: diam      !< particle diameter (for integrating over particle size) 
+
+  real :: B         !< working val in calculation of uth
+  real :: fac1a     !< working val in calculation of uth
+  real :: fac1b     !< working val in calculation of uth
+  real :: fac1      !< working val in calculation of uth
+  real :: denom     !< working val in calculation of uth
+  real :: expon     !< working val in calculation of uth
+
+  real :: dmed      !< working val in calculation of mrel,srel
+  real :: sig       !< working val in calculation of mrel,srel
+  real :: frac      !< working val in calculation of mrel,srel
+  real :: term1     !< working val in calculation of mrel,srel
+  real :: term2     !< working val in calculation of mrel,srel
+  real :: term3     !< working val in calculation of mrel,srel
+  real :: dM        !< working val in calculation of mrel,srel
+  real :: dS_denom  !< working val in calculation of mrel,srel
+  real :: mtotal    !< working val in calculation of mrel,srel
+  real :: stotal    !< working val in calculation of mrel,srel
+
+  integer :: ibin   !< for iteration over nbins
+  integer :: isoil  !< for iteration over nsoils
+  integer :: imode  !< for iteration over nmodes
+
+
+  !--------------------------------------------------------------------
   !
-  !      * auxiliary variables
+  !  Calculate threshold friction velocity uth 
   !
-  real, dimension(nclass) :: rsize !<
-  real, dimension(nclass) :: dlastj !<
-  real, dimension(nclass) :: su_class !<
-  real, dimension(nclass) :: su_classv !<
-  real, dimension(nats) :: utest !<
-  real :: xku !<
-  real :: xk !<
-  real :: xl !<
-  real :: xm !<
-  real :: xn !<
-  real :: xnv !<
-  real :: stotal !<
-  real :: stotalv !<
-  real :: su !<
-  real :: suv !<
-  real :: su_loc !<
-  real :: su_locv !<
-  real :: bb !<
-  real :: ccc !<
-  real :: ddd !<
-  real :: ee !<
-  real :: ff !<
-  real :: rdp !<
+  !  Here, calculate uth for a smooth dry surface as a function of
+  !  particle diameter [M1995 eqn 5-7 / M1997 eqn 1-2]. 
+  !  In the main emission script we will apply scale factors to 
+  !  account for surface roughness and soil moisture.
   !
-  integer :: i !<
-  integer :: j !<
-  integer :: kk !<
-  integer :: ns !<
-  integer :: nd !<
-  integer :: nsi !<
-  integer :: np !<
-  !
-  !     * initialization
-  !
-  !      threshold friction velocity uth
-  !      marticorena and bergametti 1995 equations (3) and (4) \cite marticorena1995
-  !
-  i = 0
-  !
-  rdp = dmin
-  do while (rdp <= dmax + 1.e-5)
-    i = i + 1
-    rsize(i) = rdp
-    bb = a_rnolds * (rdp ** x_rnolds) + b_rnolds
-    xku = sqrt(rop * gravi * rdp / roa)
-    ccc = sqrt(1. + d_thrsld /(rdp ** 2.5))
-    if (bb < 10.) then
-      ddd = sqrt(1.928 * (bb ** 0.092) - 1.)
-      uth(i) = 0.129 * xku * ccc / ddd
+  !  Since we're integrating over particle diameter anyway, take the 
+  !  opportunity to store the particle diameter for each size bin.
+  !  
+
+  diam = dmin 
+  uth(:) = 0.
+
+  do ibin = 1,nbins ! After 192 steps we have diam~0.011cm (desired dmax)
+
+    B = a_rnolds * (diam ** x_rnolds) + b_rnolds
+    fac1a = sqrt(rhop * (grav*100.) * diam / rhoa) ! grav is in SI units
+    fac1b = sqrt(1. + d_thrsld /(diam ** 2.5))
+    fac1 = 0.129 * fac1a * fac1b
+
+    if (B < 10.) then 
+      denom = sqrt(1.928 * (B ** 0.092) - 1.)
+      uth(ibin) =  fac1 / denom
     else
-      ee = - 0.0617 * (bb - 10.)
-      ff = 1. - 0.0858 * exp(ee)
-      uth(i) = 0.12 * xku * ccc * ff
+      expon = - 0.0617 * (B - 10.)
+      uth(ibin) = fac1 *  (1. - 0.0858 * exp(expon))
     end if
-    rdp = rdp * exp(dstep)
-  end do
+
+    diam = diam * exp(dstep)
+
+  end do 
+
+  ! scale uth by cuscale
+  uth(:) = uth(:) * cuscpla 
+  
   !
-  !      scale the wind stress threshold
+  ! Done calculation of uth (dims: nbins)
+  !--------------------------------------------------------------------
+
+  !--------------------------------------------------------------------
   !
-  do i = 1, nclass
-    uth(i) = uth(i) * cuscpla
-  end do
+  !  For each soil type, calculate the mass distribution and "relative 
+  !  surface" ie the fraction of the surface that emits particles of 
+  !  a given size [M1995 eqn 29-32].
   !
-  !      loop over soil types ns
-  !      calculate soil distribution and related surfaces
-  !
-  do ns = 1,nats
-    utest(ns) = 0.
-    !      ! initial surface values
-    rdp = dmin
-    kk = 0
-    stotal = 0.
-    stotalv = 0.
-    do i = 1,nclass
-      su_class(i) = 0.
-      su_classv(i) = 0.
-    end do  ! i nclass
-    !      ! surface calculation
-    do while (rdp <= dmax + 1.e-5)
-      kk = kk + 1
-      su = 0.
-      suv = 0.
-      !
-      do i = 1, nmode
-        nd  = ((i - 1) * 3) + 1
-        nsi = nd + 1
-        np  = nd + 2
-        if (solspe(nd,ns) == 0.) then
-          su_loc = 0.
-          su_locv = 0.
-        else
-          xk = solspe(np,ns)/(sqrt(2.*pi)*log(solspe(nsi,ns)))
-          xl = ((log(rdp)-log(solspe(nd,ns)))**2)/ &
-                (2.*(log(solspe(nsi,ns)))**2)
-          xl = min(xl,80.)
-          xm = xk * exp(-xl)
-          if (xm <= 10.*ytiny) xm=0.
-          xn = rop*(2./3.)*(rdp/2.)
-          xnv = 1.
-          su_loc = xm*(dstep/xn)
-          su_locv = xm*(dstep/xnv)
-        end if
-        su  = su  + su_loc
-        suv = suv + su_locv
-      end do
-      !
-      su_class(kk) = su
-      su_classv(kk) = suv
-      stotal = stotal + su
-      stotalv = stotalv + suv
-      dlastj(kk) = rdp * 5000.
-      rdp = rdp * exp(dstep)
-    end do     ! rdp<=dmax
-    !      ! related surface
-    do j = 1,nclass
-      if (stotal == 0.) then
-        srel(ns,j) = 0.
-        srelv(ns,j) = 0.
-      else
-        srel(ns,j) = su_class(j) /stotal
-        srelv(ns,j) = su_classv(j)/stotalv
-        utest(ns) = utest(ns) + srelv(ns,j)
-        su_srelv(ns,j) = utest(ns)
-      end if
-    end do    ! j nclass
-    !
-  end do     ! ns nats
-  !
-  !      ! loop over soil types ns ends
-  !
-  return
+
+  ! The variables are called mrel and srel where rel = "relative"
+  ! but they won't actually become relative distributions until the 
+  ! final step where they are divided by mtot and stot respectively.
+
+  mrel(:,:) = 0.
+  srel(:,:) = 0.
+
+  do isoil = 1,nsoils 
+
+    ! go through soil components (coarse/fine sand, silt, clay)
+    do imode = 1,nmodes
+
+      ! read in properties for this component
+      dmed = solspe((imode-1)*3+1,isoil)  ! median diameter of this component
+      sig  = solspe((imode-1)*3+2,isoil)  ! standard deviation of this component
+      frac = solspe((imode-1)*3+3,isoil)  ! fractional contribution of this component
+
+      ! pre-calculate some terms for Marticorena 1995 eqn 29
+      term1 = frac / (sqrt(2.*pi)*log(sig)) 
+      term2 = -2.*(log(sig))**2.
+
+      ! iterate over particle sizes
+      diam = dmin
+      do ibin = 1,nbins 
+
+        ! calc terms for Marticorena 1995 eqn 29: dM(Dp) / dln(Dp) = sum(...)
+        term3 = (log(diam)-log(dmed))**2.
+        dM = term1 * exp(term3/term2) ! the "..." in sum(...)
+        if (dM<=10.*ytiny) dM=0.
+
+        ! calc denom for Marticorena 1995 eqn 30: dS(Dp) = dM(Dp)/(...)
+        dS_denom = (2./3.) * rhop * diam  
+
+        ! add to integral for this soil component (within this Dp step)
+        mrel(isoil,ibin) = mrel(isoil,ibin) + dM*dstep 
+        srel(isoil,ibin) = srel(isoil,ibin) + (dM/dS_denom)*dstep 
+
+        ! prepare for next step
+        diam = diam * exp(dstep)
+
+      end do  ! finished integrating over particle size for this soil component
+    end do  ! finished iterating over soil components (coarse/fine sand, silt, clay) for this soil type
+
+    ! For this soil type, calculate mtotal and stotal and use them 
+    ! to make mrel and srel "relative" as implied by the variable name
+
+    mtotal = sum(mrel(isoil,:))
+    stotal = sum(srel(isoil,:))
+
+    mrel(isoil,:) = mrel(isoil,:) / mtotal
+    srel(isoil,:) = srel(isoil,:) / stotal
+
+    ! calculate cumulative mass distribution
+    mcum(isoil,1) = mrel(isoil,1)
+    do ibin = 2,nbins
+      mcum(isoil,ibin) = mcum(isoil,ibin-1)+mrel(isoil,ibin)
+    end do
+    
+  end do ! finished calculating mrel, srel for this soil type
+
+  !--------------------------------------------------------------------
+
 end subroutine duinit
