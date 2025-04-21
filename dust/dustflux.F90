@@ -140,10 +140,8 @@ subroutine dustflux(fluxdist, uth, mrel, mcum, srel, dust_mask,     &
   !          The equations are for a double drag partitioning, but 
   !          we are using the same (climatological) roughness lengths 
   !          for z01 (most common roughness element) and z02 
-  !          (sparse, large rougness elements). More damningly, the 
-  !          original code sets x12=0 and f_eff=1 - so we aren't 
-  !          doing any adjustment at all! I'm including the possibility
-  !          here in case we later pick a better x12.
+  !          (sparse, large rougness elements) so we aren't fully 
+  !          taking advantage of this capability in the code. 
   !
 
   do il = 1, ilga 
