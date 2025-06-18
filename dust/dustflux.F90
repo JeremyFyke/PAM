@@ -12,13 +12,13 @@
 !> @authors R. Digby, Y. Peng, K. von Salzen
 !
 !-----------------------------------------------------------------------
-subroutine dustflux(fluxdist, uth, mrel, mcum, srel, dust_mask,     &
+subroutine dustflux(fluxdist, dust_mask,                            &
                     ustarbs, zspdsbs, flnd, barefrac, gt, smfr, fn, &
                     suz0, spot, st01, st02, st03, st04,             &
                     st06, st13, st14, st15, st16, st17,             &
                     ilga)
 
-  use duparm, only : nsoils, nbins, nmodes, solspe, &
+  use duparm, only : nsoils, nbins, nmodes, solspe, uth, mrel, mcum, srel, &
                      z0s, x12, w0, dmin, dstep, rhoa, rhop
 
   use sdphys, only : grav
@@ -30,11 +30,6 @@ subroutine dustflux(fluxdist, uth, mrel, mcum, srel, dust_mask,     &
   !
   !      * i/o fields.
   !
-  real, intent(in), dimension(nbins)        :: uth  !< (from duinit) threshold wind friction vel for a smooth dry surface [cm/s]
-  real, intent(in), dimension(nsoils,nbins) :: mrel !< (from duinit) mass distribution of each soil type [dimensionless]
-  real, intent(in), dimension(nsoils,nbins) :: mcum !< (from duinit) cumulative mass distribution of each soil type [dimensionless]
-  real, intent(in), dimension(nsoils,nbins) :: srel !< (from duinit) "relative surface" distribution of each soil type [dimensionless]
-  ! 
   real, intent(in), dimension(ilga) :: ustarbs  !< wind friction velocity [m/s]
   real, intent(in), dimension(ilga) :: zspdsbs  !< surface wind speed including gustiness enhancement [m/s]
   real, intent(in), dimension(ilga) :: flnd     !< land fraction [dimensionless]
@@ -191,7 +186,7 @@ subroutine dustflux(fluxdist, uth, mrel, mcum, srel, dust_mask,     &
     do il = 1, ilga
       if (flnd(il) > 0. .and. gt(il) > 273.15) then
         actual_moist(il) = smfr(il) / rhop * 100. 
-        if (actual_moist(il)>100.) actual_moist(il) = 100. 
+        actual_moist(il) = min(actual_moist(il), 100.)
       else 
         actual_moist(il) = 0. 
       end if
