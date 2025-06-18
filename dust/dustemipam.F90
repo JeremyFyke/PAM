@@ -72,11 +72,6 @@ subroutine dustemipam(pedndt, pedmdt, pidfdt, pidndt, pidmdt, pimas,    &
   ! 
   !  internal work fields
   !
-  real, dimension(nbins) :: uth !< threshold wind friction vel for a smooth dry surface [cm/s]
-  real, dimension(nsoils,nbins) :: mrel !< mass distribution of each soil type [dimensionless]
-  real, dimension(nsoils,nbins) :: mcum !< cumulative mass distribution of each soil type [dimensionless]
-  real, dimension(nsoils,nbins) :: srel !< "relative surface" distribution of each soil type [dimensionless]
-  !
   real, dimension(ilga,isintmd) :: cimast !<
   real, dimension(ilga,1,isextmd) :: fephi0 !<
   real, dimension(ilga,1,isextmd) :: fen0 !<
@@ -111,14 +106,7 @@ subroutine dustemipam(pedndt, pedmdt, pidfdt, pidndt, pidmdt, pimas,    &
   ! 
   character (len=3) :: int_or_ext ! flag: are we doing calculations for int or ext mixed?
   !
-  !  call duinit: calculate inputs for dust emission
-  !  only needs to be done once/run but is alas done every timestep
-  !
-  
-  call duinit(uth, mrel, mcum, srel)
-
-  !
-  !  call dustflux: calculate emission flux per gridcell 
+  !  call dustflux: calculate emission flux per gridcell
   !  in 192 size bins. "fluxmas" is called "fluxdist" in 
   !  dustflux.F90 but here renamed to emphasize that it is 
   !  the mass flux, as opposed to the number flux which we 
@@ -126,7 +114,7 @@ subroutine dustemipam(pedndt, pedmdt, pidfdt, pidndt, pidmdt, pimas,    &
   !  Note that dustflux() scales by barefrac but not flnd.
   !  We will apply flnd after calculating PLA parameters.
   !
-  call dustflux(fluxmas, uth, mrel, mcum, srel, dmsk,             & 
+  call dustflux(fluxmas, dmsk,                           &
                 ustarbs, zspdsbs, flnd, barefrac, gt, smfrac, fn, &
                 suz0, spot, st01, st02, st03, st04,      &
                 st06, st13, st14, st15, st16, st17,      &

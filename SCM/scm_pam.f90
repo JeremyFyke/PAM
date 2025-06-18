@@ -1010,6 +1010,9 @@ program driver_pam
       iaind(n)=iainda(n)
     end do
     !
+    ! Calculate inputs for dust emission
+    call duinit()
+    !
     !-----------------------------------------------------------------------
     !     * read and save parameters for individual aerosol chemical types.
     !
