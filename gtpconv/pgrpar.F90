@@ -227,7 +227,7 @@ subroutine pgrpar (dp0l,dp1l,dp2l,dp3l,dp4l, &
           end if
         end do
       end do
-      term2=max(term1**2+cgr2tot(:,:,isi)**2-2.*cgr1tot(:,:,isi),0.)
+      term2=max(term1**2+cgr2tot(:,:,isi)**2-2.*cgr1tot(:,:,isi),0._r8)
       term3=sqrt(term2)
       term3=(term3-cgr2tot(:,:,isi))
       term3=max(term3,dryr(:,:,1))

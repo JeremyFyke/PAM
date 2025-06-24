@@ -21,7 +21,6 @@ subroutine initphys(xrow,sfrc,iaind,ntracp,ilg,il1,il2,ilev, &
   !
   !     * input arrays and scalars
   !
-  integer, intent(in), dimension(ntracp) :: iaind !< Aerosol tracer index array
   integer, intent(in) :: ilg !< Horizontal (lat/lon) grid cell index
   integer, intent(in) :: il1 !< Start index of first horizontal grid cell
   integer, intent(in) :: il2 !< Index of last horizontal grid cell
@@ -40,6 +39,7 @@ subroutine initphys(xrow,sfrc,iaind,ntracp,ilg,il1,il2,ilev, &
   integer, intent(in) :: ihno3
   integer, intent(in) :: inh3
   logical, intent(in) :: knitrate
+  integer, intent(in), dimension(ntracp) :: iaind !< Aerosol tracer index array
   !
   !     * output arrays.
   !

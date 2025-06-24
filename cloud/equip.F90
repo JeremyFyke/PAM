@@ -11,15 +11,15 @@ subroutine equip (ilg,ilev,neqp,ilevi,il1,il2,achpa,atemp)
   !
   implicit none
   !
-  real, intent(in), dimension(ilg,ilev) :: atemp !< Variable description\f$[units]\f$
-  real(r8), intent(out), dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
-  !
   integer, intent(in) :: ilg   !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: ilev   !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: neqp !< Variable description\f$[units]\f$
   integer, intent(in) :: ilevi   !< Variable description\f$[units]\f$
   integer, intent(in) :: il1   !< Index of first atmospheric column for calculations \f$[unitless]\f$
   integer, intent(in) :: il2   !< Index of last atmospheric column for calculations \f$[unitless]\f$
+  !
+  real, intent(in), dimension(ilg,ilev) :: atemp !< Variable description\f$[units]\f$
+  real(r8), intent(out), dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
   !-----------------------------------------------------------------------
   integer :: l !< Variable description\f$[units]\f$
   integer :: il !< Variable description\f$[units]\f$

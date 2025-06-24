@@ -24,9 +24,9 @@ subroutine mach_hetv_activity(ne, t, m_h, m_hso4, m_nh4, m_no3, m_so4, &
 ! local variables
 !
    real(kind=8), parameter     :: ag = 0.511d0  !(gk/mole)**0.5
-   real(kind=8), parameter     :: gmin = 1.0d-05, gmax = 1.0d+05 !cap on activity coefficients
+   real(kind=4), parameter     :: gmin = 1.0e-05, gmax = 1.0e+05 !cap on activity coefficients
    integer                     :: i
-   real(kind=8), parameter     :: ionmin = 1.0d-30  ! minimum allowable ionic concentrati
+   real(kind=4), parameter     :: ionmin = 1.0e-30  ! minimum allowable ionic concentrati
    real(kind=8)                :: fac, tc
    real(kind=8)                :: ttt, fgamma
    real(kind=8), dimension(ne) :: g0_h_no3, g0_h2_so4, g0_h_hso4, g0_nh4_no3, g0_nh42_so4, g0_nh4_hso4
@@ -87,7 +87,8 @@ subroutine mach_hetv_activity(ne, t, m_h, m_hso4, m_nh4, m_no3, m_so4, &
                                   g_nh42_so4_r, g_nh4_hso4_r, g_nh4_no3_r, g_h2_so4_r, &
                                   g_h_no3_v, g_h_hso4_v, g_nh42_so4_v, g_nh4_hso4_v,   &
                                   g_nh4_no3_v, g_h2_so4_v
-   real(kind=8), dimension(ne) :: ion, sqion, m_oh
+   real(kind=8), dimension(ne) :: ion, sqion
+   real(kind=4), dimension(ne) :: m_oh
 !
 !----------------------------------------------------------------------
 !Name      |Description                           |T  |Dimensions |In/|
@@ -590,20 +591,20 @@ subroutine mach_hetv_activity(ne, t, m_h, m_hso4, m_nh4, m_no3, m_so4, &
       ttt = 1.0d0 / ion(i)
       x_h_no3 = max(m_h(i), ionmin) * ttt
       y_no3_h = max(m_no3(i), ionmin) * ttt
-      x_h2_so4 = 2.25d0 * max(m_h(i), ionmin) * ttt
+      x_h2_so4 = 2.25d0 * x_h_no3
       y_so4_h2 = 2.25d0 * max(m_so4(i), ionmin) * ttt
-      x_h_hso4 = max(m_h(i), ionmin) * ttt
-      y_hso4_h = max(m_hso4(i), ionmin)*ttt
-!      x_h_oh = max(m_h(i), ionmin) * ttt
+      x_h_hso4 = x_h_no3
+      y_hso4_h = max(m_hso4(i), ionmin) * ttt
+!      x_h_oh = x_h_no3
       y_oh_h = max(m_oh(i), ionmin) * ttt
       x_nh4_no3 = max(m_nh4(i), ionmin) * ttt
-      y_no3_nh4 = max(m_no3(i), ionmin) * ttt
-      x_nh42_so4 = 2.25d0 * max(m_nh4(i), ionmin) *ttt
-      y_so4_nh42 = 2.25d0 * max(m_so4(i), ionmin) *ttt
-      x_nh4_hso4 = max(m_nh4(i), ionmin) * ttt
-      y_hso4_nh4 = max(m_hso4(i), ionmin) * ttt
-!      x_nh4_oh = max(m_nh4(i), ionmin) * ttt
-      y_oh_nh4 = max(m_oh(i), ionmin) * ttt
+      y_no3_nh4 = y_no3_h
+      x_nh42_so4 = 2.25d0 * x_nh4_no3
+      y_so4_nh42 = y_so4_h2
+      x_nh4_hso4 = x_nh4_no3
+      y_hso4_nh4 = y_hso4_h
+!      x_nh4_oh = x_nh4_no3
+      y_oh_nh4 = y_oh_h
 !
 !  Cations (F1's of Pilinis and Seinfeld):
 !  Note:  g0_nh4_oh and g_h_oh are both 1.0, so
@@ -649,9 +650,9 @@ subroutine mach_hetv_activity(ne, t, m_h, m_hso4, m_nh4, m_no3, m_so4, &
 !  here, a higher accuracy series is used.
 !
 !  H+, HSO4-:
-      g_h_hso4(i) = min(max(g_h_hso4(i), -30.0d0), 30.0d0)
+      g_h_hso4(i) = min(max(g_h_hso4(i), -30.0), 30.0)
 !  2 H+, SO4=:
-      g_h2_so4(i) = min(max(g_h2_so4(i), -30.0d0), 30.0d0)
+      g_h2_so4(i) = min(max(g_h2_so4(i), -30.0), 30.0)
 !
 !  Note that the algorithm employed here makes use of
 !  sign functions in order to ensure that the smallest
@@ -727,9 +728,9 @@ subroutine mach_hetv_activity(ne, t, m_h, m_hso4, m_nh4, m_no3, m_so4, &
          g_nh4_no3(i) = ttt + 0.5d0 * (f_nh4(i) + f_no3(i))
 !
 !  H+, NO3-:
-         g_h_no3(i) = min(max(g_h_no3(i), -30.0d0), 30.0d0)
+         g_h_no3(i) = min(max(g_h_no3(i), -30.0), 30.0)
 !  NH4+, NO3-:
-         g_nh4_no3(i) = min(max(g_nh4_no3(i), -30.0d0), 30.0d0)
+         g_nh4_no3(i) = min(max(g_nh4_no3(i), -30.0), 30.0)
 !
 !  H+, NO3-:
          g_h_no3_p = dble(int(g_h_no3(i)))
@@ -775,7 +776,7 @@ subroutine mach_hetv_activity(ne, t, m_h, m_hso4, m_nh4, m_no3, m_so4, &
       do i = 1, ne
          ttt = -ag * sqion(i) / (1.0d0 + sqion(i))
          g_nh4_hso4(i) = ttt + 0.5d0 * (f_nh4(i) + f_hso4(i))
-         g_nh4_hso4(i) = min(max(g_nh4_hso4(i), -30.0d0), 30.0d0)
+         g_nh4_hso4(i) = min(max(g_nh4_hso4(i), -30.0), 30.0)
 !
          g_nh4_hso4_p = dble(int(g_nh4_hso4(i)))
          g_nh4_hso4_r = g_nh4_hso4(i) - g_nh4_hso4_p
@@ -801,7 +802,7 @@ subroutine mach_hetv_activity(ne, t, m_h, m_hso4, m_nh4, m_no3, m_so4, &
       do i = 1, ne
          ttt = -ag * sqion(i) / (1.0d0 + sqion(i))
          g_nh42_so4(i) = 2.0d0 * (ttt + 0.3333333333333333d0 * (f_nh4(i) + f_so4(i) * 0.5d0))
-         g_nh42_so4(i) = min(max(g_nh42_so4(i), -30.0d0), 30.0d0)
+         g_nh42_so4(i) = min(max(g_nh42_so4(i), -30.0), 30.0)
 !
          g_nh42_so4_p = dble(int(g_nh42_so4(i)))
          g_nh42_so4_r = g_nh42_so4(i) - g_nh42_so4_p

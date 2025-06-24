@@ -38,7 +38,7 @@ subroutine nm2par0 (pin0,piphi0,pipsi,piphis0,pidphi0,piddn,pinum,pimas,pifrcs, 
   real, intent(in),  dimension(ilga,leva,isaint) :: pidphi0 !< Section size parameter for internally mixed aerosol
   real, intent(in),  dimension(ilga,leva,isaint) :: piphis0 !< Dry particle size (\f$ln(R_p /R_0)\f$) at the boundaries of
   !< the size sections for internally mixed aerosol
-  real, intent(out), dimension(ilga,leva,isaint,kints) :: pifrcs !< Aerosol (dry) mass fraction of salts
+  real, intent(in), dimension(ilga,leva,isaint,kints) :: pifrcs !< Aerosol (dry) mass fraction of salts
   real, intent(in),    optional, dimension(ilga,leva,isaext) :: peddn !< (Dry) density for externally mixed aerosol particles
   !< \f$[kg/m^3]\f$    optional,
   real, intent(inout), optional, dimension(ilga,leva,isaext) :: pemas !< Aerosol (dry) mass concentration for externally mixed

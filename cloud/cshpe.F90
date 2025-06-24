@@ -11,6 +11,8 @@ subroutine cshpe(lb,lt,l0,ilgat,klclc,ilgatt,sv,yna,ilga,leva)
   !
   implicit none
   !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   integer, intent(in) :: ilgatt !<
   real, intent(in) :: yna !<
   integer, intent(out), dimension(ilgatt) :: ilgat !<
@@ -18,8 +20,6 @@ subroutine cshpe(lb,lt,l0,ilgat,klclc,ilgatt,sv,yna,ilga,leva)
   integer, intent(out), dimension(ilgatt) :: lt !<
   integer, intent(out), dimension(ilgatt) :: l0 !<
   logical, intent(in), dimension(ilga,leva) :: klclc !<
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
   real, intent(inout), dimension(ilga,leva) :: sv !< Vertical profile of supersaturation
   !
   !     internal work variables
