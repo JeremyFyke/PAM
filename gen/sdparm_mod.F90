@@ -28,7 +28,7 @@ module sdparm
   real,     parameter :: ypi=3.141592653589793_r8 !<
   real,     parameter :: sqrtpi=1.772453850905516_r8 !<
   real,     parameter :: ycnst=4._r8*ypi/3._r8 !<
-  real(r8), parameter :: tstt2=1. !<
+  real(r8), parameter :: tstt2=1._r8 !<
   real(r4), parameter :: tstt1=1. !<
   real,     parameter :: tstt=1. !<
   real(r8), parameter :: ylarge8=1.e-09_r8*huge(tstt2) !<
