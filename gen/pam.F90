@@ -7,15 +7,13 @@
 subroutine pam(trac,trrat, &
                      zha,zfa,pha,pfa,dpa,ta,rva,qtna,hmna,rha,rhta,wcta, &
                      spmrep,szmlwc,spfsnow,spfrain,szclf,sclrfr,sclrfs, &
-                     spfevap,spfsubl,sgpr,ogpr, &
+                     spfevap,spfsubl,sgpr,ogpr,fluxmas, &
                      docem1s,docem2s,docem3s,docem4s, &
                      dbcem1s,dbcem2s,dbcem3s,dbcem4s, &
                      dsuem1s,dsuem2s,dsuem3s,dsuem4s, &
-                     xo3,xna,xam,xnh3,fcana,pblts,smfrdu,fcsa,fgsa,fca, &
-                     fga,zspddd,zspdss,zspddu,cdmla,cdmnla,ustard, &
-                     flnddu,focndu,sicndu,gtrdu,fndu, &
-                     spot,st01,st02,st03,st04,st06,st13,st14,st15, &
-                     st16,st17,suz0,barefrac,ataus,zfsa,pfsa, &
+                     xo3,xna,xam,xnh3,fcana,pblts,fcsa,fgsa,fca, &
+                     fga,zspddd,zspdss,cdmla,cdmnla, &
+                     flnddu,focndu,ataus,zfsa,pfsa, &
                      g_h_hso4,g_h2_so4,g_h_no3,g_nh4_no3, &
                      oednio,oercio,oidnio,oircio,svvbio,svmbio,svcbio, &
                      devbio,dembio,decbio,divbio,dimbio,dicbio,revbio, &
@@ -29,8 +27,8 @@ subroutine pam(trac,trrat, &
                      vbcw,vasw,vmdw,vssw,voad,vbcd,vasd,vmdd,vssd,voag, &
                      vbcg,vasg,vmdg,vssg,vasi,vas1,vas2,vas3,henr,o3frc, &
                      h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco, &
-                     dmsk,defa,defc,defz,dtpam, &
-                     sicn_crt,co2,icana,leva,ilga,knt,lsvdust,knitrate, &
+                     defa,defc,defz,dtpam, &
+                     co2,icana,leva,ilga,knt,lsvdust,knitrate, &
                      pevdrm,pevdrn,pivdrm,pivdrn,piph)
   !
   use compar, only : kxtra2,icfrq,nstpavg,isdiag,isdust,kxtra1
@@ -43,6 +41,7 @@ subroutine pam(trac,trrat, &
   use scparm, only : cephi,ciphi,isesc,isext,isextb,isint,isintb
   use sdphys, only : grav,rgas
   use nm2par, only : nm2par0, saltcmp
+  use duparm, only : nbins
   !
   implicit none
   !
@@ -63,7 +62,6 @@ subroutine pam(trac,trrat, &
   logical, intent(in) :: lsvdust !< switch for turning on/off extra diagnostic calculations for mineral dust processes
   logical, intent(in) :: knitrate !< switch for turning on/off prognostic nitrate/ammonium
   real, intent(in) :: dtpam !< PAM internal time step \f$[s]\f$
-  real, intent(in) :: sicn_crt !< Critical sea ice fraction
   real, intent(in) :: co2 !< Carbon dioxide mixing ratio
 
   integer, intent(inout), dimension(ilga,leva)             :: svcbio !<
@@ -115,6 +113,7 @@ subroutine pam(trac,trrat, &
   real, intent(in), dimension(ilga,leva) :: sclrfs !< Snow fraction (clear-sky part of grid cell that contains snow)
   real, intent(in), dimension(ilga,leva) :: spfevap !< Fraction of rain that evaporates in a model time step
   real, intent(in), dimension(ilga,leva) :: spfsubl !< Fraction of snow that sublimates in a model time step
+  real, intent(in), dimension(ilga,nbins) :: fluxmas !< size-resolved dust flux \f$[g/cm2/s]\f$
   real, intent(in), dimension(ilga,leva) :: docem1s !< Organic aerosol emission rate for open vegetation and biofuel
   !< burning \f$[kg/kg/sec]\f$
   real, intent(in), dimension(ilga,leva) :: docem2s !< Organic aerosol emission rate for fossil fuel burning \f$[kg/kg/sec]\f$
@@ -135,35 +134,16 @@ subroutine pam(trac,trrat, &
   real, intent(in), dimension(ilga,leva) :: xam !< Ammonia volume mixing ratio plus ammonium volume mixing ratio \f$[m^3/m^3]\f$
   real, intent(in), dimension(ilga,leva) :: xnh3 !< Ammonia volume mixing ratio \f$[m^3/m^3]\f$
   real, intent(in), dimension(ilga,icana+1) :: fcana !< Fraction of canopy
-  real, intent(in), dimension(ilga) :: smfrdu !< Soil moisture fraction
   real, intent(in), dimension(ilga) :: fcsa !< Fraction of canopy over snow on ground in a grid cell
   real, intent(in), dimension(ilga) :: fgsa !< Fraction of snow on bare ground in a grid cell
   real, intent(in), dimension(ilga) :: fca !< Fraction of snow-free canopy in a grid cell
   real, intent(in), dimension(ilga) :: fga !< Fraction of snow-free bare ground in a grid cell
   real, intent(in), dimension(ilga) :: zspddd !< Model surface horizontal wind speed \f$[m/sec]\f$
   real, intent(in), dimension(ilga) :: zspdss !< Model surface horizontal wind speed over open ocean \f$[m/sec]\f$
-  real, intent(in), dimension(ilga) :: zspddu !< Model surface horizontal wind speed over bare ground \f$[m/sec]\f$
   real, intent(in), dimension(ilga) :: cdmla !< Surface drag coefficient over land (dimensionless)
   real, intent(in), dimension(ilga) :: cdmnla !< Surface drag coefficient over water, ice, and open ocean (dimensionless)
-  real, intent(in), dimension(ilga) :: ustard !< Friction velocity over bare ground \f$[m/sec]\f$
   real, intent(in), dimension(ilga) :: flnddu !< Fraction of land in a grid cell
   real, intent(in), dimension(ilga) :: focndu !< Fraction of open ocean in a grid cell
-  real, intent(in), dimension(ilga) :: sicndu !< Sea ice fraction
-  real, intent(in), dimension(ilga) :: gtrdu !< Temperature in bare ground \f$[K]\f$
-  real, intent(in), dimension(ilga) :: fndu !< Fraction of snow on ground
-  real, intent(in), dimension(ilga) :: suz0 !< Aerodynamic roughness length for bare ground
-  real, intent(in), dimension(ilga) :: barefrac !< Bare soil fraction
-  real, intent(in), dimension(ilga) :: spot !< Fraction of paleo lake beds
-  real, intent(in), dimension(ilga) :: st01 !< Fraction of bare ground with medium grain size
-  real, intent(in), dimension(ilga) :: st02 !< Fraction of bare ground with medium grain size
-  real, intent(in), dimension(ilga) :: st03 !< Fraction of bare ground with fine grain size
-  real, intent(in), dimension(ilga) :: st04 !< Fraction of bare ground with coarse to medium grain size
-  real, intent(in), dimension(ilga) :: st06 !< Fraction of bare ground with fine to medium grain size
-  real, intent(in), dimension(ilga) :: st13 !< Fraction of bare ground for asian taklimakan
-  real, intent(in), dimension(ilga) :: st14 !< Fraction of bare ground for asian loess
-  real, intent(in), dimension(ilga) :: st15 !< Fraction of bare ground for asian gobi
-  real, intent(in), dimension(ilga) :: st16 !< Fraction of bare ground for asian desert and sandland
-  real, intent(in), dimension(ilga) :: st17 !< Fraction of bare ground for asian other mixture soil
   real, intent(in), dimension(ilga) :: ataus !< Aging time scale of hydrophobic black carbon \f$[sec]\f$
   real, intent(in), dimension(ilga) :: zfsa !< Height of surface (bottom of atmosphere) \f$[m]\f$
   real, intent(in), dimension(ilga) :: pfsa !< Pressure at surface (bottom of atmosphere) \f$[Pa]\f$
@@ -254,7 +234,6 @@ subroutine pam(trac,trrat, &
   real, intent(out), dimension(ilga,isdust) :: dmco !< PLA diagnostic array (emission mass size distribution flux for mineral dust 2) \f$[kg/m^2/sec]\f$
   real, intent(out), dimension(ilga,isdust) :: dnac !< PLA diagnostic array (emission number size distribution flux for mineral dust 1) \f$[/m^2/sec]\f$
   real, intent(out), dimension(ilga,isdust) :: dnco !< PLA diagnostic array (emission number size distribution flux for mineral dust 2) \f$[/m^2/sec]\f$
-  real, intent(out), dimension(ilga) :: dmsk !< PLA diagnostic array (mask: is this gridcell a potential dust source?) \f$[dimensionless]\f$
   real, intent(out), dimension(ilga) :: defa !< PLA diagnostic array (emission flux of mineral dust mass for accumulation mode) \f$[kg/m^2/sec]\f$
   real, intent(out), dimension(ilga) :: defc !< PLA diagnostic array (emission flux of mineral dust mass for coarse mode) \f$[kg/m^2/sec]\f$
   real, intent(out), dimension(ilga) :: defz !< PLA diagnostic array (emission flux of mineral dust mass for ultracoarse mode) \f$[kg/m^2/sec]\f$
@@ -982,7 +961,7 @@ subroutine pam(trac,trrat, &
   call ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
                   penum,pimas,pinum,pedphi0,pephis0,pidphi0, &
                   piphis0,pifrc,piddn,zspdss,focndu, &
-                  sicndu,dtpam,sicn_crt,ilga,leva)
+                  dtpam,ilga,leva)
   !
   !     * diagnose total emissions for sea salt. for externally mixed aerosol.
   !
@@ -1058,12 +1037,9 @@ subroutine pam(trac,trrat, &
   !     * mineral dust emissions.
   !
   if (kextmd>0 .or. kintmd>0) then
-    call dustemipam(pedndt, pedmdt, pidfdt, pidndt, pidmdt, pimas,              &
-                      pedphi0, pephis0, pidphi0, piphis0, pifrc,                &
-                      dmsk, defa, defc, defz,                                   &
-                      ustard, zspddu, flnddu, barefrac, gtrdu, smfrdu, fndu,  &
-                      suz0, spot, st01, st02, st03, st04,     &
-                      st06, st13, st14, st15, st16, st17,     &
+    call dustemipam(pedndt, pedmdt, pidfdt, pidndt, pidmdt, pimas, &
+                      pedphi0, pephis0, pidphi0, piphis0, pifrc,   &
+                      defa, defc, defz, fluxmas, flnddu,           &
                       dpa, dtpam, ilga, leva)
     !
     !       * write to dust emission size distribution diagnostics
