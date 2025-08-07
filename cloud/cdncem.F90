@@ -21,7 +21,7 @@ subroutine cdncem(emcdnc,pemas,pepsi,pimas,pipsi,pifrc, &
   real, intent(in), dimension(ilga,leva,isaint)      :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$
   real, intent(in), dimension(ilga,leva,isaint)      :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
   real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type for internally mixed aerosol
-  real, intent(out), dimension(ilga,leva)            :: emcdnc !< CDNC concentration (droplets per m**3)
+  real, intent(out), dimension(ilga,leva)            :: emcdnc !< CDNC concentration (droplets per cm**3)
   real, dimension(ilga,leva)                         :: sulph  !< sulphate concentration (mg/m**3)
   integer :: is !<
 
@@ -55,8 +55,8 @@ subroutine cdncem(emcdnc,pemas,pepsi,pimas,pipsi,pifrc, &
   end where
   !
   !-----------------------------------------------------------------------
-  !     * cdnc concentration (droplets per m**3).
+  !     * cdnc concentration (droplets per cm**3).
   !
-  emcdnc = cdnc_fac * sulph ** cdnc_exp * 1.e+06
+  emcdnc = cdnc_fac * sulph ** cdnc_exp
   !
 end subroutine cdncem

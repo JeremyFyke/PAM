@@ -437,14 +437,14 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
                   rhoa,ilga,leva)
   vcne=0.
   where (kcldf)
-    ccne=emcdnc*rhoa*1.e-06
+    ccne=emcdnc  ! drops per cm**3
   else where
     ccne=0.
   end where
   do l=1,leva
     do il=1,ilga
       if (kcldf(il,l) ) then
-        vcne(il)=vcne(il)+vitrm(il,l)*emcdnc(il,l)*1.e-06
+        vcne(il)=vcne(il)+emcdnc(il,l)*vitrm(il,l)/rhoa(il,l)
       end if
     end do
   end do
