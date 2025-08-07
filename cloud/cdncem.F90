@@ -9,7 +9,8 @@ subroutine cdncem(emcdnc,pemas,pepsi,pimas,pipsi,pifrc, &
                         rhoa,ilga,leva)
   !
   use sdparm, only : iexso4,iinso4,isaext,isaint,isextso4,isintso4, &
-                         kextso4,kint,kintso4,wamsul,wso4,yna,ysmall,ytiny
+                         kextso4,kint,kintso4,wamsul,wso4,yna,ysmall,ytiny, &
+                         cdnc_fac,cdnc_exp
   !
   implicit none
   !
@@ -24,9 +25,6 @@ subroutine cdncem(emcdnc,pemas,pepsi,pimas,pipsi,pifrc, &
   real, intent(out), dimension(ilga,leva)            :: emcdnc !< CDNC concentration (droplets per cm**3)
   real, dimension(ilga,leva)                         :: sulph  !< sulphate concentration (mg/m**3)
   integer :: is !<
-
-  real :: cdnc_fac = 60  !< scale factor for empirical CDNC calculation (can be overwritten by ap_cdnc_fac)
-  real :: cdnc_exp = 0.2 !< exponent for empirical CDNC calculation (can be overwritten by ap_cdnc_exp)
 
   !
   !-----------------------------------------------------------------------
