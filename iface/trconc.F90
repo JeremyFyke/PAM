@@ -15,6 +15,13 @@ subroutine trconc (coacnc,cbccnc,cascnc,cno3cnc,cnh4cnc,cmdcnc,csscnc,xrow,rhoa,
   !
   implicit none
   !
+  integer, intent(in) :: il1 !< Start index of first horizontal grid cell
+  integer, intent(in) :: il2 !< Index of last horizontal grid cell
+  integer, intent(in) :: ilg !< Horizontal (lat/lon) grid cell index
+  integer, intent(in) :: ilev !< Number of vertical grid cells
+  integer, intent(in) :: msg !< Array dimension for PLA aerosol calculations
+  integer, intent(in) :: ntrac !< Number of tracers
+  integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
   real, intent(in), dimension(ilg,ilev) :: rhoa !< Air density \f$[kg/m^3]\f$
   real, intent(in), dimension(ilg,ilev,ntrac) :: xrow !< Grid-cell mean tracer mass mixing ratio \f$[kg/kg]\f$
   real, intent(out), dimension(ilg,ilev) :: coacnc !< Mass concentration of organic aerosol in air \f$[kg/m^3]\f$
@@ -24,13 +31,6 @@ subroutine trconc (coacnc,cbccnc,cascnc,cno3cnc,cnh4cnc,cmdcnc,csscnc,xrow,rhoa,
   real, intent(out), dimension(ilg,ilev) :: cnh4cnc !< Mass concentration of ammonium in air \f$[kg/m^3]\f$
   real, intent(out), dimension(ilg,ilev) :: cmdcnc !< Mass concentration of mineral dust in air \f$[kg/m^3]\f$
   real, intent(out), dimension(ilg,ilev) :: csscnc !< Mass concentration of sea salt in air \f$[kg/m^3]\f$
-  integer, intent(in) :: il1 !< Start index of first horizontal grid cell
-  integer, intent(in) :: il2 !< Index of last horizontal grid cell
-  integer, intent(in) :: ilg !< Horizontal (lat/lon) grid cell index
-  integer, intent(in) :: ilev !< Number of vertical grid cells
-  integer, intent(in) :: msg !< Array dimension for PLA aerosol calculations
-  integer, intent(in) :: ntrac !< Number of tracers
-  integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
   !
   !     internal work variables
   !

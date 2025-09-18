@@ -9,7 +9,7 @@ subroutine gtss (dso4dt,dsoadt,peddn,pen0,penum,pephi0,pepsi, &
                         ilga,leva,cnds,cndo)
   !
   use sdparm, only : aextf,iexss,isaext,isextss,kextss,ngasgp,mh2so4,wso4,wh2so4, &
-                         pedphis,pephiss,r0,wamsul,wh2so4,ylarge,ysec,ysmall,ytiny
+                         pedphis,pephiss,r0,wamsul,wh2so4,ylarge,ysec,ysmall,ytiny8
   use fpdef,  only : r8
   !
   implicit none
@@ -127,8 +127,8 @@ subroutine gtss (dso4dt,dsoadt,peddn,pen0,penum,pephi0,pepsi, &
   !     parameters for time-evolution of gas concentrations
   !     to equilibrium solution (ctmp).
   !
-  ctmps=sgpr/max(acnd,ytiny)
-  ctmpo=ogpr/max(acnd,ytiny)
+  ctmps=sgpr/max(acnd,ytiny8)
+  ctmpo=ogpr/max(acnd,ytiny8)
   plam=acnd
   dbl1=-plam*dt
   dbl2=exp(dbl1)

@@ -425,7 +425,7 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
     !
     !      Dunne's parameterization of nucleation at high h2so4 conc.
     !
-    h2so4a=max(h2so4t,ytiny)
+    h2so4a=max(h2so4t,ytiny8)
     call dunnepar(sclncl,adu,cnh3n,cnh3ch,rkbn,rkbch,rktn,rktch, &
                   dualfa,prion,t,rh,rhoa,h2so4a,cnh3v,yscale, &
                   ym3tocm3,ysdunne,ilga,leva)
@@ -440,7 +440,7 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
     !       upper/lower bound on equilibrated h2so4 concentration based
     !       on h2so4 mass budget with linearized nucleation term.
     !
-    where (h2so4a > ytiny)
+    where (h2so4a > ytiny8)
       where (afuna <= 0. )
         ctmpy=sgprt
         ctmpx=acndso4-gnucla/h2so4a
@@ -464,13 +464,13 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
       h2so4b=max(h2so4l,h2so4a/ysec)
     end where
     sxpt=real(int(sxpt))
-    where (afuna > 0. .and. sxpt > ytiny &
+    where (afuna > 0. .and. sxpt > ytiny8 &
         .and. 2+abs(exponent(sgprt) - exponent(anucl)) &
         < maxexponent(sgprt) .and. anucl/=0. )
       ctmp=(sgprt/anucl)**(1./sxpt)
       h2so4b=min(h2so4b,ctmp)
     end where
-    h2so4b=max(h2so4b,ytiny)
+    h2so4b=max(h2so4b,ytiny8)
     !
     !       Dunne's parameterization of nucleation at upper/lower H2SO4 conc.
     !
@@ -488,7 +488,7 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
     else where (afuna < 0. )
       h2so4c=.5*h2so4a
     end where
-    h2so4c=max(h2so4c,ytiny)
+    h2so4c=max(h2so4c,ytiny8)
     atmn=exp(-10.)
     atmx=exp(10.)
     do inds=1,itern
@@ -517,7 +517,7 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
       else where (afuna < 0. )
         h2so4c=.5*h2so4a
       end where
-      h2so4c=max(h2so4c,ytiny)
+      h2so4c=max(h2so4c,ytiny8)
     end do
     !
     !       fit power-law relationship to given h2so4 depletion rates,
@@ -645,7 +645,7 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
       where (2+abs(exponent(termy) - exponent(termx)) &
           < maxexponent(termy) .and. termx/=0. )
         expt=termy/termx
-        dbl1=max(1.+expt*term2/termx,0.)
+        dbl1=max(1.+expt*term2/termx,0._r8)
         dbl2=1./expt
         dbl1=dbl1**dbl2
         ctmp=ctmp*dbl1
@@ -653,7 +653,7 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
       end where
     end do
   else
-    where (acndso4 < ytiny)
+    where (acndso4 < ytiny8)
       ctmp=h2so4t
     else where
       ctmp=sgprt/acndso4
@@ -678,7 +678,7 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
       end where
       where (ctmpx >= ch2so4f(:,:,inds) &
           .and. ctmpx <= ch2so4f(:,:,inds+1) &
-          .and. abs(term5) > ytiny)
+          .and. abs(term5) > ytiny8)
         ctmp=ctmpx
         anucl=acoef(:,:,inds)-bcoef(:,:,inds)*ch2so4f(:,:,inds)
         bnucl=bcoef(:,:,inds)
@@ -700,7 +700,7 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
       term5=term5 &
                +bcoef(:,:,idam)*(ch2so4f(:,:,ida)-ch2so4f(:,:,idam))
     end where
-    where (ctmpx > ch2so4f(:,:,ida) .and. abs(term5) > ytiny)
+    where (ctmpx > ch2so4f(:,:,ida) .and. abs(term5) > ytiny8)
       ctmp=ctmpx
       anucl=term5
       bnucl=0.
@@ -884,7 +884,7 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
   !     of the initial gas concentrations.
   !
   dgcnd=0.
-  sadtso4=max(sadtso4,0.)
+  sadtso4=max(sadtso4,0._r8)
   sadt(:,:,mh2so4)=-sadtso4
   sadt(:,:,mnh3)=0.
   sadt(:,:,mhno3)=0.
@@ -904,7 +904,7 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
       !       if possible, condensation fully neutralizes the sulfate concentration changes.
       !
       where( abs(dgce(:,:,is,mh2so4)) > ytiny .and. abs(dgce(:,:,is,mnh3)) > ytiny )
-        pertcx=max(cnh3-2.*pertc*dgce(:,:,is,mh2so4)/dgce(:,:,is,mnh3),0.)
+        pertcx=max(cnh3-2.*pertc*dgce(:,:,is,mh2so4)/dgce(:,:,is,mnh3),0._r8)
         pertcx=(cnh3-pertcx)*dgce(:,:,is,mnh3)
         pertcxmax=cnh3*dgce(:,:,is,mnh3)
       else where
@@ -1012,9 +1012,9 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
     else where
       term2=0.
     end where
-    term1=min(-fmulf*anucl*(term2*dt-sxp*termy*plfn)/rhoa,0.)
+    term1=min(-fmulf*anucl*(term2*dt-sxp*termy*plfn)/rhoa,0._r8)
   else
-    term1=min(-(fmulf*anucl*dt+bnucl*sadtso4)/rhoa,0.)
+    term1=min(-(fmulf*anucl*dt+bnucl*sadtso4)/rhoa,0._r8)
   end if
   where (sadtso4 <= ytiny) term1=0.
   dicncl=term1

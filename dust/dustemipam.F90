@@ -3,12 +3,9 @@
 !!
 !! @author R. Digby, Y. Peng, K. von Salzen
 !
-subroutine dustemipam(pedndt, pedmdt, pidfdt, pidndt, pidmdt, pimas,    &
-                      pedphi0, pephis0, pidphi0, piphis0, pifrc,        &
-                      dmsk, defa, defc, defz,                           &
-                      ustarbs, zspdsbs, flnd, barefrac, gt, smfrac, fn, &
-                      suz0, spot, st01, st02, st03, st04,       &
-                      st06, st13, st14, st15, st16, st17,       &
+subroutine dustemipam(pedndt, pedmdt, pidfdt, pidndt, pidmdt, pimas, &
+                      pedphi0, pephis0, pidphi0, piphis0, pifrc,     &
+                      defa, defc, defz, fluxmas_in, flnd,            &
                       dpa, dtpam, ilga, leva)
   !
   !     * this routine calculates the surface dust emission flux
@@ -37,7 +34,6 @@ subroutine dustemipam(pedndt, pedmdt, pidfdt, pidndt, pidmdt, pimas,    &
   real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !< mass tendency, internally mixed [1/kg/sec]
   real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt !< int mix species mass fraction tendency [1/s]
   !
-  real, intent(out), dimension(ilga) :: dmsk !< dust emission mask: is this gridcell a potential source? [dimensionless]
   real, intent(out), dimension(ilga) :: defa !< dust emission flux, fine mode [kg/m2/s]
   real, intent(out), dimension(ilga) :: defc !< dust emission flux, coarse mode [kg/m2/s]
   real, intent(out), dimension(ilga) :: defz !< dust emission flux, xtracoarse mode (not included in vert flux) [kg/m2/s]
@@ -49,33 +45,10 @@ subroutine dustemipam(pedndt, pedmdt, pidfdt, pidndt, pidmdt, pimas,    &
   real, intent(in),  dimension(ilga,leva,isaint) :: pimas   !< dry mass concentration for internally mixed aerosol [kg/kg]
   real, intent(in),  dimension(ilga,leva,isaint,kint) :: pifrc !< mass fraction of each aerosol type for internally mixed aerosol
   !
-  real, intent(in), dimension(ilga) :: ustarbs   !< wind friction velocity [m/s]
-  real, intent(in), dimension(ilga) :: zspdsbs   !< surface wind speed including gustiness enhancement [m/s]
+  real, intent(in), dimension(ilga, nbins) :: fluxmas_in !< size-resolved dust mass flux [g/cm2/s]
   real, intent(in), dimension(ilga) :: flnd      !< land fraction [dimensionless]
-  real, intent(in), dimension(ilga) :: barefrac  !< bare bare soil fraction [dimensionless]
-  real, intent(in), dimension(ilga) :: gt        !< instantaneous ground temperature [K]  
-  real, intent(in), dimension(ilga) :: smfrac    !< soil moisture [???]
-  real, intent(in), dimension(ilga) :: fn        !< snow cover [???]
-  ! 
-  real, intent(in), dimension(ilga) :: suz0 !< climatological surface roughness length [cm]
-  real, intent(in), dimension(ilga) :: spot !< fraction of paleo lake bed soils in gridcell [dimensionless] 
-  real, intent(in), dimension(ilga) :: st01 !< fraction of soil type 1 in gridcell [dimensionless]
-  real, intent(in), dimension(ilga) :: st02 !< fraction of soil type 2 in gridcell [dimensionless]
-  real, intent(in), dimension(ilga) :: st03 !< fraction of soil type 3 in gridcell [dimensionless]
-  real, intent(in), dimension(ilga) :: st04 !< fraction of soil type 4 in gridcell [dimensionless]
-  real, intent(in), dimension(ilga) :: st06 !< fraction of soil type 6 in gridcell [dimensionless]
-  real, intent(in), dimension(ilga) :: st13 !< fraction of soil type 13 in gridcell [dimensionless]
-  real, intent(in), dimension(ilga) :: st14 !< fraction of soil type 14 in gridcell [dimensionless]
-  real, intent(in), dimension(ilga) :: st15 !< fraction of soil type 15 in gridcell [dimensionless]
-  real, intent(in), dimension(ilga) :: st16 !< fraction of soil type 16 in gridcell [dimensionless]
-  real, intent(in), dimension(ilga) :: st17 !< fraction of soil type 17 in gridcell [dimensionless]
-  ! 
-  !  internal work fields
   !
-  real, dimension(nbins) :: uth !< threshold wind friction vel for a smooth dry surface [cm/s]
-  real, dimension(nsoils,nbins) :: mrel !< mass distribution of each soil type [dimensionless]
-  real, dimension(nsoils,nbins) :: mcum !< cumulative mass distribution of each soil type [dimensionless]
-  real, dimension(nsoils,nbins) :: srel !< "relative surface" distribution of each soil type [dimensionless]
+  !  internal work fields
   !
   real, dimension(ilga,isintmd) :: cimast !<
   real, dimension(ilga,1,isextmd) :: fephi0 !<
@@ -111,28 +84,6 @@ subroutine dustemipam(pedndt, pedmdt, pidfdt, pidndt, pidmdt, pimas,    &
   ! 
   character (len=3) :: int_or_ext ! flag: are we doing calculations for int or ext mixed?
   !
-  !  call duinit: calculate inputs for dust emission
-  !  only needs to be done once/run but is alas done every timestep
-  !
-  
-  call duinit(uth, mrel, mcum, srel)
-
-  !
-  !  call dustflux: calculate emission flux per gridcell 
-  !  in 192 size bins. "fluxmas" is called "fluxdist" in 
-  !  dustflux.F90 but here renamed to emphasize that it is 
-  !  the mass flux, as opposed to the number flux which we 
-  !  will calculate next.
-  !  Note that dustflux() scales by barefrac but not flnd.
-  !  We will apply flnd after calculating PLA parameters.
-  !
-  call dustflux(fluxmas, uth, mrel, mcum, srel, dmsk,             & 
-                ustarbs, zspdsbs, flnd, barefrac, gt, smfrac, fn, &
-                suz0, spot, st01, st02, st03, st04,      &
-                st06, st13, st14, st15, st16, st17,      &
-                ilga)
-    
-  !
   !  use mass flux to calculate number flux
   !  fluxmas, rad, and rho are all in cgs 
   !  first define some handy particle radius arrays, then do main calc.
@@ -147,7 +98,7 @@ subroutine dustemipam(pedndt, pedmdt, pidfdt, pidndt, pidmdt, pimas,    &
   do il = 1, ilga
     do ibin = 1, nbins 
       denom = 4./3. * pi * rad_ctr(ibin)**3. * rhop ! mass per particle [g]
-      fluxnum(il,ibin) = fluxmas(il,ibin) / denom ! [g/cm2/s] / [g/particle] = num/cm2/s
+      fluxnum(il,ibin) = fluxmas_in(il,ibin) / denom ! [g/cm2/s] / [g/particle] = num/cm2/s
       diam = newdiam
     end do 
   end do
@@ -156,7 +107,7 @@ subroutine dustemipam(pedndt, pedmdt, pidfdt, pidndt, pidmdt, pimas,    &
   ! 
   !  Convert fluxmas and fluxnum to SI 
   !
-  fluxmas(:,:) = fluxmas(:,:) * 10.  ! g/cm2/s to kg/m2/s
+  fluxmas(:,:) = fluxmas_in(:,:) * 10.  ! g/cm2/s to kg/m2/s
   fluxnum(:,:) = fluxnum(:,:) * 1e4  ! num/cm2/s to num/m2/s
 
   !

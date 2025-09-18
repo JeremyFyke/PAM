@@ -17,17 +17,13 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
                          ilev,ican,zh,zf,ph,pf,dp,throw,qrow, &
                          qtn,hmn,rhc,rht,wg,wsub,zmratep,zmlwc,zfsnow, &
                          zfrain,zclf,clrfr,clrfs,zfevap,zfsubl, &
-                         pbltrow,smfrac,fcs,fgs,fc,fg, &
-                         zspd,zspdso,zspdsbs,cdml,cdmnl,ustarbs, &
-                         flnd,focn,sicn,gtrow,fnrol, &
-                         fcanrow,spotrow,st01row,st02row,st03row,st04row, &
-                         st06row,st13row,st14row,st15row,st16row, &
-                         st17row,suz0row,bsfrac,pdsfrow,atau,zfs,pfs, &
+                         pbltrow,fcs,fgs,fc,fg,zspd,zspdso,cdml,cdmnl, &
+                         flnd,focn,fcanrow,atau,zfs,pfs, &
                          sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
                          dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
                          dsuem4,o3row,hno3row,nh3row,nh4row,timst, &
                          ghhso4row,gh2so4row,ghno3row,gnh4no3row, &
-                         co2_ppm,kount,tmin,zcdnrow,bcicrow,depbrol, &
+                         co2_ppm,kount,tmin,zcdnrow,bcicrow,depbrol,fluxmas, &
                          cornrow,cormrow,rsn1row,rsm1row, &
                          vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
                          vrm2row,rsn3row,rsm3row,vrn3row,vrm3row, &
@@ -45,14 +41,14 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
                          vmdgrow,vssgrow,vasirow,vas1row,vas2row, &
                          vas3row,henrrow,o3frow,h2o2frow,wparrow, &
                          vccnrow,vcnerow,dmacrow,dmcorow,dnacrow, &
-                         dncorow,dmskrow,defarow,defcrow,defzrow, &
-                         sicn_crt,lsvdust,knitrate,leva,ilga,mynode, &
+                         dncorow,defarow,defcrow,defzrow, &
+                         lsvdust,knitrate,leva,ilga,mynode, &
                          pevdrm, pevdrn, pivdrm, pivdrn)
   !
   use sdparm,  only : isaint,isaext,jgs6,jgsp,jhpo,jso2,jhno3,jnh3, &
                       kext,kint,ntracs,ntract,wh2so4,ws,ytiny,kints
   use compar,  only : isaintt,isdiag,isdust,kextt,kintt,kxtra1,kxtra2,pamfq
-  use duparm, only : cccmabf
+  use duparm,  only : nbins
   !
   implicit none
   !
@@ -80,7 +76,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   integer, intent(in) :: inh3 !<
   real, intent(in) :: timst !< model time step
   real, intent(in) :: co2_ppm !< carbon dioxide volume mixing ratio (ppm)
-  real, intent(in) :: sicn_crt !< critical sea ice fraction
   real, intent(in), dimension(ntrac) :: tmin !< minimum tracer mass mixing ratio (kg/kg)
   real, intent(in), dimension(ilg,ilev) :: throw !< grid-cell mean temperature of air (k)
   real, intent(in), dimension(ilg,ilev) :: qrow !< grid-cell mean water vapour mass mixing ratio (kg/kg)
@@ -104,6 +99,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   real, intent(in), dimension(ilg,ilev) :: clrfs !< snow fraction (clear-sky part of grid cell that contains snow)
   real, intent(in), dimension(ilg,ilev) :: zfevap !< fraction of rain that evaporates in a model time step
   real, intent(in), dimension(ilg,ilev) :: zfsubl !< fraction of snow that sublimates in a model time step
+  real, intent(in), dimension(ilg,nbins)  :: fluxmas !< size-resolved dust flux \f$[g/cm2/s]\f$
   real, intent(in), dimension(ilg,ilev) :: sgpp !< sulphuric acid (gas) chemical production or emission rate (kg of sulphur/kg/sec)
   real, intent(in), dimension(ilg,ilev) :: ogpp !< secondary organic aerosol precursor gas chemical production or emission rate (kg/kg/sec)
   real, intent(in), dimension(ilg,ilev) :: docem1 !< organic aerosol emission rate for open vegetation and biofuel burning (kg/kg/sec)
@@ -123,7 +119,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   real, intent(in), dimension(ilg,ilev) :: nh3row !< ammonia volume mixing ratio (m3/m3)
   real, intent(in), dimension(ilg,ilev) :: nh4row !< ammonium volume mixing ratio (m3/m3)
   real, intent(in), dimension(ilg,ican+1) :: fcanrow !<  fraction of canopy type (1: tall coniferous,  2: tall broadleaf, 3: arable and crops, 4: grass, swamp and tundra)
-  real, intent(in), dimension(ilg) :: smfrac !< soil moisture fraction
   real, intent(in), dimension(ilg) :: fcs !< fraction of canopy over snow on ground in a grid cell
   real, intent(in), dimension(ilg) :: fgs !< fraction of snow on bare ground in a grid cell
   real, intent(in), dimension(ilg) :: fc !< fraction of snow-free canopy in a grid cell
@@ -131,29 +126,10 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   real, intent(in), dimension(ilg) :: pbltrow !< vertical index of grid cell immediately below the planetary boundary layer
   real, intent(in), dimension(ilg) :: zspd !< model surface horizontal wind speed (m/sec)
   real, intent(in), dimension(ilg) :: zspdso !< model surface horizontal wind speed over open ocean (m/sec)
-  real, intent(in), dimension(ilg) :: zspdsbs !< model surface horizontal wind speed over bare ground (m/sec)
   real, intent(in), dimension(ilg) :: cdml !< surface drag coefficient over land (dimensionless)
   real, intent(in), dimension(ilg) :: cdmnl !< surface drag coefficient over water, ice, and open ocean (dimensionless)
-  real, intent(in), dimension(ilg) :: ustarbs !< friction velocity over bare ground (m/sec)
   real, intent(in), dimension(ilg) :: flnd !< fraction of land in a grid cell
   real, intent(in), dimension(ilg) :: focn !< fraction of open ocean in a grid cell
-  real, intent(in), dimension(ilg) :: sicn !< sea ice fraction
-  real, intent(in), dimension(ilg) :: gtrow !< temperature in bare ground (k)
-  real, intent(in), dimension(ilg) :: fnrol !< fraction of snow on ground
-  real, intent(in), dimension(ilg) :: suz0row !< aerodynamic roughness length for bare ground
-  real, intent(in), dimension(ilg) :: spotrow !< fraction of paleo lake beds
-  real, intent(in), dimension(ilg) :: st01row !< fraction of bare ground with coarse grain size
-  real, intent(in), dimension(ilg) :: st02row !< fraction of bare ground with medium grain size
-  real, intent(in), dimension(ilg) :: st03row !< fraction of bare ground with fine grain size
-  real, intent(in), dimension(ilg) :: st04row !< fraction of bare ground with coarse to medium grain size
-  real, intent(in), dimension(ilg) :: st06row !< fraction of bare ground with fine to medium grain size
-  real, intent(in), dimension(ilg) :: st13row !< fraction of bare ground for asian taklimakan
-  real, intent(in), dimension(ilg) :: st14row !< fraction of bare ground for asian loess
-  real, intent(in), dimension(ilg) :: st15row !< fraction of bare ground for asian gobi
-  real, intent(in), dimension(ilg) :: st16row !< fraction of bare ground for asian desert and sandland
-  real, intent(in), dimension(ilg) :: st17row !< fraction of bare ground for asian other mixture soil
-  real, intent(in), dimension(ilg) :: bsfrac !< fraction of bare ground, method 1 (default)
-  real, intent(in), dimension(ilg) :: pdsfrow !< fraction of bare ground, method 2
   real, intent(in), dimension(ilg) :: atau !< aging time scale of hydrophobic black carbon (sec)
   real, intent(in), dimension(ilg) :: zfs !< height of surface (bottom of atmosphere) (m)
   real, intent(in), dimension(ilg) :: pfs !< pressure at surface (bottom of atmosphere) (pa)
@@ -280,7 +256,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   real, intent(out), dimension(ilg,isdust) :: dmcorow !< pla diagnostic array (emission mass size distribution flux for mineral dust 2) (kg/m2/sec)
   real, intent(out), dimension(ilg,isdust) :: dnacrow !< pla diagnostic array (emission number size distribution flux for mineral dust 1) (kg/m2/sec)
   real, intent(out), dimension(ilg,isdust) :: dncorow !< pla diagnostic array (emission number size distribution flux for mineral dust 2) (kg/m2/sec)
-  real, intent(out), dimension(ilg) :: dmskrow !< pla diagnostic array (is this gridcell a potential dust source?) (dimensionless)
   real, intent(out), dimension(ilg) :: defarow !< pla diagnostic array (emission flux of mineral dust mass for accumulation mode) (kg/m2/sec)
   real, intent(out), dimension(ilg) :: defcrow !< pla diagnostic array (emission flux of mineral dust mass for coarse mode) (kg/m2/sec)
   real, intent(out), dimension(ilg) :: defzrow !< pla diagnostic array (emission flux of mineral dust mass for ultracoarse mode) (kg/m2/sec)
@@ -366,8 +341,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   real, dimension(ilga,leva) :: xna !<
   real, dimension(ilga,leva) :: xam !<
   real, dimension(ilga,leva) :: xnh3 !<
+  real, dimension(ilga,nbins) :: fluxmasd !<
   real, dimension(ilga,ican+1) :: fcana !<
-  real, dimension(ilga)  :: smfrdu !<
   real, dimension(ilga)  :: fcsa !<
   real, dimension(ilga)  :: fgsa !<
   real, dimension(ilga)  :: fca !<
@@ -375,30 +350,12 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   real, dimension(ilga)  :: ataus !<
   real, dimension(ilga)  :: zspddd !<
   real, dimension(ilga)  :: zspdss !<
-  real, dimension(ilga)  :: zspddu !<
   real, dimension(ilga)  :: cdmla !<
   real, dimension(ilga)  :: cdmnla !<
-  real, dimension(ilga)  :: ustard !<
   real, dimension(ilga)  :: flnddu !<
   real, dimension(ilga)  :: focndu !<
-  real, dimension(ilga)  :: sicndu !<
-  real, dimension(ilga)  :: gtrdu !<
-  real, dimension(ilga)  :: fndu !<
   real, dimension(ilga)  :: zfsa !<
   real, dimension(ilga)  :: pfsa !<
-  real, dimension(ilga)   :: suz0 !<
-  real, dimension(ilga)   :: barefrac !<
-  real, dimension(ilga)   :: spot !<
-  real, dimension(ilga)   :: st01 !<
-  real, dimension(ilga)   :: st02 !<
-  real, dimension(ilga)   :: st03 !<
-  real, dimension(ilga)   :: st04 !<
-  real, dimension(ilga)   :: st06 !<
-  real, dimension(ilga)   :: st13 !<
-  real, dimension(ilga)   :: st14 !<
-  real, dimension(ilga)   :: st15 !<
-  real, dimension(ilga)   :: st16 !<
-  real, dimension(ilga)   :: st17 !<
   integer, dimension(ilga) :: pblts !<
   !
   !     * pam output variables.
@@ -488,7 +445,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   real, dimension(ilga,isdust) :: dmco !<
   real, dimension(ilga,isdust) :: dnac !<
   real, dimension(ilga,isdust) :: dnco !<
-  real, dimension(ilga) :: dmsk !<
   real, dimension(ilga) :: defa !<
   real, dimension(ilga) :: defc !<
   real, dimension(ilga) :: defz !<
@@ -601,6 +557,11 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   spfevap=zfevap (il1:il2,msgp1a:ilev)
   spfsubl=zfsubl (il1:il2,msgp1a:ilev)
   !
+  !     dust flux.
+  !
+  fluxmasd=fluxmas(il1:il2,:)
+  !
+  !
   !     chemical sources.
   !
   sgpr=sgpp(il1:il2,msgp1a:ilev)*wh2so4/ws
@@ -636,51 +597,17 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   !     surface parameters.
   !
   pblts =max(nint(pbltrow(il1:il2))-ilev,-leva+1)
-  smfrdu=smfrac (il1:il2)
   fcsa  =fcs    (il1:il2)
   fgsa  =fgs    (il1:il2)
   fca   =fc     (il1:il2)
   fga   =fg     (il1:il2)
   zspddd=zspd   (il1:il2)
   zspdss=zspdso (il1:il2)
-  zspddu=zspdsbs(il1:il2)
   cdmla =cdml   (il1:il2)
   cdmnla=cdmnl  (il1:il2)
-  ustard=ustarbs(il1:il2)
   flnddu=flnd   (il1:il2)
   focndu=focn   (il1:il2)
-  sicndu=sicn   (il1:il2)
-  gtrdu =gtrow  (il1:il2)
-  fndu  =fnrol  (il1:il2)
   fcana =fcanrow(il1:il2,1:ican+1)
-  !
-  !     dust parameters.
-  !
-  spot=spotrow(il1:il2)
-  st01=st01row(il1:il2)
-  st02=st02row(il1:il2)
-  st03=st03row(il1:il2)
-  st04=st04row(il1:il2)
-  st06=st06row(il1:il2)
-  st13=st13row(il1:il2)
-  st14=st14row(il1:il2)
-  st15=st15row(il1:il2)
-  st16=st16row(il1:il2)
-  st17=st17row(il1:il2)
-  suz0=suz0row(il1:il2)
-  !
-  !      bsfrac is the bare soil fraction passed from cccma gcm land scheme class (default).
-  !      bsfrac is combined with the soil moisture criterion (w0) to obtain the potential dust
-  !      source area.
-  !      pdsfrow is a prescribed potential dust source areal :: fraction obtained from an offline
-  !      terrestrial model, in which the soil moisture & snow cover criteria were satisfied.
-  !      pdsfrow is only applied for the purpose of dust parameterization development.
-  !
-  if (cccmabf) then
-    barefrac = bsfrac(il1:il2)
-  else
-    barefrac = pdsfrow(il1:il2)
-  end if
   !
   !     parameter check for pam internal input/output fields.
   !
@@ -725,15 +652,13 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   call pam(trac,trrat, &
                zha,zfa,pha,pfa,dpa,ta,rva,qtna,hmna,rha,rhta,wcta, &
                spmrep,szmlwc,spfsnow,spfrain,szclf,sclrfr,sclrfs, &
-               spfevap,spfsubl,sgpr,soap, &
+               spfevap,spfsubl,sgpr,soap,fluxmasd, &
                docem1s,docem2s,docem3s,docem4s, &
                dbcem1s,dbcem2s,dbcem3s,dbcem4s, &
                dsuem1s,dsuem2s,dsuem3s,dsuem4s, &
-               xo3,xna,xam,xnh3,fcana,pblts,smfrdu,fcsa,fgsa,fca, &
-               fga,zspddd,zspdss,zspddu,cdmla,cdmnla,ustard, &
-               flnddu,focndu,sicndu,gtrdu,fndu, &
-               spot,st01,st02,st03,st04,st06,st13,st14,st15, &
-               st16,st17,suz0,barefrac,ataus,zfsa,pfsa, &
+               xo3,xna,xam,xnh3,fcana,pblts,fcsa,fgsa,fca, &
+               fga,zspddd,zspdss,cdmla,cdmnla, &
+               flnddu,focndu,ataus,zfsa,pfsa, &
                g_h_hso4,g_h2_so4,g_h_no3,g_nh4_no3, &
                oednio,oercio,oidnio,oircio,svvbio,svmbio,svcbio, &
                devbio,dembio,decbio,divbio,dimbio,dicbio,revbio, &
@@ -747,8 +672,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
                vbcw,vasw,vmdw,vssw,voad,vbcd,vasd,vmdd,vssd,voag, &
                vbcg,vasg,vmdg,vssg,vasi,vas1,vas2,vas3,henr,o3frc, &
                h2o2frc,vccn,vcne,dmac,dmco,dnac,dnco, &
-               dmsk,defa,defc,defz,dtpam, &
-               sicn_crt,co2,icana,leva,ilga,knt,lsvdust,knitrate, &
+               defa,defc,defz,dtpam, &
+               co2,icana,leva,ilga,knt,lsvdust,knitrate, &
                pevm,pevn,pivm,pivn,piph)
   !
   !-----------------------------------------------------------------------
@@ -849,7 +774,6 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   end if
   !
   if (lsvdust) then
-    dmskrow(il1:il2)=dmsk(1:ilga)
     defarow(il1:il2)=defa(1:ilga)
     defcrow(il1:il2)=defc(1:ilga)
     defzrow(il1:il2)=defz(1:ilga)
@@ -1082,40 +1006,21 @@ end module pamdriv_mod
 !!    |ZFEVAP   |I         |FRACTION OF RAIN THAT EVAPORATES IN A MODEL TIME STEP|
 !!    |ZFSUBL   |I         |FRACTION OF SNOW THAT SUBLIMATES IN A MODEL TIME STEP|
 !!    |PBLTROW  |I         |VERTICAL INDEX OF GRID CELL IMMEDIATELY BELOW THE PLANETARY BOUNDARY LAYER|
-!!    |SMFRAC   |I         |SOIL MOISTURE FRACTION|
 !!    |FCS      |I         |FRACTION OF CANOPY OVER SNOW ON GROUND IN A GRID CELL|
 !!    |FGS      |I         |FRACTION OF SNOW ON BARE GROUND IN A GRID CELL|
 !!    |FC       |I         |FRACTION OF SNOW-FREE CANOPY IN A GRID CELL|
 !!    |FG       |I         |FRACTION OF SNOW-FREE BARE GROUND IN A GRID CELL|
 !!    |ZSPD     |I         |MODEL SURFACE HORIZONTAL WIND SPEED (M/SEC)|
 !!    |ZSPDSO   |I         |MODEL SURFACE HORIZONTAL WIND SPEED OVER OPEN OCEAN (M/SEC)|
-!!    |ZSPDSBS  |I         |MODEL SURFACE HORIZONTAL WIND SPEED OVER BARE GROUND (M/SEC)|
 !!    |CDML     |I         |SURFACE DRAG COEFFICIENT OVER LAND (dimensionless)|
 !!    |CDMNL    |I         |SURFACE DRAG COEFFICIENT OVER WATER, ICE, AND OPEN OCEAN (dimensionless)|
-!!    |USTARBS  |I         |FRICTION VELOCITY OVER BARE GROUND (M/SEC)|
 !!    |FLND     |I         |FRACTION OF LAND IN A GRID CELL|
 !!    |FOCN     |I         |FRACTION OF OPEN OCEAN IN A GRID CELL|
-!!    |SICN     |I         |SEA ICE FRACTION|
-!!    |GTROW    |I         |TEMPERATURE IN BARE GROUND (K)|
-!!    |FNROL    |I         |FRACTION OF SNOW ON GROUND|
 !!    |FCANROW  |I         |FRACTION OF CANOPY TYPE (1: TALL CONIFEROUS,  2: TALL BROADLEAF, 3: ARABLE AND CROPS, 4: GRASS, SWAMP AND TUNDRA)|
-!!    |SPOTROW  |I         |FRACTION OF PALEO LAKE BEDS|
-!!    |ST01ROW  |I         |FRACTION OF BARE GROUND WITH COARSE GRAIN SIZE|
-!!    |ST02ROW  |I         |FRACTION OF BARE GROUND WITH MEDIUM GRAIN SIZE|
-!!    |ST03ROW  |I         |FRACTION OF BARE GROUND WITH FINE GRAIN SIZE|
-!!    |ST04ROW  |I         |FRACTION OF BARE GROUND WITH COARSE TO MEDIUM GRAIN SIZE|
-!!    |ST06ROW  |I         |FRACTION OF BARE GROUND WITH FINE TO MEDIUM GRAIN SIZE|
-!!    |ST13ROW  |I         |FRACTION OF BARE GROUND FOR ASIAN TAKLIMAKAN|
-!!    |ST14ROW  |I         |FRACTION OF BARE GROUND FOR ASIAN LOESS|
-!!    |ST15ROW  |I         |FRACTION OF BARE GROUND FOR ASIAN GOBI|
-!!    |ST16ROW  |I         |FRACTION OF BARE GROUND FOR ASIAN DESERT AND SANDLAND|
-!!    |ST17ROW  |I         |FRACTION OF BARE GROUND FOR ASIAN OTHER MIXTURE SOIL|
-!!    |SUZ0ROW  |I         |AERODYNAMIC ROUGHNESS LENGTH FOR BARE GROUND|
-!!    |BSFRAC   |I         |FRACTION OF BARE GROUND, METHOD 1 (DEFAULT)|
-!!    |PDSFROW  |I         |FRACTION OF BARE GROUND, METHOD 2|
 !!    |ATAU     |I         |AGING TIME SCALE OF HYDROPHOBIC BLACK CARBON (SEC)|
 !!    |ZFS      |I         |HEIGHT OF SURFACE (BOTTOM OF ATMOSPHERE) (M)|
 !!    |PFS      |I         |PRESSURE AT SURFACE (BOTTOM OF ATMOSPHERE) (PA)|
+!!    |FLUXMAS  |I         |DUST (MASS) EMISSION FLUX IN A GRID CELL|
 !!    |SGPP     |I         |SULPHURIC ACID (GAS) CHEMICAL PRODUCTION OR EMISSION RATE (KG OF SULPHUR/KG/SEC)|
 !!    |OGPP     |I         |SECONDARY ORGANIC AEROSOL PRECURSOR GAS CHEMICAL PRODUCTION OR EMISSION RATE (KG/KG/SEC)|
 !!    |DOCEM1   |I         |ORGANIC AEROSOL EMISSION RATE FOR OPEN VEGETATION AND BIOFUEL BURNING (KG/KG/SEC)|

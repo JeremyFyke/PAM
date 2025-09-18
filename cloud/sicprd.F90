@@ -9,11 +9,15 @@ subroutine sicprd (pidndt,pidmdt,pidfdt,dirsn,dirsm,timass,timassp, &
                          piddn,pifrc,dt,ilga,leva,ierr)
   !
   use sdparm, only : aintf,ina,isaint,kint,kints,kintso4,kintnh4,pidphis,piphiss, &
-                     ylarge,ytiny
+                     ylarge,ytiny,ylarge8
   use fpdef,  only : r8
   !
   implicit none
   !
+  real, intent(in) :: dt !< Model time step \f$[s]\f$
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(out) :: ierr !<
   real, intent(out), dimension(ilga,leva,isaint) :: pidndt !< Number tendency \f$[1/kg/sec]\f$, int. mixture
   real, intent(out), dimension(ilga,leva,isaint) :: pidmdt !< Mass tendency \f$[kg/kg/sec]\f$, int. mixture
   real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt !< Aerosol species mass fraction tendency
@@ -40,6 +44,7 @@ subroutine sicprd (pidndt,pidmdt,pidfdt,dirsn,dirsm,timass,timassp, &
   real, intent(in), dimension(ilga,leva) :: tiden !<
   real, intent(in), dimension(ilga,leva) :: timassa !<
   integer, intent(in), dimension(ilga,leva) :: tiicrit !<
+
   real, dimension(ilga,leva,isaint) :: timast
   real, dimension(ilga,leva,isaint) :: timasso4
   real, dimension(ilga,leva,isaint,kint) :: tims
@@ -92,10 +97,6 @@ subroutine sicprd (pidndt,pidmdt,pidfdt,dirsn,dirsm,timass,timassp, &
   logical, parameter :: krcycl=.true. !< switch fo re-inserting residual aerosol mass and number
                                       !< into the largest size section to ensure that the particles
                                       !< cannot outgrow the simulated size distribution range
-  real, intent(in) :: dt !< Model time step \f$[s]\f$
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
-  integer, intent(out) :: ierr !<
   real :: cfn !<
   real :: cfm !<
   integer :: is
@@ -145,7 +146,7 @@ subroutine sicprd (pidndt,pidmdt,pidfdt,dirsn,dirsm,timass,timassp, &
     where (2+abs(exponent(term1) - exponent(timass)) &
         < maxexponent(term1) .and. timass/=0. )
       term1=1.+term1/timass
-      term1=min(max(term1,1.),ylarge)
+      term1=min(max(term1,1._r8),ylarge8)
     else where
       term1=1.
     end where
@@ -171,7 +172,7 @@ subroutine sicprd (pidndt,pidmdt,pidfdt,dirsn,dirsm,timass,timassp, &
         end if
       end do
     end do
-    term1=min(max(term1,1.),term3)
+    term1=min(max(term1,1._r8),term3)
     term3=term1
     timast=0.
     timasso4=0.
@@ -179,10 +180,10 @@ subroutine sicprd (pidndt,pidmdt,pidfdt,dirsn,dirsm,timass,timassp, &
       do il=1,ilga
         isl=tiicrit(il,l)
         if (isl /= ina) then
-          timast(il,l,isl)=pimas(il,l,isl)*max(term3(il,l),1.)
+          timast(il,l,isl)=pimas(il,l,isl)*max(term3(il,l),1._r8)
           timasso4(il,l,isl)=max(timast(il,l,isl)-pimas(il,l,isl),0.)
           do is=isl+1,isaint
-            timast(il,l,is)=pimas(il,l,is)*max(term2(il,l),1.)
+            timast(il,l,is)=pimas(il,l,is)*max(term2(il,l),1._r8)
             timasso4(il,l,is)=max(timast(il,l,is)-pimas(il,l,is),0.)
           end do
         end if

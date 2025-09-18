@@ -35,6 +35,7 @@ program driver_pam
   use compar
   use sdparm
   use rdmod
+  use duparm, only: nbins
   !< <<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
   !
   !> >>> * INTERFACE * >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -269,6 +270,7 @@ program driver_pam
   real, allocatable, dimension(:) :: snorow !<
   real, allocatable, dimension(:) :: hmfnrow !<
   real, allocatable, dimension(:) :: zfor !<
+  real, allocatable, dimension(:,:)   :: fluxmas !<
   real, allocatable, dimension(:,:)   :: sgpp !<
   real, allocatable, dimension(:,:)   :: ogpp !<
   real, allocatable, dimension(:,:)   :: docem1 !<
@@ -397,6 +399,7 @@ program driver_pam
   real, allocatable, dimension(:) :: focn !<
   real, allocatable, dimension(:) :: sicn !<
   real, allocatable, dimension(:) :: fcant !<
+  real, allocatable, dimension(:) :: barefrac !<
   real, allocatable, dimension(:) :: bsfrac !<
   real, allocatable, dimension(:) :: pdsfrow !<
   real, allocatable, dimension(:) :: atau !<
@@ -496,16 +499,10 @@ program driver_pam
   real, allocatable, dimension(:,:) :: dmcorow !<
   real, allocatable, dimension(:,:) :: dnacrow !<
   real, allocatable, dimension(:,:) :: dncorow !<
-  real, allocatable, dimension(:) :: duwdrow !<
-  real, allocatable, dimension(:) :: dustrow !<
-  real, allocatable, dimension(:) :: duthrow !<
-  real, allocatable, dimension(:) :: fallrow !<
-  real, allocatable, dimension(:) :: fa10row !<
-  real, allocatable, dimension(:) :: fa2row !<
-  real, allocatable, dimension(:) :: fa1row !<
-  real, allocatable, dimension(:) :: usmkrow !<
+  real, allocatable, dimension(:) :: dmskrow !<
   real, allocatable, dimension(:) :: defarow !<
   real, allocatable, dimension(:) :: defcrow !<
+  real, allocatable, dimension(:) :: defzrow !<
   real, allocatable, dimension(:,:) :: bcicrow !<
   real, allocatable, dimension(:) :: depbrol !<
   real, allocatable, dimension(:,:) :: sulifrc !<
@@ -1010,6 +1007,9 @@ program driver_pam
       iaind(n)=iainda(n)
     end do
     !
+    ! Calculate inputs for dust emission
+    call duinit()
+    !
     !-----------------------------------------------------------------------
     !     * read and save parameters for individual aerosol chemical types.
     !
@@ -1082,6 +1082,7 @@ program driver_pam
     allocate(gnh4no3row(ilg,ilev,isaintt))
     allocate(zcdnpam(ilg,ilev))
     allocate(tmpscl (ilg,ilev))
+    allocate(fluxmas(ilg,nbins))
     allocate(sgpp   (ilg,ilev))
     allocate(ogpp   (ilg,ilev))
     allocate(docem1 (ilg,ilev))
@@ -1333,16 +1334,10 @@ program driver_pam
       allocate(vrm2row(ilg))
       allocate(vrn3row(ilg))
       allocate(vrm3row(ilg))
-      allocate(duwdrow(ilg))
-      allocate(dustrow(ilg))
-      allocate(duthrow(ilg))
-      allocate(fallrow(ilg))
-      allocate(fa10row(ilg))
-      allocate(fa2row (ilg))
-      allocate(fa1row (ilg))
-      allocate(usmkrow(ilg))
+      allocate(dmskrow(ilg))
       allocate(defarow(ilg))
       allocate(defcrow(ilg))
+      allocate(defzrow(ilg))
       allocate(dmacrow(ilg,isdust))
       allocate(dmcorow(ilg,isdust))
       allocate(dnacrow(ilg,isdust))
@@ -1401,6 +1396,7 @@ program driver_pam
     allocate(flnd   (ilg))
     allocate(focn   (ilg))
     allocate(sicn   (ilg))
+    allocate(barefrac(ilg))
     allocate(bsfrac (ilg))
     allocate(pdsfrow(ilg))
     allocate(atau   (ilg))
@@ -1588,6 +1584,7 @@ program driver_pam
       call r0dfldrs('vgppsa',vgsprow(1))
       call r0dfldrs('emimdacc',defarow(1))
       call r0dfldrs('emimdcoa',defcrow(1))
+      call r0dfldrs('emimdcoz',defzrow(1))
       call r1dfldrs('nuclas',ssunrow(1,1),ilev)
       call r1dfldrs('nucln',sncnrow(1,1),ilev)
       call r1dfldrs('condas',scndrow(1,1),ilev)
@@ -1646,14 +1643,7 @@ program driver_pam
       call r1dfldrs('diagmdn2',dncorow(1,1),isdust)
     end if
     if (lsvdust) then
-      call r0dfldrs('umd',duwdrow(1))
-      call r0dfldrs('ustarmd',dustrow(1))
-      call r0dfldrs('ustarmdthr',duthrow(1))
-      call r0dfldrs('fallmd',fallrow(1))
-      call r0dfldrs('fa10md',fa10row(1))
-      call r0dfldrs('fa2md',fa2row(1))
-      call r0dfldrs('fa1md',fa1row(1))
-      call r0dfldrs('ustarmdthtfr',usmkrow(1))
+      call r0dfldrs('dumask',dmskrow(1))
     end if
     !
     !< <<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -2031,6 +2021,38 @@ program driver_pam
                      shj,sicn,snorow,thliqg,qrow,hmfnrow, &
                      zfor,dd4row,dt,iso2,ilg,il1,il2,ilev,ntrac)
       !
+      ! Estimate surface dust emission flux
+      !
+      ! bsfrac is the bare soil fraction passed from cccma gcm land scheme class (default).
+      ! bsfrac is combined with the soil moisture criterion (w0) to obtain the potential dust
+      ! source area.
+      ! pdsfrow is a prescribed potential dust source areal :: fraction obtained from an offline
+      ! terrestrial model, in which the soil moisture & snow cover criteria were satisfied.
+      ! pdsfrow is only applied for the purpose of dust parameterization development.
+      !
+      if (cccmabf) then
+        barefrac = bsfrac(il1:il2)
+      else
+        barefrac = pdsfrow(il1:il2)
+      end if
+      ! --------------------------------------------------------------
+      !  Calculate emission flux per gridcell in 192 size bins.
+      !  Results are in cgs account for barefrac but not flnd.
+      !
+      call dustflux(fluxmas, dmskrow,                                     &
+                ustarbs, zspdsbs, flndrow, barefrac, gtrow, smfrac, fnrol, &
+                suz0row, spotrow, st01row, st02row, st03row, st04row,    &
+                st06row, st13row, st14row, st15row, st16row, st17row,    &
+                ilg)
+      !
+      ! Open water (ocean) fraction, for sea-salt emission calculations
+      do il=1,ilga
+         if (focn > 0.0 .and. sicn(il) <= sicn_crt) then
+            focn(il) = focn(il) * (1. - sicn(il))
+         else
+            focn(il) = 0.0
+         end if
+      end do
       !----------------------------------------------------------------------
       !       interface with pla aerosol model (pam).
       !----------------------------------------------------------------------
@@ -2046,17 +2068,13 @@ program driver_pam
                      ilev,ican,zh,zf,ph,pf,dp,throw,qrow, &
                      qtn,hmn,rhc,rh,wg,wsub,zmratep,zmlwc,zfsnow, &
                      zfrain,zclf,clrfr,clrfs,zfevap,zfsubl, &
-                     pbltrow,smfrac,fcs,fgs,fc,fg, &
-                     zspd,zspdso,zspdsbs,cdml,cdmnl,ustarbs, &
-                     flnd,focn,sicn,gtrow,fnrol, &
-                     fcanrow,spotrow,st02row,st03row,st04row, &
-                     st06row,st13row,st14row,st15row,st16row, &
-                     st17row,suz0row,bsfrac,pdsfrow,atau,zfsh,pressg, &
+                     pbltrow,fcs,fgs,fc,fg,zspd,zspdso,cdml,cdmnl, &
+                     flnd,focn,fcanrow,atau,zfsh,pressg, &
                      sgpp,ogpp,docem1,docem2,docem3,docem4,dbcem1, &
                      dbcem2,dbcem3,dbcem4,dsuem1,dsuem2,dsuem3, &
                      dsuem4,o3row,hno3row,nh3row,nh4row,dt, &
                      ghhso4row,gh2so4row,ghno3row,gnh4no3row, &
-                     co2_ppm,itx,tmin,zcdnpam,bcicrow,depbrol, &
+                     co2_ppm,itx,tmin,zcdnpam,bcicrow,depbrol,fluxmas, &
                      cornrow,cormrow,rsn1row,rsm1row, &
                      vrn1row,vrm1row,rsn2row,rsm2row,vrn2row, &
                      vrm2row,rsn3row,rsm3row,vrn3row,vrm3row, &
@@ -2074,9 +2092,8 @@ program driver_pam
                      vmdgrox,vssgrox,vasirox,vas1rox,vas2rox, &
                      vas3rox,henrrow,o3frrow,h2o2frrow,wparrow, &
                      vccnrow,vcnerow,dmacrow,dmcorow,dnacrow, &
-                     dncorow,duwdrow,dustrow,duthrow,fallrow, &
-                     fa10row,fa2row ,fa1row ,usmkrow,defarow, &
-                     defcrow,sicn_crt,lsvdust,knitrate,leva, ilga, mynode, &
+                     dncorow,defarow,defcrow,defzrow, &
+                     lsvdust,knitrate,leva, ilga, mynode, &
                      pevdrm, pevdrn, pivdrm, pivdrn)
       !
       !       * diagnostic calculations for aerosol optical and other
@@ -3001,6 +3018,7 @@ program driver_pam
       call w0dfldrs('vgppsa',vgsprow(1))
       call w0dfldrs('emimdacc',defarow(1))
       call w0dfldrs('emimdcoa',defcrow(1))
+      call w0dfldrs('emimdcoz',defzrow(1))
       flv=ssunrow(1,:)
       call w1dfldrs('nuclas',flv,ilev)
       flv=sncnrow(1,:)
@@ -3100,14 +3118,7 @@ program driver_pam
       call w1dfldrs('diagmdn2',flv,isdust)
     end if
     if (lsvdust) then
-      call w0dfldrs('umd',duwdrow(1))
-      call w0dfldrs('ustarmd',dustrow(1))
-      call w0dfldrs('ustarmdthr',duthrow(1))
-      call w0dfldrs('fallmd',fallrow(1))
-      call w0dfldrs('fa10md',fa10row(1))
-      call w0dfldrs('fa2md',fa2row(1))
-      call w0dfldrs('fa1md',fa1row(1))
-      call w0dfldrs('ustarmdthtfr',usmkrow(1))
+      call w0dfldrs('dumask',dmskrow(1))
     end if
     !
     !< <<< * AEROSOL * <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<

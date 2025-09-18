@@ -6,8 +6,8 @@
 !-----------------------------------------------------------------------
 subroutine ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
                         penum,pimas,pinum,pedphi0,pephis0,pidphi0, &
-                        piphis0,pifrc,piddn,zspd,focn, &
-                        sicn,dt,sicn_crt,ilga,leva)
+                        piphis0,pifrc,piddn,zspd,fwat, &
+                        dt,ilga,leva)
   !
   use sdparm, only : aextf,aintf,iexss,iinss,isaext,isaint,isextss,isintss, &
                          kext,kextss,kint,kintss,yna,ytiny
@@ -15,7 +15,6 @@ subroutine ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
   implicit none
   !
   real, intent(in) :: dt !< Model time step \f$[s]\f$
-  real, intent(in) :: sicn_crt !< Critical sea ice fraction
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
   real, intent(in),  dimension(ilga,leva,isaext) :: pedphi0 !< Section size parameter for externally mixed aerosol
@@ -38,8 +37,7 @@ subroutine ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
   real, intent(in),  dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
   !< for internally mixed aerosol
   real, intent(in),  dimension(ilga) :: zspd !< Surface wind speed \f$[m/s]\f$
-  real, intent(in),  dimension(ilga) :: focn !< Fraction of ocean
-  real, intent(in),  dimension(ilga) :: sicn !< Fraction of sea ice
+  real, intent(in),  dimension(ilga) :: fwat !< Fraction of ocean
   real, intent(out), dimension(ilga,leva,isaext) :: pedndt !< Number tendency, external mixture \f$[1/kg/s]\f$
   real, intent(out), dimension(ilga,leva,isaext) :: pedmdt !< Mass tendency, external mixture \f$[kg/kg/s]\f$
   real, intent(out), dimension(ilga,leva,isaint) :: pidndt !< Number tendency, internal mixture \f$[1/kg/s]\f$
@@ -72,7 +70,6 @@ subroutine ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
   real, dimension(ilga,isintss)   :: cimast !<
   real, dimension(ilga,isintss)   :: cinumt !<
   real, dimension(ilga,isintss,kint) :: cimaf !<
-  real, dimension(ilga) :: fwat !<
   !
   !     internal work variables
   !
@@ -94,12 +91,6 @@ subroutine ssgen (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pemas, &
   !
   !     sea salt equilibrium size distributions
   !
-  fwat=0.
-  do il=1,ilga
-    if (sicn(il) < sicn_crt) then
-      fwat(il)=focn(il)*(1.-sicn(il))
-    end if
-  end do
   if (kextss > 0) then
     call ssfcc(aen0,aephi0,aepsi,zspd,fwat,ilga,isextss)
   end if
