@@ -19,6 +19,9 @@ subroutine pgrwthmi (tmas,resm,dmas,frc,i0l,i0r, &
   !
   implicit none
   !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: isec !< Number of aerosol size sections
   real, intent(inout), dimension(ilga,leva,kint) :: resm !< Mass residual from numerical truncation in growth calculations
   real(r8), intent(out), dimension(ilga,leva,isec,kint) :: tmas !< Mass size distribution
   real(r8), intent(out), dimension(ilga,leva,isec,kint) :: dmas !< Mass size distribution change due to condensation/evaporation
@@ -37,9 +40,6 @@ subroutine pgrwthmi (tmas,resm,dmas,frc,i0l,i0r, &
   real(r8), intent(in), dimension(ilga,leva,isec) :: dp1s !<
   real(r8), intent(in), dimension(ilga,leva,isec) :: dp2s !<
   real(r8), intent(in), dimension(ilga,leva,isec) :: dp3s !<
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
-  integer, intent(in) :: isec !< Number of aerosol size sections
   integer, intent(in), dimension(ilga,leva,isec) :: i0l !< Left-hand side part of the modified section
   integer, intent(in), dimension(ilga,leva,isec) :: i0r !< Right-hand side part of the modified section
   !

@@ -73,15 +73,6 @@ subroutine grwtrm(cndgp,cgr1,cgr2,pn0,anum,wetrc, &
   real(r8) :: dafdr !<
   real(r8) :: cterm !<
   !
-  !     * intrinsic functions.
-  !
-  real(r8) :: zfn !<
-  real(r8) :: zan !<
-  real(r8) :: ag1 !<
-  real(r8) :: ag2 !<
-  zfn(ag1)=(1.+ag1)/(1.+1.71*ag1+1.33*ag1*ag1)
-  zan(ag1,ag2)=1./(1.+1.33*ag1*ag2*(1./ace-1.))
-  !
   !-----------------------------------------------------------------------
   !
   cgr1=0.
@@ -134,5 +125,31 @@ subroutine grwtrm(cndgp,cgr1,cgr2,pn0,anum,wetrc, &
                        +ct2(:,:,:,n)*sdint(phi0,psi,rmom2,phiss,dphis,ilga,leva,isec))
   end do
   cndgp=max(0._r8,cndgp)
+
+  return
+
+  contains
+
+  !
+  !     * intrinsic functions.
+  !
+  real(r8) function zfn(ag1)
+    implicit none
+    real(r8) :: ag1
+
+    zfn = (1.0_r8 + ag1) / (1.0_r8 + 1.71_r8 * ag1 + 1.33_r8 * ag1 * ag1)
+
+    return
+  end function zfn
+
+  real(r8) function zan(ag1, ag2)
+    implicit none
+    real(r8) :: ag1
+    real(r8) :: ag2
+
+    zan = 1.0_r8 / (1.0_r8 + 1.33_r8 * ag1 * ag2 * (1.0_r8 / ace - 1.0_r8))
+
+    return
+  end function zan
   !
 end subroutine grwtrm

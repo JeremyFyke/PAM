@@ -101,7 +101,7 @@ subroutine dustflux2pla(fluxmas, fluxnum, dndt, dmdt,   &
   !  Divide flux from 192 bins into appropriate number of sections
   !  Calculate n0, phi0, psi for these sections
   !
-  
+
   do il = 1, ilga 
     do isec = 1, nsec
 
@@ -114,17 +114,24 @@ subroutine dustflux2pla(fluxmas, fluxnum, dndt, dmdt,   &
         sec_fluxnum = sec_fluxnum + fluxnum(il,ibin) ! [1/m2/s]
         sec_wgt_rad = sec_wgt_rad + fluxnum(il,ibin) * rad_ctr(ibin)
       end do
-      sec_wgt_rad = sec_wgt_rad / sec_fluxnum * 1e4 ! convert to [um] for reasons I don't understand 
+
+      if (sec_fluxnum > 0.0) then
+         sec_wgt_rad = sec_wgt_rad / sec_fluxnum * 1e4 ! convert to [um] for reasons I don't understand
                                                     ! but that's what the original scheme uses...
         
-      ! use number flux in this section to calculate pla params
-      rad1 = rad_low(istart(isec))  ! lower bound of this section [cm]
-      rad2 = rad_low(istop(isec)+1) ! upper bound of this section [cm]
-      denom = sqrt(2.*pi) * log(rad2/rad1) * log(sec_var(isec)) ! [dimensionless]
-      n0   (il,1,isec) = sec_fluxnum / denom   ! [1/m2/s]
-      phi0 (il,1,isec) = log(sec_wgt_rad) ! officially log(R/R0) so ratio is dimensionless
-      psi  (il,1,isec) = 1./(2.*log(sec_var(isec))**2) ! [dimensionless]
- 
+         ! use number flux in this section to calculate pla params
+         rad1 = rad_low(istart(isec))  ! lower bound of this section [cm]
+         rad2 = rad_low(istop(isec)+1) ! upper bound of this section [cm]
+         denom = sqrt(2.*pi) * log(rad2/rad1) * log(sec_var(isec)) ! [dimensionless]
+         n0  (il,1,isec) = sec_fluxnum / denom   ! [1/m2/s]
+         phi0(il,1,isec) = log(sec_wgt_rad) ! officially log(R/R0) so ratio is dimensionless
+         psi (il,1,isec) = 1./(2.*log(sec_var(isec))**2) ! [dimensionless]
+      else
+         n0  (il,1,isec) = 0.0
+         phi0(il,1,isec) = yna
+         psi (il,1,isec) = yna
+      end if
+
     end do ! isec
   end do
 

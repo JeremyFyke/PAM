@@ -4,24 +4,18 @@
 !! @authors R. Digby, Y. Peng, and M. Lazare
 !
 !-----------------------------------------------------------------------
-subroutine duinit(uth,mrel,mcum,srel)
+subroutine duinit()
   !
   use duparm, only : nbins, nsoils, nmodes, solspe,  &
                      dmin, dstep, d_thrsld, cuscpla, &
                      a_rnolds, b_rnolds, x_rnolds,   &
+                     uth, mrel, mcum, srel,          &
                      rhoa, rhop, pi
-  use sdparm,  only : ytiny
+  use sdparm, only : ytiny
   use sdphys, only : grav
 
   implicit none
   
-  !
-  !      * i/o fields
-  !
-  real, intent(out), dimension(nbins) :: uth   !< threshold friction vel for a dry surface
-  real, intent(out), dimension(nsoils,nbins) :: mrel   !< relative mass distribution
-  real, intent(out), dimension(nsoils,nbins) :: mcum   !< cumulative mass distribution
-  real, intent(out), dimension(nsoils,nbins) :: srel   !< relative surface distribution
   !
   !      * internal work fields.
   !

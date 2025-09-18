@@ -21,6 +21,11 @@ module duparm
   !
   real :: cuscpla = 1.25 !< scale factor for wind stress threshold
   !
+  real, dimension(nbins) :: uth !< threshold wind friction vel for a smooth dry surface [cm/s]
+  real, dimension(nsoils,nbins) :: mrel !< mass distribution of each soil type [dimensionless]
+  real, dimension(nsoils,nbins) :: mcum !< cumulative mass distribution of each soil type [dimensionless]
+  real, dimension(nsoils,nbins) :: srel !< "relative surface" distribution of each soil type [dimensionless]
+  !
   !       * soil particle size parameters (cm) s
   !
   real, parameter :: dmin = 0.00001 !< Minimum particle diameter [cm]
@@ -49,16 +54,15 @@ module duparm
   ! To run PAM without CanAM, we would need to provide a bare fraction
   !
   logical :: cccmabf = .true.        !< default true: use barefrac from land model
-  real, parameter :: w0 = 0.25       !< soil moisture threshold for dust emissions
-  ! real, parameter :: w0 = 0.99     !< soil moisture threshold for cccmabf=.false.
+  real :: w0 = 0.25       !< soil moisture threshold for dust emissions
   !
   ! indices for dividing 192-bin distribution into fine and coarse modes (for both bulk and PAM)
   ! note that this excludes the coarsest dust, which corresponds to ~ d>10um
   !
-  real, parameter :: imin_fine   =   1 !< index of first size bin that will go into fine mode
-  real, parameter :: imax_fine   =  72 !< index of  last size bin that will go into fine mode
-  real, parameter :: imin_coarse =  73 !< index of first size bin that will go into coarse mode
-  real, parameter :: imax_coarse = 144 !< index of  last size bin that will go into coarse mode
+  integer, parameter :: imin_fine   =   1 !< index of first size bin that will go into fine mode
+  integer, parameter :: imax_fine   =  72 !< index of  last size bin that will go into fine mode
+  integer, parameter :: imin_coarse =  73 !< index of first size bin that will go into coarse mode
+  integer, parameter :: imax_coarse = 144 !< index of  last size bin that will go into coarse mode
   !
   !   soil type data
   !
@@ -168,10 +172,9 @@ module duparm
   !               - Instead, the code calculates w' on the fly based on the clay  
   !                 fraction of each soil type.
   !
-  real,  dimension(14,nsoils) :: solspe !<
+  real,  dimension(14,nsoils), parameter :: solspe = reshape( &!<
   !
-  data solspe / &
-           0.0707, 2.0, 0.43, 0.0158, 2.0, 0.40, 0.0015, &
+          [0.0707, 2.0, 0.43, 0.0158, 2.0, 0.40, 0.0015, &
            2.0, 0.17, 0.0002, 2.0, 0.00, 2.1e-06, 0.20, &
            0.0707, 2.0, 0.00, 0.0158, 2.0, 0.37, 0.0015, &
            2.0, 0.33, 0.0002, 2.0, 0.30, 4.0e-06, 0.25, &
@@ -204,6 +207,6 @@ module duparm
            0.0293, 1.8, 0.39, 0.0090, 1.5, 0.16, 0.0015, &
            2.0, 0.35, 0.0002, 2.0, 0.10, 3.1e-05, 0.13, &
            0.0305, 1.5, 0.46, 0.0101, 1.5, 0.41, 0.0015, &
-           2.0, 0.10, 0.0002, 2.0, 0.03, 2.8e-06, 0.12/
+           2.0, 0.10, 0.0002, 2.0, 0.03, 2.8e-06, 0.12], [14, nsoils])
   !
 end module duparm

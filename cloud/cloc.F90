@@ -10,10 +10,10 @@ subroutine cloc(klclc,ilgatt,zclf,clwc,zcthr,ilga,leva)
   !
   implicit none
   !
-  integer, intent(out) :: ilgatt !<
-  logical, intent(out), dimension(ilga,leva) :: klclc !<
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(out) :: ilgatt !<
+  logical, intent(out), dimension(ilga,leva) :: klclc !<
   real, intent(in), dimension(ilga,leva) :: zclf !< Cloud fraction
   real, intent(in), dimension(ilga,leva) :: clwc !< Cloud liquid water content
   real, intent(in) :: zcthr !< Fraction threshold (parameter)

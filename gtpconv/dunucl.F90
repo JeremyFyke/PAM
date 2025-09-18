@@ -9,7 +9,7 @@ subroutine dunucl(gnucl,h2so4,sxp,adu,rkbn,rkbch,rktn, &
                         tidryr,yscale,ym3tocm3,ysdunne,pdiam,pmass,sltmw,wrat,dt, &
                         ilga,leva)
   !
-  use sdparm, only : avo,isintso4,isaint,wamsul,wh2so4,ypi,ytiny
+  use sdparm, only : avo,isintso4,isaint,wamsul,wh2so4,ypi,ytiny8
   use fpdef,  only : r8
   !
   implicit none
@@ -78,7 +78,7 @@ subroutine dunucl(gnucl,h2so4,sxp,adu,rkbn,rkbch,rktn, &
   !     to 10e6*molecules/cm3
   !
   fact=(avo/(yscale*ym3tocm3))*ysdunne
-  where (h2so4 > dble(ytiny)/fact)
+  where (h2so4 > ytiny8/fact)
     h2so4p=h2so4*fact
   else where
     h2so4p=0.
@@ -129,7 +129,7 @@ subroutine dunucl(gnucl,h2so4,sxp,adu,rkbn,rkbch,rktn, &
   !     kinetic limit for ternary neutral nucleation, which can in
   !     principle be exceeded at very high nh3 concentrations.
   !
-  where (h2so4p > ytiny)
+  where (h2so4p > ytiny8)
     akinlim=(49.19*h2so4p**2.016)/(1.+3.126*h2so4p**(-3.594))
   else where
     akinlim=0.
@@ -146,7 +146,7 @@ subroutine dunucl(gnucl,h2so4,sxp,adu,rkbn,rkbch,rktn, &
   j1p7r=j1p7bnr+j1p7bchr+j1p7tnr+j1p7tchr
   aterm=adu(1)*j1p7bnr+adu(14)*j1p7bchr+adu(10)*j1p7tnr+ &
             adu(20)*j1p7tchr
-  sxp=aterm/max(j1p7r,ytiny)
+  sxp=aterm/max(j1p7r,ytiny8)
   !
   !     h2so4 depletion rate in mol/m3/sec.
   !
@@ -184,7 +184,7 @@ subroutine dunucl(gnucl,h2so4,sxp,adu,rkbn,rkbch,rktn, &
       eta=1.
     end where
     arg=(1._r8/pdiam - 1._r8/ydref)*eta
-    arg=max(-10.,min(arg,10.))
+    arg=max(-10._r8,min(arg,10._r8))
     scalef=exp(arg)
   else
     scalef=0.001
