@@ -9,7 +9,8 @@ subroutine cdncem(emcdnc,pemas,pepsi,pimas,pipsi,pifrc, &
                         rhoa,ilga,leva)
   !
   use sdparm, only : iexso4,iinso4,isaext,isaint,isextso4,isintso4, &
-                         kextso4,kint,kintso4,wamsul,wso4,yna,ysmall,ytiny
+                         kextso4,kint,kintso4,wamsul,wso4,yna,ysmall,ytiny, &
+                         cdnc_fac, cdnc_exp
   !
   implicit none
   !
@@ -18,14 +19,11 @@ subroutine cdncem(emcdnc,pemas,pepsi,pimas,pipsi,pifrc, &
   real, intent(in), dimension(ilga,leva)             :: rhoa !< Air density \f$[kg/m^3]\f$
   real, intent(in), dimension(ilga,leva,isaext)      :: pemas !< Aerosol (dry) mass concentration for externally mixed aerosol \f$[kg/kg]\f$
   real, intent(in), dimension(ilga,leva,isaext)      :: pepsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) ext. mixture
-  real, intent(in), dimension(ilga,leva,isaint)      :: pimas !< Aerosol (dry) mass concentration for internally mixed
-  !< aerosol \f$[kg/kg]\f$
+  real, intent(in), dimension(ilga,leva,isaint)      :: pimas !< Aerosol (dry) mass concentration for internally mixed aerosol \f$[kg/kg]\f$
   real, intent(in), dimension(ilga,leva,isaint)      :: pipsi !< 2nd pla size distribution parameter (\f$\psi_{i}\f$, mode size) int. mixture
-  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type
-  !< for internally mixed aerosol
-  real, intent(out), dimension(ilga,leva)            :: emcdnc !< CDNC concentration (per kg of air)
-  real, dimension(ilga,leva)                         :: sulph !<
-  real, dimension(ilga,leva)                         :: term !<
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc !< Aerosol (dry) mass fraction for each aerosol type for internally mixed aerosol
+  real, intent(out), dimension(ilga,leva)            :: emcdnc !< CDNC concentration (drops per cm**3)
+  real, dimension(ilga,leva)                         :: sulph  !< sulphate concentration (mg/m**3)
   integer :: is !<
   !
   !-----------------------------------------------------------------------
@@ -54,10 +52,8 @@ subroutine cdncem(emcdnc,pemas,pepsi,pimas,pipsi,pifrc, &
   end where
   !
   !-----------------------------------------------------------------------
-  !     * cdnc concentration (per kg of air).
+  !     * cdnc concentration (drops per cm**3).
   !
-  term=0.3
-  emcdnc=sulph**term
-  emcdnc=emcdnc*66.*1.e+06/rhoa
+  emcdnc = cdnc_fac * sulph ** cdnc_exp
   !
 end subroutine cdncem
