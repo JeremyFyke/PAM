@@ -16,7 +16,7 @@ subroutine dustflux(fluxdist, dust_mask,                            &
                     ustarbs, zspdsbs, flnd, barefrac, gt, smfr, fn, &
                     suz0, spot, st01, st02, st03, st04,             &
                     st06, st13, st14, st15, st16, st17,             &
-                    ilga)
+                    il1, il2, ilga)
 
   use duparm, only : nsoils, nbins, nmodes, solspe, uth, mrel, mcum, srel, &
                      z0s, x12, w0, dmin, dstep, rhoa, rhop
@@ -27,6 +27,8 @@ subroutine dustflux(fluxdist, dust_mask,                            &
   implicit none
   !
   integer, intent(in) :: ilga      !< Number of grid points in the horizontal direction
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
   !
   !      * i/o fields.
   !
@@ -126,7 +128,7 @@ subroutine dustflux(fluxdist, dust_mask,                            &
   !
   !==================================================================
 
-  ustar(:) = ustarbs(:) * 100. ! convert to cgs
+  ustar(il1:il2) = ustarbs(il1:il2) * 100. ! convert to cgs
 
   !--------------------------------------------------------------------
   !
@@ -139,7 +141,7 @@ subroutine dustflux(fluxdist, dust_mask,                            &
   !          taking advantage of this capability in the code. 
   !
 
-  do il = 1, ilga 
+  do il = il1, il2
     z01 = suz0(il)
     z02 = suz0(il)
     if (z01==0. .or. z01<z0s) then ! if z01!=z02 we would check them both 
@@ -183,7 +185,7 @@ subroutine dustflux(fluxdist, dust_mask,                            &
 
     ! calculate actual soil moisture in each gridcell
     ! if no land or below freezing, set to zero
-    do il = 1, ilga
+    do il = il1, il2
       if (flnd(il) > 0. .and. gt(il) > 273.15) then
         actual_moist(il) = smfr(il) / rhop * 100. 
         actual_moist(il) = min(actual_moist(il), 100.)
@@ -194,7 +196,7 @@ subroutine dustflux(fluxdist, dust_mask,                            &
 
     ! calculate scale factor for each soil type in each gridcell
     do isoil = 1, nsoils 
-      do il = 1, ilga 
+      do il = il1, il2
         if (actual_moist(il) > thresh_moist(isoil)) then 
           dif = actual_moist(il)-thresh_moist(isoil)
           uth_scale_moist(isoil,il) = sqrt(1 + 1.21 * (dif**0.68))
@@ -218,7 +220,7 @@ subroutine dustflux(fluxdist, dust_mask,                            &
   ! if wschm==0, do not apply a soil moisture correction to uth
   else 
     do isoil = 1, nsoils 
-      do il = 1, ilga 
+      do il = il1, il2
         uth_scale_moist(isoil,il) = 1.
       end do 
     end do 
@@ -236,7 +238,7 @@ subroutine dustflux(fluxdist, dust_mask,                            &
   !          - uth_scale_drag is nonzero (if zero, would yield flux=0)
   !            (don't need to check uth_scale_moist because >=1.)
   !
-  do il = 1, ilga 
+  do il = il1, il2
     if (flnd(il)          ==0. .or. &
         barefrac(il)      ==0. .or. &
         fn(il)            >0.1 .or. &
@@ -298,7 +300,7 @@ subroutine dustflux(fluxdist, dust_mask,                            &
 
     ! calc flux if we want this soil type
     if (calc_soil_flux(isoil)==1) then 
-      do il = 1, ilga 
+      do il = il1, il2
 
         ! if this gridcell is a potential dust source, calc integrand
         if (dust_mask(il)==1) then 
@@ -324,7 +326,7 @@ subroutine dustflux(fluxdist, dust_mask,                            &
 
     ! if we don't want this soil type, just set to zero.
     else 
-      do il = 1, ilga 
+      do il = il1, il2
         fluxdist_by_soiltype(il,isoil,:) = 0. 
       end do 
     end if 
@@ -362,7 +364,7 @@ subroutine dustflux(fluxdist, dust_mask,                            &
   !  They deliberately reintroduce bugs so we can compare with results of the old scheme.
   !  Will remove these switches once testing is finished. 
 
-  do il = 1, ilga 
+  do il = il1, il2
     if (dust_mask(il)==1) then
 
       ! scale all soil types by (rhoa / g) * ustar**3 * alpha
@@ -418,7 +420,7 @@ subroutine dustflux(fluxdist, dust_mask,                            &
 
   fluxdist(:,:) = 0.
 
-  do il = 1, ilga
+  do il = il1, il2
     if (dust_mask(il)==1) then
 
       ! add soil type contributions one at a time
