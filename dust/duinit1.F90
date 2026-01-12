@@ -4,7 +4,7 @@
 !! @authors Y. Peng and M. Lazare
 !
 !-----------------------------------------------------------------------
-subroutine duinit1(uth,srel,srelv,su_srelv, cuscal)
+subroutine duinit1(uth,srel,srelv,su_srelv,cuscal)
   !
   use duparm1, only : a_rnolds,b_rnolds,x_rnolds, &
                             dmax,dmin,dstep,d_thrsld, &
