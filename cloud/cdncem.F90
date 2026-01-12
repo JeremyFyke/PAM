@@ -10,7 +10,7 @@ subroutine cdncem(emcdnc,pemas,pepsi,pimas,pipsi,pifrc, &
   !
   use sdparm, only : iexso4,iinso4,isaext,isaint,isextso4,isintso4, &
                          kextso4,kint,kintso4,wamsul,wso4,yna,ysmall,ytiny
-  use phys_parm_defs, only : ap_cdnc_fac, ap_cdnc_exp &
+  use phys_parm_defs, only : ap_cdnc_fac, ap_cdnc_exp
   !
   implicit none
   !
