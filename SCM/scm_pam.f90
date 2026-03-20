@@ -2043,7 +2043,7 @@ program driver_pam
                 ustarbs, zspdsbs, flndrow, barefrac, gtrow, smfrac, fnrol, &
                 suz0row, spotrow, st01row, st02row, st03row, st04row,    &
                 st06row, st13row, st14row, st15row, st16row, st17row,    &
-                ilg)
+                il1, il2, ilg)
       !
       ! Open water (ocean) fraction, for sea-salt emission calculations
       do il=1,ilga
