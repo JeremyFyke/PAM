@@ -90,7 +90,7 @@ subroutine sdread(nupar)
     aint%isec=3
     aint%radb=0.008E-06
     aint%dpst=1.61734342
-    aint%psim=2.,2.,2.
+    aint%psim(1:3)=[2.,2.,2.]
     aint%stick=1.
 
     ! first internally mixed aerosol type
@@ -113,7 +113,7 @@ subroutine sdread(nupar)
     aext%tp(1)%isec=2
     aext%tp(1)%radb=0.017E-06
     aext%tp(1)%dpst=2.80000000
-    aext%tp(1)%psim=2.,2.
+    aext%tp(1)%psim(1:2)=[2.,2.]
     aext%tp(1)%dens=2165.
     aext%tp(1)%kappa=1.28
     aext%tp(1)%stick=1.
@@ -123,7 +123,7 @@ subroutine sdread(nupar)
     aext%tp(2)%isec=2
     aext%tp(2)%radb=0.05E-06
     aext%tp(2)%dpst=2.80000000
-    aext%tp(2)%psim=2.,2.
+    aext%tp(2)%psim(1:2)=[2.,2.]
     aext%tp(2)%dens=2650.
     aext%tp(2)%kappa=0.05
     aext%tp(2)%stick=1.

@@ -12,10 +12,14 @@ subroutine avgtnd(scf,pidndt,pidmdt,pidfdt,pnvb,psvb,pncb, &
                         kount,ilga,leva)
   !
   use sdparm, only : ytiny,isaint,yna,kint,ysmall
-  use compar, only : icfrq,iavgprd,iupdatp,nrmfld
+  use compar, only : icfrq
   !
   implicit none
   !
+  integer, parameter :: nrmfld  =  2 !< Maximum number of fields for averaging of results
+  integer, parameter :: iavgprd = 24 !< Number of time steps in averaging time period
+  integer, parameter :: iupdatp = 12 !< Number of time steps between updates of averaged results
+
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
   integer, intent(in) :: leva !< Number of grid points in the vertical direction
   real, intent(in) :: dt !< Model time step \f$[s]\f$

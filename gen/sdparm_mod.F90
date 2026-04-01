@@ -495,7 +495,7 @@ module sdparm
   real, allocatable, dimension(:,:) :: fiphib0 !<
   type(bnds), allocatable, dimension(:) :: fiphi,fidryr
   !
-  !     * parameters for empirical cdnc calculations.
+  !     * parameters for empirical cdnc calculations
   !
   real :: cdnc_fac = 60  !< scale factor for empirical CDNC calculation (can be overwritten by ap_cdnc_fac)
   real :: cdnc_exp = 0.2 !< exponent for empirical CDNC calculation (can be overwritten by ap_cdnc_exp)
