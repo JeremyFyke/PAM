@@ -2043,7 +2043,7 @@ program driver_pam
                 ustarbs, zspdsbs, flndrow, barefrac, gtrow, smfrac, fnrol, &
                 suz0row, spotrow, st01row, st02row, st03row, st04row,    &
                 st06row, st13row, st14row, st15row, st16row, st17row,    &
-                ilg)
+                il1, il2, ilg)
       !
       ! Open water (ocean) fraction, for sea-salt emission calculations
       do il=1,ilga
@@ -2065,7 +2065,7 @@ program driver_pam
                      revbrow,rembrow,recbrow,rivbrow,rimbrow,ricbrow, &
                      xrow,sfrcrol,iaindt,ilg,ntrac, &
                      il1,il2,iso2,ihpo,igs6,igsp,ihno3,inh3,ntracp, &
-                     ilev,ican,zh,zf,ph,pf,dp,throw,qrow, &
+                     ilev,ilev,ican,zh,zf,ph,pf,dp,throw,qrow, &
                      qtn,hmn,rhc,rh,wg,wsub,zmratep,zmlwc,zfsnow, &
                      zfrain,zclf,clrfr,clrfs,zfevap,zfsubl, &
                      pbltrow,fcs,fgs,fc,fg,zspd,zspdso,cdml,cdmnl, &
@@ -2100,8 +2100,8 @@ program driver_pam
       !       * properties.
       !
       leva = ilev
-      call pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
-                     ilev,leva,ilga,dp,throw,rhc,ph,cldt,rmu, &
+      call pamdiag(xrow,ilg,ntrac,iaindt,il1,il2,ilev,ilev, leva,ilga, &
+                     dp,throw,rhc,ph,cldt,rmu, &
                      ssldrow,ressrow,vessrow,dsldrow,redsrow, &
                      vedsrow,bcldrow,rebcrow,vebcrow,ocldrow, &
                      reocrow,veocrow,amldrow,reamrow,veamrow, &

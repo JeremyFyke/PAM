@@ -116,7 +116,7 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
   real, dimension(ilga,leva,isaint) :: piepsm !< Fraction of soluble mass for internally mixed aerosol types
   real, dimension(ilga,leva,isaint) :: piwetrc !< Radius for wet internally mixed aerosol particles
   real, dimension(ilga,leva,isaint,kints) :: pimol !<
-  real, dimension(ilga,leva)   :: emcdnc !<
+  real, dimension(ilga,leva)        :: emcdnc  !< diagnostic empirical CDNC concentration (drops/cm**3)
   real, dimension(ilga,leva,isextb) :: ceddnis !< Density of insoluble material for externally mixed aerosol types \f$[kg/m^3]\f$
   real, dimension(ilga,leva,isextb) :: ceddnsl !< Dry particle densities (externally mixed aerosols) for soluble aerosol \f$[kg/m^3]\f$
   real, dimension(ilga,leva,isextb) :: cenuio !< Number of ions in solution for externally mixed aerosol
@@ -437,14 +437,14 @@ subroutine pamdi(cnt,cn20,cn50,cn100,cn200,cntw,cn20w,cn50w, &
                   rhoa,ilga,leva)
   vcne=0.
   where (kcldf)
-    ccne=emcdnc  ! drops per cm**3
+    ccne=emcdnc ! drops per cm**3
   else where
     ccne=0.
   end where
   do l=1,leva
     do il=1,ilga
       if (kcldf(il,l) ) then
-        vcne(il)=vcne(il)+emcdnc(il,l)*vitrm(il,l)/rhoa(il,l)
+        vcne(il)=vcne(il)+vitrm(il,l)*emcdnc(il,l)/rhoa(il,l)
       end if
     end do
   end do

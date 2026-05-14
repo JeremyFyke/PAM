@@ -14,7 +14,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
                          revbrow,rembrow,recbrow,rivbrow,rimbrow,ricbrow, &
                          xrow,sfrcrol,iaindt,ilg,ntrac, &
                          il1,il2,iso2,ihpo,igs6,igsp,ihno3,inh3,ntracp, &
-                         ilev,ican,zh,zf,ph,pf,dp,throw,qrow, &
+                         ilev,klev,ican,zh,zf,ph,pf,dp,throw,qrow, &
                          qtn,hmn,rhc,rht,wg,wsub,zmratep,zmlwc,zfsnow, &
                          zfrain,zclf,clrfr,clrfs,zfevap,zfsubl, &
                          pbltrow,fcs,fgs,fc,fg,zspd,zspdso,cdml,cdmnl, &
@@ -40,7 +40,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
                          vmddrow,vssdrow,voagrow,vbcgrow,vasgrow, &
                          vmdgrow,vssgrow,vasirow,vas1row,vas2row, &
                          vas3row,henrrow,o3frow,h2o2frow,wparrow, &
-                         vccnrow,vcnerow,dmacrow,dmcorow,dnacrow, &
+                         vccnrow,vcnerow,dmacrow,dmcorow, dnacrow, &
                          dncorow,defarow,defcrow,defzrow, &
                          lsvdust,knitrate,leva,ilga,mynode, &
                          pevdrm, pevdrn, pivdrm, pivdrn)
@@ -66,6 +66,7 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   integer, intent(in) :: ntracp !< number of aerosol tracers
   integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
   integer, intent(in) :: ilev !< number of vertical grid cells
+  integer, intent(in) :: klev  !< Number of vertical levels in the Physics driver\f$[unitless]\f$
   integer, intent(in) :: leva !< number of grid points in the vertical direction
   integer, intent(in) :: ican !< number of land surface scheme canopy types
   integer, intent(in) :: iso2 !< tracer index for sulphur dioxide gas
@@ -137,31 +138,31 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   !
   !     * input/output variables.
   !
-  real, intent(inout), dimension(ilg,ilev,kextt) :: oednrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,kextt) :: oercrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev) :: oidnrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev) :: oircrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev) :: svvbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev) :: svmbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev) :: svcbrow !< pla internal array
+  real, intent(inout), dimension(ilg,klev,kextt) :: oednrow !< pla internal array
+  real, intent(inout), dimension(ilg,klev,kextt) :: oercrow !< pla internal array
+  real, intent(inout), dimension(ilg,klev) :: oidnrow !< pla internal array
+  real, intent(inout), dimension(ilg,klev) :: oircrow !< pla internal array
+  real, intent(inout), dimension(ilg,klev) :: svvbrow !< pla internal array
+  real, intent(inout), dimension(ilg,klev) :: svmbrow !< pla internal array
+  real, intent(inout), dimension(ilg,klev) :: svcbrow !< pla internal array
   !
-  real, intent(inout), dimension(ilg,ilev,kextt) :: devbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,kextt) :: dembrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,kextt) :: decbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev) :: divbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev) :: dimbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev) :: dicbrow !< pla internal array
+  real, intent(inout), dimension(ilg,klev,kextt) :: devbrow !< pla internal array
+  real, intent(inout), dimension(ilg,klev,kextt) :: dembrow !< pla internal array
+  real, intent(inout), dimension(ilg,klev,kextt) :: decbrow !< pla internal array
+  real, intent(inout), dimension(ilg,klev) :: divbrow !< pla internal array
+  real, intent(inout), dimension(ilg,klev) :: dimbrow !< pla internal array
+  real, intent(inout), dimension(ilg,klev) :: dicbrow !< pla internal array
   !
-  real, intent(inout), dimension(ilg,ilev,kextt) :: revbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,kextt) :: rembrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev,kextt) :: recbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev) :: rivbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev) :: rimbrow !< pla internal array
-  real, intent(inout), dimension(ilg,ilev) :: ricbrow !< pla internal array
+  real, intent(inout), dimension(ilg,klev,kextt) :: revbrow !< pla internal array
+  real, intent(inout), dimension(ilg,klev,kextt) :: rembrow !< pla internal array
+  real, intent(inout), dimension(ilg,klev,kextt) :: recbrow !< pla internal array
+  real, intent(inout), dimension(ilg,klev) :: rivbrow !< pla internal array
+  real, intent(inout), dimension(ilg,klev) :: rimbrow !< pla internal array
+  real, intent(inout), dimension(ilg,klev) :: ricbrow !< pla internal array
   !
   real, intent(inout), dimension(ilg) :: depbrol !< total (dry + wet) black carbon deposition flux (kg/m2/sec)
   real, intent(inout), dimension(ilg,ilev,ntrac) :: xrow !< grid-cell mean tracer mass mixing ratio (kg/kg)
-  real, intent(inout), dimension(ilg,ilev,ntrac) :: sfrcrol !< pla internal array
+  real, intent(inout), dimension(ilg,klev,ntrac) :: sfrcrol !< pla internal array
   real, intent(inout), dimension(ilg,ilev,isaintt) :: ghhso4row  !< pla internal array
   real, intent(inout), dimension(ilg,ilev,isaintt) :: gh2so4row  !< pla internal array 
   real, intent(inout), dimension(ilg,ilev,isaintt) :: ghno3row   !< pla internal array
@@ -188,8 +189,8 @@ subroutine pamdriv(oednrow,oercrow,oidnrow,oircrow, &
   !
   !     * output variables.
   !
-  real, intent(out), dimension(ilg,ilev) :: zcdnrow !< cloud droplet number concentration, hole-filled and time intepolated (1/m3)
-  real, intent(out), dimension(ilg,ilev) :: bcicrow !< activated black carbon mass mixing ratio in cloudy portion of grid cell (kg/kg)
+  real, intent(out), dimension(ilg,klev) :: zcdnrow !< cloud droplet number concentration, hole-filled and time intepolated (1/m3)
+  real, intent(out), dimension(ilg,klev) :: bcicrow !< activated black carbon mass mixing ratio in cloudy portion of grid cell (kg/kg)
   real, intent(out), dimension(ilg,ilev) :: sncnrow !< pla diagnostic array (nucleation rate for ammonium sulphate number) (/m3/sec)
   real, intent(out), dimension(ilg,ilev) :: ssunrow !< pla diagnostic array (nucleation rate for ammonium sulphate mass) (kg/m3/sec)
   real, intent(out), dimension(ilg,ilev) :: scndrow !< pla diagnostic array (condensation rate for ammonium sulphate mass) (kg/m3/sec)

@@ -8,8 +8,8 @@ module pamdiag_mod
 
 contains
 
-subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
-                         ilev,leva,ilga,dp,throw,rhc,ph,cldt,rmu, &
+subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2,ilev,klev,leva,ilga, &
+                         dp,throw,rhc,ph,cldt,rmu,                &
                          ssldrow,ressrow,vessrow,dsldrow,redsrow, &
                          vedsrow,bcldrow,rebcrow,vebcrow,ocldrow, &
                          reocrow,veocrow,amldrow,reamrow,veamrow, &
@@ -39,6 +39,7 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
   integer, intent(in) :: il1 !< Start index of first horizontal grid cell
   integer, intent(in) :: il2 !< Index of last horizontal grid cellx
   integer, intent(in) :: ilev !< Number of vertical grid cells
+  integer, intent(in) :: klev  !< Number of vertical levels in the Physics driver\f$[unitless]\f$
   integer, intent(in) :: ntrac !< Number of tracers
   integer, intent(in) :: iaindt !< Index of the first PAM aerosol tracer, in the model's tracers list
   integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
@@ -55,38 +56,38 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2, &
   !
   !     * output variables.
   !
-  real, intent(out), dimension(ilg,ilev) :: ssldrow !< Sea salt aerosol mass loading for each layer
-  real, intent(out), dimension(ilg,ilev) :: vessrow !< Sea salt effective variance
-  real, intent(out), dimension(ilg,ilev) :: ressrow !< Sea salt effective radius
-  real, intent(out), dimension(ilg,ilev) :: dsldrow !< Dust mass loading for each layer
-  real, intent(out), dimension(ilg,ilev) :: vedsrow !< Dust effective variance
-  real, intent(out), dimension(ilg,ilev) :: redsrow !< Dust effective radius
-  real, intent(out), dimension(ilg,ilev) :: bcldrow !< Black carbon mass loading for each layer
-  real, intent(out), dimension(ilg,ilev) :: vebcrow !< Black carbon effective variance
-  real, intent(out), dimension(ilg,ilev) :: rebcrow !< Black carbon effective radius
-  real, intent(out), dimension(ilg,ilev) :: ocldrow !< Organic carbon mass loading for each layer
-  real, intent(out), dimension(ilg,ilev) :: veocrow !< Organic carbon effective variance
-  real, intent(out), dimension(ilg,ilev) :: reocrow !< Organic carbon effective radius
-  real, intent(out), dimension(ilg,ilev) :: amldrow !< Sulfate mass loading for each layer
-  real, intent(out), dimension(ilg,ilev) :: veamrow !< Sulfate effective variance
-  real, intent(out), dimension(ilg,ilev) :: reamrow !< Sulfate effective radius
-  real, intent(out), dimension(ilg,ilev) :: fr1row !< Used for calculations of radiation in the driving model
-  real, intent(out), dimension(ilg,ilev) :: fr2row !< Used for calculations of radiation in the driving model
-  real, intent(out), dimension(ilg,ilev) :: sulifrc !< Used for diagnosis of radiative forcings
-  real, intent(out), dimension(ilg,ilev) :: rsuifrc !< Used for diagnosis of radiative forcings
-  real, intent(out), dimension(ilg,ilev) :: vsuifrc !< Used for diagnosis of radiative forcings
-  real, intent(out), dimension(ilg,ilev) :: f1sufrc !< Used for diagnosis of radiative forcings
-  real, intent(out), dimension(ilg,ilev) :: f2sufrc !< Used for diagnosis of radiative forcings
-  real, intent(out), dimension(ilg,ilev) :: bclifrc !< Used for diagnosis of radiative forcings
-  real, intent(out), dimension(ilg,ilev) :: rbcifrc !< Used for diagnosis of radiative forcings
-  real, intent(out), dimension(ilg,ilev) :: vbcifrc !< Used for diagnosis of radiative forcings
-  real, intent(out), dimension(ilg,ilev) :: f1bcfrc !< Used for diagnosis of radiative forcings
-  real, intent(out), dimension(ilg,ilev) :: f2bcfrc !< Used for diagnosis of radiative forcings
-  real, intent(out), dimension(ilg,ilev) :: oclifrc !< Used for diagnosis of radiative forcings
-  real, intent(out), dimension(ilg,ilev) :: rocifrc !< Used for diagnosis of radiative forcings
-  real, intent(out), dimension(ilg,ilev) :: vocifrc !< Used for diagnosis of radiative forcings
-  real, intent(out), dimension(ilg,ilev) :: f1ocfrc !< Used for diagnosis of radiative forcings
-  real, intent(out), dimension(ilg,ilev) :: f2ocfrc !< Used for diagnosis of radiative forcings
+  real, intent(out), dimension(ilg,klev) :: ssldrow !< Sea salt aerosol mass loading for each layer
+  real, intent(out), dimension(ilg,klev) :: vessrow !< Sea salt effective variance
+  real, intent(out), dimension(ilg,klev) :: ressrow !< Sea salt effective radius
+  real, intent(out), dimension(ilg,klev) :: dsldrow !< Dust mass loading for each layer
+  real, intent(out), dimension(ilg,klev) :: vedsrow !< Dust effective variance
+  real, intent(out), dimension(ilg,klev) :: redsrow !< Dust effective radius
+  real, intent(out), dimension(ilg,klev) :: bcldrow !< Black carbon mass loading for each layer
+  real, intent(out), dimension(ilg,klev) :: vebcrow !< Black carbon effective variance
+  real, intent(out), dimension(ilg,klev) :: rebcrow !< Black carbon effective radius
+  real, intent(out), dimension(ilg,klev) :: ocldrow !< Organic carbon mass loading for each layer
+  real, intent(out), dimension(ilg,klev) :: veocrow !< Organic carbon effective variance
+  real, intent(out), dimension(ilg,klev) :: reocrow !< Organic carbon effective radius
+  real, intent(out), dimension(ilg,klev) :: amldrow !< Sulfate mass loading for each layer
+  real, intent(out), dimension(ilg,klev) :: veamrow !< Sulfate effective variance
+  real, intent(out), dimension(ilg,klev) :: reamrow !< Sulfate effective radius
+  real, intent(out), dimension(ilg,klev) :: fr1row !< Used for calculations of radiation in the driving model
+  real, intent(out), dimension(ilg,klev) :: fr2row !< Used for calculations of radiation in the driving model
+  real, intent(out), dimension(ilg,klev) :: sulifrc !< Used for diagnosis of radiative forcings
+  real, intent(out), dimension(ilg,klev) :: rsuifrc !< Used for diagnosis of radiative forcings
+  real, intent(out), dimension(ilg,klev) :: vsuifrc !< Used for diagnosis of radiative forcings
+  real, intent(out), dimension(ilg,klev) :: f1sufrc !< Used for diagnosis of radiative forcings
+  real, intent(out), dimension(ilg,klev) :: f2sufrc !< Used for diagnosis of radiative forcings
+  real, intent(out), dimension(ilg,klev) :: bclifrc !< Used for diagnosis of radiative forcings
+  real, intent(out), dimension(ilg,klev) :: rbcifrc !< Used for diagnosis of radiative forcings
+  real, intent(out), dimension(ilg,klev) :: vbcifrc !< Used for diagnosis of radiative forcings
+  real, intent(out), dimension(ilg,klev) :: f1bcfrc !< Used for diagnosis of radiative forcings
+  real, intent(out), dimension(ilg,klev) :: f2bcfrc !< Used for diagnosis of radiative forcings
+  real, intent(out), dimension(ilg,klev) :: oclifrc !< Used for diagnosis of radiative forcings
+  real, intent(out), dimension(ilg,klev) :: rocifrc !< Used for diagnosis of radiative forcings
+  real, intent(out), dimension(ilg,klev) :: vocifrc !< Used for diagnosis of radiative forcings
+  real, intent(out), dimension(ilg,klev) :: f1ocfrc !< Used for diagnosis of radiative forcings
+  real, intent(out), dimension(ilg,klev) :: f2ocfrc !< Used for diagnosis of radiative forcings
   real, intent(out), dimension(ilg,isdiag) :: sdvlrow !< Aerosol volume size distribution
   real, intent(out), dimension(ilg,isdnum) :: snssrow !< Extra diagnostic output
   real, intent(out), dimension(ilg,isdnum) :: snmdrow !< Extra diagnostic output
