@@ -23,8 +23,9 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2,ilev,klev,leva,ilga, &
                          tmssrow,tmmdrow,tmocrow,tmbcrow,tmsprow, &
                          snssrow,snmdrow,sniarow,smssrow,smmdrow, &
                          smocrow,smbcrow,smsprow,siwhrow,sewhrow, &
-                         pm25row,pm10row,dm25row,dm10row,xfrcrow, &
-                         timst,rtstep,radfrc)
+                         mr25row,mr10row,dr25row,dr10row,         &
+                         pm25row,pm10row,dm25row,dm10row,         &
+                         xfrcrow,timst,rtstep,radfrc)
   !
   use sdparm, only : ntracs,ntract,kint,kext,isaint
   use compar, only : isdiag,isdnum,kxtra1,kxtra2,pamfq
@@ -121,10 +122,14 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2,ilev,klev,leva,ilga, &
   real, intent(out), dimension(ilg) :: tmocrow !< Extra diagnostic output
   real, intent(out), dimension(ilg) :: tmbcrow !< Extra diagnostic output
   real, intent(out), dimension(ilg) :: tmsprow !< Extra diagnostic output
-  real, intent(out), dimension(ilg,ilev) :: pm25row !< PM2.5
-  real, intent(out), dimension(ilg,ilev) :: pm10row !< PM10
-  real, intent(out), dimension(ilg,ilev) :: dm25row !< PM2.5 dry
-  real, intent(out), dimension(ilg,ilev) :: dm10row !< PM10 dry
+  real, intent(out), dimension(ilg,ilev) :: mr25row !< Ambient/wet particulate matter mixing ratio for diameter > 2.5 um [kg/m3]
+  real, intent(out), dimension(ilg,ilev) :: mr10row !< Ambient/wet particulate matter mixing ratio for diameter > 10.0 um [kg/m3]
+  real, intent(out), dimension(ilg,ilev) :: dr25row !< Dried particulate matter mixing ratio for diameter > 2.5 um [kg/m3]
+  real, intent(out), dimension(ilg,ilev) :: dr10row !< Dried particulate matter mixing ratio for diameter > 10.0 um [kg/m3]
+  real, intent(out), dimension(ilg,ilev) :: pm25row !< Ambient/wet particulate matter conc. for diameter > 2.5 um [kg/m3]
+  real, intent(out), dimension(ilg,ilev) :: pm10row !< Ambient/wet particulate matter conc. for diameter > 10.0 um [kg/m3]
+  real, intent(out), dimension(ilg,ilev) :: dm25row !< Dried particulate matter conc. for diameter > 2.5 um [kg/m3]
+  real, intent(out), dimension(ilg,ilev) :: dm10row !< Dried particulate matter conc. for diameter > 10.0 um [kg/m3]
   real, intent(out), dimension(ilg,ilev,3) :: xfrcrow !<
   !
   !     * diagnostic input variables.
@@ -204,10 +209,14 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2,ilev,klev,leva,ilga, &
   real, dimension(ilga,leva,isdnum) :: socm !<
   real, dimension(ilga,leva,isdnum) :: sbcm !<
   real, dimension(ilga,leva,isdnum) :: siwm !<
-  real, dimension(ilga,leva,kext+kint) :: pm2p5 !< wet PM2.5 separated by aerosol type (int and ext mixed)
-  real, dimension(ilga,leva,kext+kint) :: pm10 !< wet PM10 separated by aerosol type (int and ext mixed)
-  real, dimension(ilga,leva,kext+kint) :: pm2p5d !< dry PM2.5 separated by aerosol type (int and ext mixed)
-  real, dimension(ilga,leva,kext+kint) :: pm10d !< dry PM10 separated by aerosol type (int and ext mixed)
+  real, dimension(ilga,leva,kext+kint) :: mr2p5  !< wet PM2.5 MMR separated by aerosol type (int and ext mixed)
+  real, dimension(ilga,leva,kext+kint) :: mr10   !< wet PM10 MMR separated by aerosol type (int and ext mixed)
+  real, dimension(ilga,leva,kext+kint) :: mr2p5d !< dry PM2.5 MMR separated by aerosol type (int and ext mixed)
+  real, dimension(ilga,leva,kext+kint) :: mr10d  !< dry PM10 MMR separated by aerosol type (int and ext mixed)
+  real, dimension(ilga,leva,kext+kint) :: pm2p5  !< wet PM2.5 conc separated by aerosol type (int and ext mixed)
+  real, dimension(ilga,leva,kext+kint) :: pm10   !< wet PM10 conc separated by aerosol type (int and ext mixed)
+  real, dimension(ilga,leva,kext+kint) :: pm2p5d !< dry PM2.5 conc separated by aerosol type (int and ext mixed)
+  real, dimension(ilga,leva,kext+kint) :: pm10d  !< dry PM10 conc separated by aerosol type (int and ext mixed)
   real, dimension(ilga,leva,isaint) :: xifrc !<
   !
   !     internal work variables
@@ -247,7 +256,8 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2,ilev,klev,leva,ilga, &
                 bcld,rebc,vebc,ocld,reoc,veoc,amld,ream,veam, &
                 fr1,fr2,so4ldi,reso4i,veso4i,fr1so4i,fr2so4i, &
                 bcldi,rebci,vebci,fr1bci,fr2bci,ocldi,reoci,  &
-                veoci,fr1oci,fr2oci,xifrc,pm2p5,pm10,pm2p5d,pm10d,  &
+                veoci,fr1oci,fr2oci,xifrc,mr2p5,mr10,         &
+                mr2p5d,mr10d,pm2p5,pm10,pm2p5d,pm10d,         &
                 dpa,clda,rmua,tnss,tnmd,tnia,tmss,tmmd,tmoc,  &
                 tmbc,tmsp,snss,snmd,snia,smss,smmd,smoc,smbc, &
                 smsp,siwh,sewh,sdnu,sdma,sdac,sdco,sssn,smdn, &
@@ -300,8 +310,16 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2,ilev,klev,leva,ilga, &
   !     extra diagnostic output.
   !
   if (kxtra1) then
+    ! wet PM mixing ratios
+    mr25row(il1:il2,msgp1a:ilev)=sum(mr2p5, dim=3)
+    mr10row(il1:il2,msgp1a:ilev)=sum(mr10, dim=3)
+    ! dry PM mixing ratios
+    dr25row(il1:il2,msgp1a:ilev)=sum(mr2p5d, dim=3)
+    dr10row(il1:il2,msgp1a:ilev)=sum(mr10d, dim=3)
+    ! wet PM mass concentrations
     pm25row(il1:il2,msgp1a:ilev)=sum(pm2p5, dim=3)
     pm10row(il1:il2,msgp1a:ilev)=sum(pm10, dim=3)
+    ! dry PM mass concentrations
     dm25row(il1:il2,msgp1a:ilev)=sum(pm2p5d, dim=3)
     dm10row(il1:il2,msgp1a:ilev)=sum(pm10d, dim=3)
     
@@ -404,6 +422,10 @@ subroutine pamdiag(xrow,ilg,ntrac,iaindt,il1,il2,ilev,klev,leva,ilga, &
        siwmrow(il1:il2,1:msgp1a-1,:)=0.
     end if
     if (kxtra1) then
+       mr25row(il1:il2,1:msgp1a-1)=0.
+       mr10row(il1:il2,1:msgp1a-1)=0.
+       dr25row(il1:il2,1:msgp1a-1)=0.
+       dr10row(il1:il2,1:msgp1a-1)=0.
        pm25row(il1:il2,1:msgp1a-1)=0.
        pm10row(il1:il2,1:msgp1a-1)=0.
        dm25row(il1:il2,1:msgp1a-1)=0.

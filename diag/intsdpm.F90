@@ -3,8 +3,11 @@
 !!
 !! @author K. von Salzen
 !
+! 28/05/2026: Now output MMR as well as concentration; in the 
+!             process, rename fmom3{d} to fmmr{d} and fmass{d} 
+!             to fconc{d} for clarity. - R. Digby
 !-----------------------------------------------------------------------
-subroutine intsdpm(fmass,fmassd,pnum,pmas,pn0,phi0,psi, &
+subroutine intsdpm(fmmr,fmmrd,fconc,fconcd,pnum,pmas,pn0,phi0,psi, &
                          phis0,dphi0,pfrc,drydn,wetrc,dryrc,radc, &
                          rhoa,isn,ilga,leva,isec,ispc)
   !
@@ -13,61 +16,67 @@ subroutine intsdpm(fmass,fmassd,pnum,pmas,pn0,phi0,psi, &
   !
   implicit none
   !
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
-  integer, intent(in) :: isec !< Number of separate aerosol tracers
-  integer, intent(in) :: isn !< Number of particle cutoff sizes
-  integer, intent(in) :: ispc !< Number of chemical species
+  ! output variables 
+  !
+  real, intent(out), dimension(ilga,leva,ispc,isn) :: fmmr   !< Total aerosol mass mixing ratio with size below the cutoff
+  real, intent(out), dimension(ilga,leva,ispc,isn) :: fmmrd  !< Dry aerosol mass mixing ratio with size below the cutoff
+  real, intent(out), dimension(ilga,leva,ispc,isn) :: fconc  !< Total aerosol mass concentration with size below the cutoff
+  real, intent(out), dimension(ilga,leva,ispc,isn) :: fconcd !< Dry aerosol mass concentration with size below the cutoff
+  !
+  ! input variables
+  !
+  real, intent(in), dimension(ilga,leva,isec) :: pnumv !< Aerosol number concentration \f$[1/kg]\f$
+  real, intent(in), dimension(ilga,leva,isec) :: pmas  !< Aerosol (dry) mass concentration \f$[kg/kg]\f$
+  real, intent(in), dimension(ilga,leva,isec) :: pn0   !< First PLA size distribution parameter (\f$n_{0,i}\f$, amplitude)
+  real, intent(in), dimension(ilga,leva,isec) :: psi   !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
+  real, intent(in), dimension(ilga,leva,isec) :: phi0  !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
   real, intent(in), dimension(ilga,leva,isec) :: phis0 !< Dry particle size ln(Rp /R0) at the boundaries of the size sections
   real, intent(in), dimension(ilga,leva,isec) :: dphi0 !< Section width
-  real, intent(in), dimension(ilga,leva,isec) :: pnum !< Aerosol number concentration \f$[1/kg]\f$
-  real, intent(in), dimension(ilga,leva,isec) :: pmas !< Aerosol (dry) mass concentration \f$[kg/kg]\f$
-  real, intent(in), dimension(ilga,leva,isec) :: pn0 !< First PLA size distribution parameter (\f$n_{0,i}\f$, amplitude)
-  real, intent(in), dimension(ilga,leva,isec) :: psi !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
-  real, intent(in), dimension(ilga,leva,isec) :: phi0 !< Third PLA size distribution parameter (\f$\phi_{0,i}\f$, width)
   real, intent(in), dimension(ilga,leva,isec) :: wetrc !< Radius for total (wet), externally mixed aerosol particles \f$[m]\f$
   real, intent(in), dimension(isec)           :: dryrc !< Dry particle radius in the centres of the size sections \f$[m]\f$
   real, intent(in), dimension(ilga,leva,isec) :: drydn !< Density of dry aerosol particle \f$[kg/m^3]\f$
-  real, intent(in), dimension(ilga,leva)      :: rhoa !< Air density \f$[kg/m^3]\f$
-  real, intent(in), dimension(isn)            :: radc !< Cutoff radius
-  real, intent(in), dimension(ilga,leva,isec,ispc) :: pfrc !< Aerosol mass fraction for each aerosol type
-  real, intent(out), dimension(ilga,leva,ispc,isn) :: fmass !< Total aerosol mass concentration with size below the cutoff
-  real, intent(out), dimension(ilga,leva,ispc,isn) :: fmassd !< Dry aerosol mass concentration with size below the cutoff
+  real, intent(in), dimension(ilga,leva)      :: rhoa  !< Air density \f$[kg/m^3]\f$
+  real, intent(in), dimension(isn)            :: radc  !< Cutoff radius (eg 0.5 * 2.5e-6 for PM2.5)
+  real, intent(in), dimension(ilga,leva,isec,ispc) :: pfrc   !< Aerosol mass fraction for each aerosol type
+  !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: isec !< Number of separate aerosol tracers
+  integer, intent(in) :: isn  !< Number of particle cutoff sizes
+  integer, intent(in) :: ispc !< Number of chemical species
   !
   !     internal work variables
   !
-  real, dimension(ilga,leva,ispc,isn) :: fmom3 !<
-  real, dimension(ilga,leva,ispc,isn) :: fmom3d !<
   real, dimension(ilga,leva,isec) :: tphis0 !<
-  real, dimension(ilga,leva,isec) :: tphi0 !<
-  real, dimension(ilga,leva,isec) :: wetdn !<
-  real, dimension(ilga,leva,isec) :: alfgr !<
+  real, dimension(ilga,leva,isec) :: tphi0  !<
+  real, dimension(ilga,leva,isec) :: wetdn  !<
+  real, dimension(ilga,leva,isec) :: alfgr  !<
   real, dimension(isn) :: tphic !<
-  integer :: il !<
-  integer :: is !<
+  integer :: il  !<
+  integer :: is  !<
   integer :: isd !<
-  integer :: kx !<
-  integer :: l !<
-  real :: fdphi !<
+  integer :: kx  !<
+  integer :: l   !<
+  real :: fdphi  !<
   real :: fdphid !<
-  real :: fphie !<
+  real :: fphie  !<
   real :: fphied !<
   real :: fphisd !<
-  real :: fphis !<
-  real :: tcutd !<
-  real :: rmom3 !<
-  real :: fgr !<
-  real :: fgr3i !<
+  real :: fphis  !<
+  real :: tcutd  !<
+  real :: rmom3  !<
+  real :: fgr    !<
+  real :: fgr3i  !<
   !
   !-----------------------------------------------------------------------
   !     * integrate pla size distribution over given sub-sections.
   !
   tphic=log(radc/r0)
   rmom3=3.
-  fmass=0.
-  fmassd=0.
-  fmom3=0.
-  fmom3d=0.
+  fmmr=0.
+  fmmrd=0.
+  fconc=0.
+  fconcd=0.
   !
   !       * section boundaries and density for wet size distribution.
   !
@@ -113,7 +122,7 @@ subroutine intsdpm(fmass,fmassd,pnum,pmas,pn0,phi0,psi, &
                      tphic(isd))
               fdphi=max(fphie-fphis,0.)
               if (abs(psi(il,l,is)-yna) > ytiny) then
-                fmom3(il,l,kx,isd)=fmom3(il,l,kx,isd) &
+                fmmr(il,l,kx,isd)=fmmr(il,l,kx,isd) &
                     +ycnst*wetdn(il,l,is)*pn0(il,l,is) &
                     *sdintb(tphi0(il,l,is),psi(il,l,is), &
                             rmom3,fphis,fdphi)*pfrc(il,l,is,kx)
@@ -128,7 +137,7 @@ subroutine intsdpm(fmass,fmassd,pnum,pmas,pn0,phi0,psi, &
                      tphic(isd))
               fdphid=max(fphied-fphisd,0.)
               if (abs(psi(il,l,is)-yna) > ytiny) then
-                fmom3d(il,l,kx,isd)=fmom3d(il,l,kx,isd) &
+                fmmrd(il,l,kx,isd)=fmmrd(il,l,kx,isd) &
                     +ycnst*drydn(il,l,is)*pn0(il,l,is) &
                     *sdintb(phi0(il,l,is),psi(il,l,is), &
                             rmom3,fphisd,fdphid)*pfrc(il,l,is,kx)
@@ -146,7 +155,7 @@ subroutine intsdpm(fmass,fmassd,pnum,pmas,pn0,phi0,psi, &
             !                       tcutd)
             !            fdphid=max(fphied-fphisd,0.)
             !            if ( abs(psi(il,l,is)-yna) > ytiny) then
-            !              fmom3(il,l,kx,isd)=fmom3(il,l,kx,isd) &
+            !              fmmr(il,l,kx,isd)=fmmr(il,l,kx,isd) &
             !                      +ycnst*drydn(il,l,is)*pn0(il,l,is) &
             !                      *sdintb(phi0(il,l,is),psi(il,l,is), &
             !                              rmom3,fphisd,fdphid)*pfrc(il,l,is,kx)
@@ -162,8 +171,8 @@ subroutine intsdpm(fmass,fmassd,pnum,pmas,pn0,phi0,psi, &
   !
   do is=1,isn
     do kx=1,ispc
-      fmass(:,:,kx,is)=fmom3(:,:,kx,is)*rhoa
-      fmassd(:,:,kx,is)=fmom3d(:,:,kx,is)*rhoa
+      fconc(:,:,kx,is)=fmmr(:,:,kx,is)*rhoa
+      fconcd(:,:,kx,is)=fmmrd(:,:,kx,is)*rhoa
     end do
   end do
   !

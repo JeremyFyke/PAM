@@ -5,12 +5,13 @@
 !! @author K. von Salzen
 !
 !-----------------------------------------------------------------------
-subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
+subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd,      &
                       bcld,rebc,vebc,ocld,reoc,veoc,amld,ream,veam, &
                       fr1,fr2,so4ldi,reso4i,veso4i,fr1so4i,fr2so4i, &
-                      bcldi,rebci,vebci,fr1bci,fr2bci,ocldi,reoci, &
-                      veoci,fr1oci,fr2oci,xifrc,pm2p5,pm10,pm2p5d,pm10d, &
-                      dpa,clda,rmua,tnss,tnmd,tnia,tmss,tmmd,tmoc, &
+                      bcldi,rebci,vebci,fr1bci,fr2bci,ocldi,reoci,  &
+                      veoci,fr1oci,fr2oci,xifrc,mr2p5,mr10,         &
+                      mr2p5d,mr10d,pm2p5,pm10,pm2p5d,pm10d,         &
+                      dpa,clda,rmua,tnss,tnmd,tnia,tmss,tmmd,tmoc,  &
                       tmbc,tmsp,snss,snmd,snia,smss,smmd,smoc,smbc, &
                       smsp,siwh,sewh,sdnu,sdma,sdac,sdco,sssn,smdn, &
                       sian,sssm,smdm,sewm,ssum,socm,sbcm,siwm,sdvl, &
@@ -38,10 +39,10 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   real,    intent(in) :: dt     !< Time step
   real, intent(in), dimension(ilga) :: clda !< cloud fraction
   real, intent(in), dimension(ilga) :: rmua !< Solar zenith angle
-  real, intent(in), dimension(ilga,leva) :: ta !< Air temperature \f$[K]\f$
-  real, intent(in), dimension(ilga,leva) :: rha !< !< Relative humidity for clear sky conditions
+  real, intent(in), dimension(ilga,leva) :: ta  !< Air temperature \f$[K]\f$
+  real, intent(in), dimension(ilga,leva) :: rha !< Relative humidity for clear sky conditions
   real, intent(in), dimension(ilga,leva) :: dpa !< Difference in air pressure between bottom and top of grid cell \f$[Pa]\f$
-  real, intent(in), dimension(ilga,leva) :: pha !< !< Pressure \f$[Pa]\f$
+  real, intent(in), dimension(ilga,leva) :: pha !< Pressure \f$[Pa]\f$
   real, intent(in), dimension(ilga,leva,ntract) :: trac !< Tracer array
   !
   !     * pam output variables.
@@ -61,28 +62,32 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   real, intent(out), dimension(ilga,leva) :: ocld !< Organic carbon aerosol mass loading for each layer
   real, intent(out), dimension(ilga,leva) :: reoc !< Organic carbon effective radius
   real, intent(out), dimension(ilga,leva) :: veoc !< Organic carbon effective variance
-  real, intent(out), dimension(ilga,leva) :: fr1 !< Mass fraction 1
-  real, intent(out), dimension(ilga,leva) :: fr2 !< Mass fraction 2
-  real, intent(out), dimension(ilga,leva) :: so4ldi !< Load of sulphate in internally mixed aerosol
-  real, intent(out), dimension(ilga,leva) :: reso4i !< Effective radius of sulphate in internally mixed aerosol
-  real, intent(out), dimension(ilga,leva) :: veso4i !< Effective variance of sulphate in internally mixed aerosol
+  real, intent(out), dimension(ilga,leva) :: fr1  !< Mass fraction 1
+  real, intent(out), dimension(ilga,leva) :: fr2  !< Mass fraction 2
+  real, intent(out), dimension(ilga,leva) :: so4ldi  !< Load of sulphate in internally mixed aerosol
+  real, intent(out), dimension(ilga,leva) :: reso4i  !< Effective radius of sulphate in internally mixed aerosol
+  real, intent(out), dimension(ilga,leva) :: veso4i  !< Effective variance of sulphate in internally mixed aerosol
   real, intent(out), dimension(ilga,leva) :: fr1so4i !< Mass fraction 1 for internally mixed sulphate
   real, intent(out), dimension(ilga,leva) :: fr2so4i !< Mass fraction 2 for internally mixed sulphate
-  real, intent(out), dimension(ilga,leva) :: bcldi !< Load of black carbon in internally mixed aerosol
-  real, intent(out), dimension(ilga,leva) :: rebci !< Effective radius of black carbon in internally mixed aerosol
-  real, intent(out), dimension(ilga,leva) :: vebci !< Effective variance of black carbon in internally mixed aerosol
-  real, intent(out), dimension(ilga,leva) :: fr1bci !< Mass fraction 1 for internally mixed black carbon
-  real, intent(out), dimension(ilga,leva) :: fr2bci !< Mass fraction 2 for internally mixed black carbon
-  real, intent(out), dimension(ilga,leva) :: ocldi !< Load of organic carbon in internally mixed aerosol
-  real, intent(out), dimension(ilga,leva) :: reoci !< Effective radius of organic carbon in internally mixed aerosol
-  real, intent(out), dimension(ilga,leva) :: veoci !< Effective variance of organic carbon in internally mixed aerosol
-  real, intent(out), dimension(ilga,leva) :: fr1oci !< Mass fraction 1 for internally mixed organic carbon
-  real, intent(out), dimension(ilga,leva) :: fr2oci !< Mass fraction 2 for internally mixed organic carbon
+  real, intent(out), dimension(ilga,leva) :: bcldi   !< Load of black carbon in internally mixed aerosol
+  real, intent(out), dimension(ilga,leva) :: rebci   !< Effective radius of black carbon in internally mixed aerosol
+  real, intent(out), dimension(ilga,leva) :: vebci   !< Effective variance of black carbon in internally mixed aerosol
+  real, intent(out), dimension(ilga,leva) :: fr1bci  !< Mass fraction 1 for internally mixed black carbon
+  real, intent(out), dimension(ilga,leva) :: fr2bci  !< Mass fraction 2 for internally mixed black carbon
+  real, intent(out), dimension(ilga,leva) :: ocldi   !< Load of organic carbon in internally mixed aerosol
+  real, intent(out), dimension(ilga,leva) :: reoci   !< Effective radius of organic carbon in internally mixed aerosol
+  real, intent(out), dimension(ilga,leva) :: veoci   !< Effective variance of organic carbon in internally mixed aerosol
+  real, intent(out), dimension(ilga,leva) :: fr1oci  !< Mass fraction 1 for internally mixed organic carbon
+  real, intent(out), dimension(ilga,leva) :: fr2oci  !< Mass fraction 2 for internally mixed organic carbon
   real, intent(out), dimension(ilga,leva,isaint) :: xifrc !<
-  real, intent(out), dimension(ilga,leva,kext+kint) :: pm2p5 !< PM2.5
-  real, intent(out), dimension(ilga,leva,kext+kint) :: pm10 !< PM10
-  real, intent(out), dimension(ilga,leva,kext+kint) :: pm2p5d !< PM2.5 dry
-  real, intent(out), dimension(ilga,leva,kext+kint) :: pm10d !< PM10 dry
+  real, intent(out), dimension(ilga,leva,kext+kint) :: mr2p5  !< Wet particulate matter mass mixing ratio for diameter > 2.5 um [kg/kg]
+  real, intent(out), dimension(ilga,leva,kext+kint) :: mr10   !< Wet particulate matter mass mixing ratio for diameter > 10 um [kg/kg]
+  real, intent(out), dimension(ilga,leva,kext+kint) :: mr2p5d !< Dried particulate matter mass mixing ratio for diameter > 2.5 um [kg/kg]
+  real, intent(out), dimension(ilga,leva,kext+kint) :: mr10d  !< Dried particulate matter mass mixing ratio for diameter > 10 um [kg/kg]
+  real, intent(out), dimension(ilga,leva,kext+kint) :: pm2p5  !< Wet particulate matter conc. for diameter > 2.5 um [kg/m3]
+  real, intent(out), dimension(ilga,leva,kext+kint) :: pm10   !< Wet particulate matter conc. for diameter > 10 um [kg/m3]
+  real, intent(out), dimension(ilga,leva,kext+kint) :: pm2p5d !< Dried particulate matter conc. for diameter > 2.5 um [kg/m3]
+  real, intent(out), dimension(ilga,leva,kext+kint) :: pm10d  !< Dried particulate matter conc. for diameter > 10 um [kg/m3]
   real, intent(out), dimension(ilga,leva,isdnum) :: sdnu !<
   real, intent(out), dimension(ilga,leva,isdnum) :: sdma !<
   real, intent(out), dimension(ilga,leva,isdnum) :: sdac !<
@@ -174,15 +179,19 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
   real, dimension(ilga,leva)   :: dirsn !<
   real, dimension(ilga,leva)   :: rhoa !< Air density \f$[kg/m^3]\f$
   real, dimension(ilga,leva)   :: rhat !<
-  integer, parameter :: ispm = 2 !<
+  integer, parameter :: ispm = 2 !< number of particle size cutoffs (2 for PM2.5, PM10)
+  real, dimension(ispm) :: radc  !< cutoff radii for PM
+  real, dimension(ilga,leva,kint,ispm)   :: fmmri   !< wet PM MMR, internally mixed
+  real, dimension(ilga,leva,kint,ispm)   :: fmmre   !< wet PM MMR, externally mixed
+  real, dimension(ilga,leva,kint,ispm)   :: fmmrdi  !< dry PM MMR, internally mixed
+  real, dimension(ilga,leva,kint,ispm)   :: fmmrde  !< dry PM MMR, externally mixed
+  real, dimension(ilga,leva,kint,ispm)   :: fconci  !< wet PM conc, internally mixed
+  real, dimension(ilga,leva,kint,ispm)   :: fconcdi !< dry PM conc, internally mixed
+  real, dimension(ilga,leva,kext,ispm)   :: fconce  !< wet PM conc, externally mixed
+  real, dimension(ilga,leva,kext,ispm)   :: fconcde !< dry PM conc, externally mixed
   real, dimension(ilga,isdiag) :: vvol !<
   real, dimension(ilga,leva,isdnum,kext+1) :: fnumo !<
   real, dimension(ilga,leva,isdnum,kext+kint+2) :: fmaso !<
-  real, dimension(ilga,leva,kint,ispm)   :: fmassi !<
-  real, dimension(ilga,leva,kint,ispm)   :: fmassdi !<
-  real, dimension(ilga,leva,kext,ispm)   :: fmasse !<
-  real, dimension(ilga,leva,kext,ispm)   :: fmassde !<
-  real, dimension(ispm)   :: radc !<
   integer, dimension(kint) :: kintrmv !< Tracer index of aerosol species to be removed
   character(len=70) :: cname !<
   integer :: is !<
@@ -414,20 +423,28 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
                         pen0,pephi0,pepsi,peddn,pin0,piphi0,pipsi,pifrcs, &
                         ta,rhat,ilga,leva)
     end if
-    radc(1)=0.5*2.5e-06
-    radc(2)=0.5*10.e-06
+    radc(1) = 0.5 * 2.5e-06
+    radc(2) = 0.5 * 10.e-06
+    mr2p5=0.
+    mr10=0.
+    mr2p5d=0.
+    mr10d=0.
     pm2p5=0.
     pm10=0.
     pm2p5d=0.
     pm10d=0.
     if (isaint > 0) then
-      call intsdpm(fmassi,fmassdi,pinum,pimas,pin0,piphi0,pipsi, &
+      call intsdpm(fmmri,fmmrdi,fconci,fconcdi,pinum,pimas,pin0,piphi0,pipsi, &
                        piphis0,pidphi0,pifrc,piddn,piwetrc,pidryrc,radc, &
                        rhoa,ispm,ilga,leva,isaint,kint)
-      pm2p5(:,:,1:kint)=pm2p5(:,:,1:kint)+fmassi(:,:,1:kint,1)
-      pm10(:,:,1:kint)=pm10(:,:,1:kint)+fmassi(:,:,1:kint,2)
-      pm2p5d(:,:,1:kint)=pm2p5d(:,:,1:kint)+fmassdi(:,:,1:kint,1)
-      pm10d(:,:,1:kint)=pm10d(:,:,1:kint)+fmassdi(:,:,1:kint,2)
+      mr2p5(:,:,1:kint)  = mr2p5(:,:,1:kint)  + fmmri(:,:,1:kint,2)   ! wet PM2.5 MMR
+      mr10(:,:,1:kint)   = mr10(:,:,1:kint)   + fmmri(:,:,1:kint,3)   ! wet PM10 MMR
+      mr2p5d(:,:,1:kint) = mr2p5d(:,:,1:kint) + fmmrdi(:,:,1:kint,2)  ! dry PM2.5 MMR
+      mr10d(:,:,1:kint)  = mr10d(:,:,1:kint)  + fmmrdi(:,:,1:kint,3)  ! dry PM10 MMR
+      pm2p5(:,:,1:kint)  = pm2p5(:,:,1:kint)  + fconci(:,:,1:kint,2)  ! wet PM2.5 conc
+      pm10(:,:,1:kint)   = pm10(:,:,1:kint)   + fconci(:,:,1:kint,3)  ! wet PM10 conc
+      pm2p5d(:,:,1:kint) = pm2p5d(:,:,1:kint) + fconcdi(:,:,1:kint,2) ! dry PM2.5 conc
+      pm10d(:,:,1:kint)  = pm10d(:,:,1:kint)  + fconcdi(:,:,1:kint,3) ! dry PM10 conc
     end if
     if (isaext > 0) then
     !
@@ -438,17 +455,17 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
         kx=sextf%isaer(is)%ityp
         pefrc(:,:,is,kx)=1.
       end do
-      call intsdpm(fmasse,fmassde,penum,pemas,pen0,pephi0,pepsi, &
+      call intsdpm(fmmre,fmmrde,fconce,fconcde,penum,pemas,pen0,pephi0,pepsi, &
                        pephis0,pedphi0,pefrc,peddn,pewetrc,pedryrc,radc, &
                        rhoa,ispm,ilga,leva,isaext,kext)
-      pm2p5(:,:,kint+1:kint+kext)= &
-                                   pm2p5(:,:,kint+1:kint+kext)+fmasse(:,:,1:kext,1)
-      pm10(:,:,kint+1:kint+kext)= &
-                                   pm10(:,:,kint+1:kint+kext)+fmasse(:,:,1:kext,2)
-      pm2p5d(:,:,kint+1:kint+kext)= &
-                                    pm2p5d(:,:,kint+1:kint+kext)+fmassde(:,:,1:kext,1)
-      pm10d(:,:,kint+1:kint+kext)= &
-                                    pm10d(:,:,kint+1:kint+kext)+fmassde(:,:,1:kext,2)
+      mr2p5(:,:,kint+1:kint+kext)  = mr2p5(:,:,kint+1:kint+kext)  + fmmre(:,:,1:kext,2)   ! wet PM2.5 MMR
+      mr10(:,:,kint+1:kint+kext)   = mr10(:,:,kint+1:kint+kext)   + fmmre(:,:,1:kext,3)   ! wet PM10 MMR
+      mr2p5d(:,:,kint+1:kint+kext) = mr2p5d(:,:,kint+1:kint+kext) + fmmrde(:,:,1:kext,2)  ! dry PM2.5 MMR
+      mr10d(:,:,kint+1:kint+kext)  = mr10d(:,:,kint+1:kint+kext)  + fmmrde(:,:,1:kext,3)  ! dry PM10 MMR
+      pm2p5(:,:,kint+1:kint+kext)  = pm2p5(:,:,kint+1:kint+kext)  + fconce(:,:,1:kext,2)  ! wet PM2.5 conc
+      pm10(:,:,kint+1:kint+kext)   = pm10(:,:,kint+1:kint+kext)   + fconce(:,:,1:kext,3)  ! wet PM10 conc
+      pm2p5d(:,:,kint+1:kint+kext) = pm2p5d(:,:,kint+1:kint+kext) + fconcde(:,:,1:kext,2) ! dry PM2.5 conc
+      pm10d(:,:,kint+1:kint+kext)  = pm10d(:,:,kint+1:kint+kext)  + fconcde(:,:,1:kext,3) ! dry PM10 conc
     end if
   end if
   !
