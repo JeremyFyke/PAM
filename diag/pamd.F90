@@ -437,14 +437,14 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd,      &
       call intsdpm(fmmri,fmmrdi,fconci,fconcdi,pinum,pimas,pin0,piphi0,pipsi, &
                        piphis0,pidphi0,pifrc,piddn,piwetrc,pidryrc,radc, &
                        rhoa,ispm,ilga,leva,isaint,kint)
-      mr2p5(:,:,1:kint)  = mr2p5(:,:,1:kint)  + fmmri(:,:,1:kint,2)   ! wet PM2.5 MMR
-      mr10(:,:,1:kint)   = mr10(:,:,1:kint)   + fmmri(:,:,1:kint,3)   ! wet PM10 MMR
-      mr2p5d(:,:,1:kint) = mr2p5d(:,:,1:kint) + fmmrdi(:,:,1:kint,2)  ! dry PM2.5 MMR
-      mr10d(:,:,1:kint)  = mr10d(:,:,1:kint)  + fmmrdi(:,:,1:kint,3)  ! dry PM10 MMR
-      pm2p5(:,:,1:kint)  = pm2p5(:,:,1:kint)  + fconci(:,:,1:kint,2)  ! wet PM2.5 conc
-      pm10(:,:,1:kint)   = pm10(:,:,1:kint)   + fconci(:,:,1:kint,3)  ! wet PM10 conc
-      pm2p5d(:,:,1:kint) = pm2p5d(:,:,1:kint) + fconcdi(:,:,1:kint,2) ! dry PM2.5 conc
-      pm10d(:,:,1:kint)  = pm10d(:,:,1:kint)  + fconcdi(:,:,1:kint,3) ! dry PM10 conc
+      mr2p5(:,:,1:kint)  = mr2p5(:,:,1:kint)  + fmmri(:,:,1:kint,1)   ! wet PM2.5 MMR
+      mr10(:,:,1:kint)   = mr10(:,:,1:kint)   + fmmri(:,:,1:kint,2)   ! wet PM10 MMR
+      mr2p5d(:,:,1:kint) = mr2p5d(:,:,1:kint) + fmmrdi(:,:,1:kint,1)  ! dry PM2.5 MMR
+      mr10d(:,:,1:kint)  = mr10d(:,:,1:kint)  + fmmrdi(:,:,1:kint,2)  ! dry PM10 MMR
+      pm2p5(:,:,1:kint)  = pm2p5(:,:,1:kint)  + fconci(:,:,1:kint,1)  ! wet PM2.5 conc
+      pm10(:,:,1:kint)   = pm10(:,:,1:kint)   + fconci(:,:,1:kint,2)  ! wet PM10 conc
+      pm2p5d(:,:,1:kint) = pm2p5d(:,:,1:kint) + fconcdi(:,:,1:kint,1) ! dry PM2.5 conc
+      pm10d(:,:,1:kint)  = pm10d(:,:,1:kint)  + fconcdi(:,:,1:kint,2) ! dry PM10 conc
     end if
     if (isaext > 0) then
     !
@@ -458,14 +458,14 @@ subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd,      &
       call intsdpm(fmmre,fmmrde,fconce,fconcde,penum,pemas,pen0,pephi0,pepsi, &
                        pephis0,pedphi0,pefrc,peddn,pewetrc,pedryrc,radc, &
                        rhoa,ispm,ilga,leva,isaext,kext)
-      mr2p5(:,:,kint+1:kint+kext)  = mr2p5(:,:,kint+1:kint+kext)  + fmmre(:,:,1:kext,2)   ! wet PM2.5 MMR
-      mr10(:,:,kint+1:kint+kext)   = mr10(:,:,kint+1:kint+kext)   + fmmre(:,:,1:kext,3)   ! wet PM10 MMR
-      mr2p5d(:,:,kint+1:kint+kext) = mr2p5d(:,:,kint+1:kint+kext) + fmmrde(:,:,1:kext,2)  ! dry PM2.5 MMR
-      mr10d(:,:,kint+1:kint+kext)  = mr10d(:,:,kint+1:kint+kext)  + fmmrde(:,:,1:kext,3)  ! dry PM10 MMR
-      pm2p5(:,:,kint+1:kint+kext)  = pm2p5(:,:,kint+1:kint+kext)  + fconce(:,:,1:kext,2)  ! wet PM2.5 conc
-      pm10(:,:,kint+1:kint+kext)   = pm10(:,:,kint+1:kint+kext)   + fconce(:,:,1:kext,3)  ! wet PM10 conc
-      pm2p5d(:,:,kint+1:kint+kext) = pm2p5d(:,:,kint+1:kint+kext) + fconcde(:,:,1:kext,2) ! dry PM2.5 conc
-      pm10d(:,:,kint+1:kint+kext)  = pm10d(:,:,kint+1:kint+kext)  + fconcde(:,:,1:kext,3) ! dry PM10 conc
+      mr2p5(:,:,kint+1:kint+kext)  = mr2p5(:,:,kint+1:kint+kext)  + fmmre(:,:,1:kext,1)   ! wet PM2.5 MMR
+      mr10(:,:,kint+1:kint+kext)   = mr10(:,:,kint+1:kint+kext)   + fmmre(:,:,1:kext,2)   ! wet PM10 MMR
+      mr2p5d(:,:,kint+1:kint+kext) = mr2p5d(:,:,kint+1:kint+kext) + fmmrde(:,:,1:kext,1)  ! dry PM2.5 MMR
+      mr10d(:,:,kint+1:kint+kext)  = mr10d(:,:,kint+1:kint+kext)  + fmmrde(:,:,1:kext,2)  ! dry PM10 MMR
+      pm2p5(:,:,kint+1:kint+kext)  = pm2p5(:,:,kint+1:kint+kext)  + fconce(:,:,1:kext,1)  ! wet PM2.5 conc
+      pm10(:,:,kint+1:kint+kext)   = pm10(:,:,kint+1:kint+kext)   + fconce(:,:,1:kext,2)  ! wet PM10 conc
+      pm2p5d(:,:,kint+1:kint+kext) = pm2p5d(:,:,kint+1:kint+kext) + fconcde(:,:,1:kext,1) ! dry PM2.5 conc
+      pm10d(:,:,kint+1:kint+kext)  = pm10d(:,:,kint+1:kint+kext)  + fconcde(:,:,1:kext,2) ! dry PM10 conc
     end if
   end if
   !
