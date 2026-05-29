@@ -16,6 +16,12 @@ subroutine intsdpm(fmmr,fmmrd,fconc,fconcd,pnum,pmas,pn0,phi0,psi, &
   !
   implicit none
   !
+  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
+  integer, intent(in) :: leva !< Number of grid points in the vertical direction
+  integer, intent(in) :: isec !< Number of separate aerosol tracers
+  integer, intent(in) :: isn  !< Number of particle cutoff sizes
+  integer, intent(in) :: ispc !< Number of chemical species
+  !
   ! output variables 
   !
   real, intent(out), dimension(ilga,leva,ispc,isn) :: fmmr   !< Total aerosol mass mixing ratio with size below the cutoff
@@ -25,7 +31,7 @@ subroutine intsdpm(fmmr,fmmrd,fconc,fconcd,pnum,pmas,pn0,phi0,psi, &
   !
   ! input variables
   !
-  real, intent(in), dimension(ilga,leva,isec) :: pnumv !< Aerosol number concentration \f$[1/kg]\f$
+  real, intent(in), dimension(ilga,leva,isec) :: pnum  !< Aerosol number concentration \f$[1/kg]\f$
   real, intent(in), dimension(ilga,leva,isec) :: pmas  !< Aerosol (dry) mass concentration \f$[kg/kg]\f$
   real, intent(in), dimension(ilga,leva,isec) :: pn0   !< First PLA size distribution parameter (\f$n_{0,i}\f$, amplitude)
   real, intent(in), dimension(ilga,leva,isec) :: psi   !< Second PLA size distribution parameter (\f$\psi_{i}\f$, mode size)
@@ -38,12 +44,6 @@ subroutine intsdpm(fmmr,fmmrd,fconc,fconcd,pnum,pmas,pn0,phi0,psi, &
   real, intent(in), dimension(ilga,leva)      :: rhoa  !< Air density \f$[kg/m^3]\f$
   real, intent(in), dimension(isn)            :: radc  !< Cutoff radius (eg 0.5 * 2.5e-6 for PM2.5)
   real, intent(in), dimension(ilga,leva,isec,ispc) :: pfrc   !< Aerosol mass fraction for each aerosol type
-  !
-  integer, intent(in) :: ilga !< Number of grid points in the horizontal direction
-  integer, intent(in) :: leva !< Number of grid points in the vertical direction
-  integer, intent(in) :: isec !< Number of separate aerosol tracers
-  integer, intent(in) :: isn  !< Number of particle cutoff sizes
-  integer, intent(in) :: ispc !< Number of chemical species
   !
   !     internal work variables
   !
