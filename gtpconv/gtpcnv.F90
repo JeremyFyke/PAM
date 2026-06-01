@@ -218,6 +218,7 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
   real(r8), dimension(ilga,leva) :: sxpt
   real(r8), dimension(ilga,leva) :: ctmp
   real(r8), dimension(ilga,leva,ngasgp) :: acnd
+  real(r8), dimension(ilga,leva,ngasgp) :: fac
   real(r8), dimension(ilga,leva) :: acndso4
   real, dimension(ilga,leva) :: plfn
   real, dimension(ilga,leva,isaint) :: pcor
@@ -776,8 +777,10 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
     dbl2=exp(dbl1)
     dgcet(:,:,k)=dbl2-1.
   end do
+
+  fac=merge(dgcet/acnd,0.0,acnd>0.0) ! avoid risk of /0
   do is=1,isaint
-    dgce(:,:,is,:)=(ticndgp(:,:,is,:)/acnd(:,:,:))*dgcet(:,:,:)
+    dgce(:,:,is,:)=ticndgp(:,:,is,:)*fac
   end do
   !
   !     concentrations of condensable gases at the surface of the particles (mol/kg).
