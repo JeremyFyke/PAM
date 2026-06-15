@@ -10,6 +10,7 @@ subroutine cdncem(emcdnc,pemas,pepsi,pimas,pipsi,pifrc, &
   !
   use sdparm, only : iexso4,iinso4,isaext,isaint,isextso4,isintso4, &
                          kextso4,kint,kintso4,wamsul,wso4,yna,ysmall,ytiny
+  use phys_parm_defs, only : ap_cdnc_fac, ap_cdnc_exp
   !
   implicit none
   !
@@ -56,8 +57,6 @@ subroutine cdncem(emcdnc,pemas,pepsi,pimas,pipsi,pifrc, &
   !-----------------------------------------------------------------------
   !     * cdnc concentration (per kg of air).
   !
-  term=0.3
-  emcdnc=sulph**term
-  emcdnc=emcdnc*66.*1.e+06/rhoa
+  emcdnc=ap_cdnc_fac*sulph**ap_cdnc_exp
   !
 end subroutine cdncem

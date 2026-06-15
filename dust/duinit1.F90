@@ -4,11 +4,11 @@
 !! @authors Y. Peng and M. Lazare
 !
 !-----------------------------------------------------------------------
-subroutine duinit1(uth,srel,srelv,su_srelv)
+subroutine duinit1(uth,srel,srelv,su_srelv,cuscal)
   !
   use duparm1, only : a_rnolds,b_rnolds,x_rnolds, &
                             dmax,dmin,dstep,d_thrsld, &
-                            gravi,nats,nclass,nmode,pi,roa,rop,solspe,cuscpla
+                            gravi,nats,nclass,nmode,pi,roa,rop,solspe
   use sdparm,  only : ytiny
 
   implicit none
@@ -19,6 +19,12 @@ subroutine duinit1(uth,srel,srelv,su_srelv)
   real, intent(inout), dimension(nats,nclass) :: srel !< Related surface
   real, intent(inout), dimension(nats,nclass) :: srelv !< Related surface
   real, intent(inout), dimension(nats,nclass) :: su_srelv !< Related surface
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  real, intent(in) :: cuscal !< tuning parameter for dust (scale factor for wind stress threshold).
+                             !< its minimum/default/maximum is (0.9/1.45/??).
+  !==================================================================
   !
   !      * auxiliary variables
   !
@@ -82,7 +88,7 @@ subroutine duinit1(uth,srel,srelv,su_srelv)
   !      scale the wind stress threshold
   !
   do i = 1, nclass
-    uth(i) = uth(i) * cuscpla
+    uth(i) = uth(i) * cuscal
   end do
   !
   !      loop over soil types ns
